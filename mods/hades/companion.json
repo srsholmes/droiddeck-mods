@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "hades",
+  "name": "Hades",
+  "version": "0.1.0",
+  "author": "srsholmes",
+  "description": "Shows your boon combos, what each door and boon offer does for your build, and what the next boss does. It only reads the game.",
+  "games": [{ "steam": 1145360 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27451", "framing": "lines", "token": true },
+  "install": {
+    "files": [
+      { "from": "game/HadesDS/stub.lua", "to": "Content/Mods/HadesDS/stub.lua" },
+      { "from": "game/HadesDS/Exporter.lua", "to": "Content/Mods/HadesDS/Exporter.lua" },
+      { "from": "game/bin/HadesDS.exe", "to": "x64/HadesDS.exe" },
+      { "from": "game/bin/HadesDS.exe", "to": "x64Vk/HadesDS.exe" }
+    ],
+    "copies": [
+      { "from": "Content/Scripts/RoomManager.lua", "to": "Content/Mods/HadesDS/RoomManagerBase.lua" },
+      { "from": "Content/Mods/HadesDS/stub.lua", "to": "Content/Scripts/RoomManager.lua" }
+    ],
+    "exe": { "replace": "Hades.exe", "with": "HadesDS.exe" }
+  },
+  "permissions": ["game-files:read"]
+}

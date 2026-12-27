@@ -1,0 +1,18 @@
+@import "@mods/ui/base.css";
+
+/* Black, gold and blood red. Colours as "r g b"; the shared painted look is in packages/hades. */
+:root {
+  --ground: 10 4 4;
+  --panel: 38 24 16;
+  --ink: 255 255 255;
+  --muted: 190 174 146;
+  --accent: 255 217 119;
+  --good: 255 217 119;
+  --danger: 255 138 112;
+  --title: 246 231 196;
+  --glow: 140 74 18;
+  --rim: 216 165 68;
+  --tab: 255 217 119;
+  --font-display: "Spectral SC", serif;
+  --font-body: "Alegreya Sans SC", sans-serif;
+}

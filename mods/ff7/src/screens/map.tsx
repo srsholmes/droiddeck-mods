@@ -1,0 +1,177 @@
+import { useMemo, useRef, useState } from "react";
+import { stretchAt } from "../data/missables.ts";
+import type { Names } from "../logic/archive.ts";
+import { labelWidth, LABEL_HEIGHT, placeLabels, viewOf, type Placed } from "../logic/layout.ts";
+import { markersFor, type Field, type Marker } from "../logic/markers.ts";
+import { PaintingCanvas } from "../parts/canvas.tsx";
+import { Face } from "../parts/face.tsx";
+import { RAIL_WIDTH } from "../parts/rail.tsx";
+import type { LoadedScene } from "../state/scene.ts";
+import { useSize } from "../state/size.ts";
+
+const RANK: Record<Marker["kind"], number> = { take: 0, save: 1, door: 2 };
+const COLOUR: Record<Marker["kind"], string> = { take: "#ffe352", save: "#84ecf0", door: "#ffffff" };
+
+interface Props {
+  place?: string;
+  moment: number;
+  leader: { name: string; face?: string };
+  field?: Field;
+  scene?: LoadedScene;
+  vars?: Uint8Array;
+  names?: Names;
+  places: ReadonlyMap<number, string>;
+}
+
+export function MapScreen({ place, moment, leader, field, scene, vars, names, places }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const panel = useSize(ref);
+  const [closing, setClosing] = useState(false);
+  const here = scene && field && field.rev === scene.rev ? scene : undefined;
+  const painting = here && typeof here.painting !== "string" ? here.painting : undefined;
+  const markers = useMemo(
+    () => (here?.project && field ? markersFor(here.plan, here.project, field, vars, names, places) : []),
+    [here, field, vars, names, places],
+  );
+  const you = here?.project && field?.you ? here.project(field.you) : undefined;
+  const plan = useMemo(() => floorPlan(here), [here]);
+  const size = painting ?? plan ?? { width: 538, height: 405 };
+  const view = viewOf(panel, size, you, panel.width - RAIL_WIDTH);
+  const on = (p: { x: number; y: number }) => ({ x: view.x + p.x * view.scale, y: view.y + p.y * view.scale });
+
+  const title = place ?? "Somewhere new";
+  const pin = you && on(you);
+  const spots = markers.map((m) => ({ ...on(m), text: m.text, rank: RANK[m.kind], kind: m.kind })).filter((s) => s.x > 6 && s.x < panel.width - RAIL_WIDTH + 30 && s.y > 6 && s.y < panel.height - 6);
+  const placed = placeLabels(spots, { x: 6, y: 6, width: panel.width - RAIL_WIDTH - 6, height: panel.height - 12 }, [
+    { x: 0, y: 0, width: title.length * 17 + 24, height: 54 },
+    { x: 0, y: panel.height - 72, width: panel.width - RAIL_WIDTH, height: 72 },
+    ...(pin ? [{ x: pin.x - 29, y: pin.y - 64, width: 58, height: 68 }] : []),
+  ]) as (Placed & { kind: Marker["kind"] })[];
+  const left = markers.filter((m) => m.kind === "take").reduce((n, m) => n + (/^\d+ things$/.test(m.text) ? parseInt(m.text) : 1), 0);
+  const stretch = stretchAt(moment);
+
+  return (
+    <main ref={ref} data-clip className="absolute inset-0 overflow-hidden">
+      <div className="night absolute inset-0" />
+      {painting && (
+        <div key={here!.rev} className="arrive">
+          <PaintingCanvas painting={painting} className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
+          <PaintingCanvas
+            painting={painting}
+            className="absolute max-w-none brightness-125 contrast-105 saturate-[1.15] transition-transform duration-500 ease-linear"
+            style={{
+              left: 0,
+              top: 0,
+              width: size.width * view.scale,
+              height: size.height * view.scale,
+              transform: `translate(${view.x - (size.width * view.scale) / 2}px, ${view.y - (size.height * view.scale) / 2}px)`,
+            }}
+          />
+        </div>
+      )}
+      {!painting && plan && (
+        <svg className="absolute inset-0 h-full w-full" aria-label="Floor plan">
+          <g transform={`translate(${view.x} ${view.y}) scale(${view.scale})`}>
+            <path d={plan.path} fill="#3f63e0" stroke="#9fd8ff" strokeWidth={1.2 / view.scale} fillOpacity="0.7" />
+          </g>
+        </svg>
+      )}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent via-30% to-black/70" />
+      <svg className="absolute inset-0 h-full w-full" aria-hidden>
+        {placed.map((s, i) => (
+          <g key={i}>
+            {s.label && <Leader spot={s} />}
+            <circle cx={s.x} cy={s.y} r="6.5" fill={COLOUR[s.kind]} stroke="#000" strokeWidth="2" />
+          </g>
+        ))}
+      </svg>
+      {placed.map(
+        (s, i) =>
+          s.label && (
+            <b key={i} className="absolute whitespace-nowrap text-center text-xl leading-[26px]" style={{ left: s.label.x, top: s.label.y, width: labelWidth(s.text), height: LABEL_HEIGHT, color: COLOUR[s.kind] }}>
+              {s.text}
+            </b>
+          ),
+      )}
+      {pin && (
+        <div className="absolute left-0 top-0 transition-transform duration-500 ease-linear" style={{ transform: `translate(${pin.x - 25}px, ${pin.y - 60}px)` }}>
+          <div className="h-[50px] w-[50px] overflow-hidden rounded-full border-[3px] border-[#eef1f7] bg-[#23336e] shadow-[0_0_0_2px_#000a,0_5px_12px_#000c]">
+            <Face url={leader.face} name={leader.name} className={leader.face ? "mx-auto w-[46px] max-w-none -translate-y-0.5" : "h-full w-full"} />
+          </div>
+          <svg viewBox="0 0 18 12" className="mx-auto -mt-0.5 h-3 w-[18px]" aria-hidden>
+            <path d="M1 0H17L9 11Z" fill="#eef1f7" stroke="#000" strokeWidth="1.2" />
+          </svg>
+        </div>
+      )}
+      <h1 className="absolute left-4 top-3 text-4xl font-bold leading-none" style={{ maxWidth: panel.width - RAIL_WIDTH - 20 }}>
+        {title}
+      </h1>
+      <div className="absolute bottom-3 left-3 flex justify-center" style={{ right: RAIL_WIDTH }}>
+        <button type="button" disabled={!stretch} onClick={() => setClosing(true)} className="window min-h-[44px] px-4 py-1.5 text-lg font-semibold leading-tight">
+          <Summary here={here} left={left} />
+          {stretch && (
+            <span className="block text-danger">
+              {stretch.things.length} {stretch.things.length === 1 ? "thing closes" : "things close"} for good soon
+            </span>
+          )}
+        </button>
+      </div>
+      {closing && stretch && (
+        <button type="button" onClick={() => setClosing(false)} className="absolute inset-y-0 left-0 z-20 flex items-center bg-black/60 p-3 text-left" style={{ right: RAIL_WIDTH }}>
+          <span className="window block max-h-full w-full overflow-y-auto px-4 py-2.5">
+            <span className="block text-lg font-bold text-danger">{stretch.before}</span>
+            {stretch.things.map((t) => (
+              <span key={t.what} className="mt-1.5 block leading-tight">
+                <b className="block text-lg">{t.what}</b>
+                <span className="block text-base text-muted">{t.where}</span>
+              </span>
+            ))}
+          </span>
+        </button>
+      )}
+    </main>
+  );
+}
+
+function Summary({ here, left }: { here?: LoadedScene; left: number }) {
+  if (!here) return <>Loading this place…</>;
+  if (!here.project) return <>No markers here: this place has several cameras</>;
+  if (!left) return <>Nothing left to take here</>;
+  return (
+    <>
+      <span className="text-accent">
+        {left} {left === 1 ? "thing" : "things"}
+      </span>{" "}
+      left to take
+    </>
+  );
+}
+
+/** From the dot to the nearest edge of its label. */
+function Leader({ spot }: { spot: Placed & { kind: Marker["kind"] } }) {
+  const l = spot.label!;
+  const x = Math.min(l.x + l.width - 6, Math.max(l.x + 6, spot.x));
+  const y = Math.min(l.y + l.height - 2, Math.max(l.y + 2, spot.y));
+  const line = { x1: spot.x, y1: spot.y, x2: x, y2: y };
+  return (
+    <>
+      <line {...line} stroke="#000" strokeWidth="5" opacity="0.6" />
+      <line {...line} stroke={COLOUR[spot.kind]} strokeWidth="2" />
+    </>
+  );
+}
+
+/** The floor seen through the scene's camera, for when the painting cannot be shown. */
+function floorPlan(scene: LoadedScene | undefined) {
+  if (!scene?.project || !scene.floor.length || typeof scene.painting !== "string") return undefined;
+  let far = 60;
+  const path = scene.floor
+    .map((corners) => corners.map(scene.project!))
+    .filter((c) => c.every((p) => p !== undefined))
+    .map((c) => {
+      for (const p of c) far = Math.max(far, Math.abs(p!.x), Math.abs(p!.y) * 1.3);
+      return `M${c.map((p) => `${p!.x.toFixed(1)} ${p!.y.toFixed(1)}`).join("L")}Z`;
+    })
+    .join("");
+  return { path, width: far * 2.2, height: (far * 2.2) / 1.3 };
+}

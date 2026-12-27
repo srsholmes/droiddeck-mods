@@ -1,3 +1,0 @@
-STATUS	in game
-HEALTH	80/100
-GOLD	1250

@@ -1,11 +1,95 @@
-# Making a DroidDeck companion package
+# Making a DroidDeck companion in this repo
 
-Asked to make a companion for a game, produce `packages/<id>/` from `template/`:
+A companion is a page on the handheld's bottom screen plus a small mod inside the game that feeds it live data over a local socket. DroidDeck hosts both.
 
-1. **Find the game's mod hook.** Steam app id first (store page URL). Then the mod loader its community uses: BepInEx (Unity), SMAPI (Stardew Valley), SKSE/F4SE/xNVSE (Bethesda), ScriptHookV/ASI loader, the game's own Lua mods (Isaac needs `--luadebug` for sockets), or an existing telemetry/API mod. Check whether a dual-screen mod already exists (search GitHub for "<game> dual screen", "<game> Thor", "<game> companion"): if it serves state on loopback, use it unchanged and only write the page.
-2. **Pick the link.** The mod connects to DroidDeck (`"listen": "tcp://127.0.0.1:<port>"`) when it is a client, which is easiest inside Wine; DroidDeck connects to it (`"connect"`) when the mod is the server. One message per line. Pick a port from 20000 to 29999 that no package in the DroidDeck-Companions catalog uses, and set `"token": true` on a listening link for a new mod: send `DROIDDECK_COMPANION_TOKEN` from the environment as the first line.
-3. **Write the game-side mod** in `game/` mirroring where it goes in the game folder (`game/BepInEx/plugins/…`, `game/mods/<name>/…`). Send complete state per topic (never diffs) on connect and when it changes, at most once per game tick; accept short command lines and ignore them while paused or loading. List the files in `install.files`; put loaders and other third-party tools in `install.downloads` with their release URL and `sha256` instead of copying them in (`unzip` with `from` picks a folder, or a zip inside the zip; `install.copies` copies a file already in the game folder, as stardew-dual-screen does for SMAPI). A script extender (SKSE, F4SE) that may not be redistributed stays the player's job: install only the plugin, swap the exe to the loader, and have the page check for the loader with `game-files:read`, as thor-pipboy and skyrim-dual-screen do. Use `install.args`, `install.exe` and `install.env` for anything the game must be started with.
-4. **Write the page** in `page/`: plain HTML/CSS/JS, Chromium 109, touch-first, fits 538×405 CSS px landscape and also a portrait box. Load `/droiddeck/bridge.js`, then `droiddeck.onMessage`, `droiddeck.onStatus`, `droiddeck.send`, `droiddeck.readGameFile`. Draw from the game's own files when art is needed (`game-files:read`) rather than shipping game assets. Show a clear waiting state.
-5. **Write `preview/sample.txt`** (or a mock of the mod like isaac-duo's or stardew-dual-screen's `preview/mock_mod.py`) and check the page with `python tools/preview.py packages/<id>` before any device.
-6. **Ask for only the permissions used**: `commands` if the page sends anything, `game-files:read` if it reads the game folder.
-7. Credit the authors of any mod or tool used, keep their license file next to their code, and say in `description` what the page shows.
+```
+game process: game-side mod --one JSON line per message--> DroidDeck --> page (React)
+                    both follow mods/<id>/src/protocol.ts
+```
+
+Start one with `bun run new <id> "<Game Name>" <steam app id> <port>`, then `bun install`.
+
+## Working side by side
+
+- One mod, one git worktree, one branch (`mod/<id>`), one pull request into `main`.
+- Stay inside `mods/<id>/`. Look in `packages/` before writing a helper: it may exist.
+- Code a second mod needs moves to `packages/` (page) or `game-link/` (game side), with a test. Other branches use those too, so add; don't rename or change behaviour. Put it in its own commit.
+- Never import one mod from another.
+- `bun.lock` conflicts: take `main`'s file and run `bun install`.
+- The pull request says what it does, what was tested and where, what is unproven, how to install it and how to undo it.
+
+## The loop
+
+In the mod's folder, run `bun run check` after every change. It takes seconds, needs no device, and is the definition of "it works on the Mac":
+
+1. types
+2. `companion.json` against DroidDeck's rules
+3. every fixture line against `src/protocol.ts`, and every topic used by a fixture
+4. the built page in Chromium 109 (the Thor's version) for every fixture, at the panel's size and in portrait: no errors, no blank page, nothing cut off
+
+Then **look at the pictures** in `dist/shots/`. The check cannot tell whether a screen is ugly or wrong.
+
+From the root: `bun run test` (vitest), `bun run format`, and before pushing `bun run check`, which runs everything for every mod (`bun run check <id>` for one). Never name a package script `fmt`: `bun fmt` on an older Bun would call itself forever.
+
+Other commands in a mod: `bun run dev` (live preview), `bun run pack` (makes the `.ddcompanion` file).
+
+## Where things go
+
+Inside `mods/<id>/`:
+
+| File                         | Holds                                                                                                           |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `src/protocol.ts`            | every message, its fields and their meaning. The only definition: types, checks and the game-side mod follow it |
+| `src/companion.ts`           | the typed hooks. Leave it alone                                                                                 |
+| `src/app.tsx`                | which screen shows when. No drawing                                                                             |
+| `src/main.css`               | the game's colours and fonts as CSS variables; everything else is Tailwind classes                              |
+| `src/screens/<name>.tsx`     | one screen per file                                                                                             |
+| `src/logic/*.ts`             | rules and recommendations as pure functions, each with a `.test.ts`. No React                                   |
+| `src/data/*`                 | static facts and written guidance, each with its source                                                         |
+| `fixtures/<situation>.jsonl` | messages for one situation: `boss-low-health`, `shop`, `between-runs`. `{"wait": 500}` pauses                   |
+| `game/`                      | files copied into the game's folder                                                                             |
+| `game-src/`                  | source of the game-side mod, with its build script                                                              |
+| `game-files/`                | your own copy of the game's files for the preview. Git-ignored, never commit or ship it                         |
+
+## Adding something to a screen
+
+1. Find out whether the game can provide it. Read the real value in the running game before drawing it.
+2. Add the field to `src/protocol.ts` with a comment: unit, range, when it is missing.
+3. Add it to a fixture, including a situation where it is missing. Prefer lines recorded from the real game.
+4. Send it from the game-side mod.
+5. Draw it. Put decisions in `src/logic` with a test.
+6. `bun run check`, then look at the pictures.
+
+## Rules
+
+**Messages**
+
+- Each message is one line: `{"t": topic, "v": 1, "session": id, "seq": n, ...fields}`. New `session` per game start; the page then forgets everything.
+- Full state of a topic, never a difference. Send on change, at most twice a second. On every connection send the token line first, then the latest of each topic, `hello` first.
+- Send `{"t": "beat"}` when nothing was sent for 2 seconds. After 6 silent seconds `useLink()` says `stale`.
+- Unknown value: leave the field out. Never send `0` or `""` for unknown.
+- Changing a field's meaning or removing one: raise `version`. Adding an optional field: no change needed.
+
+**In the game**
+
+- Never slow the game down: read on the game thread, copy into plain data, send from a background thread. Time it. Reading once a second is usually enough.
+- Never crash the game: catch everything, stop after three failures in a row.
+- Read only, unless the companion is meant to send commands. Commands go in `commands` in the protocol and need the `commands` permission.
+- C# games: use `game-link/csharp/CompanionLink.cs`; it does the token, replay, change detection and heartbeat.
+- Pin mod loaders in `install.downloads` with their sha256; do not copy them into the repo.
+
+**On the page**
+
+- Chromium 109: Tailwind stays on version 3, no CSS `@scope`, `:has()` is fine. No network: fonts and pictures are bundled or read from the game with `useGameFile`.
+- 538x405 CSS px, touch, read at a glance during a fight: big text, few things, targets of at least 44 px.
+- Draw waiting, stale, between-runs and unknown states on purpose.
+- Lists scroll inside themselves. Mark a deliberately cropped picture with `data-clip`.
+- Never ship or commit the game's art, sounds or text. Read them from the player's own install.
+- Do not spoil: show explored rooms and unlocked items only, unless the player asked otherwise.
+
+**Before saying it is done**
+
+- Say what was tested where: on the Mac with fixtures, or on the device in the real game. They are not the same.
+- Back up saves before the first run with a mod loader, test in a spare slot, and put the game back afterwards.
+
+Package format and page API: https://github.com/Droid-Deck/DroidDeck/blob/main/docs/development/bottom-screen-companion-api.md

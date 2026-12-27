@@ -1,1 +1,1 @@
-Put the files your mod needs here, in the same folders they take inside the game folder.
+The game-side mod goes here.

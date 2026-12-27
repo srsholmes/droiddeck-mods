@@ -1,0 +1,26 @@
+{
+  "name": "droiddeck-mods",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "mods/*",
+    "template"
+  ],
+  "scripts": {
+    "new": "bun scripts/new-mod.ts",
+    "check": "bun scripts/check.ts",
+    "test": "vitest run",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.0",
+    "bun": "1.5.0",
+    "typescript": "^5.8.0",
+    "vitest": "^4.1.0"
+  },
+  "trustedDependencies": [
+    "bun"
+  ]
+}

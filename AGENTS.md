@@ -37,19 +37,19 @@ Other commands in a mod: `bun run dev` (live preview), `bun run pack` (makes the
 
 Inside `mods/<id>/`:
 
-| File                         | Holds                                                                                                           |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `src/protocol.ts`            | every message, its fields and their meaning. The only definition: types, checks and the game-side mod follow it |
-| `src/companion.ts`           | the typed hooks. Leave it alone                                                                                 |
-| `src/app.tsx`                | which screen shows when. No drawing                                                                             |
-| `src/main.css`               | the game's colours and fonts as CSS variables; everything else is Tailwind classes                              |
-| `src/screens/<name>.tsx`     | one screen per file                                                                                             |
-| `src/logic/*.ts`             | rules and recommendations as pure functions, each with a `.test.ts`. No React                                   |
-| `src/data/*`                 | static facts and written guidance, each with its source                                                         |
-| `fixtures/<situation>.jsonl` | messages for one situation: `boss-low-health`, `shop`, `between-runs`. `{"wait": 500}` pauses                   |
-| `game/`                      | files copied into the game's folder                                                                             |
-| `game-src/`                  | source of the game-side mod, with its build script                                                              |
-| `game-files/`                | your own copy of the game's files for the preview. Git-ignored, never commit or ship it                         |
+| File                         | Holds                                                                                                                               |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `src/protocol.ts`            | every message, its fields and their meaning. The only definition: types, checks and the game-side mod follow it                     |
+| `src/companion.ts`           | the typed hooks. Leave it alone                                                                                                     |
+| `src/app.tsx`                | which screen shows when. No drawing                                                                                                 |
+| `src/main.css`               | the game's colours and fonts as CSS variables; everything else is Tailwind classes                                                  |
+| `src/screens/<name>.tsx`     | one screen per file                                                                                                                 |
+| `src/logic/*.ts`             | rules and recommendations as pure functions, each with a `.test.ts`. No React                                                       |
+| `src/data/*`                 | static facts and written guidance, each with its source                                                                             |
+| `fixtures/<situation>.jsonl` | messages for one situation: `boss-low-health`, `shop`, `between-runs`. `{"wait": 500}` pauses, `{"tap": "Map"}` presses that button |
+| `game/`                      | files copied into the game's folder                                                                                                 |
+| `game-src/`                  | source of the game-side mod, with its build script                                                                                  |
+| `game-files/`                | your own copy of the game's files for the preview. Git-ignored, never commit or ship it                                             |
 
 ## Adding something to a screen
 

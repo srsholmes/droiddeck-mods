@@ -1,0 +1,159 @@
+@import "@mods/ui/base.css";
+
+/* Final Fantasy X's menus. The colours were read off the game's own menu sheet; the pictures come from the player's game. */
+:root {
+  --ground: 11 20 48;
+  --panel: 38 53 111;
+  --ink: 244 246 255;
+  --muted: 202 210 242;
+  --accent: 255 207 90;
+  --danger: 255 138 115;
+  --font-body: "Spira Menu", system-ui, sans-serif;
+  --font-display: "Spira Menu", system-ui, sans-serif;
+}
+
+body {
+  font-size: 20px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .say {
+    text-shadow:
+      0 2px 3px #000c,
+      0 0 8px #000a;
+  }
+  .drop-shadow-bar {
+    filter: drop-shadow(0 3px 5px #000a);
+  }
+  /* gold numerals */
+  .gold {
+    background: linear-gradient(#fff6cf, #ffd468 45%, #d79a34);
+    -webkit-background-clip: text;
+    color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 2px 1px #000c);
+  }
+  .tag {
+    @apply inline-block self-start pl-[9px] pr-4 text-[16px] leading-[21px];
+    color: #2c1a00;
+    text-shadow: none;
+    background: linear-gradient(#ffe9a6, #f0b63c);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  }
+  .tag-pale {
+    color: #16204a;
+    background: linear-gradient(#fff, #c3ccec);
+  }
+  .health {
+    @apply relative h-3.5 overflow-hidden border;
+    border-color: #dfe6ff;
+    background: #050a1cdd;
+    transform: skewX(-35deg);
+  }
+  .health > i {
+    @apply absolute inset-y-px left-px;
+    background: linear-gradient(#c9ffe2, #2fc27a 45%, #0d7a48);
+  }
+  /* until the game's own bars are there */
+  .plain-bar {
+    border-top: 1px solid #cdd6ff;
+    border-radius: 0 14px 14px 0;
+    background:
+      linear-gradient(
+        115deg,
+        transparent calc(var(--dark) - 14px),
+        #7f8dc9 calc(var(--dark) - 13px) calc(var(--dark) - 6px),
+        transparent calc(var(--dark) - 5px)
+      ),
+      linear-gradient(90deg, #17204f, #33407f var(--dark), #5564a4 var(--dark), #39477f);
+  }
+  .plain-bar-bright {
+    background:
+      linear-gradient(
+        115deg,
+        transparent calc(var(--dark) - 14px),
+        #a9b3dc calc(var(--dark) - 13px) calc(var(--dark) - 6px),
+        transparent calc(var(--dark) - 5px)
+      ),
+      linear-gradient(90deg, #221a55, #3b2f86 calc(var(--dark) - 20px), #dfe4f6 calc(var(--dark) - 12px), #b7c0e2);
+  }
+  .plain-panel {
+    border-top: 2px solid #aeb6e2;
+    border-bottom: 1px solid #5c4aa4;
+    background: linear-gradient(170deg, #343a78, #2b2560 60%, #3f2f86);
+  }
+  .rail {
+    background: linear-gradient(90deg, #0a1230, #1d2552 30%, #131a42);
+    box-shadow: -5px 0 16px #000a;
+  }
+  .rail-tab {
+    @apply relative flex min-h-touch flex-1 flex-col items-center justify-center gap-0.5 text-[16px] leading-[18px];
+    color: #dbe2ff;
+    text-shadow: 0 2px 3px #000;
+    box-shadow:
+      inset 0 1px 0 #ffffff1c,
+      inset 0 -1px 0 #0008;
+  }
+  .rail-open {
+    @apply z-[2];
+    color: #141c44;
+    text-shadow: none;
+    box-shadow: none;
+    filter: drop-shadow(-3px 3px 5px #000a);
+  }
+  .rail-open::before {
+    content: "";
+    @apply absolute inset-0 -z-10;
+    background: linear-gradient(#ffcf5a 0 3px, transparent 3px), linear-gradient(120deg, #fff 10%, #d3daf4 55%, #a9b5e2);
+  }
+  @media (orientation: landscape) {
+    .rail-open::before {
+      left: -13px;
+      clip-path: polygon(15px 0, 100% 0, 100% 100%, 15px 100%, 0 50%);
+    }
+  }
+  /* a turn in the order: blue for the party, red for fiends */
+  .turn {
+    @apply relative block w-full shrink-0 overflow-hidden text-left;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%);
+    background: linear-gradient(90deg, #0d1538f2, #31459c);
+    box-shadow:
+      inset 0 1px 0 #e4e9ff,
+      inset 0 -1px 0 #0008;
+  }
+  .turn-fiend {
+    background: linear-gradient(90deg, #3a0f12f2, #8c2b26);
+  }
+  .fade-left {
+    -webkit-mask: linear-gradient(90deg, transparent, #000 30%);
+  }
+  .separator {
+    @apply my-2 w-px shrink-0 self-stretch;
+    background: linear-gradient(transparent, #dfe6ff, transparent);
+  }
+  .slides {
+    animation: slide 160ms ease-out;
+  }
+  @keyframes slide {
+    from {
+      transform: translateY(14px);
+      opacity: 0.4;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slides {
+      animation: none;
+    }
+  }
+}
+
+.scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.scroll::-webkit-scrollbar {
+  display: none;
+}

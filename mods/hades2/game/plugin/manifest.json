@@ -1,0 +1,8 @@
+{
+  "namespace": "HadesDS",
+  "name": "Companion",
+  "version_number": "0.1.0",
+  "website_url": "",
+  "description": "Sends read-only run state to DroidDeck's bottom screen on this device.",
+  "dependencies": []
+}

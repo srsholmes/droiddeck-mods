@@ -1,0 +1,39 @@
+export interface Door {
+  name: string;
+  /** Run time in seconds at which it closes. */
+  at: number;
+  when: "here" | "next" | "later";
+}
+
+/** Doors that close at the same moment. */
+export interface DoorGroup {
+  names: string[];
+  at: number;
+  /** Seconds left; 0 when closed. */
+  left: number;
+  near: boolean;
+}
+
+export interface DoorPlan {
+  /** The door to run for: the first one still open. */
+  target?: DoorGroup;
+  /** Other open doors, soonest first. */
+  others: DoorGroup[];
+  /** Doors of this biome or passage that have closed. */
+  missed: DoorGroup[];
+}
+
+/** The game keeps a door open while the clock is below its limit (TimedDoor.fixedUpdate). */
+export function planDoors(doors: readonly Door[], time: number): DoorPlan {
+  const groups = new Map<string, DoorGroup>();
+  for (const door of doors) {
+    const near = door.when !== "later";
+    const key = `${door.at}-${near}`;
+    const group = groups.get(key) ?? { names: [], at: door.at, left: Math.max(0, door.at - time), near };
+    if (!group.names.includes(door.name)) group.names.push(door.name);
+    groups.set(key, group);
+  }
+  const sorted = [...groups.values()].sort((a, b) => Number(b.near) - Number(a.near) || a.at - b.at);
+  const [target, ...others] = sorted.filter((g) => g.left > 0);
+  return { target, others, missed: sorted.filter((g) => g.near && g.left === 0) };
+}

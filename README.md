@@ -9,7 +9,7 @@ Bottom-screen companions for PC games running in [DroidDeck](https://github.com/
 | `packages/kit` | the typed message format, the connection to DroidDeck, React hooks |
 | `packages/ui`  | shared React parts and the Tailwind preset                         |
 | `packages/cli` | the `companion` command: preview, check, screenshots, packing      |
-| `game-link/`   | code the game-side mods share (C# client for now)                  |
+| `game-link/`   | code the game-side mods share: `csharp` (modern .NET) and `csharp35` (old Unity, .NET 2.0/3.5)  |
 | `template/`    | what a new mod starts from                                         |
 | `mods/<id>`    | one companion per game                                             |
 

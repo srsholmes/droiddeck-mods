@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "ffx",
+  "name": "Final Fantasy X",
+  "version": "0.1.0",
+  "author": "srsholmes",
+  "description": "Turn order, weaknesses and who can hit them in battle; the area's map, the way to go and its chests everywhere else.",
+  "games": [
+    {
+      "steam": 359870
+    }
+  ],
+  "page": "page/index.html",
+  "link": {
+    "listen": "tcp://127.0.0.1:27461",
+    "framing": "lines",
+    "token": true
+  },
+  "install": {
+    "files": [
+      {
+        "from": "game/FFXDS",
+        "to": "FFXDS"
+      }
+    ],
+    "exe": {
+      "replace": "FFX&X-2_LAUNCHER.exe",
+      "with": "FFXDS/FFXDS.exe"
+    }
+  },
+  "permissions": ["game-files:read"]
+}

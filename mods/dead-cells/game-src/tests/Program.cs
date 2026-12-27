@@ -23,6 +23,7 @@ Is("item name", catalog.Items["StartSword"].Name, "Rusty Sword");
 Is("item stats", string.Join(",", catalog.Items["StandardTurret"].Stats), "tactics,brutality");
 Is("a bow counts arrows", catalog.Items["StartBow"].LimitedAmmo, true);
 Is("a sword does not", catalog.Items["StartSword"].LimitedAmmo, false);
+Is("a thrown glaive shows no count, as in the game", catalog.Items["LaserGlaive"].LimitedAmmo, false);
 Is("biome name", catalog.PlaceName("PrisonCourtyard"), "Promenade of the Condemned");
 Is("passage name", catalog.PlaceName("T_Roof"), "Ramparts");
 Is("fork without expansions", catalog.PlaceName("T_AfterBridge"), "Stilt Village, Slumbering Sanctuary");

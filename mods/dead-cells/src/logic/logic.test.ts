@@ -30,6 +30,14 @@ test("a door closes at its limit, and the next one becomes the goal", () => {
   expect(plan.missed[0]?.names).toEqual(["Ramparts", "Ossuary"]);
 });
 
+test("a biome reached through several doors is named once", () => {
+  const forks: Door[] = [
+    { name: "Stilt Village, Slumbering Sanctuary, Graveyard", at: 900, when: "later" },
+    { name: "Stilt Village, Slumbering Sanctuary", at: 900, when: "later" },
+  ];
+  expect(planDoors(forks, 673).target?.names).toEqual(["Stilt Village", "Slumbering Sanctuary", "Graveyard"]);
+});
+
 test("no doors, no goal", () => {
   expect(planDoors([], 10)).toEqual({ target: undefined, others: [], missed: [] });
 });

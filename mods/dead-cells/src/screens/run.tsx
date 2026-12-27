@@ -90,7 +90,8 @@ const EXTRAS: Partial<Record<Item["slot"], string>> = { aspect: "Aspect", backpa
 
 function Gear({ items }: { items: readonly Item[] }) {
   const at = (slot: Item["slot"], pos: number) => items.find((i) => i.slot === slot && i.pos === pos);
-  const main = [at("weapon", 0), at("weapon", 1), at("skill", 0), at("skill", 1)];
+  // The game draws its second skill slot (LT) left of the first (RT).
+  const main = [at("weapon", 0), at("weapon", 1), at("skill", 1), at("skill", 0)];
   const mutations = items.filter((i) => i.slot === "mutation");
   const extras = items.filter((i) => EXTRAS[i.slot]);
   return (

@@ -20,6 +20,7 @@ public sealed class Catalog
     public Catalog(string cdb, Dictionary<string, string> english)
     {
         string English(JToken row) => (english.TryGetValue((string?)row["name"] ?? "", out var e) && e.Length > 0 ? e : (string?)row["name"] ?? (string)row["id"]!).Trim();
+        static bool Tagged(JToken row, string tag) => row["tags"]?.Any(t => (string?)t["tag"] == tag) == true;
         var sheets = ((JArray)JObject.Parse(cdb)["sheets"]!).ToDictionary(s => (string)s["name"]!, s => (JArray)s["lines"]!);
         foreach (var row in sheets["item"])
         {
@@ -28,7 +29,7 @@ public sealed class Catalog
                 English(row),
                 icon == null ? [] : [(int)icon["x"]!, (int)icon["y"]!],
                 [.. new[] { "tier1", "tier2" }.Select(t => (string?)row[t] switch { "Brutality" => "brutality", "Tactic" => "tactics", "Survival" => "survival", _ => null }).OfType<string>()],
-                row["tags"]?.Any(t => (string?)t["tag"] == "LimitedAmmo") == true);
+                Tagged(row, "LimitedAmmo") && !Tagged(row, "DisableVerboseAmmo")); // the second: the game hides the count too, as for a boomerang
         }
         foreach (var row in sheets["level"])
         {

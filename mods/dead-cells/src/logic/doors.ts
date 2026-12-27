@@ -30,7 +30,8 @@ export function planDoors(doors: readonly Door[], time: number): DoorPlan {
     const near = door.when !== "later";
     const key = `${door.at}-${near}`;
     const group = groups.get(key) ?? { names: [], at: door.at, left: Math.max(0, door.at - time), near };
-    if (!group.names.includes(door.name)) group.names.push(door.name);
+    // A passage that forks is named "Stilt Village, Graveyard", so different doors can share a biome.
+    for (const name of door.name.split(", ")) if (!group.names.includes(name)) group.names.push(name);
     groups.set(key, group);
   }
   const sorted = [...groups.values()].sort((a, b) => Number(b.near) - Number(a.near) || a.at - b.at);

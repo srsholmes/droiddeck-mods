@@ -1,0 +1,74 @@
+import { SPELLS } from "../data/spells.ts";
+import type { protocol } from "../protocol.ts";
+import type { Element } from "../protocol.ts";
+import type { TopicData } from "@mods/kit";
+
+export type Battle = Extract<TopicData<typeof protocol, "battle">, { active: true }>;
+export type Party = TopicData<typeof protocol, "party">;
+export type Enemy = Battle["enemies"][number];
+export type Turn = Battle["turns"][number];
+
+const down = (e: { hp: number; status: string[] }) => e.hp === 0 || e.status.includes("ko");
+
+/** The enemy to talk about: under the game's cursor, else the one tapped here, else the next to act, else the biggest. */
+export function pickTarget(battle: Battle, tapped?: number): Enemy | undefined {
+  const up = battle.enemies.filter((e) => !down(e));
+  const at = (slot?: number) => up.find((e) => e.slot === slot);
+  const next = battle.turns.find((t) => t.side === "enemy" && at(t.slot));
+  return at(battle.aim) ?? at(tapped) ?? at(next?.slot) ?? [...up].sort((a, b) => b.maxHp - a.maxHp)[0];
+}
+
+/** Whether the page may tell what an enemy is weak to. */
+export const mayTell = (battle: Battle, enemy: Enemy, when: "always" | "scan") => when === "always" || enemy.scanned || battle.sensor;
+
+/** Nul'd or absorbed beats weak: both bits can be set by gear or the script. */
+export const weakTo = (e: Enemy): Element[] => e.weak.filter((x) => !e.absorbs.includes(x) && !e.immune.includes(x));
+
+/** "now", "next", "in 3 turns"; undefined when the turn list doesn't reach that far. */
+export function whenIs(turns: Turn[], side: Turn["side"], slot: number): { order: number; words: string } | undefined {
+  const order = turns.findIndex((t) => t.side === side && t.slot === slot);
+  return order < 0 ? undefined : { order, words: order === 0 ? "now" : order === 1 ? "next" : `in ${order} turns` };
+}
+
+const CANNOT_CAST = ["ko", "petrify", "silence", "berserk", "confuse", "sleep"];
+
+export type Answer =
+  /** Someone in the fight has a spell for it and the MP. */
+  | { kind: "can"; slot: number; name: string; spell: string; mp: number; when?: string }
+  /** Nobody in the fight, but someone who could be swapped in. */
+  | { kind: "bench"; slot: number; name: string; spell: string; mp: number }
+  | { kind: "nobody" };
+
+/** The strongest spell of these elements that the MP pays for. */
+function spellFor(spells: number[], mp: number, elements: Element[]) {
+  return spells
+    .flatMap((row) => SPELLS[row] ?? [])
+    .filter((s) => elements.includes(s.element) && s.mp <= mp)
+    .sort((a, b) => b.mp - a.mp)[0];
+}
+
+/**
+ * Who can hit the weakness, soonest turn first. It is about spells only: weapons and items are not known here.
+ * undefined: the enemy has no weakness, or who knows which spell is not known yet.
+ */
+export function whoCanHit(battle: Battle, enemy: Enemy, party: Party | undefined): Answer | undefined {
+  const weak = weakTo(enemy);
+  if (!weak.length || !party) return undefined;
+  const can = battle.party.flatMap((p) => {
+    const spell = spellFor(party.members.find((m) => m.slot === p.slot)?.spells ?? [], p.mp, weak);
+    if (!spell || down(p) || p.status.some((s) => CANNOT_CAST.includes(s))) return [];
+    const when = whenIs(battle.turns, "party", p.slot);
+    return {
+      order: when?.order ?? 99,
+      answer: { kind: "can" as const, slot: p.slot, name: p.name, spell: spell.name, mp: spell.mp, ...(when && { when: when.words }) },
+    };
+  });
+  if (can.length) return can.sort((a, b) => a.order - b.order)[0]!.answer;
+  /* an aeon fights alone: nobody can be swapped in */
+  if (battle.party.some((p) => p.slot >= 8)) return { kind: "nobody" };
+  for (const m of party.members) {
+    const spell = !battle.party.some((p) => p.slot === m.slot) && m.hp > 0 && spellFor(m.spells, m.mp, weak);
+    if (spell) return { kind: "bench", slot: m.slot, name: m.name, spell: spell.name, mp: spell.mp };
+  }
+  return { kind: "nobody" };
+}

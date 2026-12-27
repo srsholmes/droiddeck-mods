@@ -1,0 +1,23 @@
+import { PRIMERS, type Primer } from "../data/primers.ts";
+import { ROOMS } from "../data/rooms.ts";
+
+/** "Macalania Woods" and "Central": the game's own name for the area, ours for the part of it. */
+export function placeName(room: number, area?: string): { title: string; part?: string } {
+  const known = ROOMS[room];
+  const [head, part] = known?.split(" · ") ?? [];
+  const title = area || head || "Somewhere in Spira";
+  return part ? { title, part } : known && known !== title && area ? { title, part: known } : { title };
+}
+
+const NUMERALS = "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX XXI XXII XXIII XXIV XXV XXVI".split(" ");
+export interface MissingPrimer extends Primer {
+  numeral: string;
+}
+
+const missing = (found: number): MissingPrimer[] => PRIMERS.flatMap((p, i) => ((found >> i) & 1 ? [] : [{ ...p, numeral: NUMERALS[i]! }]));
+
+/** Primers not found yet that lie in this room. */
+export const primersHere = (found: number, room: number) => missing(found).filter((p) => p.rooms.includes(room));
+
+/** The first one not found that lies somewhere else. It may be ahead in the story, so only for those who asked. */
+export const nextPrimer = (found: number, room: number) => missing(found).find((p) => !p.rooms.includes(room));

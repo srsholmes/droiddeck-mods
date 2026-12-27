@@ -52,6 +52,7 @@ test("bad lines are dropped and named, never shown", () => {
   expect(store.getSnapshot().topics.run?.life).toBe(100);
   expect(store.errors).toHaveLength(5);
   expect(store.errors[1]).toContain("run: life");
+  expect(store.getSnapshot().lastError).toContain("version 2");
   store.dispose();
 });
 

@@ -9,6 +9,8 @@ export interface Snapshot<P extends Protocol> {
   link: LinkState;
   session: string | null;
   topics: { [K in TopicName<P>]?: TopicData<P, K> };
+  /** The newest message that did not match the protocol, in words. */
+  lastError?: string;
 }
 
 export interface CompanionStore<P extends Protocol = Protocol> {
@@ -51,6 +53,7 @@ export function createStore<P extends Protocol>(protocol: P, bridge: DroidDeckBr
       errors.push(msg.error);
       if (errors.length > 50) errors.shift();
       console.error(`[companion] ${msg.error}`);
+      set({ lastError: msg.error });
       return;
     }
     lastAt = now();

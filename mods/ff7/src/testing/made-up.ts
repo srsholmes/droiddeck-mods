@@ -144,7 +144,7 @@ function scripts(): number[] {
 /** Looks straight on: one field unit is one painting pixel, height goes up. */
 const camera = () =>
   new Writer()
-    .u16(4096, 0, 0, 0, -4096 & 0xffff, 0, 0, 0, 0, 0)
+    .u16(4096, 0, 0, 0, -4096 & 0xffff, 0, 0, 0, 1, 0)
     .u32(0, 0, 1000)
     .u32(0)
     .u16(1000).bytes;

@@ -55,15 +55,6 @@
     @apply block h-full;
     transition: width 480ms linear;
   }
-  /* A city at night with a green glow under it, for before the first real painting. */
-  .night {
-    background:
-      radial-gradient(60% 45% at 50% 108%, #3dffb455, transparent 70%),
-      radial-gradient(30% 60% at 50% 100%, #b8ffe02e, transparent 70%),
-      repeating-linear-gradient(90deg, #0000 0 22px, #02060f 22px 40px, #0000 40px 61px, #030816 61px 88px) 0 100% / 100% 34% no-repeat,
-      repeating-linear-gradient(90deg, #0a1730 0 34px, #0d1d3c 34px 57px, #081227 57px 90px) 0 100% / 100% 24% no-repeat,
-      linear-gradient(180deg, #060818 0%, #0b1636 45%, #12434f 82%, #1c7a68 100%);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -71,12 +62,4 @@
     transition: none !important;
     animation: none !important;
   }
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
-  }
-}
-.arrive {
-  animation: arrive 420ms ease-out;
 }

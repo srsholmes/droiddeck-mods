@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { Painting } from "../logic/painting.ts";
+import { Night } from "./night.tsx";
 
 export function PaintingCanvas({ painting, className, style }: { painting: Painting; className?: string; style?: CSSProperties }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -14,5 +15,5 @@ export function Backdrop({ painting, url, className = "" }: { painting?: Paintin
   const fill = `absolute inset-0 h-full w-full object-cover ${className}`;
   if (painting) return <PaintingCanvas painting={painting} className={fill} />;
   if (url) return <img src={url} alt="" className={fill} />;
-  return <div className="night absolute inset-0" />;
+  return <Night />;
 }

@@ -25,7 +25,11 @@ export function FightScreen({ battle, party, tables, names, faces, painting }: P
   const called = battle ? enemyNames(battle) : new Map<number, string>();
   const tip = type && battle ? tipFor(type, party, battle.party, tables) : undefined;
   const caster = tip?.kind === "spell" ? party.find((m) => m.slot === tip.member) : undefined;
-  const others = battle?.enemies.filter((e) => e.hp > 0 && e.slot !== focus?.slot) ?? [];
+  // one button for each other kind; the strongest of a kind stands for it
+  const others = (battle?.types ?? [])
+    .filter((t) => t.type !== focus?.type)
+    .map((t) => ({ kind: t, alive: battle!.enemies.filter((e) => e.type === t.type && e.hp > 0) }))
+    .filter((o) => o.alive.length > 0);
   const live = battle?.party ?? [];
 
   return (
@@ -45,24 +49,25 @@ export function FightScreen({ battle, party, tables, names, faces, painting }: P
       ) : (
         <div className="absolute inset-y-0 left-4 flex flex-col justify-between py-3" style={{ right: RAIL_WIDTH + 4 }}>
           <header>
+            <h1 className="text-[34px] font-bold leading-none">{called.get(focus.slot)}</h1>
             <div className="flex items-start justify-between gap-3">
-              <h1 className="text-[34px] font-bold leading-none">{called.get(focus.slot)}</h1>
-              {others.length > 0 && (
-                <div className="-my-1 flex max-w-[46%] flex-wrap justify-end gap-x-3">
-                  {others.slice(0, 5).map((e) => (
-                    <button key={e.slot} type="button" onClick={() => setTapped(e.slot)} className="min-h-[30px] text-base leading-tight text-muted underline decoration-white/40 underline-offset-4">
-                      {called.get(e.slot)}
-                    </button>
-                  ))}
+              <div className="w-[250px] min-w-0">
+                <p className="mt-0.5 leading-none">
+                  <b className="text-[40px]">{focus.hp.toLocaleString("en")}</b>
+                  <span className="text-xl text-muted"> / {focus.maxHp.toLocaleString("en")}</span>
+                </p>
+                <div className="gauge mt-1 h-3">
+                  <i style={{ width: `${fraction(focus.hp, focus.maxHp) * 100}%`, background: "linear-gradient(#ffc7b0,#ff5b3a 45%,#b81f10)" }} />
                 </div>
-              )}
-            </div>
-            <p className="mt-1 leading-none">
-              <b className="text-[40px]">{focus.hp.toLocaleString("en")}</b>
-              <span className="text-xl text-muted"> / {focus.maxHp.toLocaleString("en")}</span>
-            </p>
-            <div className="gauge mt-1.5 h-3 w-[250px] max-w-full">
-              <i style={{ width: `${fraction(focus.hp, focus.maxHp) * 100}%`, background: "linear-gradient(#ffc7b0,#ff5b3a 45%,#b81f10)" }} />
+              </div>
+              <div className="-mb-6 flex flex-col items-end">
+                {others.map((o) => (
+                  <button key={o.kind.type} type="button" onClick={() => setTapped(o.alive[0]!.slot)} className="min-h-[44px] text-right text-lg leading-tight text-muted underline decoration-white/40 underline-offset-4">
+                    {o.kind.name ?? "Enemy"}
+                    {o.alive.length > 1 && ` x${o.alive.length}`}
+                  </button>
+                ))}
+              </div>
             </div>
           </header>
           <TipWindow tip={tip} type={type} caster={caster && { name: nameOf(caster), face: faces?.[caster.id] }} names={names} />
@@ -96,7 +101,7 @@ function TipWindow({ tip, type, caster, names }: { tip: Tip; type: Battle["types
         <h2 className="text-[32px] font-bold leading-none">{title}</h2>
         <p className="mt-0.5 text-lg font-semibold leading-tight">{line}</p>
         {tip.kind === "spell" && <p className="mt-1 text-base leading-tight text-muted">Weak to {list(lean.weak)}</p>}
-        {warn.slice(0, 2).map((w) => (
+        {warn.slice(0, tip.kind === "spell" ? 1 : 2).map((w) => (
           <p key={w} className="text-base leading-tight text-muted">
             {w}
           </p>
@@ -158,11 +163,11 @@ function Member({ member, now }: { member: Party["members"][number]; now?: Battl
   const bar = limit ? "linear-gradient(#ffd0f0,#ff5fb8 50%,#c02a86)" : ready ? "linear-gradient(#fff6b0,#ffd23c 50%,#d08a12)" : "linear-gradient(#e6fbff,#7fd8ee 50%,#3a93b8)";
   return (
     <div className="min-w-0 max-w-[150px] flex-1">
-      <p className="h-5 text-right text-[15px] font-bold leading-5 text-[#ff9fd8]">{limit && hp > 0 ? "Limit ready" : ""}</p>
       <p className="truncate text-lg font-bold leading-tight">{nameOf(member)}</p>
       <p className={`text-lg leading-tight ${hp === 0 ? "text-danger" : hp <= max / 4 ? "text-accent" : ""}`}>
         {hp}
         <span className="text-[15px] text-muted">/{max}</span>
+        {limit && hp > 0 && <b className="float-right text-base leading-[23px] text-[#ff9fd8]">Limit</b>}
       </p>
       <div className="gauge mt-1">
         <i style={{ width: `${hp > 0 ? fraction(now?.atb ?? 0, 255) * 100 : 0}%`, background: bar }} />

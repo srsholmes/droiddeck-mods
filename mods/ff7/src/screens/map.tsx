@@ -5,6 +5,7 @@ import { labelWidth, LABEL_HEIGHT, placeLabels, viewOf, type Placed } from "../l
 import { markersFor, type Field, type Marker } from "../logic/markers.ts";
 import { PaintingCanvas } from "../parts/canvas.tsx";
 import { Face } from "../parts/face.tsx";
+import { Night } from "../parts/night.tsx";
 import { RAIL_WIDTH } from "../parts/rail.tsx";
 import type { LoadedScene } from "../state/scene.ts";
 import { useSize } from "../state/size.ts";
@@ -52,9 +53,9 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
 
   return (
     <main ref={ref} data-clip className="absolute inset-0 overflow-hidden">
-      <div className="night absolute inset-0" />
+      {!painting && <Night />}
       {painting && (
-        <div key={here!.rev} className="arrive">
+        <div key={here!.rev}>
           <PaintingCanvas painting={painting} className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
           <PaintingCanvas
             painting={painting}

@@ -117,8 +117,8 @@ function Hit({ answer }: { answer: Answer }) {
   return (
     <Bar look="bright" dark={262} className="h-[72px] shrink-0">
       <Pic name={`face:${answer.slot}`} className="absolute -bottom-[5px] left-0.5 h-[84px] drop-shadow-[0_4px_6px_#000b]" />
-      <div className="say min-w-0 flex-1 pl-[86px]">
-        <p className="whitespace-nowrap text-[16px] leading-[19px] text-accent">{line}</p>
+      <div className="say min-w-0 flex-1 pl-[86px] portrait:pr-3">
+        <p className="text-[16px] leading-[19px] text-accent landscape:whitespace-nowrap">{line}</p>
         <p className="text-[26px] leading-[30px]">{answer.spell}</p>
       </div>
       <p className="self-end whitespace-nowrap pr-3.5 text-[#1a2350] portrait:hidden">{answer.mp} MP</p>

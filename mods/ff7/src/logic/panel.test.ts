@@ -19,7 +19,9 @@ test("labels do not cover each other, and at most six are shown", () => {
   const spots = Array.from({ length: 9 }, (_, i) => ({ x: 60 + (i % 3) * 130, y: 80 + Math.floor(i / 3) * 90, text: "Exit", rank: i }));
   const boxes = placeLabels(spots, { x: 0, y: 0, width: 430, height: 405 }, []).flatMap((p) => p.label ?? []);
   expect(boxes).toHaveLength(6);
-  boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => expect(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height).toBe(false)));
+  boxes.forEach((a, i) =>
+    boxes.slice(i + 1).forEach((b) => expect(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height).toBe(false)),
+  );
 });
 
 test("a spot in a corner with no room keeps its dot", () => {

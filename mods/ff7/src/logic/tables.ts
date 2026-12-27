@@ -35,7 +35,10 @@ export function readTables(kernel: { attacks?: string; materia?: string }): Tabl
   const materia = records(new Bytes(fromBase64(kernel.materia)), 20).map((r) => {
     const type = r.u8(0x0d) & 15;
     return {
-      levels: [0, 2, 4, 6].map((o) => r.u16(o)).filter((v) => v !== 0xffff).map((v) => v * 100),
+      levels: [0, 2, 4, 6]
+        .map((o) => r.u16(o))
+        .filter((v) => v !== 0xffff)
+        .map((v) => v * 100),
       kind: type === 9 ? ("magic" as const) : type === 10 ? ("all magic" as const) : type === 11 ? ("summon" as const) : ("other" as const),
       teaches: [0, 1, 2, 3, 4, 5].map((k) => (r.u8(0x0e + k) === 0xff ? undefined : r.u8(0x0e + k))),
     };

@@ -80,12 +80,25 @@ function paintingSections(): { palette: number[]; painting: number[] } {
       }
       where.push(tiles.get(key)!);
     }
-  const colours = new Writer().u32(12 + 512).u16(0, 480, 256, 1).u16(0, ...palette.keys());
+  const colours = new Writer()
+    .u32(12 + 512)
+    .u16(0, 480, 256, 1)
+    .u16(0, ...palette.keys());
   while (colours.bytes.length < 12 + 512) colours.u16(0);
-  const w = new Writer().u16(0, 1).u8(1).text("PALETTE").text("", 24).text("BACK").u16(WIDTH, HEIGHT, cols * rows, 1).u16(0, 0);
+  const w = new Writer()
+    .u16(0, 1)
+    .u8(1)
+    .text("PALETTE")
+    .text("", 24)
+    .text("BACK")
+    .u16(WIDTH, HEIGHT, cols * rows, 1)
+    .u16(0, 0);
   where.forEach((n, i) => {
     w.pair((i % cols) * 16 - WIDTH / 2, Math.floor(i / cols) * 16 - HEIGHT / 2);
-    w.u32(0).u16((n & 15) * 16, ((n & 255) >> 4) * 16, 0, 0, 16, 16, 0, 0).u8(0, 0, 0, 0).u16(0, n >> 8, 0, 0);
+    w.u32(0)
+      .u16((n & 15) * 16, ((n & 255) >> 4) * 16, 0, 0, 16, 16, 0, 0)
+      .u8(0, 0, 0, 0)
+      .u16(0, n >> 8, 0, 0);
     w.text("", 16);
   });
   w.text("", 40).text("TEXTURE");
@@ -135,7 +148,11 @@ function scripts(): number[] {
     code.push(...(e.ok ?? [RET]));
     table.u16(main, ...Array<number>(31).fill(ok));
   }
-  const w = new Writer().u16(0).u8(entities.length, 3).u16(at + code.length, 0).text("", 24);
+  const w = new Writer()
+    .u16(0)
+    .u8(entities.length, 3)
+    .u16(at + code.length, 0)
+    .text("", 24);
   for (const e of entities) w.text(e.name, 8);
   w.bytes.push(...table.bytes, ...code);
   return w.u16(0).bytes;

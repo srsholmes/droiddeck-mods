@@ -8,7 +8,19 @@ const raw = madeUpTables();
 const b64 = (u: Uint8Array) => Buffer.from(u).toString("base64");
 const tables = readTables({ attacks: b64(raw.attacks), materia: b64(raw.materia) })!;
 const enemy = (elements: [number, number][], more: Partial<EnemyType> = {}): EnemyType => ({ type: 0, name: "Walker", level: 1, elements, loot: [], ...more });
-const member = (slot: number, materia: [number, number, number][], mp = 99): Party["members"][number] => ({ slot, id: slot, level: 9, hp: 100, maxHp: 100, mp, maxMp: 99, limit: 0, weapon: 0, armour: 0, materia });
+const member = (slot: number, materia: [number, number, number][], mp = 99): Party["members"][number] => ({
+  slot,
+  id: slot,
+  level: 9,
+  hp: 100,
+  maxHp: 100,
+  mp,
+  maxMp: 99,
+  limit: 0,
+  weapon: 0,
+  armour: 0,
+  materia,
+});
 const [FIRE, ICE, LIGHTNING] = [0, 1, 2];
 
 test("materia teach by AP", () => {
@@ -20,10 +32,18 @@ test("materia teach by AP", () => {
 
 test("picks the strongest spell on the weak point that someone can pay for", () => {
   const weak = enemy([[LIGHTNING, 2]]);
-  expect(tipFor(weak, [member(0, [[0, 51, 0]]), member(1, [[0, 51, 2500]])], [], tables)).toMatchObject({ kind: "spell", attack: 34, member: 1, element: "Lightning" });
+  expect(tipFor(weak, [member(0, [[0, 51, 0]]), member(1, [[0, 51, 2500]])], [], tables)).toMatchObject({
+    kind: "spell",
+    attack: 34,
+    member: 1,
+    element: "Lightning",
+  });
   expect(tipFor(weak, [member(0, [[0, 51, 0]]), member(1, [[0, 51, 2500]], 10)], [], tables)).toMatchObject({ attack: 33 });
   // MP and HP of the fight count, not those of the save
-  expect(tipFor(weak, [member(0, [[0, 51, 0]])], [{ slot: 0, hp: 0, maxHp: 100, mp: 99, atb: 0 }], tables)).toEqual({ kind: "nobody", elements: ["Lightning"] });
+  expect(tipFor(weak, [member(0, [[0, 51, 0]])], [{ slot: 0, hp: 0, maxHp: 100, mp: 99, atb: 0 }], tables)).toEqual({
+    kind: "nobody",
+    elements: ["Lightning"],
+  });
   expect(tipFor(weak, [member(0, [[0, 51, 0]])], [{ slot: 0, hp: 50, maxHp: 100, mp: 1, atb: 0 }], tables)).toMatchObject({ kind: "nobody" });
 });
 

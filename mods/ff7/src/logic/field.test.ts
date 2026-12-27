@@ -17,7 +17,8 @@ const vars = (...bits: number[]) => {
   for (const b of bits) v[b >> 3]! |= 1 << (b & 7);
   return v;
 };
-const texts = (f: Field, v: Uint8Array, places = new Map<number, string>()) => markersFor(plan, project, f, v, undefined, places).map((m) => `${m.kind}: ${m.text}`);
+const texts = (f: Field, v: Uint8Array, places = new Map<number, string>()) =>
+  markersFor(plan, project, f, v, undefined, places).map((m) => `${m.kind}: ${m.text}`);
 
 test("reads things, doors and save points from the scripts", () => {
   expect(plan.things).toEqual([

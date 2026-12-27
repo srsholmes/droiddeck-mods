@@ -10,7 +10,10 @@ export const RAIL_WIDTH = 104;
 /** FF7's menu on the right. The hand says "here", and nothing else on the page uses it. */
 export function Rail({ active, onChange }: { active: TabKey; onChange: (key: TabKey) => void }) {
   return (
-    <nav className="absolute inset-y-0 right-0 z-10 flex flex-col justify-around bg-gradient-to-r from-transparent via-black/60 to-black/80" style={{ width: RAIL_WIDTH }}>
+    <nav
+      className="absolute inset-y-0 right-0 z-10 flex flex-col justify-around bg-gradient-to-r from-transparent via-black/60 to-black/80"
+      style={{ width: RAIL_WIDTH }}
+    >
       {TABS.map((tab) => {
         const on = tab.key === active;
         return (

@@ -49,7 +49,9 @@ export function App() {
 
   if (link === "waiting" || link === "port_busy" || !hello) {
     const [title, text] =
-      link === "port_busy" ? ["The link is taken", "Close other companion apps, then start the game again"] : ["Waiting for the game", "Start it on the top screen, with 7th Heaven"];
+      link === "port_busy"
+        ? ["The link is taken", "Close other companion apps, then start the game again"]
+        : ["Waiting for the game", "Start it on the top screen, with 7th Heaven"];
     return <TitleScreen title={title} text={text} steps={steps} kept={kept} />;
   }
   if (!hello.supported) {

@@ -49,7 +49,7 @@ export function unpackLzs(b: Bytes): Bytes {
     }
     out[n++] = v;
   };
-  for (let i = 4; i < end; ) {
+  for (let i = 4; i < end;) {
     const flags = b.u8(i++);
     for (let k = 0; k < 8 && i < end; k++) {
       if ((flags >> k) & 1) push(b.u8(i++));

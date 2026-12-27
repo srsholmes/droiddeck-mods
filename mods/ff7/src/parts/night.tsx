@@ -39,7 +39,7 @@ function dice(seed: number) {
 function roofs(seed: number, base: number, rise: number, step: number): [number, number, number][] {
   const roll = dice(seed);
   const out: [number, number, number][] = [];
-  for (let x = -10; x < 550; ) {
+  for (let x = -10; x < 550;) {
     const w = step * (0.6 + roll());
     const middle = Math.max(0, 1 - Math.abs(x + w / 2 - 270) / 250);
     out.push([x, base - rise * middle * middle - roll() * 34, w]);

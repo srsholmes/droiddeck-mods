@@ -35,8 +35,8 @@ export function FightScreen({ battle, party, tables, names, faces, painting }: P
   return (
     <main className="absolute inset-0">
       <div data-clip className="absolute inset-0 overflow-hidden">
-        <Backdrop painting={painting} className="scale-105 blur-[2px] brightness-75 saturate-[1.2]" />
-        <div className="absolute inset-0 bg-[radial-gradient(420px_360px_at_78%_40%,#4a7fb055,#0000_70%),linear-gradient(90deg,#000b,#0006_55%,#0003)]" />
+        <Backdrop painting={painting} className="scale-105 blur-[1px] brightness-110 saturate-[1.2]" />
+        <div className="absolute inset-0 bg-[radial-gradient(420px_360px_at_78%_40%,#4a7fb055,#0000_70%),linear-gradient(90deg,#000b,#0005_55%,#0000)]" />
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 via-40% to-transparent" />
       </div>
       {!focus || !type || !tip ? (
@@ -62,7 +62,12 @@ export function FightScreen({ battle, party, tables, names, faces, painting }: P
               </div>
               <div className="-mb-6 flex flex-col items-end">
                 {others.map((o) => (
-                  <button key={o.kind.type} type="button" onClick={() => setTapped(o.alive[0]!.slot)} className="min-h-[44px] text-right text-lg leading-tight text-muted underline decoration-white/40 underline-offset-4">
+                  <button
+                    key={o.kind.type}
+                    type="button"
+                    onClick={() => setTapped(o.alive[0]!.slot)}
+                    className="min-h-[44px] whitespace-nowrap text-right text-lg leading-tight text-muted underline decoration-white/40 underline-offset-4"
+                  >
                     {o.kind.name ?? "Enemy"}
                     {o.alive.length > 1 && ` x${o.alive.length}`}
                   </button>
@@ -93,7 +98,11 @@ function TipWindow({ tip, type, caster, names }: { tip: Tip; type: Battle["types
         : tip.kind === "unknown"
           ? [list(tip.elements), "It is weak to this"]
           : ["No weak point", "Use your strongest"];
-  const warn = [lean.heals.length && `${list(lean.heals)} heals it`, lean.none.length && `${list(lean.none)} does nothing`, lean.half.length && `${list(lean.half)} only does half`].filter(Boolean) as string[];
+  const warn = [
+    lean.heals.length && `${list(lean.heals)} heals it`,
+    lean.none.length && `${list(lean.none)} does nothing`,
+    lean.half.length && `${list(lean.half)} only does half`,
+  ].filter(Boolean) as string[];
   return (
     <section data-clip className="window relative w-[330px] max-w-full overflow-hidden px-4 py-2">
       <div className={caster?.face ? "pr-[104px]" : ""}>
@@ -107,7 +116,13 @@ function TipWindow({ tip, type, caster, names }: { tip: Tip; type: Battle["types
           </p>
         ))}
       </div>
-      {caster?.face && <img src={caster.face} alt="" className="absolute bottom-0 right-1 w-[108px] [mask-image:linear-gradient(90deg,#0000_2%,#000_26%)] [-webkit-mask-image:linear-gradient(90deg,#0000_2%,#000_26%)]" />}
+      {caster?.face && (
+        <img
+          src={caster.face}
+          alt=""
+          className="absolute bottom-0 right-1 w-[108px] [mask-image:linear-gradient(90deg,#0000_2%,#000_26%)] [-webkit-mask-image:linear-gradient(90deg,#0000_2%,#000_26%)]"
+        />
+      )}
     </section>
   );
 }
@@ -160,14 +175,20 @@ function Member({ member, now }: { member: Party["members"][number]; now?: Battl
   const max = now?.maxHp ?? member.maxHp;
   const limit = member.limit >= 255;
   const ready = (now?.atb ?? 0) >= 255;
-  const bar = limit ? "linear-gradient(#ffd0f0,#ff5fb8 50%,#c02a86)" : ready ? "linear-gradient(#fff6b0,#ffd23c 50%,#d08a12)" : "linear-gradient(#e6fbff,#7fd8ee 50%,#3a93b8)";
+  const bar = limit
+    ? "linear-gradient(#ffd0f0,#ff5fb8 50%,#c02a86)"
+    : ready
+      ? "linear-gradient(#fff6b0,#ffd23c 50%,#d08a12)"
+      : "linear-gradient(#e6fbff,#7fd8ee 50%,#3a93b8)";
   return (
     <div className="min-w-0 max-w-[150px] flex-1">
       <p className="truncate text-lg font-bold leading-tight">{nameOf(member)}</p>
-      <p className={`text-lg leading-tight ${hp === 0 ? "text-danger" : hp <= max / 4 ? "text-accent" : ""}`}>
-        {hp}
-        <span className="text-[15px] text-muted">/{max}</span>
-        {limit && hp > 0 && <b className="float-right text-base leading-[23px] text-[#ff9fd8]">Limit</b>}
+      <p className={`flex flex-wrap items-baseline justify-between text-lg leading-tight ${hp === 0 ? "text-danger" : hp <= max / 4 ? "text-accent" : ""}`}>
+        <span>
+          {hp}
+          <span className="text-[15px] text-muted">/{max}</span>
+        </span>
+        {limit && hp > 0 && <b className="text-base text-[#ff9fd8]"> Limit</b>}
       </p>
       <div className="gauge mt-1">
         <i style={{ width: `${hp > 0 ? fraction(now?.atb ?? 0, 255) * 100 : 0}%`, background: bar }} />

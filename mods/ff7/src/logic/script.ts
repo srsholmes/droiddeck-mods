@@ -101,7 +101,7 @@ export function readPlan(scene: Scene): FieldPlan {
     return [from, to];
   };
   function* walk([from, to]: [number, number]): Generator<number> {
-    for (let p = from; p < to; ) {
+    for (let p = from; p < to;) {
       const n = opLength(b!, p, to);
       if (p + n > to) return;
       yield p;

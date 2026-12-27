@@ -22,7 +22,11 @@ export interface Seen {
 export function progress(s: Seen): Step[] {
   const linked = s.link === "connected" || s.link === "stale";
   const known = linked && s.hello?.supported === true;
-  const step = (label: string, done: boolean, ready: boolean, note?: string, failed = false): Step => ({ label, state: failed ? "failed" : done ? "done" : ready ? "now" : "later", note });
+  const step = (label: string, done: boolean, ready: boolean, note?: string, failed = false): Step => ({
+    label,
+    state: failed ? "failed" : done ? "done" : ready ? "now" : "later",
+    note,
+  });
   return [
     step("Page open", true, true),
     step(
@@ -32,9 +36,21 @@ export function progress(s: Seen): Step[] {
       linked && s.hello ? `helper ${s.hello.helper}` : s.link === "port_busy" ? "another companion uses the port" : "only the 7th Heaven start works",
       s.link === "port_busy",
     ),
-    step("Game version known", known, linked, s.hello && `${s.hello.supported ? "1.02 US" : "not supported"}, ${s.hello.checks} of ${s.hello.checksOf} checks`, s.hello?.supported === false),
+    step(
+      "Game version known",
+      known,
+      linked,
+      s.hello && `${s.hello.supported ? "1.02 US" : "not supported"}, ${s.hello.checks} of ${s.hello.checksOf} checks`,
+      s.hello?.supported === false,
+    ),
     step("First data", known && s.hasParty, known, known && !s.hasParty ? (s.mode ? "load a save" : undefined) : undefined),
-    step("Painting", s.painting === "ok", known && s.hasParty, s.painting === "ok" || !s.painting ? undefined : s.painting, !!s.painting && s.painting !== "ok"),
+    step(
+      "Painting",
+      s.painting === "ok",
+      known && s.hasParty,
+      s.painting === "ok" || !s.painting ? undefined : s.painting,
+      !!s.painting && s.painting !== "ok",
+    ),
     step("Names from the game's files", s.names === "ok", linked, s.names === "ok" || !s.names ? undefined : s.names, !!s.names && s.names !== "ok"),
   ];
 }

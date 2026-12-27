@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { stretchAt } from "../data/missables.ts";
 import type { Names } from "../logic/archive.ts";
 import { labelWidth, LABEL_HEIGHT, placeLabels, viewOf, type Placed } from "../logic/layout.ts";
@@ -42,12 +42,24 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
 
   const title = place ?? "Somewhere new";
   const pin = you && on(you);
-  const spots = markers.map((m) => ({ ...on(m), text: m.text, rank: RANK[m.kind], kind: m.kind })).filter((s) => s.x > 6 && s.x < panel.width - RAIL_WIDTH + 30 && s.y > 6 && s.y < panel.height - 6);
+  const spots = markers
+    .map((m) => ({ ...on(m), text: m.text, rank: RANK[m.kind], kind: m.kind }))
+    .filter((s) => s.x > 6 && s.x < panel.width - RAIL_WIDTH + 30 && s.y > 6 && s.y < panel.height - 6);
   const placed = placeLabels(spots, { x: 6, y: 6, width: panel.width - RAIL_WIDTH - 6, height: panel.height - 12 }, [
     { x: 0, y: 0, width: title.length * 17 + 24, height: 54 },
     { x: 0, y: panel.height - 72, width: panel.width - RAIL_WIDTH, height: 72 },
     ...(pin ? [{ x: pin.x - 29, y: pin.y - 64, width: 58, height: 68 }] : []),
   ]) as (Placed & { kind: Marker["kind"] })[];
+  /** Everything that belongs to the scene slides together when the view follows you. A new scene or panel size starts afresh. */
+  const scrolling = (children: ReactNode) => (
+    <div
+      key={`${here?.rev} ${panel.width} ${panel.height}`}
+      className="absolute left-0 top-0 transition-transform duration-500 ease-linear"
+      style={{ transform: `translate(${view.x}px, ${view.y}px)` }}
+    >
+      {children}
+    </div>
+  );
   const left = markers.filter((m) => m.kind === "take").reduce((n, m) => n + (/^\d+ things$/.test(m.text) ? parseInt(m.text) : 1), 0);
   const stretch = stretchAt(moment);
 
@@ -55,60 +67,79 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
     <main ref={ref} data-clip className="absolute inset-0 overflow-hidden">
       {!painting && <Night />}
       {painting && (
-        <div key={here!.rev}>
-          <PaintingCanvas painting={painting} className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
-          <PaintingCanvas
-            painting={painting}
-            className="absolute max-w-none brightness-125 contrast-105 saturate-[1.15] transition-transform duration-500 ease-linear"
-            style={{
-              left: 0,
-              top: 0,
-              width: size.width * view.scale,
-              height: size.height * view.scale,
-              transform: `translate(${view.x - (size.width * view.scale) / 2}px, ${view.y - (size.height * view.scale) / 2}px)`,
-            }}
-          />
-        </div>
+        <PaintingCanvas key={`blur ${here!.rev}`} painting={painting} className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
       )}
-      {!painting && plan && (
-        <svg className="absolute inset-0 h-full w-full" aria-label="Floor plan">
-          <g transform={`translate(${view.x} ${view.y}) scale(${view.scale})`}>
-            <path d={plan.path} fill="#3f63e0" stroke="#9fd8ff" strokeWidth={1.2 / view.scale} fillOpacity="0.7" />
-          </g>
-        </svg>
+      {scrolling(
+        <>
+          {painting && (
+            <PaintingCanvas
+              painting={painting}
+              className="absolute max-w-none brightness-125 contrast-105 saturate-[1.15]"
+              style={{
+                left: (-size.width * view.scale) / 2,
+                top: (-size.height * view.scale) / 2,
+                width: size.width * view.scale,
+                height: size.height * view.scale,
+              }}
+            />
+          )}
+          {!painting && plan && (
+            <svg className="absolute left-0 top-0 h-px w-px overflow-visible" aria-label="Floor plan">
+              <path d={plan.path} transform={`scale(${view.scale})`} fill="#3f63e0" stroke="#9fd8ff" strokeWidth={1.2 / view.scale} fillOpacity="0.7" />
+            </svg>
+          )}
+        </>,
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent via-30% to-black/70" />
-      <svg className="absolute inset-0 h-full w-full" aria-hidden>
-        {placed.map((s, i) => (
-          <g key={i}>
-            {s.label && <Leader spot={s} />}
-            <circle cx={s.x} cy={s.y} r="6.5" fill={COLOUR[s.kind]} stroke="#000" strokeWidth="2" />
-          </g>
-        ))}
-      </svg>
-      {placed.map(
-        (s, i) =>
-          s.label && (
-            <b key={i} className="absolute whitespace-nowrap text-center text-xl leading-[26px]" style={{ left: s.label.x, top: s.label.y, width: labelWidth(s.text), height: LABEL_HEIGHT, color: COLOUR[s.kind] }}>
-              {s.text}
-            </b>
-          ),
-      )}
-      {pin && (
-        <div className="absolute left-0 top-0 transition-transform duration-500 ease-linear" style={{ transform: `translate(${pin.x - 25}px, ${pin.y - 60}px)` }}>
-          <div className="h-[50px] w-[50px] overflow-hidden rounded-full border-[3px] border-[#eef1f7] bg-[#23336e] shadow-[0_0_0_2px_#000a,0_5px_12px_#000c]">
-            <Face url={leader.face} name={leader.name} className={leader.face ? "mx-auto w-[46px] max-w-none -translate-y-0.5" : "h-full w-full"} />
-          </div>
-          <svg viewBox="0 0 18 12" className="mx-auto -mt-0.5 h-3 w-[18px]" aria-hidden>
-            <path d="M1 0H17L9 11Z" fill="#eef1f7" stroke="#000" strokeWidth="1.2" />
+      {scrolling(
+        <>
+          <svg className="absolute left-0 top-0 h-px w-px overflow-visible" aria-hidden>
+            <g transform={`translate(${-view.x} ${-view.y})`}>
+              {placed.map((s, i) => (
+                <g key={i}>
+                  {s.label && <Leader spot={s} />}
+                  <circle cx={s.x} cy={s.y} r="6.5" fill={COLOUR[s.kind]} stroke="#000" strokeWidth="2" />
+                </g>
+              ))}
+            </g>
           </svg>
-        </div>
+          {placed.map(
+            (s, i) =>
+              s.label && (
+                <b
+                  key={i}
+                  className="absolute whitespace-nowrap text-center text-xl leading-[26px]"
+                  style={{ left: s.label.x - view.x, top: s.label.y - view.y, width: labelWidth(s.text), height: LABEL_HEIGHT, color: COLOUR[s.kind] }}
+                >
+                  {s.text}
+                </b>
+              ),
+          )}
+          {pin && (
+            <div
+              className="absolute left-0 top-0 transition-transform duration-500 ease-linear"
+              style={{ transform: `translate(${pin.x - view.x - 25}px, ${pin.y - view.y - 60}px)` }}
+            >
+              <div className="h-[50px] w-[50px] overflow-hidden rounded-full border-[3px] border-[#eef1f7] bg-[#23336e] shadow-[0_0_0_2px_#000a,0_5px_12px_#000c]">
+                <Face url={leader.face} name={leader.name} className={leader.face ? "mx-auto w-[46px] max-w-none -translate-y-0.5" : "h-full w-full"} />
+              </div>
+              <svg viewBox="0 0 18 12" className="mx-auto -mt-0.5 h-3 w-[18px]" aria-hidden>
+                <path d="M1 0H17L9 11Z" fill="#eef1f7" stroke="#000" strokeWidth="1.2" />
+              </svg>
+            </div>
+          )}
+        </>,
       )}
       <h1 className="absolute left-4 top-3 text-4xl font-bold leading-none" style={{ maxWidth: panel.width - RAIL_WIDTH - 20 }}>
         {title}
       </h1>
       <div className="absolute bottom-3 left-3 flex justify-center" style={{ right: RAIL_WIDTH }}>
-        <button type="button" disabled={!stretch} onClick={() => setClosing(true)} className="window min-h-[44px] px-4 py-1.5 text-lg font-semibold leading-tight">
+        <button
+          type="button"
+          disabled={!stretch}
+          onClick={() => setClosing(true)}
+          className="window min-h-[44px] px-4 py-1.5 text-lg font-semibold leading-tight"
+        >
           <Summary here={here} left={left} />
           {stretch && (
             <span className="block text-danger">
@@ -118,7 +149,12 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
         </button>
       </div>
       {closing && stretch && (
-        <button type="button" onClick={() => setClosing(false)} className="absolute inset-y-0 left-0 z-20 flex items-center bg-black/60 p-3 text-left" style={{ right: RAIL_WIDTH }}>
+        <button
+          type="button"
+          onClick={() => setClosing(false)}
+          className="absolute inset-y-0 left-0 z-20 flex items-center bg-black/60 p-3 text-left"
+          style={{ right: RAIL_WIDTH }}
+        >
           <span className="window block max-h-full w-full overflow-y-auto px-4 py-2.5">
             <span className="block text-lg font-bold text-danger">{stretch.before}</span>
             {stretch.things.map((t) => (

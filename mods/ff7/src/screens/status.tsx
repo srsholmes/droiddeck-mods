@@ -9,7 +9,9 @@ export function Steps({ steps }: { steps: Step[] }) {
     <ol className="space-y-1 text-[17px] leading-tight">
       {steps.map((s) => (
         <li key={s.label} className="flex items-baseline gap-2">
-          <b className={`w-[58px] shrink-0 text-right text-[15px] ${s.state === "done" ? "text-[#8ff0a8]" : s.state === "failed" ? "text-danger" : s.state === "now" ? "text-accent" : "text-muted"}`}>
+          <b
+            className={`w-[58px] shrink-0 text-right text-[15px] ${s.state === "done" ? "text-[#8ff0a8]" : s.state === "failed" ? "text-danger" : s.state === "now" ? "text-accent" : "text-muted"}`}
+          >
             {s.state === "done" ? "OK" : s.state === "failed" ? "Failed" : s.state === "now" ? "Waiting" : "Later"}
           </b>
           <span className={s.state === "later" ? "text-muted" : ""}>

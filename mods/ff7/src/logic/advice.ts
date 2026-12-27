@@ -7,7 +7,23 @@ export type Battle = TopicData<typeof protocol, "battle">;
 export type Party = TopicData<typeof protocol, "party">;
 export type EnemyType = Battle["types"][number];
 
-const ELEMENTS = ["Fire", "Ice", "Lightning", "Earth", "Poison", "Gravity", "Water", "Wind", "Holy", "Healing", "Cutting", "Hitting", "Punching", "Shooting", "Shouting"];
+const ELEMENTS = [
+  "Fire",
+  "Ice",
+  "Lightning",
+  "Earth",
+  "Poison",
+  "Gravity",
+  "Water",
+  "Wind",
+  "Holy",
+  "Healing",
+  "Cutting",
+  "Hitting",
+  "Punching",
+  "Shooting",
+  "Shouting",
+];
 /** Elements a spell or summon can have. */
 const MAGIC_ELEMENTS = 9;
 

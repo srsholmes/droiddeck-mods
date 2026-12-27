@@ -15,7 +15,18 @@ const dir = mkdtempSync(join(tmpdir(), "ff7-reader-"));
 const HEAP = 0x10000000;
 
 beforeAll(() => {
-  execFileSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-fsanitize=undefined", "-fno-sanitize-recover", "-o", join(dir, "harness"), join(src, "test/harness.c"), join(src, "reader.c")]);
+  execFileSync("cc", [
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-fsanitize=undefined",
+    "-fno-sanitize-recover",
+    "-o",
+    join(dir, "harness"),
+    join(src, "test/harness.c"),
+    join(src, "reader.c"),
+  ]);
 }, 60_000);
 afterAll(() => rmSync(dir, { recursive: true }));
 
@@ -64,13 +75,31 @@ const mode = (m: number) => poke(0xcbf9dc, u16(m));
 test("says nothing about a save until a game is under way", () => {
   const [title, field] = run(...save, mode(20), "sample 0", mode(1), "sample 500");
   expect(title!.map((m) => m.t)).toEqual(["mode"]);
-  expect(find(field, "party")).toMatchObject({ moment: 100, gil: 1234, place: "Platform", members: [{ slot: 0, name: 'Cl"oud', level: 7, hp: 300, maxHp: 357, limit: 255, materia: [[1, 51, 300]] }] });
+  expect(find(field, "party")).toMatchObject({
+    moment: 100,
+    gil: 1234,
+    place: "Platform",
+    members: [{ slot: 0, name: 'Cl"oud', level: 7, hp: 300, maxHp: 357, limit: 255, materia: [[1, 51, 300]] }],
+  });
 });
 
 test("sends a scene once, in two halves, when it has stood still for two samples", () => {
   const file = madeUpFile();
   const scene = [poke(0xcc15d0, u16(150)), poke(0xcff594, u32(HEAP + 64)), poke(HEAP + 64, file)];
-  const samples = run(...save, ...scene, mode(1), "sample 0", "sample 500", "sample 1000", poke(0xcff594, u32(HEAP + 0x200000)), poke(HEAP + 0x200000, file), "sample 1500", "sample 2000", "free", "sample 2500");
+  const samples = run(
+    ...save,
+    ...scene,
+    mode(1),
+    "sample 0",
+    "sample 500",
+    "sample 1000",
+    poke(0xcff594, u32(HEAP + 0x200000)),
+    poke(HEAP + 0x200000, file),
+    "sample 1500",
+    "sample 2000",
+    "free",
+    "sample 2500",
+  );
   expect(samples.map((s) => !!find(s, "sceneA"))).toEqual([false, true, false, false, false, false]);
   expect(samples.map((s) => find(s, "field")!.rev)).toEqual([undefined, 1, 1, 1, 1, undefined]);
   const joined = joinScene(find(samples[1], "sceneA") as unknown as ScenePart, find(samples[1], "sceneB") as unknown as ScenePart);
@@ -79,19 +108,41 @@ test("sends a scene once, in two halves, when it has stood still for two samples
 
 test("a wild pointer or a half-loaded scene sends no scene", () => {
   const file = madeUpFile();
-  for (const at of [0, 12, 0xfffffff0, HEAP + 0x3fffff]) expect(find(run(...save, poke(0xcff594, u32(at)), mode(1), "sample 0", "sample 500")[1], "sceneA")).toBeUndefined();
+  for (const at of [0, 12, 0xfffffff0, HEAP + 0x3fffff])
+    expect(find(run(...save, poke(0xcff594, u32(at)), mode(1), "sample 0", "sample 500")[1], "sceneA")).toBeUndefined();
   file[7] = 0xff; // a section far outside the file
   expect(find(run(...save, poke(0xcff594, u32(HEAP)), poke(HEAP, file), mode(1), "sample 0", "sample 500")[1], "sceneA")).toBeUndefined();
 });
 
 test("reads you, the models on view and the lines that are off", () => {
-  const model = (x: number, y: number, on: number) => [...Array(12).fill(0), ...u32(x * 4096, y * 4096, 0), ...Array(0x62 - 24).fill(0), on, ...Array(0x88 - 0x63).fill(0)];
-  const [s] = run(...save, poke(0xcc0b60, u32(HEAP)), poke(HEAP, [...model(-10, 25, 1), ...model(5, 5, 0)]), poke(0xcff73e, u16(2)), poke(0xcbf600, Array(64).fill(0xff)), poke(0xcbf603, [0]), poke(0xcc088c, u16(1)), mode(1), "sample 0");
+  const model = (x: number, y: number, on: number) => [
+    ...Array(12).fill(0),
+    ...u32(x * 4096, y * 4096, 0),
+    ...Array(0x62 - 24).fill(0),
+    on,
+    ...Array(0x88 - 0x63).fill(0),
+  ];
+  const [s] = run(
+    ...save,
+    poke(0xcc0b60, u32(HEAP)),
+    poke(HEAP, [...model(-10, 25, 1), ...model(5, 5, 0)]),
+    poke(0xcff73e, u16(2)),
+    poke(0xcbf600, Array(64).fill(0xff)),
+    poke(0xcbf603, [0]),
+    poke(0xcc088c, u16(1)),
+    mode(1),
+    "sample 0",
+  );
   expect(find(s, "field")).toMatchObject({ you: [-10, 25, 0], shown: [0], linesOff: [3] });
 });
 
 test("reads a fight, with the HP the game shows and not the one that spoils the hit", () => {
-  const actor = (i: number, type: number, hp: number, max: number) => [poke(0x9ab0dc + 0x68 * i, [0, 0, 0, 0, 0, 0, 0, 0, type]), poke(0x9ab0dc + 0x68 * i + 0x28, u16(40, 50)), poke(0x9ab0dc + 0x68 * i + 0x2c, u32(hp, max))].join("\n");
+  const actor = (i: number, type: number, hp: number, max: number) =>
+    [
+      poke(0x9ab0dc + 0x68 * i, [0, 0, 0, 0, 0, 0, 0, 0, type]),
+      poke(0x9ab0dc + 0x68 * i + 0x28, u16(40, 50)),
+      poke(0x9ab0dc + 0x68 * i + 0x2c, u32(hp, max)),
+    ].join("\n");
   const shown = (i: number, hp: number) => poke(0x9a8b14 + 0x44 * i + 0x38, u16(hp));
   const record = Array(0xb8).fill(0xff);
   toFf7("Air Buster").forEach((c, i) => (record[i] = c));
@@ -101,7 +152,23 @@ test("reads a fight, with the HP the game shows and not the one that spoils the 
   record.splice(0x88, 1, 63);
   record.splice(0x8c, 2, ...u16(257));
   record[0xa2] = 40;
-  const samples = run(...save, poke(0x9ab0ba, u16(0x30)), actor(0, 0, 200, 357), actor(4, 0, 700, 1200), actor(5, 0, 60000, 88000), poke(0x9a8e9c, record), shown(0, 250), poke(0x9a8b14, u16(0xffff)), shown(4, 860), shown(5, 62000), mode(2), "sample 0", "sample 2000", mode(1), "sample 2500");
+  const samples = run(
+    ...save,
+    poke(0x9ab0ba, u16(0x30)),
+    actor(0, 0, 200, 357),
+    actor(4, 0, 700, 1200),
+    actor(5, 0, 60000, 88000),
+    poke(0x9a8e9c, record),
+    shown(0, 250),
+    poke(0x9a8b14, u16(0xffff)),
+    shown(4, 860),
+    shown(5, 62000),
+    mode(2),
+    "sample 0",
+    "sample 2000",
+    mode(1),
+    "sample 2500",
+  );
   expect(find(samples[0], "battle")).toMatchObject({ enemies: [{ hp: 700 }, { hp: 60000 }] });
   expect(find(samples[1], "battle")).toMatchObject({
     party: [{ slot: 0, hp: 250, maxHp: 357, mp: 40, atb: 255 }],
@@ -127,7 +194,8 @@ test("the DLL is 32-bit and sends every msacm32 function to the system copy", ()
   expect(b.u16(pe + 4)).toBe(0x14c);
   const tables = pe + 24 + b.u16(pe + 20);
   const offset = (rva: number) => {
-    for (let s = tables; s < tables + 40 * b.u16(pe + 6); s += 40) if (rva >= b.u32(s + 12) && rva < b.u32(s + 12) + b.u32(s + 16)) return rva - b.u32(s + 12) + b.u32(s + 20);
+    for (let s = tables; s < tables + 40 * b.u16(pe + 6); s += 40)
+      if (rva >= b.u32(s + 12) && rva < b.u32(s + 12) + b.u32(s + 16)) return rva - b.u32(s + 12) + b.u32(s + 20);
     throw new Error("outside every section");
   };
   const table = offset(b.u32(pe + 24 + 96));
@@ -140,6 +208,8 @@ test("the DLL is 32-bit and sends every msacm32 function to the system copy", ()
   for (const [name, to] of forwards) expect(to).toBe(`C:\\Windows\\System32\\msacm32.${name}`);
   const names = forwards.map(([n]) => n);
   // what ff7_en.exe asks for
-  expect(names).toEqual(expect.arrayContaining(["acmStreamOpen", "acmStreamClose", "acmStreamSize", "acmStreamConvert", "acmStreamPrepareHeader", "acmStreamUnprepareHeader"]));
+  expect(names).toEqual(
+    expect.arrayContaining(["acmStreamOpen", "acmStreamClose", "acmStreamSize", "acmStreamConvert", "acmStreamPrepareHeader", "acmStreamUnprepareHeader"]),
+  );
   expect(names).toHaveLength(44);
 });

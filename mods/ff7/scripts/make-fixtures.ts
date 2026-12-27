@@ -25,16 +25,40 @@ const vars = (...bits: number[]) => {
   return { t: "vars", bits: b64(v) };
 };
 const mode = (m: string, inGame = true) => ({ t: "mode", mode: m, inGame });
-const at = (rev: number | undefined, you: number[], shown = [0, 1, 2]) => ({ t: "field", id: 150, ...(rev === undefined ? {} : { rev }), you, shown, linesOff: [] });
+const at = (rev: number | undefined, you: number[], shown = [0, 1, 2]) => ({
+  t: "field",
+  id: 150,
+  ...(rev === undefined ? {} : { rev }),
+  you,
+  shown,
+  linesOff: [],
+});
 const none = { t: "battle", party: [], enemies: [], types: [] };
 const standing = (atb: number[]) => [cloud, barret, tifa].map((m, i) => ({ slot: i, hp: m.hp, maxHp: m.maxHp, mp: m.mp, atb: atb[i] }));
 const walker = { type: 0, name: "Iron Walker", level: 14, elements: [[2, 2], [0, 4], [4, 5]], loot: [[63, 257]], back: 40 }; // prettier-ignore
 
 const fixtures: Record<string, object[]> = {
-  "field-things-left": [hello, mode("field"), kernel, party([cloud, barret, tifa]), vars(), ...scene(1, 150), at(1, [-60, -70, 0]), none, { wait: 1200 }, at(1, [-20, -78, 0]), { wait: 600 }, at(1, [10, -80, 0])],
-  "field-chest-open-closing-soon": [hello, mode("field"), kernel, party([cloud], { moment: 300, place: "A Tower With a Rather Long Name" }), vars(CHEST_BIT), ...scene(1, 150), at(1, [60, -70, 0], [0, 2]), none],
+  "field-things-left": [hello, mode("field"), kernel, party([cloud, barret, tifa]), vars(), ...scene(1, 150), at(1, [10, -80, 0]), none],
+  "field-chest-open-closing-soon": [
+    hello,
+    mode("field"),
+    kernel,
+    party([cloud], { moment: 300, place: "A Tower With a Rather Long Name" }),
+    vars(CHEST_BIT),
+    ...scene(1, 150),
+    at(1, [60, -70, 0], [0, 2]),
+    none,
+  ],
   "field-loading": [hello, mode("field"), kernel, party([cloud, barret, tifa]), vars(), { t: "field", id: 151 }, none],
-  "field-painting-broken": [hello, mode("field"), party([cloud, barret, tifa], { place: undefined }), vars(), ...scene(1, 150, Buffer.from(all).fill(0, all.indexOf("BACK"), all.indexOf("BACK") + 4)), at(1, [10, -80, 0]), none],
+  "field-painting-broken": [
+    hello,
+    mode("field"),
+    party([cloud, barret, tifa], { place: undefined }),
+    vars(),
+    ...scene(1, 150, Buffer.from(all).fill(0, all.indexOf("BACK"), all.indexOf("BACK") + 4)),
+    at(1, [10, -80, 0]),
+    none,
+  ],
   "fight-boss": [
     hello, mode("battle"), kernel, party([cloud, barret, tifa]), vars(), ...scene(1, 150), at(1, [10, -80, 0]),
     { t: "battle", party: standing([255, 160, 255]), enemies: [{ slot: 4, type: 0, hp: 860, maxHp: 1200 }], types: [walker] },
@@ -48,7 +72,18 @@ const fixtures: Record<string, object[]> = {
       types: [{ type: 0, name: "Valley Hound", level: 5, elements: [[1, 2], [0, 6]], loot: [[160, 1], [8, 0]], morph: 0 }, { type: 1, level: 7, elements: [], loot: [] }],
     },
   ], // prettier-ignore
-  "fight-no-weakness-party-of-one": [hello, mode("battle"), kernel, party([cloud]), { t: "battle", party: [{ slot: 0, hp: 20, maxHp: 357, mp: 2, atb: 255 }], enemies: [{ slot: 4, type: 0, hp: 88000, maxHp: 88000 }], types: [{ type: 0, name: "Stone Guard", level: 40, elements: [[5, 5]], loot: [] }] }],
+  "fight-no-weakness-party-of-one": [
+    hello,
+    mode("battle"),
+    kernel,
+    party([cloud]),
+    {
+      t: "battle",
+      party: [{ slot: 0, hp: 20, maxHp: 357, mp: 2, atb: 255 }],
+      enemies: [{ slot: 4, type: 0, hp: 88000, maxHp: 88000 }],
+      types: [{ type: 0, name: "Stone Guard", level: 40, elements: [[5, 5]], loot: [] }],
+    },
+  ],
   "world-map": [hello, mode("world"), kernel, party([cloud, barret, tifa], { place: "Eastern Continent" }), vars(), none],
   "title-no-save-loaded": [hello, mode("title", false)],
   "wrong-game-version": [{ ...hello, supported: false, entry: "00d1c2f0", checks: 1 }],

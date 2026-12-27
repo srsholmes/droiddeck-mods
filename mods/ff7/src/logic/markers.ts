@@ -36,7 +36,14 @@ export function thingName(thing: Thing, names: Names | undefined): string {
 export const isWorldMap = (field: number) => field >= 1 && field <= 64;
 
 /** Everything to mark on the painting now. Places you have not been to are not named. */
-export function markersFor(plan: FieldPlan, project: Project, field: Field, vars: Uint8Array | undefined, names: Names | undefined, places: ReadonlyMap<number, string>): Marker[] {
+export function markersFor(
+  plan: FieldPlan,
+  project: Project,
+  field: Field,
+  vars: Uint8Array | undefined,
+  names: Names | undefined,
+  places: ReadonlyMap<number, string>,
+): Marker[] {
   const out: Marker[] = [];
   const add = (kind: Marker["kind"], text: string, at: Point) => {
     const p = project(at);

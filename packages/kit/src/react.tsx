@@ -25,6 +25,11 @@ export function createCompanion<P extends Protocol>(protocol: P) {
       const store = useStore();
       return useSyncExternalStore(store.subscribe, () => store.getSnapshot().link);
     },
+    /** The newest message that did not match the protocol, for a status screen. */
+    useLastError(): string | undefined {
+      const store = useStore();
+      return useSyncExternalStore(store.subscribe, () => store.getSnapshot().lastError);
+    },
     useCommand(): <K extends CommandName<P>>(name: K, args: CommandArgs<P, K>) => boolean {
       return useStore().send;
     },

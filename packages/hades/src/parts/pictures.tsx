@@ -31,16 +31,18 @@ export function Figure({ who, x, y, height, className = "" }: { who: string | un
   const picture = who ? art.portrait(who) : undefined;
   if (!who || !picture) return null;
   const [fx, fy] = picture.full ? (art.plan.faces[who] ?? [0.5, 0.18]) : [0.5, 0.2];
+  // Never so small that its lower edge shows.
+  const tall = Math.max(height, (100 - y) / (1 - fy));
   return (
     <div data-clip className={`absolute inset-0 overflow-hidden ${className}`}>
       <img
         alt=""
         src={picture.url}
-        className="absolute max-w-none"
+        className={`absolute max-w-none ${picture.full ? "" : "fade-edges"}`}
         style={{
-          height: `${height}%`,
+          height: `${tall}%`,
           left: `${x}%`,
-          top: `${y - height * fy}%`,
+          top: `${y - tall * fy}%`,
           transform: `translateX(${-fx * 100}%)`,
           filter: "drop-shadow(0 6px 14px #000a)",
         }}

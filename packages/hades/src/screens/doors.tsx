@@ -14,7 +14,7 @@ export function DoorsScreen({ doors }: { doors: Doors }) {
   return (
     <>
       <Backdrop view="run" biome={build.run.biome} />
-      <main className={`absolute inset-0 ${grid ? "right-16 grid grid-cols-2" : "flex portrait:flex-col"}`}>
+      <main className={`absolute inset-0 ${grid ? "right-16 grid grid-cols-2" : `flex portrait:flex-col ${doors.exits.length === 2 ? "slash" : ""}`}`}>
         {doors.exits.map((exit, i) => (
           <Panel key={exit.id} exit={exit} verdict={verdicts[i]!} first={i === 0} last={i === doors.exits.length - 1} small={many} grid={grid} />
         ))}
@@ -55,7 +55,9 @@ function Panel({
       <div className="relative flex h-full flex-col items-center justify-end px-1 pb-3 text-center">
         {verdict.best && <em className="tag mb-1 bg-accent text-[17px] not-italic leading-[22px] text-ground">Best pick</em>}
         {verdict.god ? <Symbol god={verdict.god} size={50} /> : <Sprite name={reward} size={grid ? 72 : small ? 104 : 150} className="mb-2 portrait:hidden" />}
-        <h2 className={small ? "!text-[26px] !leading-8" : "!text-[34px] !leading-10"}>{verdict.title}</h2>
+        <h2 className={grid ? "!text-[26px] !leading-8" : small ? "!text-[22px] !leading-7 portrait:!text-[26px]" : "!text-[34px] !leading-10"}>
+          {verdict.title}
+        </h2>
         <p className={`text-[21px] font-extrabold leading-6 ${verdict.tone === "good" ? "text-good" : ""}`}>{verdict.text}</p>
         {exit.elite && <p className="text-lg font-bold leading-6 text-bad">Harder fight</p>}
       </div>

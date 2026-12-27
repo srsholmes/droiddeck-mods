@@ -64,7 +64,11 @@ test("keeps the largest copy, and the trimmed border only when asked", () => {
 
 test("finds icon files in the game's own list, in both games' spelling", () => {
   const names = readNames('{\n Name = "Boon_A"\n FilePath = "GUI\\A" }\n{\n Name = "Boon_B_Large"\n FilePath = "GUI\\B" }');
-  expect([iconFile(names, "Boon_A"), iconFile(names, "Boon_B"), iconFile(names, "x")]).toEqual(["GUI\\A", "GUI\\B", undefined]);
+  expect([iconFile(names, "Boon_A"), iconFile(names, "Boon_B"), iconFile(names, "Boon_C_01")]).toEqual([
+    "GUI\\A",
+    "GUI\\B",
+    "GUI\\Screens\\BoonIcons\\C_01_Large",
+  ]);
 });
 
 test("another package list gives another stamp", () => expect(hash(Uint8Array.of(1, 2))).not.toBe(hash(Uint8Array.of(2, 1))));

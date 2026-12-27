@@ -10,6 +10,7 @@ export function readNames(sjson: string): Map<string, string> {
 }
 
 /** Hades lists "Boon_Zeus_01_Large", its scripts say "Boon_Zeus_01". Hades II uses the plain name. */
-export function iconFile(names: ReadonlyMap<string, string>, icon: string): string | undefined {
-  return names.get(`${icon}_Large`) ?? names.get(icon);
+export function iconFile(names: ReadonlyMap<string, string>, icon: string): string {
+  // One icon of Hades (Athena's attack) has no file in the list, but the picture has the usual name.
+  return names.get(`${icon}_Large`) ?? names.get(icon) ?? `GUI\\Screens\\BoonIcons\\${icon.replace(/^Boon_/, "")}_Large`;
 }

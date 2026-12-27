@@ -27,7 +27,8 @@ export function checks({ link, hello, rules, context, run, problem }: Known, art
   const connected = link === "connected" || link === "stale";
   const boons = Object.keys(rules?.traits ?? {}).length;
   const build =
-    hello?.build && (hello.build === hello.tested ? `, game build ${hello.build}` : `, game build ${hello.build} (tested with ${hello.tested ?? "another"})`);
+    hello?.build &&
+    (!hello.tested || hello.build === hello.tested ? `, game build ${hello.build}` : `, game build ${hello.build} (tested with ${hello.tested})`);
   return [
     { done: connected, text: connected ? "Game connected" : "Waiting for the game to connect" },
     { done: hello !== undefined, text: hello ? `Mod ${hello.exporter}${build ?? ""}` : "Mod has not said hello" },

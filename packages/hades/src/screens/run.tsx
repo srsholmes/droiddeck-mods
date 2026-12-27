@@ -50,7 +50,7 @@ function Slots() {
   const { game, build } = useRunView();
   const art = useArt();
   return (
-    <ul className="-mx-1 grid grid-cols-6 gap-y-1 portrait:grid-cols-3">
+    <ul className={`-mx-1 grid gap-y-1 portrait:grid-cols-3 ${Object.keys(game.slots).length > 5 ? "grid-cols-6" : "grid-cols-5"}`}>
       {Object.entries(game.slots).map(([slot, label]) => {
         const id = build.slots[slot];
         const empty = art.sprite(art.plan.slot[slot]);

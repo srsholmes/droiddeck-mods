@@ -2,7 +2,7 @@
   "format": 1,
   "id": "dead-cells",
   "name": "Dead Cells",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "Simon Holmes",
   "description": "Your run at a glance: health, gear, stats, the timed doors ahead and a live map of the rooms you have explored. Steam achievements are off while it is on.",
   "games": [{ "steam": 588650 }],

@@ -47,8 +47,8 @@ const room = (id: number, x: number, y: number, w: number, h: number) => ({ id, 
 
 test("a small map is centred, whole and not blown up", () => {
   const view = mapView([room(1, 100, 50, 30, 20)], { x: 110, y: 60 }, box, "near");
-  expect(view).toMatchObject({ scale: 5, whole: true });
-  expect(view.left + 100 * 5).toBe((460 - 150) / 2);
+  expect(view).toMatchObject({ scale: 3, whole: true });
+  expect(view.left + 100 * 3).toBe((460 - 90) / 2);
 });
 
 test("a big map follows the player but stops at its edges", () => {

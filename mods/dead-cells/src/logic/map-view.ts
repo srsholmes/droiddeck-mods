@@ -16,9 +16,8 @@ export interface View {
   whole: boolean;
 }
 
-/** Smallest scale at which a room is still easy to read at a glance. */
+/** Scale at which a room is easy to read at a glance. Never larger, or the first room alone fills the screen. */
 const READABLE = 3;
-const LARGEST = 5;
 const EDGE = 16;
 
 /** "near" keeps rooms readable and follows the player; "all" fits everything explored. The same when it all fits. */
@@ -34,7 +33,7 @@ export function mapView(
   const x1 = Math.max(...rooms.map((r) => r.x + r.w));
   const y1 = Math.max(...rooms.map((r) => r.y + r.h));
   const fit = Math.min((box.width - 2 * EDGE) / Math.max(1, x1 - x0), (box.height - 2 * EDGE) / Math.max(1, y1 - y0));
-  const scale = Math.min(LARGEST, mode === "near" ? Math.max(READABLE, fit) : fit);
+  const scale = mode === "near" ? READABLE : Math.min(READABLE, fit);
   const place = (size: number, from: number, to: number, focus: number) => {
     const length = (to - from) * scale;
     if (length <= size - 2 * EDGE + 0.5) return (size - length) / 2 - from * scale;

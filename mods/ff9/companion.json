@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "ff9",
+  "name": "Final Fantasy IX",
+  "version": "0.1.0",
+  "author": "Simon Holmes",
+  "description": "In a fight: what is left to steal, how likely, and what hurts. Between fights: the abilities you are still learning. Needs Memoria.",
+  "games": [{ "steam": 377840 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27462", "framing": "lines", "token": true },
+  "install": { "files": [{ "from": "game/DroidDeckCompanion", "to": "DroidDeckCompanion" }] },
+  "permissions": ["game-files:read"]
+}

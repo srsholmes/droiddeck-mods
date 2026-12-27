@@ -1,0 +1,226 @@
+import { useState } from "react";
+import { useCell } from "../art.tsx";
+import { tipFor } from "../data/tips.ts";
+import { focus, isBoss, plan, type BestMove } from "../logic/fight.ts";
+import { odds, stealLands, type Loot } from "../logic/steal.ts";
+import { Backdrop, Bar, Glove, ItemIcon, Mark, Portrait, Stone } from "../parts.tsx";
+import type { Battle, Element, Enemy } from "../protocol.ts";
+import { useSettings } from "../settings.ts";
+
+const COLOURS: Record<Element, string> = {
+  Fire: "#ffb08a",
+  Ice: "#aee6ff",
+  Thunder: "#fff08a",
+  Earth: "#e0c08c",
+  Water: "#9cc4ff",
+  Wind: "#b8f0b4",
+  Holy: "#fffbe0",
+  Shadow: "#d4b4f4",
+};
+
+export function BattleScreen({ battle }: { battle: Battle }) {
+  const [held, setHeld] = useState<number | null>(null);
+  const { advice, story } = useSettings();
+  const enemy = focus(battle, held);
+  const lead = battle.party.find((f) => f.thief) ?? battle.party[0];
+  if (!enemy)
+    return (
+      <main className="relative isolate grid h-full place-items-center">
+        <Backdrop who={lead?.id ?? 0} dim={0.6} />
+        <p className="shade p-4 text-center font-display text-3xl">No target right now</p>
+      </main>
+    );
+
+  const tip = tipFor(battle.scene);
+  const { thief, loot, move, hero } = plan(battle, enemy, tip?.avoid);
+  const [best, ...others] = loot;
+  const rest = hero === "steal" ? others : loot;
+  const text = advice === "facts" ? undefined : (story === "all" && tip?.spoiler) || tip?.text;
+  return (
+    <main className="relative isolate flex h-full flex-col gap-1.5 overflow-hidden p-2">
+      <Backdrop who={lead?.id ?? 0} dim={0.62} />
+      <Header enemy={enemy} boss={isBoss(battle, enemy)} />
+      {battle.enemies.length > 1 && (
+        <nav className="flex shrink-0 gap-1.5">
+          {battle.enemies.map((e) => (
+            <button
+              key={e.id}
+              type="button"
+              aria-pressed={e.id === enemy.id}
+              onClick={() => setHeld(e.id === held ? null : e.id)}
+              className={`h-11 min-w-0 flex-1 truncate border-2 px-2 ${e.id === enemy.id ? "border-[#8fb0ff] bg-[#23386e]" : "border-[#4b5356] bg-black/60 text-muted"}`}
+            >
+              {e.name}
+            </button>
+          ))}
+        </nav>
+      )}
+      {hero === "steal" && best && thief && <StealFirst loot={best} lands={stealLands(thief, enemy.level, battle.alwaysSteal)} thief={thief.name} />}
+      {hero === "move" && move && <MoveNow best={move} />}
+      {hero === null && loot.length === 0 && (
+        <Stone className="shrink-0">
+          <p className="px-5 py-4 font-display text-[27px]">{enemy.steals.some((s) => s.rate > 0) ? "Nothing left to steal" : "Nothing to steal"}</p>
+        </Stone>
+      )}
+      {rest.length > 0 && (
+        <div className="flex shrink-0 gap-1.5">
+          {rest.slice(0, 3).map((l) => (
+            <StealCard key={l.name + l.rate} loot={l} thief={!!thief} tight={rest.length > 2} />
+          ))}
+        </div>
+      )}
+      <div className="flex shrink-0 gap-1.5 portrait:flex-col">
+        {text && (
+          <Stone className="min-w-0 flex-[3]">
+            <div className="px-4 py-1.5">
+              <Mark kind="guide" />
+              <p className="text-[19px]">{text}</p>
+            </div>
+          </Stone>
+        )}
+        {battle.enemies.length === 1 && <Trance battle={battle} wide={!text} />}
+      </div>
+    </main>
+  );
+}
+
+function Header({ enemy, boss }: { enemy: Enemy; boss: boolean }) {
+  const card = useCell("cards.png", enemy.card === undefined ? undefined : `card_${String(enemy.card).padStart(2, "0")}`);
+  const words = (elements: Element[]) =>
+    elements.map((e, i) => (
+      <span key={e} style={{ color: COLOURS[e] }}>
+        {i > 0 && ", "}
+        {e}
+      </span>
+    ));
+  const quiet = [
+    ["Heals from", enemy.absorbs],
+    ["No effect", enemy.immune],
+    ["Halves", enemy.halves],
+  ] as const;
+  const showLands = boss && enemy.lands.length > 0;
+  return (
+    <header className="flex min-h-0 flex-1 items-center gap-3">
+      {enemy.face ? (
+        <Portrait face={enemy.face} name={enemy.name} className="aspect-[3/4] h-full max-h-40 min-h-20 portrait:max-h-32" ring={16} />
+      ) : (
+        card && (
+          <span
+            aria-hidden
+            className="h-full max-h-44 min-h-20 shrink-0 drop-shadow-[0_0_14px_rgb(255_190_225/0.35)]"
+            style={{ ...card.style, aspectRatio: String(card.ratio) }}
+          />
+        )
+      )}
+      <div className="shade min-w-0 flex-1">
+        <h1 className={`font-display leading-none ${enemy.name.length > 13 ? "text-[27px]" : enemy.name.length > 9 ? "text-[34px]" : "text-[44px]"}`}>
+          {enemy.name}
+        </h1>
+        <p className="mt-0.5 text-[19px] font-medium text-muted">Level {enemy.level} · Game data</p>
+        {enemy.weak.length > 0 ? (
+          <p className="mt-1 text-[26px] leading-tight">
+            <span className="text-[19px] font-medium text-muted">Weak to </span>
+            {words(enemy.weak)}
+          </p>
+        ) : (
+          <p className="mt-1 text-[24px]">No weakness</p>
+        )}
+        {showLands && (
+          <p className="text-[22px]">
+            <span className="text-accent">{enemy.lands.slice(0, 2).join(", ")}</span> can land
+          </p>
+        )}
+        <p className="flex flex-wrap gap-x-3 text-[18px]">
+          {quiet.map(
+            ([label, elements]) =>
+              elements.length > 0 && (
+                <span key={label}>
+                  <span className="font-medium text-muted">{label} </span>
+                  {words(elements)}
+                </span>
+              ),
+          )}
+        </p>
+      </div>
+    </header>
+  );
+}
+
+const oddsOf = (l: Loot) => (l.rate >= 256 ? "Once a steal lands" : odds(l.chance));
+
+function StealFirst({ loot, lands, thief }: { loot: Loot; lands: number; thief: string }) {
+  return (
+    <Stone hero className="shrink-0">
+      <Glove className="-left-1 top-1/2 -translate-y-1/2" />
+      <div className="flex items-center gap-3 py-2 pl-[58px] pr-4">
+        <ItemIcon icon={loot.icon} className="h-[72px] w-[72px]" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[18px] font-medium text-muted">
+            Steal first · {thief} lands {lands >= 0.995 ? "every time" : `${Math.max(1, Math.round(lands * 10))} in 10`}
+          </p>
+          <p className={`truncate font-display leading-tight ${loot.name.length > 14 ? "text-[25px]" : "text-[33px]"}`}>{loot.name}</p>
+          <p className="text-[24px] leading-none text-accent">
+            {oddsOf(loot)}
+            {loot.teaches[0] && <span className="ml-3 text-[19px] font-medium text-muted">Teaches {loot.teaches[0]}</span>}
+          </p>
+        </div>
+      </div>
+    </Stone>
+  );
+}
+
+function MoveNow({ best: { who, move } }: { best: BestMove }) {
+  return (
+    <Stone hero className="shrink-0">
+      <Glove className="-left-1 top-1/2 -translate-y-1/2" />
+      <div className="flex items-center gap-3 py-2 pl-[58px] pr-4">
+        <Portrait face={who.face} name={who.name} className="h-[84px] w-[68px]" ring={11} />
+        <div className="min-w-0 flex-1">
+          <p className="text-[18px] font-medium text-muted">Best move now</p>
+          <p className={`truncate font-display leading-tight ${move.name.length > 13 ? "text-[26px]" : "text-[36px] portrait:text-[29px]"}`}>
+            {move.weapon ? "Attack" : move.name}
+          </p>
+          <p className="text-[20px] font-medium text-muted">
+            {who.name}
+            {move.weapon ? `, with ${move.name}` : move.from ? `, from ${move.from}` : `, ${move.mp} MP`}
+          </p>
+        </div>
+        <ItemIcon icon={move.icon} className="h-[68px] w-[68px] portrait:hidden" />
+      </div>
+    </Stone>
+  );
+}
+
+function StealCard({ loot, thief, tight }: { loot: Loot; thief: boolean; tight: boolean }) {
+  return (
+    <Stone className="min-w-0 flex-1">
+      <div className={`flex items-center gap-2 py-2 ${tight ? "px-3" : "px-4"}`}>
+        {!tight && <ItemIcon icon={loot.icon} className="h-11 w-11" />}
+        <div className="min-w-0">
+          <p className={tight ? "text-[18px]" : "truncate text-[21px]"}>{loot.name}</p>
+          <p className="text-[18px] text-accent">{!thief ? "Can be stolen" : tight && loot.rate >= 256 ? "Once it lands" : oddsOf(loot)}</p>
+        </div>
+      </div>
+    </Stone>
+  );
+}
+
+const FULL_TRANCE = 255;
+
+function Trance({ battle, wide }: { battle: Battle; wide: boolean }) {
+  const people = battle.party.filter((f) => f.trance !== undefined);
+  if (!people.length) return null;
+  return (
+    <Stone className={wide ? "flex-1" : "flex-[2]"}>
+      <div className="flex h-full items-center justify-center gap-2 px-3 py-1.5">
+        {wide && <p className="mr-2 font-medium text-muted">Trance</p>}
+        {people.map((f) => (
+          <div key={f.id} className={`w-10 ${f.up ? "" : "opacity-40 grayscale"}`}>
+            <Portrait face={f.face} name={f.name} className="h-11 w-10" ring={6} />
+            <Bar trance label={`Trance, ${f.name}`} value={f.trance ?? 0} max={FULL_TRANCE} />
+          </div>
+        ))}
+      </div>
+    </Stone>
+  );
+}

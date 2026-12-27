@@ -1,0 +1,110 @@
+@import "@mods/ui/base.css";
+
+@font-face {
+  font-family: "Uncial Antiqua";
+  src: url("./fonts/UncialAntiqua-Regular.ttf");
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 500;
+  src: url("./fonts/AlegreyaSans-Medium.ttf");
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 700;
+  src: url("./fonts/AlegreyaSans-Bold.ttf");
+}
+
+/* The game's menu: grey stone, silver edges, gold for "do this now". */
+:root {
+  --ground: 7 9 12;
+  --panel: 44 48 54;
+  --ink: 244 241 232;
+  --muted: 201 204 198;
+  --accent: 255 215 106;
+  --danger: 150 52 40;
+  --font-display: "Uncial Antiqua", serif;
+  --font-body: "Alegreya Sans", sans-serif;
+}
+
+body {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+@layer components {
+  .shade {
+    text-shadow:
+      0 1px 0 #000,
+      0 0 6px #000,
+      0 0 12px #000;
+  }
+
+  /* A stone window. Without the game's textures the same shape is drawn with plain gradients. */
+  .stone {
+    position: relative;
+    filter: drop-shadow(0 5px 7px rgb(0 0 0 / 0.75));
+    text-shadow: 0 1px 2px #000;
+  }
+  .stone::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(17px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 17px);
+    background: linear-gradient(135deg, #8d9896, #4b5356 45%, #23282c);
+  }
+  .stone > .face {
+    position: absolute;
+    inset: 3px;
+    clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%, 0 16px);
+    background:
+      linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.18) 45%, rgb(0 0 0 / 0.52)), linear-gradient(rgb(70 76 84 / 0.12), rgb(40 44 52 / 0.3)),
+      var(--texture, linear-gradient(#4d5250, #4d5250));
+    background-size: auto, auto, 110px;
+  }
+  .stone.hero > .face {
+    background:
+      radial-gradient(circle at 18% 40%, rgb(255 214 120 / 0.3), transparent 55%),
+      linear-gradient(160deg, rgb(255 255 255 / 0.14), rgb(0 0 0 / 0.12) 45%, rgb(0 0 0 / 0.45)), linear-gradient(rgb(70 92 150 / 0.25), rgb(30 44 96 / 0.35)),
+      var(--texture, linear-gradient(#25407c, #25407c));
+    background-size: auto, auto, auto, 110px;
+  }
+  .stone > .edge {
+    position: absolute;
+    inset: 0;
+    border: 20px solid transparent;
+    border-image: var(--edge) 29% 16% fill stretch;
+    pointer-events: none;
+  }
+
+  .bar {
+    height: 13px;
+    border: 1px solid #05080a;
+    background: #0a0e12;
+    box-shadow: 0 1px 0 #7d8786;
+  }
+  .bar > i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(#d9fff0, #3fc79a 45%, #157454);
+  }
+  .bar.trance {
+    height: 8px;
+  }
+  .bar.trance > i {
+    background: linear-gradient(#ffe6f6, #e06ab8 45%, #8a2670);
+  }
+
+  .rail {
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.6), transparent 10px), linear-gradient(rgb(255 255 255 / 0.08), rgb(0 0 0 / 0.45)),
+      linear-gradient(rgb(24 28 34 / 0.5), rgb(24 28 34 / 0.5)), var(--texture, linear-gradient(#3c4143, #3c4143));
+    background-size: auto, auto, auto, 110px;
+    box-shadow: 0 0 12px #000;
+  }
+  .rail > button[aria-current] {
+    color: #fff;
+    background: radial-gradient(circle at 50% 42%, rgb(150 190 255 / 0.5), rgb(40 66 130 / 0.65) 62%, rgb(16 24 50 / 0.8));
+  }
+}

@@ -1,0 +1,96 @@
+import { useEffect, useState, type CSSProperties } from "react";
+import { Notice } from "@mods/ui";
+import { ArtProvider, usePicture } from "./art.tsx";
+import { useLink, useTopic } from "./companion.ts";
+import { AbilitiesScreen } from "./screens/abilities.tsx";
+import { BattleScreen } from "./screens/battle.tsx";
+import { MoreScreen } from "./screens/more.tsx";
+import { NowScreen } from "./screens/now.tsx";
+import { TitleScreen } from "./screens/title.tsx";
+import { WaitingScreen } from "./screens/waiting.tsx";
+import { useFound } from "./use-found.ts";
+
+type Tab = "now" | "party" | "more";
+
+/** Picks the screen. Screens themselves live in src/screens, one file each. */
+export function App() {
+  return (
+    <ArtProvider>
+      <Screens />
+    </ArtProvider>
+  );
+}
+
+function Screens() {
+  const link = useLink();
+  const heard = useTopic("hello") !== undefined;
+  const found = useFound(link === "waiting");
+  const [tab, setTab] = useState<Tab>("now");
+  const battle = useTopic("battle");
+  const party = useTopic("party");
+  const status = useTopic("status");
+  const fighting = battle?.active === true;
+  // A tapped tab holds until the next fight.
+  useEffect(() => {
+    if (fighting) setTab("now");
+  }, [fighting]);
+
+  if (link === "port_busy") return <Notice title="Another app is using this companion's port" text="Close other companion apps, then restart the game." />;
+  if (!heard) return <WaitingScreen found={found} />;
+
+  const lost = link !== "connected";
+  return (
+    <div className="relative flex h-full">
+      <div className={`relative min-w-0 flex-1 ${lost ? "brightness-50 grayscale" : ""}`}>
+        {tab === "more" ? (
+          <MoreScreen />
+        ) : tab === "now" && fighting ? (
+          <BattleScreen battle={battle} />
+        ) : !party ? (
+          <TitleScreen {...(status && { status })} />
+        ) : tab === "party" ? (
+          <AbilitiesScreen members={party.members} />
+        ) : (
+          <NowScreen members={party.members} />
+        )}
+      </div>
+      <Rail tab={tab} onChange={setTab} />
+      {lost && <p className="absolute inset-x-0 bottom-0 z-20 bg-danger p-2 text-center text-[21px]">Lost the game, trying again</p>}
+    </div>
+  );
+}
+
+const TABS: { key: Tab; label: string; file: string }[] = [
+  { key: "now", label: "Now", file: "now.png" },
+  { key: "party", label: "Party", file: "party.png" },
+  { key: "more", label: "More", file: "" },
+];
+
+function Rail({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
+  const stone = usePicture("stone.png");
+  return (
+    <nav
+      className="rail z-10 flex w-[73px] shrink-0 flex-col border-l-2 border-[#8f9a99]"
+      style={stone ? ({ "--texture": `url("${stone}")` } as CSSProperties) : undefined}
+    >
+      {TABS.map((t) => (
+        <RailButton key={t.key} label={t.label} file={t.file} on={t.key === tab} onClick={() => onChange(t.key)} />
+      ))}
+    </nav>
+  );
+}
+
+function RailButton({ label, file, on, onClick }: { label: string; file: string; on: boolean; onClick: () => void }) {
+  const picture = usePicture(file);
+  return (
+    <button
+      type="button"
+      aria-current={on ? "page" : undefined}
+      onClick={onClick}
+      className="flex flex-1 flex-col items-center justify-center gap-2 border-b-2 border-t border-b-black border-t-[#7d8786] text-[20px] text-[#b4bab8]"
+    >
+      {picture && <img src={picture} alt="" className={`h-10 w-11 object-contain ${on ? "" : "opacity-60"}`} />}
+      {label}
+    </button>
+  );
+}

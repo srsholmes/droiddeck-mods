@@ -1,0 +1,97 @@
+import type { LinkState } from "@mods/kit";
+import { useEffect, useState } from "react";
+import { Backdrop } from "../parts/pictures.tsx";
+import { useArt } from "../art/react.ts";
+import type { Game } from "../game.ts";
+import type { Context, Hello, Rules, Run } from "../protocol.ts";
+
+export interface Known {
+  link: LinkState;
+  hello?: Hello;
+  rules?: Rules;
+  context?: Context;
+  run?: Run;
+  /** The last message the page could not read. */
+  problem?: string;
+}
+
+interface Check {
+  done: boolean;
+  text: string;
+}
+
+const WHERE = { menu: "title screen", house: "between runs", run: "in a run" };
+
+/** How far the chain from the game to this page has come, so that one look tells which link is missing. */
+export function checks({ link, hello, rules, context, run, problem }: Known, art: string): Check[] {
+  const connected = link === "connected" || link === "stale";
+  const boons = Object.keys(rules?.traits ?? {}).length;
+  const build =
+    hello?.build && (hello.build === hello.tested ? `, game build ${hello.build}` : `, game build ${hello.build} (tested with ${hello.tested ?? "another"})`);
+  return [
+    { done: connected, text: connected ? "Game connected" : "Waiting for the game to connect" },
+    { done: hello !== undefined, text: hello ? `Mod ${hello.exporter}${build ?? ""}` : "Mod has not said hello" },
+    { done: boons > 0, text: boons ? `${boons} boons read from the game` : "No boon list yet" },
+    { done: run !== undefined, text: context ? `Live data, ${WHERE[context.where]}` : "No live data yet" },
+    { done: art === "Game art ready", text: art },
+    ...(problem ? [{ done: false, text: `Not understood: ${problem}` }] : []),
+  ];
+}
+
+export function useArtLine(): string {
+  const { status } = useArt();
+  if (status.state === "ready") return "Game art ready";
+  if (status.state === "failed") return `No game art: ${status.reason}`;
+  if (status.state === "loading") return status.want ? `Reading game art, ${status.have} of ${status.want}` : "Reading game art";
+  return "No game art: drawn by hand";
+}
+
+/** Waiting, between runs, stopped: one sentence, and the state of the chain. */
+export function IdleScreen({ game, known }: { game: Game; known: Known }) {
+  const art = useArtLine();
+  const { title, text } = headline(game, known);
+  const log = useModLog(game, known.hello === undefined);
+  return (
+    <>
+      <Backdrop view="idle" />
+      <main className="scrolls absolute inset-0 flex flex-col px-6 py-5">
+        <h1 className="!text-[36px] !leading-[44px]">{title}</h1>
+        <p className="pb-4 text-[22px] font-bold leading-7">{text}</p>
+        <ul className="mt-auto space-y-1">
+          {checks(known, art).map((c) => (
+            <li key={c.text} className={`flex gap-2 break-words text-lg font-bold leading-6 ${c.done ? "text-ink" : "text-muted"}`}>
+              <span className={`w-5 shrink-0 text-center ${c.done ? "text-good" : ""}`}>{c.done ? "✓" : "…"}</span>
+              <span className="min-w-0">{c.text}</span>
+            </li>
+          ))}
+        </ul>
+        {log && <p className="break-words pt-2 text-base font-medium leading-5 text-muted">Last line of the mod's log: {log}</p>}
+      </main>
+    </>
+  );
+}
+
+export function headline(game: Pick<Game, "name" | "home">, { link, hello, context }: Known): { title: string; text: string } {
+  if (link === "port_busy") return { title: "Another app is in the way", text: `Close other companion apps, then restart ${game.name}` };
+  if (hello?.state === "stopped") return { title: "Live data stopped", text: "Restart the game to try again. The game itself is fine" };
+  if (hello?.state === "unsupported") return { title: "This game version is not supported yet", text: "The game itself is fine" };
+  if (!hello) return { title: `Waiting for ${game.name}`, text: "Start the game and load your save. The first start takes a few minutes" };
+  if (context?.where === "house") return { title: `Back at ${game.home}`, text: "Your next run will show up here" };
+  return { title: game.name, text: "Load your save and start a run" };
+}
+
+/** What the mod last wrote in the game's folder, for when it never connects. */
+function useModLog(game: Game, wanted: boolean): string | undefined {
+  const [line, setLine] = useState<string>();
+  useEffect(() => {
+    if (!wanted || !game.log || !window.droiddeck.info.gameFiles) return;
+    const read = () =>
+      window.droiddeck
+        .readGameFile(game.log!)
+        .then((b) => setLine(new TextDecoder().decode(b).trim().split("\n").at(-1)))
+        .catch(() => {});
+    const timer = setInterval(read, 20_000);
+    return () => clearInterval(timer);
+  }, [game, wanted]);
+  return wanted ? line : undefined;
+}

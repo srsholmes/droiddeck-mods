@@ -1,0 +1,15 @@
+import type { Game } from "@mods/hades";
+import { art } from "./art.ts";
+import { bosses } from "./data/bosses.ts";
+import combos from "./data/combos.json";
+
+export const game: Game = {
+  id: "hades2",
+  name: "Hades II",
+  home: "the Crossroads",
+  slots: { Melee: "Attack", Secondary: "Special", Ranged: "Cast", Rush: "Sprint", Mana: "Magick", Spell: "Hex" },
+  bosses,
+  combos,
+  art,
+  log: "Ship/ReturnOfModding/HadesDS-log.txt",
+};

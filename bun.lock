@@ -11,6 +11,19 @@
         "vitest": "^4.1.0",
       },
     },
+    "mods/hades": {
+      "name": "@mods/hades1",
+      "dependencies": {
+        "@mods/hades": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/hades2": {
       "name": "@mods/hades2",
       "dependencies": {
@@ -105,6 +118,8 @@
     "@mods/cli": ["@mods/cli@workspace:packages/cli"],
 
     "@mods/hades": ["@mods/hades@workspace:packages/hades"],
+
+    "@mods/hades1": ["@mods/hades1@workspace:mods/hades"],
 
     "@mods/hades2": ["@mods/hades2@workspace:mods/hades2"],
 

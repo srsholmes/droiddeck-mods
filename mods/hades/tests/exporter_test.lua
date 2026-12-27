@@ -1,0 +1,370 @@
+-- Runs the exporter against a small invented game. Usage: lua exporter_test.lua <package folder> <output file>
+local here, output = arg[1], arg[2]
+local E = dofile(here .. "/tests/engine.lua")
+local EXPORTER = here .. "/game/HadesDS/Exporter.lua"
+local all = {}
+
+local function has(line, piece, what)
+	if not (line and line:find(piece, 1, true)) then
+		error((what or "expected") .. ": " .. piece .. "\n in: " .. tostring(line), 2)
+	end
+end
+local function lacks(line, piece) if line and line:find(piece, 1, true) then error("unexpected " .. piece .. "\n in: " .. line, 2) end end
+local function take()
+	local lines = E.take()
+	for _, line in ipairs(lines) do all[#all + 1] = line end
+	return lines
+end
+local function after(seconds)
+	E.run(seconds)
+	return take()
+end
+
+local NAMES = { ZeusUpgrade = "Zeus", PoseidonUpgrade = "Poséidon", TrialUpgrade = "Chaos", HermesUpgrade = "Hermes",
+	ZeusWeaponTrait = 'Lightning "Strike"\\n{#Bold}Now', SwordWeapon = "Blade", Tartarus = "Tartarus", Harpy_Full = "Megaera, the Fury", Harpy = "Megaera", Curse = "Pauper's",
+	WeaponUpgrade = "Hammer", StackUpgrade = "Pom", RoomRewardMoneyDrop = "Obol", HammerTrait = "Big Sword", SwordAspect = "Aspect of Z" }
+
+local function trait(name, more)
+	local t = { Name = name, Icon = "Icon_" .. name }
+	for k, v in pairs(more or {}) do t[k] = v end
+	return t
+end
+
+local LEGEND = { Legendary = {} }
+local COMMON = { Common = {}, Rare = {}, Epic = {} }
+
+local function world()
+	function GetDisplayName(a) return NAMES[a.Text] or a.Text end
+	function HasDisplayName(a) return NAMES[a.Text] ~= nil end
+	function GetLanguage() return "en" end
+	function GetLocation(a) return { X = -a.Id, Y = 0 } end
+	function GetNumMetaUpgrades() return 0 end
+	ActiveScreens = {}
+	function IsScreenOpen(name) return ActiveScreens[name] ~= nil end
+	E.gateCalls = {}
+	function IsGameStateEligible(_, req)
+		E.gateCalls[#E.gateCalls + 1] = req
+		assert(req.ChanceToPlay == nil, "that would roll the game's dice")
+		return not req.RequiredFalseTrait
+	end
+	TraitData = {
+		ZeusWeaponTrait = trait("ZeusWeaponTrait", { Slot = "Melee", RarityLevels = COMMON }),
+		ZeusRushTrait = trait("ZeusRushTrait", { Slot = "Rush", RarityLevels = COMMON }),
+		ZeusShoutTrait = trait("ZeusShoutTrait", { Slot = "Shout" }),
+		ZeusLegend = trait("ZeusLegend", { RarityLevels = LEGEND, RequiredFalseTrait = "X", ChanceToPlay = 0.5 }),
+		PoseidonRangedTrait = trait("PoseidonRangedTrait", { Slot = "Ranged" }),
+		DuoTrait = trait("DuoTrait", { IsDuoBoon = true, RarityLevels = LEGEND, RequiredFalseRewardType = "Devotion" }),
+		TwoOfTrait = trait("TwoOfTrait", { RarityLevels = LEGEND }),
+		HermesDash = trait("HermesDash"),
+		Blessing = trait("Blessing"), Curse = trait("Curse", { HiddenRoomReward = true }),
+		HammerTrait = trait("HammerTrait", { Frame = "Hammer" }),
+		SwordAspect = trait("SwordAspect"), Collar = trait("Collar", { Slot = "Keepsake" }),
+		GodModeTrait = trait("GodModeTrait"), Unseen = trait("Unseen", { Hidden = true }),
+	}
+	ConsumableData = { FallbackMoneyDrop = { Icon = "Coin" } }
+	local function god(ids, more)
+		local g = { GodLoot = true, TraitIndex = {} }
+		for _, id in ipairs(ids) do g.TraitIndex[id] = true end
+		for k, v in pairs(more or {}) do g[k] = v end
+		return g
+	end
+	LootData = {
+		BaseLoot = { GodLoot = true, DebugOnly = true },
+		ZeusUpgrade = god({ "ZeusWeaponTrait", "ZeusRushTrait", "ZeusShoutTrait", "ZeusLegend", "DuoTrait" }, { Icon = "SymbolZeus" }),
+		PoseidonUpgrade = god({ "PoseidonRangedTrait", "DuoTrait", "TwoOfTrait", "SomeDrop" }, { Icon = "SymbolPoseidon" }),
+		HermesUpgrade = god({ "HermesDash" }, { GodLoot = false, Icon = "SymbolHermes" }),
+		TrialUpgrade = god({ "Blessing", "Curse" }, { GodLoot = false, TransformingTraits = true, Icon = "SymbolChaos" }),
+		WeaponUpgrade = god({ "HammerTrait" }, { GodLoot = false, DebugOnly = true }),
+		StackUpgrade = { GodLoot = false, DebugOnly = true, StackOnly = true },
+		HadesUpgrade = god({}, { DebugOnly = true }),
+	}
+	BoonInfoScreenData = { TraitRequirementsDictionary = {
+		ZeusLegend = { OneOf = { "ZeusWeaponTrait", "ZeusShoutTrait" }, Type = "OneOf", PriorityChance = 0.5 },
+		DuoTrait = { OneFromEachSet = { { "ZeusWeaponTrait", "ZeusRushTrait" }, { "PoseidonRangedTrait" } }, Type = "OneFromEachSet" },
+		TwoOfTrait = { OneFromEachSet = { { "A", "B" }, { "B", "C" }, { "A", "C" } }, Type = "TwoOf" },
+	} }
+	WeaponUpgradeData = { SwordWeapon = { { RequiredInvestmentTraitName = "SwordAspect" }, { TraitName = "Other" } } }
+end
+
+local function newRun()
+	GameState = { LootPickups = { ZeusUpgrade = 3 }, LastAwardTrait = "Collar", LastWeaponUpgradeData = {} }
+	CurrentRun = {
+		Money = 45, NumRerolls = 2, RunDepthCache = 4, LootTypeHistory = { ZeusUpgrade = 1 },
+		CurrentRoom = { Name = "A_Combat04", RoomSetName = "Tartarus" },
+		Hero = { Health = 41.6, MaxHealth = 75, LastStands = { {}, {} }, MaxLastStands = 3, SuperMeter = 40, SuperMeterLimit = 100,
+			Weapons = { SwordWeapon = true, RushWeapon = true },
+			Traits = { TraitData.SwordAspect, TraitData.Collar, trait("ZeusWeaponTrait", { Rarity = "Rare" }), TraitData.Unseen,
+				trait("ZeusWeaponTrait", { Rarity = "Rare" }), trait("HammerTrait", {}), TraitData.GodModeTrait } },
+	}
+	CurrentDeathAreaRoom, OfferedExitDoors, ActiveEnemies = nil, {}, {}
+	CurrentLootData, ScreenAnchors = nil, {}
+end
+
+-- What the save would hold: every global the game does not ignore. Compared before and after.
+local function globals()
+	local seen = {}
+	for key, value in pairs(_G) do seen[key] = value end
+	return seen
+end
+local function snapshot(value, depth)
+	if type(value) ~= "table" then return tostring(value) end
+	if depth > 8 then return "..." end
+	local parts = {}
+	for k, v in pairs(value) do parts[#parts + 1] = tostring(k) .. "=" .. snapshot(v, depth + 1) end
+	table.sort(parts)
+	return "{" .. table.concat(parts, ",") .. "}"
+end
+
+world()
+local before = globals()
+
+-- 1. On the title screen: says hello and where we are, and nothing that needs a profile.
+dofile(EXPORTER)
+local lines = after(3)
+has(lines[1], 'HADESDS:{"t":"hello","v":1,"session":"')
+has(lines[1], '"seq":1,"game":"hades","exporter":"0.1.0","state":"ok"')
+has(E.newest("context", lines), '"where":"menu","paused":false')
+has(E.newest("run", lines), '"active":false}')
+has(E.newest("doors", lines), '"exits":[]}')
+has(E.newest("offer", lines), '"open":false}')
+has(E.newest("boss", lines), '"list":[]}')
+has(E.newest("beat", lines), '"t":"beat"')
+assert(not E.newest("rules", lines), "no rules before a profile is loaded")
+
+-- 2. A run.
+newRun()
+E.fire("load", "A_Combat04")
+local frozen = snapshot({ GameState, CurrentRun, TraitData, LootData, BoonInfoScreenData }, 0)
+lines = after(2)
+has(E.newest("context", lines), '"where":"run"')
+local run = E.newest("run", lines)
+has(run, '"active":true,"hp":42,"maxHp":75,"lives":2,"maxLives":3,"gold":45,"biome":"Tartarus","biomeName":"Tartarus","depth":4,"room":"A_Combat04"')
+has(run, '"weapon":"SwordWeapon","weaponName":"Blade","aspect":"SwordAspect","aspectName":"Aspect of Z","keepsake":"Collar"')
+has(run, '"traits":[{"id":"Collar","icon":"Icon_Collar"},{"id":"ZeusWeaponTrait","rarity":"Rare","level":2,"slot":"Melee"},{"id":"HammerTrait","name":"Big Sword","icon":"Icon_HammerTrait"}]')
+has(run, '"gods":["Zeus"],"eligible":{"ZeusLegend":false},"rerolls":2')
+lacks(run, '"call"') lacks(run, '"armor"')
+assert(snapshot({ GameState, CurrentRun, TraitData, LootData, BoonInfoScreenData }, 0) == frozen, "the exporter changed the game's data")
+
+-- Rules: one message, Duos once, the game's data unchanged, no Type label.
+local rules = {}
+for _, line in ipairs(lines) do if line:find('"t":"rules"', 1, true) then rules[#rules + 1] = line end end
+assert(#rules == 1, "one message, got " .. #rules)
+has(rules[1], '"HermesDash":{')
+has(rules[1], '"DuoTrait":{"gods":["Poseidon","Zeus"],"kind":"duo","icon":"Icon_DuoTrait"}')
+has(rules[1], '"DuoTrait":{"OneFromEachSet":[["ZeusWeaponTrait","ZeusRushTrait"],["PoseidonRangedTrait"]]}')
+has(rules[1], '"TwoOfTrait":{"OneFromEachSet":[["A","B"],["B","C"],["A","C"]]}')
+lacks(rules[1], "SomeDrop") lacks(rules[1], "Type\"")
+local gods = E.newest("gods", lines)
+has(gods, '"Chaos":{"name":"Chaos","met":false},"Hermes":{"name":"Hermes","met":false}')
+has(gods, '"Zeus":{"name":"Zeus","met":true}')
+has(rules[1], [["ZeusWeaponTrait":{"name":"Lightning \"Strike\" Now","god":"Zeus","slot":"Melee","icon":"Icon_ZeusWeaponTrait"}]])
+has(rules[1], '"ZeusLegend":{"OneOf":["ZeusWeaponTrait","ZeusShoutTrait"]}')
+
+-- 3. Nothing changed: only beats, about one every two seconds.
+lines = after(20)
+for _, line in ipairs(lines) do has(line, '"t":"beat"', "only beats when nothing changes") end
+assert(#lines >= 9 and #lines <= 11, "beats: " .. #lines)
+
+-- 4. A call, armour, the Duo's needs met, God Mode's own rate limit of twice a second.
+local hero = CurrentRun.Hero
+hero.HealthBuffer = 10.2
+table.insert(hero.Traits, trait("ZeusShoutTrait", { AddShout = {}, Rarity = "Epic" }))
+table.insert(hero.Traits, trait("PoseidonRangedTrait", {}))
+CurrentRun.LootTypeHistory.PoseidonUpgrade = 1
+CurrentRun.LootTypeHistory.HermesUpgrade = 1
+lines = after(1.5)
+run = E.newest("run", lines)
+has(run, '"armor":10,"call":0.4,')
+has(run, '"gods":["Hermes","Poseidon","Zeus"]')
+has(run, '"eligible":{"DuoTrait":true,"ZeusLegend":false}')
+for _, l in ipairs(after(1)) do lines[#lines + 1] = l end
+local again = {}
+for _, l in ipairs(lines) do if l:find('"t":"gods"', 1, true) then again[#again + 1] = l end end
+assert(#again == 1, "the gods are sent again once: " .. #again)
+has(again[1], '"Hermes":{"name":"Hermes","met":true},"Poseidon":{"name":"Poséidon","met":true}')
+local runs = 0
+for i = 1, 40 do
+	CurrentRun.Money = CurrentRun.Money + 1
+	for _, line in ipairs(after(0.1)) do if line:find('"t":"run"', 1, true) then runs = runs + 1 end end
+end
+assert(runs >= 6 and runs <= 8, "run is sent at most twice a second: " .. runs .. " in 4 s")
+
+-- 5. An offer. Quiet until the buttons exist, then at once; reroll; close.
+local loot = { Name = "ZeusUpgrade", StackNum = 1, UpgradeOptions = {
+	{ ItemName = "ZeusRushTrait", Type = "Trait", Rarity = "Epic", TraitToReplace = "ZeusWeaponTrait", OldRarity = "Rare" },
+	{ ItemName = "DuoTrait", Type = "Trait", Rarity = "Legendary" },
+	{ ItemName = "ZeusLegend", Type = "Trait", Rarity = "Legendary", Blocked = true } } }
+ActiveScreens.BoonMenu = {}
+ScreenAnchors.ChoiceScreen = { Components = {} }
+assert(not E.newest("offer", after(0.25)), "no offer before its buttons are drawn")
+ScreenAnchors.ChoiceScreen.Components.PurchaseButton1 = { LootData = loot }
+lines = after(0.15)
+local offer = E.newest("offer", lines)
+has(offer, '"open":true,"source":"ZeusUpgrade","kind":"boon","god":"Zeus","name":"Zeus","options":[{"id":"ZeusRushTrait","rarity":"Epic","slot":"Rush","icon":"Icon_ZeusRushTrait","replaces":"ZeusWeaponTrait","oldLevel":2,"level":2}')
+has(offer, '{"id":"DuoTrait","rarity":"Duo","icon":"Icon_DuoTrait"}')
+has(offer, '"id":"ZeusLegend","rarity":"Legendary","icon":"Icon_ZeusLegend","blocked":true}],"rerolls":2')
+loot.UpgradeOptions = { { ItemName = "FallbackMoneyDrop", Type = "Consumable", Rarity = "Common" } }
+has(E.newest("offer", after(0.15)), '"options":[{"id":"FallbackMoneyDrop","rarity":"Common","icon":"Coin"}]')
+ActiveScreens.BoonMenu, ScreenAnchors.ChoiceScreen = nil, nil
+has(E.newest("offer", after(0.15)), '"open":false')
+
+local function openOffer(data)
+	ActiveScreens.BoonMenu, ScreenAnchors.ChoiceScreen = {}, { Components = { PurchaseButton1 = { LootData = data } } }
+	local line = E.newest("offer", after(0.15))
+	ActiveScreens.BoonMenu, ScreenAnchors.ChoiceScreen = nil, nil
+	after(0.15)
+	return line
+end
+offer = openOffer({ Name = "StackUpgrade", StackOnly = true, StackNum = 2, UpgradeOptions = { { ItemName = "ZeusWeaponTrait", Rarity = "Common" } } })
+has(offer, '"source":"StackUpgrade","kind":"pom","name":"Pom"') has(offer, '"oldLevel":2,"level":4') lacks(offer, '"god"')
+offer = openOffer({ Name = "TrialUpgrade", UpgradeOptions = { { ItemName = "Blessing", SecondaryItemName = "Curse", Type = "TransformingTrait", Rarity = "Rare" } } })
+has(offer, '"source":"TrialUpgrade","kind":"chaos","god":"Chaos","name":"Chaos"') has(offer, '"curse":"Curse","curseName":"Pauper\'s"')
+has(openOffer({ Name = "WeaponUpgrade", UpgradeOptions = { { ItemName = "HammerTrait", Rarity = "Common" } } }), '"kind":"hammer","name":"Hammer"')
+
+-- 6. Doors: nothing before they unlock, only what they show, left to right (the mock puts higher ids further left).
+local function door(id, room, more)
+	local d = { ObjectId = id, Room = room, Name = "ExitDoor", ReadyToUse = true }
+	for k, v in pairs(more or {}) do d[k] = v end
+	OfferedExitDoors[id] = d
+	return d
+end
+local zeus = door(5, { ChosenRewardType = "Boon", ForceLootName = "ZeusUpgrade" }, { ReadyToUse = false })
+door(6, nil)
+assert(not E.newest("doors", after(1)), "a locked door is not news")
+zeus.ReadyToUse = true
+has(E.newest("doors", after(0.3)), '"exits":[{"id":5,"reward":"Boon","god":"Zeus","name":"Zeus","icon":"SymbolZeus"}]')
+OfferedExitDoors = {}
+door(9, { ChosenRewardType = "RoomRewardMoneyDrop", RewardPreviewIcon = "RoomElitePreview2" })
+door(8, { ChosenRewardType = "Devotion", Encounter = { LootAName = "ZeusUpgrade", LootBName = "PoseidonUpgrade" } })
+door(7, { ChosenRewardType = "HermesUpgrade" })
+door(4, {})
+door(3, { ChosenRewardType = "Shop" })
+door(2, { ChosenRewardType = "Boon", ForceLootName = "ZeusUpgrade", RewardPreviewIcon = "RoomElitePreview4" })
+door(1, { NextRoomSet = { "Asphodel" }, ChosenRewardType = "Boon", ForceLootName = "ZeusUpgrade" })
+door(0, { ChosenRewardType = "TrialUpgrade", ForceLootName = "ZeusUpgrade" }, { Name = "SecretDoor", HideRewardPreview = true })
+local doors = E.newest("doors", after(0.3))
+has(doors, '"exits":[{"id":9,"reward":"RoomRewardMoneyDrop","name":"Obol","icon":"RoomRewardMoneyDropPreview","kind":"miniboss","elite":true},{"id":8,"reward":"Devotion","god":"Zeus","name":"Zeus","icon":"SymbolZeus","also":[{"reward":"Devotion","god":"Poseidon","name":"Poséidon","icon":"SymbolPoseidon"}]},{"id":7,"reward":"HermesUpgrade","god":"Hermes","name":"Hermes","icon":"SymbolHermes"},{"id":4,"kind":"story"},{"id":3,"reward":"Shop","icon":"ShopPreview","kind":"shop"},')
+has(doors, '"icon":"SymbolZeus","kind":"boss","elite":true},{"id":1,"kind":"rest"},{"id":0,"kind":"chaos"}]')
+-- A curse hides the rewards, and then nothing about them may leave the game.
+table.insert(hero.Traits, TraitData.Curse)
+doors = E.newest("doors", after(0.3))
+has(doors, '{"id":9,"hidden":true},{"id":8,"hidden":true}')
+lacks(doors, "reward") lacks(doors, "Zeus") lacks(doors, "boss")
+table.remove(hero.Traits)
+OfferedExitDoors = {}
+has(E.newest("doors", after(0.3)), '"exits":[]')
+
+-- 7. Bosses: real health, marks from the data, one health bar at a time, never more than four a second.
+local fury = { Name = "Harpy", HealthBarTextId = "Harpy_Full", ObjectId = 1, IsBoss = true, UseBossHealthBar = true, Health = 3300, MaxHealth = 4400,
+	AIStages = { { AIData = { AIEndHealthThreshold = 0.75 } }, { AIData = { AIEndHealthThreshold = 0.5 } }, {}, { AIData = { AIEndHealthThreshold = 0 } } } }
+ActiveEnemies = { [1] = fury, [2] = { Name = "Thug", Health = 10, MaxHealth = 10 } }
+has(E.newest("boss", after(0.5)), '"list":[{"id":"Harpy","name":"Megaera, the Fury","short":"Megaera","hp":3300,"maxHp":4400,"frac":0.75,"marks":[0.75,0.5]}]')
+local n = 0
+for i = 1, 40 do
+	fury.Health = fury.Health - 10
+	for _, line in ipairs(after(0.1)) do if line:find('"t":"boss"', 1, true) then n = n + 1 end end
+end
+assert(n >= 8 and n <= 16, "boss lines in 4 s: " .. n)
+local father = { Name = "Hades", ObjectId = 3, IsBoss = true, UseBossHealthBar = true, Health = -5, MaxHealth = 17000, Phases = 2, CurrentPhase = 1,
+	InvulnerableFlags = { Phase = true }, ShrineMetaUpgradeName = "S", Stage1 = { Default = {}, [4] = { AIData = { AIEndHealthThreshold = 0.1 } } }, AIStages = {
+		{ AIData = { AIEndHealthThreshold = 0.66 }, SelectPactLevelAIStage = "Stage1" }, { AIData = { AIEndHealthThreshold = 0.33 } }, { AIData = { AIEndHealthThreshold = 0 } },
+		{ AIData = { AIEndHealthThreshold = 0.5 } }, { AIData = { AIEndHealthThreshold = 0 } } } }
+ActiveEnemies = { father }
+has(E.newest("boss", after(0.5)), '"hp":0,"maxHp":17000,"frac":0,"phase":1,"phases":2,"marks":[0.66,0.33],"immune":true')
+father.CurrentPhase, father.Health, father.InvulnerableFlags = 2, 17000, {}
+local line = E.newest("boss", after(0.5))
+has(line, '"frac":1,"phase":2,"phases":2,"marks":[0.5]}') lacks(line, "immune")
+GetNumMetaUpgrades = function() return 4 end
+father.CurrentPhase = 1
+has(E.newest("boss", after(0.5)), '"marks":[0.1,0.33]') -- the harder version of a stage is the one read
+father.AIStages = { { AIData = { AIEndHealthThreshold = 0.5 } }, { AIData = { AIEndHealthThreshold = 0.2, ThresholdOverrideIfInRoom = { Room = "A_Combat04", Value = 0 } } }, { AIData = { AIEndHealthThreshold = 0 } } }
+father.Phases = nil
+has(E.newest("boss", after(0.5)), '"marks":[0.5]')
+father.IsDead = true
+has(E.newest("boss", after(0.5)), '"list":[]')
+ActiveEnemies = {}
+
+-- 8. Pause is told at once, from the game's event, because the scripts may then stand still.
+after(1)
+E.fire("open", "PauseScreen")
+has(E.newest("context", take()), '"where":"run","paused":true')
+E.fire("close", "PauseScreen")
+has(E.newest("context", take()), '"where":"run","paused":false')
+
+ActiveScreens.TraitTrayScreen, ActiveScreens.Codex = {}, {}
+has(E.newest("context", after(0.2)), '"paused":false,"screen":"TraitTrayScreen"')
+ActiveScreens.TraitTrayScreen, ActiveScreens.Codex = nil, nil
+lacks(E.newest("context", after(0.2)), "screen")
+
+-- 9. Between runs, then back to the title screen.
+CurrentDeathAreaRoom = { Name = "DeathArea" }
+E.fire("load", "DeathArea")
+lines = after(1.5)
+has(E.newest("context", lines), '"where":"house"') has(E.newest("run", lines), '"active":false}')
+E.fire("open", "MainMenuScreen")
+has(E.newest("context", take()), '"where":"menu"')
+
+-- 10. Loads, with the waiting threads kept or dropped, never leave two loops or none.
+CurrentDeathAreaRoom = nil
+for i = 1, 5 do
+	E.fire("load", "A_Combat05")
+	if i % 2 == 0 then E.dropThreads() E.fire("load", "A_Combat05") end
+	after(0.5)
+	assert(E.waiting() == 1, "loops running: " .. E.waiting())
+end
+
+-- 11. The file loaded a second time: only the new copy speaks, in a new session, and one event gives one line.
+local old = E.newest("beat", after(3)):match('"session":"([^"]+)"')
+dofile(EXPORTER)
+E.fire("load", "A_Combat05")
+lines = after(3)
+for _, l in ipairs(lines) do lacks(l, old) end
+assert(E.waiting() == 1, "loops after a second load: " .. E.waiting())
+local hellos = 0
+for _, l in ipairs(lines) do if l:find('"t":"hello"', 1, true) then hellos = hellos + 1 end end
+assert(hellos == 1, "one hello")
+E.fire("open", "PauseScreen")
+assert(#take() == 1, "one line for one event")
+E.fire("close", "PauseScreen")
+take()
+
+-- 12. No global of ours, so nothing of ours in the save.
+local known = { E = true, arg = true }
+for _, name in ipairs({ "GetDisplayName", "HasDisplayName", "GetLanguage", "GetLocation", "GetNumMetaUpgrades", "ActiveScreens", "IsScreenOpen",
+	"IsGameStateEligible", "TraitData", "ConsumableData", "LootData", "BoonInfoScreenData", "WeaponUpgradeData", "GameState", "CurrentRun",
+	"CurrentDeathAreaRoom", "OfferedExitDoors", "ActiveEnemies", "CurrentLootData", "ScreenAnchors" }) do known[name] = true end
+for key in pairs(globals()) do assert(before[key] ~= nil or known[key], "a new global: " .. tostring(key)) end
+assert(SaveIgnores.HadesDS, "the mark sits in the table the game never saves")
+
+-- 13. One error is forgiven; three in a row stop everything, and it says so.
+local good = CurrentRun.Hero.Traits
+CurrentRun.Hero.Traits = "broken"
+after(0.9)
+CurrentRun.Hero.Traits = good
+CurrentRun.Money = 1
+has(E.newest("run", after(1)), '"gold":1,')
+CurrentRun.Hero.Traits = "broken"
+lines = after(4)
+has(lines[#lines], '"state":"stopped","reason":"run: ')
+assert(E.waiting() == 0, "the loop has ended")
+CurrentRun.Hero.Traits = good
+E.fire("load", "A_Combat05")
+E.fire("open", "PauseScreen")
+assert(#after(5) == 0, "stopped means stopped")
+
+-- 14. Scripts this was not written for: says so, does nothing else.
+LootData = nil
+dofile(EXPORTER)
+lines = after(5)
+assert(#lines == 1 and E.waiting() == 0)
+has(lines[1], '"state":"unsupported","reason":"no LootData"')
+
+-- 15. Without the engine's own functions it stays silent instead of failing.
+thread = nil
+dofile(EXPORTER)
+assert(#take() == 0)
+
+local file = assert(io.open(output, "w"))
+for _, l in ipairs(all) do file:write(l, "\n") end
+file:close()
+E.realPrint("exporter: ok on " .. _VERSION .. ", " .. #all .. " lines\n")

@@ -1,0 +1,299 @@
+// The real reading code (game-src/*.c, built for this machine) against a made-up game and a stand-in for DroidDeck.
+import { execFileSync, spawn } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createServer, type Socket } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, expect, test } from "vitest";
+import { parseLine } from "@mods/kit";
+import { archive } from "../game-src/test/archive.ts";
+import { Memory } from "../game-src/test/memory.ts";
+import { readPack } from "./logic/pack.ts";
+import { protocol } from "./protocol.ts";
+
+const source = join(import.meta.dirname, "../game-src");
+const shared = mkdtempSync(join(tmpdir(), "ffxds-"));
+const helper = join(shared, "helper");
+
+beforeAll(() => {
+  const files = ["test/plat_fake.c", "game.c", "link.c", "art.c"].map((f) => join(source, f));
+  execFileSync("cc", ["-std=gnu11", "-O1", "-Wall", "-Werror", "-Wno-format-truncation", "-DSETTLE_MS=100u", ...files, "-o", helper, "-lm", "-lpthread"]);
+}, 60_000);
+afterAll(() => rmSync(shared, { recursive: true, force: true }));
+
+/** A helper of its own for every test, so they run side by side. */
+async function start(onTestFinished: (fn: () => void) => void) {
+  const work = mkdtempSync(join(shared, "game-"));
+  const memory = join(work, "memory");
+  let socket: Socket | undefined;
+  let log = "";
+  const h = {
+    work,
+    lines: [] as string[],
+    log: () => log,
+    hangUp: () => socket!.destroy(),
+    /** The game runs with this in memory; calling again changes it, quit() ends it. */
+    run(m: Memory) {
+      writeFileSync(`${memory}.new`, m.file());
+      renameSync(`${memory}.new`, memory);
+    },
+    quit: () => rmSync(memory),
+    /** The newest message of a topic, checked against the page's protocol. */
+    newest(topic: string): any {
+      const line = [...h.lines].reverse().find((l) => l.includes(`"t":"${topic}"`));
+      if (!line) return undefined;
+      const parsed = parseLine(protocol, line);
+      if (!parsed.ok) throw new Error(parsed.error);
+      return parsed.data;
+    },
+  };
+  const server = createServer((s) => {
+    socket = s;
+    let rest = "";
+    s.setEncoding("utf8").on("data", (d) => {
+      const parts = (rest + d).split("\n");
+      rest = parts.pop()!;
+      h.lines.push(...parts);
+    });
+    s.on("error", () => {});
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  const port = (server.address() as { port: number }).port;
+  const child = spawn(helper, [memory, work, join(work, "cache"), String(port)], {
+    env: { DROIDDECK_COMPANION_TOKEN: "secret" },
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  child.stderr.on("data", (d) => (log += d));
+  onTestFinished(() => {
+    child.kill("SIGKILL");
+    socket?.destroy();
+    server.close();
+  });
+  return h;
+}
+/** Tries until it holds. */
+async function until(check: () => void, ms = 8000) {
+  for (const end = Date.now() + ms; ; await new Promise((r) => setTimeout(r, 50))) {
+    try {
+      return check();
+    } catch (e) {
+      if (Date.now() > end) throw e;
+    }
+  }
+}
+
+const PARTY = [
+  { slot: 0, name: "Tidus", hp: 520, mp: 12 },
+  { slot: 5, name: "Lulu", hp: 380, mp: 92, spells: [65, 67, 71] },
+];
+
+test.concurrent(
+  "sends the token first, says where the game is, and beats when nothing happens",
+  async ({ onTestFinished }) => {
+    const { newest, lines, log } = await start(onTestFinished);
+    await until(() => expect(newest("scene")).toEqual({ at: "launcher" }));
+    expect(lines[0]).toBe("secret");
+    expect(lines[1]).toContain('"t":"hello"');
+    await until(() => expect(lines.at(-1)).toContain('"t":"beat"'));
+    expect(log()).not.toContain("secret");
+  },
+  10_000,
+);
+
+test.concurrent(
+  "does not read a version it does not know",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    run(new Memory(0x12345678));
+    await until(() => expect(newest("scene")).toEqual({ at: "unsupported" }));
+    expect(newest("steps")).toMatchObject({ attached: "ok", build: "failed", save: "waiting", battle: "waiting", map: "waiting" });
+  },
+  10_000,
+);
+
+test.concurrent(
+  "title, field with its map and chest, then opened",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.title();
+    run(m);
+    await until(() => expect(newest("scene")).toEqual({ at: "title" }));
+    m.field(241, "Macalania Woods", PARTY);
+    m.map(false);
+    run(m);
+    await until(() => expect(newest("chests")?.list).toHaveLength(1));
+    expect(newest("scene")).toEqual({ at: "field", room: 241, story: 1000, area: "Macalania Woods" });
+    expect(newest("party").members).toEqual([
+      { slot: 0, name: "Tidus", front: true, hp: 520, maxHp: 520, mp: 12, maxMp: 12, spells: [] },
+      { slot: 5, name: "Lulu", front: true, hp: 380, maxHp: 380, mp: 92, maxMp: 92, spells: [65, 67, 71] },
+    ]);
+    expect(newest("map")).toEqual({ ready: true, room: 241, angle: 0.5, points: [-100, -100, 100, -100, 100, 100, -100, 100], triangles: [0, 1, 2, 0, 2, 3] });
+    expect(newest("here").marks).toEqual([
+      { kind: "you", x: -80, z: -80, face: 0 },
+      { kind: "goal", x: 80, z: 80 },
+    ]);
+    expect(newest("chests").list).toEqual([{ kind: "chest", x: 50.3, z: 0, holds: [{ id: 42, got: false }] }]);
+    expect(newest("steps")).toMatchObject({ attached: "ok", build: "ok", save: "ok", map: "ok", battle: "waiting" });
+    m.map(true);
+    run(m);
+    await until(() => expect(newest("chests").list[0].holds).toEqual([{ id: 42, got: true }]));
+  },
+  20_000,
+);
+
+test.concurrent(
+  "battle: who is there, weaknesses, turns and the target; hidden parts are left out",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    m.battle(
+      [
+        { slot: 0, hp: 400, maxHp: 520, mp: 12 },
+        { slot: 5, hp: 380, maxHp: 380, mp: 88 },
+      ],
+      [
+        { slot: 0, name: "Blue Element", hp: 1500, maxHp: 1500, elements: [8, 0, 3, 4] },
+        { slot: 1, name: "Arm", hp: 10, maxHp: 10, hidden: true },
+      ],
+      [0, 5, 20, 0],
+      0,
+    );
+    run(m);
+    await until(() => expect(newest("battle")?.active).toBe(true));
+    const b = newest("battle");
+    expect(b.enemies).toEqual([
+      {
+        slot: 0,
+        name: "Blue Element",
+        hp: 1500,
+        maxHp: 1500,
+        absorbs: ["water"],
+        immune: [],
+        resists: ["fire", "ice"],
+        weak: ["thunder"],
+        scanned: false,
+        status: [],
+      },
+    ]);
+    expect(b.turns.map((t: { side: string; slot: number }) => `${t.side}${t.slot}`)).toEqual(["party0", "party5", "enemy0", "party0"]);
+    expect(b.aim).toBe(0);
+    expect(newest("scene").at).toBe("battle");
+  },
+  20_000,
+);
+
+test.concurrent(
+  "an impossible battle is reported, not shown",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    m.battle([{ slot: 0, hp: 9999, maxHp: 520 }], [], [0]);
+    run(m);
+    await until(() => expect(newest("steps")).toMatchObject({ save: "ok", battle: "failed" }));
+    expect(newest("battle")).toBeUndefined();
+  },
+  10_000,
+);
+
+test.concurrent(
+  "a broken map is given up after three tries and the rest goes on",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    m.map(false);
+    m.forget(0x23003000 + 0); // the mesh is gone
+    m.region(0x23003000, 0x20).writeUInt32LE(0x7fffffff, 8);
+    run(m);
+    await until(() => expect(newest("steps")).toMatchObject({ save: "ok", map: "failed" }));
+    expect(newest("map")).toEqual({ ready: false, room: 241 });
+  },
+  15_000,
+);
+
+test.concurrent(
+  "unreadable memory stops the reading and says so",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.forget(0x00e00000 + 0x0112a8e0 - 0x00400000);
+    run(m);
+    await until(() => expect(newest("scene")).toEqual({ at: "stopped" }));
+    expect(newest("steps").note).toMatch(/could not be read/);
+  },
+  10_000,
+);
+
+test.concurrent(
+  "after a lost link everything current is sent again, token first",
+  async ({ onTestFinished }) => {
+    const { newest, run, lines, hangUp } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    m.map(false);
+    run(m);
+    await until(() => expect(newest("here")).toBeDefined());
+    lines.length = 0;
+    hangUp();
+    await until(() => expect(newest("here")).toBeDefined());
+    expect(lines[0]).toBe("secret");
+    expect(lines.slice(1, 9).map((l) => JSON.parse(l).t)).toEqual(["hello", "steps", "scene", "art", "party", "map", "chests", "here"]);
+  },
+  15_000,
+);
+
+test.concurrent(
+  "a new game start is a new session",
+  async ({ onTestFinished }) => {
+    const { newest, run, lines, quit } = await start(onTestFinished);
+    const m = new Memory();
+    m.title();
+    run(m);
+    await until(() => expect(newest("scene")).toEqual({ at: "title" }));
+    const first = JSON.parse(lines.at(-1)!).session;
+    quit();
+    await until(() => expect(newest("scene")).toEqual({ at: "launcher" }));
+    expect(JSON.parse(lines.at(-1)!).session).not.toBe(first);
+  },
+  10_000,
+);
+
+test.concurrent(
+  "stays inside the read budget in a battle",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    m.battle([{ slot: 0, hp: 400, maxHp: 520 }], [{ slot: 0, name: "Imp", hp: 100, maxHp: 100 }], [0, 20]);
+    run(m);
+    await until(() => expect(newest("battle")?.active).toBe(true));
+    await until(() => expect(newest("steps").calls).toBeGreaterThan(0), 12_000);
+    expect(newest("steps").calls).toBeLessThanOrEqual(200);
+    expect(newest("steps").kb).toBeLessThanOrEqual(1000);
+  },
+  20_000,
+);
+
+test.concurrent(
+  "fills the package's cache files from the game's archive, and never creates one",
+  async ({ onTestFinished }) => {
+    const { newest, run, work } = await start(onTestFinished);
+    const icon = Buffer.alloc(70_000, "orb ");
+    for (const d of ["data", "cache"]) mkdirSync(join(work, d));
+    writeFileSync(join(work, "data/FFX_Data.vbf"), archive({ "ffx_data/gamedata/ps3data/menu_us/d3d11/icon.dds.phyre": icon }));
+    writeFileSync(join(work, "cache/core.bin"), "");
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    run(m);
+    await until(() => expect(newest("art")?.ready).toEqual(["core"]));
+    const pack = readPack(new Uint8Array(readFileSync(join(work, "cache/core.bin"))).buffer);
+    expect([...pack.keys()]).toEqual(["icon"]);
+    expect(Buffer.from(await pack.get("icon")!()).equals(icon)).toBe(true);
+    await until(() => expect(newest("art").state).toBe("failed")); // the other pieces are not in this archive
+    expect(() => statSync(join(work, "cache/besaid.bin"))).toThrow();
+  },
+  15_000,
+);

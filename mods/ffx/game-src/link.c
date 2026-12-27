@@ -1,0 +1,112 @@
+#include "core.h"
+#include <stdio.h>
+#include <string.h>
+#ifdef _WIN32
+#include <winsock2.h>
+#define CLOSE closesocket
+#define NOSIGNAL 0
+#else
+#include <arpa/inet.h>
+#include <netinet/tcp.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <unistd.h>
+#define CLOSE close
+typedef int SOCKET;
+#define INVALID_SOCKET (-1)
+#ifdef MSG_NOSIGNAL
+#define NOSIGNAL MSG_NOSIGNAL
+#else
+#define NOSIGNAL 0
+#endif
+#endif
+
+static SOCKET sock = INVALID_SOCKET;
+static char token[256];
+static int port;
+static uint32_t next_try, wait_ms = 1000;
+
+void link_setup(const char *t, int p) {
+    snprintf(token, sizeof token, "%s", t ? t : "");
+    port = p;
+    next_try = plat_ms();
+#ifdef _WIN32
+    WSADATA w;
+    WSAStartup(MAKEWORD(2, 2), &w);
+#endif
+}
+
+int link_token_missing(void) { return !token[0]; }
+
+static void drop(void) {
+    if (sock == INVALID_SOCKET) return;
+    CLOSE(sock);
+    sock = INVALID_SOCKET;
+    next_try = plat_ms() + wait_ms;
+    plat_log("link: closed");
+}
+
+static int all(const char *s, size_t n) {
+    while (n) {
+        int k = (int)send(sock, s, n > 0x40000000 ? 0x40000000 : (int)n, NOSIGNAL);
+        if (k <= 0) { drop(); return 0; }
+        s += k, n -= (size_t)k;
+    }
+    return 1;
+}
+
+int link_line(const char *s, size_t n) { return sock != INVALID_SOCKET && all(s, n) && all("\n", 1); }
+
+static int dial(void) {
+    sock = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (sock == INVALID_SOCKET) return 0;
+    struct sockaddr_in a;
+    memset(&a, 0, sizeof a);
+    a.sin_family = AF_INET;
+    a.sin_port = htons((unsigned short)port);
+    a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    /* a stuck reader must not hold us for ever */
+#ifdef _WIN32
+    DWORD t = 2000;
+#else
+    struct timeval t = { 2, 0 };
+#endif
+    int one = 1;
+    setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, (const char *)&t, sizeof t);
+    setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (const char *)&one, sizeof one);
+#ifdef SO_NOSIGPIPE
+    setsockopt(sock, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one);
+#endif
+    if (connect(sock, (struct sockaddr *)&a, sizeof a)) {
+        CLOSE(sock);
+        sock = INVALID_SOCKET;
+        return 0;
+    }
+    return token[0] ? link_line(token, strlen(token)) : 1;
+}
+
+int link_poll(void) {
+    uint32_t now = plat_ms();
+    if (sock == INVALID_SOCKET) {
+        if ((int32_t)(now - next_try) < 0) return 0;
+        if (!dial()) {
+            next_try = now + wait_ms;
+            if (wait_ms < 4000) wait_ms *= 2;
+            return 0;
+        }
+        wait_ms = 1000;
+        plat_log("link: connected to DroidDeck");
+        return 2;
+    }
+    /* nothing is expected from the page; only a closed link matters */
+    fd_set r;
+    FD_ZERO(&r);
+    FD_SET(sock, &r);
+    struct timeval zero = { 0, 0 };
+    if (select((int)sock + 1, &r, NULL, NULL, &zero) > 0) {
+        char skip[512];
+        if (recv(sock, skip, sizeof skip, 0) <= 0) { drop(); return 0; }
+    }
+    return 1;
+}

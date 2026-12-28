@@ -6,6 +6,8 @@ const TABS: { key: TabKey; label: string }[] = [
 ];
 
 export const RAIL_WIDTH = 104;
+/** What the longest name takes with the hand before it: more than the rail. */
+export const HAND_WIDTH = 128;
 
 /** FF7's menu on the right. The hand says "here", and nothing else on the page uses it. */
 export function Rail({ active, onChange }: { active: TabKey; onChange: (key: TabKey) => void }) {

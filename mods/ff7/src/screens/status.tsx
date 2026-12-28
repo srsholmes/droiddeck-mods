@@ -1,7 +1,7 @@
 import type { Step } from "../logic/progress.ts";
 import type { Painting } from "../logic/painting.ts";
 import { Backdrop } from "../parts/canvas.tsx";
-import { RAIL_WIDTH } from "../parts/rail.tsx";
+import { HAND_WIDTH } from "../parts/rail.tsx";
 
 /** How far this start got, for finding out what broke. */
 export function Steps({ steps }: { steps: Step[] }) {
@@ -30,7 +30,7 @@ export function StatusScreen({ steps, painting }: { steps: Step[]; painting?: Pa
       <div data-clip className="absolute inset-0 overflow-hidden">
         <Backdrop painting={painting} className="scale-105 blur-sm brightness-50" />
       </div>
-      <div className="absolute inset-y-0 left-3 flex items-center" style={{ right: RAIL_WIDTH + 14 }}>
+      <div className="absolute inset-y-0 left-3 flex items-center" style={{ right: HAND_WIDTH }}>
         <div className="window max-h-full w-full overflow-y-auto px-4 py-3">
           <h1 className="mb-2 text-2xl font-bold leading-none">How far it got</h1>
           <Steps steps={steps} />

@@ -45,7 +45,7 @@ function open() {
     tap: (label: string) => act(() => [...document.querySelectorAll("button")].find((b) => b.textContent!.includes(label))!.click()),
   };
 }
-const HELLO = { helper: "0.1.3", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
+const HELLO = { helper: "0.1.4", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
 const window_ = [[0, 0, 128], [0, 0, 80], [0, 0, 128], [0, 0, 32]]; // prettier-ignore
 const cloud = { slot: 0, id: 0, name: "Cloud", level: 9, hp: 301, maxHp: 357, mp: 54, maxMp: 62, limit: 0, weapon: 0, armour: 0, materia: [] };
 const party = (more: Fields = {}) => ({ moment: 100, gil: 5, place: "Platform", window: window_, members: [cloud], ...more });
@@ -122,6 +122,25 @@ test("a tapped enemy stays in front until it falls, and one that is down is not 
   page.say("battle", fight(enemy(4, 0, 100), enemy(5, 1, 0)));
   expect(front()).toBe("Guard");
   expect(page.text()).not.toContain("Hound");
+});
+
+test("every living enemy can be brought to the front, also the second of a kind", () => {
+  const page = playing();
+  page.say("mode", { mode: "battle", inGame: true });
+  page.say("battle", fight(enemy(4, 0, 100), enemy(5, 1, 90), enemy(6, 1, 80), enemy(7, 1, 70)));
+  const front = () => document.querySelector("h1")!.textContent;
+  const buttons = () => [...document.querySelectorAll("main button")].map((b) => b.getAttribute("aria-label") ?? b.textContent);
+  expect([front(), buttons()]).toEqual(["Guard", ["Hound x3"]]);
+  page.tap("Hound");
+  expect([front(), buttons()]).toEqual(["Hound A", ["Hound B", "Hound C", "Guard"]]);
+  page.tap("C");
+  expect([front(), buttons()]).toEqual(["Hound C", ["Hound A", "Hound B", "Guard"]]);
+  expect(page.text()).toContain("70");
+  page.say("battle", fight(enemy(4, 0, 100), enemy(5, 1, 0), enemy(6, 1, 80), enemy(7, 1, 70)));
+  expect(buttons()).toEqual(["Hound B", "Guard"]); // A is down
+  page.tap("Guard");
+  page.say("battle", fight(enemy(4, 0, 100), enemy(5, 1, 0), enemy(6, 1, 0), enemy(7, 1, 70)));
+  expect(buttons()).toEqual(["Hound C"]); // the last one standing by its own name
 });
 
 test("a menu leaves the map as it was", () => {

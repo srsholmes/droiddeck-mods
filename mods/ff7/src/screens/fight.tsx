@@ -25,10 +25,14 @@ export function FightScreen({ battle, party, tables, names, faces, painting }: P
   const called = battle ? enemyNames(battle) : new Map<number, string>();
   const tip = type && battle ? tipFor(type, party, battle.party, tables) : undefined;
   const caster = tip?.kind === "spell" ? party.find((m) => m.slot === tip.member) : undefined;
-  // one button for each other kind; the strongest of a kind stands for it
+  const alive = (type: number) => battle!.enemies.filter((e) => e.type === type && e.hp > 0);
+  /** The others of its kind, by their letter. */
+  const siblings = focus ? alive(focus.type).filter((e) => e.slot !== focus.slot) : [];
+  const title = (focus && called.get(focus.slot)) ?? "";
+  // one button for each other kind; its siblings show once it is in front
   const others = (battle?.types ?? [])
     .filter((t) => t.type !== focus?.type)
-    .map((t) => ({ kind: t, alive: battle!.enemies.filter((e) => e.type === t.type && e.hp > 0) }))
+    .map((t) => ({ kind: t, alive: alive(t.type) }))
     .filter((o) => o.alive.length > 0);
   const live = battle?.party ?? [];
 
@@ -49,7 +53,24 @@ export function FightScreen({ battle, party, tables, names, faces, painting }: P
       ) : (
         <div className="absolute inset-y-0 left-4 flex flex-col justify-between py-3" style={{ right: RAIL_WIDTH + 4 }}>
           <header>
-            <h1 className="text-[34px] font-bold leading-none">{called.get(focus.slot)}</h1>
+            <div className="flex items-start justify-between gap-2">
+              <h1 className={`font-bold ${title.length * 17 + siblings.length * 44 > 400 ? "text-2xl leading-[34px]" : "text-[34px] leading-none"}`}>
+                {title}
+              </h1>
+              <div className="-my-[5px] flex shrink-0">
+                {siblings.map((e) => (
+                  <button
+                    key={e.slot}
+                    type="button"
+                    aria-label={called.get(e.slot)}
+                    onClick={() => setTapped(e.slot)}
+                    className="h-11 w-11 text-2xl font-semibold text-muted underline decoration-white/40 underline-offset-4"
+                  >
+                    {called.get(e.slot)!.slice(-1)}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="flex items-start justify-between gap-3">
               <div className="w-[250px] min-w-0">
                 <p className="mt-0.5 leading-none">
@@ -68,8 +89,7 @@ export function FightScreen({ battle, party, tables, names, faces, painting }: P
                     onClick={() => setTapped(o.alive[0]!.slot)}
                     className="min-h-[44px] whitespace-nowrap text-right text-lg leading-tight text-muted underline decoration-white/40 underline-offset-4"
                   >
-                    {o.kind.name ?? "Enemy"}
-                    {o.alive.length > 1 && ` x${o.alive.length}`}
+                    {o.alive.length > 1 ? `${o.kind.name ?? "Enemy"} x${o.alive.length}` : called.get(o.alive[0]!.slot)}
                   </button>
                 ))}
               </div>

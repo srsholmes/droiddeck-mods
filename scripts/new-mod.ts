@@ -18,7 +18,7 @@ for (const other of await readdir(join(root, "mods"))) {
 await cp(join(root, "template"), dir, { recursive: true, filter: (p) => !/\/(node_modules|dist)$/.test(p) });
 await cp(join(dir, "game/mods/my-game-companion"), join(dir, `game/mods/${id}-companion`), { recursive: true });
 await Bun.$`rm -r ${join(dir, "game/mods/my-game-companion")}`;
-for (const file of ["package.json", "tsconfig.json", "companion.json", "src/app.tsx"]) {
+for (const file of await Array.fromAsync(new Bun.Glob("**/*.{json,ts,tsx,css,html,md,txt}").scan(dir))) {
   const path = join(dir, file);
   const text = await Bun.file(path).text();
   await Bun.write(
@@ -27,8 +27,20 @@ for (const file of ["package.json", "tsconfig.json", "companion.json", "src/app.
       .replaceAll("my-game", id)
       .replaceAll("My Game", name)
       .replace('"steam": 480', `"steam": ${steam}`)
+      .replace("(480)", `(${steam})`)
       .replace(":20000", `:${port}`)
       .replace("../tsconfig.base.json", "../../tsconfig.base.json"),
   );
 }
-console.log(`mods/${id} is ready. Next: bun install, then cd mods/${id} && bun run check`);
+await Bun.$`bun fmt ${dir}`.quiet();
+
+// its row in the README's table, sorted by folder
+const readme = join(root, "README.md");
+const lines = (await Bun.file(readme).text()).split("\n");
+const end = lines.indexOf("<!-- prettier-ignore-end -->");
+const row = `| \`mods/${id}\` | ${name} | what it shows | not yet |`;
+const later = lines.findIndex((line, i) => i < end && line.startsWith("| `mods/") && line > row);
+lines.splice(later < 0 ? end : later, 0, row);
+await Bun.write(readme, lines.join("\n"));
+
+console.log(`mods/${id} is ready, with a row in README.md. Next: bun install, then cd mods/${id} && bun run check`);

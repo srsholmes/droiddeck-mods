@@ -12,7 +12,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
-      - run: sudo apt-get update && sudo apt-get install -y libnss3 libatk-bridge2.0-0 libcups2 libgbm1 libxkbcommon0 libpango-1.0-0 libasound2t64
+      - run: sudo apt-get update && sudo apt-get install -y libnss3 libatk-bridge2.0-0 libcups2 libgbm1 libxkbcommon0 libpango-1.0-0 libasound2t64 luajit
       - run: scripts/get-chromium-109.sh "$RUNNER_TEMP/c109"
       - run: bun run check
         env:

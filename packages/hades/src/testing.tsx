@@ -77,7 +77,8 @@ export function testHints(game: Game, fixtures: string): void {
     const fight = play("fight");
     const all = game.bosses.flatMap((b) => b.phases.flatMap((p) => [p.title, p.advice, ...p.moves.flatMap((m) => [m.name, m.advice])]));
     expect(all.filter((words) => fight.read().includes(words))).toEqual([]);
-    expect(fight.read()).toMatch(/\d+%/);
+    expect(document.querySelector('[role="meter"]')).not.toBeNull();
+    expect(fight.read()).not.toContain("%");
     fight.tap("Setup");
     fight.tap("Hints: off");
     fight.tap("Now");

@@ -25,5 +25,5 @@ const missing = (found: number): MissingPrimer[] => PRIMERS.flatMap((p, i) => ((
 /** Primers not found yet that lie in this room. */
 export const primersHere = (found: number, room: number) => missing(found).filter((p) => p.rooms.includes(room));
 
-/** The first one not found that lies somewhere else. It may be ahead in the story, so only for those who asked. */
-export const nextPrimer = (found: number, room: number) => missing(found).find((p) => !p.rooms.includes(room));
+/** The first one not found that lies somewhere else and can still be had. It may be ahead in the story, so only for those who asked. */
+export const nextPrimer = (found: number, room: number, story: number) => missing(found).find((p) => !p.rooms.includes(room) && !(p.lost && story >= p.lost));

@@ -1,13 +1,13 @@
 /**
  * Where the 26 Al Bhed Primers lie, I first, and the rooms it is worth saying so in.
  * The places come from BaileyPillon/spira-companion-releases (MIT), app/assets/ffx-collections.js; the words are ours.
- * lost: gone for good once the story moves on.
+ * lost: gone for good from this point of the story on, in the game's own counter; from the same source, app/assets/ffx-progress.js.
  */
 export interface Primer {
   area: string;
   where: string;
   rooms: readonly number[];
-  lost?: true;
+  lost?: number;
 }
 
 const home = [130, 219, 275, 276, 280, 286, 303];
@@ -31,10 +31,10 @@ export const PRIMERS: readonly Primer[] = [
   { area: "Lake Macalania", where: "Outside the agency, left", rooms: [164, 331] },
   { area: "Bikanel", where: "In the ruins", rooms: [137] },
   { area: "Bikanel", where: "Along the main way", rooms: [137] },
-  { area: "Home", where: "Somewhere in Home", rooms: home, lost: true },
-  { area: "Home", where: "Somewhere in Home", rooms: home, lost: true },
-  { area: "Home", where: "Somewhere in Home", rooms: home, lost: true },
-  { area: "Bevelle", where: "On the way in", rooms: [180, 181, 182, 205, 208, 330], lost: true },
+  { area: "Home", where: "Somewhere in Home", rooms: home, lost: 2000 },
+  { area: "Home", where: "Somewhere in Home", rooms: home, lost: 2000 },
+  { area: "Home", where: "Somewhere in Home", rooms: home, lost: 2000 },
+  { area: "Bevelle", where: "On the way in", rooms: [180, 181, 182, 205, 208, 330], lost: 2221 },
   { area: "Calm Lands", where: "Far northwest corner", rooms: [223] },
   { area: "Remiem Temple", where: "Down the path on the left", rooms: [290] },
   { area: "Cavern of the Stolen Fayth", where: "Near the save sphere", rooms: [56] },

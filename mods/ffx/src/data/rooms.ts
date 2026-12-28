@@ -1,7 +1,7 @@
 /**
  * The game's room numbers and what each place is called.
  * Source: noclip.website (MIT), by way of BaileyPillon/spira-companion-releases (MIT), app/assets/ffx-rooms.js.
- * Its notes in brackets ("boss", "night") are left out: they would give the story away.
+ * Its notes in brackets ("boss", "night") are left out, and its names of rooms 197 and 317 are ours: they would give the story away.
  */
 export const ROOMS: Readonly<Record<number, string>> = {
   16: "Kilika · Dock",
@@ -161,7 +161,7 @@ export const ROOMS: Readonly<Record<number, string>> = {
   194: "Airship · Bridge",
   195: "Bevelle · The Two Fates",
   196: "Ruins · Antechamber",
-  197: "Zanarkand · Yunalesca",
+  197: "Dome · Inner Chamber",
   198: "Bevelle · Via Purifico",
   199: "Airship · Deck",
   200: "Airship · Deck",
@@ -263,7 +263,7 @@ export const ROOMS: Readonly<Record<number, string>> = {
   314: "Dome",
   315: "Dome · Front",
   316: "Dome · Corridor",
-  317: "Dome · Spectral Keeper",
+  317: "Dome · Large Chamber",
   318: "Dome · Chamber of the Fayth",
   319: "Dome · Great Hall",
   320: "Dome · Trials",

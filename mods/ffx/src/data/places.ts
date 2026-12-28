@@ -14,7 +14,7 @@ const PAINTINGS: [RegExp, string][] = [
   [/^Bevelle/, "bevelle"],
   [/^Calm Lands/, "calm"],
   [/^(Gagazet|Road to the Zanarkand)/, "gagazet"],
-  [/^(Zanarkand Ruins|Dome|Zanarkand · Yunalesca)/, "ruins"],
+  [/^(Zanarkand Ruins|Dome)/, "ruins"],
   [/^Zanarkand/, "dream"],
 ];
 

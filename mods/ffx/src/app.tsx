@@ -70,7 +70,17 @@ export function App() {
             <NoBattle broken={fight === "unreadable"} />
           )
         ) : (
-          <MapScreen room={room!} area={playing?.area} map={map} here={here} seen={seen} chests={chests} party={party} broken={steps?.map === "failed"} />
+          <MapScreen
+            room={room!}
+            area={playing?.area}
+            map={map}
+            here={here}
+            seen={seen}
+            chests={chests}
+            party={party}
+            story={playing?.story ?? 0}
+            broken={steps?.map === "failed"}
+          />
         )}
       </div>
       {silent && (

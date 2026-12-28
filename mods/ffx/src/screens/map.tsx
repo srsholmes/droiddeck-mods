@@ -39,10 +39,11 @@ interface Props {
   seen: Data<"seen">;
   chests: Data<"chests">;
   party: Party | undefined;
+  story: number;
   broken: boolean;
 }
 
-export function MapScreen({ room, area, map, here, seen, chests, party, broken }: Props) {
+export function MapScreen({ room, area, map, here, seen, chests, party, story, broken }: Props) {
   const tables = useTables();
   const { ahead } = useSettings();
   const { title, part } = placeName(room, area);
@@ -54,7 +55,7 @@ export function MapScreen({ room, area, map, here, seen, chests, party, broken }
   const fog = useMemo(() => (mesh?.fog ? explored(mesh.fog, bits) : undefined), [mesh, bits]);
   const shown = (p: { x: number; z: number }) => !fog || fog.seen(p.x, p.z);
   const treasures = listTreasures(found ?? [], tables, shown);
-  const items = finds(treasures, party, room, ahead);
+  const items = finds(treasures, party, room, ahead, story);
   /* nothing to list: the map gets the space, and one line in a corner says so */
   const note = items.length || !found ? undefined : found.length ? "Chests show up once you have been near" : "No chests to show";
   return (
@@ -385,9 +386,9 @@ function You({ p, turn }: { p: Point; turn: number | undefined }) {
 }
 
 /** What there is to find here. It never says that is all: about 115 of the game's treasures can't be tracked. */
-function finds(treasures: Treasure[], party: Party | undefined, room: number, ahead: boolean): ReactNode[] {
+function finds(treasures: Treasure[], party: Party | undefined, room: number, ahead: boolean, story: number): ReactNode[] {
   const primers = party ? primersHere(party.primers, room) : [];
-  const next = party && ahead ? nextPrimer(party.primers, room) : undefined;
+  const next = party && ahead ? nextPrimer(party.primers, room, story) : undefined;
   return [
     ...treasures.map((t, i) => (
       <div key={i} className="flex items-center gap-2.5">

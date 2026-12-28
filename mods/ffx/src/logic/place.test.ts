@@ -27,8 +27,23 @@ test("primers: 26 of them, all in rooms we know", () => {
 test("a primer shows in its own room until it is found", () => {
   expect(primersHere(0, 221).map((p) => p.numeral)).toEqual(["XV"]);
   expect(primersHere(1 << 14, 221)).toEqual([]);
-  expect(nextPrimer(0b1, 71)?.numeral).toBe("II");
-  expect(nextPrimer(0x3ffffff, 71)).toBeUndefined();
+  expect(nextPrimer(0b1, 71, 0)?.numeral).toBe("II");
+  expect(nextPrimer(0x3ffffff, 71, 0)).toBeUndefined();
+});
+
+test("the next primer is never one the story has left behind", () => {
+  const without = (...of: number[]) => of.reduce((all, n) => all & ~(1 << (n - 1)), 0x3ffffff);
+  expect(nextPrimer(without(19, 23), 71, 1999)?.numeral).toBe("XIX");
+  expect(nextPrimer(without(19, 23), 71, 2000)?.numeral).toBe("XXIII");
+  expect(nextPrimer(without(22, 23), 71, 2220)?.numeral).toBe("XXII");
+  expect(nextPrimer(without(22, 23), 71, 2221)?.numeral).toBe("XXIII");
+  expect(nextPrimer(without(19, 22), 71, 2900)).toBeUndefined();
+});
+
+test("no room is called after who waits in it", () => {
+  for (const name of Object.values(ROOMS)) expect(name).not.toMatch(/Yunalesca|Spectral Keeper/);
+  expect(painting(197)).toBe("ruins");
+  expect(painting(317)).toBe("ruins");
 });
 
 test("each place gets its painting, and a place without one none", () => {

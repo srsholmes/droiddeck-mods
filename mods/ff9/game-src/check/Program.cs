@@ -13,8 +13,9 @@ using UnityEngine;
 
 var (managed, package) = (args[0], Path.GetFullPath(args[1]));
 int failures = 0;
-void Expect(bool ok, string what)
+void Expect(bool ok, string what, bool quiet = false)
 {
+    if (ok && quiet) return;
     Console.WriteLine((ok ? "ok   " : "FAIL ") + what);
     if (!ok) failures++;
 }
@@ -67,7 +68,13 @@ using (var client = Accept())
     Expect(Topic(reader.ReadLine()!) == "hello", "hello comes next");
     _ = Task.Run(() => { try { while (reader.ReadLine() is { } line) lock (lines) lines.Add(line); } catch (IOException) { } });
     Thread.Sleep(200);
-    Run(10, 60);
+    UIManager screen = new() { State = UIManager.UIState.FieldHUD };
+    PersistenSingleton<UIManager>.Set(screen);
+    Run(10, 25);
+    int walked = Texture2D.Reads;
+    screen.State = UIManager.UIState.MainMenu;
+    Run(25, 60);
+    Expect(walked == 0 && Texture2D.Reads == 6, "pictures wait for a menu, then come one texture at a time");
     Application.loadedLevelName = "BattleMap";
     PersistentMode(2);
     Run(60, 64);
@@ -221,51 +228,113 @@ Expect(GameLoopManager.Listeners == 0, "after three errors in a row the loader u
 Type Fresh(string at) => Assembly.LoadFile($"{at}/{RealPath}").GetType("FF9Companion.Entry")!;
 object Field(object on, string name) => on.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(on)!;
 
-// Pictures: only some exist in the fake game. The next start tries the missing ones again and keeps the rest.
+// When a texture may be read back, which stops the game for a frame.
 {
+    var assembly = Fresh(Copy()).Assembly;
+    var (paceType, momentType) = (assembly.GetType("FF9Companion.Pace")!, assembly.GetType("FF9Companion.Moment")!);
+    // The reads of a minute that starts at second 100, asked 20 times a second.
+    List<double> Reads(Func<double, string> momentAt)
+    {
+        var pace = Activator.CreateInstance(paceType, 100.0)!;
+        var at = new List<double>();
+        for (int i = 0; i < 1200; i++)
+        {
+            double now = 100 + i * 0.05;
+            if (!(bool)paceType.GetMethod("May")!.Invoke(pace, [Enum.Parse(momentType, momentAt(now)), now])!) continue;
+            paceType.GetMethod("Took")!.Invoke(pace, [now]);
+            at.Add(now);
+        }
+        return at;
+    }
+    double Closest(List<double> at) => at.Zip(at.Skip(1), (a, b) => b - a).Min();
+    Expect(Reads(_ => "Fight").Count == 0, "never in a fight");
+    var walking = Reads(_ => "Playing");
+    Expect(walking.Count == 3 && walking[0] > 115 && Closest(walking) >= 19.9, "while walking: not at once, and 20 s apart");
+    var menu = Reads(_ => "Still");
+    Expect(menu[0] == 100 && Closest(menu) >= 1.49, "on the title screen or in a menu: at once, and 1.5 s apart");
+    var fades = Reads(t => t % 10 < 1 ? "Hidden" : "Playing");
+    Expect(fades.All(t => t % 10 < 1.01) && fades.Count >= 18, $"fades are used, and then walking is left alone ({fades.Count} in a minute)");
+    Expect(Reads(t => t < 130 ? "Fight" : "Still")[0] >= 130, "a long fight does not wear it down");
+}
+
+// Pictures: only some exist in the fake game, on six textures.
+{
+    const int Textures = 6;
     var at = Copy();
     var type = Fresh(at).Assembly.GetType("FF9Companion.ArtExporter")!;
     var logType = type.Assembly.GetType("CompanionKit.LinkLog")!;
-    JsonElement Export()
+    var momentType = type.Assembly.GetType("FF9Companion.Moment")!;
+    double clock = 0;
+    var readAt = new List<double>();
+    object New() => Activator.CreateInstance(type, at, "mods", Delegate.CreateDelegate(logType, typeof(FakeGame).GetMethod(nameof(FakeGame.Note))!), clock)!;
+    void Frame(object art, string moment)
     {
-        var art = Activator.CreateInstance(type, at, "mods", Delegate.CreateDelegate(logType, typeof(FakeGame).GetMethod(nameof(FakeGame.Note))!))!;
-        for (int i = 0; i < 20000 && !(bool)Field(art, "finished"); i++)
-        {
-            type.GetMethod("Next")!.Invoke(art, null);
-            if (i % 7 == 0) type.GetMethod("Pause")!.Invoke(art, null); // a fight in between
-            Thread.Sleep(1);
-        }
+        int before = Texture2D.Reads;
+        clock += 0.05;
+        type.GetMethod("Next")!.Invoke(art, [Enum.Parse(momentType, moment), clock]);
+        if (Texture2D.Reads > before) readAt.Add(clock);
+        Expect(Texture2D.Reads <= before + 1, "two textures in one frame", quiet: true);
+        Thread.Sleep(1);
+    }
+    bool Done(object art) => (bool)type.GetProperty("Finished")!.GetValue(art)!;
+    JsonElement Json(object art) => JsonDocument.Parse((string)type.GetMethod("Json")!.Invoke(art, null)!).RootElement;
+    JsonElement Export(Func<int, string> moment)
+    {
+        readAt.Clear();
+        var art = New();
+        for (int i = 0; i < 20000 && !Done(art); i++) Frame(art, moment(i));
         lock (FakeGame.Notes)
         {
-            Expect((bool)Field(art, "finished") && !FakeGame.Notes.Any(n => n.Contains("skipped")), "every picture was tried, whatever interrupts it");
+            Expect(Done(art) && !FakeGame.Notes.Any(n => n.Contains("skipped") || n.Contains("could not")), "every picture was tried");
             FakeGame.Notes.Clear();
         }
-        return JsonDocument.Parse((string)type.GetMethod("Json")!.Invoke(art, null)!).RootElement;
+        return Json(art);
     }
     string[] Ready(JsonElement a) => a.GetProperty("ready").EnumerateArray().Select(f => f.GetString()!).ToArray();
-    var first = Export();
+
+    // Every third frame a fight, so also between the copy and the read back of a texture.
+    var first = Export(i => i % 3 == 0 ? "Fight" : "Still");
     Expect(first.GetProperty("total").GetInt32() == 20 && !Ready(first).Contains("paint1.png"), "a missing picture is counted as missing");
-    var kept = File.GetLastWriteTimeUtc($"{at}/art/items.png");
-    Resources.Known["EmbeddedAsset/UI/Sprites/title_image_01"] = Resources.Known["EmbeddedAsset/UI/Sprites/title_image_00"];
-    var second = Export();
-    Expect(Ready(second).Contains("paint1.png") && Ready(second).Length == Ready(first).Length + 1 && Ready(second).Distinct().Count() == Ready(second).Length, "the next start copies what was missing");
-    Expect(second.GetProperty("total").GetInt32() == 20 && File.GetLastWriteTimeUtc($"{at}/art/items.png") == kept, "and leaves the finished pictures alone");
-    Expect(second.GetProperty("sheets").GetArrayLength() == first.GetProperty("sheets").GetArrayLength(), "each sheet is listed once");
+    Expect(readAt.Count == Textures, $"one read back for each texture, whatever interrupts it ({readAt.Count})");
+    Expect(readAt.Zip(readAt.Skip(1), (a, b) => b - a).Min() >= 1.49, "and never two close together");
     Expect(RenderTexture.Open == 0, "no graphics memory is kept");
 
-    // Pictures wider than one tile, copied under each kind of driver, must come out the same.
-    var files = new List<byte[]>();
-    foreach (var driver in Enum.GetValues<Texture2D.Parts>())
+    // blue.png is cut from x 10, y 6 of a texture whose red is x * 4 and green y * 4, counted from the top.
+    var (width, height, pixels) = Decode(File.ReadAllBytes($"{at}/art/blue.png"));
+    bool right = width == 200 && height == 170;
+    for (int y = 0; y < height && right; y++)
+        for (int x = 0; x < width; x++)
+            if (pixels[y * width + x] != ((byte)((x + 10) * 4), (byte)((y + 6) * 4), (byte)80, (byte)255)) right = false;
+    Expect(right, "the picture has the right part, the right way up, in the right colours");
+
+    var kept = File.GetLastWriteTimeUtc($"{at}/art/items.png");
+    Resources.Known["EmbeddedAsset/UI/Sprites/title_image_01"] = Resources.Known["EmbeddedAsset/UI/Sprites/title_image_00"];
+    var second = Export(_ => "Still");
+    Expect(Ready(second).Contains("paint1.png") && Ready(second).Length == Ready(first).Length + 1 && Ready(second).Distinct().Count() == Ready(second).Length, "the next start copies what was missing");
+    Expect(readAt.Count == 1 && second.GetProperty("total").GetInt32() == 20 && File.GetLastWriteTimeUtc($"{at}/art/items.png") == kept, "and leaves the finished pictures alone");
+    Expect(second.GetProperty("sheets").GetArrayLength() == first.GetProperty("sheets").GetArrayLength(), "each sheet is listed once");
+    Export(_ => "Still");
+    Expect(readAt.Count == 0, "later starts read nothing back");
+
+    // The game is closed halfway. What was finished counts.
+    at = Copy();
+    readAt.Clear();
+    var half = New();
+    for (int i = 0; i < 20000 && readAt.Count < 3; i++) Frame(half, "Hidden");
+    for (int i = 0; i < 20; i++) { Frame(half, "Fight"); Thread.Sleep(10); }
+    var done = Ready(Json(half)).Length;
+    var rest = Export(_ => "Hidden");
+    Expect(done > 0 && readAt.Count == Textures + 1 - FinishedTextures(half) && Ready(rest).Length == Ready(second).Length, $"a start that was cut short is not repeated ({readAt.Count} left)");
+    int FinishedTextures(object art) => new[] { "stone.png", "blue.png", "items.png", "faces.png", "cards.png", "paint0.png", "paint1.png" }.Count(Ready(Json(art)).Contains);
+
+    // Or while the list itself was written.
+    var index = $"{at}/art/index.txt";
+    var text = File.ReadAllText(index);
+    foreach (var length in new[] { text.Length - 5, text.IndexOf("file|") + 7, text.IndexOf("sheet|") + 9 })
     {
-        Texture2D.Driver = driver;
-        Texture2D.LargestRead = 0;
-        at = Copy();
-        Export();
-        files.Add(File.ReadAllBytes($"{at}/art/items.png").Concat(File.ReadAllBytes($"{at}/art/blue.png")).ToArray());
-        if (driver != Texture2D.Parts.Ignored) Expect(Texture2D.LargestRead <= 128 * 128, $"{driver}: never more than one tile at once");
+        File.WriteAllText(index, text[..length]);
+        Expect(Ready(Export(_ => "Hidden")).Length == Ready(second).Length, $"a list cut short at {length} costs time, not pictures");
     }
-    Texture2D.Driver = Texture2D.Parts.FromBottom;
-    Expect(files[0].Length > 2000 && files.All(f => f.SequenceEqual(files[0])), "the same pictures whichever way the driver counts rows");
 }
 
 // A game version without something every topic needs.
@@ -303,6 +372,31 @@ object Field(object on, string name) => on.GetType().GetField(name, BindingFlags
 Console.WriteLine(failures == 0 ? "all good" : $"{failures} failed\n{Log()}");
 return failures == 0 ? 0 : 1;
 
+// Our own PNGs only: 8 bits, no interlace, rows without a filter.
+(int Width, int Height, (byte, byte, byte, byte)[] Pixels) Decode(byte[] png)
+{
+    int Number(int at) => png[at] << 24 | png[at + 1] << 16 | png[at + 2] << 8 | png[at + 3];
+    int width = Number(16), height = Number(20), size = png[25] == 6 ? 4 : 3;
+    var packed = new MemoryStream();
+    for (int at = 8; at < png.Length; at += Number(at) + 12)
+        if (System.Text.Encoding.ASCII.GetString(png, at + 4, 4) == "IDAT") packed.Write(png, at + 8, Number(at));
+    packed.Position = 0;
+    var raw = new MemoryStream();
+    new System.IO.Compression.ZLibStream(packed, System.IO.Compression.CompressionMode.Decompress).CopyTo(raw);
+    var bytes = raw.ToArray();
+    var pixels = new (byte, byte, byte, byte)[width * height];
+    for (int y = 0; y < height; y++)
+    {
+        int row = y * (width * size + 1);
+        if (bytes[row] != 0) throw new NotSupportedException("filter " + bytes[row]);
+        for (int x = 0; x < width; x++)
+        {
+            int at = row + 1 + x * size;
+            pixels[y * width + x] = (bytes[at], bytes[at + 1], bytes[at + 2], size == 4 ? bytes[at + 3] : (byte)255);
+        }
+    }
+    return (width, height, pixels);
+}
 string Copy()
 {
     var to = Directory.CreateTempSubdirectory("ff9-check").FullName;

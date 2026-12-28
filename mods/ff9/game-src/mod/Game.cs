@@ -169,6 +169,7 @@ namespace FF9Companion
 
         public static readonly string[] Art =
         {
+            "UIManager|State", "UIManager|IsLoading", "Assets.Scripts.Common.SceneDirector|IsFading",
             Ui + "|IconAtlas", Ui + "|FaceAtlas", Ui + "|GrayAtlas", Ui + "|BlueAtlas", Ui + "|QuadMistImageAtlas", Ui + "|QuadMistCardAtlas",
             "UIAtlas|GetSprite", "UIAtlas|texture", "UISpriteData|x", "UISpriteData|y", "UISpriteData|width", "UISpriteData|height", "UISpriteData|texture",
         };

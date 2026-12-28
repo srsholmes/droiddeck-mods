@@ -12,7 +12,7 @@ namespace UnityEngine
         public override int GetHashCode() => 0;
     }
     public class MonoBehaviour : Object { }
-    public struct Color32 { public byte r, g, b, a; }
+    public struct Color32 { public byte r, g, b, a; public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; } }
     public struct Rect
     {
         public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; }
@@ -43,22 +43,22 @@ namespace UnityEngine
     }
     public class Texture2D : Texture
     {
-        /// <summary>How this pretend graphics driver treats a part of a picture; real ones differ.</summary>
-        public enum Parts { FromBottom, FromTop, Ignored }
-        public static Parts Driver;
-        public static int LargestRead;
+        /// <summary>Every read back stops a real game until the graphics chip is done.</summary>
+        public static int Reads;
         public Texture2D(int w, int h, TextureFormat f, bool mips) { width = w; height = h; Data = new Color32[w * h]; }
         public void ReadPixels(Rect r, int x, int y)
         {
+            Reads++;
             var from = RenderTexture.active;
-            int w = (int)r.width, h = (int)r.height, left = (int)r.x, bottom = Driver == Parts.FromTop ? from.height - (int)r.y - h : (int)r.y;
-            if (Driver == Parts.Ignored) left = bottom = 0;
-            LargestRead = Math.Max(LargestRead, w * h);
-            for (int row = 0; row < h; row++) Array.Copy(from.Data, (bottom + row) * from.width + left, Data, (y + row) * width + x, w);
+            if (x != 0 || y != 0 || (int)r.width != from.width || (int)r.height != from.height) throw new NotSupportedException("only whole textures: drivers disagree about parts");
+            Data = (Color32[])from.Data.Clone();
         }
-        public void SetPixels32(Color32[] colors) => Data = (Color32[])colors.Clone();
-        public void Apply() { }
-        public Color32[] GetPixels32() => (Color32[])Data.Clone();
+        public byte[] GetRawTextureData()
+        {
+            var bytes = new byte[Data.Length * 4];
+            for (int i = 0; i < Data.Length; i++) (bytes[i * 4], bytes[i * 4 + 1], bytes[i * 4 + 2], bytes[i * 4 + 3]) = (Data[i].a, Data[i].r, Data[i].g, Data[i].b);
+            return bytes;
+        }
     }
     public class Sprite : Object { public Rect textureRect { get; set; } public Texture2D texture { get; set; } }
     public static class Resources

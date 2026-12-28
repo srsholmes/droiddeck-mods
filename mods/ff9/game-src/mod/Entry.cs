@@ -16,7 +16,7 @@ namespace FF9Companion
     public static class Entry
     {
         const int Port = 27462, ProtocolVersion = 1, MaxFailuresInARow = 3;
-        const string ModVersion = "0.1.2";
+        const string ModVersion = "0.1.3";
         const float ReadEvery = 0.5f, PartyEveryInFights = 1f, ArtEvery = 0.05f, SettleSeconds = 5f;
         const double BudgetMs = 3;
 
@@ -84,7 +84,7 @@ namespace FF9Companion
             bool reading = steps != null || due.Count > 0;
             if (!reading && now < nextRead)
             {
-                if (now >= nextArt && screen != "battle") { nextArt = now + ArtEvery; Art(); }
+                if (now >= nextArt) { nextArt = now + ArtEvery; Art(now); }
                 return;
             }
             Stopwatch watch = Stopwatch.StartNew();
@@ -118,7 +118,6 @@ namespace FF9Companion
                 if (party.State != "off" && (!fighting || now >= nextParty)) { nextParty = now + PartyEveryInFights; due.Enqueue(party); }
                 if (fighting && battle.State != "off") due.Enqueue(battle);
             }
-            if (fighting && art != null) art.Pause();
             if (!fighting)
             {
                 BattleReader.Forget();
@@ -187,15 +186,27 @@ namespace FF9Companion
             if (topic == battle) link.Publish("battle", BattleReader.Inactive);
         }
 
-        static void Art()
+        static readonly string[] Menus = { "Pause", "MainMenu", "Item", "Ability", "Equip", "Status", "Card", "Config", "Serialize", "Shop", "Tutorial" };
+
+        /// <summary>How much a frame that takes too long would show now.</summary>
+        static Moment MomentOf(string at)
+        {
+            if (at == "battle") return Moment.Fight;
+            object ui = Game.Singleton("UIManager"), director = Game.Singleton("Assets.Scripts.Common.SceneDirector");
+            if (Game.Bool(Game.Get(ui, "IsLoading")) || (director != null && Game.Bool(Game.Get(director, "IsFading")))) return Moment.Hidden;
+            return at == "title" || Array.IndexOf(Menus, Game.Get(ui, "State").ToString()) >= 0 ? Moment.Still : Moment.Playing;
+        }
+
+        static void Art(float now)
         {
             if (artOff || (art != null && art.Finished && art.State == artState)) return;
             try
             {
-                if (art == null) art = new ArtExporter(folder, ModFolders(), Log);
+                string at = Screen();
+                if (at == null) return;
+                if (art == null) art = new ArtExporter(folder, ModFolders(), Log, now);
                 Stopwatch watch = Stopwatch.StartNew();
-                art.Next();
-                pictures.Add(watch.Elapsed.TotalMilliseconds, "pictures");
+                if (art.Next(MomentOf(at), now)) pictures.Add(watch.Elapsed.TotalMilliseconds, "pictures");
                 if (art.State == artState) return;
                 artState = art.State;
                 link.Publish("art", art.Json());

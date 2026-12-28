@@ -11,25 +11,32 @@ namespace FF9Companion
 {
     /// <summary>
     /// Copies the pictures the page needs out of the player's own running game, once, into files the package shipped
-    /// as tiny placeholders. The game thread copies small tiles, a few milliseconds of them at a time; writing happens on
-    /// a background thread. A picture is announced after its file is closed. Kept until the mods change; a missing one
-    /// is tried again at the next start.
+    /// as tiny placeholders. Each texture is read back whole and once, when Pace allows it: this Unity (5.2) has no
+    /// AsyncGPUReadback, and a small part costs as much as all of it. Cutting, encoding and writing happen on a background
+    /// thread. A picture is announced and noted in index.txt after its file is closed, so it is never copied twice until
+    /// the mods change; a missing one is tried again at the next start.
     /// </summary>
     sealed class ArtExporter
     {
         const string Ui = "Assets.Sources.Scripts.UI.Common.FF9UIDataTool";
-        const int PlaceholderBytes = 200, Faces = 13, Cards = 55, Paintings = 8, PaintingWidth = 1100, TileSize = 128, LongestLoad = 1200;
+        const int PlaceholderBytes = 200, Faces = 13, Cards = 55, Paintings = 8, PaintingWidth = 1100, LongestLoad = 1200, PixelBytes = 4;
         const double BudgetMs = 3;
         const string Format = "1"; // raise when the pictures are made differently
 
         delegate void Work();
         delegate IEnumerable Step();
 
-        /// <summary>Yielded by a step that has to wait for the graphics chip or the disk: go on in a later frame.</summary>
-        static readonly object Later = new object();
+        /// <summary>Yielded by a step that needs a later frame, or one that needs a good moment to stop the game for a frame.</summary>
+        static readonly object Later = new object(), GoodMoment = new object();
 
-        /// <summary>A texture of the game and our copy of it on the graphics chip, the only thing pixels can be read from.</summary>
-        sealed class Source { public Texture Texture; public int Width, Height; public RenderTexture Copy; public Color32[] Whole; }
+        /// <summary>A texture of the game, our copy of it on the graphics chip, and then its pixels.</summary>
+        sealed class Source
+        {
+            public Texture Texture;
+            public int Width, Height;
+            public RenderTexture Copy;
+            public byte[] Pixels; // alpha, red, green, blue; rows from the bottom up
+        }
 
         sealed class Cut { public string Name; public Source From; public int X, Y, Width, Height; } // Y from the top
 
@@ -38,18 +45,17 @@ namespace FF9Companion
         readonly string folder, key, stamp;
         readonly LinkLog log;
         readonly Queue<Step> steps = new Queue<Step>();
-        readonly object gate = new object();
+        readonly object gate = new object(), indexGate = new object();
+        readonly Pace pace;
         readonly List<string> ready = new List<string>();
         readonly List<Sheet> sheets = new List<Sheet>();
         IEnumerator current;
         Source open;
-        Texture2D tile;
-        Rows rows = Rows.Unknown;
+        Moment moment;
+        double now;
+        bool waiting;
         int writing, version;
         bool finished;
-
-        /// <summary>Which edge this graphics driver counts from when only a part is read. Whole: parts come out wrong here.</summary>
-        enum Rows { Unknown, FromBottom, FromTop, Whole }
 
         public int Total { get; private set; }
 
@@ -58,8 +64,9 @@ namespace FF9Companion
 
         public bool Finished { get { lock (gate) return finished; } }
 
-        public ArtExporter(string companionFolder, string mods, LinkLog log)
+        public ArtExporter(string companionFolder, string mods, LinkLog log, double now)
         {
+            pace = new Pace(now);
             folder = Path.Combine(companionFolder, "art");
             this.log = log;
             key = "art " + Format + " " + mods;
@@ -84,19 +91,31 @@ namespace FF9Companion
             finished = steps.Count == 0;
         }
 
-        /// <summary>A few milliseconds of work on the game thread. Never call it during a fight.</summary>
-        public void Next()
+        /// <summary>
+        /// A few milliseconds of work on the game thread; now and then one texture, which takes longer.
+        /// False when there was nothing to do yet.
+        /// </summary>
+        public bool Next(Moment moment, double now)
         {
-            if (current == null && !Begin()) return;
+            this.moment = moment;
+            this.now = now;
+            if (moment == Moment.Fight) { Pause(); return false; }
+            if (waiting && !pace.May(moment, now)) return false;
+            waiting = false;
+            if (current == null && !Begin()) return false;
             Stopwatch watch = Stopwatch.StartNew();
             try
             {
                 while (current.MoveNext())
-                    if (current.Current == Later || watch.Elapsed.TotalMilliseconds > BudgetMs) return;
+                {
+                    if (current.Current == GoodMoment && !pace.May(moment, now)) { waiting = true; return true; }
+                    if (current.Current == Later || watch.Elapsed.TotalMilliseconds > BudgetMs) return true;
+                }
             }
             catch (Exception e) { log("a picture was skipped: " + Reason(e)); }
             current = null;
             Pause();
+            return true;
         }
 
         /// <summary>The next picture, once the one before it is written.</summary>
@@ -105,16 +124,11 @@ namespace FF9Companion
             lock (gate)
             {
                 if (finished || writing > 0) return false;
-                if (steps.Count == 0)
-                {
-                    finished = true;
-                    Keep();
-                }
+                finished = steps.Count == 0;
+                if (finished) { log(ready.Count == 0 ? "no pictures could be copied" : "pictures copied: " + ready.Count + " of " + Total); return false; }
             }
-            if (steps.Count > 0) { current = steps.Dequeue()().GetEnumerator(); return true; }
-            if (tile != null) UnityEngine.Object.Destroy(tile);
-            tile = null;
-            return false;
+            current = steps.Dequeue()().GetEnumerator();
+            return true;
         }
 
         /// <summary>Gives the graphics memory back, for example when a fight starts. Next() goes on where it was.</summary>
@@ -123,7 +137,6 @@ namespace FF9Companion
             if (open == null) return;
             if (open.Copy != null) RenderTexture.ReleaseTemporary(open.Copy);
             open.Copy = null;
-            open.Whole = null;
             open = null;
         }
 
@@ -174,10 +187,9 @@ namespace FF9Companion
                 if (spriteAndFile[i] == null || Has(spriteAndFile[i + 1])) continue;
                 Cut cut = Find(atlas, spriteAndFile[i], sources);
                 if (cut == null) { log("the game has no picture " + spriteAndFile[i]); continue; }
-                Color32[] pixels = new Color32[cut.Width * cut.Height];
-                foreach (object wait in Read(cut, pixels, cut.Width, 0, 0)) yield return wait;
+                foreach (object wait in Fetch(cut.From)) yield return wait;
                 string file = spriteAndFile[i + 1];
-                InBackground(file, delegate { Save(file, pixels, cut.Width, cut.Height, true); });
+                InBackground(file, delegate { Save(cut, file, true); });
             }
         }
 
@@ -236,19 +248,14 @@ namespace FF9Companion
             sheet.CellHeight = cellHeight;
             sheet.Names = new List<string>();
             foreach (Cut cut in cuts) sheet.Names.Add(cut.Name);
-            int width = sheet.Columns * cellWidth, height = sheet.Rows * cellHeight;
-            Color32[] all = new Color32[width * height];
-            // One texture after the other, so only one copy exists at a time.
             foreach (Source source in sources.Values)
-                for (int i = 0; i < cuts.Count; i++)
-                {
-                    Cut cut = cuts[i];
-                    if (cut.From != source) continue;
-                    int left = i % sheet.Columns * cellWidth + (cellWidth - cut.Width) / 2, top = i / sheet.Columns * cellHeight + (cellHeight - cut.Height) / 2;
-                    foreach (object wait in Read(cut, all, width, left, top)) yield return wait;
-                }
+                foreach (object wait in Fetch(source)) yield return wait;
             InBackground(file, delegate
             {
+                int width = sheet.Columns * cellWidth, height = sheet.Rows * cellHeight;
+                Color32[] all = new Color32[width * height];
+                for (int i = 0; i < cuts.Count; i++)
+                    Copy(cuts[i], all, width, i % sheet.Columns * cellWidth + (cellWidth - cuts[i].Width) / 2, i / sheet.Columns * cellHeight + (cellHeight - cuts[i].Height) / 2);
                 Save(file, all, width, height, true);
                 lock (gate) { sheets.RemoveAll(delegate(Sheet old) { return old.File == file; }); sheets.Add(sheet); }
             });
@@ -290,9 +297,8 @@ namespace FF9Companion
             cut.Width = Math.Min((int)(rect.width * scale), from.Width - cut.X);
             cut.Height = Math.Min((int)(rect.height * scale), from.Height);
             cut.Y = Math.Max(0, from.Height - (int)(rect.y * scale) - cut.Height);
-            Color32[] pixels = new Color32[cut.Width * cut.Height];
-            foreach (object wait in Read(cut, pixels, cut.Width, 0, 0)) yield return wait;
-            InBackground(file, delegate { Save(file, pixels, cut.Width, cut.Height, alpha); });
+            foreach (object wait in Fetch(from)) yield return wait;
+            InBackground(file, delegate { Save(cut, file, alpha); });
         }
 
         static Source SourceOf(Texture texture, int width, int height)
@@ -304,26 +310,30 @@ namespace FF9Companion
             return source;
         }
 
-        /// <summary>Copies a cut, tile by tile, to a place in a larger picture whose rows run from the top down.</summary>
-        IEnumerable Read(Cut cut, Color32[] to, int toWidth, int left, int top)
+        /// <summary>Gets a texture's pixels, in three frames: copy it, read it back, take the bytes.</summary>
+        IEnumerable Fetch(Source source)
         {
-            if (rows == Rows.Unknown) { rows = Probe(); yield return Later; }
-            Source from = cut.From;
-            for (int y = 0; y < cut.Height; y += TileSize)
-                for (int x = 0; x < cut.Width; x += TileSize)
+            while (source.Pixels == null)
+            {
+                yield return GoodMoment;
+                Open(source);
+                yield return Later;
+                // From the start after a fight, or when the graphics driver lost our copy.
+                if (open != source || !source.Copy.IsCreated()) continue;
+                Texture2D read = new Texture2D(source.Width, source.Height, TextureFormat.ARGB32, false);
+                try
                 {
-                    // Again after a pause, or when the graphics driver lost our copy.
-                    while (open != from || (from.Whole == null && !from.Copy.IsCreated())) { Open(from); yield return Later; }
-                    int width = Math.Min(TileSize, cut.Width - x), height = Math.Min(TileSize, cut.Height - y);
-                    int fromLeft = cut.X + x, fromTop = cut.Y + y, fromBottom = from.Height - fromTop - height;
-                    bool whole = from.Whole != null;
-                    Color32[] pixels = whole ? from.Whole : Part(from.Copy, fromLeft, rows == Rows.FromTop ? fromTop : fromBottom, width, height);
-                    // Unity gives the rows from the bottom up.
-                    int stride = whole ? from.Width : TileSize, start = whole ? fromBottom * stride + fromLeft : 0;
-                    for (int row = 0; row < height; row++)
-                        Array.Copy(pixels, start + (height - 1 - row) * stride, to, (top + y + row) * toWidth + left + x, width);
-                    yield return null;
+                    Stopwatch watch = Stopwatch.StartNew();
+                    ReadBack(source, read);
+                    pace.Took(now);
+                    log("picture read: " + source.Width + "x" + source.Height + " in " + watch.Elapsed.TotalMilliseconds.ToString("0.0") + " ms (" + moment + ")");
+                    Pause();
+                    yield return Later;
+                    source.Pixels = read.GetRawTextureData();
                 }
+                finally { UnityEngine.Object.Destroy(read); }
+                yield return Later;
+            }
         }
 
         void Open(Source source)
@@ -334,68 +344,29 @@ namespace FF9Companion
             RenderTexture before = RenderTexture.active;
             try { Graphics.Blit(source.Texture, source.Copy); }
             finally { RenderTexture.active = before; }
-            if (rows != Rows.Whole) return;
-            Texture2D all = new Texture2D(source.Width, source.Height, TextureFormat.ARGB32, false);
-            try { source.Whole = Pull(source.Copy, all, 0, 0, source.Width, source.Height); }
-            finally { UnityEngine.Object.Destroy(all); }
         }
 
-        /// <summary>The part's pixels at the start of rows that are TileSize wide.</summary>
-        Color32[] Part(RenderTexture from, int x, int y, int width, int height)
-        {
-            if (tile == null) tile = new Texture2D(TileSize, TileSize, TextureFormat.ARGB32, false);
-            return Pull(from, tile, x, y, width, height);
-        }
-
-        static Color32[] Pull(RenderTexture from, Texture2D into, int x, int y, int width, int height)
+        static void ReadBack(Source source, Texture2D into)
         {
             RenderTexture before = RenderTexture.active;
             try
             {
-                RenderTexture.active = from;
-                into.ReadPixels(new Rect(x, y, width, height), 0, 0);
-                return into.GetPixels32();
+                RenderTexture.active = source.Copy;
+                into.ReadPixels(new Rect(0, 0, source.Width, source.Height), 0, 0);
             }
             finally { RenderTexture.active = before; }
         }
 
-        /// <summary>Reads a part of a tiny picture we know. Drivers differ in where they count the rows of a part from.</summary>
-        Rows Probe()
+        /// <summary>Puts a cut into a larger picture whose rows run from the top down.</summary>
+        static void Copy(Cut cut, Color32[] to, int toWidth, int left, int top)
         {
-            const int Size = 8, X = 2, Y = 1, Width = 3, Height = 2, Shade = 30;
-            Texture2D known = new Texture2D(Size, Size, TextureFormat.ARGB32, false);
-            RenderTexture copy = RenderTexture.GetTemporary(Size, Size, 0, RenderTextureFormat.ARGB32);
-            RenderTexture before = RenderTexture.active;
-            Color32[] got;
-            try
+            byte[] pixels = cut.From.Pixels;
+            for (int y = 0; y < cut.Height; y++)
             {
-                Color32[] pixels = new Color32[Size * Size];
-                for (int i = 0; i < pixels.Length; i++) { pixels[i].r = (byte)(i % Size * Shade); pixels[i].g = (byte)(i / Size * Shade); pixels[i].a = 255; }
-                known.SetPixels32(pixels);
-                known.Apply();
-                Graphics.Blit(known, copy);
-                got = Part(copy, X, Y, Width, Height);
+                int at = ((cut.From.Height - 1 - cut.Y - y) * cut.From.Width + cut.X) * PixelBytes, put = (top + y) * toWidth + left;
+                for (int x = 0; x < cut.Width; x++, at += PixelBytes)
+                    to[put + x] = new Color32(pixels[at + 1], pixels[at + 2], pixels[at + 3], pixels[at]);
             }
-            finally
-            {
-                RenderTexture.active = before;
-                RenderTexture.ReleaseTemporary(copy);
-                UnityEngine.Object.Destroy(known);
-            }
-            foreach (Rows way in new[] { Rows.FromBottom, Rows.FromTop })
-            {
-                int first = way == Rows.FromBottom ? Y : Size - Y - Height;
-                bool same = true;
-                for (int row = 0; row < Height; row++)
-                    for (int column = 0; column < Width; column++)
-                    {
-                        Color32 pixel = got[row * TileSize + column];
-                        if (Math.Abs(pixel.r - (X + column) * Shade) > Shade / 3 || Math.Abs(pixel.g - (first + row) * Shade) > Shade / 3) same = false;
-                    }
-                if (same) return way;
-            }
-            log("pictures are read whole: this graphics driver cannot read a part");
-            return Rows.Whole;
         }
 
         void InBackground(string file, Work work)
@@ -406,12 +377,18 @@ namespace FF9Companion
                 bool saved = false;
                 try { work(); saved = true; }
                 catch (Exception e) { log("could not save " + file + ": " + e.Message); }
-                lock (gate)
-                {
-                    writing--;
-                    if (saved) { ready.Add(file); version++; }
-                }
+                if (saved) lock (gate) { ready.Add(file); version++; }
+                try { if (saved) Keep(); }
+                catch (Exception e) { log("could not note " + file + ": " + e.Message); }
+                lock (gate) writing--;
             });
+        }
+
+        void Save(Cut cut, string file, bool alpha)
+        {
+            Color32[] pixels = new Color32[cut.Width * cut.Height];
+            Copy(cut, pixels, cut.Width, 0, 0);
+            Save(file, pixels, cut.Width, cut.Height, alpha);
         }
 
         void Save(string file, Color32[] pixels, int width, int height, bool alpha)
@@ -424,16 +401,21 @@ namespace FF9Companion
             }
         }
 
-        // index.txt: the key, the version, then one line per picture. Written last, so a half-finished set is made again.
+        // index.txt: the key, then one line per sheet and per finished picture. Written after each picture, so the next
+        // start goes on where this one ended. Sheets come first: a list cut short may lack pictures, never their sheet.
         void Keep()
         {
-            if (ready.Count == 0) { log("no pictures could be copied"); return; }
-            List<string> lines = new List<string>();
-            lines.Add(key);
-            foreach (string file in ready) lines.Add("file|" + file);
-            foreach (Sheet s in sheets) lines.Add("sheet|" + s.File + "|" + s.Columns + "|" + s.Rows + "|" + s.CellWidth + "|" + s.CellHeight + "|" + string.Join(",", s.Names.ToArray()));
-            File.WriteAllLines(Path.Combine(folder, "index.txt"), lines.ToArray());
-            log("pictures copied: " + ready.Count + " of " + Total);
+            lock (indexGate)
+            {
+                List<string> lines = new List<string>();
+                lines.Add(key);
+                lock (gate)
+                {
+                    foreach (Sheet s in sheets) lines.Add("sheet|" + s.File + "|" + s.Columns + "|" + s.Rows + "|" + s.CellWidth + "|" + s.CellHeight + "|" + string.Join(",", s.Names.ToArray()));
+                    foreach (string file in ready) lines.Add("file|" + file);
+                }
+                File.WriteAllLines(Path.Combine(folder, "index.txt"), lines.ToArray());
+            }
         }
 
         void Restore(string[] lines)
@@ -442,8 +424,12 @@ namespace FF9Companion
             foreach (string line in lines)
             {
                 string[] p = line.Split('|');
-                if (p[0] == "file" && new FileInfo(Path.Combine(folder, p[1])).Length > PlaceholderBytes) ready.Add(p[1]);
-                else if (p[0] == "sheet")
+                if (p[0] == "file" && p.Length == 2)
+                {
+                    FileInfo file = new FileInfo(Path.Combine(folder, p[1]));
+                    if (file.Exists && file.Length > PlaceholderBytes) ready.Add(p[1]);
+                }
+                else if (p[0] == "sheet" && p.Length == 7)
                 {
                     Sheet s = new Sheet();
                     s.File = p[1];

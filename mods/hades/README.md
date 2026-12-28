@@ -1,10 +1,12 @@
 # Hades
 
-Which door, which boon, what you are building towards, and what the boss does, on the bottom screen while you play. It only reads the game.
+Your boons, health, doors and offers on the bottom screen while you play. With hints on, also which door, which boon, what you are building towards and what the boss does. It only reads the game.
 
-**Status: 0.1.6, tested on a Mac only.** It has not run on the Thor. New in it: a door without a picture counts as a plain way on, and a beaten boss is no longer named as the next one. 0.1.3 was tested on the Thor. Also new there since: boss health near full or empty, the last two bosses named before their fight, and how the game's pictures are unpacked. In the test of 0.1.2, the boon list, boons, health, Obols, Death Defiances, doors, hammer and Chaos offers, dying, giving up a run and the title screen all worked. Turning the companion off left the game's files as they were. Boss tips have not been checked there yet.
+**Status: 0.1.6, tested on a Mac only.** It has not run on the Thor. New in it: a door without a picture counts as a plain way on, a beaten boss is no longer named as the next one, and the **Hints** switch. 0.1.3 was tested on the Thor. Also new there since: boss health near full or empty, the last two bosses named before their fight, and how the game's pictures are unpacked. In the test of 0.1.2, the boon list, boons, health, Obols, Death Defiances, doors, hammer and Chaos offers, dying, giving up a run and the title screen all worked. Turning the companion off left the game's files as they were. Boss tips have not been checked there yet.
 
 ## Screenshots
+
+Taken with **Hints** on.
 
 <img src="docs/screenshots/both-screens.jpg" alt="Hades on both screens: a chamber above, what each door can do for your build below" width="480">
 
@@ -13,11 +15,20 @@ Which door, which boon, what you are building towards, and what the boss does, o
 
 ## What it shows
 
+- **Run:** weapon, your five slots, health, Call, Death Defiances and Obols.
+- **Doors:** the reward on each open door, as the game shows it.
+- **Offer:** the three choices in the game's order, with rarity, slot and what one would replace.
+- **Boons:** everything you hold, with rarity and level. Also shown when you pause.
+- **Boss:** during the fight, the name and health bar, with your own state below.
+- **Setup:** how far the connection got, and the switch for hints.
+
+**Hints** are off until you turn them on in Setup. They add:
+
 - **Doors:** what each open door can do for your build.
-- **Offer:** the three choices in the game's order, each with a reason, and what it would replace.
+- **Offer:** a reason for each choice, and a best pick when there is one.
 - **Build:** the Duo or Legendary boon to aim for and what is still missing. Also shown when you pause.
-- **Boss:** health and where the fight changes, with tips for Megaera. Before the fight it names a boss only if you have met it; which Fury it is shows once her door is open.
-- **Run:** what to look for next, your five slots, health, Call, Death Defiances and Obols.
+- **Boss:** its health as a number and where the fight changes, with tips for Megaera. Before the fight it names a boss only if you have met it; which Fury it is shows once her door is open.
+- **Run:** the boon to look for next.
 
 ## Needs
 

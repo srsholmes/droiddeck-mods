@@ -17,7 +17,15 @@ function show(screen: ReactNode) {
 test("a wrong tick on the only cache of a chapter can be undone, also after the screen was away", () => {
   const map = "d1_trainstation_05";
   const undone: string[] = [];
-  const props = { chapter: chapterOf(map)!, map, found: new Set(["KLEINERSLAB"]), onMark: () => {}, onUnmark: (id: string) => undone.push(id) };
+  const props = {
+    hints: true,
+    onHints: () => {},
+    chapter: chapterOf(map)!,
+    map,
+    found: new Set(["KLEINERSLAB"]),
+    onMark: () => {},
+    onUnmark: (id: string) => undone.push(id),
+  };
   const buttons = (host: HTMLElement) => [...host.querySelectorAll("button")];
   const [undo, ...others] = buttons(show(<ChapterScreen {...props} undo="KLEINERSLAB" />));
   expect([undo?.textContent, others]).toEqual(["Undo tick", []]);
@@ -28,7 +36,7 @@ test("a wrong tick on the only cache of a chapter can be undone, also after the 
 
 test("a reload is not shown: it is over before the next reading", () => {
   const ammo = { type: "SMG1", clip: 12, reloading: true, stock: { SMG1: 90 } } as const;
-  const text = show(<SuitScreen vitals={{ health: 80 }} ammo={ammo} seen={new Set()} />).textContent;
+  const text = show(<SuitScreen hints vitals={{ health: 80 }} ammo={ammo} seen={new Set()} />).textContent;
   expect(text).toContain("In the gun");
   expect(text).not.toContain("Reloading");
 });

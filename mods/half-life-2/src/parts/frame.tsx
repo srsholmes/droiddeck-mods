@@ -3,13 +3,14 @@ import { SilenceNote } from "@mods/ui";
 import type { ReactNode } from "react";
 import { Stage } from "./stage.tsx";
 
-export type TabKey = "suit" | "chapter";
+export type TabKey = "suit" | "chapter" | "setup";
 const TABS: [TabKey, string][] = [
   ["suit", "Suit"],
   ["chapter", "Chapter"],
+  ["setup", "Setup"],
 ];
 
-/** Painting, the screen itself, and the two tabs. */
+/** Painting, the screen itself, and the three tabs. */
 export function Frame(props: {
   place: number;
   danger?: boolean;
@@ -33,7 +34,7 @@ export function Frame(props: {
                 type="button"
                 aria-current={on ? "page" : undefined}
                 onClick={() => props.onTab(key)}
-                className={`relative h-12 flex-1 text-[1.15rem] ${on ? "text-accent glow" : "text-muted"}`}
+                className={`relative h-12 ${key === "setup" ? "w-[6.5rem]" : "flex-1"} text-[1.15rem] ${on ? "text-accent glow" : "text-muted"}`}
               >
                 {label}
                 {on && <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-full bg-accent shadow-[0_0_10px_rgb(255_176_0/0.9)]" />}

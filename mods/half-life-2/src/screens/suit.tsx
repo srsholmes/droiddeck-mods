@@ -10,12 +10,15 @@ type AmmoState = TopicData<typeof protocol, "ammo">;
 /** The game's own HUD turns red below 20. */
 export const LOW_HEALTH = 20;
 
-/** seen: ammo you have carried before. The rest stays blank, so the board does not give away guns to come. */
-export function SuitScreen({ vitals, ammo, seen }: { vitals: Vitals; ammo: AmmoState; seen: ReadonlySet<string> }) {
+/**
+ * seen: ammo you have carried before. The rest does not give away guns to come: without hints it is left out, with them it is a blank.
+ * The tip is a hint too.
+ */
+export function SuitScreen({ hints, vitals, ammo, seen }: { hints: boolean; vitals: Vitals; ammo: AmmoState; seen: ReadonlySet<string> }) {
   const gun = ammo.type && AMMO_INFO[ammo.type].weapon;
   const reserve = ammo.type && ammo.stock[ammo.type];
   const alt = ammo.altType && seen.has(ammo.altType) ? ammo.altType : undefined;
-  const tip = advice(ammo);
+  const tip = hints ? advice(ammo) : null;
   const low = ammo.type !== undefined && isLow(ammo.type, ammo.clip, reserve);
   return (
     <>
@@ -43,7 +46,7 @@ export function SuitScreen({ vitals, ammo, seen }: { vitals: Vitals; ammo: AmmoS
 
       {seen.size > 0 && (
         <ul className="glass grid shrink-0 grid-cols-5 gap-x-3 gap-y-1.5 px-3 py-2 portrait:grid-cols-4">
-          {AMMO.map((a) => (
+          {AMMO.filter((a) => hints || (seen.has(a) && ammo.stock[a] !== undefined)).map((a) => (
             <Slot key={a} ammo={a} count={ammo.stock[a]} known={seen.has(a)} held={a === ammo.type} />
           ))}
         </ul>

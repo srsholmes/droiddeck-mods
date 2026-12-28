@@ -7,9 +7,11 @@ import { useRemembered } from "./logic/memory.ts";
 import { Frame, type TabKey } from "./parts/frame.tsx";
 import { AMMO } from "./protocol.ts";
 import { ChapterScreen } from "./screens/chapter.tsx";
+import { SetupScreen } from "./screens/setup.tsx";
 import { LOW_HEALTH, SuitScreen } from "./screens/suit.tsx";
 import { UnknownPlaceScreen } from "./screens/unknown-place.tsx";
 import { WaitingScreen } from "./screens/waiting.tsx";
+import { change, useSettings } from "./settings.ts";
 
 /** Picks the screen. Screens themselves live in src/screens, one file each. */
 export function App() {
@@ -19,6 +21,7 @@ export function App() {
   const ammo = useTopic("ammo");
   const place = useTopic("place");
   const written = useTopic("found")?.caches ?? [];
+  const { hints } = useSettings();
   const [tab, setTab] = useState<TabKey>("suit");
   const seen = useRemembered("half-life-2.ammo-seen", "ammo-seen");
   const ticked = useRemembered("half-life-2.caches-ticked", "caches-ticked");
@@ -47,13 +50,21 @@ export function App() {
   if (tab === "suit")
     return (
       <Frame {...frame} danger={vitals.health < LOW_HEALTH} old={reading.old}>
-        <SuitScreen vitals={vitals} ammo={ammo} seen={new Set([...seen.names, ...(carried ? carried.split(",") : [])])} />
+        <SuitScreen hints={hints} vitals={vitals} ammo={ammo} seen={new Set([...seen.names, ...(carried ? carried.split(",") : [])])} />
+      </Frame>
+    );
+  if (tab === "setup")
+    return (
+      <Frame {...frame}>
+        <SetupScreen quiet={link === "stale"} old={reading.old === true} map={place?.map} />
       </Frame>
     );
   return (
     <Frame {...frame}>
       {place && chapter ? (
         <ChapterScreen
+          hints={hints}
+          onHints={() => change({ hints: true })}
           chapter={chapter}
           map={place.map}
           at={place.at}

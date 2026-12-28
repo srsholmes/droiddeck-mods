@@ -6,6 +6,8 @@ import { cachesOfChapter, nearest } from "../logic/finds.ts";
 import { Digits } from "../parts/glyph.tsx";
 
 interface Props {
+  hints: boolean;
+  onHints: () => void;
   chapter: Chapter;
   map: string;
   at?: [number, number, number];
@@ -16,7 +18,8 @@ interface Props {
   onUnmark: (id: string) => void;
 }
 
-export function ChapterScreen({ chapter, map, at, found, undo, onMark, onUnmark }: Props) {
+/** Where you are. Without hints: what you found, and never how many there are here or that there are none. */
+export function ChapterScreen({ hints, onHints, chapter, map, at, found, undo, onMark, onUnmark }: Props) {
   const { titles } = useArt();
   const picture = usePicture(chapterPicture(chapter.key));
   // Closes by itself on the next map: the answer would be about another cache.
@@ -24,7 +27,7 @@ export function ChapterScreen({ chapter, map, at, found, undo, onMark, onUnmark 
   const caches = cachesOfChapter(chapter.key);
   const have = caches.filter((c) => found.has(c.id)).length;
   const left = caches.length - have;
-  const open = openOn === map && left > 0;
+  const open = hints && openOn === map && left > 0;
   const number = Number.parseInt(chapter.key, 10);
   const title = titles[chapter.key];
   return (
@@ -52,6 +55,20 @@ export function ChapterScreen({ chapter, map, at, found, undo, onMark, onUnmark 
               setOpenOn(null);
             }}
           />
+        ) : !hints ? (
+          <>
+            <p className="flex items-baseline gap-2 whitespace-nowrap text-[1.1rem]">
+              <Digits value={have} className="glow text-[2.4rem] text-accent" />
+              {have === 1 ? "lambda cache" : "lambda caches"} found in this chapter
+            </p>
+            {have > 0 && (
+              <ul className="flex flex-wrap gap-1.5" aria-hidden>
+                {caches.slice(0, have).map((c) => (
+                  <Tile key={c.id} on />
+                ))}
+              </ul>
+            )}
+          </>
         ) : caches.length === 0 ? (
           <p className="text-[1.3rem]">No lambda caches in this chapter.</p>
         ) : (
@@ -74,7 +91,12 @@ export function ChapterScreen({ chapter, map, at, found, undo, onMark, onUnmark 
         )}
       </section>
 
-      {!open && (left > 0 || undo) && (
+      {!hints && (
+        <button type="button" onClick={onHints} className="lift min-h-[2.8rem] shrink-0 text-[1rem] text-muted">
+          Hints are off. <span className="underline underline-offset-2">Turn on</span>
+        </button>
+      )}
+      {hints && !open && (left > 0 || undo) && (
         <div className="flex shrink-0 gap-2">
           {left > 0 && (
             <button type="button" className={`${AMBER} flex-1`} onClick={() => setOpenOn(map)}>

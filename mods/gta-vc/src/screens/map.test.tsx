@@ -1,7 +1,8 @@
-import { road, type Weapon } from "@mods/gta-de";
+import { road, type Blip, type Weapon } from "@mods/gta-de";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { MapScreen } from "./map.tsx";
+import { TommyScreen } from "./tommy.tsx";
 
 const page = (at: "playing" | "menu", gun: Weapon) =>
   renderToStaticMarkup(
@@ -21,4 +22,31 @@ test("money, health and ammo are shown only while they are of now", () => {
 });
 test("fists and bats have no ammo", () => {
   expect(page("playing", { slot: 1, type: 6, clip: 1, total: 1 })).not.toContain("/ 0");
+});
+test("grenades are one number, the flamethrower a tenth, and a bat given twice has none", () => {
+  expect(page("playing", { slot: 2, type: 12, clip: 1, total: 8 })).not.toContain("/ 7");
+  expect(page("playing", { slot: 7, type: 31, clip: 500, total: 1500 })).toMatch(/50 .*\/ 100/s);
+  const weapons = [gun, { slot: 1, type: 6, clip: 1, total: 2 }, { slot: 7, type: 31, clip: 500, total: 1500 }];
+  const tiles = renderToStaticMarkup(<TommyScreen status={{ slot: 3, weapons }} />).match(/<li.*?<\/li>/gs)!;
+  expect(tiles.map((t) => t.match(/>([^<]*)<\/span><\/li>/)![1])).toEqual(["\u00a0", "150"]);
+});
+
+const goes = (blip: Partial<Blip>, mission: boolean) =>
+  renderToStaticMarkup(
+    <MapScreen
+      me={{ x: 0, y: 0, z: 0 }}
+      status={{ mission }}
+      blips={[{ id: 1, x: 300, y: 0, z: 0, icon: 0, kind: 4, colour: 0, ...blip }]}
+      finds={[]}
+      road={road("connected", { at: "playing" }, "Vice City")}
+    />,
+  );
+test("mission contacts are hidden during a mission, as in the game", () => {
+  expect(goes({ kind: 5 }, false)).toContain("300 m");
+  expect(goes({ kind: 5 }, true)).not.toContain("300 m");
+  expect(goes({ kind: 4 }, true)).toContain("300 m");
+});
+test("on arrival it says so in words that fit", () => {
+  expect(goes({ x: 10 }, true)).toContain("You are there");
+  expect(goes({ x: 10 }, true)).not.toContain("to the next place");
 });

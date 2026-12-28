@@ -11,6 +11,8 @@ import { Vital } from "../parts/drawings.tsx";
 /** CSS pixels to a metre: the street, the district, the island, the whole city. */
 const ZOOMS = [0.9, 0.42, 0.2, 0.095];
 const INSET = { top: 96, right: 70, bottom: 118, left: 30 };
+/** Kind of blip the game hides during a mission: whoever has the next one. */
+const CONTACT = 5;
 const PINK = "#f65cb2";
 const GOAL = { waypoint: "to your mark", spray: "to the spray shop", mission: "to the next place" } as const;
 
@@ -20,7 +22,9 @@ export function MapScreen({ me, status, blips, finds, road }: { me: Player; stat
   const [look, setLook] = useState<{ x: number; y: number }>();
   const list = useAssets().text("navig.zon");
   const districts = useMemo(() => readDistricts(list), [list]);
-  const goal = target(blips, me, status?.wanted, SPRAY);
+  const shown = status?.mission ? blips.filter((b) => b.kind !== CONTACT) : blips;
+  const goal = target(shown, me, status?.wanted, SPRAY);
+  const away = goal ? distance(me, goal) : 0;
   const place = me.inside ? "Inside" : districtAt(districts, look ?? me);
   const alarm = road.live ? warning(me, status) : undefined;
   const now = road.live ? status : undefined; // old numbers must not look live
@@ -33,7 +37,7 @@ export function MapScreen({ me, status, blips, finds, road }: { me: Player; stat
           style={STYLE}
           world={2600}
           me={me}
-          blips={blips.filter((b) => !b.waypoint || b !== goal?.blip).map((b) => ({ x: b.x, y: b.y, icon: picture(b.icon), colour: PINK }))}
+          blips={shown.filter((b) => !b.waypoint || b !== goal?.blip).map((b) => ({ x: b.x, y: b.y, icon: picture(b.icon), colour: PINK }))}
           finds={finds.map(([x, y]) => ({ x, y, colour: "#ffd257", small: true }))}
           target={goal && { x: goal.x, y: goal.y, colour: goal.why === "spray" ? "#7cc8ff" : PINK }}
           labels={namesThatFit(
@@ -73,8 +77,8 @@ export function MapScreen({ me, status, blips, finds, road }: { me: Player; stat
         <div className="min-w-0">
           {goal && road.live && (
             <p className="leading-none">
-              <span className="edged text-[50px] leading-none">{metres(distance(me, goal))}</span>
-              <span className="edged ml-2 whitespace-nowrap text-[19px] portrait:ml-0 portrait:block portrait:pt-1">{GOAL[goal.why]}</span>
+              <span className="edged text-[50px] leading-none">{away < 20 ? "You are there" : metres(away)}</span>
+              {away >= 20 && <span className="edged ml-2 whitespace-nowrap text-[19px] portrait:ml-0 portrait:block portrait:pt-1">{GOAL[goal.why]}</span>}
             </p>
           )}
           {place && <p className="script mt-1 whitespace-nowrap text-[46px] leading-[1.15]">{place}</p>}

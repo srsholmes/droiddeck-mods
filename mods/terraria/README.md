@@ -2,7 +2,7 @@
 
 Your explored map, always open on the bottom screen, with your bag, what you can craft here, and what to prepare for next.
 
-**It has never run in the real game.** It was built and tested on a Mac: the page with recorded situations, the launcher under Mono with a stand-in for the game. Follow [docs/device-test.md](docs/device-test.md) the first time.
+It runs on the Thor (tested 28 December 2026 with a new character on a large world). Crafting with real materials, underground, bosses, multiplayer and long sessions are not tested yet. Follow [docs/device-test.md](docs/device-test.md) the first time.
 
 | Screen   | Shows                                                                                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------- |

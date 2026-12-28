@@ -2,7 +2,7 @@
   "format": 1,
   "id": "fft",
   "name": "FINAL FANTASY TACTICS",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "srsholmes",
   "description": "In battle: every enemy against the unit that is acting, from which side to hit, and what comes next. Elsewhere: jobs and what they open.",
   "games": [{ "steam": 1004640 }],

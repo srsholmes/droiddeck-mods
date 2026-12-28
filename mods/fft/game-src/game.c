@@ -8,15 +8,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define EXPORTER "0.1.1"
+#define EXPORTER "0.1.2"
 #define GAME "FFT_enhanced.exe"
 #define CLASSIC "FFT_classic.exe"
 #ifndef SETTLE_MS
 #define SETTLE_MS 10000u     /* the game's start is left alone */
 #endif
-#ifndef STILL_MS
-#define STILL_MS 10000u      /* nobody has the turn and nothing moved for this long: the battle is over */
-#endif
+#define PAID_MS 2000u        /* the experience is handed out, nobody has the turn and nothing moved for this long: it is over */
+#define ODD_MS 3000u         /* a unit that makes no sense for this long is left out; until then the last state stays */
 #define FIELD_MS 1000u
 #define BATTLE_MS 250u
 #define PARTY_MS 2000u
@@ -120,7 +119,7 @@ static void flush(int fresh) {
         if (!line(TOPIC[t], topic[t].body, topic[t].n)) return;
         topic[t].dirty = 0, topic[t].sent = 1, topic[t].sent_at = now;
     }
-    if (now - last_line >= BEAT_MS) line("beat", NULL, 0);
+    if (plat_ms() - last_line >= BEAT_MS) line("beat", NULL, 0); /* the lines above took time */
 }
 
 /* ------------------------------------------------------------------ what worked so far */
@@ -180,13 +179,21 @@ static void put_gender(Buf *b, uint8_t g) {
 static unsigned cap(unsigned v, unsigned most) { return v > most ? most : v; }
 
 /* ------------------------------------------------------------------ the roster */
-static uint8_t crew[NMEMBERS * MEMBER];
+static uint8_t crew[NMEMBERS * MEMBER], crew_twin[NMEMBERS * MEMBER];
 static uint32_t crew_sum;                   /* experience and JP of everyone; it grows when a battle is settled */
 static int crew_n;
 
+/* whether both copies agree in what is used here: the game may be writing */
+static int crew_agrees(void) {
+    static const struct { short at, n; } part[] = { { 0, 3 }, { 4, 1 }, { 6, 1 }, { 0x1C, 4 }, { 0x32, 3 * NJOBS }, { 0x80, 2 * NJOBS }, { 0xAE, 2 * NJOBS }, { 0x230, 2 } };
+    for (int i = 0; i < NMEMBERS; i++)
+        for (size_t k = 0; k < sizeof part / sizeof *part; k++)
+            if (memcmp(crew + i * MEMBER + part[k].at, crew_twin + i * MEMBER + part[k].at, (size_t)part[k].n)) return 0;
+    return 1;
+}
 static void party(void) {
     uint8_t g[4];
-    if (!rd(ROSTER, crew, sizeof crew)) return;
+    if (!rd(ROSTER, crew, sizeof crew) || !rd(ROSTER, crew_twin, sizeof crew_twin) || !crew_agrees()) return;
     Buf b = begin();
     int n = 0;
     uint32_t sum = 0;
@@ -232,7 +239,8 @@ static uint8_t blk[BLOCK], twin[BLOCK];
 #define PLACE_OF(i) (blk + (UNITS - FLAG) + (i) * UNIT)
 
 static int there(const uint8_t *u) { return u[1] != 0xFF && g16(u + 0x32) && u[0x29] && u[0x29] <= 99; }
-static int upright(const uint8_t *u) { return there(u) && g16(u + 0x30) && !(u[0x61] & 0x60) && !(u[0x62] & 0x81); }
+static int sane(const uint8_t *u) { return there(u) && g16(u + 0x30) <= g16(u + 0x32); }
+static int upright(const uint8_t *u) { return sane(u) && g16(u + 0x30) && !(u[0x61] & 0x60) && !(u[0x62] & 0x81); }
 static int enemy(const uint8_t *u) { return (u[5] & 0x30) != 0; }
 
 /* The fields the page gets, so that nothing else (animation, for one) counts as a change. */
@@ -284,8 +292,8 @@ static void put_unit(Buf *b, int slot, const uint8_t *u) {
     put(b, "}");
 }
 
-static int fighting, over;                  /* over: this battle has ended, though its units stay in memory */
-static uint32_t seen, changed_at, was_flag, crew_before;
+static int fighting, over, was_odd;                  /* over: this battle has ended, though its units stay in memory */
+static uint32_t seen, changed_at, was_flag, was_left, crew_before, odd_since;
 
 static void no_battle(const char *why) {
     if (fighting) plat_log("battle: over, %s", why);
@@ -297,7 +305,19 @@ static void no_battle(const char *why) {
 
 /* 1: read; 0: the game was writing or it makes no sense, the last state stays; -1: can't be read */
 static int fight(void) {
-    if (!rd(FLAG, blk, BLOCK) || !rd(FLAG, twin, BLOCK)) return -1;
+    uint8_t l[4];
+    if (!rd(LEFT, l, 4) || !rd(FLAG, blk, BLOCK) || !rd(FLAG, twin, BLOCK)) return -1;
+    uint32_t left = g32(l), before = was_left;
+    was_left = left;
+    if (left != before) {
+        static int lines;
+        if (lines++ < 100) plat_log("battle: left %u, was %u", left, before);
+    }
+    if (left) { no_battle("the game has left the battlefield"); return 1; }
+    if (before) {           /* it starts just now: the units may still be those of the last one */
+        over = 0, seen = 0;
+        return 1;
+    }
     if (memcmp(blk, twin, BLOCK)) {
         /* what nobody shows may move on */
         uint32_t one = mark();
@@ -305,11 +325,14 @@ static int fight(void) {
         if (one != mark()) return 0;
     }
     uint32_t now = plat_ms(), flag = g32(blk), sum = mark();
-    int mine = 0, theirs = 0, turns = 0, acting = -1;
+    int mine = 0, theirs = 0, turns = 0, acting = -1, odd = 0;
+    for (int i = 0; i < NUNITS; i++) odd |= there(PLACE_OF(i)) && !sane(PLACE_OF(i));
+    if (!odd || !was_odd) odd_since = now;
+    was_odd = odd;
+    if (odd && now - odd_since < ODD_MS) return 0;
     for (int i = 0; i < NUNITS; i++) {
         const uint8_t *u = PLACE_OF(i);
-        if (!there(u)) continue;
-        if (g16(u + 0x30) > g16(u + 0x32)) return 0;
+        if (!sane(u)) continue;
         if (u[0x1B8] == 1) turns++, acting = i;
         if (upright(u)) { if (enemy(u)) theirs++; else mine++; }
     }
@@ -330,12 +353,14 @@ static int fight(void) {
         fighting = 1, crew_before = crew_sum;
         plat_log("battle: %d of yours, %d enemies, flag %u", mine, theirs, flag);
     }
-    if (turns == 0 && still >= (crew_sum != crew_before ? STILL_MS / 5 : STILL_MS)) { no_battle(crew_sum != crew_before ? "the experience is handed out" : "nobody has the turn and nothing moves"); return 1; }
+    if (!crew_before) crew_before = crew_sum; /* the roster was not read yet */
+    /* quiet alone proves nothing: people talk in the middle of a battle, and big spells take their time */
+    if (!turns && crew_sum != crew_before && still >= PAID_MS) { no_battle("the experience is handed out"); return 1; }
     Buf b = begin();
     put(&b, "\"active\":true,\"units\":[");
     int n = 0;
     for (int i = 0; i < NUNITS; i++)
-        if (there(PLACE_OF(i))) { if (n++) put(&b, ","); put_unit(&b, i, PLACE_OF(i)); }
+        if (sane(PLACE_OF(i))) { if (n++) put(&b, ","); put_unit(&b, i, PLACE_OF(i)); }
     put(&b, "]");
     if (acting >= 0) put(&b, ",\"acting\":%d", acting);
     if (still >= 30000) put(&b, ",\"quiet\":%u", still / 30000 * 30);
@@ -394,11 +419,11 @@ static void new_session(void) {
     forget(PLACE), forget(PARTY), forget(BATTLE);
     for (int i = 0; i < NTOPICS; i++) topic[i].dirty = topic[i].body != NULL, topic[i].sent = 0; /* the page starts from nothing */
     memset(step, 0, sizeof step), memset(why_not, 0, sizeof why_not), slow_from_now();
-    fails = slow = stopped = fighting = over = crew_n = 0, why_stopped[0] = 0, rate_calls = 0, seen = was_flag = crew_sum = 0;
+    fails = slow = stopped = fighting = over = crew_n = 0, why_stopped[0] = 0, rate_calls = 0, seen = was_flag = was_left = crew_sum = 0, was_odd = 0;
     steps();
 }
 
-/* 1 the known build, 0 another, -1 can't be read */
+/* 1 the known build, 0 another, -1 its memory can't be read, -2 its program file can't be */
 static int same_build(void) {
     uint8_t d[0x40], h[0x60];
     if (!rd(0, d, sizeof d) || d[0] != 'M' || d[1] != 'Z' || g32(d + 0x3C) > 4096 || !rd(g32(d + 0x3C), h, sizeof h) || g32(h) != 0x4550) return -1;
@@ -406,7 +431,7 @@ static int same_build(void) {
     plat_log("game: build stamp %08x, size %08x: %s", g32(h + 8), g32(h + 0x50), known ? "the known one, " BUILD_NAME : "unknown");
     size_t n;
     uint8_t *exe = plat_program(&n);
-    if (!exe) { plat_log("find: the program file could not be read"); return 0; }
+    if (!exe) { plat_log("find: the program file could not be read"); return -2; }
     int bad = find_check(exe, n);
     free(exe);
     if (known && bad) plat_log("find: %d patterns failed; nothing is read", bad);
@@ -422,7 +447,10 @@ void game_run(void) {
     put(&b, "\"exporter\":\"" EXPORTER "\",\"build\":\"" BUILD_NAME "\"");
     int texts = plat_has("data\\enhanced\\0004.en.pac"), pictures = plat_has("data\\enhanced\\0008.pac");
     if (texts && pictures) put(&b, ",\"archives\":true");
-    else plat_log("archives: English texts %s, pictures %s", texts ? "found" : "missing", pictures ? "found" : "missing");
+    else {
+        put(&b, ",\"missing\":[%s%s%s]", texts ? "" : "\"names\"", texts || pictures ? "" : ",", pictures ? "" : "\"portraits\"");
+        plat_log("archives: English texts %s, pictures %s", texts ? "found" : "missing", pictures ? "found" : "missing");
+    }
     set(HELLO, &b);
     if (link_token_missing()) plat_log("link: DroidDeck gave no token; is the companion turned on for this game?");
     stat_at = plat_ms();
@@ -455,7 +483,7 @@ void game_run(void) {
                 int same = same_build();
                 if (same < 0) {
                     plat_close();
-                    if (++tries >= 3) step_to(ATTACHED, 2, "the game's memory could not be read");
+                    if (++tries >= 3) step_to(ATTACHED, 2, same == -2 ? "the game's program file could not be read" : "the game's memory could not be read");
                 } else {
                     step_to(ATTACHED, 1, NULL);
                     if (same) step_to(BUILD, 1, NULL), live = 1, next = plat_ms();

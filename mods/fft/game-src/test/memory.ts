@@ -8,6 +8,7 @@ const UNITS = 0x1853ce0;
 const ROSTER = 0x11a7d10;
 const PHASE = 0x186b044;
 const GIL = 0xd40110;
+const LEFT = 0xd3a848;
 
 export interface FakeUnit {
   who?: number;
@@ -40,6 +41,7 @@ export class Memory {
     for (let i = 0; i < 50; i++) this.at(ROSTER + i * 0x258).writeUInt8(0xff, 1);
     this.region(PHASE, 4);
     this.region(GIL, 4);
+    this.region(LEFT, 4);
   }
 
   private region(address: number, size: number): Buffer {
@@ -60,6 +62,11 @@ export class Memory {
 
   flag(value: number) {
     this.at(FLAG).writeUInt32LE(value);
+    return this;
+  }
+  /** Why the game left the battlefield; 0 while it is there. */
+  left(value: number) {
+    this.at(LEFT).writeUInt32LE(value);
     return this;
   }
   gil(value: number) {
@@ -175,6 +182,8 @@ export function program(spoil?: "twice" | "moved"): Buffer {
   put(`4c8d05${a}41807801ff7408410fb600`, ROSTER, 3, 7);
   put(`8935${a}488d3d${a}ba76010000`, FLAG, 2, 6);
   put(`833d${a}0e0f84${a}e8${a}`, PHASE, 2, 7);
+  put(`44892d${a}e8${a}f30f1005${a}b8001000`, LEFT, 3, 7);
+  put(`44392d${a}bf0700000041bfff0000000f84`, LEFT, 3, 7);
   for (let i = 0; i < (spoil === "twice" ? 2 : 1); i++) put("41f783b70100000004000041 8bfa410fb603", 0, 0, 0);
   return b;
 }

@@ -15,7 +15,7 @@ const helper = join(shared, "helper");
 
 beforeAll(() => {
   const files = ["test/plat_fake.c", "game.c", "link.c", "find.c"].map((f) => join(source, f));
-  execFileSync("cc", ["-std=gnu11", "-O1", "-Wall", "-Werror", "-Wno-format-truncation", "-DSETTLE_MS=100u", "-DSTILL_MS=2500u", ...files, "-o", helper]);
+  execFileSync("cc", ["-std=gnu11", "-O1", "-Wall", "-Werror", "-Wno-format-truncation", "-DSETTLE_MS=100u", ...files, "-o", helper]);
 }, 60_000);
 afterAll(() => rmSync(shared, { recursive: true, force: true }));
 
@@ -96,6 +96,7 @@ test.concurrent(
     expect(lines[0]).toBe("secret");
     expect(lines[1]).toContain('"t":"hello"');
     expect(newest("hello").archives).toBeUndefined();
+    expect(newest("hello").missing).toEqual(["names", "portraits"]);
     await until(() => expect(lines.at(-1)).toContain('"t":"beat"'));
     expect(log()).not.toContain("secret");
   },
@@ -187,17 +188,26 @@ test.concurrent("units standing in a story scene are no battle until somebody ge
 });
 
 test.concurrent(
-  "a battle ends when a side is down, when the flag goes, or when nothing moves; thinking is not the end",
+  "a battle ends when the game leaves the field, a side is down or the flag goes; a quiet scene is not the end",
   async ({ onTestFinished }) => {
     const { newest, run, log } = await start(onTestFinished);
     run(fight());
     await until(() => expect(newest("scene")?.at).toBe("battle"));
-    await pause(3500); // longer than STILL_MS, but someone has the turn
-    expect(newest("battle").active).toBe(true);
     run(fight().unit(16, { who: 1, hp: 200 }));
+    await pause(11_000); // people talk: nobody has the turn and nothing moves
+    expect(newest("battle").active).toBe(true);
+    expect(newest("scene").at).toBe("battle");
+    run(fight().left(3)); // won by the story's own goal: enemies stand, a turn mark is left
     await until(() => expect(newest("battle")).toEqual({ active: false }));
     expect(newest("scene").at).toBe("world");
-    expect(log()).toContain("nobody has the turn and nothing moves");
+    expect(log()).toContain("the game has left the battlefield");
+    await pause(1500);
+    expect(newest("battle").active).toBe(false);
+    run(fight()); // the same fight again
+    await until(() => expect(newest("battle").active).toBe(true));
+    run(fight().unit(16, { who: 1, hp: 200 }).member(0, { who: 1, job: 0x4a, level: 13, name: 1 }));
+    await until(() => expect(newest("battle")).toEqual({ active: false }));
+    expect(log()).toContain("the experience is handed out");
     run(fight().unit(16, { who: 1, hp: 150, acting: true }).flag(1));
     await until(() => expect(newest("battle").active).toBe(true));
     run(fight().unit(16, { who: 1, hp: 150, acting: true }).flag(0));
@@ -226,6 +236,10 @@ test.concurrent(
     run(fight().unit(0, { enemy: true, hp: 100, acting: true }));
     await pause(1200);
     expect(newest("battle").units[0].hp).toBe(118);
+    // it stays like that: only that unit is left out
+    run(fight().unit(0, { enemy: true, hp: 500, maxHp: 164 }).unit(1, { enemy: true, hp: 77 }));
+    await until(() => expect(newest("battle").units.map((u: any) => u.slot)).toEqual([1, 16, 17]));
+    expect(newest("battle").units[0].hp).toBe(77);
   },
   15_000,
 );

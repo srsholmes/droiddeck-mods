@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the enhanced version on Steam (1004640).
 
-**Status: 0.1.1, first run on the Thor on 2026-12-28.** The start, portraits, turn order, health, conditions and jobs matched the game in the first story battle, at 60 frames a second. A won battle goes back to the Party page. Random battles and long sessions are not tested yet. What to check first: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.2. 0.1.1 had its first run on the Thor on 2026-12-28; what 0.1.2 changed has only been tested on a Mac.** The start, portraits, turn order, health, conditions and jobs matched the game in the first story battle, at 60 frames a second. In 0.1.1 a won battle went back to the Party page. Random battles and long sessions are not tested yet. What to check first: [docs/device-test.md](docs/device-test.md).
 
 ## What it shows
 
@@ -22,7 +22,7 @@ Names and portraits come from your own game's files and are read while you play.
 ## Install
 
 1. **Back up your save**, see [docs/device-test.md](docs/device-test.md).
-2. Close the game, add `fft-0.1.1.ddcompanion` in DroidDeck and turn it on for the game. Your launch options stay as they are.
+2. Close the game, add `fft-0.1.2.ddcompanion` in DroidDeck and turn it on for the game. Your launch options stay as they are.
 3. Start the game from Steam as always.
 
 `FFTDS.exe` starts the game, then reads it from outside. It can't write to the game or your saves, and it is no mod loader.

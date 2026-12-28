@@ -14,6 +14,9 @@
 #define NUNITS 21
 #define BLOCK (UNITS - FLAG + NUNITS * UNIT)
 #define PHASE 0x186B044u    /* u32, the turn routine's own step; only logged */
+/* u32, why the game left the battlefield. Its battlefield routine (+0x210AF0) sets this to 0 and empties every unit's
+ * place when it starts, and runs until it is no longer 0 (+0x213E10); the value then stays until the next start. */
+#define LEFT 0x0D3A848u
 
 #define ROSTER 0x11A7D10u   /* 50 places */
 #define MEMBER 0x258u

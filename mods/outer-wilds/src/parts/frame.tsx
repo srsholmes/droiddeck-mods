@@ -112,7 +112,7 @@ const TABS: [TabKey, string][] = [
 ];
 
 interface FrameProps {
-  /** What keeps the player alive, on top. */
+  /** Playing: what keeps the player alive is on top. */
   strip: boolean;
   tab: TabKey;
   onTab: (tab: TabKey) => void;
@@ -125,13 +125,13 @@ export function Frame({ strip, tab, onTab, children }: FrameProps) {
     <div className="flex h-full flex-col">
       {strip && <Strip />}
       <main className="min-h-0 flex-1">{children}</main>
-      <Nav active={tab} onChange={onTab} />
+      <Nav active={tab} playing={strip} onChange={onTab} />
     </div>
   );
 }
 
-function Nav({ active, onChange }: { active: TabKey; onChange: (tab: TabKey) => void }) {
-  const damaged = (useTopic("ship")?.damaged.length ?? 0) > 0;
+function Nav({ active, playing, onChange }: { active: TabKey; playing: boolean; onChange: (tab: TabKey) => void }) {
+  const damaged = (useTopic("ship")?.damaged.length ?? 0) > 0 && playing; // the title screen still has the last ship
   return (
     <nav className="flex h-[50px] shrink-0 bg-[rgb(8_10_20/0.72)]">
       {TABS.map(([key, name]) => (

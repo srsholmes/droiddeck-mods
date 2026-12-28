@@ -52,6 +52,8 @@ Turn the companion off in DroidDeck. That removes the `.cfg` files and the start
 
 The game starts with `-g15 -condebug -conclearlog +exec ddc_start.cfg`. A small console script runs two of the game's own commands: `status` (place) every second and `g15_dumpplayer` (health and ammo) every four. They print to `hl2/console.log`, and the page reads the end of that file. No cheats, no DLL, nothing sent to the game.
 
+While the companion is on, the game's own developer console shows nothing, not even answers to what you type: our lines would fill it. Type `con_filter_enable 0` there to see everything until the next start. Without the companion the console is as before.
+
 - `src/feed/` reads the log and turns it into the messages in `src/protocol.ts`
 - `src/art/` reads pictures and fonts from your own install
 - `game/cfg/` is the console script; how often it runs is set in `ddc_start.cfg`

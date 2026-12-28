@@ -1,25 +1,15 @@
+import { readStored, writeStored } from "@mods/kit";
 import { useEffect, useState } from "react";
 
-/** A small set of names the page remembers on this device. Without storage it still works, for this session. */
-export function useRemembered(key: string) {
-  const [names, setNames] = useState<ReadonlySet<string>>(() => {
-    try {
-      const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
-      return new Set(Array.isArray(saved) ? saved.filter((x) => typeof x === "string") : []);
-    } catch {
-      return new Set();
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem(key, JSON.stringify([...names]));
-    } catch {
-      // Full or blocked storage: keep it in memory.
-    }
-  }, [key, names]);
+const names = (value: unknown) => (Array.isArray(value) ? value.filter((x): x is string => typeof x === "string") : undefined);
+
+/** A small set of names the page remembers on this device. `was`: the key's earlier name. Without storage it still works, for this session. */
+export function useRemembered(key: string, was: string) {
+  const [kept, keep] = useState<ReadonlySet<string>>(() => new Set(readStored(key, names, { was })));
+  useEffect(() => writeStored(key, [...kept]), [key, kept]);
   return {
-    names,
-    add: (more: readonly string[]) => setNames((old) => (more.every((m) => old.has(m)) ? old : new Set([...old, ...more]))),
-    remove: (name: string) => setNames((old) => new Set([...old].filter((x) => x !== name))),
+    names: kept,
+    add: (more: readonly string[]) => keep((old) => (more.every((m) => old.has(m)) ? old : new Set([...old, ...more]))),
+    remove: (name: string) => keep((old) => new Set([...old].filter((x) => x !== name))),
   };
 }

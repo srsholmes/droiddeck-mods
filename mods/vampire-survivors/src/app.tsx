@@ -33,6 +33,7 @@ export function App() {
   const [open, setOpen] = useState<Set<number>>(new Set());
   const [read, setRead] = useState(false);
   const { hints } = useSettings();
+  const shown = !hints && tab === "ahead" ? "build" : tab; // hints went off elsewhere: Ahead is gone
   useArtLoader(hello?.stamp !== undefined);
 
   const items = useMemo(() => new Map(list?.list.map((i) => [i.id, i])), [list]);
@@ -62,16 +63,16 @@ export function App() {
   );
   return (
     <Stage link={link}>
-      {tab === "setup" ? (
+      {shown === "setup" ? (
         <WaitingScreen link={link} hello={hello} setup />
       ) : !hints ? (
         <HeldScreen run={run} build={build} items={items} note={note} />
-      ) : tab === "build" ? (
+      ) : shown === "build" ? (
         <BuildScreen run={run} build={build} g={g} ahead={plan} open={open} onOpen={reveal} note={note} />
       ) : (
         <AheadScreen run={run} ahead={plan} />
       )}
-      <Tabs tabs={hints ? ["build", "ahead", "setup"] : ["build", "setup"]} tab={tab} onChange={setTab} />
+      <Tabs tabs={hints ? ["build", "ahead", "setup"] : ["build", "setup"]} tab={shown} onChange={setTab} />
     </Stage>
   );
 }

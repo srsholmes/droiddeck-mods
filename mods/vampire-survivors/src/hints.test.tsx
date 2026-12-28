@@ -59,3 +59,14 @@ test("with hints on: evolutions, the plan of the stage and our pick", () => {
   expect(read()).toContain("can evolve a weapon");
   expect(play("level-up").read()).toContain("Helps most (our pick)");
 });
+
+test("hints that go off while Ahead is open leave the build, with its tab lit", () => {
+  const { read, tap } = play("run-ready");
+  const lit = () => document.querySelector("nav [aria-current], nav [aria-selected=true], [role=tablist] [aria-selected=true]")?.textContent;
+  act(() => change({ hints: true }));
+  tap("Ahead");
+  expect(lit()).toBe("Ahead");
+  act(() => change({ hints: false }));
+  expect(read()).not.toMatch(HINTS);
+  expect(lit()).toBe("Build");
+});

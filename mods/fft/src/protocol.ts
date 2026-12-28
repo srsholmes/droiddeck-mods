@@ -177,4 +177,5 @@ export type Unit = v.InferOutput<typeof unit>;
 export type Element = v.InferOutput<typeof element>;
 export type Status = v.InferOutput<typeof status>;
 export type Member = v.InferOutput<(typeof protocol)["topics"]["party"]>["members"][number];
+export type Scene = v.InferOutput<(typeof protocol)["topics"]["scene"]>["at"];
 export type Steps = v.InferOutput<(typeof protocol)["topics"]["steps"]>;

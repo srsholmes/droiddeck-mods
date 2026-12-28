@@ -1,6 +1,6 @@
 import { crc32 } from "node:zlib";
 import { expect, test } from "vitest";
-import { block } from "./bc7.ts";
+import { until } from "@mods/cli/testing";
 import { gunpack } from "./gdeflate.ts";
 import { readNames } from "./nex.ts";
 import { headSize, readIndex } from "./pack.ts";
@@ -79,21 +79,6 @@ test("GDeflate: damage ends in an error, never in a hang or a crash", () => {
       expect((e as Error).constructor.name).toBe("Broken");
     }
   }
-});
-test("BC7: every mode gives the points bcdec gives", () => {
-  let s = 1;
-  const next = () => ((s ^= s << 13), (s ^= s >>> 17), (s ^= s << 5), s >>> 24);
-  [0xc7c33b09, 0xcd19782b, 0x6db35614, 0x7cbeae46, 0x085b212a, 0x587bf82b, 0xacfb79b1, 0x526435b1].forEach((crc, mode) => {
-    let sum = 0;
-    for (let i = 0; i < 256; i++) {
-      const b = Uint8Array.from({ length: 16 }, next);
-      b[0] = (b[0]! << (mode + 1)) | (1 << mode);
-      const out = new Uint8ClampedArray(64);
-      block(b, 0, out, 0, 4);
-      sum = crc32(new Uint8Array(out.buffer), sum);
-    }
-    expect(sum, `mode ${mode}`).toBe(crc);
-  });
 });
 
 const KEY = [0xe6, 0x12, 0xd6, 0x54, 0x9a, 0x8f, 0x4c, 0x53];
@@ -232,23 +217,23 @@ for (const cuts of [true, false])
       open: (path) => open(path, (path.includes("0004") ? server(cuts, TEXTS) : pictures).fetch),
       paint: async (p) => `picture ${p.width}x${p.height}`,
     });
-    archives.want("052_08");
+    archives.shelf.want("052_08");
     archives.start();
     archives.start();
-    await archives.settled();
+    await until(() => expect(archives.get().steps).toEqual({ names: "ok", faces: "ok" }));
     expect(archives.get().names).toEqual({
       jobs: { 74: "Squire", 79: "White Mage" },
       items: { 1: "Dagger" },
       abilities: { 17: "Fira" },
       people: { 30: "Agrias" },
     });
-    expect(archives.get().steps).toEqual({ names: "ok", faces: "ok" });
-    expect([...archives.get().faces]).toEqual([["052_08", "picture 128x192"]]);
+    expect(archives.shelf.get("052_08")).toBe("picture 128x192");
     const before = pictures.seen.requests;
-    archives.want("052_08"); // there already
-    archives.want("200_08"); // the game has none
-    archives.want("001_08"); // damaged: the others stay
-    await archives.settled();
+    archives.shelf.want("052_08"); // there already
+    archives.shelf.want("200_08"); // the game has none
+    archives.shelf.want("001_08"); // damaged: the others stay
+    await until(() => expect(archives.shelf.failures()).toEqual(["001_08"]));
+    expect(archives.shelf.get("200_08")).toBeUndefined();
     expect(pictures.seen.requests - before).toBe(cuts ? 1 : 0);
     expect(archives.get().steps.faces).toBe("ok");
     expect(archives.get().why).toContain("Portraits could not be read");
@@ -264,31 +249,41 @@ test("what failed is tried again at the next start, and what is there is not rea
     },
     paint: async () => "picture",
   });
-  archives.want("052_08");
+  archives.shelf.want("052_08");
   archives.start();
-  await archives.settled();
-  expect(archives.get()).toMatchObject({ steps: { names: "ok", faces: "failed" }, why: "Portraits could not be read: the link was lost" });
+  await until(() => expect(archives.get()).toMatchObject({ steps: { names: "ok", faces: "failed" }, why: "Portraits could not be read: the link was lost" }));
   broken = false;
   archives.start();
   archives.start();
-  await archives.settled();
-  expect(archives.get().steps).toEqual({ names: "ok", faces: "ok" });
+  await until(() => expect(archives.get().steps).toEqual({ names: "ok", faces: "ok" }));
   expect(archives.get().why).toBeUndefined();
-  expect([...archives.get().faces.keys()]).toEqual(["052_08"]);
+  expect(archives.shelf.get("052_08")).toBe("picture");
   expect(opened.map((p) => p.slice(-11))).toEqual(["0004.en.pac", "ed/0008.pac", "ed/0008.pac"]);
+});
+test("a damaged portrait is tried again at the next start, and one good one is enough to call it working", async () => {
+  let broken = true;
+  const archives = createArchives({
+    open: (path) => open(path, server(true, path.includes("0004") ? TEXTS : PICTURES).fetch),
+    paint: async () => (broken ? Promise.reject(new Error("no canvas")) : "picture"),
+  });
+  archives.shelf.want("052_08");
+  archives.start();
+  await until(() => expect(archives.get()).toMatchObject({ steps: { faces: "failed" }, why: "Portraits could not be read: no canvas" }));
+  broken = false;
+  archives.start();
+  await until(() => expect(archives.get().steps.faces).toBe("ok"));
+  expect(archives.get().why).toBeUndefined();
 });
 test("a file the game does not have does not keep the other one from being read", async () => {
   const archives = createArchives({ open: (path) => open(path, server(true, PICTURES).fetch), paint: async () => "picture" });
-  archives.want("052_08");
+  archives.shelf.want("052_08");
   archives.start(["names"]);
-  await archives.settled();
-  expect(archives.get().steps).toEqual({ names: "failed", faces: "ok" });
+  await until(() => expect(archives.get().steps).toEqual({ names: "failed", faces: "ok" }));
   expect(archives.get().why).toBe("English names could not be read: the game's file is not there");
 });
 test("without the files the page only says so", async () => {
   const archives = createArchives({ open: (path) => open(path, async () => new Response(null, { status: 404 })), paint: async () => "" });
-  archives.want("001_08");
+  archives.shelf.want("001_08");
   archives.start();
-  await archives.settled();
-  expect(archives.get()).toMatchObject({ names: {}, steps: { names: "failed", faces: "failed" } });
+  await until(() => expect(archives.get()).toMatchObject({ names: {}, steps: { names: "failed", faces: "failed" } }));
 });

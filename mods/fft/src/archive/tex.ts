@@ -1,4 +1,4 @@
-import { block } from "./bc7.ts";
+import { unpack } from "@mods/art";
 import { Bytes, need } from "./bytes.ts";
 import { gunpack } from "./gdeflate.ts";
 
@@ -18,18 +18,9 @@ export function readFace(file: Uint8Array): Picture {
   const [at, size] = [b.u32(0x48), b.u32(0x50)];
   /* rows of blocks begin at multiples of 256 bytes; the last one is not filled up */
   const pitch = Math.ceil(((SHEET.width / 4) * 16) / 256) * 256;
-  const [left, top] = [FACE.x >> 2, FACE.y >> 2];
-  const [right, bottom] = [Math.ceil((FACE.x + FACE.width) / 4), Math.ceil((FACE.y + FACE.height) / 4)];
-  const raw = gunpack(b.slice(at, b.size - at), size, bottom * pitch);
-  need(raw.length >= bottom * pitch, "the portrait is cut off");
-  const width = (right - left) * 4;
-  const all = new Uint8ClampedArray(width * (bottom - top) * 4 * 4);
-  for (let y = top; y < bottom; y++)
-    for (let x = left; x < right; x++) block(raw, y * pitch + x * 16, all, ((y - top) * 4 * width + (x - left) * 4) * 4, width);
-  const rgba = new Uint8ClampedArray(FACE.width * FACE.height * 4);
-  for (let y = 0; y < FACE.height; y++) {
-    const from = ((y + FACE.y - top * 4) * width + FACE.x - left * 4) * 4;
-    rgba.set(all.subarray(from, from + FACE.width * 4), y * FACE.width * 4);
-  }
+  const rows = Math.ceil((FACE.y + FACE.height) / 4) * pitch;
+  const raw = gunpack(b.slice(at, b.size - at), size, rows);
+  need(raw.length >= rows, "the portrait is cut off");
+  const rgba = unpack({ format: "bc7", data: raw, ...SHEET, pitch }, FACE);
   return { width: FACE.width, height: FACE.height, rgba };
 }

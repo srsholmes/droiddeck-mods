@@ -1,3 +1,4 @@
+import { createShelf } from "@mods/art";
 import { readIndex, headSize, HEAD, type Entry } from "./pack.ts";
 import { readNames } from "./nex.ts";
 import type { Source } from "./source.ts";
@@ -18,8 +19,6 @@ type Step = "waiting" | "ok" | "failed";
 export type Missing = "names" | "portraits";
 export interface Archives {
   names: Names;
-  /** Finished portraits: "052_08" to an address. */
-  faces: ReadonlyMap<string, string>;
   steps: { names: Step; faces: Step };
   /** Why one of them failed, in plain words. */
   why?: string;
@@ -52,11 +51,9 @@ async function index(source: Source, pick: (path: string) => boolean) {
 }
 
 export function createArchives(tools: Tools) {
-  let state: Archives = { names: {}, faces: new Map(), steps: { names: "waiting", faces: "waiting" } };
+  let state: Archives = { names: {}, steps: { names: "waiting", faces: "waiting" } };
   const listeners = new Set<() => void>();
-  const wanted = new Set<string>();
   const packed = new Map<string, Uint8Array>();
-  let started = false;
   /* a part that failed is tried again at the next start, but never twice at once */
   const trying = new Set<Missing>();
   let pictures: { source: Source; files: Map<string, Entry> } | undefined;
@@ -80,7 +77,7 @@ export function createArchives(tools: Tools) {
     queue = queue.then(work).catch((e: unknown) => {
       const why = `${what} could not be read: ${e instanceof Error ? e.message : String(e)}`;
       console.warn(`[archives] ${why}`);
-      settle(step, step === "names" || !state.faces.size ? "failed" : state.steps[step], why);
+      settle(step, "failed", why);
     });
   };
 
@@ -110,28 +107,40 @@ export function createArchives(tools: Tools) {
     pictures = { source, files };
   }
 
-  async function draw(face: string) {
-    const entry = pictures?.files.get(face);
-    if (!entry || !pictures || state.faces.has(face)) return;
-    let raw = packed.get(face);
-    if (!raw) {
-      if (pictures.source.cuts) [raw] = await pictures.source.read([entry]);
-      else {
-        /* the whole file has to go by: take all portraits (10 MB) in that one go */
-        const all = [...pictures.files];
-        const parts = await pictures.source.read(all.map(([, e]) => e));
-        all.forEach(([name], i) => packed.set(name, parts[i]!));
-        raw = packed.get(face);
+  /** Portraits by name, "052_08". They wait for the index of their archive; the game has none for some. */
+  const shelf = createShelf<string>({
+    ready: () => pictures !== undefined,
+    async make(face) {
+      const entry = pictures?.files.get(face);
+      if (!entry || !pictures) return undefined;
+      let raw = packed.get(face);
+      if (!raw) {
+        if (pictures.source.cuts) [raw] = await pictures.source.read([entry]);
+        else {
+          /* the whole file has to go by: take all portraits (10 MB) in that one go */
+          const all = [...pictures.files];
+          const parts = await pictures.source.read(all.map(([, e]) => e));
+          all.forEach(([name], i) => packed.set(name, parts[i]!));
+          raw = packed.get(face);
+        }
       }
-    }
-    await breathe();
-    const address = await tools.paint(readFace(entry.open(raw!)));
-    packed.delete(face);
-    set({ faces: new Map(state.faces).set(face, address), steps: { ...state.steps, faces: "ok" } });
-  }
-  const drawLater = (face: string) => later("faces", "Portraits", () => draw(face));
+      await breathe();
+      const address = await tools.paint(readFace(entry.open(raw!)));
+      packed.delete(face);
+      drawn = true;
+      return address;
+    },
+  });
+  let drawn = false;
+  shelf.subscribe(() => {
+    if (!pictures) return;
+    const bad = shelf.failures()[0];
+    settle("faces", drawn ? "ok" : bad ? "failed" : "waiting", bad && `Portraits could not be read: ${shelf.why(bad)}`);
+  });
 
   return {
+    /** Finished portraits: "052_08" to an address. Showing one is what asks for it. */
+    shelf,
     get: () => state,
     subscribe(fn: () => void) {
       listeners.add(fn);
@@ -139,7 +148,6 @@ export function createArchives(tools: Tools) {
     },
     /** Call once the game is far enough that its files may be read too. */
     start(missing: readonly Missing[] = []) {
-      started = true;
       const attempt = (part: Missing, step: keyof Archives["steps"], what: string, work: () => Promise<void>) => {
         if (trying.has(part)) return;
         if (missing.includes(part)) {
@@ -152,17 +160,11 @@ export function createArchives(tools: Tools) {
       };
       if (state.steps.names !== "ok") attempt("names", "names", "English names", names);
       if (!pictures) {
-        attempt("portraits", "faces", "Portraits", faceIndex);
-        wanted.forEach(drawLater);
-      }
+        attempt("portraits", "faces", "Portraits", async () => {
+          await faceIndex();
+          shelf.again();
+        });
+      } else shelf.again();
     },
-    /** Asks for a portrait; it is made only once. */
-    want(face: string) {
-      if (wanted.has(face)) return;
-      wanted.add(face);
-      if (started) drawLater(face);
-    },
-    /** For tests: when everything asked for so far is done. */
-    settled: () => queue,
   };
 }

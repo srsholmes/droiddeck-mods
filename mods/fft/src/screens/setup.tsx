@@ -16,7 +16,7 @@ export function SetupScreen({ connected, steps, version }: { connected: boolean;
   return (
     <main className="h-full py-2 pl-4 pr-3 portrait:px-3">
       <div className="paper paper-tall scroll h-full px-3 py-2">
-        <h1 className="title text-[28px] leading-[34px]">Link check</h1>
+        <h1 className="title text-[28px] leading-[34px]">Setup</h1>
         <ul>
           <Step state={connected ? "ok" : "waiting"}>Companion started</Step>
           {STEPS.map(([key, words]) => (

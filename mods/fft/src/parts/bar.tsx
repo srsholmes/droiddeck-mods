@@ -1,5 +1,6 @@
+import { fraction } from "@mods/ui";
+
 export function Bar({ label, value, max, blue, height = 7 }: { label: string; value: number; max: number; blue?: boolean; height?: number }) {
-  const share = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
   return (
     <span
       role="meter"
@@ -10,7 +11,7 @@ export function Bar({ label, value, max, blue, height = 7 }: { label: string; va
       className={`bar block ${blue ? "bar-blue" : ""}`}
       style={{ height }}
     >
-      <i style={{ width: `${share * 100}%` }} />
+      <i style={{ width: `${fraction(value, max) * 100}%` }} />
     </span>
   );
 }

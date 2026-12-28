@@ -1,8 +1,10 @@
 import { AMMO, type Ammo } from "../protocol.ts";
 import { AMMO_INFO } from "../data/ammo.ts";
 
-/** One pass of our loop in the game: everything printed between "ddc_begin" and "ddc_end". */
+/** One pass of our loop in the game: everything printed between "ddc_begin" or "ddc_here" and "ddc_end". */
 export interface Reading {
+  /** The cheap pass, "ddc_here": only map and position were asked for, so nothing else is missing. */
+  here?: true;
   map?: string;
   at?: [number, number, number];
   health?: number;
@@ -38,9 +40,10 @@ export class ConsoleReader {
   }
 
   private line(line: string) {
-    if (line.startsWith("ddc_begin")) {
+    const here = line.startsWith("ddc_here");
+    if (here || line.startsWith("ddc_begin")) {
       this.loop = true;
-      this.current = { stock: {} };
+      this.current = here ? { here, stock: {} } : { stock: {} };
       this.section = "";
       return;
     }
@@ -51,8 +54,9 @@ export class ConsoleReader {
       this.onReading(r);
     } else if (SECTIONS.has(line)) this.section = line;
     else if (line.startsWith("map ")) {
-      const map = /^map\s*:\s*(\S+)/.exec(line)?.[1];
+      const [, map, ...at] = /^map\s*:\s*(\S+)(?:\s+at:\s*(-?\d+) x, (-?\d+) y, (-?\d+) z)?/.exec(line) ?? [];
       if (map) r.map = map.toLowerCase();
+      if (at.every(Boolean) && at.length === 3) r.at = at.map(Number) as Reading["at"];
     } else this.field(r, line);
   }
 
@@ -69,9 +73,6 @@ export class ConsoleReader {
       else if (name === "m_iAmmo" && whole >= 0) {
         const ammo = byIndex.get(Number(index));
         if (ammo) r.stock[ammo] = whole;
-      } else if (name === "m_vecNetworkOrigin" && type === "vector") {
-        const [x, y, z] = value.trim().split(/\s+/).map(Number);
-        if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) r.at = [x!, y!, z!];
       }
     } else if (this.section === "(localplayerweapon)") {
       if (name === "m_iClip1" && whole >= 0) r.clip = whole;

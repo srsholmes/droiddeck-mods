@@ -16,7 +16,6 @@ map     : d1_canals_06 at: -8152 x, 11270 y, 10 z
 
 m_iHealth integer (78)
 m_Local.m_bWearingSuit bool (true)
-m_vecNetworkOrigin vector (-8152.150391 11270.000000 10.888000)
 m_iAmmo[3] integer (96)
 m_iAmmo[4] integer (135)
 m_iAmmo[9] integer (2)
@@ -44,7 +43,7 @@ const read = (...parts: string[]) => {
 test("reads one pass, wherever the text is cut", () => {
   const want = {
     map: "d1_canals_06",
-    at: [-8152.150391, 11270, 10.888],
+    at: [-8152, 11270, 10],
     health: 3,
     suit: true,
     clip: 32,
@@ -66,6 +65,18 @@ test("other console text, a half pass and Windows line ends do no harm", () => {
   expect(read("noise\r\n", DUMP.replaceAll("\n", "\r\n")).out).toHaveLength(1);
   expect(read("ddc_begin 1\nUnknown command: g15_dumpplayer\nddc_end 1\n").out).toEqual([{ stock: {} }]);
   expect(read("Loading\n").reader.loop).toBe(false);
+});
+
+test("the cheap pass gives only the place and never hides the player", () => {
+  const here = "ddc_here 1 \nmap     : d1_canals_06 at: 12225 x, 9220 y, -211 z\nddc_end 1 \n";
+  const out = read(DUMP, here).out;
+  expect(out[1]).toEqual({ here: true, map: "d1_canals_06", at: [12225, 9220, -211], stock: {} });
+  const sent: string[] = [];
+  const lines = new Lines((l) => sent.push(l));
+  lines.begin("a");
+  out.forEach((r) => lines.reading(r));
+  lines.reading(out[1]!);
+  expect(sent.map((l) => JSON.parse(l).t)).toEqual(["hello", "reading", "place", "vitals", "ammo", "place", "beat"]);
 });
 
 test("a crowbar has no ammo type and no magazine", () => {
@@ -147,7 +158,7 @@ test("the loop in the game always waits, and starting it again stops the old one
   // "wait" only counts inside the line it stands in, so a loop without its own would hang the game.
   const loops = cfg("ddc_start.cfg").match(/^alias ddc_loop\d .*$/gm) ?? [];
   expect(loops).toHaveLength(3);
-  for (const [i, l] of loops.entries()) expect(l).toMatch(new RegExp(`^alias ddc_loop${i} "ddc_read; wait [1-9]\\d+; ddc_next${i}"$`));
+  for (const [i, l] of loops.entries()) expect(l).toMatch(new RegExp(`^alias ddc_loop${i} "ddc_read; wait 120;( ddc_here; wait 120;){3} ddc_next${i}"$`));
   for (const i of [0, 1, 2]) {
     const arm = cfg(`ddc_arm${i}.cfg`);
     for (const j of [0, 1, 2]) expect(arm).toContain(`alias ddc_next${j} "${i === j ? `ddc_loop${i}` : ""}"`);

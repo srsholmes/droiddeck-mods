@@ -4,7 +4,8 @@ import { ConsoleReader, type Reading } from "./console.ts";
 import { cachesIn } from "./gamestate.ts";
 import { Tail } from "./tail.ts";
 
-export const LOG = "hl2_complete/console.log";
+/** The game keeps its log in hl2, although it runs from hl2_complete. Seen on the Thor. */
+export const LOG = "hl2/console.log";
 export const GAMESTATE = "hl2_complete/gamestate.txt";
 
 type Topic = keyof typeof protocol.topics;
@@ -39,7 +40,7 @@ export class Lines {
 
   reading(r: Reading) {
     const player = r.health !== undefined;
-    let changed = this.send("reading", { loop: true, player });
+    let changed = r.here ? false : this.send("reading", { loop: true, player });
     if (r.map) changed = this.send("place", { map: r.map, at: r.at }) || changed;
     if (player) {
       changed = this.send("vitals", { health: r.health, suit: r.suit }) || changed;
@@ -69,8 +70,13 @@ export function startFeed(bridge: DroidDeckBridge) {
 
   const lines = new Lines((line) => onMessage.forEach((fn) => fn(line)));
   let found: string[] | null = null;
-  let newest: Reading | null = null;
-  let reader = new ConsoleReader((r) => (newest = r));
+  /** The newest of each kind of pass: a cheap one must not push out the health and ammo before it. */
+  const newest: { full?: Reading; here?: Reading } = {};
+  const take = (r: Reading) => {
+    if (!r.here) newest.full = r;
+    newest.here = r.here ? r : undefined;
+  };
+  let reader = new ConsoleReader(take);
 
   const begin = () => {
     connected = true;
@@ -89,14 +95,15 @@ export function startFeed(bridge: DroidDeckBridge) {
           onStatus.forEach((fn) => fn("waiting"));
         }
         if (got.kind === "restarted" || (got.kind === "more" && !connected)) {
-          reader = new ConsoleReader((r) => (newest = r));
+          reader = new ConsoleReader(take);
           begin();
         }
         if (got.kind === "restarted" || got.kind === "more") {
-          newest = null;
+          newest.full = newest.here = undefined;
           reader.push(got.text);
-          if (newest) {
-            lines.reading(newest);
+          const passes = [newest.full, newest.here].filter((r) => r !== undefined);
+          if (passes.length) {
+            passes.forEach((r) => lines.reading(r));
             // Only next to a reading: on its own it would look like a sign of life from a game that went quiet.
             if (found) lines.send("found", { caches: found });
           } else if (!reader.loop) lines.send("reading", { loop: false, player: false });

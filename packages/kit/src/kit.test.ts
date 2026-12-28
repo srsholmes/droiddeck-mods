@@ -74,6 +74,21 @@ test("the last error goes away when its topic is readable again, or the game res
   store.dispose();
 });
 
+test("a game side with another protocol version is told apart from a broken line", () => {
+  const { store, say, status } = setup();
+  const other = () => store.getSnapshot().otherVersion;
+  say({ t: "run", life: "lots" });
+  expect(other()).toBe(false);
+  say({ t: "beat", v: 2 });
+  expect(other()).toBe(true);
+  say({ t: "beat" });
+  expect(other()).toBe(false);
+  say({ t: "beat", v: 2 });
+  status("waiting");
+  expect(other()).toBe(false);
+  store.dispose();
+});
+
 test("goes stale when heartbeats stop, and recovers", () => {
   vi.useFakeTimers();
   const { store, say, status, at } = setup();

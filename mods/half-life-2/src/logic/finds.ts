@@ -5,6 +5,12 @@ export function cachesOfChapter(key: string): Cache[] {
   return CACHES.filter((c) => chapterOf(c.map)?.key === key);
 }
 
+/** Your latest tick in this chapter that the game's own list does not have: the one "Undo tick" takes back. */
+export function lastOpenTick(key: string, ticked: ReadonlySet<string>, written: readonly string[]): string | undefined {
+  const here = new Set(cachesOfChapter(key).map((c) => c.id));
+  return [...ticked].filter((id) => here.has(id) && !written.includes(id)).at(-1);
+}
+
 export interface Hint {
   id: string;
   metres: number;

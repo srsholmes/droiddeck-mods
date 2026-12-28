@@ -2,6 +2,7 @@ import { linkWords } from "@mods/ui";
 import { useEffect, useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
 import { chapterOf, isMenuMap } from "./data/chapters.ts";
+import { lastOpenTick } from "./logic/finds.ts";
 import { useRemembered } from "./logic/memory.ts";
 import { Frame, type TabKey } from "./parts/frame.tsx";
 import { AMMO } from "./protocol.ts";
@@ -57,6 +58,7 @@ export function App() {
           map={place.map}
           at={place.at}
           found={new Set([...written, ...ticked.names])}
+          undo={lastOpenTick(chapter.key, ticked.names, written)}
           onMark={(id) => ticked.add([id])}
           onUnmark={ticked.remove}
         />

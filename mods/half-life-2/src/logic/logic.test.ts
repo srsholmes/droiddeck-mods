@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { CACHES } from "../data/caches.ts";
 import { chapterOf, isMenuMap } from "../data/chapters.ts";
 import { advice, isLow } from "./advice.ts";
-import { cachesOfChapter, nearest } from "./finds.ts";
+import { cachesOfChapter, lastOpenTick, nearest } from "./finds.ts";
 
 test("maps belong to the chapters the game says", () => {
   const key = (m: string) => chapterOf(m)?.key;
@@ -39,6 +39,15 @@ test("the nearest cache you have not found, on this map only", () => {
   expect(nearest("d1_canals_06", at, new Set(["REDBARN"]))?.id).not.toBe("REDBARN");
   expect(nearest("d1_canals_11", at, new Set())).toBeUndefined();
   expect(nearest("d1_canals_06", undefined, new Set())).toBeUndefined();
+});
+
+test("the tick to undo is your last one here that the game has not listed itself", () => {
+  const mine = new Set(["VENTCRAWL", "CANALSTUNNEL", "KLEINERSLAB"]);
+  expect(lastOpenTick("3", mine, [])).toBe("CANALSTUNNEL");
+  expect(lastOpenTick("3", mine, ["CANALSTUNNEL"])).toBe("VENTCRAWL");
+  expect(lastOpenTick("3", mine, ["CANALSTUNNEL", "VENTCRAWL"])).toBeUndefined();
+  expect(lastOpenTick("2", mine, [])).toBe("KLEINERSLAB");
+  expect(lastOpenTick("5", mine, [])).toBeUndefined();
 });
 
 test("advice only when the gun in hand runs dry", () => {

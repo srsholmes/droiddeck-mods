@@ -10,16 +10,17 @@ interface Props {
   map: string;
   at?: [number, number, number];
   found: ReadonlySet<string>;
+  /** The tick that can be taken back, if any. */
+  undo?: string;
   onMark: (id: string) => void;
   onUnmark: (id: string) => void;
 }
 
-export function ChapterScreen({ chapter, map, at, found, onMark, onUnmark }: Props) {
+export function ChapterScreen({ chapter, map, at, found, undo, onMark, onUnmark }: Props) {
   const { titles } = useArt();
   const picture = usePicture(chapterPicture(chapter.key));
   // Closes by itself on the next map: the answer would be about another cache.
   const [openOn, setOpenOn] = useState<string | null>(null);
-  const [marked, setMarked] = useState<string | null>(null);
   const caches = cachesOfChapter(chapter.key);
   const have = caches.filter((c) => found.has(c.id)).length;
   const left = caches.length - have;
@@ -48,7 +49,6 @@ export function ChapterScreen({ chapter, map, at, found, onMark, onUnmark }: Pro
             onClose={() => setOpenOn(null)}
             onMark={(id) => {
               onMark(id);
-              setMarked(id);
               setOpenOn(null);
             }}
           />
@@ -74,20 +74,15 @@ export function ChapterScreen({ chapter, map, at, found, onMark, onUnmark }: Pro
         )}
       </section>
 
-      {!open && left > 0 && (
+      {!open && (left > 0 || undo) && (
         <div className="flex shrink-0 gap-2">
-          <button type="button" className={`${AMBER} flex-1`} onClick={() => setOpenOn(map)}>
-            How far is the nearest?
-          </button>
-          {marked && found.has(marked) && (
-            <button
-              type="button"
-              className={GLASS}
-              onClick={() => {
-                onUnmark(marked);
-                setMarked(null);
-              }}
-            >
+          {left > 0 && (
+            <button type="button" className={`${AMBER} flex-1`} onClick={() => setOpenOn(map)}>
+              How far is the nearest?
+            </button>
+          )}
+          {undo && (
+            <button type="button" className={`${GLASS} ${left > 0 ? "" : "flex-1"}`} onClick={() => onUnmark(undo)}>
               Undo tick
             </button>
           )}

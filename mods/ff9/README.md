@@ -26,7 +26,7 @@ It only reads the game. Saves and the game's own files are never changed.
 
 ## Install
 
-1. Back up your save and `Memoria.ini`: [docs/device-test.md](docs/device-test.md), step 1.
+1. Back up `Memoria.ini` from the game's folder, and your save: `steamapps/compatdata/377840/pfx/drive_c/users/steamuser/AppData/LocalLow/SquareEnix/FINAL FANTASY IX/Steam/EncryptedSavedData`.
 2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
    ```sh
@@ -43,6 +43,10 @@ To update, do steps 2 and 3 again.
 
 If the page says **Turn it on once**, the companion is switched off in Memoria: tick **DroidDeck Companion** in the launcher's **Mod Manager**.
 
+## If something fails
+
+Open an issue with a picture of the page and `DroidDeckCompanion/companion/companion.log` from the game's folder. Copy the log before the next start, which empties it. `not started yet` in it means that Memoria did not load the companion.
+
 ## Undo
 
 1. Untick **DroidDeck Companion** in Mod Manager.
@@ -54,4 +58,4 @@ Its name may stay in `Memoria.ini`, where it does nothing.
 
 `bun run check` and `bun run pack` here build the page and the package. After changing C# code, run `game-src/build.sh`; it needs a .NET SDK and your own copy of the game's `Managed` folder. A test fails if the DLLs do not match their source.
 
-GPL-3.0, see [LICENSE](LICENSE) and [NOTICES.md](NOTICES.md). Plans: [docs/plan.md](docs/plan.md).
+GPL-3.0, see [LICENSE](LICENSE) and [NOTICES.md](NOTICES.md).

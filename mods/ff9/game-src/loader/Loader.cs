@@ -1,6 +1,6 @@
 // The only DLL Memoria sees. Memoria closes the game if any type in it fails to load, so it references
 // mscorlib alone and finds everything else by name. It subscribes to Memoria's per-frame event, and the
-// first frame loads companion/Companion.dll inside a try. See docs/plan.md, "Live link".
+// first frame loads companion/Companion.dll inside a try.
 using System;
 using System.IO;
 using System.Reflection;

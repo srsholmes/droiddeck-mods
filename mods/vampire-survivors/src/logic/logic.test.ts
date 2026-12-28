@@ -122,25 +122,25 @@ describe("level-up", () => {
   );
 
   test("marks the one that finishes an evolution, and names only results had before", () => {
-    const [whip, candle, axe] = choices(g, [card(WHIP), card(CANDLE), card(AXE)]);
+    const [whip, candle, axe] = choices(g, [card(WHIP), card(CANDLE), card(AXE)], true);
     expect(whip).toMatchObject({ best: true, leads: "Makes Tear ready", next: { from: 7, to: 8, last: true } });
     expect(candle).toMatchObject({ best: false, leads: "Goes with your Axe: a new evolution", next: undefined });
     expect(axe).toMatchObject({ best: false, leads: "A new evolution also needs Candle" });
   });
 
   test("the missing partner beats one more level", () => {
-    expect(choices(g, [card(AXE), card(CANDLE)]).map((c) => c.best)).toEqual([false, true]);
+    expect(choices(g, [card(AXE), card(CANDLE)], true).map((c) => c.best)).toEqual([false, true]);
   });
 
   test("a new weapon that evolves without a partner", () => {
-    expect(choices(g, [card(BRACELET)])[0]).toMatchObject({ best: false, leads: "A new evolution: needs only its own last level" });
+    expect(choices(g, [card(BRACELET)], true)[0]).toMatchObject({ best: false, leads: "A new evolution: needs only its own last level" });
     const known = at([], [], { collected: [PAIR] });
-    expect(choices(known, [card(BRACELET)])[0]!.leads).toBe("Pair: needs only its own last level");
+    expect(choices(known, [card(BRACELET)], true)[0]!.leads).toBe("Pair: needs only its own last level");
   });
 
   test("marks nothing when nothing clearly helps, and nothing twice", () => {
-    expect(choices(g, [card(AXE), { kind: "item", name: "Coin Bag" }, { kind: "limit", id: WHIP }]).some((c) => c.best)).toBe(false);
-    expect(choices(g, [card(CANDLE), card(CANDLE)]).some((c) => c.best)).toBe(false);
+    expect(choices(g, [card(AXE), { kind: "item", name: "Coin Bag" }, { kind: "limit", id: WHIP }], true).some((c) => c.best)).toBe(false);
+    expect(choices(g, [card(CANDLE), card(CANDLE)], true).some((c) => c.best)).toBe(false);
   });
 });
 

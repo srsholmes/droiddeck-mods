@@ -9,10 +9,15 @@ import { gaveUp } from "./logic/steps.ts";
 import { AheadScreen } from "./screens/ahead.tsx";
 import { BuildScreen } from "./screens/build.tsx";
 import { ChoicesScreen } from "./screens/choices.tsx";
+import { HeldScreen } from "./screens/held.tsx";
 import { UNKNOWN, WaitingScreen } from "./screens/waiting.tsx";
 import { Stage, type Tab, Tabs } from "./parts/stage.tsx";
+import { useSettings } from "./settings.ts";
 
-/** Which screen shows when: a level-up takes over, a run shows its build, anything else shows how far we are. */
+/**
+ * Which screen shows when: a level-up takes over, a run shows its build, anything else shows how far we are.
+ * Without hints the build is only what is held, the cards only what they are, and there is no Ahead.
+ */
 export function App() {
   const link = useLink();
   const otherVersion = useOtherVersion();
@@ -27,6 +32,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>("build");
   const [open, setOpen] = useState<Set<number>>(new Set());
   const [read, setRead] = useState(false);
+  const { hints } = useSettings();
   useArtLoader(hello?.stamp !== undefined);
 
   const items = useMemo(() => new Map(list?.list.map((i) => [i.id, i])), [list]);
@@ -45,7 +51,7 @@ export function App() {
   if (run.on && offer?.open && offer.cards)
     return (
       <Stage link={link}>
-        <ChoicesScreen list={g ? choices(g, offer.cards) : offer.cards.map((card) => ({ card, best: false }))} g={g} />
+        <ChoicesScreen list={g ? choices(g, offer.cards, hints) : offer.cards.map((card) => ({ card, best: false }))} g={g} />
       </Stage>
     );
 
@@ -56,12 +62,16 @@ export function App() {
   );
   return (
     <Stage link={link}>
-      {tab === "build" ? (
+      {tab === "setup" ? (
+        <WaitingScreen link={link} hello={hello} setup />
+      ) : !hints ? (
+        <HeldScreen run={run} build={build} items={items} note={note} />
+      ) : tab === "build" ? (
         <BuildScreen run={run} build={build} g={g} ahead={plan} open={open} onOpen={reveal} note={note} />
       ) : (
         <AheadScreen run={run} ahead={plan} />
       )}
-      <Tabs tab={tab} onChange={setTab} />
+      <Tabs tabs={hints ? ["build", "ahead", "setup"] : ["build", "setup"]} tab={tab} onChange={setTab} />
     </Stage>
   );
 }

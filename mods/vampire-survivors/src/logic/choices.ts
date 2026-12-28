@@ -52,8 +52,9 @@ function weigh(g: Gear, id: number): { leads?: string; score: number } {
 
 const HELPS = 40;
 
-export function choices(g: Gear, cards: Card[]): Choice[] {
-  const weighed = cards.map((card) => (card.kind === "gear" ? weigh(g, card.id) : { score: 0 }));
+/** Without `hints` the cards say only what they are: no word on where they lead and no pick. */
+export function choices(g: Gear, cards: Card[], hints: boolean): Choice[] {
+  const weighed = cards.map((card) => (hints && card.kind === "gear" ? weigh(g, card.id) : { score: 0 }));
   const top = Math.max(0, ...weighed.map((w) => w.score));
   const single = top >= HELPS && weighed.filter((w) => w.score === top).length === 1;
   return cards.map((card, i) => {

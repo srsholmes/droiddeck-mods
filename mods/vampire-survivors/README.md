@@ -2,9 +2,11 @@
 
 Bottom-screen companion for the Steam version of Vampire Survivors (1794680).
 
-**Status: 0.1.3. Version 0.1.1 ran on the Thor on 28 December 2026** in a short run of Mad Forest: clock, level, kills, weapons, chest times and four level-ups matched the game, at 59.9 frames a second. 0.1.3 has not run there yet: it adds the rounds of an Endless run, says which chests may not drop, remembers what a reroll took away, and goes on without the cards when a game update renames them. Not tried in the game: evolving a weapon, opening a chest, Endless, and late runs with hundreds of enemies.
+**Status: 0.1.3. Version 0.1.1 ran on the Thor on 28 December 2026** in a short run of Mad Forest: clock, level, kills, weapons, chest times and four level-ups matched the game, at 59.9 frames a second. 0.1.3 has not run there yet: it adds the rounds of an Endless run, says which chests may not drop, remembers what a reroll took away, and goes on without the cards when a game update renames them. The **Hints** switch has only been tried on a Mac. Not tried in the game: evolving a weapon, opening a chest, Endless, and late runs with hundreds of enemies.
 
 ## Screenshots
+
+Taken with **Hints** on.
 
 <img src="docs/screenshots/both-screens.jpg" alt="Vampire Survivors on both screens: a level-up above, what each choice needs to evolve below" width="480">
 
@@ -12,8 +14,14 @@ Bottom-screen companion for the Steam version of Vampire Survivors (1794680).
 
 ## What it shows
 
+- **Build:** your weapons and passives with their levels, the slots, the clock, level, kills and gold.
+- **Level up:** comes up by itself with the game's level-up screen: the same cards, and the level each would bring.
+- **Setup:** how far the connection got, the log file, and the switch for hints.
+
+**Hints** are off until you turn them on in Setup. They add:
+
 - **Build:** what your weapons can evolve into, what is still missing, and whether something is ready. If it is: when the next boss chest comes that can do it.
-- **Level up:** comes up by itself with the game's level-up screen. The same cards, each with where it leads, and one marked when it clearly helps most. That mark is our opinion, not the game's.
+- **Level up:** where each card leads, and one marked when it clearly helps most. That mark is our opinion, not the game's.
 - **Ahead:** a countdown to the next chest that can evolve, and the chests and swarms of the coming minutes.
 
 An evolution you have never had shows as **?** until you tap it. Results the game hides are never listed. In co-op it follows player one.

@@ -1,0 +1,61 @@
+// @vitest-environment happy-dom
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { BridgeStatus, DroidDeckBridge } from "@mods/kit";
+import { act } from "react";
+import { afterEach, expect, test } from "vitest";
+import { App } from "./app.tsx";
+import { mount } from "./companion.ts";
+import { change } from "./settings.ts";
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+afterEach(() => act(() => change({ hints: false })));
+
+const FIXTURES = join(import.meta.dirname, "../fixtures");
+const names = readdirSync(FIXTURES).map((f) => f.replace(".jsonl", ""));
+
+/** Everything a situation sends, without its taps. The text leaves out the switch, which has to say what it adds. */
+function play(name: string) {
+  let say = (_: string) => {};
+  let status = (_: BridgeStatus) => {};
+  window.droiddeck = {
+    onMessage: (fn) => (say = fn),
+    onStatus: (fn) => (status = fn),
+    gameFileUrl: (p) => p,
+    readGameFile: () => Promise.reject(new Error("no game files")),
+  } as Partial<DroidDeckBridge> as DroidDeckBridge;
+  document.body.innerHTML = '<div id="app"></div>';
+  act(() => mount(<App />));
+  const lines = readFileSync(join(FIXTURES, `${name}.jsonl`), "utf8").split("\n");
+  act(() => {
+    status("connected");
+    for (const line of lines) if (line.includes('"t":')) say(line);
+  });
+  const read = () => {
+    const copy = document.body.cloneNode(true) as HTMLElement;
+    copy.querySelector("[aria-pressed]")?.parentElement?.remove();
+    return copy.textContent!;
+  };
+  const tap = (text: string) => act(() => [...document.querySelectorAll("button")].find((b) => b.textContent === text)!.click());
+  return { read, tap };
+}
+
+const HINTS = /evol|ready|need|chest|swarm|surround|ahead|our pick|toward|goes with|makes|closest/i;
+
+test.each(names)("%s: no hint until asked for", (name) => {
+  const { read } = play(name);
+  expect(read()).toMatch(/Weapons|Level up!|Vampire Survivors/);
+  expect(read()).not.toMatch(HINTS);
+  expect(document.querySelector(".window-gold, .chest")).toBeNull();
+});
+
+test("with hints on: evolutions, the plan of the stage and our pick", () => {
+  const { read, tap } = play("run-ready");
+  tap("Setup");
+  tap("Hints: off");
+  tap("Build");
+  expect(read()).toContain("is ready");
+  tap("Ahead");
+  expect(read()).toContain("can evolve a weapon");
+  expect(play("level-up").read()).toContain("Helps most (our pick)");
+});

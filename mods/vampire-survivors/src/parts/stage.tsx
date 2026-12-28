@@ -21,12 +21,13 @@ export function Stage({ face, link, children }: { face?: boolean; link?: LinkSta
   );
 }
 
-export type Tab = "build" | "ahead";
+const NAMES = { build: "Build", ahead: "Ahead", setup: "Setup" };
+export type Tab = keyof typeof NAMES;
 
-export function Tabs({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
+export function Tabs({ tabs, tab, onChange }: { tabs: Tab[]; tab: Tab; onChange: (tab: Tab) => void }) {
   return (
     <nav className="flex shrink-0 gap-2">
-      {(["build", "ahead"] as const).map((t) => (
+      {tabs.map((t) => (
         <button
           key={t}
           type="button"
@@ -34,7 +35,7 @@ export function Tabs({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void
           onClick={() => onChange(t)}
           className={`window min-h-touch flex-1 font-display text-[19px] ${t === tab ? "window-red" : "text-muted"}`}
         >
-          {t === "build" ? "Build" : "Ahead"}
+          {NAMES[t]}
         </button>
       ))}
     </nav>

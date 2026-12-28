@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
-// companion <dev|build|check|shots|pack> [package dir] -- see AGENTS.md
+// companion <dev|build|check|shots|pack> [package dir], companion both <top.png> <bottom.png> -- see AGENTS.md
 import { resolve } from "node:path";
+import { both } from "./both.ts";
 import { build } from "./build.ts";
 import { checkManifest } from "./manifest.ts";
 import { checkFixtures } from "./fixtures.ts";
@@ -39,11 +40,17 @@ switch (command) {
     report("standards, see AGENTS.md", await checkStandards(dir));
     break;
   }
+  case "both": {
+    const [, top, bottom] = process.argv.slice(2);
+    if (top && bottom) console.log(await both(top, bottom, process.cwd()));
+    else report("companion both <top.png> <bottom.png>, in the mod's folder", ["two screenshots of the same moment are needed"]);
+    break;
+  }
   case "pack":
     report("companion.json", await checkManifest(dir));
     if (!process.exitCode) console.log(await pack(dir));
     break;
   default:
-    console.error("usage: companion <dev|build|check|shots|pack> [package dir]");
+    console.error("usage: companion <dev|build|check|shots|pack> [package dir], or companion both <top.png> <bottom.png>");
     process.exitCode = 2;
 }

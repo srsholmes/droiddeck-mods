@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the enhanced version on Steam (1004640).
 
-**Status: 0.1.3. 0.1.1 had its first run on the Thor on 2026-12-28; what 0.1.2 and 0.1.3 changed has only been tested on a Mac.** The start, portraits, turn order, health, conditions and jobs matched the game in the first story battle, at 60 frames a second. In 0.1.1 a won battle went back to the Party page. Random battles and long sessions are not tested yet. What to check first: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.3. 0.1.1 had its first run on the Thor on 2026-12-28; what 0.1.2 and 0.1.3 changed has only been tested on a Mac.** The start, portraits, turn order, health, conditions and jobs matched the game in the first story battle, at 60 frames a second. In 0.1.1 a won battle went back to the Party page. Random battles and long sessions are not tested yet.
 
 ## Screenshots
 
@@ -29,7 +29,7 @@ Names and portraits come from your own game's files and are read while you play.
 
 ## Install
 
-1. **Back up your save**, see [docs/device-test.md](docs/device-test.md).
+1. **Back up your save**: copy `steamapps/compatdata/1004640/pfx/drive_c/users/steamuser/Documents/My Games/FINAL FANTASY TACTICS - The Ivalice Chronicles` somewhere safe. If it is not there, search `compatdata/1004640` for `My Games`.
 2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
    ```sh
@@ -51,10 +51,14 @@ To update, do steps 2 and 3 again.
 - The classic version of the game.
 - Names in other languages: they are always English.
 
+## If something fails
+
+Open an issue with a picture of the Setup screen and `FFTDS/FFTDS.log` from the game's folder. Copy the log before the next start, which empties it.
+
 ## Undo
 
 Close the game and turn the companion off in DroidDeck. The swap is undone and the `FFTDS` folder is deleted. If the folder is still in the game's folder, delete it by hand; no game file is in it.
 
 ## Working on it
 
-`bun run check` here, `bunx vitest run mods/fft` from the root (the reader's tests need clang), and `game-src/build.sh` after a change to `game-src/` (needs mingw-w64). Plan and reviews: [docs/](docs/plan.md). Sources and licences: [NOTICES.md](NOTICES.md).
+`bun run check` here, `bunx vitest run mods/fft` from the root (the reader's tests need clang), and `game-src/build.sh` after a change to `game-src/` (needs mingw-w64). Sources and licences: [NOTICES.md](NOTICES.md).

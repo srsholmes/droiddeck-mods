@@ -1,6 +1,6 @@
 /* Where FINAL FANTASY TACTICS - The Ivalice Chronicles keeps its state: FFT_enhanced.exe 1.5.2 (Steam
  * build 24304444). Every number is counted from where the program is loaded. From the layout notes of
- * ivalice-trainer (cqagc, MIT), checked against the program's own code; see docs/plan.md and NOTICES.md.
+ * ivalice-trainer (cqagc, MIT), checked against the program's own code; see NOTICES.md.
  * Another build gets its own table. */
 #pragma once
 #define PE_TIMESTAMP 0x6A5E4A1Bu

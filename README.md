@@ -23,7 +23,7 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 <!-- prettier-ignore-start -->
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
-| `mods/half-life-2` | Half-Life 2 | health, all ammo at once, lambda caches | yes, 60 fps |
+| `mods/half-life-2` | Half-Life 2 | health, all ammo at once, lambda caches found; with Hints on how many are left | yes, 60 fps |
 <!-- prettier-ignore-end -->
 
 ## Working here

@@ -3,7 +3,20 @@ import { fraction } from "@mods/ui";
 import { findFiend } from "../art/tables.ts";
 import { FIEND_PICTURE } from "../data/fiends.ts";
 import { painting } from "../data/places.ts";
-import { mayTell, pickTarget, turnPicture, weakTo, whoCanHit, type Answer, type Battle, type Enemy, type Party } from "../logic/battle.ts";
+import {
+  letterOf,
+  mayTell,
+  pickTarget,
+  turnPicture,
+  turnsLeft,
+  weakTo,
+  whoCanHit,
+  type Answer,
+  type Battle,
+  type Enemy,
+  type Fight,
+  type Party,
+} from "../logic/battle.ts";
 import { Painting, Pic, useArt, usePicture } from "../parts/art.tsx";
 import { Bar, Panel, Tag } from "../parts/bar.tsx";
 import { ELEMENT_NAMES, Orbs } from "../parts/orb.tsx";
@@ -12,12 +25,21 @@ import type { Element } from "../protocol.ts";
 
 const number = (n: number) => n.toLocaleString("en");
 
-export function BattleScreen({ battle, party, room, met }: { battle: Battle; party: Party | undefined; room: number | undefined; met: boolean }) {
+interface Props {
+  battle: Battle;
+  party: Party | undefined;
+  room: number | undefined;
+  fight: Fight;
+}
+
+export function BattleScreen({ battle: sent, party, room, fight }: Props) {
+  const battle = { ...sent, turns: turnsLeft(sent, fight) };
   const [tapped, tap] = useState<number>();
   const { weakness } = useSettings();
   const { tables } = useArt();
   const enemy = pickTarget(battle, tapped);
   const fiend = enemy && findFiend(tables, enemy.name, enemy.maxHp);
+  const over = !enemy && fight.met.length > 0;
   const told = enemy !== undefined && mayTell(battle, enemy, weakness);
   const answer = enemy && told ? whoCanHit(battle, enemy, party) : undefined;
   return (
@@ -26,7 +48,7 @@ export function BattleScreen({ battle, party, room, met }: { battle: Battle; par
         place={room === undefined ? undefined : painting(room, true)}
         shade="linear-gradient(90deg,#070d24cc 0,#070d2466 45%,#070d2422 75%),linear-gradient(#070d2400 35%,#070d24e0 80%)"
       />
-      <Turns battle={battle} target={enemy?.slot} onTap={tap} />
+      {(enemy || !over) && <Turns battle={battle} fight={fight} target={enemy?.slot} onTap={tap} />}
       {enemy ? (
         <section className="relative flex min-w-0 flex-1 flex-col gap-1.5 p-1.5 pl-0">
           <div className="relative shrink-0 grow">
@@ -36,7 +58,7 @@ export function BattleScreen({ battle, party, room, met }: { battle: Battle; par
                 className="absolute -top-1 right-0 max-h-[205px] w-[46%] max-w-[190px] object-contain object-top brightness-110 drop-shadow-[0_12px_16px_#000c]"
               />
             )}
-            <Target enemy={enemy} told={told} />
+            <Target enemy={enemy} letter={letterOf(enemy.slot, fight)} told={told} />
           </div>
           {answer && <Hit answer={answer} weak={weakTo(enemy)} />}
           {told && fiend?.advice && (
@@ -47,13 +69,13 @@ export function BattleScreen({ battle, party, room, met }: { battle: Battle; par
           )}
         </section>
       ) : (
-        <p className="say relative self-center p-4 text-[26px] leading-[30px]">{met ? "No enemies left" : "The battle is starting"}</p>
+        <p className="say relative self-center p-6 text-[26px] leading-[30px]">{over ? "No enemies left" : "The battle is starting"}</p>
       )}
     </main>
   );
 }
 
-function Target({ enemy, told }: { enemy: Enemy; told: boolean }) {
+function Target({ enemy, letter, told }: { enemy: Enemy; letter: string | undefined; told: boolean }) {
   const weak = weakTo(enemy);
   const list = (elements: Element[]) => elements.map((e) => ELEMENT_NAMES[e]).join(", ");
   const others = [
@@ -63,7 +85,9 @@ function Target({ enemy, told }: { enemy: Enemy; told: boolean }) {
   ] as const;
   return (
     <div className="say relative">
-      <h1 className="pl-1 pt-0.5 text-[28px] leading-[32px]">{enemy.name ?? "Enemy"}</h1>
+      <h1 className="pl-1 pt-0.5 text-[28px] leading-[32px]">
+        {enemy.name ?? "Enemy"} {letter && <span className="text-accent">{letter}</span>}
+      </h1>
       {!told ? (
         <p className="mt-2 max-w-[200px] pl-1 text-muted">Cast Scan or bring Sensor to see its weakness.</p>
       ) : (
@@ -127,7 +151,7 @@ function Hit({ answer, weak }: { answer: Answer; weak: Element[] }) {
 }
 
 /** The game's own order, the one acting now on top. Tap an enemy to read about it. */
-function Turns({ battle, target, onTap }: { battle: Battle; target: number | undefined; onTap: (slot: number) => void }) {
+function Turns({ battle, fight, target, onTap }: { battle: Battle; fight: Fight; target: number | undefined; onTap: (slot: number) => void }) {
   const turns = battle.turns.slice(0, 8);
   const first = turns[0];
   return (
@@ -148,7 +172,7 @@ function Turns({ battle, target, onTap }: { battle: Battle; target: number | und
               onClick={() => onTap(turn.slot)}
               className={`turn h-full ${turn.side === "enemy" ? "turn-fiend" : ""} ${turn.side === "enemy" && turn.slot === target ? "outline outline-2 -outline-offset-2 outline-accent" : ""}`}
             >
-              <TurnPicture turn={turn} enemy={turn.side === "enemy" ? (who as Enemy | undefined) : undefined} />
+              <TurnPicture turn={turn} who={who} letter={turn.side === "enemy" ? letterOf(turn.slot, fight) : undefined} />
               <span
                 className={`say absolute inset-y-0 left-[9px] flex w-[78px] flex-col justify-center ${label ? "text-[19px] leading-[19px]" : "text-[17px] leading-[18px]"}`}
               >
@@ -164,19 +188,24 @@ function Turns({ battle, target, onTap }: { battle: Battle; target: number | und
   );
 }
 
-function TurnPicture({ turn, enemy }: { turn: Battle["turns"][number]; enemy: Enemy | undefined }) {
+function TurnPicture({ turn, who, letter }: { turn: Battle["turns"][number]; who: { name?: string; maxHp: number } | undefined; letter: string | undefined }) {
   const { tables } = useArt();
-  const fiend = enemy && findFiend(tables, enemy.name, enemy.maxHp);
-  const src = usePicture(turnPicture(turn, fiend?.id));
+  const fiend = turn.side === "enemy" && who ? findFiend(tables, who.name, who.maxHp) : undefined;
+  const src = usePicture(turnPicture(turn, who?.name, fiend?.id));
   if (src) {
     const place = turn.side === "enemy" ? "50% 32%" : "center";
-    return <img src={src} alt="" className="fade-left absolute right-0 top-0 h-full w-[72px] object-cover" style={{ objectPosition: place }} />;
+    return (
+      <>
+        <img src={src} alt="" className="fade-left absolute right-0 top-0 h-full w-[72px] object-cover" style={{ objectPosition: place }} />
+        {letter && <span className="say absolute bottom-0 right-4 text-[20px] leading-[22px] text-accent">{letter}</span>}
+      </>
+    );
   }
   if (turn.side === "party") return null;
   return (
-    <span aria-hidden className="absolute right-6 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center">
+    <span className="absolute right-6 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center">
       <i className="absolute inset-[5px] rotate-45 border border-[#ffb9a0b3] bg-[#2a0708b3]" />
-      <span className="say relative text-[19px] leading-none text-[#ffe3d6]">{enemy?.name?.[0]}</span>
+      <span className={`say relative text-[19px] leading-none ${letter ? "text-accent" : "text-[#ffe3d6]"}`}>{letter ?? who?.name?.[0]}</span>
     </span>
   );
 }

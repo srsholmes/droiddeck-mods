@@ -36,6 +36,7 @@ export const SPRITES: Readonly<Record<string, Readonly<Record<string, Rect>>>> =
       (i) => `turn:${i}`,
       (i) => [768 + (i % 2) * 128, (i >> 1) * 96, 120, 78],
     ),
+    "turn:masked": [768, 672, 120, 78],
     pointer: [706, 648, 56, 47],
   },
   faces: many(

@@ -1,6 +1,20 @@
 import { expect, test } from "vitest";
 import { SPRITES } from "../art/sprites.ts";
-import { follow, mayTell, pickTarget, turnPicture, weakTo, whenIs, whoCanHit, type Battle, type Enemy, type Party } from "./battle.ts";
+import {
+  follow,
+  letterOf,
+  mayTell,
+  noFight,
+  pickTarget,
+  turnPicture,
+  turnsLeft,
+  weakTo,
+  whenIs,
+  whoCanHit,
+  type Battle,
+  type Enemy,
+  type Party,
+} from "./battle.ts";
 
 const enemy = (slot: number, more: Partial<Enemy> = {}): Enemy => ({
   slot,
@@ -97,19 +111,46 @@ test("nothing is said without a weakness or without knowing the party", () => {
 
 test("turn pictures: every character and aeon has one on the sheets, a fiend only its own painted one", () => {
   const sheets = Object.values(SPRITES).flatMap((sheet) => Object.keys(sheet));
-  for (let slot = 0; slot < 18; slot++) expect(sheets).toContain(turnPicture(p(slot), undefined));
-  expect(turnPicture(e(0), 8)).toBe("fiend:9"); // Imp
-  expect(turnPicture(e(0), 9999)).toBeUndefined();
-  expect(turnPicture(e(0), undefined)).toBeUndefined();
+  for (let slot = 0; slot < 18; slot++) expect(sheets).toContain(turnPicture(p(slot), "Name", undefined));
+  expect(turnPicture(e(0), "Imp", 8)).toBe("fiend:9");
+  expect(turnPicture(e(0), "Piranha", 9999)).toBeUndefined();
+  expect(turnPicture(e(0), undefined, undefined)).toBeUndefined();
 });
 
+test("Rikku stays masked for as long as the game hides her name", () => {
+  expect(turnPicture(p(6), "????", undefined)).toBe("turn:masked");
+  expect(turnPicture(p(6), "Rikku", undefined)).toBe("turn:6");
+  expect(Object.keys(SPRITES.battle!)).toContain("turn:masked");
+});
+
+const steps = (...all: Parameters<typeof follow>[1][]) => all.reduce(follow, noFight);
+const [none, both, fallen] = [battle({ enemies: [] }), battle(), battle({ enemies: [enemy(0, { hp: 0 }), enemy(1, { status: ["ko"] })] })];
+const over = { active: false } as const;
+
 test("a fight whose enemies are all down is over, not starting; the next one starts anew", () => {
-  const steps = (...all: Parameters<typeof follow>[1][]) => all.reduce(follow, { live: false, met: false }).met;
-  const [none, up, fallen] = [battle({ enemies: [] }), battle(), battle({ enemies: [enemy(0, { hp: 0 }), enemy(1, { status: ["ko"] })] })];
-  expect(steps(none)).toBe(false);
-  expect(steps(none, up, fallen)).toBe(true);
-  expect(steps(fallen)).toBe(true); // the page was opened late
-  expect(steps(up, none)).toBe(true); // the game may take them off its list
-  expect(steps(up, fallen, { active: false })).toBe(true); // the last picture stays up for a moment
-  expect(steps(up, fallen, { active: false }, none)).toBe(false);
+  expect(steps(none).met).toEqual([]);
+  expect(steps(none, both, fallen).met).toEqual([0, 1]);
+  expect(steps(fallen).met).toEqual([0, 1]); // the page was opened late
+  expect(steps(both, none).met).toEqual([0, 1]); // the game may take them off its list
+  expect(steps(both, fallen, over).met).toEqual([0, 1]); // the last picture stays up for a moment
+  expect(steps(both, fallen, over, none).met).toEqual([]);
+});
+
+test("no turns for the fallen, whether the game still has them or not; one still to come keeps its turn", () => {
+  const { turns } = both;
+  expect(turnsLeft(both, steps(both))).toEqual(turns);
+  const one = battle({ enemies: [enemy(0, { hp: 0 }), enemy(1)] });
+  expect(turnsLeft(one, steps(both, one))).toEqual([p(0), p(5), e(1)]);
+  const gone = battle({ enemies: [enemy(1)] });
+  expect(turnsLeft(gone, steps(both, gone))).toEqual([p(0), p(5), e(1)]);
+  expect(turnsLeft(none, steps(both, none))).toEqual([p(0), p(5)]);
+  expect(turnsLeft(fallen, steps(both, fallen))).toEqual([p(0), p(5)]);
+  expect(turnsLeft(none, steps(none))).toEqual(turns); // the fight is only starting
+});
+
+test("letters by the enemy's place, kept when the other falls; none for a lone enemy", () => {
+  expect([0, 1].map((slot) => letterOf(slot, steps(both)))).toEqual(["A", "B"]);
+  expect(letterOf(1, steps(both, battle({ enemies: [enemy(1)] })))).toBe("B");
+  expect(letterOf(0, steps(battle({ enemies: [enemy(0)] })))).toBeUndefined();
+  expect(letterOf(0, steps(both, over, battle({ enemies: [enemy(0)] })))).toBeUndefined(); // another fight
 });

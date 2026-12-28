@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
-import { follow } from "./logic/battle.ts";
+import { follow, noFight } from "./logic/battle.ts";
 import { AFTER_BATTLE_MS, battleState, firstView, nextView, openTab, type Tab } from "./logic/view.ts";
 import { ArtLoader, Painting } from "./parts/art.tsx";
 import { Rail } from "./parts/rail.tsx";
@@ -45,7 +45,7 @@ export function App() {
   const [last, keep] = useState(battle);
   if (fight === "unreadable" ? last : battle?.active && battle !== last) keep(fight === "unreadable" ? undefined : battle);
 
-  const [so, meet] = useState({ live: false, met: false });
+  const [so, meet] = useState(noFight);
   const now = follow(so, battle);
   if (now !== so) meet(now);
 
@@ -77,7 +77,7 @@ export function App() {
           <LinkScreen steps={steps} art={art} hello={hello} />
         ) : tab === "battle" ? (
           last?.active && (fighting || view.auto === "battle") ? (
-            <BattleScreen battle={last} party={party} room={room} met={now.met} />
+            <BattleScreen battle={last} party={party} room={room} fight={now} />
           ) : (
             <NoBattle broken={fight === "unreadable"} />
           )

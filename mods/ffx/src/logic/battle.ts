@@ -74,20 +74,32 @@ export function whoCanHit(battle: Battle, enemy: Enemy, party: Party | undefined
   return { kind: "nobody" };
 }
 
-/** The picture beside a turn. Fiends without a painted portrait have none: the game's own plate for them is an unfinished "mon". */
-export function turnPicture(turn: Turn, fiend: number | undefined): string | undefined {
-  if (turn.side === "party") return turn.slot < 8 ? `turn:${turn.slot}` : `face:${turn.slot}`;
+/** Rikku's name until she takes the mask off; the game shows her masked as long. */
+const UNKNOWN = /^\?+$/;
+
+/** The picture beside a turn. Fiends without a painted portrait have none: the game's own plate for them is only the word "mon". */
+export function turnPicture(turn: Turn, name: string | undefined, fiend: number | undefined): string | undefined {
+  if (turn.side === "party") return turn.slot === 6 && UNKNOWN.test(name ?? "") ? "turn:masked" : turn.slot < 8 ? `turn:${turn.slot}` : `face:${turn.slot}`;
   const picture = fiend === undefined ? undefined : FIEND_PICTURE[fiend];
   return picture === undefined ? undefined : `fiend:${picture}`;
 }
 
-/** Whether this fight has had an enemy, up or down, so that "starting" is told from "won". */
+/** The fight so far. The places of all enemies met, up or down: "starting" is told from "won", the fallen from those still to come. */
 export interface Fight {
   live: boolean;
-  met: boolean;
+  met: readonly number[];
 }
+export const noFight: Fight = { live: false, met: [] };
 export function follow(was: Fight, battle: Battle | { active: false } | undefined): Fight {
-  const live = battle?.active === true;
-  const met = live ? (was.live && was.met) || battle.enemies.length > 0 : was.met;
-  return live === was.live && met === was.met ? was : { live, met };
+  if (!battle?.active) return was.live ? { live: false, met: was.met } : was;
+  const before = was.live ? was.met : [];
+  const more = battle.enemies.map((e) => e.slot).filter((slot) => !before.includes(slot));
+  return was.live && !more.length ? was : { live: true, met: [...before, ...more] };
 }
+
+/** The turns still to come. The game's own list keeps an enemy for a while after its fall. */
+export const turnsLeft = (battle: Battle, { met }: Fight): Turn[] =>
+  battle.turns.filter((t) => t.side === "party" || !met.includes(t.slot) || battle.enemies.some((e) => e.slot === t.slot && !down(e)));
+
+/** "A", "B" ... as in the game's turn list, by the enemy's place, so it stays when another falls. A lone enemy needs none. */
+export const letterOf = (slot: number, { met }: Fight): string | undefined => (met.length > 1 ? String.fromCharCode(65 + slot) : undefined);

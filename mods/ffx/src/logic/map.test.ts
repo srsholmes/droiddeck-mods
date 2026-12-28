@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { comingFrom, explored, frame, freeCorner, heading, route, shape, triangleAt, turned, waysTo } from "./map.ts";
+import { comingFrom, explored, frame, freeCorner, heading, kept, markerRoom, route, shape, triangleAt, turned, waysTo } from "./map.ts";
 
 /** A corridor of squares along the given cells, 40 units each. Neighbours repeat their shared points. */
 function corridor(cells: [number, number][]) {
@@ -113,4 +113,15 @@ test("a note goes to a corner where it covers no path, or nowhere", () => {
   /* no point of the triangle lies in the note, its long side runs through it */
   expect(freeCorner(across, still, 400, 300, { w: 230, h: 200 })).toBeUndefined();
   expect(["bottom right", "top right"]).toContain(freeCorner(across, still, 400, 300, { w: 90, h: 28 }));
+});
+
+test("the marker stays whole inside the map, its arrow too, whichever way it looks", () => {
+  expect(markerRoom(undefined)).toEqual([34, 38, 34, 34]);
+  expect(markerRoom(90)).toEqual([34, 38, 46, 34]); // the arrow's tip is on the right
+  expect(markerRoom(270)[0]).toBe(46);
+  expect(markerRoom(0)[1]).toBe(46);
+  expect(markerRoom(180)[3]).toBe(46);
+  expect(kept([398, 150], 400, 300, markerRoom(90))).toEqual([354, 150]);
+  expect(kept([2, 299], 400, 300, markerRoom(90))).toEqual([34, 266]);
+  expect(kept([200, 150], 400, 300, markerRoom(90))).toEqual([200, 150]);
 });

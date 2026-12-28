@@ -8,6 +8,8 @@ import {
   frame,
   freeCorner,
   heading,
+  kept,
+  markerRoom,
   route,
   shape,
   turned,
@@ -53,7 +55,7 @@ export function MapScreen({ room, area, map, here, seen, chests, party, broken }
   const treasures = listTreasures(found ?? [], tables, shown);
   const items = finds(treasures, party, room, ahead);
   /* nothing to list: the map gets the space, and one line in a corner says so */
-  const note = items.length || !found ? undefined : found.length ? "Chests show up once you have been near" : "No tracked chests here";
+  const note = items.length || !found ? undefined : found.length ? "Chests show up once you have been near" : "No chests to show";
   return (
     <main className="absolute inset-0 flex flex-col">
       <Painting
@@ -108,6 +110,7 @@ function Area({
   const at = (m: { x: number; z: number }) => turn(m.x, m.z);
   const you = marks.find((m) => m.kind === "you");
   const youAt = you && at(you);
+  const facing = you?.face === undefined ? undefined : heading(you.face, mesh.angle);
   /* the way is worked out once for each goal; walking only follows it */
   const goals = marks.filter((m) => m.kind === "goal").map(at);
   const goalKey = JSON.stringify(goals);
@@ -140,7 +143,7 @@ function Area({
           {goals.map((g, i) => (
             <Goal key={i} p={put(g)} from={way && ways[i]?.goal === way.at(-1) ? comingFrom(way, g, 40 / f.scale) : undefined} to={g} size={size} />
           ))}
-          {you && youAt && <You p={kept(put(youAt), size, [30, 38, 30 + TAB, 34])} turn={you.face === undefined ? undefined : heading(you.face, mesh.angle)} />}
+          {youAt && <You p={kept(put(youAt), size.w - TAB, size.h, markerRoom(facing))} turn={facing} />}
           {tap && <p className="say absolute bottom-1 right-2 text-[16px] text-muted">{whole ? "Tap for closer" : "Tap for all of it"}</p>}
           {note && <p className={`say pointer-events-none absolute text-[16px] text-muted ${CORNER[(!tap && corner) || "bottom left"]}`}>{note}</p>}
         </>
@@ -150,7 +153,7 @@ function Area({
 }
 
 /** The chosen tab's point reaches this far over the map. */
-const TAB = 10;
+const TAB = 14;
 
 const CORNER: Record<Corner, string> = {
   "bottom left": "bottom-1 left-2.5",
@@ -349,19 +352,13 @@ function Place({ mark, size, put }: { mark: Mark; size: { w: number; h: number }
   );
 }
 
-/** Moves a point in from the edges (left, top, right, bottom) when what is drawn there would be cut. */
-const kept = (p: Point, size: { w: number; h: number }, [l, t, r, b]: [number, number, number, number]): Point => [
-  Math.min(size.w - r, Math.max(l, p[0])),
-  Math.min(size.h - b, Math.max(t, p[1])),
-];
-
 /** The game's gold pointer beside the goal, or at the edge when the goal is out of sight. */
 function Goal({ p, from, to, size }: { p: Point; from: Point | undefined; to: Point; size: { w: number; h: number } }) {
   const inside = p[0] >= 0 && p[1] >= 0 && p[0] <= size.w && p[1] <= size.h;
   const angle = from ? Math.atan2(to[1] - from[1], to[0] - from[0]) : Math.atan2(p[1] - size.h / 2, p[0] - size.w / 2);
   const src = usePicture("pointer");
   return (
-    <Spot p={kept(p, size, [26, 24, 26 + TAB, 24])} size={46} className="drop-shadow-[0_3px_4px_#000]">
+    <Spot p={kept(p, size.w - TAB, size.h, [26, 24, 26, 24])} size={46} className="drop-shadow-[0_3px_4px_#000]">
       {src ? (
         <img src={src} alt="" style={{ transform: `rotate(${angle}rad)`, opacity: inside ? 1 : 0.9 }} />
       ) : (

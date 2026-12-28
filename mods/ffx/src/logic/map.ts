@@ -232,3 +232,24 @@ export function freeCorner(s: Shape, f: Frame, w: number, h: number, note: { w: 
   ];
   return at.find(([, x, y]) => !s.triangles.some((t) => touches(t, (x - f.x) / f.scale, (y - f.y) / f.scale, note.w / f.scale, note.h / f.scale)))?.[0];
 }
+
+/** Room the marker needs around its middle, in px: left, top, right, bottom. A portrait on a diamond, and an arrow around it turned this way. */
+export function markerRoom(turn: number | undefined): [number, number, number, number] {
+  const a = ((turn ?? 0) * Math.PI) / 180;
+  const tips: Point[] =
+    turn === undefined
+      ? []
+      : [
+          [0, -46],
+          [10, -31],
+          [-10, -31],
+        ].map(([x, y]) => [x! * Math.cos(a) - y! * Math.sin(a), x! * Math.sin(a) + y! * Math.cos(a)]);
+  const least = (now: number, axis: 0 | 1, sign: 1 | -1) => Math.ceil(Math.max(now, ...tips.map((p) => p[axis] * sign)));
+  return [least(34, 0, -1), least(38, 1, -1), least(34, 0, 1), least(34, 1, 1)];
+}
+
+/** Moves a point in from the edges when what is drawn around it would be cut. */
+export const kept = (p: Point, w: number, h: number, [l, t, r, b]: [number, number, number, number]): Point => [
+  Math.min(w - r, Math.max(l, p[0])),
+  Math.min(h - b, Math.max(t, p[1])),
+];

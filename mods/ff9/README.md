@@ -6,7 +6,8 @@ A DroidDeck bottom-screen companion for the Steam version (app 377840) with [Mem
 
 ## Screenshots
 
-<img src="docs/screenshots/fight.jpg" alt="A fight: the enemy is weak to Ice, and the best move for Vivi" width="400">
+<img src="docs/screenshots/both-screens.jpg" alt="Final Fantasy IX on both screens: a fight above, the enemy's weakness and the best move below" width="480">
+
 <img src="docs/screenshots/party.jpg" alt="What each piece of gear still teaches Vivi" width="400">
 <img src="docs/screenshots/now.jpg" alt="Who has nearly learned something" width="400">
 

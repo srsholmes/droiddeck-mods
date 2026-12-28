@@ -9,7 +9,7 @@ import type { Me, Town, World } from "../protocol.ts";
 import { useSettings } from "../settings.ts";
 import { fraction } from "@mods/ui";
 
-/** The boss to get ready for, which are done, and who needs a room. */
+/** Only with hints. The boss to get ready for, which are done, and who needs a room. */
 export function NextScreen({ me, world }: { me: Me | undefined; world: World | undefined }) {
   const bosses = useLive("bosses");
   const town = useLive("town");

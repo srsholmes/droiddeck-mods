@@ -14,6 +14,8 @@ import { MapScreen } from "./screens/map.tsx";
 import { NextScreen } from "./screens/next.tsx";
 import { SetupScreen } from "./screens/setup.tsx";
 import { WaitingScreen } from "./screens/waiting.tsx";
+import { WorldScreen } from "./screens/world.tsx";
+import { useSettings } from "./settings.ts";
 
 type Screen = "map" | "bag" | "craft" | "next" | "setup";
 
@@ -32,6 +34,7 @@ function Stage() {
   const status = useTopic("status");
   const me = useLive("me");
   const world = useLive("world");
+  const { hints } = useSettings();
   const [screen, show] = useState<Screen>("map");
 
   if (link === "waiting" || link === "port_busy" || otherVersion || !status)
@@ -74,14 +77,14 @@ function Stage() {
           {screen === "map" && <MapScreen me={me} world={world} />}
           {screen === "bag" && <BagScreen onCraft={() => show("craft")} />}
           {screen === "craft" && <CraftScreen onBack={() => show("bag")} />}
-          {screen === "next" && <NextScreen me={me} world={world} />}
+          {screen === "next" && (hints ? <NextScreen me={me} world={world} /> : <WorldScreen />)}
           {screen === "setup" && <SetupScreen />}
         </main>
         <SilenceNote link={link} className="panel red absolute left-1/2 top-[74px] -translate-x-1/2 whitespace-nowrap px-4 py-1.5" />
         <nav className="flex h-[46px] shrink-0 gap-2">
           <Tab label="Map" pic="Item_1315" on={screen === "map"} onClick={() => show("map")} wide />
           <Tab label="Bag" pic="Item_48" on={screen === "bag" || screen === "craft"} onClick={() => show("bag")} wide />
-          <Tab label="Next" pic="Item_43" on={screen === "next"} onClick={() => show("next")} wide />
+          <Tab label={hints ? "Next" : "World"} pic="Item_43" on={screen === "next"} onClick={() => show("next")} wide />
           <Tab label="Setup" pic="Item_509" on={screen === "setup"} onClick={() => show("setup")} />
         </nav>
       </div>

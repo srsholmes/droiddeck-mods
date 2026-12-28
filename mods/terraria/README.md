@@ -1,8 +1,8 @@
 # Terraria
 
-Your explored map, always open on the bottom screen, with your bag, what you can craft here, and what to prepare for next.
+Your explored map, always open on the bottom screen, with your bag, what you can craft here, and the bosses and people of your world.
 
-**Status: 0.1.0 ran on the Thor on 28 December 2026**, with a new character on a large world, at 57 to 59.5 fps. 0.1.3 has new code for the link, names a boss you fought and lost to, no longer marks helpful effects as harmful and keeps the map around you moving while a world is first drawn; it has only been checked on a Mac and has not run on the Thor. Not tried yet: crafting with real materials, underground, bosses, multiplayer and long sessions.
+**Status: 0.1.0 ran on the Thor on 28 December 2026**, with a new character on a large world, at 57 to 59.5 fps. 0.1.3 has new code for the link, names a boss you fought and lost to, no longer marks helpful effects as harmful and keeps the map around you moving while a world is first drawn; it has only been checked on a Mac and has not run on the Thor. The Hints switch has not run there either. Not tried yet: crafting with real materials, underground, bosses, multiplayer and long sessions.
 
 ## What it shows
 
@@ -10,14 +10,19 @@ Your explored map, always open on the bottom screen, with your bag, what you can
 | --------- | ------------------------------------------------------------------------------------------------------------- |
 | **Map**   | what you explored, around you; drag, zoom, back to me. Townsfolk, start, bed, where you died, effects, events |
 | **Bag**   | hotbar and bag as in the game, what runs low, coins, ammo. Tap a thing for its name                           |
-| Craft     | from Bag: everything you can make at this very place, real upgrades first                                     |
-| **Next**  | the next boss with your numbers against suggested ones, bosses beaten, who has no room                        |
-| **Setup** | the wrench: spoiler and clock switches, and how far the link got                                              |
+| Craft     | from Bag: everything you can make at this very place, by kind                                                 |
+| **World** | the bosses you have met and which you beat, who lives here and who has no room                                |
+| **Setup** | the wrench: the hints switch, and how far the link got                                                        |
 
-It only reads. Nothing in your world, bag or save changes, and it presses nothing for you. Suggested boss numbers and tips are our opinion.
+**Hints** are off until you turn them on in Setup, and the choice is kept. They add:
 
-- **Spoilers**: bosses you have not met have no name and no picture. One you fought and lost to is known until you close the game. "Show what is ahead" in Setup changes that.
-- **Clock**: as in the game, only with a watch. Setup can change that too.
+- **Next** in place of World: the next boss with your numbers against suggested ones, how to call it and a tip, and who else would move in. Numbers and tips are our opinion.
+- in Craft, what is better than yours comes first, with the difference
+- two finer switches: **Show what is ahead** names bosses and people you have not met; **Always show the time** needs no watch
+
+It only reads. Nothing in your world, bag or save changes, and it presses nothing for you.
+
+- A boss you fought and lost to is known until you close the game.
 - **On a server**: only your own life, bag, crafting and explored map. No bosses, no townsfolk, no chests.
 
 ## Screenshots
@@ -25,7 +30,7 @@ It only reads. Nothing in your world, bag or save changes, and it presses nothin
 <!-- Taken on the Thor with the game running, no account names in them:
 ![Your explored map, around you](docs/screenshots/map.png)
 ![Hotbar and bag as in the game](docs/screenshots/bag.png)
-![The next boss, your numbers against suggested ones](docs/screenshots/next.png)
+![The next boss, your numbers against suggested ones, with Hints on](docs/screenshots/next.png)
 -->
 
 ## Needs

@@ -6,7 +6,7 @@ import { change, useSettings } from "../settings.ts";
 const PARTS: Record<string, string> = { me: "Life and place", world: "World", map: "Map", bag: "Bag", craft: "Crafting", town: "Townsfolk", bosses: "Bosses" };
 const STATE = { ok: "working", waiting: "waiting", off: "off" } as const;
 
-/** Two switches, and how far the connection got: one look tells what broke. */
+/** The hints switch with its two finer ones, and how far the connection got: one look tells what broke. */
 export function SetupScreen() {
   const settings = useSettings();
   const hello = useTopic("hello");
@@ -17,17 +17,27 @@ export function SetupScreen() {
     <div className="panel h-full p-1.5">
       <div className="list h-full px-3 pb-4 pt-1.5">
         <Switch
-          label="Show what is ahead"
-          note="Names bosses and people you have not met."
-          on={settings.ahead}
-          onClick={() => change({ ahead: !settings.ahead })}
+          label="Hints"
+          note="The next boss with numbers and tips, what is better than yours to craft, and how to get people to move in."
+          on={settings.hints}
+          onClick={() => change({ hints: !settings.hints })}
         />
-        <Switch
-          label="Always show the time"
-          note="Also without a watch. Not on a server."
-          on={settings.clock}
-          onClick={() => change({ clock: !settings.clock })}
-        />
+        {settings.hints && (
+          <>
+            <Switch
+              label="Show what is ahead"
+              note="Names bosses and people you have not met."
+              on={settings.ahead}
+              onClick={() => change({ ahead: !settings.ahead })}
+            />
+            <Switch
+              label="Always show the time"
+              note="Also without a watch. Not on a server."
+              on={settings.clock}
+              onClick={() => change({ clock: !settings.clock })}
+            />
+          </>
+        )}
         <h2 className="mt-2 font-display text-xl text-accent">Setup</h2>
         <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5">
           <Fact name="Game">{hello ? `${hello.game ?? "unknown version"}, ${link === "stale" ? "no signal" : "talking"}` : "nothing heard yet"}</Fact>
@@ -58,7 +68,9 @@ export function SetupScreen() {
           )}
           <Fact name="Log">DroidDeckTerraria/companion.log</Fact>
         </dl>
-        <p className="mt-2 text-base text-muted">Suggested numbers and tips for bosses are our opinion.</p>
+        <p className="mt-2 text-base text-muted">
+          {settings.hints ? "Suggested numbers and tips for bosses are our opinion." : "It only reads. Nothing in your world changes."}
+        </p>
       </div>
     </div>
   );

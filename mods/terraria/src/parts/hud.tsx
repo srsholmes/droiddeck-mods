@@ -7,7 +7,7 @@ import { useSettings } from "../settings.ts";
 /** Hearts and stars as in the game, the place, and the time of day. Always on screen. */
 export function Hud({ me, world }: { me: Me | undefined; world: World | undefined }) {
   const settings = useSettings();
-  const clock = world && clockText(world, settings.clock);
+  const clock = world && clockText(world, settings.hints && settings.clock);
   const low = me && !me.dead && me.life <= me.lifeMax * 0.3;
   return (
     <header className={`panel ${low ? "red" : ""} flex h-[54px] shrink-0 items-center gap-2 px-2.5`}>

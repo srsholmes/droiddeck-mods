@@ -4,12 +4,14 @@ import { Empty } from "../parts/frame.tsx";
 import { rarityColor, Slot } from "../parts/item.tsx";
 import { groupCraft } from "../logic/craft.ts";
 import type { Makeable } from "../protocol.ts";
+import { useSettings } from "../settings.ts";
 
 /** Everything that can be made at this very place. To look at; the crafting itself happens in the game. */
 export function CraftScreen({ onBack }: { onBack: () => void }) {
   const craft = useLive("craft");
   const bag = useLive("bag");
   const status = useTopic("status");
+  const { hints } = useSettings();
   const off = status?.parts.craft === "off";
   return (
     <div className="flex h-full flex-col gap-1.5">
@@ -30,7 +32,7 @@ export function CraftScreen({ onBack }: { onBack: () => void }) {
           <Empty pic="Item_36" title="Nothing to craft here" text="Stand by a work bench, a furnace or an anvil, or gather more." />
         ) : (
           <div className="list h-full px-0.5 pb-4 pt-1">
-            {groupCraft(craft.items, bag?.best).map((group) => (
+            {groupCraft(craft.items, hints ? bag?.best : undefined).map((group) => (
               <section key={group.title}>
                 <h2 className="mb-1.5 mt-1 text-[17px] text-accent">{group.title}</h2>
                 <div className="mb-2 grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-2">

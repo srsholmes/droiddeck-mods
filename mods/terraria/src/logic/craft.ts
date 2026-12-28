@@ -22,7 +22,7 @@ const GROUPS: [string, readonly string[]][] = [
   ["Building", ["block"]],
 ];
 
-/** Real upgrades first, then the rest by what it is for. */
+/** By what it is for. With `best`, what the player has now, real upgrades come first. */
 export function groupCraft(items: readonly Makeable[], best: Bag["best"] | undefined): Group[] {
   const better: Group = { title: "Better than yours", items: [] };
   const rest: Makeable[] = [];

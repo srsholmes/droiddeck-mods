@@ -54,6 +54,7 @@ The page, the advice and the messages are shared with Hades II: [`packages/hades
 mods/hades/game-src/build.sh <llvm-mingw folder>              # game/bin/HadesDS.exe; built with llvm-mingw 20261104
 uv run --with lupa python mods/hades/tests/run.py             # launcher, exporter on Lua 5.1 to 5.3, install and undo
 uv run --with lupa python mods/hades/tests/run.py --scripts <game>/Content/Scripts    # also your own copy of the scripts
+python3 mods/hades/tests/launcher_test.py mods/hades          # the built HadesDS.exe itself; needs wine and mingw-w64, runs in CI
 ```
 
 The version is in `companion.json`, `Exporter.lua` and `launcher.c`; the install test checks that they and the built program agree. Credits: [NOTICES.md](NOTICES.md).

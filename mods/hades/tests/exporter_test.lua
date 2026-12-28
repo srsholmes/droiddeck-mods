@@ -173,6 +173,7 @@ for _, line in ipairs(lines) do
 	if topic ~= "beat" then assert(line:gsub('"seq":%d+', "") == latest[topic], "a repeat says the same: " .. line) end
 end
 assert(times.beat >= 11 and times.beat <= 13, "beats: " .. times.beat)
+assert(times.rules == 1, "the boon list goes out once more after half a minute: " .. tostring(times.rules))
 for _, topic in ipairs({ "hello", "gods", "context", "run", "doors", "offer", "boss" }) do
 	assert(times[topic] == 2, topic .. " repeated " .. tostring(times[topic]) .. " times in 24 s")
 end
@@ -394,6 +395,18 @@ backInRun("no event at all")
 E.fire("close", "PauseScreen")
 E.map = "TitleMap" runIsOver(after(1), "no event at all") staysOver("no event at all")
 
+-- With a boon on offer in the middle of a boss fight: neither may stay on the page.
+backInRun("offer and boss")
+ActiveScreens.BoonMenu, ScreenAnchors.ChoiceScreen = {}, { Components = { PurchaseButton1 = { LootData = { Name = "WeaponUpgrade", UpgradeOptions = {} } } } }
+ActiveEnemies = { { Name = "Harpy", ObjectId = 1, IsBoss = true, UseBossHealthBar = true, Health = 10, MaxHealth = 20 } }
+lines = after(0.5)
+has(E.newest("offer", lines), '"open":true') has(E.newest("boss", lines), '"id":"Harpy"')
+E.fire("open", "MainMenuScreen")
+lines = take()
+runIsOver(lines, "offer and boss")
+has(E.newest("offer", lines), '"open":false}') has(E.newest("boss", lines), '"list":[]}')
+ActiveScreens.BoonMenu, ScreenAnchors.ChoiceScreen, ActiveEnemies = nil, nil, {}
+
 backInRun("threads dropped")
 E.dropThreads()
 E.fire("open", "MainMenuScreen") runIsOver(take(), "threads dropped")
@@ -405,6 +418,30 @@ for _, unknown in ipairs({ "", false }) do
 	for _, line in ipairs(after(3)) do lacks(line, '"active":false') lacks(line, '"where":"menu"') end
 end
 RoomData, DeathLoopData, GetMapName, OfferedExitDoors = nil, nil, nil, {}
+after(1)
+
+-- Dying ends the run a while before the House has loaded.
+CurrentRun.Hero.IsDead = true
+lines = after(1)
+has(E.newest("context", lines), '"where":"house"') has(E.newest("run", lines), '"active":false}')
+CurrentRun.Hero.IsDead = nil
+has(E.newest("run", after(1)), '"active":true')
+
+-- Fields the game has not filled in, as in a fresh or an old save: left out, never sent as 0, and no reason to stop.
+local fullGame, fullRun, fullLocation = GameState, CurrentRun, GetLocation
+GameState, GetLocation = {}, nil
+CurrentRun = { Hero = {}, CurrentRoom = {} }
+OfferedExitDoors = { [5] = { ObjectId = 5, ReadyToUse = true, Room = { ChosenRewardType = "Boon" } }, [6] = { ReadyToUse = true, Room = {} }, [7] = { ObjectId = 7, ReadyToUse = true } }
+ActiveEnemies = { { IsBoss = true, UseBossHealthBar = true }, { Name = "Harpy", IsBoss = true, UseBossHealthBar = true, Health = 5, MaxHealth = 10 } }
+E.fire("load", "A_Combat05")
+lines = after(12) -- long enough for three errors in a row in any part
+run = E.newest("run", lines)
+has(run, '"active":true,"traits":[],"gods":[]')
+for _, field in ipairs({ "hp", "maxHp", "lives", "gold", "depth", "biome", "weapon", "nextBoss", "rerolls" }) do lacks(run, '"' .. field .. '"') end
+has(E.newest("doors", lines), '"exits":[{"id":5,"reward":"Boon"')
+has(E.newest("boss", lines), '"list":[{"id":"Harpy"') lacks(E.newest("boss", lines), "},{")
+has(E.newest("hello", lines), '"state":"ok"')
+GameState, CurrentRun, GetLocation, OfferedExitDoors, ActiveEnemies = fullGame, fullRun, fullLocation, {}, {}
 after(1)
 
 -- 10. Loads, with the waiting threads kept or dropped, never leave two loops or none.

@@ -2,6 +2,21 @@
 
 Bottom-screen companions for PC games running in [DroidDeck](https://github.com/Droid-Deck/DroidDeck) on the AYN Thor. One repo, one folder per game, shared packages underneath.
 
+## Install a companion
+
+In a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+```sh
+# list them
+curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh
+# install one, or several, or "all"
+curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- hades2
+```
+
+Then open **More > Companions** in DroidDeck, scroll to the end and tap **Import** next to the file. No terminal? Download the `.ddcompanion` file from the [latest release](https://github.com/srsholmes/droiddeck-mods/releases/latest) and pick it there with **Browse**.
+
+Each companion's README in `mods/<id>` has pictures, what it needs and how to undo it.
+
 ## The companions
 
 <!-- One line each, sorted by folder. The formatter leaves this table alone, so that a new row changes nothing else. -->

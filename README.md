@@ -26,8 +26,6 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 | `mods/ff7` | FINAL FANTASY VII | the painted map with exits and things to take, fight advice | yes, 0.1.5 |
 <!-- prettier-ignore-end -->
 
-Each has `docs/device-test.md` with how to install, check and undo it.
-
 ## Working here
 
 **Stack:** Bun workspaces, TypeScript, React 19, Tailwind 3, vitest. (Tailwind 4 needs Chromium 111 or newer; DroidDeck pages must run on 109.)

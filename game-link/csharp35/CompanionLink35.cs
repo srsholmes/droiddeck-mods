@@ -19,6 +19,7 @@ namespace CompanionKit
     public sealed class CompanionLink35
     {
         static readonly int[] RetryMs = { 1000, 2000, 5000 };
+        const int SteadyMs = 10000; // up this long: DroidDeck took the token, so this was a real connection
 
         readonly int port, version;
         readonly string token, session;
@@ -88,9 +89,11 @@ namespace CompanionKit
         void Loop()
         {
             int failures = 0;
+            bool refused = false; // the last connection was dropped early; say so once, not at every try
             while (!closed)
             {
                 bool wasUp = false;
+                int upSince = 0;
                 try
                 {
                     using (TcpClient client = new TcpClient())
@@ -109,16 +112,28 @@ namespace CompanionKit
                         }
                         foreach (string line in batch) Send(stream, line);
                         connected = wasUp = true;
-                        failures = 0;
-                        Say("connected to DroidDeck on port " + port);
+                        upSince = Environment.TickCount;
+                        if (!refused) Say("connected to DroidDeck on port " + port);
                         Pump(stream);
                     }
                 }
                 catch (Exception e)
                 {
                     // Every failure means "try again later": refused, dropped, timed out, or closed by us.
-                    if (wasUp) Say("connection lost: " + e.Message);
-                    else if (failures == 0) Say("cannot connect to DroidDeck on port " + port + ": " + e.Message);
+                    bool steady = wasUp && unchecked(Environment.TickCount - upSince) >= SteadyMs;
+                    if (steady)
+                    {
+                        refused = false;
+                        failures = 0;
+                        if (!closed) Say("connection lost: " + e.Message);
+                    }
+                    else if (wasUp)
+                    {
+                        // A missing or wrong token looks like this: accepted, then closed.
+                        if (!refused && !closed) Say("cannot stay connected, DroidDeck closed it early: " + e.Message);
+                        refused = true;
+                    }
+                    else if (failures == 0 && !refused) Say("cannot connect to DroidDeck on port " + port + ": " + e.Message);
                 }
                 connected = false;
                 current = null;

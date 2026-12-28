@@ -1,6 +1,6 @@
 {
   "name": "DeadCellsCompanion",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "type": "mod",
   "main": "DeadCellsCompanion.CompanionMod",
   "assemblies": ["DeadCellsCompanion.dll"],

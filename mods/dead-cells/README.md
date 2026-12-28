@@ -2,7 +2,7 @@
 
 Your run, a map that fills in as you explore, and the timed doors you can still make, on the bottom screen.
 
-**Status: 0.1.3 ran on the Thor on 28 December 2026** with game version 35, at 60 fps. 0.1.5 has new code for the link and has only been checked on a Mac. Not tried yet: a boss, death, curse, mutations, and sessions longer than a few minutes.
+**Status: 0.1.3 ran on the Thor on 28 December 2026** with game version 35, at 60 fps. 0.1.6 has only been checked on a Mac, not on the Thor: it has new code for the link, keeps side areas apart from the main map, keeps the door list while you are in one, and closes doors at the second the game does. Not tried yet: a boss, death, curse, mutations, and sessions longer than a few minutes.
 
 ## Screenshots
 

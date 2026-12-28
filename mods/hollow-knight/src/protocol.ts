@@ -1,0 +1,127 @@
+import { defineProtocol, v, type TopicData } from "@mods/kit";
+
+const count = v.pipe(v.number(), v.integer(), v.minValue(0));
+/** Map units: 1 is 100 pixels of the game's own drawing. x grows to the right, y grows upwards. The whole map is about x -20..21, y -14..13. */
+const unit = v.number();
+
+/**
+ * Everything the game sends, and the only definition of it: the page's types, the fixture checks
+ * and the game-side mod (game-src/core/Messages.cs) all follow this file. A field is left out when it is unknown.
+ * Areas ("zones") are the game's own names: TOWN, CROSSROADS, GREEN_PATH...
+ */
+export const protocol = defineProtocol({
+  version: 1,
+  topics: {
+    /** First message on every connection: versions, for the status screen. */
+    hello: v.object({ mod: v.optional(v.string()), game: v.optional(v.string()), unity: v.optional(v.string()), language: v.optional(v.string()) }),
+
+    /** How the mod itself is doing. */
+    status: v.object({
+      stage: v.picklist(["title", "playing"]),
+      /** One entry per topic below, and "pictures". off: it failed three times or the game version lacks something it needs. */
+      parts: v.record(v.string(), v.picklist(["waiting", "ok", "off"])),
+      /** Slowest read so far on the game's own thread, ms. */
+      slowestMs: v.number(),
+      slowestArtMs: v.optional(v.number()),
+      /** The last thing that went wrong, for the log. */
+      error: v.optional(v.string()),
+    }),
+
+    knight: v.object({
+      /** Whole masks now and at most, without lifeblood. */
+      health: count,
+      maxHealth: count,
+      /** Lifeblood masks. */
+      blue: count,
+      /** Soul in the main vessel. The most is 99; less while the shade is out. */
+      soul: count,
+      soulMax: count,
+      /** Soul in the extra vessels, 33 each. */
+      reserve: count,
+      reserveMax: count,
+      geo: count,
+      resting: v.boolean(),
+      /** Only while a shade is out there. x, y are missing where the game has no map. */
+      shade: v.optional(v.object({ geo: count, area: v.optional(v.string()), x: v.optional(unit), y: v.optional(unit) })),
+    }),
+
+    here: v.object({
+      /** Map area, or the game's own zone name where there is no map. */
+      zone: v.optional(v.string()),
+      /** Its name in the player's language. */
+      area: v.optional(v.string()),
+      scene: v.optional(v.string()),
+      /** Where the player is. Missing in rooms the map does not draw. */
+      x: v.optional(unit),
+      y: v.optional(unit),
+      /** Wayward Compass is equipped. */
+      compass: v.boolean(),
+      /** False in dreams, the White Palace and Godhome: the game has no map there. */
+      mappable: v.boolean(),
+    }),
+
+    /** Only what the game's own map would show. Rooms that are not mapped are never sent. */
+    map: v.object({
+      hasMap: v.boolean(),
+      quill: v.boolean(),
+      /** Areas whose map is owned. */
+      zones: v.array(v.string()),
+      /** Middle and size. full: walked and drawn in; otherwise the mapmaker's rough drawing. */
+      rooms: v.array(v.object({ id: v.string(), zone: v.string(), pic: v.string(), color: v.string(), x: unit, y: unit, w: unit, h: unit, full: v.boolean() })),
+      /** Names of the owned areas in the player's language. */
+      labels: v.array(v.object({ zone: v.string(), name: v.string() })),
+      /** kind: bench, stag_station, tram, spa, sly, grub, marker_b, dream_gate... Its picture is "pin:<kind>". */
+      pins: v.array(v.object({ kind: v.string(), x: unit, y: unit })),
+    }),
+
+    charms: v.object({
+      /** Notches owned and filled. */
+      slots: count,
+      used: count,
+      over: v.boolean(),
+      equipped: v.array(count),
+      /** In the game's own order. name and text in the player's language. */
+      owned: v.array(v.object({ id: count, cost: count, name: v.string(), text: v.string(), pic: v.string(), broken: v.boolean() })),
+    }),
+
+    finds: v.object({
+      /** The game's completion, 0 to 112, counted from the same fields. */
+      percent: v.number(),
+      groups: v.array(v.object({ id: v.string(), got: v.number(), of: v.number() })),
+      /** Ids of src/data/things.ts that were found. */
+      grubs: v.array(v.string()),
+      shards: v.array(v.string()),
+      vessels: v.array(v.string()),
+      /** Areas the player has been to. */
+      visited: v.array(v.string()),
+      /** Loose shards (4 make a mask) and fragments (3 make a vessel) carried now. */
+      shardPieces: count,
+      vesselPieces: count,
+      /** Freed grubs whose reward was not collected yet. */
+      grubGifts: count,
+      /** Pale ore carried. */
+      ore: count,
+      /** Nail upgrades done, 0 to 4. */
+      nail: count,
+      nailsmith: v.boolean(),
+      grubfather: v.boolean(),
+    }),
+
+    /** Pictures the mod copied from the running game. pics: name to [sheet, x, y, width, height] in pixels from the top left. */
+    art: v.object({
+      stamp: v.string(),
+      done: v.boolean(),
+      sheets: v.array(v.object({ file: v.string(), w: count, h: count })),
+      pics: v.record(v.string(), v.pipe(v.array(v.number()), v.length(5))),
+    }),
+  },
+});
+
+type P = typeof protocol;
+export type Status = TopicData<P, "status">;
+export type Knight = TopicData<P, "knight">;
+export type Here = TopicData<P, "here">;
+export type MapState = TopicData<P, "map">;
+export type Charms = TopicData<P, "charms">;
+export type Finds = TopicData<P, "finds">;
+export type Art = TopicData<P, "art">;

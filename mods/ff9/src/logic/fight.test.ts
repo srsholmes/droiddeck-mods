@@ -221,3 +221,14 @@ test("a mage in the back row casts against a weakness", () => {
   const back = plan({ ...team, party: [{ ...staff, far: true }] }, { ...serpion, hp: 380 }, [], 1);
   expect([near.move?.move.name, back.move?.move.name]).toEqual(["Attack", "Blizzara"]);
 });
+
+// Seen on the Thor: Serpion is weak to Ice, and the page said Ramuh and Fira.
+test("of two moves that are as quick, the one that uses the weakness", () => {
+  const ramuh = { ...shiva, name: "Ramuh", elements: ["Thunder" as const], power: 40, mp: 22 };
+  const fira = { ...blizzara, name: "Fira", elements: ["Fire" as const] };
+  const one = (who: Fighter, against = serpion) => plan({ ...team, party: [who] }, against, [], who.id).move?.move.name;
+  expect(one({ ...dagger, moves: [ramuh, shiva] })).toBe("Shiva");
+  expect(one({ ...mage, moves: [fira, blizzara] })).toBe("Blizzara");
+  expect(one({ ...mage, moves: [fira, blizzard] }, { ...serpion, hp: 700 })).toBe("Fira"); // one turn less
+  expect(one({ ...dagger, moves: [ramuh, shiva] }, { ...serpion, weak: [] })).toBe("Ramuh");
+});

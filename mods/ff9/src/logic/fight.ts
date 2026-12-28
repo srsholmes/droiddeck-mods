@@ -56,7 +56,7 @@ const VIVI = 1;
 const UNKNOWN = Number.MAX_SAFE_INTEGER;
 
 /**
- * The attack to use against a weakness: the fewest turns to beat the enemy, then the cheapest.
+ * The attack to use against a weakness: the fewest turns to beat the enemy, then the weakness, then the cheapest.
  * In ordinary fights a summon has to save more than one turn, or a spell goes first. Moves whose damage
  * is not known come last, strongest first.
  * With "only", the best that person can do in their turn, with or without a weakness: a plain Attack counts too.
@@ -77,7 +77,11 @@ export function bestMove(battle: Battle, enemy: Enemy, avoid: readonly Element[]
     }
   }
   const late = (o: BestMove) => Number(o.move.kind === "summon") * 2 + Number(o.who.ready === false);
-  options.sort((a, b) => a.turns - b.turns || late(a) - late(b) || (a.turns === UNKNOWN ? b.move.power - a.move.power : 0) || a.move.mp - b.move.mp);
+  // Free is best; what costs MP should at least use the weakness.
+  const off = (o: BestMove) => Number(o.move.mp > 0 && !hitsWeakness(o.move, enemy));
+  options.sort(
+    (a, b) => a.turns - b.turns || late(a) - late(b) || off(a) - off(b) || (a.turns === UNKNOWN ? b.move.power - a.move.power : 0) || a.move.mp - b.move.mp,
+  );
   const [best] = options;
   return best && { who: best.who, move: best.move };
 }

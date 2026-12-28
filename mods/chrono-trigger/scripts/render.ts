@@ -29,6 +29,8 @@ const TAPS = [
   ["battle-two-halves", "battle-second-half", ".foe:nth-child(1)"],
 ] as const;
 
+const READY = JSON.stringify(["core", "figures", "paintings", ...Array.from({ length: 6 }, (_, i) => `monsters${i}`)]);
+
 await build(dir);
 const server = serve(dir, 0);
 const browser = await chromium.launch({
@@ -44,6 +46,11 @@ await Promise.all(
         const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1240 / 538 });
         page.on("console", (m) => /error|warning/.test(m.type()) && console.log(`${name}: ${m.text()}`));
         page.on("pageerror", (e) => console.log(`${name}: ${e.message}`));
+        /* the fixtures say "copying", since the check has no pictures; here they are ready */
+        await page.route(/\/dev\/fixture\//, async (route) => {
+          const body = await (await route.fetch()).text();
+          await route.fulfill({ body: body.replace('"state":"copying","ready":[]', `"state":"ready","ready":${READY}`) });
+        });
         await page.goto(`${server.url}page/index.html?fixture=${fixture}&speed=0&noreload`);
         await page.waitForFunction("window.__replayed === true");
         await page.waitForLoadState("networkidle");

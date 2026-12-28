@@ -1,1 +1,1 @@
-{ "extends": "./tsconfig.base.json", "include": ["packages/*/src", "scripts", "vitest.config.ts"] }
+{ "extends": "./tsconfig.base.json", "include": ["packages/*/src", "game-link", "scripts", "vitest.config.ts"] }

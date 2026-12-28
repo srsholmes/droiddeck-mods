@@ -4,27 +4,27 @@ Bottom-screen companions for PC games running in [DroidDeck](https://github.com/
 
 ## The companions
 
-| Game                                                                    | Folder            | Shows                                             | Tried on the Thor |
-| ----------------------------------------------------------------------- | ----------------- | ------------------------------------------------- | ----------------- |
-| [Dead Cells](https://github.com/srsholmes/droiddeck-mods/pull/1)        | `mods/dead-cells` | run and gear, a map that fills in, timed doors    | yes, 60 fps       |
-| [Hades II](https://github.com/srsholmes/droiddeck-mods/pull/2)          | `mods/hades2`     | doors, boon choices, build and combos, boss guide | yes, 60 fps       |
-| [Final Fantasy VII](https://github.com/srsholmes/droiddeck-mods/pull/3) | `mods/ff7`        | map with what is left, fight weaknesses           | yes, real fights  |
-| [Final Fantasy IX](https://github.com/srsholmes/droiddeck-mods/pull/4)  | `mods/ff9`        | best move for each turn, steals, abilities        | yes, 60 fps       |
-| [Hades](https://github.com/srsholmes/droiddeck-mods/pull/5)             | `mods/hades`      | as Hades II                                       | yes, no boss yet  |
-| [Final Fantasy X](https://github.com/srsholmes/droiddeck-mods/pull/6)   | `mods/ffx`        | map with chests, turn order, weaknesses           | yes, 30 fps       |
+<!-- One line each, sorted by folder. The formatter leaves this table alone, so that a new row changes nothing else. -->
+<!-- prettier-ignore-start -->
+| Folder | Game | Shows | Tried on the Thor |
+| --- | --- | --- | --- |
+<!-- prettier-ignore-end -->
 
-A folder arrives when its pull request is merged. Each has `docs/device-test.md` with how to install, check and undo it.
+Each has `docs/device-test.md` with how to install, check and undo it.
+
+## Working here
 
 **Stack:** Bun workspaces, TypeScript, React 19, Tailwind 3, vitest. (Tailwind 4 needs Chromium 111 or newer; DroidDeck pages must run on 109.)
 
-| Folder         | Holds                                                              |
-| -------------- | ------------------------------------------------------------------ |
-| `packages/kit` | the typed message format, the connection to DroidDeck, React hooks |
-| `packages/ui`  | shared React parts and the Tailwind preset                         |
-| `packages/cli` | the `companion` command: preview, check, screenshots, packing      |
-| `game-link/`   | code the game-side mods share (C# client for now)                  |
-| `template/`    | what a new mod starts from                                         |
-| `mods/<id>`    | one companion per game                                             |
+| Folder         | Holds                                                                                |
+| -------------- | ------------------------------------------------------------------------------------ |
+| `packages/kit` | the typed message format, the connection to DroidDeck, React hooks, stored settings  |
+| `packages/ui`  | shared React parts, the words for the link, size and drag hooks, the Tailwind preset |
+| `packages/art` | decoders for the game's own pictures, and a shelf that makes them one at a time      |
+| `packages/cli` | the `companion` command: preview, check, screenshots, packing; test helpers for mods |
+| `game-link/`   | code the game-side mods share, a folder for each language                            |
+| `template/`    | what a new mod starts from                                                           |
+| `mods/<id>`    | one companion per game                                                               |
 
 ```sh
 bun install

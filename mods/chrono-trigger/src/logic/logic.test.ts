@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import type { Tables, Tech } from "../art/tables.ts";
 import { CLOSING, NEXT, OPEN_WORLD } from "../data/story.ts";
 import { atPlace, closing, flag, here, heroNames, leftBehind, next, opened, places, sideStories } from "./places.ts";
-import { nextTech, together } from "./techs.ts";
+import { nextTech, secret, together } from "./techs.ts";
 import { AFTER_BATTLE_MS, firstView, nextView, type View, type ViewEvent } from "./view.ts";
 
 /** Flags with these chests open and these bits set. */
@@ -75,6 +75,12 @@ test("the next tech and its price; the third of four heroes is taught", () => {
   expect(nextTech(0, 2)).toEqual({ nth: 3, points: 0, taught: true });
   expect(nextTech(3, 2)).toEqual({ nth: 3, points: 5, taught: false });
   expect(nextTech(6, 8)).toBeUndefined();
+});
+test("Spekkio and his magic are not told before the End of Time", () => {
+  const [crono, robo] = [0, 3];
+  expect([secret(crono, 3, 2, 71), secret(crono, 3, 2, 72), secret(crono, 2, 1, 71), secret(robo, 3, 2, 71)]).toEqual([true, false, false, false]);
+  expect(secret(crono, 5, 1, 71)).toBe(true); // a tech together that needs one after the lesson
+  expect(secret(crono, 5, 4, 0)).toBe(false); // New Game +: he has had it
 });
 test("techs together: known, and the one that is nearest", () => {
   const t = (id: number, ...by: [number, number][]): Tech => ({

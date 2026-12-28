@@ -6,6 +6,11 @@ export type Known = ReadonlyMap<number, number>;
 
 export const knows = (tech: Tech, known: Known) => tech.by.every(({ hero, needs }) => (known.get(hero) ?? 0) >= needs);
 
+/** From here on the story has been at the End of Time, where Spekkio teaches. */
+const TAUGHT_FROM = 72;
+/** A tech that would give Spekkio and his magic away: his lesson, or one that comes after it. */
+export const secret = (hero: number, nth: number, techs: number, story: number) => TAUGHT.has(hero) && techs < 3 && nth >= 3 && story < TAUGHT_FROM;
+
 /** The next tech a hero learns: its place in the order (1 to 8) and what it costs. Undefined: all are learned. */
 export function nextTech(hero: number, techs: number): { nth: number; points: number; taught: boolean } | undefined {
   if (techs >= 8) return undefined;

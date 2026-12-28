@@ -63,7 +63,7 @@ export function App() {
           )
         ) : view.tab === "party" ? (
           party ? (
-            <PartyScreen members={party.members} tables={tables} known={known} names={names} />
+            <PartyScreen members={party.members} story={save?.story ?? 0} tables={tables} known={known} names={names} />
           ) : (
             <StateScreen title="No party yet" text="Load a save and they will be here." />
           )

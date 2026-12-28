@@ -10,6 +10,7 @@ export interface Picture {
   src: string;
   width: number;
   height: number;
+  image: HTMLImageElement;
 }
 export interface ArtState {
   /** "face:0", "element:3", "figure:2", "painting:night", "monster:126", "dial", "window" ... */
@@ -154,7 +155,11 @@ function sheet(width: number, height: number) {
 async function finish(canvas: HTMLCanvasElement, type = "image/png"): Promise<Picture> {
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, type, 0.9));
   if (!blob) throw new Error("no picture came out");
-  return { src: URL.createObjectURL(blob), width: canvas.width, height: canvas.height };
+  /* decoded before it is shown and held, or the plain look would vanish for a moment before the picture comes */
+  const image = new Image();
+  image.src = URL.createObjectURL(blob);
+  await image.decode();
+  return { src: image.src, width: canvas.width, height: canvas.height, image };
 }
 async function crop(from: ImageBitmap, x: number, y: number, w: number, h: number, type?: string) {
   const { canvas, pen } = sheet(w, h);

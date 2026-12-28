@@ -4,8 +4,13 @@ Bottom-screen companion for the Steam version of My Game (480).
 
 **Status: 0.1.0, never ran on the Thor.** What was tested on the Mac, and what is still unproven. What to check first: [docs/device-test.md](docs/device-test.md).
 
-<!-- Two to four pictures of the bottom screen, taken on the Thor with the game running, no account names in them:
-![The map, with the rooms you have seen](docs/screenshots/map.png)
+<!-- Taken on the Thor with the game running, no account names in them. "bun run companion both <top.png> <bottom.png>" makes the first; more of the bottom screen may follow:
+
+## Screenshots
+
+<img src="docs/screenshots/both-screens.jpg" alt="My Game on both screens: the game above, the map below" width="480">
+
+<img src="docs/screenshots/map.jpg" alt="The map, with the rooms you have seen" width="400">
 -->
 
 ## What it shows

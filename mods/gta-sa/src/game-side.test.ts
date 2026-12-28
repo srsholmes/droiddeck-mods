@@ -21,6 +21,7 @@ test.concurrent("reads a player, the guns, the clock, a mission and a waypoint",
       at: [2495.5, -1687, 13.4],
       heading: 90,
       health: 86.4,
+      maxHealth: 176,
       armour: 40,
       money: 12450,
       wanted: 3,
@@ -31,6 +32,7 @@ test.concurrent("reads a player, the guns, the clock, a mission and a waypoint",
         [5, 30, 30, 540],
       ],
     })
+    .record(0x184, 120, 1)
     .clock(21, 40, 6)
     .mission(true)
     .blip(0, { at: [2065, -1831, 13], icon: 63 })
@@ -41,7 +43,9 @@ test.concurrent("reads a player, the guns, the clock, a mission and a waypoint",
   expect(g.newest("player")).toEqual({ x: 2495.5, y: -1687, z: 13.4, heading: 90 });
   expect(g.newest("status")).toEqual({
     health: 86,
+    maxHealth: 176,
     armour: 40,
+    maxArmour: 120,
     money: 12450,
     wanted: 3,
     clock: { h: 21, m: 40, day: 6 },

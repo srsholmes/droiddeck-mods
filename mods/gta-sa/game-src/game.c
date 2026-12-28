@@ -71,11 +71,11 @@ const Game GAME = {
         [F_OBJECT_POOL] = { "48 8B 15 ?? ?? ?? ?? 49 8B C8", 3, 7, 0x572B588 },
     },
     .at = {
-        .player_size = 0x1C0, .player_ped = 0, .player_wanted = 8, .player_money = 0xE8,
+        .player_size = 0x1C0, .player_ped = 0, .player_wanted = 8, .player_money = 0xE8, .player_max_armour = 0x184,
         .wanted_stars = 0x2C, .wanted_stars_size = 4,
         .entity_matrix = 0x18, .matrix_pos = 0x30, .matrix_forward = 0x10,
         .entity_pos = 0x08, .entity_forward = NO, .entity_heading = 0x14, .entity_area = 0x57,
-        .ped_health = 0x76C, .ped_armour = 0x774, .ped_vehicle = 0x7C8, .ped_in_vehicle = 0x634, .in_vehicle_mask = 0x100,
+        .ped_health = 0x76C, .ped_armour = 0x774, .ped_max_health = 0x770, .ped_vehicle = 0x7C8, .ped_in_vehicle = 0x634, .in_vehicle_mask = 0x100,
         .ped_weapons = 0x7F0, .weapon_count = 13, .weapon_size = 0x28, .weapon_type = 0, .weapon_clip = 8, .weapon_total = 0xC, .ped_slot = 0xA10,
         .vehicle_health = 0x79C,
         .blip_count = 250, .blip_size = 0x30, .blip_colour = 0, .blip_entity = 4, .blip_pos = 8, .blip_icon = 0x28, .blip_flags = 0x29, .blip_kind = 0x2A,

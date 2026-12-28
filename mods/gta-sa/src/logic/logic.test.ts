@@ -30,6 +30,11 @@ test("every picture the page names is one the helper takes along", () => {
   const c = readFileSync(file, "utf8");
   for (const { art } of Object.values(ICONS)) if (art) expect(c).toContain(`TXD "${art}_BC"`);
   for (const { art } of Object.values(WEAPONS)) expect(c).toContain(`GUN "${art}_BC"`);
+  // in the game's files the wooden shotgun is the "chromegun", the folding combat shotgun the "pumpshotgun"
+  expect([WEAPONS[25], WEAPONS[27]]).toMatchObject([
+    { art: "CHROMEGUN", name: "Shotgun" },
+    { art: "PUMPSHOTGUN", name: "Combat shotgun" },
+  ]);
   for (const kind of Object.keys(KINDS)) expect(c).toContain(`.kind = "${kind}"`);
   for (const id of WAYPOINT) expect(ICONS[id]!.art).toBe("waypoint");
   expect(Object.keys(readTable(file).place)).toHaveLength(14);

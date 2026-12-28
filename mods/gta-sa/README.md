@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version (1547000).
 
-**Status: 0.1.1, not yet run on the Thor.** 0.1.0 ran there on 2026-12-28: the Rockstar launcher accepted the helper; place, direction, money, clock and health were those of the game; map and pictures were read; 30 fps. Not seen there yet: missions, driving, buildings, wanted stars, waypoints and long sessions.
+**Status: 0.1.2, not yet run on the Thor.** New in it: the bars for health and armour end at the most you can have, and tags are counted within seconds of loading a save. 0.1.0 ran there on 2026-12-28: the Rockstar launcher accepted the helper; place, direction, money, clock and health were those of the game; map and pictures were read; 30 fps. Not seen there yet: missions, driving, buildings, wanted stars, waypoints and long sessions.
 
 ## Screenshots
 

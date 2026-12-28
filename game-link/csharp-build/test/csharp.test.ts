@@ -1,6 +1,8 @@
 // Runs Program.cs: both C# links, Part and ModLog. Needs the .NET SDK (DOTNET, or dotnet on the PATH).
 import { spawnSync } from "node:child_process";
-import { join } from "node:path";
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { expect, test } from "vitest";
 
 const dotnet = process.env.DOTNET ?? "dotnet";
@@ -10,4 +12,21 @@ const missing = spawnSync(dotnet, ["--version"], { env }).status !== 0;
 test.skipIf(missing && !process.env.CI)("the C# links, Part and ModLog", { timeout: 180_000 }, () => {
   const run = spawnSync(dotnet, ["run", "--project", join(import.meta.dirname, "Tests.csproj")], { env, encoding: "utf8" });
   expect(`${run.stdout}${run.stderr}${run.error ?? ""}`).toMatch(/ok CompanionLink\nok CompanionLink35\nok Part\nok ModLog\n$/);
+});
+
+test("csc.sh takes the newest SDK, not the last by name", ({ onTestFinished }) => {
+  const home = mkdtempSync(join(tmpdir(), "csc-"));
+  onTestFinished(() => rmSync(home, { recursive: true, force: true }));
+  for (const sdk of ["9.0.300", "10.0.99", "10.0.100"]) {
+    const csc = join(home, "sdk", sdk, "Roslyn/bincore/csc.dll");
+    mkdirSync(dirname(csc), { recursive: true });
+    writeFileSync(csc, "");
+  }
+  const shared = join(home, "shared/Microsoft.NETCore.App");
+  mkdirSync(shared, { recursive: true });
+  const fake = join(home, "dotnet");
+  writeFileSync(fake, `#!/bin/sh\necho "Microsoft.NETCore.App 10.0.0 [${shared}]"\n`);
+  chmodSync(fake, 0o755);
+  const run = spawnSync("sh", ["-c", `. "${join(import.meta.dirname, "../csc.sh")}" && echo "$CSC"`], { env: { ...env, DOTNET: fake }, encoding: "utf8" });
+  expect(run.stdout).toContain("/sdk/10.0.100/");
 });

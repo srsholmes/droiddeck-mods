@@ -56,6 +56,24 @@ test("bad lines are dropped and named, never shown", () => {
   store.dispose();
 });
 
+test("the last error goes away when its topic is readable again, or the game restarts", () => {
+  const { store, say, raw } = setup();
+  const error = () => store.getSnapshot().lastError;
+  say({ t: "run", life: "lots" });
+  say({ t: "boss", id: "x" });
+  expect(error()).toContain("run: life");
+  say({ t: "run", life: 1 });
+  expect(error()).toBeUndefined();
+  raw("{oops");
+  say({ t: "beat" });
+  expect(error()).toBeUndefined();
+  say({ t: "run", life: "lots" });
+  say({ t: "beat", session: "b" });
+  expect(error()).toBeUndefined();
+  expect(store.errors).toHaveLength(3);
+  store.dispose();
+});
+
 test("goes stale when heartbeats stop, and recovers", () => {
   vi.useFakeTimers();
   const { store, say, status, at } = setup();

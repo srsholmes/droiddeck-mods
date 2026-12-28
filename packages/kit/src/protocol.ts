@@ -31,7 +31,7 @@ export function defineProtocol<const T extends Schemas, const C extends Schemas 
 
 const envelope = v.object({ t: v.string(), v: v.number(), session: v.string(), seq: v.number() });
 
-export type Parsed = { ok: true; env: Envelope; data: unknown } | { ok: false; error: string };
+export type Parsed = { ok: true; env: Envelope; data: unknown } | { ok: false; error: string; topic?: string };
 
 /** Checks one line from the game. "beat" needs only the envelope. */
 export function parseLine(protocol: Protocol, line: string): Parsed {
@@ -43,12 +43,13 @@ export function parseLine(protocol: Protocol, line: string): Parsed {
   }
   const env = v.safeParse(envelope, raw);
   if (!env.success) return { ok: false, error: `bad envelope: ${describe(env.issues)}` };
-  if (env.output.v !== protocol.version) return { ok: false, error: `${env.output.t}: version ${env.output.v}, page expects ${protocol.version}` };
+  if (env.output.v !== protocol.version)
+    return { ok: false, error: `${env.output.t}: version ${env.output.v}, page expects ${protocol.version}`, topic: env.output.t };
   if (env.output.t === "beat") return { ok: true, env: env.output, data: null };
   const schema = Object.hasOwn(protocol.topics, env.output.t) ? protocol.topics[env.output.t] : undefined;
-  if (!schema) return { ok: false, error: `unknown topic "${env.output.t}"` };
+  if (!schema) return { ok: false, error: `unknown topic "${env.output.t}"`, topic: env.output.t };
   const data = v.safeParse(schema, raw);
-  if (!data.success) return { ok: false, error: `${env.output.t}: ${describe(data.issues)}` };
+  if (!data.success) return { ok: false, error: `${env.output.t}: ${describe(data.issues)}`, topic: env.output.t };
   return { ok: true, env: env.output, data: data.output };
 }
 

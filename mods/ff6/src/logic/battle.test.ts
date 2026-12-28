@@ -105,7 +105,9 @@ const parts = (...list: [id: number, hp: number][]) => list.map(([id, hp], i) =>
 const bosses: Tables = {
   ...tables,
   skills: new Map([...tables.skills, [4, { name: "Fire Wave", element: 1, power: 90, mp: 0, kind: "blitz", hits: "enemies" }]]),
-  monsters: new Map([257, 258, 310, 309, 276, 326, 328, 287, 329].map((id) => [id, { boss: id !== 258 && id !== 310, level: 1, hp: 1, res: [[1, 1]], steal: {} }])),
+  monsters: new Map(
+    [257, 258, 310, 309, 276, 326, 328, 287, 329].map((id) => [id, { boss: id !== 258 && id !== 310, level: 1, hp: 1, res: [[1, 1]], steal: {} }]),
+  ),
 };
 
 test("a boss in parts opens on the part to hit, however the HP stands", () => {
@@ -142,8 +144,17 @@ test("offers nothing that hits all enemies while one of them is to be left alone
 });
 
 test("never offers a spell that hits the party too", () => {
-  const quake: Tables = { ...tables, skills: new Map([[5, { name: "Tremor", element: 1, power: 111, mp: 1, kind: "magic", hits: "everyone" }], ...tables.skills]) };
-  const who: Member = { ...mage, skills: [[5, 100], [1, 100]] };
+  const quake: Tables = {
+    ...tables,
+    skills: new Map([[5, { name: "Tremor", element: 1, power: 111, mp: 1, kind: "magic", hits: "everyone" }], ...tables.skills]),
+  };
+  const who: Member = {
+    ...mage,
+    skills: [
+      [5, 100],
+      [1, 100],
+    ],
+  };
   expect(bestAttack(enemy(10), [who], bag, quake)?.what).toBe("Spark");
   expect(bestAttack(enemy(10), [{ ...who, skills: [[5, 100]] }], bag, quake)).toBeUndefined();
 });

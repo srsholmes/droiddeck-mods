@@ -53,8 +53,7 @@ const counted = new WeakMap<Tables, Map<number, number[]>>();
 /** The room's map and tiles from the player's files. */
 export function useRoom(room: Room | undefined, tables?: Tables): LoadedRoom | "failed" | undefined {
   const others = useMemo(
-    () =>
-      room && tables ? [...tables.rooms.values()].filter((r) => r.area === room.area && r.bundle.startsWith("map_")) : [],
+    () => (room && tables ? [...tables.rooms.values()].filter((r) => r.area === room.area && r.bundle.startsWith("map_")) : []),
     [room, tables],
   );
   const loaded = useAsync(room && `room ${room.room}`, async () => {

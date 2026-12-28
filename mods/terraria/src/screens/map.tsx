@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { useGameFile, useTopic } from "../companion.ts";
 import { EVENTS } from "../data/words.ts";
+import { useLive } from "../live.ts";
 import { clampCenter, isNewMap, piecesInView, USUAL_ZOOM, wayTo, ZOOMS, type Point } from "../logic/map.ts";
 import { Pic, useFilesOpen } from "../pictures.tsx";
 import type { Me, World } from "../protocol.ts";
@@ -9,7 +10,7 @@ import { useSize } from "../use-size.ts";
 /** What the player explored, always open, always around the player unless dragged away. */
 export function MapScreen({ me, world }: { me: Me | undefined; world: World | undefined }) {
   const map = useTopic("map");
-  const town = useTopic("town");
+  const town = useLive("town");
   const status = useTopic("status");
   const [ref, { w, h }] = useSize<HTMLDivElement>();
   const [zoomAt, setZoomAt] = useState(USUAL_ZOOM);
@@ -93,7 +94,7 @@ export function MapScreen({ me, world }: { me: Me | undefined; world: World | un
               </p>
             ))}
         </div>
-        <Foot me={me} off={off} files={files} fresh={map !== undefined && isNewMap(map)} waiting={map === undefined} />
+        <Foot me={me} lost={status?.parts.me === "off"} off={off} files={files} fresh={map !== undefined && isNewMap(map)} waiting={map === undefined} />
         <div className="absolute bottom-1.5 right-1.5 flex flex-col gap-1.5" onPointerDown={(e) => e.stopPropagation()}>
           <Button label="Closer" off={zoomAt === ZOOMS.length - 1} onClick={() => setZoomAt((z) => Math.min(ZOOMS.length - 1, z + 1))}>
             <path d="M12 4v16M4 12h16" />
@@ -112,10 +113,11 @@ export function MapScreen({ me, world }: { me: Me | undefined; world: World | un
 }
 
 /** What matters most right now, in one line at the bottom. */
-function Foot({ me, off, files, fresh, waiting }: { me: Me | undefined; off: boolean; files: boolean; fresh: boolean; waiting: boolean }) {
+function Foot({ me, lost, off, files, fresh, waiting }: { me: Me | undefined; lost: boolean; off: boolean; files: boolean; fresh: boolean; waiting: boolean }) {
   let pic: string | undefined;
   let text: string | undefined;
   if (me?.dead) [pic, text] = ["MapDeath", me.respawn ? `You died. Back in ${me.respawn}` : "You died"];
+  else if (lost) text = "Your place cannot be read any more: see More";
   else if (off) text = "The map is switched off: see More";
   else if (!files) text = "The game’s folder cannot be read, so there is no map";
   else if (waiting) text = "Drawing your map";

@@ -17,5 +17,8 @@ public static class Rules
         _ => minutes,
     };
 
+    /// <summary>The player's own store a piece of furniture opens, 1 to 4: piggy bank, safe, defender's forge, void vault. 0 for anything else.</summary>
+    public static int Bank(int tile) => tile switch { 29 => 1, 97 => 2, 463 => 3, 491 => 4, _ => 0 };
+
     public static int InvasionLeft(int left, int start) => start <= 0 ? 0 : Math.Max(0, Math.Min(100, (int)Math.Ceiling(100.0 * left / start)));
 }

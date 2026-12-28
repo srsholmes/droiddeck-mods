@@ -1,4 +1,5 @@
 import { useTopic } from "../companion.ts";
+import { useLive } from "../live.ts";
 import { Empty } from "../frame.tsx";
 import { rarityColor, Slot } from "../item.tsx";
 import { groupCraft } from "../logic/craft.ts";
@@ -6,8 +7,8 @@ import type { Makeable } from "../protocol.ts";
 
 /** Everything that can be made at this very place. To look at; the crafting itself happens in the game. */
 export function CraftScreen({ onBack }: { onBack: () => void }) {
-  const craft = useTopic("craft");
-  const bag = useTopic("bag");
+  const craft = useLive("craft");
+  const bag = useLive("bag");
   const status = useTopic("status");
   const off = status?.parts.craft === "off";
   return (

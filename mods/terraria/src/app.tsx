@@ -3,6 +3,7 @@ import { Backdrop } from "./backdrop.tsx";
 import { useLink, useTopic } from "./companion.ts";
 import { Quiet } from "./frame.tsx";
 import { Hud } from "./hud.tsx";
+import { useLive } from "./live.ts";
 import { Pic, PicturesProvider } from "./pictures.tsx";
 import type { Me, World } from "./protocol.ts";
 import { BagScreen } from "./screens/bag.tsx";
@@ -33,8 +34,8 @@ export function App() {
 function Stage() {
   const link = useLink();
   const status = useTopic("status");
-  const me = useTopic("me");
-  const world = useTopic("world");
+  const me = useLive("me");
+  const world = useLive("world");
   const [screen, show] = useState<Screen>(asked);
 
   if (link === "waiting" || link === "port_busy" || !status)
@@ -43,7 +44,7 @@ function Stage() {
         <WaitingScreen busy={link === "port_busy"} />
       </Scene>
     );
-  if (status.stage === "title")
+  if (status.stage !== "playing")
     return (
       <Scene dim={0}>
         {screen === "more" ? (
@@ -51,7 +52,17 @@ function Stage() {
             <MoreScreen />
           </div>
         ) : (
-          <Quiet logo title="Terraria" text={link === "stale" ? "The game has gone quiet" : "Pick a world, and your map opens here"} />
+          <Quiet
+            logo
+            title="Terraria"
+            text={
+              link === "stale"
+                ? "The game has gone quiet"
+                : status.stage === "stopped"
+                  ? "The companion stopped; the game goes on without it. More says why. Start the game again to try once more"
+                  : "Pick a world, and your map opens here"
+            }
+          />
         )}
         <div className="absolute bottom-1.5 right-1.5 flex h-[48px] w-[60px]">
           <Tab label="More" pic="Item_509" on={screen === "more"} onClick={() => show(screen === "more" ? "map" : "more")} />

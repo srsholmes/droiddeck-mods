@@ -1,8 +1,9 @@
 import { expect, test } from "vitest";
-import type { Bag, Bosses, Makeable, Me, World } from "../protocol.ts";
+import type { Bag, Bosses, Makeable, Me, Status, World } from "../protocol.ts";
 import { bagNotes, coins, cornerCount } from "./bag.ts";
 import { clockText, darkness } from "./clock.ts";
 import { groupCraft, upgrade } from "./craft.ts";
+import { live } from "./live.ts";
 import { clampCenter, piecesInView, wayTo } from "./map.ts";
 import { bossList, nextBoss, readiness } from "./next.ts";
 import { BOSSES } from "../data/bosses.ts";
@@ -107,4 +108,16 @@ test("clock: only as exact as the watch", () => {
   expect(darkness(world(0, 720))).toBe(0);
   expect(darkness(world(0, 0, false))).toBe(1);
   expect(darkness(world(0, 1171, false))).toBe(0.35);
+});
+
+test("only what still works and belongs to this game counts as live", () => {
+  const status = (more: Partial<Status> = {}): Status => ({ stage: "playing", multiplayer: false, parts: { me: "ok", town: "ok" }, slowestMs: 1, ...more });
+  const town = { people: [], waiting: [] };
+  expect(live("town", town, status())).toBe(town);
+  // Single player first, then a server in the same session: the old world's people are still in the last message.
+  expect(live("town", town, status({ multiplayer: true }))).toBeUndefined();
+  expect(live("bosses", none, status({ multiplayer: true }))).toBeUndefined();
+  expect(live("me", {}, status({ multiplayer: true }))).toEqual({});
+  expect(live("me", {}, status({ parts: { me: "off" } }))).toBeUndefined();
+  expect(live("me", {}, undefined)).toEqual({});
 });

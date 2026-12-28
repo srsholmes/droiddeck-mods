@@ -15,13 +15,14 @@ namespace TerrariaCompanion;
 static class Watcher
 {
     const int Port = 27474, ProtocolVersion = 1;
-    const int TickMs = 500, SlowEvery = 4, StartPatienceMs = 180_000;
+    const int MaxFailures = 3, TickMs = 500, SlowEvery = 4, StartPatienceMs = 180_000;
     static readonly string[] Topics = { "hello", "status", "me", "world", "map", "bag", "craft", "town", "bosses" };
 
     static ModLog log = null!;
     static CompanionLink link = null!;
     static MapWriter map = null!;
     static readonly Dictionary<string, Part> parts = new();
+    static readonly Part recipes = new("craft", Failed); // the worker's half of "craft"; the game's thread has the other
     static readonly Stopwatch clock = Stopwatch.StartNew();
     static readonly AutoResetEvent wake = new(false);
     static readonly object gate = new();
@@ -30,7 +31,7 @@ static class Watcher
     static volatile bool playing, multiplayer, stopped;
     static volatile string lastError = "";
     static long nextTick;
-    static int turn;
+    static int turn, failures;
     static double slowest;
 
     /// <summary>Waits in the background until the game has set itself up. Touching its main class earlier would set it up on our thread.</summary>
@@ -85,11 +86,17 @@ static class Watcher
         var now = clock.ElapsedMilliseconds;
         if (stopped || now < nextTick) return;
         nextTick = now + TickMs;
-        try { Read(); }
+        try
+        {
+            Read();
+            failures = 0;
+        }
         catch (Exception e)
         {
-            stopped = true;
+            if (++failures < MaxFailures) { Failed($"read, try {failures} of {MaxFailures}: {e}"); return; }
             Failed("stopped, the game goes on without it: " + e);
+            stopped = true; // the worker says so to the page, or old numbers would look alive
+            wake.Set();
         }
     }
 
@@ -100,23 +107,32 @@ static class Watcher
         {
             var from = Stopwatch.StartNew();
             multiplayer = Reader.Multiplayer();
-            // Life and place every time; the others take turns, so no single frame does it all.
+            // Life and place every time; the others take turns, so no single frame does it all. Only on entering a world all at once,
+            // or the page would show the last world's until their turn comes.
             Copy("me", Reader.Me);
-            switch (turn++ % SlowEvery)
-            {
-                case 0: Copy("world", Reader.World); break;
-                case 1: Copy("bag", Reader.Bag); break;
-                case 2: parts["craft"].Run(() => { var r = Reader.Reach(); lock (gate) reach = r; }); break;
-                default:
-                    if (multiplayer) break;
-                    Copy("town", Reader.Town);
-                    Copy("bosses", Reader.Bosses);
-                    break;
-            }
+            if (playing) Slow(turn++ % SlowEvery);
+            else for (var i = 0; i < SlowEvery; i++) Slow(i);
             slowest = Math.Max(slowest, from.Elapsed.TotalMilliseconds);
         }
         playing = on;
         wake.Set();
+    }
+
+    static void Slow(int which)
+    {
+        switch (which)
+        {
+            case 0: Copy("world", Reader.World); break;
+            case 1: Copy("bag", Reader.Bag); break;
+            case 2:
+                if (recipes.State != "off") parts["craft"].Run(() => { var r = Reader.Reach(); lock (gate) reach = r; });
+                break;
+            default:
+                if (multiplayer) break;
+                Copy("town", Reader.Town);
+                Copy("bosses", Reader.Bosses);
+                break;
+        }
     }
 
     static void Copy(string topic, Func<object> read) => parts[topic].Run(() =>
@@ -140,9 +156,10 @@ static class Watcher
             try
             {
                 wake.WaitOne(1000);
+                if (stopped) { Tell("stopped"); continue; }
                 if (!playing)
                 {
-                    if (world != null) { world = null; me = null; reachKey = ""; map.Leave(); lock (gate) fresh.Clear(); Publish("map", map.State()); }
+                    if (world != null) { world = null; me = null; reachKey = ""; map.Leave(); lock (gate) { fresh.Clear(); reach = null; } Publish("map", map.State()); }
                     Tell("title");
                     continue;
                 }
@@ -153,7 +170,7 @@ static class Watcher
                 if (news.TryGetValue("world", out var w)) world = (World)w;
                 foreach (var n in news) Publish(n.Key, n.Value);
 
-                if (at != null && at.Key() is var key && key != reachKey) parts["craft"].Run(() =>
+                if (at != null && at.Key() is var key && key != reachKey) recipes.Run(() =>
                 {
                     rows ??= Reader.Rows();
                     groups ??= Reader.Groups();
@@ -166,10 +183,10 @@ static class Watcher
                     nextMap = clock.ElapsedMilliseconds + map.PauseMs;
                 }
                 Tell("playing");
-                if (!said && parts.All(p => p.Value.State != "waiting" || (multiplayer && p.Key is "town" or "bosses")))
+                if (!said && parts.All(p => State(p.Value) != "waiting" || (multiplayer && p.Key is "town" or "bosses")))
                 {
                     said = true;
-                    log.Line("3/3 first data read: " + string.Join(", ", parts.Select(p => p.Key + " " + p.Value.State)) + $"; slowest read {slowest:0.0} ms");
+                    log.Line("3/3 first data read: " + string.Join(", ", parts.Select(p => p.Key + " " + State(p.Value))) + $"; slowest read {slowest:0.0} ms");
                 }
             }
             catch (ThreadAbortException) { return; } // the game is closing
@@ -181,6 +198,8 @@ static class Watcher
         }
     }
 
+    static string State(Part part) => part.Name == "craft" ? Part.Both(part, recipes) : part.State;
+
     static void Publish(string topic, object state) => link.Publish(topic, state);
 
     static void Tell(string stage)
@@ -190,7 +209,7 @@ static class Watcher
             stage = stage, multiplayer = stage == "playing" && multiplayer, slowestMs = Math.Ceiling(slowest),
             slowestMapMs = map.SlowestMs > 0 ? Math.Ceiling(map.SlowestMs) : null, error = lastError.Length == 0 ? null : lastError,
         };
-        foreach (var part in parts) status.parts[part.Key] = part.Value.State;
+        foreach (var part in parts) status.parts[part.Key] = State(part.Value);
         link.Publish("status", status);
     }
 }

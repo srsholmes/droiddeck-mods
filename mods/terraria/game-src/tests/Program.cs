@@ -102,13 +102,27 @@ Fail();
 Same("three are not", part.State, "off");
 Check("and it says why", said.Last().Contains("Item.pick"));
 
+// Two steps of one topic, on two threads: the one that works must not hide the one that fails.
+Part looks = new("craft", said.Add), works = new("craft", said.Add);
+Same("nothing done yet", Part.Both(looks, works), "waiting");
+for (var i = 0; i < 3; i++)
+{
+    looks.Run(() => { });
+    Same("one step to go", Part.Both(looks, works), "waiting");
+    works.Run(() => throw new MissingFieldException("Main.recipe"));
+}
+Same("the second step gave up", Part.Both(looks, works), "off");
+
+// Furniture that opens the player's own stores.
+Same("stores", string.Join(" ", new[] { 29, 97, 463, 491, 21, 0 }.Select(Rules.Bank)), "1 2 3 4 0 0");
+
 // Real messages through the shared link: they become a fixture, so the page's own check reads them against src/protocol.ts.
 var listener = new TcpListener(IPAddress.Loopback, 0);
 listener.Start();
 var link = new CompanionLink(((IPEndPoint)listener.LocalEndpoint).Port, 1, "hello", "status", "me", "world", "map", "bag", "craft", "town", "bosses");
 var status = new Status { stage = "playing", slowestMs = 1, slowestMapMs = 30 };
 foreach (var name in new[] { "me", "world", "map", "bag", "craft", "town", "bosses" }) status.parts[name] = "ok";
-link.Publish("hello", new Hello { mod = "0.1.0", game = "1.4.6.2" });
+link.Publish("hello", new Hello { mod = "0.1.1", game = "1.4.6.2" });
 link.Publish("status", status);
 link.Publish("me", new Me { life = 80, lifeMax = 100, mana = 20, manaMax = 20, defense = 4, x = 2101.5, y = 301, buffs = { new Buff { id = 87, name = "Cozy Fire" }, new Buff { id = 20, name = "Poisoned", seconds = 7, bad = true } } });
 link.Publish("world", new World { name = "Test world", w = 4200, h = 1200, surface = 320, rock = 460, day = true, minutes = 500, watch = 1, home = new Place { x = 2100, y = 300 } });

@@ -14,7 +14,7 @@ namespace TerrariaCompanion;
 /// </summary>
 static class Program
 {
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.1";
     const string Game = "Terraria";
 
     [STAThread]

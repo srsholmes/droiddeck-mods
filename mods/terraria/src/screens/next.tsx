@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTopic } from "../companion.ts";
 import { ROOM_RULES } from "../data/words.ts";
 import { Empty } from "../frame.tsx";
+import { useLive } from "../live.ts";
 import { bossList, nextBoss, readiness, type BossView, type Check } from "../logic/next.ts";
 import { Pic, usePicture } from "../pictures.tsx";
 import type { Me, Town, World } from "../protocol.ts";
@@ -10,9 +11,9 @@ import { fraction } from "@mods/ui";
 
 /** The boss to get ready for, which are done, and who needs a room. */
 export function NextScreen({ me, world }: { me: Me | undefined; world: World | undefined }) {
-  const bosses = useTopic("bosses");
-  const town = useTopic("town");
-  const bag = useTopic("bag");
+  const bosses = useLive("bosses");
+  const town = useLive("town");
+  const bag = useLive("bag");
   const status = useTopic("status");
   const [settings] = useSettings();
   const [picked, pick] = useState<string>();
@@ -128,7 +129,7 @@ function Row({ list, hard, shown, onPick }: { list: BossView[]; hard: boolean; s
             type="button"
             aria-label={known ? `${boss.name}${state === "beaten" ? ", beaten" : ""}` : "Not met yet"}
             onClick={() => onPick(boss.id)}
-            className={`relative grid h-11 min-w-[40px] place-items-center rounded ${boss.id === shown ? "bg-[rgb(255_214_92/0.35)] shadow-[inset_0_0_0_2px_#ffd65c]" : ""}`}
+            className={`relative grid h-11 min-w-touch shrink-0 place-items-center rounded ${boss.id === shown ? "bg-[rgb(255_214_92/0.35)] shadow-[inset_0_0_0_2px_#ffd65c]" : ""}`}
           >
             <Pic name={known ? `NPC_Head_Boss_${boss.head}` : undefined} size={32}>
               <span className={known ? "text-[19px]" : "text-[22px] text-muted opacity-60"}>{known ? boss.name[0] : "?"}</span>

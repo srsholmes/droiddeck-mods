@@ -16,7 +16,7 @@ namespace TerrariaCompanion;
 /// </summary>
 static class Reader
 {
-    const int CopperCoin = 71, PlatinumCoin = 74, VoidBag = 4131;
+    const int CopperCoin = 71, PlatinumCoin = 74, VoidBag = 4131, ClosedVoidBag = 5325;
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static string GameVersion()
@@ -228,6 +228,7 @@ static class Reader
                 else if (liquid == 1) reach.Lava = true;
                 else if (liquid == 2) reach.Honey = true;
             }
+        if (Player.Settings.CraftFromNearbyChests) AddBanks(p, AddChest);
         // A server tells us only about chests that were opened, so its nearby chests stay out.
         if (Player.Settings.CraftFromNearbyChests && Main.netMode == 0)
         {
@@ -240,6 +241,29 @@ static class Reader
             }
         }
         return reach;
+    }
+
+    /// <summary>The player's own stores near by, as NearbyChests.GetBanksInRangeOf finds them: furniture, and the flying ones.</summary>
+    static void AddBanks(Player p, Action<Chest?> add)
+    {
+        const int range = 600 / 16 + 2;
+        int left = (int)(p.Center.X / 16) - range, top = (int)(p.Center.Y / 16) - range, right = left + 2 * range, bottom = top + 2 * range;
+        var near = new bool[5];
+        for (var x = left; x <= right; x++)
+            for (var y = top; y <= bottom; y++)
+                if (WorldGen.InWorld(x, y, 0) && Main.tile[x, y] is { } tile) near[Rules.Bank(tile.type)] = true;
+        foreach (var flying in Main.projectile)
+        {
+            if (flying == null || !flying.active || !flying.TryGetContainerIndex(out var container) || container is > -2 or < -5) continue;
+            // The point of it that is closest to the player.
+            float x = Math.Max(flying.position.X, Math.Min(p.Center.X, flying.position.X + flying.width)), y = Math.Max(flying.position.Y, Math.Min(p.Center.Y, flying.position.Y + flying.height));
+            int tileX = (int)(x / 16), tileY = (int)(y / 16);
+            if (tileX >= left && tileX <= right && tileY >= top && tileY <= bottom) near[-container - 1] = true;
+        }
+        if (near[1]) add(p.bank);
+        if (near[2]) add(p.bank2);
+        if (near[3]) add(p.bank3);
+        if (near[4] && !p.inventory.Take(58).Any(i => i is { type: ClosedVoidBag, stack: > 0 })) add(p.bank4);
     }
 
     static void AddStation(HashSet<int> stations, int type)

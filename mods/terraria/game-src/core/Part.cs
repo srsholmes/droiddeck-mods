@@ -12,6 +12,9 @@ public sealed class Part
 
     public volatile string State = "waiting"; // waiting, ok, off
 
+    /// <summary>The state of one topic that is worked on in two steps, by two parts: each thread needs its own, or the step that works hides the failures of the other.</summary>
+    public static string Both(Part a, Part b) => a.State == "off" || b.State == "off" ? "off" : a.State == "ok" && b.State == "ok" ? "ok" : "waiting";
+
     public Part(string name, Action<string> fail) { (Name, this.fail) = (name, fail); }
 
     public void Run(Action work)

@@ -27,7 +27,8 @@ export const protocol = defineProtocol({
 
     /** How the mod itself is doing. */
     status: v.object({
-      stage: v.picklist(["title", "playing"]),
+      /** stopped: the companion gave up for this start of the game; what it sent before is old. */
+      stage: v.picklist(["title", "playing", "stopped"]),
       /** On a server: only what the player's own screen could show is sent. */
       multiplayer: v.boolean(),
       /** One entry per topic below. off: it failed three times, or this game version lacks something it needs. */

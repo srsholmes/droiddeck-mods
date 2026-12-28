@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTopic } from "../companion.ts";
 import { Empty } from "../frame.tsx";
 import { ItemPic, rarityColor, Slot } from "../item.tsx";
+import { useLive } from "../live.ts";
 import { bagNotes, coins, cornerCount } from "../logic/bag.ts";
 import type { Bag } from "../protocol.ts";
 import { useSize } from "../use-size.ts";
@@ -21,8 +22,8 @@ const KIND: Record<string, string> = {
 
 /** Hotbar, what runs low, and the whole bag as it lies in the game. */
 export function BagScreen({ onCraft }: { onCraft: () => void }) {
-  const bag = useTopic("bag");
-  const craft = useTopic("craft");
+  const bag = useLive("bag");
+  const craft = useLive("craft");
   const status = useTopic("status");
   const [open, setOpen] = useState<number>();
   const [ref, { w, h }] = useSize<HTMLDivElement>();

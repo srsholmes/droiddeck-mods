@@ -1,6 +1,6 @@
-import { checks, lastOutside, road, type Memory, type Player } from "@mods/gta-de";
-import { AssetsProvider, useSwitch } from "@mods/gta-de/react";
-import { useRef, useState } from "react";
+import { checks, road } from "@mods/gta-de";
+import { AssetsProvider, useLastOutside, useSwitch } from "@mods/gta-de/react";
+import { useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
 import { Index, TABS, type TabKey } from "./parts.tsx";
 import { LeftScreen } from "./screens/left.tsx";
@@ -29,7 +29,7 @@ export function App() {
   const [near, setNear] = useSwitch("gta-vc.nearest-package");
   const [places, setPlaces] = useSwitch("gta-vc.packages-on-map");
   const way = road(link, stage, "Vice City");
-  const me = useLastOutside(player, way.live);
+  const me = useLastOutside(player, link, stage);
   const packages = collect?.groups.find((g) => g.kind === "packages");
 
   const screen = () => {
@@ -39,7 +39,7 @@ export function App() {
           road={way}
           hello={hello}
           stage={stage}
-          checks={checks(hello, stage, files, { player: !!player, status: !!status, blips: !!blips, collect: !!collect })}
+          checks={checks(hello, stage, files, { player: !!player, status: !!status, blips: !!blips, collect: !!collect?.groups.length })}
           near={near}
           onNear={setNear}
           places={places}
@@ -62,10 +62,4 @@ export function App() {
       </div>
     </AssetsProvider>
   );
-}
-
-function useLastOutside(player: Player | undefined, live: boolean): Player | undefined {
-  const memory = useRef<Memory>({});
-  memory.current = lastOutside(memory.current, player, live);
-  return memory.current.show;
 }

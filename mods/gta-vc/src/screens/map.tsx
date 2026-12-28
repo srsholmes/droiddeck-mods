@@ -2,6 +2,7 @@ import { bullets, distance, dollars, metres, target, type Blip, type Group, type
 import { MapView, Stars, useAssets } from "@mods/gta-de/react";
 import { useMemo, useState } from "react";
 import { picture, SPRAY } from "../data/blips.ts";
+import { hasBullets } from "../data/weapons.ts";
 import { districtAt, namesThatFit, readDistricts } from "../logic/districts.ts";
 import { warning } from "../logic/warning.ts";
 import { SKETCH, STYLE } from "../look.ts";
@@ -22,8 +23,9 @@ export function MapScreen({ me, status, blips, finds, road }: { me: Player; stat
   const goal = target(blips, me, status?.wanted, SPRAY);
   const place = me.inside ? "Inside" : districtAt(districts, look ?? me);
   const alarm = road.live ? warning(me, status) : undefined;
-  const gun = status?.weapons?.find((w) => w.slot === status.slot);
-  const ammo = gun && bullets(gun);
+  const now = road.live ? status : undefined; // old numbers must not look live
+  const gun = now?.weapons?.find((w) => w.slot === now.slot);
+  const ammo = gun && hasBullets(gun.type) ? bullets(gun) : undefined;
   return (
     <main className="absolute inset-0 overflow-hidden text-white" data-clip>
       <div className={`absolute inset-0 ${road.live ? "" : "opacity-70 saturate-[0.35]"}`}>
@@ -47,14 +49,14 @@ export function MapScreen({ me, status, blips, finds, road }: { me: Player; stat
       </div>
 
       <div className="pointer-events-none absolute left-3 top-2">
-        {status?.money !== undefined && <p className="edged text-[34px] leading-none text-[#96f29c] portrait:text-[27px]">{dollars(status.money)}</p>}
+        {now?.money !== undefined && <p className="edged text-[34px] leading-none text-[#96f29c] portrait:text-[27px]">{dollars(now.money)}</p>}
         <div className="mt-2 flex gap-4 text-[25px] leading-none">
-          {status?.health !== undefined && <Vital kind="health" value={status.health} low={status.health < 25} />}
-          {!!status?.armour && <Vital kind="armour" value={status.armour} />}
+          {now?.health !== undefined && <Vital kind="health" value={now.health} low={now.health < 25} />}
+          {!!now?.armour && <Vital kind="armour" value={now.armour} />}
         </div>
       </div>
       <div className="pointer-events-none absolute right-3 top-2 flex flex-col items-end gap-2">
-        <Stars lit={status?.wanted ?? 0} className="h-8 gap-0.5 portrait:h-6" />
+        <Stars lit={now?.wanted ?? 0} className="h-8 gap-0.5 portrait:h-6" />
         {ammo && (
           <p className="edged text-[25px] leading-none">
             {ammo.clip} <span className="text-[19px]">/ {ammo.rest}</span>

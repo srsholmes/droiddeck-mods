@@ -36,6 +36,8 @@ const LIST: Record<number, [name: string, picture: string]> = {
   34: ["Detonator", "detonator_BC"],
   36: ["Camera", "camera_BC"],
 };
+/** Fists and what you swing: the game may count 1 for them, which is no bullet. */
+export const hasBullets = (type: number) => type >= 12;
 export const weapon = (type: number): { name: string; picture?: string } => {
   const [name, file] = LIST[type] ?? ["Weapon"];
   return { name, picture: file && `T_hud_${file}` };

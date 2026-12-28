@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { type Ahead, clock, countdown } from "../logic/chests.ts";
 import { type Build, type Gear, type Item, nameOf, type Run, secret, seen } from "../logic/gear.ts";
 import { type Recipe, recipes, todo } from "../logic/recipes.ts";
-import { Chest, Icon } from "../ui/icon.tsx";
-import { Strip } from "../ui/strip.tsx";
+import { Chest, Icon } from "../parts/icon.tsx";
+import { Strip } from "../parts/strip.tsx";
 
 /** Where the next chest that can evolve comes from, in one line. */
 function chestLine(ahead: Ahead | undefined): string {

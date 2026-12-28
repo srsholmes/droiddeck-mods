@@ -1,3 +1,4 @@
+import { Busy } from "./retry.ts";
 import { type Entry, entries, headSize } from "./unity.ts";
 
 /** Cuts pieces out of a long file while it comes in, so that the rest never has to stay in memory. */
@@ -27,8 +28,8 @@ export async function objects(url: string, choose: (list: Entry[]) => Entry[]): 
 type Reader = ReadableStreamDefaultReader<Uint8Array>;
 
 async function open(url: string): Promise<Reader> {
-  const answer = await fetch(url);
-  if (!answer.ok || !answer.body) throw new Error(`cannot read ${url}`);
+  const answer = await fetch(url).catch(() => undefined);
+  if (!answer?.ok || !answer.body) throw new Busy(`cannot read ${url}`);
   return answer.body.getReader();
 }
 

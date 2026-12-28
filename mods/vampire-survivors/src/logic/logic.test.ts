@@ -3,7 +3,7 @@ import { ahead, clock, countdown } from "./chests.ts";
 import { choices } from "./choices.ts";
 import { type Build, gear, type Item, type Pool } from "./gear.ts";
 import { recipes, todo } from "./recipes.ts";
-import { hint, steps } from "./steps.ts";
+import { gaveUp, hint, steps } from "./steps.ts";
 
 const [WHIP, AXE, SWORD, HEART, CANDLE, RING, TEAR, SPIRAL, TWIN, SECRET, ODD, FINAL] = [1, 2, 3, 10, 11, 12, 20, 21, 22, 23, 24, 25] as const;
 const list: Item[] = [
@@ -156,6 +156,11 @@ describe("what comes", () => {
 test("the steps light up one by one", () => {
   expect(steps("waiting", 3).map((s) => s.state)).toEqual(["now", "later", "later", "later"]);
   expect(steps("connected", 3).map((s) => s.state)).toEqual(["done", "done", "done", "now"]);
-  expect(hint("connected", 1, true)).toMatch(/switched itself off/);
-  expect(hint("port_busy")).toMatch(/Another app/);
+  expect(hint(1, true)).toMatch(/switched itself off/);
+  expect([hint(1), hint(2), hint(3)].map((h) => h.split(" ")[0])).toEqual(["The", "Waiting", "Start"]);
+});
+
+test("the game's list of results is not believed once the game part has given up on it", () => {
+  const hello = { mod: "0.1.2", stage: 4, off: ["pool: it kept failing"] };
+  expect([gaveUp(hello, "pool"), gaveUp({ ...hello, off: ["pool: LevelUpFactory"] }, "pool"), gaveUp(undefined, "pool")]).toEqual([true, false, false]);
 });

@@ -1,7 +1,7 @@
 import { type Ahead, clock, countdown } from "../logic/chests.ts";
 import type { Run } from "../logic/gear.ts";
-import { Chest } from "../ui/icon.tsx";
-import { Strip } from "../ui/strip.tsx";
+import { Chest } from "../parts/icon.tsx";
+import { Strip } from "../parts/strip.tsx";
 
 export function AheadScreen({ run, ahead }: { run: Run; ahead?: Ahead }) {
   const next = ahead?.next;

@@ -1,6 +1,6 @@
 import type { Choice } from "../logic/choices.ts";
 import { type Gear, nameOf } from "../logic/gear.ts";
-import { Icon } from "../ui/icon.tsx";
+import { Icon } from "../parts/icon.tsx";
 
 function Pips({ from, of }: { from: number; of: number }) {
   if (of > 10 || of < 2) return null;

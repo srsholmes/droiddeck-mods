@@ -1,4 +1,5 @@
 import { objects, pieces } from "./ranges.ts";
+import { keepTrying } from "./retry.ts";
 import { type Entry, FONT, font, nameOf, type Picture, picture, type Rect, rect, remote, SPRITE, TEXTURE, toPicture } from "./unity.ts";
 
 /** The game's own pictures, read from the player's install. Every part can be missing: the page works without. */
@@ -122,10 +123,8 @@ async function painting(urls: Urls) {
 export async function loadArt(urls: Urls) {
   if (begun) return;
   begun = true;
-  for (const step of [painting, sheets])
-    try {
-      await step(urls);
-    } catch (e) {
-      console.warn(`[art] ${(e as Error).message}`);
-    }
+  await keepTrying(
+    [painting, sheets].map((step) => () => step(urls)),
+    (e) => console.warn(`[art] ${e.message}`),
+  );
 }

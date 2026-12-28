@@ -31,7 +31,7 @@ It only reads. Saves, achievements and the game's own files are never changed.
 
 ## Install
 
-1. Back up your save: [docs/device-test.md](docs/device-test.md), step 1, says where it is.
+1. Back up your save: copy the whole folder `steamapps/compatdata/753640/pfx/drive_c/users/steamuser/AppData/LocalLow/Mobius Digital/Outer Wilds` somewhere safe. This path has not been checked on the Thor.
 2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
    ```sh
@@ -47,6 +47,10 @@ To update, do steps 2 and 3 again.
 
 Already playing with mods from the Outer Wilds Mod Manager? Those use another loader, OWML. Both together were not tested.
 
+## If something fails
+
+Open an issue with `BepInEx/plugins/DroidDeckOuterWilds/companion.log` (ours, it reaches `3/3` when all is well) and `BepInEx/LogOutput.log` (the loader's), both in the game's folder. If neither changes after a start, look for `winhttp.dll` next to `OuterWilds.exe`: without it the loader was never installed.
+
 ## Undo
 
 Turn the companion off in DroidDeck. That removes the mod, the copied pictures and BepInEx. BepInEx may leave `BepInEx/config`, `BepInEx/cache` and `LogOutput.log`; they do nothing and can be deleted.
@@ -57,4 +61,4 @@ Turn the companion off in DroidDeck. That removes the mod, the copied pictures a
 
 Tests, fixtures and pictures in this folder use invented places. Please keep it that way. Only `game-src/plugin/HiddenPlaces.cs` names something a player should find out alone.
 
-Licences: [NOTICES.md](NOTICES.md). Plan and reviews: [docs/plan.md](docs/plan.md).
+Licences: [NOTICES.md](NOTICES.md).

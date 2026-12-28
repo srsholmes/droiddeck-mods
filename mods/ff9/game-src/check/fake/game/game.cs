@@ -5,7 +5,10 @@ using Memoria.Data;
 using UnityEngine;
 
 public class PersistenSingleton<T> : MonoBehaviour where T : MonoBehaviour { private static T instance; public static void Set(T t) => instance = t; }
-public class UIManager : PersistenSingleton<UIManager> { }
+public class UIManager : PersistenSingleton<UIManager> { public static BattleHUD Battle { get; } = new(); }
+public class BattleHUD { public List<int> ReadyQueue { get; } = new(); public List<int> InputFinishList { get; } = new(); }
+public static class battle { public static int GARNET_SUMMON_FLAG; }
+public class CMD_DATA { }
 public class FF9StateSystem : PersistenSingleton<FF9StateSystem>
 {
     public byte mode;
@@ -28,7 +31,7 @@ public class PLAYER
     public string Name { get; set; }
     public CharacterId Index { get; set; }
     public CharacterPresetId PresetId { get; set; }
-    public byte level, trance;
+    public byte level, trance, mpCostFactor = 100;
     public PLAYER_INFO info = new();
     public CharacterEquipment equip = new();
     public Dictionary<int, int> ap = new();
@@ -38,16 +41,17 @@ public class PLAYER_INFO { public CharacterSerialNumber serial_no; }
 public class FF9ITEM_DATA { public int[] ability; public ulong equip; public ItemType type; public int shape, color; public uint price; }
 public static class ff9item { public static Dictionary<RegularItem, FF9ITEM_DATA> _FF9Item_Data = new(); }
 public static class ff9feqp { public static ulong GetCharacterEquipMask(PLAYER p) => 1ul << (11 - (int)p.Index); }
-public class AA_DATA { public byte Category; public BattleCommandInfo Info = new(); public BTL_REF Ref = new(); public int MP; }
+public class AA_DATA { public byte Category, Type; public BattleCommandInfo Info = new(); public BTL_REF Ref = new(); public int MP; }
 public class BattleCommandInfo { public bool DefaultAlly; }
 // An EffectElement up to Memoria 2026-10-31, an ElementSet since v2026.11.09. object, so one run covers both.
-public class BTL_REF { public int Power; public object Elements; }
+public class BTL_REF { public int ScriptId, Power; public object Elements; }
 public class BTL_SCENE { public BTL_SCENE_INFO Info = new(); public string nameIdentifier; }
-public class BTL_SCENE_INFO { public bool Runaway; }
+public class BTL_SCENE_INFO { public bool Runaway, NoMagical; }
 public class FF9StateBattleSystem
 {
     public byte btl_phase;
     public BTL_SCENE btl_scene = new();
+    public CMD_DATA cur_cmd { get; set; }
     public List<Memoria.BattleUnit> units = new();
     public IEnumerable<Memoria.BattleUnit> EnumerateBattleUnits() => units;
 }
@@ -98,7 +102,15 @@ namespace Assets.Sources.Scripts.UI.Common
 {
     public static class FF9TextTool
     {
-        public static string ItemName(RegularItem i) => "[FEED=1]" + i;
+        public static int SlowMs, Asked;
+        public static Action OnItem;
+        public static string ItemName(RegularItem i)
+        {
+            Asked++;
+            if (SlowMs > 0) System.Threading.Thread.Sleep(SlowMs);
+            OnItem?.Invoke();
+            return "[FEED=1]" + i;
+        }
         public static string ActionAbilityName(BattleAbilityId i) => i.ToString();
         public static string SupportAbilityName(SupportAbility i) => i + " \"quoted\"";
         public static string CardName(TetraMasterCardId i) => i.ToString();
@@ -130,6 +142,11 @@ namespace Memoria
         public string Name { get; set; }
         public byte Level { get; set; }
         public byte Will { get; set; } = 20;
+        public byte Strength { get; set; } = 21;
+        public byte Magic { get; set; } = 24;
+        public int WeaponPower { get; set; } = 12;
+        public int PhysicalDefence { get; set; } = 10;
+        public int MagicDefence { get; set; } = 11;
         public uint CurrentHp { get; set; } = 100;
         public uint MaximumHp { get; set; } = 200;
         public uint CurrentMp => Broken ? throw new InvalidOperationException("broken on purpose") : 40u;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -10,15 +11,16 @@ namespace FF9Companion
 {
     /// <summary>
     /// The real companion. The loader calls Start once and then the returned method every frame, inside its own catch.
-    /// Reads the game twice a second, only while DroidDeck listens.
+    /// Reads the game twice a second, only while DroidDeck listens, and in small steps: a few milliseconds in one frame.
     /// </summary>
     public static class Entry
     {
         const int Port = 27462, ProtocolVersion = 1, MaxFailuresInARow = 3;
-        const string ModVersion = "0.1.1";
-        const float ReadEvery = 0.5f, PartyEveryInFights = 1f, ArtEvery = 0.4f, SettleSeconds = 5f;
+        const string ModVersion = "0.1.2";
+        const float ReadEvery = 0.5f, PartyEveryInFights = 1f, ArtEvery = 0.05f, SettleSeconds = 5f;
+        const double BudgetMs = 3;
 
-        delegate string Reader();
+        delegate IEnumerable Reader(JsonText json);
 
         sealed class Topic
         {
@@ -36,15 +38,24 @@ namespace FF9Companion
         static ArtExporter art;
         static bool artOff, commonOk, saidFirstData;
         static float nextRead, nextParty, nextArt, startedAt;
-        static double slowestMs, slowestArtMs;
+        static Meter reads, pictures;
+        static int artState = -1;
+
+        // What is being read now, over several frames.
+        static readonly Queue<Topic> due = new Queue<Topic>();
+        static Topic current;
+        static IEnumerator steps;
+        static JsonText draft;
 
         public static MethodInfo Start(string companionFolder)
         {
             folder = companionFolder;
             startedAt = Time.realtimeSinceStartup;
+            reads = new Meter("read", Log);
+            pictures = new Meter("picture step", Log);
             commonOk = Test("common", Names.Common);
             party = Make("party", Names.Party, PartyReader.Read);
-            battle = Make("battle", Names.Battle, delegate { return BattleReader.Read(language); });
+            battle = Make("battle", Names.Battle, delegate(JsonText json) { return BattleReader.Read(json, language); });
             artOff = !Test("art", Names.Art);
             string token = Environment.GetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN");
             Log("3/4 waiting for DroidDeck, secret " + (string.IsNullOrEmpty(token) ? "MISSING: DroidDeck will refuse this connection" : "found"));
@@ -64,33 +75,87 @@ namespace FF9Companion
         public static void Tick()
         {
             float now = Time.realtimeSinceStartup;
-            if (now < nextRead) return;
-            nextRead = now + ReadEvery;
-            if (!link.Connected || !commonOk || now - startedAt < SettleSeconds) return;
-
+            if (!link.Connected || !commonOk || now - startedAt < SettleSeconds)
+            {
+                Drop();
+                if (art != null) art.Pause();
+                return;
+            }
+            bool reading = steps != null || due.Count > 0;
+            if (!reading && now < nextRead)
+            {
+                if (now >= nextArt && screen != "battle") { nextArt = now + ArtEvery; Art(); }
+                return;
+            }
             Stopwatch watch = Stopwatch.StartNew();
-            object system = Game.Singleton("FF9StateSystem"), ui = Game.Singleton("UIManager");
-            if (system == null || ui == null) return;
-            int mode = Game.Int(Game.Get(system, "mode"));
-            string level = Application.loadedLevelName;
-            language = Game.Static("Memoria.Assets.Localization", "CurrentSymbol") as string ?? "";
-            bool fighting = mode == 2 && level == "BattleMap";
-            // The party data also exists behind the title screen, from the last game played.
-            bool playing = fighting || level == "FieldMap" || level == "WorldMap";
-            screen = level == "Title" ? "title" : !playing ? "other" : fighting ? "battle" : level == "WorldMap" ? "world" : "field";
+            string what = "start";
+            if (reading) what = Continue(watch);
+            else { nextRead = now + ReadEvery; Begin(now); }
+            reads.Add(watch.Elapsed.TotalMilliseconds, what);
+        }
 
-            if (playing)
+        /// <summary>"title", "field" and so on, or null while the game is not up yet.</summary>
+        static string Screen()
+        {
+            object system = Game.Singleton("FF9StateSystem"), ui = Game.Singleton("UIManager");
+            if (system == null || ui == null) return null;
+            string level = Application.loadedLevelName;
+            if (level == "BattleMap" && Game.Int(Game.Get(system, "mode")) == 2) return "battle";
+            return level == "Title" ? "title" : level == "FieldMap" ? "field" : level == "WorldMap" ? "world" : "other";
+        }
+
+        static void Begin(float now)
+        {
+            string at = Screen();
+            if (at == null) return;
+            screen = at;
+            language = Game.Static("Memoria.Assets.Localization", "CurrentSymbol") as string ?? "";
+            bool fighting = screen == "battle";
+            // The party data also exists behind the title screen, from the last game played.
+            if (fighting || screen == "field" || screen == "world")
             {
                 // Gear and AP do not change during a fight: read them less often there.
-                if (!fighting || now >= nextParty) { nextParty = now + PartyEveryInFights; Run(party); }
-                if (fighting) Run(battle);
-                if (!saidFirstData && party.State == "ok") { saidFirstData = true; Log("4/4 first data sent"); }
+                if (party.State != "off" && (!fighting || now >= nextParty)) { nextParty = now + PartyEveryInFights; due.Enqueue(party); }
+                if (fighting && battle.State != "off") due.Enqueue(battle);
             }
-            if (!fighting && battle.State != "off") link.Publish("battle", BattleReader.Inactive);
-            double ms = watch.Elapsed.TotalMilliseconds;
-            if (ms > slowestMs + 1) { slowestMs = ms; Log("slowest read so far: " + ms.ToString("0.0") + " ms"); }
-            if (!fighting && now >= nextArt) { nextArt = now + ArtEvery; Art(); }
+            if (fighting && art != null) art.Pause();
+            if (!fighting)
+            {
+                BattleReader.Forget();
+                if (battle.State != "off") link.Publish("battle", BattleReader.Inactive);
+            }
             link.Publish("status", Status());
+        }
+
+        /// <summary>The next steps of what is due, until this frame's share is used up.</summary>
+        static string Continue(Stopwatch watch)
+        {
+            // What was read so far belongs to a screen that is gone.
+            if (Screen() != screen) { Drop(); return "start"; }
+            if (steps == null) current = due.Dequeue();
+            Topic topic = current;
+            try
+            {
+                if (steps == null) { draft = new JsonText(); steps = topic.Read(draft).GetEnumerator(); }
+                while (steps.MoveNext()) if (watch.Elapsed.TotalMilliseconds > BudgetMs) return topic.Name;
+                steps = null;
+                link.Publish(topic.Name, draft.ToString());
+                topic.State = "ok";
+                topic.Failures = 0;
+                if (!saidFirstData && topic == party) { saidFirstData = true; Log("4/4 first data sent"); }
+            }
+            catch (Exception e)
+            {
+                steps = null;
+                Failed(topic, e.InnerException ?? e);
+            }
+            return topic.Name;
+        }
+
+        static void Drop()
+        {
+            due.Clear();
+            steps = null;
         }
 
         static Topic Make(string name, string[] needs, Reader read)
@@ -113,38 +178,26 @@ namespace FF9Companion
             return false;
         }
 
-        static void Run(Topic topic)
+        static void Failed(Topic topic, Exception cause)
         {
-            if (topic.State == "off") return;
-            try
-            {
-                link.Publish(topic.Name, topic.Read());
-                topic.State = "ok";
-                topic.Failures = 0;
-            }
-            catch (Exception e)
-            {
-                Exception cause = e.InnerException ?? e;
-                lastError = topic.Name + ": " + cause.GetType().Name + ": " + cause.Message;
-                Log(topic.Name + " error " + (topic.Failures + 1) + " of " + MaxFailuresInARow + ": " + cause);
-                if (++topic.Failures >= MaxFailuresInARow)
-                {
-                    topic.State = "off";
-                    if (topic == battle) link.Publish("battle", BattleReader.Inactive);
-                }
-            }
+            lastError = topic.Name + ": " + cause.GetType().Name + ": " + cause.Message;
+            Log(topic.Name + " error " + (topic.Failures + 1) + " of " + MaxFailuresInARow + ": " + cause);
+            if (++topic.Failures < MaxFailuresInARow) return;
+            topic.State = "off";
+            if (topic == battle) link.Publish("battle", BattleReader.Inactive);
         }
 
         static void Art()
         {
-            if (artOff) return;
+            if (artOff || (art != null && art.Finished && art.State == artState)) return;
             try
             {
                 if (art == null) art = new ArtExporter(folder, ModFolders(), Log);
                 Stopwatch watch = Stopwatch.StartNew();
                 art.Next();
-                double ms = watch.Elapsed.TotalMilliseconds;
-                if (ms > slowestArtMs + 1) { slowestArtMs = ms; Log("slowest picture step so far: " + ms.ToString("0.0") + " ms"); }
+                pictures.Add(watch.Elapsed.TotalMilliseconds, "pictures");
+                if (art.State == artState) return;
+                artState = art.State;
                 link.Publish("art", art.Json());
             }
             catch (Exception e)
@@ -182,8 +235,9 @@ namespace FF9Companion
         {
             JsonText json = new JsonText().Open()
                 .Add("screen", screen).Add("party", party.State).Add("battle", battle.State)
-                .Add("art", artOff ? "off" : "ok").Add("slowestMs", (long)Math.Ceiling(slowestMs));
-            if (slowestArtMs > 0) json.Add("slowestArtMs", (long)Math.Ceiling(slowestArtMs));
+                .Add("art", artOff ? "off" : "ok").Add("slowestMs", (long)Math.Ceiling(reads.Slowest));
+            if (reads.Count > 0) json.Add("averageUs", reads.AverageUs);
+            if (pictures.Count > 0) json.Add("slowestArtMs", (long)Math.Ceiling(pictures.Slowest)).Add("averageArtUs", pictures.AverageUs);
             if (language.Length > 0) json.Add("language", language);
             if (lastError != null) json.Add("error", lastError.Length > 300 ? lastError.Substring(0, 300) : lastError);
             return json.Close().ToString();

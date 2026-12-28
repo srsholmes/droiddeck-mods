@@ -11,7 +11,7 @@ namespace FF9Companion
         const string Unit = "Memoria.BattleUnit";
         const string Status = "Memoria.Data.BattleStatus";
         const int PhaseEnter = 2, PhaseMenuOff = 5;
-        const int MonsterCards = 55, Beatrix = 11;
+        const int MonsterCards = 55, CardStep = 4, Beatrix = 11;
 
         static readonly string[] Elements = { "Fire", "Ice", "Thunder", "Earth", "Water", "Wind", "Holy", "Shadow" };
 
@@ -25,35 +25,75 @@ namespace FF9Companion
         // Memoria's CannotAct, Sleep and Jump, and the two that take the choice away.
         static readonly string[] Helpless = { "Petrify", "Venom", "Stop", "Freeze", "Sleep", "Jump", "Death", "Confuse", "Berserk" };
         const int MagicCategory = 2; // AA_DATA.Category: Silence blocks it
+        const int SummonType = 4; // AA_DATA.Type
+        // How Memoria works out the damage, by the number of its battle script. Others follow rules of their own.
+        const int SpellScript = 9, SwordMagicScript = 63, SummonScript = 85;
 
         static Dictionary<string, int> cards;
         static string cardsLanguage;
 
-        public static string Read(string language)
+        // The enemies of this fight that could be aimed at so far.
+        static readonly List<long> met = new List<long>();
+
+        /// <summary>Call outside fights: the next one has other enemies under the same numbers.</summary>
+        public static void Forget() { met.Clear(); }
+
+        /// <summary>Every yield is a place where the game may draw a frame before the rest is read.</summary>
+        public static IEnumerable Read(JsonText json, string language)
         {
             object battle = Game.Get(Game.Static("FF9StateSystem", "Battle"), "FF9Battle");
             int phase = Game.Int(Game.Get(battle, "btl_phase"));
-            if (phase < PhaseEnter || phase > PhaseMenuOff) return Inactive;
+            if (phase < PhaseEnter || phase > PhaseMenuOff) { json.Open().Add("active", false).Close(); yield break; }
 
             object scene = Game.Get(battle, "btl_scene");
-            JsonText json = new JsonText().Open()
+            json.Open()
                 .Add("active", true)
                 .Add("scene", (string)Game.Get(scene, "nameIdentifier") ?? "")
                 .Add("canFlee", Game.Bool(Game.Get(Game.Get(scene, "Info"), "Runaway")))
                 .Add("alwaysSteal", Game.Int(Game.Static("Memoria.Configuration+Hacks", "StealingAlwaysWorks")));
 
-            List<object> party = new List<object>(), enemies = new List<object>();
+            List<object> party = new List<object>(), enemies = Enemies(battle, party);
+            yield return null;
+            foreach (object pause in Cards(language)) yield return pause;
+            json.List("enemies");
+            foreach (object unit in enemies)
+                foreach (object pause in Enemy(json, unit)) yield return pause;
+            json.EndList().List("party");
+            bool noMagic = Game.Bool(Game.Get(Game.Get(scene, "Info"), "NoMagical"));
+            foreach (object unit in party)
+                foreach (object pause in Fighter(json, unit, noMagic)) yield return pause;
+            json.EndList().Close();
+        }
+
+        /// <summary>
+        /// Those alive that can be aimed at. A summon or a jump hides them while it plays: whoever was there before still
+        /// counts until the move is over, or as long as nobody else is left.
+        /// </summary>
+        static List<object> Enemies(object battle, List<object> party)
+        {
+            List<object> alive = new List<object>(), enemies = new List<object>();
+            bool anyInSight = false;
             foreach (object unit in (IEnumerable)Game.CallOn(battle, "EnumerateBattleUnits"))
             {
-                if (Game.Bool(Game.Get(unit, "IsPlayer"))) party.Add(unit);
-                else if (Game.Bool(Game.Get(unit, "IsTargetable")) && !Game.Bool(Game.Get(unit, "IsDisappear")) && Number(unit, "CurrentHp") > 0) enemies.Add(unit);
+                if (Game.Bool(Game.Get(unit, "IsPlayer"))) { party.Add(unit); continue; }
+                if (Number(unit, "CurrentHp") <= 0) continue;
+                alive.Add(unit);
+                anyInSight |= InSight(unit);
             }
-            json.List("enemies");
-            foreach (object unit in enemies) Enemy(json, unit, language);
-            json.EndList().List("party");
-            foreach (object unit in party) Fighter(json, unit);
-            return json.EndList().Close().ToString();
+            bool moving = Game.Get(battle, "cur_cmd") != null;
+            foreach (object unit in alive)
+            {
+                long id = Number(unit, "Id");
+                bool known = met.Contains(id);
+                if (InSight(unit)) { if (!known) met.Add(id); }
+                else if (!known) continue;
+                else if (anyInSight && !moving) { met.Remove(id); continue; }
+                enemies.Add(unit);
+            }
+            return enemies;
         }
+
+        static bool InSight(object unit) { return Game.Bool(Game.Get(unit, "IsTargetable")) && !Game.Bool(Game.Get(unit, "IsDisappear")); }
 
         public const string Inactive = "{\"active\":false}";
 
@@ -71,7 +111,7 @@ namespace FF9Companion
 
         static ulong Statuses(object unit) { return Convert.ToUInt64(Game.Get(unit, "CurrentStatus")) | Convert.ToUInt64(Game.Get(unit, "PermanentStatus")); }
 
-        static void Enemy(JsonText json, object unit, string language)
+        static IEnumerable Enemy(JsonText json, object unit)
         {
             string name = Game.Clean(Game.Get(unit, "Name"));
             ulong statuses = Statuses(unit);
@@ -81,6 +121,8 @@ namespace FF9Companion
                 .Add("level", Number(unit, "Level"))
                 .Add("hp", Number(unit, "CurrentHp"))
                 .Add("maxHp", Number(unit, "MaximumHp"))
+                .Add("defence", Number(unit, "PhysicalDefence"))
+                .Add("magicDefence", Number(unit, "MagicDefence"))
                 .Add("easyKill", (statuses & Game.Flag(Status, "EasyKill")) != 0)
                 .Add("weak", ElementNames(Game.Get(unit, "WeakElement")))
                 .Add("absorbs", ElementNames(Game.Get(unit, "AbsorbElement")))
@@ -95,23 +137,24 @@ namespace FF9Companion
                 if (bit != 0 && (resist & bit) == 0) json.Add(null, Ailments[i, 1]);
             }
             json.EndList();
+            yield return null;
 
-            int card = CardOf(name, language);
-            if (card >= 0) json.Add("card", card);
+            int card;
+            if (cards.TryGetValue(name, out card)) json.Add("card", card);
             else
             {
                 object beatrix = Game.CallOn(PartyReader.State, "GetPlayer", Game.EnumOf("Memoria.Data.CharacterId", Beatrix));
                 if (beatrix != null && Game.Clean(Game.Get(beatrix, "Name")) == name)
                     json.Add("face", (string)Game.Call("Assets.Sources.Scripts.UI.Common.FF9UIDataTool", "AvatarSpriteName", Game.Get(Game.Get(beatrix, "info"), "serial_no")));
             }
-            Steals(json, Game.Get(unit, "Enemy"));
+            foreach (object pause in Steals(json, Game.Get(unit, "Enemy"))) yield return pause;
             json.Close();
         }
 
         /// <summary>
         /// All four slots, also the empty ones: an emptied slot still takes its roll before the ones below it.
         /// </summary>
-        static void Steals(JsonText json, object enemy)
+        static IEnumerable Steals(JsonText json, object enemy)
         {
             Array items = (Array)Game.Get(enemy, "StealableItems"), rates = (Array)Game.Get(enemy, "StealableItemRates");
             List<object> party = PartyReader.Members();
@@ -138,17 +181,18 @@ namespace FF9Companion
                     json.Add("teaches", teaches);
                 }
                 json.Close();
+                yield return null;
             }
             json.EndList();
         }
 
-        static void Fighter(JsonText json, object unit)
+        static IEnumerable Fighter(JsonText json, object unit, bool noMagic)
         {
             object player = Game.Get(unit, "Player");
             bool up = Number(unit, "CurrentHp") > 0, helpless = false;
             ulong statuses = Statuses(unit);
             foreach (string name in Helpless) if ((statuses & Game.Flag(Status, name)) != 0) helpless = true;
-            bool silenced = (statuses & Game.Flag(Status, "Silence")) != 0;
+            bool silenced = noMagic || (statuses & Game.Flag(Status, "Silence")) != 0;
             json.Open()
                 .Add("id", Game.Int(Game.Get(player, "Index")))
                 .Add("name", Game.Clean(Game.Get(unit, "Name")))
@@ -157,7 +201,12 @@ namespace FF9Companion
                 .Add("spirit", Number(unit, "Will"))
                 .Add("up", up)
                 .Add("canAct", up && !helpless)
-                .Add("mp", Number(unit, "CurrentMp"));
+                .Add("mp", Number(unit, "CurrentMp"))
+                .Add("strength", Number(unit, "Strength"))
+                .Add("magic", Number(unit, "Magic"))
+                .Add("weaponPower", Number(unit, "WeaponPower"));
+            object hud = Game.Static("UIManager", "Battle");
+            if (hud != null) json.Add("ready", Ready(hud, (int)Number(unit, "Id")));
             if (Game.Bool(Game.Get(unit, "HasTrance"))) json.Add("trance", Number(unit, "Trance"));
 
             if (CanSteal(player))
@@ -172,6 +221,7 @@ namespace FF9Companion
                 json.Open("thief").Add("bandit", bandit).Add("masterThief", master).Close();
             }
 
+            yield return null;
             List<object> gear = PartyReader.Gear(player);
             json.List("moves");
             List<string> weapon = ElementNames(Game.Get(unit, "WeaponElement"));
@@ -180,9 +230,27 @@ namespace FF9Companion
                     .Add("icon", PartyReader.Icon(PartyReader.Items[gear[0]])).Close();
             IDictionary all = (IDictionary)Game.Static("FF9.ff9abil", "_FF9Abil_PaData");
             object preset = Game.Get(player, "PresetId");
-            if (all.Contains(preset)) foreach (object ability in (Array)all[preset]) Move(json, player, gear, ability, silenced);
+            if (all.Contains(preset)) foreach (object ability in (Array)all[preset]) { Move(json, player, gear, ability, silenced); yield return null; }
             json.EndList().Close();
         }
+
+        /// <summary>Whether the game waits for this person's command: the gauge is full and nothing was chosen yet.</summary>
+        static bool Ready(object hud, int unitBit)
+        {
+            int index = 0;
+            while (index < 8 && 1 << index != unitBit) index++;
+            return ((IList)Game.Get(hud, "ReadyQueue")).Contains(index) && !((IList)Game.Get(hud, "InputFinishList")).Contains(index);
+        }
+
+        /// <summary>What it costs this person, as the game's own menu works it out.</summary>
+        static int Cost(object player, object action)
+        {
+            int mp = Game.Int(Game.Get(action, "MP"));
+            if ((Game.Int(Game.Get(action, "Type")) & SummonType) != 0 && Game.Int(Game.Static("battle", "GARNET_SUMMON_FLAG")) != 0) mp *= 4;
+            return mp * Game.Int(Game.Get(player, "mpCostFactor")) / 100;
+        }
+
+        static string Kind(int script) { return script == SpellScript ? "spell" : script == SummonScript ? "summon" : script == SwordMagicScript ? "sword" : null; }
 
         static bool CanSteal(object player)
         {
@@ -212,27 +280,26 @@ namespace FF9Companion
                     if (from == null && PartyReader.IsItem(item) && Array.IndexOf((int[])Game.Get(PartyReader.Items[item], "ability"), id) >= 0) from = item;
                 if (from == null) return;
             }
-            json.Open().Add("name", PartyReader.AbilityName(id)).Add("elements", elements).Add("power", power).Add("mp", Game.Int(Game.Get(action, "MP")));
+            json.Open().Add("name", PartyReader.AbilityName(id)).Add("elements", elements).Add("power", power).Add("mp", Cost(player, action));
+            string kind = Kind(Game.Int(Game.Get(effect, "ScriptId")));
+            if (kind != null) json.Add("kind", kind);
             if (from != null) json.Add("from", PartyReader.ItemName(from)).Add("icon", PartyReader.Icon(PartyReader.Items[from]));
             json.Close();
         }
 
-        /// <summary>The monster's Tetra Master card, found by its name in the player's own language, or -1.</summary>
-        static int CardOf(string enemy, string language)
+        /// <summary>The monsters' Tetra Master cards by name, in the player's own language.</summary>
+        static IEnumerable Cards(string language)
         {
-            if (cards == null || cardsLanguage != language)
+            if (cards != null && cardsLanguage == language) yield break;
+            Dictionary<string, int> found = new Dictionary<string, int>();
+            for (int i = 0; i < MonsterCards; i++)
             {
-                Dictionary<string, int> found = new Dictionary<string, int>();
-                for (int i = 0; i < MonsterCards; i++)
-                {
-                    string name = Game.Clean(Game.Call("Assets.Sources.Scripts.UI.Common.FF9TextTool", "CardName", Game.EnumOf("Memoria.Data.TetraMasterCardId", i)));
-                    if (name.Length > 0) found[name] = i;
-                }
-                cards = found;
-                cardsLanguage = language;
+                string name = Game.Clean(Game.Call("Assets.Sources.Scripts.UI.Common.FF9TextTool", "CardName", Game.EnumOf("Memoria.Data.TetraMasterCardId", i)));
+                if (name.Length > 0) found[name] = i;
+                if (i % CardStep == 0) yield return null;
             }
-            int card;
-            return cards.TryGetValue(enemy, out card) ? card : -1;
+            cards = found;
+            cardsLanguage = language;
         }
     }
 }

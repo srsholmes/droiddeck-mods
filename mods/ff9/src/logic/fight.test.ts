@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { tipFor } from "../data/tips.ts";
 import type { Battle, Enemy, Fighter } from "../protocol.ts";
-import { bestMove, focus, plan } from "./fight.ts";
+import { bestMove, damage, focus, groups, hold, plan } from "./fight.ts";
 
 const enemy = (over: Partial<Enemy>): Enemy => ({
   id: 16,
@@ -37,11 +37,95 @@ const battle = (over: Partial<Battle>): Battle => ({
   ...over,
 });
 
-test("the strongest affordable move against a weakness", () => {
+test("a move whose damage is not known: the strongest affordable one", () => {
   expect(bestMove(battle({}), enemy({}))?.move.name).toBe("Blizzara");
   expect(bestMove(battle({ party: [{ ...vivi, mp: 8 }] }), enemy({}))?.move.name).toBe("Blizzard");
   expect(bestMove(battle({ party: [{ ...vivi, up: false }] }), enemy({}))).toBeUndefined();
   expect(bestMove(battle({}), enemy({ weak: [] }))).toBeUndefined();
+});
+
+// The fight on the Thor that suggested Shiva: party and enemy as the game had them.
+const serpion = enemy({ name: "Serpion", level: 8, hp: 397, maxHp: 397, defence: 10, magicDefence: 11 });
+const blizzard = { name: "Blizzard", elements: ["Ice" as const], power: 14, mp: 6, kind: "spell" as const };
+const blizzara = { ...blizzard, name: "Blizzara", power: 29, mp: 12 };
+const blizzaga = { ...blizzard, name: "Blizzaga", power: 72, mp: 24 };
+const shiva = { name: "Shiva", elements: ["Ice" as const], power: 36, mp: 24, kind: "summon" as const };
+const mage = person({ level: 34, mp: 181, magic: 40, ready: true, moves: [blizzard, blizzara, blizzaga] });
+const dagger = person({ id: 2, name: "Dagger", level: 32, mp: 184, magic: 38, ready: true, moves: [shiva] });
+const knight = person({
+  id: 3,
+  name: "Steiner",
+  mp: 60,
+  strength: 40,
+  weaponPower: 46,
+  ready: true,
+  moves: [{ name: "Blizzard Sword", elements: ["Ice"], power: 5, mp: 6, kind: "sword" }],
+});
+const pick = (party: Fighter[], against: Enemy, over: Partial<Battle> = {}) => bestMove(battle({ party, ...over }), against)?.move.name;
+
+test("damage follows the game's rule", () => {
+  expect(damage(mage, blizzara, serpion)).toBe(40 * (29 - 11) * 1.5);
+  expect(damage(dagger, shiva, serpion)).toBe(38 * (36 - 11)); // half more for the weakness, a third less for the short show
+  expect(damage(knight, knight.moves[0]!, serpion)).toBe(40 * (46 + 5 - 10) * 1.5);
+  expect(damage(mage, blizzard, enemy({ magicDefence: 200 }))).toBe(60); // never less than one point of power
+  expect(damage(mage, { ...blizzard, kind: undefined }, serpion)).toBeUndefined();
+  expect(damage(mage, blizzard, enemy({}))).toBeUndefined();
+});
+
+test("the cheapest move that is good enough", () => {
+  expect(pick([mage, dagger], serpion)).toBe("Blizzara");
+  expect(pick([mage, dagger], { ...serpion, hp: 100 })).toBe("Blizzard");
+  expect(pick([mage, dagger], { ...serpion, hp: 3000 })).toBe("Blizzaga");
+});
+
+test("in an ordinary fight a summon has to save more than one turn", () => {
+  const weak = { ...mage, moves: [blizzard] };
+  const small = { ...serpion, hp: 340 }; // two Blizzards, or one Shiva
+  expect(pick([weak, dagger], small)).toBe("Blizzard");
+  expect(pick([weak, dagger], { ...serpion, hp: 900 })).toBe("Shiva");
+  expect(pick([weak, dagger], small, { canFlee: false })).toBe("Shiva");
+  expect(pick([dagger], serpion)).toBe("Shiva");
+});
+
+test("whoever is ready goes first, when their move is as good", () => {
+  const other = { ...mage, id: 6, name: "Eiko" };
+  const who = (party: Fighter[]) => bestMove(battle({ party }), serpion)?.who.name;
+  expect(who([{ ...mage, ready: false }, other])).toBe("Eiko");
+  expect(who([mage, { ...other, ready: false }])).toBe("Vivi");
+  expect(who([{ ...mage, ready: false }, dagger])).toBe("Vivi");
+});
+
+test("magic swords need Vivi able to act", () => {
+  expect(pick([knight, { ...mage, moves: [] }], serpion)).toBe("Blizzard Sword");
+  expect(pick([knight, { ...mage, moves: [], canAct: false }], serpion)).toBeUndefined();
+  expect(pick([knight], serpion)).toBeUndefined();
+});
+
+test("a known good move beats one whose damage is not known", () => {
+  const plain = { name: "Ice Brand", elements: ["Ice" as const], power: 0, mp: 0, weapon: true as const };
+  expect(pick([{ ...knight, moves: [plain] }, mage], serpion)).toBe("Ice Brand");
+  expect(pick([{ ...knight, weaponPower: undefined, moves: [plain] }, mage], serpion)).toBe("Blizzara");
+});
+
+test("keeps the last enemies while the game hides them all", () => {
+  const seen = battle({ enemies: [serpion] });
+  const empty = battle({ enemies: [], party: [dagger] });
+  expect(hold(seen, empty)).toEqual({ ...empty, enemies: [serpion] });
+  expect(hold(hold(seen, empty), empty).enemies).toEqual([serpion]);
+  expect(hold(seen, battle({ enemies: [enemy({})] })).enemies[0]?.name).toBe("Fang");
+  expect(hold(seen, { ...empty, scene: "Y" }).enemies).toEqual([]);
+  expect(hold(undefined, empty).enemies).toEqual([]);
+});
+
+test("one button for enemies that are the same, numbers once one is robbed", () => {
+  const second = { ...serpion, id: 32, hp: 20 };
+  const robbed = { ...serpion, id: 64, steals: [{ rate: 256 }] };
+  expect(groups([serpion, second])).toEqual([{ ids: [16, 32], name: "Serpion", label: "Serpion" }]);
+  expect(groups([serpion, second, robbed, enemy({ id: 128 })]).map((g) => [g.label, g.ids])).toEqual([
+    ["Serpion 1", [16, 32]],
+    ["Serpion 2", [64]],
+    ["Fang", [128]],
+  ]);
 });
 
 test("someone who cannot act is never told to", () => {

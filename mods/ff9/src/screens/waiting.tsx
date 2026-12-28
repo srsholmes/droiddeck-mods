@@ -12,7 +12,7 @@ export function WaitingScreen({ found }: { found: Found | null }) {
     return (
       <Steps
         title="Turn it on once"
-        text="Memoria is here. One tick is missing."
+        text="Memoria has this companion switched off."
         steps={["Open the FF9 launcher", "Open Mod Manager", "Tick DroidDeck Companion", "Press Play"]}
         here={2}
       />
@@ -31,7 +31,7 @@ export function WaitingScreen({ found }: { found: Found | null }) {
       <Steps
         title="Memoria is missing"
         text="This companion runs inside the Memoria mod."
-        steps={["Install Memoria", "Tick DroidDeck Companion", "Press Play"]}
+        steps={["Install Memoria", "Open the FF9 launcher", "Press Play"]}
         here={0}
       />
     );

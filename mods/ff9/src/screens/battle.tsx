@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useCell } from "../art.tsx";
 import { tipFor } from "../data/tips.ts";
-import { focus, isBoss, plan, type BestMove } from "../logic/fight.ts";
+import { focus, groups, isBoss, plan, type BestMove } from "../logic/fight.ts";
 import { odds, stealLands, type Loot } from "../logic/steal.ts";
 import { Backdrop, Bar, Glove, ItemIcon, Mark, Portrait, Stone } from "../parts.tsx";
 import type { Battle, Element, Enemy } from "../protocol.ts";
@@ -22,6 +22,7 @@ export function BattleScreen({ battle }: { battle: Battle }) {
   const [held, setHeld] = useState<number | null>(null);
   const { advice, story } = useSettings();
   const enemy = focus(battle, held);
+  const card = useCell("cards.png", enemy?.card === undefined ? undefined : `card_${String(enemy.card).padStart(2, "0")}`);
   const lead = battle.party.find((f) => f.thief) ?? battle.party[0];
   if (!enemy)
     return (
@@ -38,22 +39,30 @@ export function BattleScreen({ battle }: { battle: Battle }) {
   const waiting = !thief && battle.party.find((f) => f.thief && f.up);
   const cardOdds = (l: Loot) => (thief ? oddsOf(l, lands) : waiting ? `${waiting.name} can't act` : "Can be stolen");
   const rest = hero === "steal" ? others : loot;
+  const crowd = groups(battle.enemies);
+  const shown = crowd.find((g) => g.ids.includes(enemy.id));
+  // Without a picture of the enemy there is room for the Trance gauges next to its name.
+  const pictured = !!enemy.face || !!card;
+  const below = pictured && crowd.length === 1;
   const text = advice === "facts" ? undefined : (story === "all" && tip?.spoiler) || tip?.text;
   return (
     <main className="relative isolate flex h-full flex-col gap-1.5 overflow-hidden p-2">
       <Backdrop who={lead?.id ?? 0} dim={0.62} />
-      <Header enemy={enemy} boss={isBoss(battle, enemy)} />
-      {battle.enemies.length > 1 && (
+      <Header enemy={enemy} count={shown?.ids.length ?? 1} boss={isBoss(battle, enemy)} card={card}>
+        {!pictured && <Trance battle={battle} place="header" />}
+      </Header>
+      {crowd.length > 1 && (
         <nav className="flex shrink-0 gap-1.5">
-          {battle.enemies.map((e) => (
+          {crowd.map((g) => (
             <button
-              key={e.id}
+              key={g.ids[0]}
               type="button"
-              aria-pressed={e.id === enemy.id}
-              onClick={() => setHeld(e.id === held ? null : e.id)}
+              aria-pressed={g === shown}
+              onClick={() => setHeld(g === shown && held !== null ? null : (g.ids[0] ?? null))}
               className="pick h-11 min-w-0 flex-1 truncate px-2"
             >
-              {e.name}
+              {g.label}
+              {g.ids.length > 1 && ` × ${g.ids.length}`}
             </button>
           ))}
         </nav>
@@ -72,23 +81,33 @@ export function BattleScreen({ battle }: { battle: Battle }) {
           ))}
         </div>
       )}
-      <div className="flex shrink-0 gap-1.5 portrait:flex-col">
-        {text && (
-          <Stone className="min-w-0 flex-[3]">
-            <div className="px-4 py-1.5">
-              <Mark kind="guide" />
-              <p className="text-[19px]">{text}</p>
-            </div>
-          </Stone>
-        )}
-        {battle.enemies.length === 1 && <Trance battle={battle} wide={!text} />}
-      </div>
+      {(text || below) && (
+        <div className="flex shrink-0 gap-1.5 portrait:flex-col">
+          {text && (
+            <Stone className="min-w-0 flex-[3]">
+              <div className="px-4 py-1.5">
+                <Mark kind="guide" />
+                <p className="text-[19px]">{text}</p>
+              </div>
+            </Stone>
+          )}
+          {below && <Trance battle={battle} place={text ? "corner" : "row"} />}
+        </div>
+      )}
     </main>
   );
 }
 
-function Header({ enemy, boss }: { enemy: Enemy; boss: boolean }) {
-  const card = useCell("cards.png", enemy.card === undefined ? undefined : `card_${String(enemy.card).padStart(2, "0")}`);
+interface HeaderProps {
+  enemy: Enemy;
+  /** How many just like it there are. */
+  count: number;
+  boss: boolean;
+  card: ReturnType<typeof useCell>;
+  children: ReactNode;
+}
+
+function Header({ enemy, count, boss, card, children }: HeaderProps) {
   const words = (elements: Element[]) =>
     elements.map((e, i) => (
       <span key={e} style={{ color: COLOURS[e] }}>
@@ -119,7 +138,9 @@ function Header({ enemy, boss }: { enemy: Enemy; boss: boolean }) {
         <h1 className={`font-display leading-none ${enemy.name.length > 13 ? "text-[27px]" : enemy.name.length > 9 ? "text-[34px]" : "text-[44px]"}`}>
           {enemy.name}
         </h1>
-        <p className="mt-0.5 text-[19px] font-medium text-muted">Level {enemy.level} · Game data</p>
+        <p className="mt-0.5 text-[19px] font-medium text-muted">
+          {count > 1 && `${count} of them · `}Level {enemy.level} · Game data
+        </p>
         {enemy.weak.length > 0 ? (
           <p className="mt-1 text-[26px] leading-tight">
             <span className="text-[19px] font-medium text-muted">Weak to </span>
@@ -145,6 +166,7 @@ function Header({ enemy, boss }: { enemy: Enemy; boss: boolean }) {
           )}
         </p>
       </div>
+      {children}
     </header>
   );
 }
@@ -178,13 +200,14 @@ function MoveNow({ best: { who, move } }: { best: BestMove }) {
       <div className="flex items-center gap-3 py-2 pl-[58px] pr-4">
         <Portrait face={who.face} name={who.name} className="h-[84px] w-[68px]" ring={11} />
         <div className="min-w-0 flex-1">
-          <p className="text-[18px] font-medium text-muted">Best move now</p>
+          <p className="truncate text-[18px] font-medium text-muted">{who.ready === false ? `Best move, once ${who.name} is ready` : "Best move now"}</p>
           <p className={`truncate font-display leading-tight ${move.name.length > 13 ? "text-[26px]" : "text-[36px] portrait:text-[29px]"}`}>
             {move.weapon ? "Attack" : move.name}
           </p>
-          <p className="text-[20px] font-medium text-muted">
+          <p className="truncate text-[20px] font-medium text-muted">
             {who.name}
-            {move.weapon ? `, with ${move.name}` : move.from ? `, from ${move.from}` : `, ${move.mp} MP`}
+            {move.weapon ? `, with ${move.name}` : `, ${move.mp} MP`}
+            {move.from && `, from ${move.from}`}
           </p>
         </div>
         <ItemIcon icon={move.icon} className="h-[68px] w-[68px] portrait:hidden" />
@@ -209,17 +232,19 @@ function StealCard({ loot, odds, tight }: { loot: Loot; odds: string; tight: boo
 
 const FULL_TRANCE = 255;
 
-function Trance({ battle, wide }: { battle: Battle; wide: boolean }) {
+/** "header": beside the enemy's name. "row": a line of its own. "corner": next to a tip. */
+function Trance({ battle, place }: { battle: Battle; place: "header" | "row" | "corner" }) {
   const people = battle.party.filter((f) => f.trance !== undefined);
   if (!people.length) return null;
+  const row = place === "row";
   return (
-    <Stone className={wide ? "flex-1" : "shrink-0"}>
-      <div className={`flex h-full items-center justify-center px-3 py-1.5 ${wide ? "gap-4" : "flex-col gap-0.5"}`}>
-        <p className={`font-medium text-muted ${wide ? "" : "text-[17px]"}`}>Trance</p>
+    <Stone className={row ? "flex-1" : "shrink-0"}>
+      <div className={`flex h-full items-center justify-center px-3 py-1.5 ${row ? "gap-4" : "flex-col gap-0.5"}`}>
+        <p className={`font-medium text-muted ${row ? "" : "text-[17px]"}`}>Trance</p>
         <div className="flex gap-2">
           {people.map((f) => (
             <div key={f.id} className={`w-10 ${f.up ? "" : "opacity-40 grayscale"}`}>
-              <Portrait face={f.face} name={f.name} className={wide ? "h-11 w-10" : "h-9 w-10"} ring={6} />
+              <Portrait face={f.face} name={f.name} className={place === "corner" ? "h-9 w-10" : "h-11 w-10"} ring={6} />
               <Bar trance label={`Trance, ${f.name}`} value={f.trance ?? 0} max={FULL_TRANCE} />
             </div>
           ))}

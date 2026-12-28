@@ -151,17 +151,19 @@ namespace FF9Companion
         public static readonly string[] Battle =
         {
             "FF9StateSystem|Battle", "BattleStateSystem|FF9Battle", "FF9StateBattleSystem|btl_phase", "FF9StateBattleSystem|btl_scene",
-            "FF9StateBattleSystem|EnumerateBattleUnits", "BTL_SCENE|Info", "BTL_SCENE|nameIdentifier", "BTL_SCENE_INFO|Runaway",
+            "FF9StateBattleSystem|EnumerateBattleUnits", "BTL_SCENE|Info", "BTL_SCENE|nameIdentifier", "BTL_SCENE_INFO|Runaway", "BTL_SCENE_INFO|NoMagical", "FF9StateBattleSystem|cur_cmd",
+            "UIManager|Battle", "BattleHUD|ReadyQueue", "BattleHUD|InputFinishList",
             "Memoria.BattleUnit|Id", "Memoria.BattleUnit|IsPlayer", "Memoria.BattleUnit|IsTargetable", "Memoria.BattleUnit|IsDisappear", "Memoria.BattleUnit|Name",
             "Memoria.BattleUnit|Level", "Memoria.BattleUnit|Will", "Memoria.BattleUnit|CurrentHp", "Memoria.BattleUnit|MaximumHp", "Memoria.BattleUnit|CurrentMp",
+            "Memoria.BattleUnit|Strength", "Memoria.BattleUnit|Magic", "Memoria.BattleUnit|WeaponPower", "Memoria.BattleUnit|PhysicalDefence", "Memoria.BattleUnit|MagicDefence",
             "Memoria.BattleUnit|HasTrance", "Memoria.BattleUnit|Trance", "Memoria.BattleUnit|Player", "Memoria.BattleUnit|Enemy",
             "Memoria.BattleUnit|WeakElement", "Memoria.BattleUnit|AbsorbElement", "Memoria.BattleUnit|GuardElement", "Memoria.BattleUnit|HalfElement", "Memoria.BattleUnit|WeaponElement",
             "Memoria.BattleUnit|ResistStatus", "Memoria.BattleUnit|CurrentStatus", "Memoria.BattleUnit|PermanentStatus",
             "Memoria.BattleEnemy|StealableItems", "Memoria.BattleEnemy|StealableItemRates",
-            "PLAYER|PresetId", "PLAYER|saExtended", "FF9StateGlobal|GetPlayer",
+            "PLAYER|PresetId", "PLAYER|mpCostFactor", "battle|GARNET_SUMMON_FLAG", "PLAYER|saExtended", "FF9StateGlobal|GetPlayer",
             "Memoria.Database.CharacterCommands|CommandSets", "Memoria.Data.CharacterCommandSet|Regular",
             "FF9.ff9abil|_FF9Abil_PaData", "Memoria.Data.CharacterAbility|Id", "Memoria.Data.CharacterAbility|IsPassive", "FF9.ff9abil|GetActionAbility",
-            "AA_DATA|Ref", "AA_DATA|MP", "AA_DATA|Info", "AA_DATA|Category", "BTL_REF|Power", "BTL_REF|Elements", "BattleCommandInfo|DefaultAlly",
+            "AA_DATA|Ref", "AA_DATA|MP", "AA_DATA|Info", "AA_DATA|Category", "AA_DATA|Type", "BTL_REF|ScriptId", "BTL_REF|Power", "BTL_REF|Elements", "BattleCommandInfo|DefaultAlly",
             "Memoria.Configuration+Hacks|StealingAlwaysWorks", Text + "|CardName",
         };
 

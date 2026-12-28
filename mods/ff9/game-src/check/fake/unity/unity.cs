@@ -27,8 +27,10 @@ namespace UnityEngine
     public class RenderTexture : Texture
     {
         public static RenderTexture active { get; set; }
-        public static RenderTexture GetTemporary(int w, int h, int d, RenderTextureFormat f) => new() { width = w, height = h };
-        public static void ReleaseTemporary(RenderTexture t) { }
+        public static int Open;
+        public static RenderTexture GetTemporary(int w, int h, int d, RenderTextureFormat f) { Open++; return new() { width = w, height = h }; }
+        public static void ReleaseTemporary(RenderTexture t) => Open--;
+        public bool IsCreated() => Data != null;
     }
     public static class Graphics
     {
@@ -41,16 +43,31 @@ namespace UnityEngine
     }
     public class Texture2D : Texture
     {
-        public Texture2D(int w, int h, TextureFormat f, bool mips) { width = w; height = h; }
-        public void ReadPixels(Rect r, int x, int y) => Data = (Color32[])RenderTexture.active.Data.Clone();
-        public Color32[] GetPixels32() => Data;
+        /// <summary>How this pretend graphics driver treats a part of a picture; real ones differ.</summary>
+        public enum Parts { FromBottom, FromTop, Ignored }
+        public static Parts Driver;
+        public static int LargestRead;
+        public Texture2D(int w, int h, TextureFormat f, bool mips) { width = w; height = h; Data = new Color32[w * h]; }
+        public void ReadPixels(Rect r, int x, int y)
+        {
+            var from = RenderTexture.active;
+            int w = (int)r.width, h = (int)r.height, left = (int)r.x, bottom = Driver == Parts.FromTop ? from.height - (int)r.y - h : (int)r.y;
+            if (Driver == Parts.Ignored) left = bottom = 0;
+            LargestRead = Math.Max(LargestRead, w * h);
+            for (int row = 0; row < h; row++) Array.Copy(from.Data, (bottom + row) * from.width + left, Data, (y + row) * width + x, w);
+        }
+        public void SetPixels32(Color32[] colors) => Data = (Color32[])colors.Clone();
+        public void Apply() { }
+        public Color32[] GetPixels32() => (Color32[])Data.Clone();
     }
     public class Sprite : Object { public Rect textureRect { get; set; } public Texture2D texture { get; set; } }
     public static class Resources
     {
         public static readonly Dictionary<string, Sprite> Known = new();
-        public static Object Load(string path, Type type) => Known.TryGetValue(path, out var s) ? s : null;
+        public static ResourceRequest LoadAsync(string path, Type type) => new() { asset = Known.TryGetValue(path, out var s) ? s : null };
     }
+    public class AsyncOperation { int asked; public bool isDone => ++asked > 2; }
+    public class ResourceRequest : AsyncOperation { public Object asset { get; set; } }
     public static class Time { public static float realtimeSinceStartup { get; set; } }
     public static class Application { public static string loadedLevelName { get; set; } }
 }

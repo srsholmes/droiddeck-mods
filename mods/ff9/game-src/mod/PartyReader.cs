@@ -10,7 +10,7 @@ namespace FF9Companion
     {
         const string Text = "Assets.Sources.Scripts.UI.Common.FF9TextTool";
         const string Abil = "FF9.ff9abil";
-        const int GearSlots = 5, MaxSpares = 3;
+        const int GearSlots = 5, MaxSpares = 3, BagStep = 8;
 
         public static IDictionary Items { get { return (IDictionary)Game.Static("ff9item", "_FF9Item_Data"); } }
 
@@ -63,15 +63,17 @@ namespace FF9Companion
 
         public static bool Knows(object player, int ability) { return Game.Bool(Game.Call(Abil, "FF9Abil_IsMaster", player, ability)); }
 
-        public static string Read()
+        /// <summary>Every yield is a place where the game may draw a frame before the rest is read.</summary>
+        public static IEnumerable Read(JsonText json)
         {
-            JsonText json = new JsonText().Open().List("members");
+            json.Open().List("members");
             IList bag = (IList)Game.Get(State, "item");
-            foreach (object player in Members()) Member(json, player, bag);
-            return json.EndList().Close().ToString();
+            foreach (object player in Members())
+                foreach (object pause in Member(json, player, bag)) yield return pause;
+            json.EndList().Close();
         }
 
-        static void Member(JsonText json, object player, IList bag)
+        static IEnumerable Member(JsonText json, object player, IList bag)
         {
             json.Open()
                 .Add("id", Game.Int(Game.Get(player, "Index")))
@@ -80,15 +82,23 @@ namespace FF9Companion
                 .Add("level", Game.Int(Game.Get(player, "level")))
                 .Add("learns", Game.Bool(Game.Call(Abil, "FF9Abil_HasAp", player)));
 
+            yield return null;
             json.List("gear");
             List<object> gear = Gear(player);
-            for (int slot = 0; slot < gear.Count; slot++) if (IsItem(gear[slot])) Piece(json, player, gear[slot], slot, false);
+            for (int slot = 0; slot < gear.Count; slot++)
+            {
+                if (IsItem(gear[slot])) Piece(json, player, gear[slot], slot, false);
+                yield return null;
+            }
             json.EndList().List("spares");
             ulong mask = Convert.ToUInt64(Game.Call("ff9feqp", "GetCharacterEquipMask", player));
             int spares = 0;
-            foreach (object owned in bag)
+            // By number: the player may use something up between two frames.
+            for (int i = 0; i < bag.Count && spares < MaxSpares; i++)
             {
-                if (spares == MaxSpares) break;
+                if (i % BagStep == BagStep - 1) yield return null;
+                if (i >= bag.Count) break;
+                object owned = bag[i];
                 if (owned == null || Game.Int(Game.Get(owned, "count")) <= 0) continue;
                 object id = Game.Get(owned, "id");
                 if (!IsItem(id) || gear.Contains(id)) continue;
@@ -99,6 +109,7 @@ namespace FF9Companion
                 if (!useful) continue;
                 Piece(json, player, id, SlotOf(data), true);
                 spares++;
+                yield return null;
             }
             json.EndList().Close();
         }

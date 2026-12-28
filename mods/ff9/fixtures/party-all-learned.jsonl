@@ -1,4 +1,4 @@
-{"t": "hello", "v": 1, "session": "s1", "seq": 1, "mod": "0.1.1", "mods": ["DroidDeckCompanion", "MoguriMain", "MoguriVideo"]}
+{"t": "hello", "v": 1, "session": "s1", "seq": 1, "mod": "0.1.2", "mods": ["DroidDeckCompanion", "MoguriMain", "MoguriVideo"]}
 {"t": "status", "v": 1, "session": "s1", "seq": 2, "screen": "field", "party": "ok", "battle": "ok", "art": "ok", "slowestMs": 2, "language": "US"}
 {"t": "party", "v": 1, "session": "s1", "seq": 3, "members": [{"id": 5, "name": "Quina", "face": "face05", "level": 10, "learns": true, "gear": [{"name": "Fork", "icon": "11_00", "slot": 0, "teaches": [{"name": "High Tide", "ap": 15, "max": 15, "known": true}]}], "spares": [{"name": "Leather Hat", "icon": "15_08", "slot": 1, "teaches": [{"name": "Fire Killer", "ap": 0, "max": 20, "known": false}]}]}, {"id": 8, "name": "Beatrix", "face": "face12", "level": 20, "learns": false, "gear": [{"name": "Save the Queen", "icon": "04_00", "slot": 0, "teaches": []}], "spares": []}]}
 {"t": "battle", "v": 1, "session": "s1", "seq": 4, "active": false}

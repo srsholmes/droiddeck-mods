@@ -2,11 +2,11 @@
 
 A DroidDeck bottom-screen companion for the Steam version (app 377840) with [Memoria](https://github.com/Albeoris/Memoria).
 
-**Status: not yet run on the Thor.** Tested on a Mac only: the page with recorded messages, the game part in a small fake game.
+**Status:** 0.1.1 ran on the Thor with Memoria v2026.10.31, Moguri, the 2K videos and the HD chocographs, at 60 fps: title, field, party, world map and an ordinary fight. 0.1.2 changes the reading, the copying of pictures and the advice, and has only run on a Mac so far. Boss fights have not been tried on the Thor.
 
 ## What it shows
 
-- **In a fight:** the enemy, its weaknesses, which ailments work, the best thing left to steal with its odds for one try, your best attack, the Trance gauges.
+- **In a fight:** the enemy, its weaknesses, which ailments work, the best thing left to steal with its odds for one try, the cheapest attack that does the job, the Trance gauges.
 - **Outside a fight:** the ability each person is closest to learning. **Party** shows AP per item and what is safe to swap.
 - **More:** tips and spoilers on or off, and how the connection is doing.
 
@@ -21,8 +21,10 @@ It only reads the game. Saves and the game's own files are never changed.
 
 1. Back up your save and `Memoria.ini`: [docs/device-test.md](docs/device-test.md), step 1.
 2. Import `ff9-<version>.ddcompanion` in DroidDeck and turn it on for Final Fantasy IX.
-3. Open the FF9 launcher, then **Mod Manager**, and tick **DroidDeck Companion**. This is needed once.
-4. Press Play. On the first start the pictures are copied from your own game; that takes about 20 seconds.
+3. Start the game. Memoria's launcher finds the companion and switches it on by itself.
+4. Press Play. On the first start the pictures are copied from your own game, a little at a time; the page fills in over the first half minute.
+
+If the page says **Turn it on once**, the companion is switched off in Memoria: tick **DroidDeck Companion** in the launcher's **Mod Manager**.
 
 ## Undo
 

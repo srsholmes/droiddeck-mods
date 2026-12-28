@@ -5,6 +5,10 @@ import { change, useSettings } from "../settings.ts";
 
 const STATE = { waiting: "Not yet", ok: "Working", off: "Off" } as const;
 
+/** What it takes from a frame: "0.4 ms, worst 6". */
+const time = (averageUs?: number, slowestMs?: number) =>
+  slowestMs === undefined ? "Not yet" : averageUs === undefined ? `Up to ${slowestMs} ms` : `${(averageUs / 1000).toFixed(1)} ms, worst ${slowestMs}`;
+
 /** Settings, and how far the game side got: the first thing to look at when something is missing. */
 export function MoreScreen() {
   const settings = useSettings();
@@ -16,8 +20,8 @@ export function MoreScreen() {
     ["Party", STATE[status?.party ?? "waiting"]],
     ["Fights", STATE[status?.battle ?? "waiting"]],
     ["Pictures", status?.art === "off" ? "Off" : art ? `${art.ready.length} of ${art.total}` : "Not yet"],
-    ["Slowest read", status ? `${status.slowestMs} ms` : "Not yet"],
-    ["Slowest picture", status?.slowestArtMs === undefined ? "Not yet" : `${status.slowestArtMs} ms`],
+    ["Reading", time(status?.averageUs, status?.slowestMs)],
+    ["Copying", time(status?.averageArtUs, status?.slowestArtMs)],
   ];
   return (
     <main className="relative isolate flex h-full flex-col gap-1.5 overflow-y-auto p-2">

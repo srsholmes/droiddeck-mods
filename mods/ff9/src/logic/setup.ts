@@ -14,7 +14,7 @@ export type Stage =
   | { kind: "waiting" }
   /** Memoria is not installed here. */
   | { kind: "no-memoria" }
-  /** Our folder is not ticked in the launcher's Mod Manager. */
+  /** Not in Memoria's list. Its launcher adds a new mod by itself, so the player unticked it, or never opened the launcher. */
   | { kind: "tick" }
   /** Steam put the original files back. */
   | { kind: "unpatched" };

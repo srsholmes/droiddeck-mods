@@ -1,7 +1,9 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Notice } from "@mods/ui";
 import { ArtProvider, usePicture } from "./art.tsx";
 import { useLink, useTopic } from "./companion.ts";
+import { hold } from "./logic/fight.ts";
+import type { Battle } from "./protocol.ts";
 import { AbilitiesScreen } from "./screens/abilities.tsx";
 import { BattleScreen } from "./screens/battle.tsx";
 import { MoreScreen } from "./screens/more.tsx";
@@ -26,10 +28,10 @@ function Screens() {
   const heard = useTopic("hello") !== undefined;
   const found = useFound(link === "waiting");
   const [tab, setTab] = useState<Tab>("now");
-  const battle = useTopic("battle");
+  const battle = useHeldFight();
   const party = useTopic("party");
   const status = useTopic("status");
-  const fighting = battle?.active === true;
+  const fighting = battle !== undefined;
   // A tapped tab holds until the next fight.
   useEffect(() => {
     if (fighting) setTab("now");
@@ -58,6 +60,14 @@ function Screens() {
       {lost && <p className="absolute inset-x-0 bottom-0 z-20 bg-danger p-2 text-center text-[21px]">Lost the game, trying again</p>}
     </div>
   );
+}
+
+/** The running fight, with the last enemies while the game hides them; undefined outside fights. */
+function useHeldFight(): Battle | undefined {
+  const battle = useTopic("battle");
+  const last = useRef<Battle>(undefined);
+  last.current = battle?.active ? hold(last.current, battle) : undefined;
+  return last.current;
 }
 
 const TABS: { key: Tab; label: string; file: string }[] = [

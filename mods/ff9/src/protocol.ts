@@ -33,6 +33,9 @@ const enemy = v.object({
   level: count,
   hp: count,
   maxHp: count,
+  /** Against blows, and against spells. */
+  defence: v.optional(count),
+  magicDefence: v.optional(count),
   /** The game's "Easy Kill" guard, which marks most bosses. */
   easyKill: v.boolean(),
   weak: v.array(element),
@@ -65,7 +68,13 @@ const move = v.object({
   elements: v.array(element),
   /** The game's own power number. 0 for a plain weapon hit. */
   power: count,
+  /** What it costs this person now. */
   mp: count,
+  /**
+   * How the game works out the damage. "sword": Steiner's magic swords, which also need Vivi able to act.
+   * Missing when the move has a rule of its own.
+   */
+  kind: v.optional(v.picklist(["spell", "summon", "sword"])),
   /** The equipped item's own element, used with Attack. */
   weapon: v.optional(v.literal(true)),
   /** The item that lends it, when it is not learned yet. */
@@ -85,6 +94,11 @@ const fighter = v.object({
   /** False when knocked out, or when an ailment such as Stop, Sleep or Petrify takes their turn away. */
   canAct: v.optional(v.boolean()),
   mp: count,
+  strength: v.optional(count),
+  magic: v.optional(count),
+  weaponPower: v.optional(count),
+  /** The gauge is full and no command was given yet. */
+  ready: v.optional(v.boolean()),
   /** 0 to 255. Missing before the character has a Trance gauge. */
   trance: v.optional(count),
   /** Only for someone with the Steal command. */
@@ -114,10 +128,12 @@ export const protocol = defineProtocol({
       party: topicState,
       battle: topicState,
       art: v.picklist(["ok", "off"]),
-      /** Slowest single read since the game started. */
+      /** The most that reading took from one frame since the game started, and the average in millionths of a second. */
       slowestMs: count,
-      /** Slowest single step of copying pictures, which runs outside fights. Missing before the first one. */
+      averageUs: v.optional(count),
+      /** The same for copying pictures, which runs outside fights. Missing before the first one. */
       slowestArtMs: v.optional(count),
+      averageArtUs: v.optional(count),
       /** The game's language symbol, "US", "FR" and so on. */
       language: v.optional(v.string()),
       /** The last thing that went wrong, for a bug report. */

@@ -74,6 +74,14 @@ using (var client = Accept())
     Thread.Sleep(2500);
 }
 List<string> Got(string topic) { lock (lines) return lines.Where(l => Topic(l) == topic).ToList(); }
+
+// DroidDeck is gone: the game must not be read for nobody. The link may need a moment to notice.
+listener.Stop();
+Thread.Sleep(5000);
+FF9TextTool.Asked = 0;
+Run(66, 68);
+Expect(FF9TextTool.Asked == 0, "nothing is read while DroidDeck is away");
+listener.Start();
 Expect(Got("beat").Count > 0, "a heartbeat fills the silence");
 Expect(Got("party").Count == 1, "an unchanged party is sent once");
 Expect(Got("party")[0].Contains("MasterThief \\\"quoted\\\"") && !Got("party")[0].Contains("FEED"), "names are escaped and free of text tags");
@@ -83,6 +91,8 @@ var moves = fight.GetProperty("party")[1].GetProperty("moves").EnumerateArray().
 Expect(moves.Any(m => m.GetProperty("elements")[0].GetString() == "Fire"), "elements read as EffectElement (Memoria up to 2026-10-31)");
 Expect(moves.Any(m => m.GetProperty("elements")[0].GetString() == "Ice" && m.GetProperty("from").GetString() == "IceStaff"), "elements read as ElementSet (Memoria v2026.11.09 and newer), and lent by gear");
 Expect(fight.GetProperty("party").EnumerateArray().All(p => p.GetProperty("canAct").GetBoolean()), "healthy people can act");
+Expect(moves[0].GetProperty("kind").GetString() == "spell" && !moves[1].TryGetProperty("kind", out _), "only a move with a known damage rule says which");
+Expect(!fight.GetProperty("party")[0].GetProperty("ready").GetBoolean() && fight.GetProperty("party")[1].GetProperty("ready").GetBoolean(), "ready means a full gauge and no command given yet");
 Expect(Got("art").Last().Contains("\"done\":true") && new FileInfo($"{folder}/art/items.png").Length > 1000, "pictures were copied");
 Expect(Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Order().SequenceEqual(filesBefore), "no file was created next to the shipped ones");
 if (args.Length > 2)
@@ -100,17 +110,100 @@ using (var client = Accept())
     _ = Task.Run(() => { try { while (reader.ReadLine() is { } line) lock (lines) lines.Add(line); } catch (IOException) { } });
     FakeGame.Mage!.CurrentStatus = BattleStatus.Silence;
     FakeGame.Fighter!.CurrentStatus = BattleStatus.Stop;
-    Run(64, 66);
+    Run(68, 69);
     var hurt = JsonDocument.Parse(Got("battle").Last()).RootElement.GetProperty("party");
     Expect(!hurt[0].GetProperty("canAct").GetBoolean() && hurt[0].GetProperty("up").GetBoolean(), "someone stopped cannot act, but is not knocked out");
     Expect(hurt[1].GetProperty("canAct").GetBoolean() && hurt[1].GetProperty("moves").GetArrayLength() == 0, "a silenced mage has no spells to suggest");
+
+    // A summon hides the enemies, one of them first; then the fight loses one for good.
+    JsonElement[] Foes() => JsonDocument.Parse(Got("battle").Last()).RootElement.GetProperty("enemies").EnumerateArray().ToArray();
+    var game = FF9StateSystem.Battle.FF9Battle;
+    FakeGame.Mage!.CurrentStatus = 0;
+    game.btl_scene.Info.NoMagical = true;
+    game.cur_cmd = new();
+    FakeGame.Foes[0].IsDisappear = true;
+    Run(70, 71);
+    Expect(Foes().Length == 2, "an enemy hidden by a move stays on the page");
+    FakeGame.Foes[1].IsTargetable = false;
+    Run(71, 72);
+    Expect(Foes().Length == 2, "also when all of them are hidden");
+    game.cur_cmd = null;
+    Run(72, 73);
+    Expect(Foes().Length == 2, "and until one can be seen again");
+    FakeGame.Foes[1].IsTargetable = true;
+    Run(73, 74);
+    Expect(Foes().Length == 1 && Foes()[0].GetProperty("name").GetString() == "Mu", "one that stays away after the move is gone");
+    Expect(JsonDocument.Parse(Got("battle").Last()).RootElement.GetProperty("party")[1].GetProperty("moves").GetArrayLength() == 0, "no spells where the fight forbids magic");
+    FakeGame.Foes[1].CurrentHp = 0;
+    Run(74, 75);
+    Expect(Foes().Length == 0, "a beaten enemy is gone");
+
+    // The next fight: same numbers, other enemies. One that was never in sight is not given away.
+    PersistentMode(1);
+    Application.loadedLevelName = "FieldMap";
+    Run(75, 76);
+    Expect(Got("battle").Last().Contains("\"active\":false"), "leaving the fight clears it");
+    FakeGame.Foes[1].CurrentHp = 100;
+    game.cur_cmd = new();
+    PersistentMode(2);
+    Application.loadedLevelName = "BattleMap";
+    Run(76, 77);
+    Expect(Foes().Length == 1, "an enemy hidden since the start is not shown");
+    FakeGame.Foes[0].IsDisappear = false;
+    game.cur_cmd = null;
+
+    // What a move costs: half with the right gear, four times while Dagger cannot concentrate.
+    game.btl_scene.Info.NoMagical = false;
+    FF9StateSystem.Common.FF9.party.member[2].mpCostFactor = 50;
+    FF9.ff9abil.actions[25].Type = 4;
+    battle.GARNET_SUMMON_FLAG = 1;
+    Run(77, 78);
+    int[] costs = JsonDocument.Parse(Got("battle").Last()).RootElement.GetProperty("party")[1].GetProperty("moves").EnumerateArray().Select(m => m.GetProperty("mp").GetInt32()).ToArray();
+    Expect(costs.SequenceEqual([12, 3]), $"MP as the game's menu charges it ({string.Join(", ", costs)})");
+
+    // A slow device: every item name takes longer than a frame's share, so each gets a frame of its own.
+    PersistentMode(1);
+    Application.loadedLevelName = "FieldMap";
+    Run(78, 79);
+    FF9TextTool.SlowMs = 4;
+    int most = 0, before = Got("party").Count;
+    FF9StateSystem.Common.FF9.party.member[0].level++;
+    for (float t = 79; t < 81; t += 0.02f)
+    {
+        FF9TextTool.Asked = 0;
+        Time.realtimeSinceStartup = t;
+        GameLoopManager.Frame();
+        most = Math.Max(most, FF9TextTool.Asked);
+    }
+    Thread.Sleep(100);
+    Expect(most == 1, $"slow reads are spread over frames ({most} at once)");
+    Expect(Got("party").Count == before + 1, "and still arrive whole, once");
+
+    // The bag changes, and then the screen, between two frames of one read.
+    var bag = FF9StateSystem.Common.FF9.item;
+    var had = bag.ToList();
+    FF9TextTool.OnItem = bag.Clear;
+    FF9StateSystem.Common.FF9.party.member[0].level++;
+    Run(81, 82);
+    bag.AddRange(had);
+    before = Got("party").Count;
+    FF9StateSystem.Common.FF9.party.member[0].level++;
+    FF9TextTool.OnItem = () => Application.loadedLevelName = "Title";
+    Run(82, 83);
+    Expect(Got("party").Count == before && !Log().Contains("party error"), "a read is dropped when its screen is gone, without an error");
+    FF9TextTool.OnItem = null;
+    FF9TextTool.SlowMs = 0;
+    Expect(Log().Contains("slowest read so far") && Log().Contains("average") && Log().Contains("reads: slowest"), "the log tells a one-off from a habit");
+
+    PersistentMode(2);
+    Application.loadedLevelName = "BattleMap";
     FakeGame.Fighter!.Broken = true;
-    Run(66, 70);
+    Run(83, 87);
     Expect(GameLoopManager.Listeners == 1 && Log().Contains("battle error 3 of 3") && !Log().Contains("battle error 4"), "a broken topic stops alone after three errors");
     typeof(PersistenSingleton<FF9StateSystem>).GetField("instance", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null, new FF9StateSystem());
     FF9StateSystem.Common.FF9 = null!;
     Memoria.Assets.Localization.CurrentSymbol = null!;
-    Run(70, 75);
+    Run(87, 92);
     Expect(GameLoopManager.Listeners == 1, "a game without state does not throw into Memoria's frame");
     GameLoopManager.End();
 }
@@ -135,8 +228,18 @@ object Field(object on, string name) => on.GetType().GetField(name, BindingFlags
     var logType = type.Assembly.GetType("CompanionKit.LinkLog")!;
     JsonElement Export()
     {
-        var art = Activator.CreateInstance(type, at, "mods", Delegate.CreateDelegate(logType, typeof(FakeGame).GetMethod(nameof(FakeGame.Ignore))!))!;
-        for (int i = 0; i < 60 && !(bool)Field(art, "finished"); i++) { type.GetMethod("Next")!.Invoke(art, null); Thread.Sleep(20); }
+        var art = Activator.CreateInstance(type, at, "mods", Delegate.CreateDelegate(logType, typeof(FakeGame).GetMethod(nameof(FakeGame.Note))!))!;
+        for (int i = 0; i < 20000 && !(bool)Field(art, "finished"); i++)
+        {
+            type.GetMethod("Next")!.Invoke(art, null);
+            if (i % 7 == 0) type.GetMethod("Pause")!.Invoke(art, null); // a fight in between
+            Thread.Sleep(1);
+        }
+        lock (FakeGame.Notes)
+        {
+            Expect((bool)Field(art, "finished") && !FakeGame.Notes.Any(n => n.Contains("skipped")), "every picture was tried, whatever interrupts it");
+            FakeGame.Notes.Clear();
+        }
         return JsonDocument.Parse((string)type.GetMethod("Json")!.Invoke(art, null)!).RootElement;
     }
     string[] Ready(JsonElement a) => a.GetProperty("ready").EnumerateArray().Select(f => f.GetString()!).ToArray();
@@ -148,6 +251,21 @@ object Field(object on, string name) => on.GetType().GetField(name, BindingFlags
     Expect(Ready(second).Contains("paint1.png") && Ready(second).Length == Ready(first).Length + 1 && Ready(second).Distinct().Count() == Ready(second).Length, "the next start copies what was missing");
     Expect(second.GetProperty("total").GetInt32() == 20 && File.GetLastWriteTimeUtc($"{at}/art/items.png") == kept, "and leaves the finished pictures alone");
     Expect(second.GetProperty("sheets").GetArrayLength() == first.GetProperty("sheets").GetArrayLength(), "each sheet is listed once");
+    Expect(RenderTexture.Open == 0, "no graphics memory is kept");
+
+    // Pictures wider than one tile, copied under each kind of driver, must come out the same.
+    var files = new List<byte[]>();
+    foreach (var driver in Enum.GetValues<Texture2D.Parts>())
+    {
+        Texture2D.Driver = driver;
+        Texture2D.LargestRead = 0;
+        at = Copy();
+        Export();
+        files.Add(File.ReadAllBytes($"{at}/art/items.png").Concat(File.ReadAllBytes($"{at}/art/blue.png")).ToArray());
+        if (driver != Texture2D.Parts.Ignored) Expect(Texture2D.LargestRead <= 128 * 128, $"{driver}: never more than one tile at once");
+    }
+    Texture2D.Driver = Texture2D.Parts.FromBottom;
+    Expect(files[0].Length > 2000 && files.All(f => f.SequenceEqual(files[0])), "the same pictures whichever way the driver counts rows");
 }
 
 // A game version without something every topic needs.
@@ -204,7 +322,7 @@ TcpClient Accept()
 }
 void Run(float from, float to)
 {
-    for (float t = from; t < to; t += 0.25f) { Time.realtimeSinceStartup = t; GameLoopManager.Frame(); Thread.Sleep(5); }
+    for (float t = from; t < to; t += 0.05f) { Time.realtimeSinceStartup = t; GameLoopManager.Frame(); Thread.Sleep(1); }
     Thread.Sleep(100);
 }
 void PersistentMode(byte mode) => FakeGame.System.mode = mode;
@@ -214,9 +332,9 @@ static class FakeGame
 {
     public static readonly FF9StateSystem System = new();
     public static BattleUnit? Fighter, Mage;
+    public static BattleUnit[] Foes = [];
     public static readonly List<string> Notes = [];
     public static void Note(string text) { lock (Notes) Notes.Add(text); }
-    public static void Ignore(string text) { }
     public static void Throw() => throw new InvalidOperationException("thrown on purpose");
 
     public static void Fill()
@@ -233,7 +351,7 @@ static class FakeGame
         items[RegularItem.Potion] = new() { ability = [], type = ItemType.Item | ItemType.Usable, shape = 22, color = 8, price = 50 };
         FF9.ff9abil._FF9Abil_PaData[CharacterPresetId.Zidane] = [new() { Id = 192 + 24, Ap = 40 }];
         FF9.ff9abil._FF9Abil_PaData[CharacterPresetId.Vivi] = [new() { Id = 25, Ap = 25 }, new() { Id = 29, Ap = 30 }];
-        FF9.ff9abil.actions[25] = new() { MP = 6, Category = 2, Ref = { Power = 14, Elements = EffectElement.Fire } };
+        FF9.ff9abil.actions[25] = new() { MP = 6, Category = 2, Ref = { ScriptId = 9, Power = 14, Elements = EffectElement.Fire } };
         FF9.ff9abil.actions[29] = new() { MP = 6, Category = 2, Ref = { Power = 14, Elements = new ElementSet { ElementToken.Cold } } };
         CharacterCommands.CommandSets[CharacterPresetId.Zidane] = new() { Regular = [BattleCommandId.Attack, BattleCommandId.Steal] };
         CharacterCommands.CommandSets[CharacterPresetId.Vivi] = new() { Regular = [BattleCommandId.Attack] };
@@ -253,12 +371,15 @@ static class FakeGame
         battle.btl_scene.nameIdentifier = "BSC_TEST";
         battle.btl_scene.Info.Runaway = true;
         Fighter = new() { player = zidane, Id = 1, Name = "Zidane", Level = 12 };
-        battle.units =
+        UIManager.Battle.ReadyQueue.AddRange([0, 1]);
+        UIManager.Battle.InputFinishList.Add(0);
+        Foes =
         [
-            Fighter, Mage = new() { player = vivi, Id = 2, Name = "Vivi", Level = 11 },
             new() { Id = 16, Name = "Fang", Level = 5, WeakElement = EffectElement.Cold, ResistStatus = BattleStatus.Stop,
                 Enemy = new() { StealableItems = [RegularItem.Potion, RegularItem.LeatherHat, RegularItem.NoItem, RegularItem.NoItem], StealableItemRates = [256, 64, 16, 1] } },
+            new() { Id = 32, Name = "Mu", Level = 4, Enemy = new() { StealableItems = [RegularItem.Potion, RegularItem.NoItem, RegularItem.NoItem, RegularItem.NoItem], StealableItemRates = [256, 64, 16, 1] } },
         ];
+        battle.units = [Fighter, Mage = new() { player = vivi, Id = 2, Name = "Vivi", Level = 11 }, .. Foes];
 
         UIAtlas Atlas(params string[] names)
         {
@@ -269,6 +390,7 @@ static class FakeGame
         }
         FF9UIDataTool.GrayAtlas = Atlas("dialog_bg", "dialog_frame_timer", "dialog_frame_info");
         FF9UIDataTool.BlueAtlas = Atlas("dialog_bg");
+        FF9UIDataTool.BlueAtlas.sprites["dialog_bg"] = new() { name = "dialog_bg", x = 10, y = 6, width = 200, height = 170 };
         FF9UIDataTool.IconAtlas = Atlas("cursor_hand_choice", "icon_world_map", "icon_equip_1", "ap_bar_complete_star", "item01_00", "item10_05", "item14_09", "item22_08");
         FF9UIDataTool.FaceAtlas = Atlas("face00", "face01", "face02");
         FF9UIDataTool.QuadMistImageAtlas = Atlas("something_else");

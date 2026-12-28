@@ -19,8 +19,8 @@ export function AbilitiesScreen({ members }: { members: Member[] }) {
   const done = finished(member);
   return (
     <main className="relative isolate flex h-full flex-col gap-1.5 p-2">
-      <Backdrop who={member.id} dim={0.35} />
-      <nav className="flex h-[128px] shrink-0 items-end justify-center gap-2">
+      <Backdrop who={member.id} dim={0.5} />
+      <nav className="flex h-[112px] shrink-0 items-end justify-center gap-2">
         {members.map((m) => {
           const on = m.id === member.id;
           return (
@@ -29,10 +29,10 @@ export function AbilitiesScreen({ members }: { members: Member[] }) {
               type="button"
               aria-pressed={on}
               onClick={() => setPicked(m.id)}
-              className={`relative ${on ? "h-[126px] w-[108px]" : "h-[94px] w-[82px]"}`}
+              className={`flex w-[92px] flex-col items-center ${on ? "" : "opacity-75"}`}
             >
-              <Portrait face={m.face} name={m.name} className="h-full w-full" ring={on ? 17 : 12} />
-              <span className={`shade absolute inset-x-0 bottom-2 truncate text-center ${on ? "font-display text-[22px]" : "text-[19px]"}`}>{m.name}</span>
+              <Portrait face={m.face} name={m.name} className={on ? "h-[84px] w-[74px]" : "h-[70px] w-[62px]"} ring={on ? 13 : 10} />
+              <span className={`shade w-full truncate text-center ${on ? "font-display text-[22px]" : "text-[19px]"}`}>{m.name}</span>
             </button>
           );
         })}

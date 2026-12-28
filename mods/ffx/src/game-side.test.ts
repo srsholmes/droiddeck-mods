@@ -103,7 +103,7 @@ test.concurrent(
     expect(newest("map")).toEqual({ ready: true, room: 241, angle: 0.5, points: [-100, -100, 100, -100, 100, 100, -100, 100], triangles: [0, 1, 2, 0, 2, 3] });
     expect(newest("here").room).toBe(241);
     expect(newest("here").marks).toEqual([
-      { kind: "you", x: -80, z: -80, face: 0 },
+      { kind: "you", who: 0, x: -80, z: -80, face: 0 },
       { kind: "goal", x: 80, z: 80 },
     ]);
     expect(newest("chests").list).toEqual([{ kind: "chest", x: 50.3, z: 0, holds: [{ id: 42, got: false }] }]);
@@ -485,16 +485,34 @@ test.concurrent(
     m.battle(three, imp(100), [1, 0, 5, 20]);
     run(m);
     await until(() => expect(newest("battle")?.party.map((p: { slot: number }) => p.slot)).toEqual([0, 1, 5]));
-    m.battle([{ slot: 9, name: "Ifrit", hp: 3000, maxHp: 3400, mp: 55 }], imp(100), [9, 20, 9]);
+    m.battle([{ slot: 9, name: "Ifrit", hp: 3000, maxHp: 3400, mp: 55, spells: [66] }], imp(100), [9, 20, 9]);
     run(m);
-    await until(() => expect(newest("battle").party).toEqual([{ slot: 9, name: "Ifrit", hp: 3000, maxHp: 3400, mp: 55, status: [] }]));
+    await until(() => expect(newest("battle").party).toEqual([{ slot: 9, name: "Ifrit", hp: 3000, maxHp: 3400, mp: 55, spells: [66], status: [] }]));
     expect(newest("battle").turns[0]).toEqual({ side: "party", slot: 9 });
-    expect(newest("party").members.map((p: { slot: number }) => p.slot)).toEqual([0, 5]); // who could cast is not the aeon's
+    expect(newest("party").members.map((p: { slot: number }) => p.slot)).toEqual([0, 5]); // an aeon does not travel with you
     m.battle(three, imp(60), [0, 20]);
     run(m);
     await until(() => expect(newest("battle").party).toHaveLength(3));
   },
   20_000,
+);
+
+test.concurrent(
+  "who you walk as goes with your mark, and nobody when it is not one of the seven",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(209, "Via Purifico", [{ slot: 1, name: "Yuna", hp: 475, mp: 84 }]);
+    m.map(false, 2);
+    run(m);
+    await until(() => expect(newest("here")?.marks[0]).toMatchObject({ kind: "you", who: 1 }));
+    m.field(60, "Hut", PARTY);
+    m.map(false, 0x65);
+    run(m);
+    await until(() => expect(newest("here")).toMatchObject({ room: 60, marks: [{ kind: "you" }, { kind: "goal" }] }));
+    expect(newest("here").marks[0]).not.toHaveProperty("who");
+  },
+  15_000,
 );
 
 test.concurrent(

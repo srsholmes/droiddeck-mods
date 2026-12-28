@@ -138,7 +138,7 @@ function Area({
           {goals.map((g, i) => (
             <Goal key={i} p={put(g)} from={way && ways[i]?.goal === way.at(-1) ? comingFrom(way, g, 40 / f.scale) : undefined} to={g} size={size} />
           ))}
-          {youAt && <You p={kept(put(youAt), size.width - TAB, size.height, markerRoom(facing))} turn={facing} />}
+          {youAt && <You p={kept(put(youAt), size.width - TAB, size.height, markerRoom(facing))} turn={facing} who={you?.who} />}
           {tap && <p className="say absolute bottom-1 right-2 text-[16px] text-muted">{whole ? "Tap for closer" : "Tap for all of it"}</p>}
           {note && <p className={`say pointer-events-none absolute text-[16px] text-muted ${CORNER[(!tap && corner) || "bottom left"]}`}>{note}</p>}
         </>
@@ -365,8 +365,8 @@ function Goal({ p, from, to, size }: { p: Point; from: Point | undefined; to: Po
   );
 }
 
-function You({ p, turn }: { p: Point; turn: number | undefined }) {
-  const face = usePicture("face:0");
+function You({ p, turn, who }: { p: Point; turn: number | undefined; who: number | undefined }) {
+  const face = usePicture(who === undefined ? undefined : `face:${who}`);
   return (
     <Spot p={p} size={46} className="transition-transform duration-500 ease-linear motion-reduce:transition-none">
       <div className="absolute inset-0 rotate-45 border-2 border-accent bg-[linear-gradient(135deg,#3d57c4,#101a4a)] shadow-[0_4px_12px_#000c]" />

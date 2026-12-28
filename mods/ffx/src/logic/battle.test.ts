@@ -89,7 +89,7 @@ test("the soonest one with a spell and the MP for it, with the strongest it can 
   const weak = enemy(0, { weak: ["thunder"] });
   const party = { primers: 0, members: [member(0, [THUNDER]), member(5, [FIRE, THUNDER, THUNDARA])] };
   expect(whoCanHit(battle(), weak, party)).toMatchObject({ kind: "can", slot: 0, spell: "Thunder", when: "now" });
-  expect(whoCanHit(battle({ party: [fighter(0, 3), fighter(5)] }), weak, party)).toMatchObject({ slot: 5, spell: "Thundara", mp: 8, when: "next" });
+  expect(whoCanHit(battle({ party: [fighter(0, 3), fighter(5)] }), weak, party)).toMatchObject({ slot: 5, spell: "Thundara", when: "next" });
   expect(whoCanHit(battle({ party: [fighter(5, 7)] }), weak, party)).toMatchObject({ slot: 5, spell: "Thunder" });
   expect(whoCanHit(battle({ party: [fighter(0, 9, ["silence"]), fighter(5, 9, ["sleep"])] }), weak, party)).toEqual({ kind: "nobody" });
 });
@@ -100,8 +100,24 @@ test("then the bench, but not for an aeon, and not someone who is down or out of
   const fight = battle({ party: [fighter(0)] });
   expect(whoCanHit(fight, weak, at({}))).toMatchObject({ kind: "bench", name: "P6", spell: "Thundara" });
   expect(whoCanHit(fight, weak, at({ hp: 0 }))).toEqual({ kind: "nobody" });
-  expect(whoCanHit(fight, weak, at({ mp: 2 }))).toEqual({ kind: "nobody" });
-  expect(whoCanHit(battle({ party: [fighter(9)] }), weak, at({}))).toEqual({ kind: "nobody" });
+  expect(whoCanHit(fight, weak, at({ mp: 2 }))).toBeUndefined();
+  expect(whoCanHit(battle({ party: [{ ...fighter(9), spells: [FIRE] }] }), weak, at({}))).toEqual({ kind: "nobody" });
+});
+
+test("an aeon casts what it knows itself; nobody is not said of someone whose spells are not known", () => {
+  const party = { primers: 0, members: [member(0, [])] };
+  const ifrit = battle({ party: [{ ...fighter(9, 55), spells: [FIRE] }], turns: [p(9), e(0)] });
+  expect(whoCanHit(ifrit, enemy(0, { weak: ["fire"] }), party)).toMatchObject({ kind: "can", slot: 9, spell: "Fire", when: "now" });
+  expect(whoCanHit(ifrit, enemy(0, { weak: ["ice"] }), party)).toEqual({ kind: "nobody" });
+  expect(whoCanHit(battle({ party: [fighter(9)] }), enemy(0, { weak: ["fire"] }), party)).toBeUndefined();
+});
+
+test("short of MP is not nobody: a weapon can make spells cheaper than the table says", () => {
+  const weak = enemy(0, { weak: ["fire"] });
+  const party = { primers: 0, members: [member(5, [FIRE])] };
+  expect(whoCanHit(battle({ party: [fighter(5, 3)] }), weak, party)).toBeUndefined();
+  expect(whoCanHit(battle({ party: [fighter(5, 3, ["silence"])] }), weak, party)).toEqual({ kind: "nobody" });
+  expect(whoCanHit(battle({ party: [fighter(5)] }), weak, party)).not.toHaveProperty("mp");
 });
 
 test("nothing is said without a weakness or without knowing the party", () => {
@@ -123,17 +139,19 @@ test("Rikku stays masked for as long as the game hides her name", () => {
   expect(Object.keys(SPRITES.battle!)).toContain("turn:masked");
 });
 
-const steps = (...all: Parameters<typeof follow>[1][]) => all.reduce(follow, noFight);
+/** Each message with the scene it comes in: the fight's own, or the field once it is over. */
+const steps = (...all: Parameters<typeof follow>[1][]) => all.reduce((was, b) => follow(was, b, b?.active ? "battle" : "field"), noFight);
+const slots = (fight: typeof noFight) => fight.met.map((m) => m.slot);
 const [none, both, fallen] = [battle({ enemies: [] }), battle(), battle({ enemies: [enemy(0, { hp: 0 }), enemy(1, { status: ["ko"] })] })];
 const over = { active: false } as const;
 
 test("a fight whose enemies are all down is over, not starting; the next one starts anew", () => {
-  expect(steps(none).met).toEqual([]);
-  expect(steps(none, both, fallen).met).toEqual([0, 1]);
-  expect(steps(fallen).met).toEqual([0, 1]); // the page was opened late
-  expect(steps(both, none).met).toEqual([0, 1]); // the game may take them off its list
-  expect(steps(both, fallen, over).met).toEqual([0, 1]); // the last picture stays up for a moment
-  expect(steps(both, fallen, over, none).met).toEqual([]);
+  expect(slots(steps(none))).toEqual([]);
+  expect(slots(steps(none, both, fallen))).toEqual([0, 1]);
+  expect(slots(steps(fallen))).toEqual([0, 1]); // the page was opened late
+  expect(slots(steps(both, none))).toEqual([0, 1]); // the game may take them off its list
+  expect(slots(steps(both, fallen, over))).toEqual([0, 1]); // the last picture stays up for a moment
+  expect(slots(steps(both, fallen, over, none))).toEqual([]);
 });
 
 test("no turns for the fallen, whether the game still has them or not; one still to come keeps its turn", () => {
@@ -153,4 +171,15 @@ test("letters by the enemy's place, kept when the other falls; none for a lone e
   expect(letterOf(1, steps(both, battle({ enemies: [enemy(1)] })))).toBe("B");
   expect(letterOf(0, steps(battle({ enemies: [enemy(0)] })))).toBeUndefined();
   expect(letterOf(0, steps(both, over, battle({ enemies: [enemy(0)] })))).toBeUndefined(); // another fight
+});
+
+test("a fight not known for a while is the same one while the scene stays, unless others stand in their places", () => {
+  const gone = battle({ enemies: [enemy(1)] });
+  const back = follow(follow(steps(both), over, "battle"), gone, "battle");
+  expect(slots(back)).toEqual([0, 1]);
+  expect(letterOf(1, back)).toBe("B");
+  expect(turnsLeft(gone, back)).toEqual([p(0), p(5), e(1)]);
+  const another = battle({ enemies: [enemy(0, { name: "Bomb", maxHp: 900 })] });
+  expect(slots(follow(follow(steps(both), over, "battle"), another, "battle"))).toEqual([0]);
+  expect(slots(follow(follow(follow(steps(both), over, "battle"), over, "field"), gone, "battle"))).toEqual([1]);
 });

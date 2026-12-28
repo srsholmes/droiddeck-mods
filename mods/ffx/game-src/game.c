@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define EXPORTER "0.1.6"
+#define EXPORTER "0.1.7"
 #ifndef SETTLE_MS
 #define SETTLE_MS 10000u     /* the game's start is left alone */
 #endif
@@ -121,6 +121,15 @@ static void name(Buf *b, uint32_t id) {
     if (is[0]) put(b, ",\"name\":"), put_text(b, is);
 }
 
+/* the spells with an element that a character or aeon has learned; the records of the aeons follow the characters' */
+static void spells(Buf *b, uint32_t id) {
+    const uint8_t *r = B(PLY_SAVE) + id * PLY_REC;
+    put(b, ",\"spells\":[");
+    for (unsigned i = 0, m = 0; i < sizeof SPELL; i++)
+        if (r[0x3E + (SPELL[i] >> 3)] >> (SPELL[i] & 7) & 1) put(b, "%s%u", m++ ? "," : "", SPELL[i]);
+    put(b, "]");
+}
+
 static void party(void) {
     Buf b = begin();
     int n = 0;
@@ -133,10 +142,9 @@ static void party(void) {
         if (!mhp || mhp > 99999 || hp > mhp || mmp > 9999 || mp > mmp) continue;
         put(&b, "%s{\"slot\":%u", n++ ? "," : "", id);
         name(&b, id);
-        put(&b, ",\"front\":%s,\"hp\":%u,\"maxHp\":%u,\"mp\":%u,\"maxMp\":%u,\"spells\":[", k < 3 ? "true" : "false", hp, mhp, mp, mmp);
-        for (unsigned i = 0, m = 0; i < sizeof SPELL; i++)
-            if (r[0x3E + (SPELL[i] >> 3)] >> (SPELL[i] & 7) & 1) put(&b, "%s%u", m++ ? "," : "", SPELL[i]);
-        put(&b, "]}");
+        put(&b, ",\"front\":%s,\"hp\":%u,\"maxHp\":%u,\"mp\":%u,\"maxMp\":%u", k < 3 ? "true" : "false", hp, mhp, mp, mmp);
+        spells(&b, id);
+        put(&b, "}");
     }
     put(&b, "]");
     if (n) set(PARTY, &b), step_to(SAVE, 1, NULL);
@@ -217,6 +225,7 @@ static int battle(void) {
         put(&b, "%s{\"slot\":%d", n++ ? "," : "", i);
         name(&b, i);
         put(&b, ",\"hp\":%u,\"maxHp\":%u,\"mp\":%u", g32(r + 0x5D0), g32(r + 0x594), g32(r + 0x5D4));
+        if (i >= 8) spells(&b, i); /* topic party has no aeons */
         statuses(&b, r);
         put(&b, "}");
     }
@@ -294,7 +303,7 @@ static Treasure treasure[MAX_PLACES];
 static int ntreasure;
 static uint8_t *ev;                         /* the area's script: a copy */
 static uint32_t ev_n, ev_va;
-static struct { uint32_t flags; uint16_t who; } marks[MAX_MARK];
+static struct { uint32_t flags; uint16_t who, is; } marks[MAX_MARK]; /* is: 1 Tidus to 7 Rikku, 0 not known */
 static int nmarks;
 /* room, event, guide, model, mesh, and what is in the event and the mesh: the next area may load at the same places */
 static uint32_t map_id[7], map_seen[7], fog_va;
@@ -397,6 +406,19 @@ static void treasures(void) {
     }
 }
 
+/* Which of the seven each mark is, by the model its script loads: 1 Tidus to 7 Rikku. Other models of theirs do not count. */
+static void names_of_marks(void) {
+    uint32_t size = e32(0), code = e32(0x30), n = e16(0x34), o1 = 0, v1 = 0, o, v;
+    if (n > 256) return;
+    for (uint32_t a = 0; a < size; a += LEN(o), o1 = o, v1 = v) {
+        o = op(code + a, &v);
+        if ((o != 0xB5 && o != 0xD8) || v != 1 || o1 != 0xAE || !v1 || v1 > 7) continue;
+        int who = owner(n, a);
+        for (int i = 0; i < nmarks; i++)
+            if (marks[i].who == who) marks[i].is = !marks[i].is || marks[i].is == v1 ? (uint16_t)v1 : 0xFFFF; /* one that can be two is not known */
+    }
+}
+
 static int script(uint32_t event) {
     uint8_t h[0x3C];
     free(ev), ev = NULL, ev_n = 0;
@@ -490,7 +512,9 @@ static void here(void) {
         if (!s.shown || !f || s.kind == 4) continue;
         const char *kind = f & 0x800 ? "you" : f & 0x2000 ? "goal" : f & 0x10000 ? "exit" : (f & 0x100 && (f & 0xF) == 7) ? "save" : "other";
         you |= f & 0x800;
-        put(&b, "%s{\"kind\":\"%s\",\"x\":", n++ ? "," : "", kind);
+        put(&b, "%s{\"kind\":\"%s\"", n++ ? "," : "", kind);
+        if (f & 0x800 && marks[i].is && marks[i].is <= 7) put(&b, ",\"who\":%u", marks[i].is - 1u);
+        put(&b, ",\"x\":");
         put_num(&b, (s.x + s.x2) / 2), put(&b, ",\"z\":"), put_num(&b, (s.z + s.z2) / 2);
         if (f & 0x800) put(&b, ",\"face\":%.2f", s.face);
         if (s.x != s.x2 || s.z != s.z2) {
@@ -534,8 +558,9 @@ static void area_load(uint32_t event, uint32_t model) {
         if (tab && tab < 0x1000000 && rd32(event + tab, &count) && count <= 256) {
             if (count > MAX_MARK) count = MAX_MARK;
             if (count && rd(event + tab + 4, row, 8 * count))
-                for (uint32_t i = 0; i < count; i++) marks[nmarks].flags = g32(row + 8 * i), marks[nmarks++].who = (uint16_t)g16(row + 8 * i + 4);
+                for (uint32_t i = 0; i < count; i++) marks[nmarks].flags = g32(row + 8 * i), marks[nmarks].is = 0, marks[nmarks++].who = (uint16_t)g16(row + 8 * i + 4);
         }
+        names_of_marks();
         uint32_t still = 0;
         if (mesh(model) && rd32(at(ATEL_CTRL) + 0x48, &still) && still == event) {
             plat_log("map: %d marks, %d places with treasure", nmarks, ntreasure);

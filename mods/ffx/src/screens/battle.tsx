@@ -145,7 +145,6 @@ function Hit({ answer, weak }: { answer: Answer; weak: Element[] }) {
         <p className="text-[18px] leading-[21px] text-accent landscape:max-w-[165px] landscape:truncate">{line}</p>
         <p className="text-[26px] leading-[30px]">{answer.spell}</p>
       </div>
-      <p className="self-end whitespace-nowrap pr-3.5 text-[#1a2350] portrait:hidden">{answer.mp} MP</p>
     </Bar>
   );
 }

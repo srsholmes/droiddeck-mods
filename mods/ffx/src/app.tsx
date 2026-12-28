@@ -39,7 +39,7 @@ export function App() {
   if (fight === "unreadable" ? last : battle?.active && battle !== last) keep(fight === "unreadable" ? undefined : battle);
 
   const [so, meet] = useState(noFight);
-  const now = follow(so, battle);
+  const now = follow(so, battle, scene?.at);
   if (now !== so) meet(now);
 
   const tab = openTab(view);

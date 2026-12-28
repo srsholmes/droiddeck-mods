@@ -126,6 +126,8 @@ export const protocol = defineProtocol({
           z: v.number(),
           /** Only "you": radians from the field's x towards its z. */
           face: v.optional(v.number()),
+          /** Only "you": the character you walk as. Missing when the area's script does not say. */
+          who: v.optional(partySlot),
           line: v.optional(v.tuple([v.number(), v.number(), v.number(), v.number()])),
         }),
       ),
@@ -151,7 +153,18 @@ export const protocol = defineProtocol({
       v.object({
         active: v.literal(true),
         /** Those in the fight now, an aeon included. */
-        party: v.array(v.object({ slot: partySlot, name: v.optional(v.string()), hp: count, maxHp: count, mp: count, status: v.array(status) })),
+        party: v.array(
+          v.object({
+            slot: partySlot,
+            name: v.optional(v.string()),
+            hp: count,
+            maxHp: count,
+            mp: count,
+            /** Only an aeon's, as in topic party, which has the others'. */
+            spells: v.optional(v.array(count)),
+            status: v.array(status),
+          }),
+        ),
         /** Also those still coming in at the start, once the turn list has them. */
         enemies: v.array(
           v.object({

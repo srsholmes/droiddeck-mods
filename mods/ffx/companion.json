@@ -2,7 +2,7 @@
   "format": 1,
   "id": "ffx",
   "name": "Final Fantasy X",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "author": "Simon Holmes",
   "description": "Turn order, weaknesses and who can hit them in battle; the area's map, the way to go and its chests everywhere else.",
   "games": [

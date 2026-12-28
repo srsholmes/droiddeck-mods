@@ -6,11 +6,8 @@ Bottom-screen companion for Final Fantasy X, in the Steam version of FINAL FANTA
 
 ## Screenshots
 
-<!-- From the Thor, with the game running and no account names in them. To come:
-![A battle: turn order, health and the spell that hits the weakness](docs/screenshots/battle.png)
-![The map: the paths, you, the way to go and the chests](docs/screenshots/map.png)
-![Setup: which parts work](docs/screenshots/setup.png)
--->
+<img src="docs/screenshots/fight.jpg" alt="A fight: turn order, health and weaknesses" width="400">
+<img src="docs/screenshots/map.jpg" alt="The map with Tidus and the save sphere" width="400">
 
 ## What it shows
 

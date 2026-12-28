@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { parsePlaces, reached, visit } from "./places.ts";
+import { parsePlaces, placeName, reached, visit } from "./places.ts";
 
 const mill = { id: 200, name: "Old Mill", moment: 100 };
 const tower = { id: 201, name: "Tower", moment: 300 };
@@ -9,6 +9,11 @@ test("a new game or an older save forgets places from later in the story", () =>
   expect(reached(all, 300)).toBe(all);
   expect(reached(all, 150)).toEqual([mill]);
   expect(reached(all, 0)).toEqual([]);
+});
+
+test("puts a space after a comma, also in names kept by an older version", () => {
+  expect(["2F,Store", "Sector 7, Slums", "Platform"].map(placeName)).toEqual(["2F, Store", "Sector 7, Slums", "Platform"]);
+  expect(parsePlaces('[{"id":1,"name":"2F,Store","moment":5}]')).toEqual([{ id: 1, name: "2F, Store", moment: 5 }]);
 });
 
 test("a second visit changes nothing, and a new name keeps the first time", () => {

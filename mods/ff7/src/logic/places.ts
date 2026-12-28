@@ -7,11 +7,17 @@ export interface Place {
   moment: number;
 }
 
+/** The game writes "2F,Store" to save room; we have it. */
+export const placeName = (place: string) => place.replace(/,(?=\S)/g, ", ");
+
 /** What was kept from the last start. Anything else, such as the list of version 0.1.0, counts as nothing. */
 export function parsePlaces(text: string | null): Place[] {
   try {
     const list: unknown = JSON.parse(text ?? "[]");
-    return Array.isArray(list) ? list.filter((p) => typeof p?.id === "number" && typeof p.name === "string" && typeof p.moment === "number") : [];
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((p) => typeof p?.id === "number" && typeof p.name === "string" && typeof p.moment === "number")
+      .map((p) => ({ id: p.id, name: placeName(p.name), moment: p.moment }));
   } catch {
     return [];
   }

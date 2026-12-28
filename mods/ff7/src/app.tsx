@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useLink, useTopic } from "./companion.ts";
 import type { Party } from "./logic/advice.ts";
 import { fromBase64 } from "./logic/bytes.ts";
+import { placeName } from "./logic/places.ts";
 import { progress } from "./logic/progress.ts";
 import { readTables } from "./logic/tables.ts";
 import { Rail, type TabKey } from "./parts/rail.tsx";
@@ -33,7 +34,8 @@ export function App() {
   const tables = useMemo(() => kernel && readTables(kernel), [kernel]);
   const vars = useMemo(() => (bits ? fromBase64(bits) : undefined), [bits]);
   const painting = scene && typeof scene.painting !== "string" ? scene.painting : undefined;
-  const places = usePlaces(field, party, mode?.mode === "field");
+  const place = party?.place && placeName(party.place);
+  const places = usePlaces(field, party && { place, moment: party.moment }, mode?.mode === "field");
   const kept = useLastPainting(painting);
 
   const [tab, setTab] = useTab(mode?.mode === "battle" ? "fight" : "map", mode?.mode);
@@ -86,7 +88,7 @@ export function App() {
         <WorldScreen painting={painting} />
       ) : (
         <MapScreen
-          place={party.place}
+          place={place}
           moment={party.moment}
           leader={{ name: lead?.name ?? "You", face: lead && faces?.[lead.id] }}
           field={field}

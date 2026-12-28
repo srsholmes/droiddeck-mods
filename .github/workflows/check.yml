@@ -1,5 +1,5 @@
 # Every pull request: tests, the companions' own checks, and a test build of all packages.
-# Every push to main: the same, then a release for each mod whose version has none yet (scripts/release.ts).
+# Every push to main: the same, then a new version of each mod whose package changed (scripts/release.ts).
 name: check
 on:
   push: { branches: [main] }
@@ -15,12 +15,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 } # the version guard compares with the release tags
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
       - run: bun run check --repo
-      - run: bun scripts/release.ts guard
 
   companions:
     name: companions and packages
@@ -39,7 +37,10 @@ jobs:
         env:
           BASE: ${{ github.base_ref }}
           CHROMIUM_109: ${{ runner.temp }}/c109/chrome-linux/chrome
-      - run: bun run release:build
+      - name: pack everything, and say in the summary what a merge releases
+        run: bun run release:build
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         with:
           name: companions
@@ -53,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions: { contents: write }
-    # One at a time. A run dropped because a newer one waits loses nothing: each releases everything unreleased.
+    # One at a time. A run dropped because a newer one waits loses nothing: each releases every change since the last release.
     concurrency: { group: release, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4

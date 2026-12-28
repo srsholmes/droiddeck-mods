@@ -3,8 +3,11 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { root } from "./mods.ts";
+import { versionsOf } from "./release.ts";
+
+vi.setConfig({ testTimeout: 60_000 }); // each test packs and releases several times
 
 /** One folder per release: its files, and .draft when it was never published. */
 const GH = `#!/usr/bin/env bun
@@ -22,6 +25,8 @@ else if (verb === "create") {
   if (existsSync(at)) fail("a release with the same tag name already exists: " + tag);
   mkdirSync(at);
   for (const f of files) cpSync(f, join(at, basename(f)));
+  writeFileSync(at + "/../../notes-" + tag, rest[rest.indexOf("--notes") + 1] ?? "");
+  Bun.spawnSync(["git", "tag", tag]);
 } else if (!existsSync(at)) fail("release not found");
 else if (verb === "view") console.log(readdirSync(at).filter((f) => f !== ".draft").join("\\n"));
 else if (verb === "download") {
@@ -39,7 +44,7 @@ function repo() {
   const dir = join(base, "repo");
   const releases = join(base, "releases");
   for (const d of ["repo/scripts", "releases", "bin"]) mkdirSync(join(base, d), { recursive: true });
-  for (const f of ["scripts/release.ts", "scripts/mods.ts", "install.sh"]) cpSync(join(root, f), join(dir, f));
+  for (const f of ["scripts/release.ts", "scripts/mods.ts", "scripts/versions.ts", "install.sh"]) cpSync(join(root, f), join(dir, f));
   writeFileSync(join(base, "bin/gh"), GH);
   chmodSync(join(base, "bin/gh"), 0o755);
   writeFileSync(join(dir, ".gitignore"), "dist\n");
@@ -54,80 +59,162 @@ function repo() {
     if (done.status) throw new Error(done.out);
     return done.out.trim();
   };
-  /** Writes a mod whose package is a text file naming its version. */
-  const mod = (id: string, version: string, folder = id) => {
-    const at = join(dir, "mods", folder);
-    mkdirSync(join(at, "licenses"), { recursive: true });
-    const manifest = { id, version, name: `Game ${id}`, author: "me", description: "d", games: [{ steam: 5 }], permissions: [] };
-    writeFileSync(join(at, "companion.json"), JSON.stringify(manifest));
-    const pack = `mkdir -p dist && echo '${id} ${version}' > dist/${id}-${version}.ddcompanion`;
-    writeFileSync(join(at, "package.json"), JSON.stringify({ name: id, scripts: { pack } }));
+  const write = (file: string, text: string) => {
+    mkdirSync(join(dir, file, ".."), { recursive: true });
+    writeFileSync(join(dir, file), text);
   };
-  const push = () => {
+  /** Writes a mod whose package holds its game folder, the shared package and the "library" from bun.lock. */
+  const mod = (id: string, version: string, folder = id) => {
+    const manifest = { id, version, name: `Game ${id}`, author: "me", description: "d", games: [{ steam: 5 }], permissions: [] };
+    write(`mods/${folder}/companion.json`, JSON.stringify(manifest));
+    write(`mods/${folder}/game/a.lua`, "first");
+    const copy = "rm -rf dist && mkdir -p dist/p && cp -r companion.json game ../../packages/ui/ui.js ../../bun.lock dist/p";
+    const pack = `${copy} && cd dist/p && zip -qr ../${id}-${version}.ddcompanion .`;
+    write(`mods/${folder}/package.json`, JSON.stringify({ name: id, scripts: { pack }, dependencies: { "@mods/ui": "workspace:*" } }));
+  };
+  const push = (message = "change") => {
     git("add", "-A");
-    git("commit", "-qm", "change");
+    git("commit", "-qm", message);
     git("push", "-q", "origin", "main");
   };
   const release = (command: string) => run("bun", "scripts/release.ts", command);
   const asset = (tag: string, file: string) => readFileSync(join(releases, tag, file), "utf8").trim();
+  /** The version inside a package. */
+  const versionIn = (tag: string, id: string) =>
+    JSON.parse(run("unzip", "-p", join(releases, tag, `${tag === "companions" ? id : tag}.ddcompanion`), "companion.json").out).version;
+  const tags = () => readdirSync(releases).sort();
 
   spawnSync("git", ["init", "-q", "--bare", join(base, "origin.git")]);
   git("init", "-q", "-b", "main");
   git("remote", "add", "origin", join(base, "origin.git"));
+  write("packages/ui/package.json", JSON.stringify({ name: "@mods/ui" }));
+  write("packages/ui/ui.js", "ui 1");
+  write("bun.lock", "react 19.0.0");
   mod("hades", "0.1.0");
-  mod("ff7-ds", "0.1.0", "ff7");
+  mod("ff7-ds", "0.1.5", "ff7");
   push();
-  return { base, dir, releases, git, mod, push, release, asset };
+  return { base, dir, releases, git, write, mod, push, release, asset, versionIn, tags };
 }
 
-test("releases each version once and keeps the newest of every mod in companions", () => {
-  const { dir, releases, mod, push, release, asset } = repo();
-  expect(release("publish")).toMatchObject({ status: 0 });
-  expect(readdirSync(releases).sort()).toEqual(["companions", "ff7-ds-0.1.0", "hades-0.1.0"]);
+const FIRST = ["companions", "ff7-ds-0.1.5", "hades-0.1.0"];
 
-  mod("hades", "0.1.1");
+test("the first release of a mod has the version in its companion.json", () => {
+  const { release, tags, asset } = repo();
+  expect(release("publish")).toMatchObject({ status: 0 });
+  expect(tags()).toEqual(FIRST);
+  expect(asset("companions", "companions.txt")).toMatch(/^ff7-ds\t0\.1\.5\t[0-9a-f]{64}\tGame ff7-ds\nhades\t0\.1\.0\t[0-9a-f]{64}\tGame hades$/);
+});
+
+test("only the mod that changed gets a new version, and companions still holds all", () => {
+  const { base, write, push, release, tags, versionIn, asset } = repo();
+  release("publish");
+  write("mods/hades/game/a.lua", "second");
+  push("fix(hades): the boss's name");
+  expect(release("publish")).toMatchObject({ status: 0 });
+  expect(tags()).toEqual([...FIRST, "hades-0.1.1"]);
+  expect(versionIn("hades-0.1.1", "hades")).toBe("0.1.1");
+  expect(versionIn("hades-0.1.0", "hades")).toBe("0.1.0");
+  expect(versionIn("companions", "hades")).toBe("0.1.1");
+  expect(versionIn("companions", "ff7-ds")).toBe("0.1.5");
+  expect(asset("companions", "companions.txt")).toContain("hades\t0.1.1\t");
+  expect(readFileSync(join(base, "notes-hades-0.1.1"), "utf8")).toContain("- fix(hades): the boss's name");
+
+  write("mods/hades/game/a.lua", "third");
+  push("feat(hades): keepsakes");
+  release("publish");
+  expect(tags()).toContain("hades-0.2.0");
+  expect(tags()).not.toContain("ff7-ds-0.1.6");
+});
+
+test("shared code or a library that ends up in every package releases every mod", () => {
+  const { write, push, release, tags } = repo();
+  release("publish");
+  write("packages/ui/ui.js", "ui 2");
+  push("feat(ui): bigger tabs");
+  release("publish");
+  expect(tags()).toEqual(["companions", "ff7-ds-0.1.5", "ff7-ds-0.2.0", "hades-0.1.0", "hades-0.2.0"]);
+  write("bun.lock", "react 19.0.1");
+  push("chore: react 19.0.1");
+  release("publish");
+  expect(tags()).toEqual(expect.arrayContaining(["ff7-ds-0.2.1", "hades-0.2.1"]));
+});
+
+test("what is not in a package releases nothing", () => {
+  const { write, push, release, tags } = repo();
+  release("publish");
+  write("mods/hades/README.md", "pictures");
+  write("mods/hades/src/app.test.tsx", "a test");
+  write("package.json", "{}");
+  push("feat(hades): only talk");
+  expect(release("publish").out).toContain("hades: 0.1.0, no change");
+  expect(tags()).toEqual(FIRST);
+});
+
+test("a higher version in companion.json is taken", () => {
+  const { mod, push, release, tags, versionIn } = repo();
+  release("publish");
+  mod("hades", "1.0.0");
+  push("hades: 1.0.0");
+  release("publish");
+  expect(tags()).toEqual([...FIRST, "hades-1.0.0"]);
+  expect(versionIn("companions", "hades")).toBe("1.0.0");
+  expect(release("publish").out).toContain("hades: 1.0.0, no change");
+});
+
+test("a mod that is gone leaves companions, its own releases stay", () => {
+  const { dir, releases, push, release, tags } = repo();
+  release("publish");
   rmSync(join(dir, "mods/ff7"), { recursive: true });
   push();
-  const second = release("publish");
-  expect(second.out).toContain("released hades-0.1.1");
-  expect(asset("hades-0.1.0", "hades-0.1.0.ddcompanion")).toBe("hades 0.1.0");
-  expect(asset("companions", "hades.ddcompanion")).toBe("hades 0.1.1");
+  expect(release("publish").status).toBe(0);
+  expect(tags()).toEqual(FIRST);
   expect(existsSync(join(releases, "companions/ff7-ds.ddcompanion"))).toBe(false);
-  expect(asset("companions", "companions.txt")).toMatch(/^hades\t0\.1\.1\t[0-9a-f]{64}\tGame hades$/);
-  expect(release("publish").out).toContain("already released hades-0.1.1");
+});
+
+test("build says what a merge would release and publishes nothing", () => {
+  const { write, push, release, tags } = repo();
+  release("publish");
+  write("mods/hades/game/a.lua", "second");
+  push("feat: keepsakes");
+  const done = release("build");
+  expect(done.out).toContain("hades: 0.1.0 -> 0.2.0");
+  expect(done.out).toContain("ff7-ds: 0.1.5, no change");
+  expect(tags()).toEqual(FIRST);
 });
 
 test("a run for an older commit leaves the newer files alone", () => {
-  const { git, mod, push, release, asset } = repo();
-  mod("hades", "0.1.1");
+  const { git, write, push, release, versionIn, tags } = repo();
+  write("mods/hades/game/a.lua", "second");
   push();
-  expect(release("publish").status).toBe(0);
+  release("publish");
+  const before = tags();
   git("checkout", "-q", "HEAD~1");
   const late = release("publish");
   expect(late.status).toBe(0);
   expect(late.out).toContain("newer commit");
-  expect(asset("companions", "hades.ddcompanion")).toBe("hades 0.1.1");
+  expect(tags()).toEqual(before);
+  expect(versionIn("companions", "hades")).toBe("0.1.0");
 });
 
-test("a release that was cut off halfway is made again", () => {
-  const { releases, release, asset } = repo();
-  for (const tag of ["hades-0.1.0", "companions"]) {
+test("a release of ours that was cut off is made again, other drafts stay", () => {
+  const { releases, release, versionIn } = repo();
+  for (const tag of ["hades-0.1.0", "companions", "my-own-notes"]) {
     mkdirSync(join(releases, tag));
     writeFileSync(join(releases, tag, ".draft"), "");
   }
   expect(release("publish")).toMatchObject({ status: 0 });
-  expect(existsSync(join(releases, "hades-0.1.0/.draft"))).toBe(false);
-  expect(asset("hades-0.1.0", "hades-0.1.0.ddcompanion")).toBe("hades 0.1.0");
-  expect(existsSync(join(releases, "companions/.draft"))).toBe(false);
+  for (const tag of ["hades-0.1.0", "companions"]) expect(existsSync(join(releases, tag, ".draft"))).toBe(false);
+  expect(versionIn("hades-0.1.0", "hades")).toBe("0.1.0");
+  expect(existsSync(join(releases, "my-own-notes/.draft"))).toBe(true);
 });
 
 test("when GitHub cannot be reached it says that, and does not try to release", () => {
-  const { base, releases, release } = repo();
+  const { base, release, tags } = repo();
   writeFileSync(join(base, "offline"), "");
   const done = release("publish");
   expect(done.status).not.toBe(0);
   expect(done.out).toContain("release list");
-  expect(readdirSync(releases)).toEqual([]);
+  expect(tags()).toEqual([]);
 });
 
 test("two mods with the same id are refused", () => {
@@ -139,21 +226,6 @@ test("two mods with the same id are refused", () => {
   expect(done.out).toContain('"hades"');
 });
 
-test("guard: whatever is in the package needs a new version, the rest does not", () => {
-  const { dir, git, mod, push, release } = repo();
-  git("tag", "hades-0.1.0");
-  const change = (file: string) => {
-    mkdirSync(join(dir, "mods/hades", file, ".."), { recursive: true });
-    writeFileSync(join(dir, "mods/hades", file), `${Math.random()}`);
-    push();
-    const { status } = release("guard");
-    git("tag", "-f", "hades-0.1.0");
-    return status;
-  };
-  for (const file of ["README.md", "docs/plan.md", "src/app.test.tsx", "src/logic/run.test.ts"]) expect(change(file), file).toBe(0);
-  for (const file of ["src/app.tsx", "game/a.lua", "public/a.svg", "licenses/font.txt", "LICENSE", "NOTICES.md"]) expect(change(file), file).toBe(1);
-  writeFileSync(join(dir, "mods/hades/src/app.tsx"), "new");
-  mod("hades", "0.1.1");
-  push();
-  expect(release("guard").status).toBe(0);
+test("versionsOf: half-life-2 is not a version of half-life", () => {
+  expect(versionsOf("half-life", ["half-life-2-0.1.0", "half-life-0.3.0", "half-life-0.3.0-beta", "companions"])).toEqual(["0.3.0"]);
 });

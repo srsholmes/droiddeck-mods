@@ -36,9 +36,19 @@ Other commands in a mod: `bun run dev` (live preview), `bun run pack` (makes the
 
 ## Releases
 
-Merging releases. On every push to `main`, after the checks, CI makes a release `<id>-<version>` for each mod whose version has none yet, and puts its package in the release `companions` (always the latest), where `install.sh` and the README links find it. Nobody tags or uploads by hand.
+Merging releases. On every push to `main`, after the checks, CI packs every mod and compares each package with its last release. Those that differ get a new version and a release `<id>-<version>`; the others keep theirs. The release `companions` (always the latest) holds the newest package of all of them, where `install.sh` and the README links find it. Nobody raises versions, tags or uploads by hand.
 
-- A change to a released mod's `companion.json`, `game/`, `src/`, `public/`, licences or notices needs a new `version`; CI fails otherwise. A change in `packages/` or `game-link/` reaches players only with a new version of the mods that use it.
+- What counts is the package. A change in `packages/` or a newer library releases every mod whose page contains it; a README, a test or a tool used only here releases nothing.
+- The commits since the last release that touch the mod, or a shared package in its page, decide the new version ([semver](https://semver.org)):
+
+  | A commit starts with                                        | From 1.0.0 on | Before 1.0.0  |
+  | ----------------------------------------------------------- | ------------- | ------------- |
+  | `feat!:`, `fix!:` ..., or has a line `BREAKING CHANGE: ...` | 1.2.3 → 2.0.0 | 0.1.3 → 0.2.0 |
+  | `feat:` or `feat(hades2):`, something new for the player    | 1.2.3 → 1.3.0 | 0.1.3 → 0.2.0 |
+  | anything else                                               | 1.2.3 → 1.2.4 | 0.1.3 → 0.1.4 |
+
+- The release tags hold the versions; CI writes the new one into the package. The `version` in `companion.json` is where a mod starts and can stay as it is. Raise it only to skip ahead, to 1.0.0 for example. The game side reports the version it was built with, so in Setup it can be older than the package.
+- The summary of a pull request's check has a table of what merging it releases.
 - A released version never changes. Fix it with a new one.
 - `bun run release:build` makes everything a release would hold in `dist/release/`. Each pull request has the same files as the artifact `companions`, to try on the device.
 - `companions.json` in the latest release has entries ready for DroidDeck's own catalog; they only lack the `screenshot`.

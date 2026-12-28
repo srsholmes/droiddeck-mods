@@ -6,7 +6,8 @@ Bottom-screen companion for Final Fantasy X, in the Steam version of FINAL FANTA
 
 ## Screenshots
 
-<img src="docs/screenshots/fight.jpg" alt="A fight: turn order, health and weaknesses" width="400">
+<img src="docs/screenshots/both-screens.jpg" alt="Final Fantasy X on both screens: a fight above, turn order and weaknesses below" width="480">
+
 <img src="docs/screenshots/map.jpg" alt="The map with Tidus and the save sphere" width="400">
 
 ## What it shows

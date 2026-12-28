@@ -57,6 +57,7 @@ test("a failure is its own, stops nothing, and is tried again when asked", async
   await finish("fiend:2");
   expect([shelf.failed("fiend:1"), shelf.failed("fiend:2"), shelf.failures()]).toEqual([true, false, ["fiend:1"]]);
   expect(shelf.failures()).toBe(shelf.failures());
+  expect([shelf.why("fiend:1"), shelf.why("fiend:2")]).toEqual(["bad file", undefined]);
   shelf.again();
   expect(shelf.failures()).toEqual(["fiend:1"]); // until it is known to be better
   await finish("fiend:1");

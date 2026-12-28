@@ -7,6 +7,8 @@ export interface Shelf<T> {
   put(name: string, piece: T): void;
   /** Its making threw. A piece the game does not have is not a failure. */
   failed(name: string): boolean;
+  /** What went wrong with it, for the Setup screen. */
+  why(name: string): string | undefined;
   /** The names of all that failed; the same array until that changes. */
   failures(): readonly string[];
   /** Starts what was not `ready` before, and tries failed pieces again. Call it when new files are there and in a new session. */
@@ -35,14 +37,17 @@ export function createShelf<T>({
   const queue: string[] = [];
   const listeners = new Set<() => void>();
   let failures: readonly string[] = [];
+  const reasons = new Map<string, string>();
   let working = 0;
 
   const tell = () => {
     for (const fn of listeners) fn();
   };
-  const settle = (name: string, state: "done" | "failed") => {
-    states.set(name, state);
-    if (failures.includes(name) !== (state === "failed")) failures = [...states].filter(([, s]) => s === "failed").map(([n]) => n);
+  const settle = (name: string, reason?: string) => {
+    states.set(name, reason === undefined ? "done" : "failed");
+    if (reasons.has(name) === (reason === undefined)) failures = reason === undefined ? failures.filter((n) => n !== name) : [...failures, name];
+    if (reason === undefined) reasons.delete(name);
+    else reasons.set(name, reason);
   };
   const line = (name: string) => {
     states.set(name, "queued");
@@ -53,16 +58,17 @@ export function createShelf<T>({
     for (let name = queue.shift(); name !== undefined; name = queue.shift()) {
       await new Promise((r) => setTimeout(r)); // lets the page draw and answer taps between two pieces
       if (pieces.has(name)) {
-        settle(name, "done"); // put there in the meantime
+        settle(name); // put there in the meantime
         continue;
       }
       try {
         const piece = await make(name);
         if (piece !== undefined) pieces.set(name, piece);
-        settle(name, "done");
+        settle(name);
       } catch (e) {
-        console.warn(`[art] ${name}: ${e instanceof Error ? e.message : String(e)}`);
-        settle(name, "failed");
+        const reason = e instanceof Error ? e.message : String(e);
+        console.warn(`[art] ${name}: ${reason}`);
+        settle(name, reason);
       }
       tell();
     }
@@ -83,10 +89,11 @@ export function createShelf<T>({
     },
     put(name, piece) {
       pieces.set(name, piece);
-      if (states.has(name) && states.get(name) !== "queued") settle(name, "done");
+      if (states.has(name) && states.get(name) !== "queued") settle(name);
       tell();
     },
-    failed: (name) => failures.includes(name),
+    failed: (name) => reasons.has(name),
+    why: (name) => reasons.get(name),
     failures: () => failures,
     again() {
       for (const [name, state] of states) if ((state === "waiting" || state === "failed") && ready(name)) line(name);

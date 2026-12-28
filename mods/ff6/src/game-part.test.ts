@@ -14,6 +14,8 @@ let dir: string;
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), "ff6-"));
   execFileSync("cc", ["-std=gnu11", "-O1", "-o", join(dir, "harness"), join(source, "test/harness.c"), join(source, "reader.c"), "-lm"]);
+  const standIn = ["-w", "-I", join(source, "test/windows")];
+  execFileSync("cc", ["-std=gnu11", "-O1", ...standIn, "-o", join(dir, "main-harness"), join(source, "test/main-harness.c"), "-lpthread"]);
 }, 60_000);
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -115,6 +117,63 @@ describe("reader.c speaks the protocol", () => {
     expect(gaps).toEqual({ place: "fieldController", party: "magicStoneId", flags: "DataStorage" });
     expect(topics.place).toEqual({ map: 396 });
     expect(topics.party.members[1]).not.toHaveProperty("esper");
+  });
+
+  test("a number whose name is gone is left out, not 0, and a theft that can't be seen is not denied", () => {
+    const { topics, gaps } = play("bare");
+    expect(gaps).toEqual({ party: "currentMP", battle: "stealedTargetsDic" });
+    for (const m of topics.party.members) {
+      expect(m).not.toHaveProperty("hp");
+      expect(m).not.toHaveProperty("mp");
+    }
+    expect(topics.battle.enemies).toHaveLength(2);
+    for (const e of topics.battle.enemies) {
+      expect(e).not.toHaveProperty("hp");
+      expect(e).not.toHaveProperty("robbed");
+      expect(e.maxHp).toBe(3270);
+    }
+  });
+
+  test("when the game doesn't say whether there is a fight, neither do we", () => {
+    const { topics, gaps } = play("blind");
+    expect(gaps.battle).toBe("isBattle");
+    expect(topics.battle).toBeUndefined();
+  });
+});
+
+/** main.c with a reader that crashes from the 5th look on: the newest message of each topic. */
+function crash(what: string) {
+  const out: Record<string, any> = {};
+  for (const line of execFileSync(join(dir, "main-harness"), [what, "4"], { encoding: "utf8" }).trimEnd().split("\n")) {
+    const parsed = parseLine(protocol, line);
+    if (!parsed.ok) throw new Error(`${line}: ${parsed.error}`);
+    out[JSON.parse(line).t] = (parsed as { data: unknown }).data;
+  }
+  return out;
+}
+
+describe("main.c takes back what it can no longer read", () => {
+  test("nothing breaks: everything stays", () => {
+    const now = crash("nothing");
+    expect(now.hello).not.toHaveProperty("stopped");
+    expect(now.battle.on).toBe(true);
+    expect(now.place.map).toBe(396);
+  });
+
+  test("one topic: only that one is emptied", () => {
+    const now = crash("battle");
+    expect(now.battle).toEqual({ on: false });
+    expect(now.hello).toMatchObject({ stage: 4, off: ["battle: it kept failing"] });
+    expect(now.place.map).toBe(396);
+    expect(crash("flags").flags).toEqual({ story: "", treasure: "" });
+    expect(crash("party").party).toEqual({ members: [] });
+  });
+
+  test("all of it: every topic is emptied and hello says so", () => {
+    const now = crash("stage");
+    expect(now.hello.stopped).toBe(true);
+    expect(now).toMatchObject({ place: {}, party: { members: [] }, bag: { items: [] }, battle: { on: false } });
+    expect(now.place).not.toHaveProperty("map");
   });
 });
 

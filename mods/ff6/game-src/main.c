@@ -12,7 +12,7 @@
 
 #include "reader.h"
 
-#define VERSION "0.1.1"
+#define VERSION "0.1.2"
 #ifndef SOURCE_HASH
 #define SOURCE_HASH "unknown"
 #endif
@@ -61,7 +61,7 @@ FORWARD(X)
 
 static WCHAR folder[MAX_PATH]; // the game's, with a backslash at the end
 static HANDLE log_file = INVALID_HANDLE_VALUE;
-static CRITICAL_SECTION lock;
+static CRITICAL_SECTION log_lock; // its own: writing a file must not hold up the game thread at the shared lock
 static ULONGLONG started;
 
 static void log_line(const char *format, ...) {
@@ -74,24 +74,24 @@ static void log_line(const char *format, ...) {
     n = m < 0 ? n : min(n + m, (int)sizeof line - 3);
     line[n++] = '\r';
     line[n++] = '\n';
-    EnterCriticalSection(&lock);
+    EnterCriticalSection(&log_lock);
     if (log_file != INVALID_HANDLE_VALUE && GetFileSize(log_file, NULL) < LOG_MAX) {
         DWORD written;
         SetFilePointer(log_file, 0, NULL, FILE_END);
         WriteFile(log_file, line, (DWORD)n, &written, NULL);
     }
-    LeaveCriticalSection(&lock);
+    LeaveCriticalSection(&log_lock);
 }
 
 static void write_early(int count) {
     char line[32];
     DWORD written;
     int n = snprintf(line, sizeof line, "early exits: %d\r\n", count);
-    EnterCriticalSection(&lock);
+    EnterCriticalSection(&log_lock);
     SetFilePointer(log_file, 0, NULL, FILE_BEGIN);
     WriteFile(log_file, line, (DWORD)n, &written, NULL);
-    FlushFileBuffers(log_file);
-    LeaveCriticalSection(&lock);
+    LeaveCriticalSection(&log_lock);
+    FlushFileBuffers(log_file); // slow on some drives, so after the lock: the game thread logs too
 }
 
 // Starts a new log. Returns how many starts in a row ended early before this one.
@@ -113,6 +113,7 @@ static int open_log(void) {
 
 // ---- what both threads share, under the lock
 
+static CRITICAL_SECTION lock;
 struct shared {
     char *body;
     unsigned version; // goes up with every change; 0: never read
@@ -120,7 +121,7 @@ struct shared {
 static struct shared latest[TOPICS];
 static char off[TOPICS][96]; // what was not found, for the page
 static int gone[TOPICS];     // not read any more. Game thread only
-static int stage = 1, braked;
+static int stage = 1, braked, stopped;
 static unsigned hello_version = 1;
 static LONG slowest_us;
 static volatile LONG watching; // DroidDeck is connected
@@ -154,10 +155,10 @@ static void report(enum topic topic, const char *why) {
     log_line("%s: %s%s", topic_names[topic], why, gone[topic] ? ", switched off" : "");
 }
 
-static void publish(enum topic topic, const struct text *text) {
+static void publish(enum topic topic, const char *body) {
     struct shared *s = &latest[topic];
-    if (s->body && !strcmp(s->body, text->s)) return;
-    char *copy = _strdup(text->s);
+    if (s->body && !strcmp(s->body, body)) return;
+    char *copy = _strdup(body);
     if (!copy) return;
     EnterCriticalSection(&lock);
     char *old = s->body;
@@ -167,6 +168,22 @@ static void publish(enum topic topic, const struct text *text) {
     free(old);
 }
 
+// Reads a topic no more. What the page has of it would look live for ever, so it is taken back: "not known" for each.
+static void give_up(enum topic topic) {
+    static const char *const nothing[TOPICS] = {"", "\"members\":[]", "\"items\":[]", "\"story\":\"\",\"treasure\":\"\"", "\"on\":false"};
+    gone[topic] = 1;
+    if (latest[topic].body) publish(topic, nothing[topic]);
+}
+
+static void stop(void) {
+    for (int t = 0; t < TOPICS; t++) give_up(t);
+    EnterCriticalSection(&lock);
+    stopped = 1;
+    hello_version++;
+    LeaveCriticalSection(&lock);
+    log_line("reading is off until the game is started again");
+}
+
 static void CALLBACK tick(HWND window, UINT message, UINT_PTR id, DWORD now) {
     (void)window, (void)message, (void)now;
     static struct text text;
@@ -174,17 +191,19 @@ static void CALLBACK tick(HWND window, UINT message, UINT_PTR id, DWORD now) {
     static LARGE_INTEGER frequency;
     InterlockedExchange(&timer_runs, 1);
     if (!watching) return;
-    if (stage_strikes >= STRIKES) {
-        KillTimer(NULL, id);
-        return;
-    }
     if (!frequency.QuadPart) QueryPerformanceFrequency(&frequency);
     LARGE_INTEGER begin, end;
     QueryPerformanceCounter(&begin);
 
     int crashed = 0, reached = guarded_stage(&crashed);
-    if (crashed) log_line("reading the stage failed (%d of %d)", ++stage_strikes, STRIKES);
-    else stage_strikes = 0;
+    if (crashed) {
+        log_line("reading the stage failed (%d of %d)", ++stage_strikes, STRIKES);
+        if (stage_strikes >= STRIKES) {
+            KillTimer(NULL, id);
+            stop();
+            return;
+        }
+    } else stage_strikes = 0;
     if (reached != stage && !crashed) {
         EnterCriticalSection(&lock);
         stage = reached;
@@ -200,12 +219,12 @@ static void CALLBACK tick(HWND window, UINT message, UINT_PTR id, DWORD now) {
             enum result result = guarded_read(t, &text, &crashed);
             if (crashed) {
                 log_line("reading %s failed (%d of %d)", topic_names[t], ++strikes[t], STRIKES);
-                if (strikes[t] >= STRIKES) gone[t] = 1, report(t, "it kept failing");
+                if (strikes[t] >= STRIKES) give_up(t), report(t, "it kept failing");
                 continue;
             }
             strikes[t] = 0;
-            if (result == READ_OK) publish(t, &text);
-            if (result == READ_NEVER) gone[t] = 1;
+            if (result == READ_OK) publish(t, text.s);
+            if (result == READ_NEVER) give_up(t);
             // One missing name costs one detail; the rest of the topic goes on.
             if (reader_missing() && !off[t][0]) report(t, reader_missing());
         }
@@ -321,7 +340,7 @@ static int send_hello(SOCKET s) {
             add(&m, "%s\"%s\"", comma, off[t]);
             comma = ",";
         }
-    add(&m, "]%s", braked ? ",\"brake\":true" : "");
+    add(&m, "]%s%s", braked ? ",\"brake\":true" : "", stopped ? ",\"stopped\":true" : "");
     if (slowest_us) add(&m, ",\"slowUs\":%ld", slowest_us);
     LeaveCriticalSection(&lock);
     int ok = m.s && send_topic(s, "hello", m.s);
@@ -493,6 +512,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, void *reserved) {
     HMODULE pinned;
     GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCWSTR)(void *)DllMain, &pinned);
     InitializeCriticalSection(&lock);
+    InitializeCriticalSection(&log_lock);
     HANDLE thread = CreateThread(NULL, 0, worker, NULL, 0, NULL);
     if (thread) CloseHandle(thread);
     return TRUE;

@@ -1,14 +1,19 @@
 export type Tab = "map" | "magic" | "battle";
 
-/** What decides whether a tapped tab still holds: the fight or the room it was tapped in. */
+/** What decides whether a tapped tab still holds. */
 export interface Moment {
   fighting: boolean;
-  map?: number;
 }
 
-/** A fight brings up its own screen and takes it away again. A tapped tab holds until the next fight or room. */
-export function pickTab(now: Moment, tapped?: { tab: Tab; at: Moment }): Tab {
-  if (tapped && tapped.at.fighting === now.fighting && (now.fighting || tapped.tab === "magic" || tapped.at.map === now.map))
-    return tapped.tab === "battle" && !now.fighting ? "map" : tapped.tab;
-  return now.fighting ? "battle" : "map";
+export interface Tap {
+  tab: Tab;
+  at: Moment;
+}
+
+/** The tap while it still counts. Keep only what this returns: a tap that is over must not come back with the next fight. */
+export const stillHolds = (now: Moment, tapped?: Tap): Tap | undefined => (tapped?.at.fighting === now.fighting ? tapped : undefined);
+
+/** A fight brings up its own screen and takes it away again. A tapped tab holds until a fight starts or ends; Magic stays open from room to room. */
+export function pickTab(now: Moment, tapped?: Tap): Tab {
+  return stillHolds(now, tapped)?.tab ?? (now.fighting ? "battle" : "map");
 }

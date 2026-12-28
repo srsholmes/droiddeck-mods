@@ -23,6 +23,8 @@ export const protocol = defineProtocol({
       off: v.array(v.string()),
       /** True when the DLL switched itself off because the game closed early three times in a row. */
       brake: v.optional(v.boolean()),
+      /** True once reading failed three times in a row and is off until the next start. The other topics are then empty. */
+      stopped: v.optional(v.boolean()),
       /** Slowest read so far, in microseconds. */
       slowUs: v.optional(amount),
     }),
@@ -65,7 +67,7 @@ export const protocol = defineProtocol({
     /** Items owned, as [content.csv id, count]. */
     bag: v.object({ items: v.array(v.tuple([id, amount])) }),
 
-    /** Story and treasure bits, 1024 each, as 32-bit words of 8 hex digits; bit 0 is the lowest bit of the first word. */
+    /** Story and treasure bits, 1024 each, as 32-bit words of 8 hex digits; bit 0 is the lowest bit of the first word. Empty: not known any more. */
     flags: v.object({ story: bits, treasure: bits }),
 
     /** The running fight. on: false when there is none; the rest is then missing. */

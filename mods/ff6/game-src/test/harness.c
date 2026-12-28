@@ -179,7 +179,7 @@ static void build(void) {
     set(sub, 0x28, OBJECTS(menu, field));
     set(scenes, 0x28, OBJECTS(sub));
 
-    if (!is("battle")) return;
+    if (!is("battle") && !is("bare") && !is("blind")) return;
     num(plug, 0x10, 1);
     set(plug, 0x60, master(439));
     void *control = make(&Control), *info = make(&Info), *thief = make(&Thief);
@@ -217,6 +217,8 @@ static void *class_from_name(void *image, const char *space, const char *name) {
     return NULL;
 }
 static void *class_get_field_from_name(void *k, const char *name) {
+    if (is("bare") && (!strcmp(name, "currentHP") || !strcmp(name, "currentMP") || !strcmp(name, "stealedTargetsDic"))) return NULL;
+    if (is("blind") && !strcmp(name, "isBattle")) return NULL;
     if (is("renamed") && (!strcmp(name, "fieldController") || !strcmp(name, "magicStoneId"))) return NULL;
     for (struct field *f = ((struct klass *)k)->fields; f->name; f++)
         if (!strcmp(f->name, name)) return f;

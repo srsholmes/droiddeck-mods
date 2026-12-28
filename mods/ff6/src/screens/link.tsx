@@ -3,8 +3,8 @@ import { hint, steps } from "../logic/steps.ts";
 import { Hand, Sprite } from "../ui/sprite.tsx";
 import { Stage } from "../ui/stage.tsx";
 
-/** Before a save is loaded: how far the connection has come. */
-export function LinkScreen({ link, hello }: { link: LinkState; hello?: { mod: string; stage: number; off: string[]; brake?: boolean } }) {
+/** Before a save is loaded, and when reading stopped: how far the connection has come. */
+export function LinkScreen({ link, hello }: { link: LinkState; hello?: { mod: string; stage: number; off: string[]; brake?: boolean; stopped?: boolean } }) {
   return (
     <Stage>
       <header className="grid h-28 shrink-0 place-items-center">
@@ -29,7 +29,7 @@ export function LinkScreen({ link, hello }: { link: LinkState; hello?: { mod: st
         ))}
       </ol>
       <footer className="shade text-center">
-        <p className="text-[19px] text-accent">{hint(link, hello?.stage, hello?.brake)}</p>
+        <p className="text-[19px] text-accent">{hint(link, hello?.stage, hello)}</p>
         {hello && (
           <p className="text-[15px] text-muted">
             Game part {hello.mod}

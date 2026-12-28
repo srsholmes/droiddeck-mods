@@ -44,7 +44,7 @@ export interface Attack {
   element: number;
 }
 
-/** The strongest attack somebody can make right now that the enemy is weak to. */
+/** The strongest attack the enemy is weak to, by MP, commands and what is learned. Silence and the like are not sent, so they are not looked at. */
 export function bestAttack(enemy: Enemy, party: Member[], bag: Map<number, number>, t: Tables): Attack | undefined {
   const known = effects(enemy, t);
   if (!known) return undefined;

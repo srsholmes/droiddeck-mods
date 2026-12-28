@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
 import { useRoom, useTables } from "./game/hooks.ts";
-import { pickTab, type Moment, type Tab } from "./logic/screen.ts";
+import { pickTab, stillHolds, type Moment, type Tap } from "./logic/screen.ts";
 import { BattleScreen } from "./screens/battle.tsx";
 import { LinkScreen } from "./screens/link.tsx";
 import { MagicScreen } from "./screens/magic.tsx";
@@ -15,9 +15,10 @@ export function App() {
   const place = useTopic("place");
   const party = useTopic("party")?.members ?? [];
   const items = useTopic("bag")?.items;
-  const flags = useTopic("flags");
+  const sent = useTopic("flags");
+  const flags = sent?.treasure ? sent : undefined; // empty: not known any more
   const battle = useTopic("battle");
-  const [tapped, setTapped] = useState<{ tab: Tab; at: Moment }>();
+  const [tapped, setTapped] = useState<Tap>();
 
   const loaded = useTables();
   const tables = loaded === "failed" ? undefined : loaded;
@@ -25,10 +26,13 @@ export function App() {
   const info = tables?.rooms.get(place?.map ?? 0);
   const room = useRoom(info, tables);
 
-  if (link === "waiting" || link === "port_busy" || !hello || hello.stage < 4 || hello.brake) return <LinkScreen link={link} hello={hello} />;
+  const now: Moment = { fighting: battle?.on ?? false };
+  const tap = stillHolds(now, tapped);
+  if (tap !== tapped) setTapped(tap);
 
-  const now: Moment = { fighting: battle?.on ?? false, map: place?.map };
-  const tab = pickTab(now, tapped);
+  if (link === "waiting" || link === "port_busy" || !hello || hello.stage < 4 || hello.brake || hello.stopped) return <LinkScreen link={link} hello={hello} />;
+
+  const tab = pickTab(now, tap);
   const menu = <Menu tabs={now.fighting ? ["battle", "magic"] : ["map", "magic"]} active={tab} onPick={(t) => setTapped({ tab: t, at: now })} />;
   const player = place?.x !== undefined && place.y !== undefined ? { x: place.x, y: place.y } : undefined;
 

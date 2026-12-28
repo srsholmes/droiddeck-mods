@@ -78,6 +78,12 @@ static char *member(void *object, const char *name, struct slot *slot) {
         char *m_ = MEMBER(object, name);     \
         m_ ? *(int32_t *)m_ : 0;             \
     })
+// For numbers where 0 means something: -1 when the field is not there, and the callers leave it out.
+#define AMOUNT(object, name)                 \
+    ({                                       \
+        char *m_ = MEMBER(object, name);     \
+        m_ ? *(int32_t *)m_ : -1;            \
+    })
 #define BOOL(object, name)                   \
     ({                                       \
         char *m_ = MEMBER(object, name);     \
@@ -288,9 +294,9 @@ static void put_member(struct text *out, void *character) {
     if (parameter) {
         int32_t level = call_int(parameter, "ConfirmedLevel");
         if (in(level, 1, 999)) put(out, ",\"level\":%d", level);
-        put_amount(out, "hp", INT(parameter, "currentHP"));
+        put_amount(out, "hp", AMOUNT(parameter, "currentHP"));
         put_amount(out, "maxHp", call_int(parameter, "ConfirmedMaxHp"));
-        put_amount(out, "mp", INT(parameter, "currentMP"));
+        put_amount(out, "mp", AMOUNT(parameter, "currentMP"));
         put_amount(out, "maxMp", call_int(parameter, "ConfirmedMaxMp"));
     }
     int32_t esper = INT(save, "magicStoneId");
@@ -372,9 +378,11 @@ static enum result read_flags(struct text *out) {
     return put_flags(out, "story", PTR(data, "scenario")) && put_flags(out, "treasure", PTR(data, "treasure")) ? READ_OK : READ_LATER;
 }
 
-// The plug that remembers what was stolen counts under monster id * 100 + the enemy's number.
+// The plug that remembers what was stolen counts under monster id * 100 + the enemy's number. -1: not known.
 static int stolen(void *plug, int32_t monster, int32_t uid) {
-    struct table done = table_of(PTR(plug, "stealedTargetsDic"));
+    void **dictionary = (void **)MEMBER(plug, "stealedTargetsDic");
+    if (!dictionary) return -1;
+    struct table done = table_of(*dictionary);
     for (int i = 0; i < done.count; i++) {
         int32_t *e = (int32_t *)(done.entries + i * ENTRY_INT_INT);
         if (e[0] >= 0 && e[2] == monster * 100 + uid) return e[3] > 0;
@@ -384,7 +392,9 @@ static int stolen(void *plug, int32_t monster, int32_t uid) {
 
 static enum result read_battle(struct text *out) {
     void *plug = instance(&battles);
-    if (!plug || !BOOL(plug, "isBattle")) {
+    char *on = MEMBER(plug, "isBattle");
+    if (missing) return READ_LATER; // the name is not there: say nothing, not "no fight"
+    if (!on || !*on) {
         put(out, "\"on\":false");
         return READ_OK;
     }
@@ -404,7 +414,7 @@ static enum result read_battle(struct text *out) {
         comma = ",";
         void *parameter = unit_parameter(enemy);
         if (parameter) {
-            put_amount(out, "hp", INT(parameter, "currentHP"));
+            put_amount(out, "hp", AMOUNT(parameter, "currentHP"));
             put_amount(out, "maxHp", call_int(parameter, "ConfirmedMaxHp"));
             void *resistances = call(parameter, "ConfirmedResistanceAttributeList");
             if (resistances) {
@@ -420,7 +430,8 @@ static enum result read_battle(struct text *out) {
                 put(out, "]");
             }
         }
-        if (thief) put(out, ",\"robbed\":%s", stolen(thief, id, uid) ? "true" : "false");
+        int robbed = stolen(thief, id, uid);
+        if (robbed >= 0) put(out, ",\"robbed\":%s", robbed ? "true" : "false");
         put(out, "}");
     }
     put(out, "]");

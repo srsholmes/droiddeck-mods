@@ -10,7 +10,7 @@ An evolution you have never had shows as **?** until you tap it. Results the gam
 
 It only reads. It changes nothing in the game, your save or your achievements. In co-op it follows player one.
 
-**It has not run on a device yet.** See [docs/device-test.md](docs/device-test.md).
+**It runs on the Thor** (0.1.1, tested 28 December 2026 in a short run of Mad Forest). Evolving a weapon, opening a chest, and runs with hundreds of enemies are not tested yet. See [docs/device-test.md](docs/device-test.md).
 
 ## Install and undo
 

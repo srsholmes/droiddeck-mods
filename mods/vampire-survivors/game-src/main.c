@@ -12,7 +12,7 @@
 
 #include "reader.h"
 
-#define VERSION "0.1.0"
+#define VERSION "0.1.1"
 #ifndef SOURCE_HASH
 #define SOURCE_HASH "unknown"
 #endif
@@ -126,6 +126,7 @@ static const char *build = NULL; // the game version this was made for, once rec
 static unsigned build_stamp;     // which build it is, known or not
 static volatile LONG watching; // DroidDeck is connected
 static volatile LONG timer_runs;
+static volatile LONG stopped; // gave up on something the page stands on: no more beats, so the page says it is old
 
 // ---- game thread
 
@@ -177,6 +178,8 @@ static void CALLBACK tick(HWND window, UINT message, UINT_PTR id, DWORD now) {
     if (!watching) return;
     if (stage_strikes >= STRIKES) {
         KillTimer(NULL, id);
+        InterlockedExchange(&stopped, 1);
+        log_line("gave up reading the game");
         return;
     }
     if (!frequency.QuadPart) QueryPerformanceFrequency(&frequency);
@@ -211,6 +214,7 @@ static void CALLBACK tick(HWND window, UINT message, UINT_PTR id, DWORD now) {
             // One missing name costs one detail; the rest of the topic goes on.
             if (reader_missing() && !off[t][0]) report(t, reader_missing());
         }
+    if (gone[RUN] || gone[BUILD] || gone[OFFER]) InterlockedExchange(&stopped, 1);
     QueryPerformanceCounter(&end);
     LONG us = (LONG)((end.QuadPart - begin.QuadPart) * 1000000 / frequency.QuadPart);
     if (us > slowest_us + slowest_us / 2) { // only when it matters: every change is a message
@@ -410,7 +414,7 @@ static void talk(SOCKET s) {
             sent[t] = version;
             last = GetTickCount64();
         }
-        if (ok && last == before && GetTickCount64() - last > 2000) {
+        if (ok && !stopped && last == before && GetTickCount64() - last > 2000) {
             ok = send_topic(s, "beat", "");
             last = GetTickCount64();
         }

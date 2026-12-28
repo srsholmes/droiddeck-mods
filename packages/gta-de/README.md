@@ -22,7 +22,15 @@ It stops reading for good after three failed reads in a row, or when reading tak
 
 ## The page (`src/`)
 
-| File          | Holds                                                    |
-| ------------- | -------------------------------------------------------- |
-| `protocol.ts` | the messages, the same for all three games               |
-| `files.ts`    | readers for `map.bin` and `art.bin`, and picture formats |
+| File          | Holds                                                                                                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `protocol.ts` | the messages, the same for all three games. A mod's `src/protocol.ts` is `export { gtaProtocol as protocol } from "@mods/gta-de"`                                    |
+| `files.ts`    | readers for `map.bin` and `art.bin`, and picture formats                                                                                                             |
+| `logic/`      | distances and the glide between messages, the one target, what is left nearby, the road into the game (which stage, what to do), what works, words. Tested, no React |
+| `react/`      | `AssetsProvider`, `Picture`, `MapView`, `useSwitch` (a remembered switch, off at the start), and `Stars`, `Bar`, `Toggle`, `RoadLine`                                |
+
+What a mod gives: its icon and weapon tables, a `MapStyle` (colour per material of its map, which are streets, which are houses), labels, and a rough `Sketch` for when the map can't be read. See `mods/gta-sa/src/data/`.
+
+`MapView` paints the game's map into tiles once and keeps 60; moving only shifts them, at about 30 pictures a second, and nothing is drawn while nothing moves.
+
+The parts take the mod's look from its `main.css`: the colours of `@mods/ui`, a `font-number` family and an `.outlined` class. Chromium 109 can't put a text stroke behind HTML letters, so `.outlined` is made of shadows.

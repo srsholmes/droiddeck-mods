@@ -1,0 +1,6 @@
+{"t":"hello","v":1,"session":"a","seq":1,"game":"gta-sa","helper":"0.1.0","build":"1.0.113.21181","missing":[]}
+{"t":"stage","v":1,"session":"a","seq":2,"at":"playing","calls":22,"kb":57,"slowest":1}
+{"t":"files","v":1,"session":"a","seq":3,"map":"failed","art":"failed","mapWhy":"the game's unpacker could not be used","artWhy":"the game's unpacker could not be used"}
+{"t":"player","v":1,"session":"a","seq":4,"x":2212.4,"y":-1733.1,"z":13.5,"heading":38}
+{"t":"status","v":1,"session":"a","seq":5,"health":86,"armour":0,"money":350,"wanted":0,"clock":{"h":21,"m":40,"day":6},"mission":false,"slot":0,"weapons":[{"slot":0,"type":0,"clip":1,"total":1}]}
+{"t":"blips","v":1,"session":"a","seq":6,"list":[]}

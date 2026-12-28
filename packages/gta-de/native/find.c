@@ -46,6 +46,7 @@ static void scan(void *f, uint32_t from, uint32_t size, uint32_t rva, Code *code
                 code[i].found = base + p + (uint32_t)GAME.place[i].end + g32(buf + p + GAME.place[i].disp);
             }
         }
+        reader_busy();
         keep = have - stop;
         memmove(buf, buf + stop, keep);
         at += k;

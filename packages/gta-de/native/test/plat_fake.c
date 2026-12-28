@@ -82,6 +82,6 @@ int main(int n, char **a) {
     if (n < 5) return 2;
     mem_file = a[1], game_dir = a[2], own_dir = a[3];
     link_setup(getenv("DROIDDECK_COMPANION_TOKEN"), atoi(a[4]));
-    reader_run();
+    reader_run(getenv("GTADE_AGAIN") != NULL);
     return 0;
 }

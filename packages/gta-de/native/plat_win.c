@@ -49,11 +49,16 @@ void plat_log(const char *fmt, ...) {
     va_end(a);
     n = k < 0 || k >= (int)sizeof s - n - 2 ? (int)sizeof s - 3 : n + k;
     s[n++] = '\r', s[n++] = '\n';
+    /* two processes write here: one at a time, but never wait long for it */
+    static HANDLE turn;
+    if (!turn) turn = CreateMutexA(NULL, FALSE, "DroidDeck-gta-de-log");
+    DWORD w, got = turn ? WaitForSingleObject(turn, 200) : WAIT_FAILED;
     HANDLE f = own("log.txt");
-    if (!f) return;
-    DWORD w;
+    if (!f) goto out;
     if (SetFilePointer(f, 0, NULL, FILE_END) < LOG_MAX) WriteFile(f, s, (DWORD)n, &w, NULL);
     CloseHandle(f);
+out:
+    if (got == WAIT_OBJECT_0 || got == WAIT_ABANDONED) ReleaseMutex(turn);
 }
 static void log_clear(void) {
     HANDLE f = own("log.txt");
@@ -148,7 +153,7 @@ int plat_unpack(const uint8_t *in, int n, uint8_t *out, int size) {
     return go && go(in, n, out, size, 1, 0, 0, NULL, 0, NULL, NULL, NULL, 0, 3) == size;
 }
 
-static int read_main(DWORD starter) {
+static int read_main(DWORD starter, int again) {
     char token[256] = "", port[16] = "";
     parent = OpenProcess(SYNCHRONIZE, FALSE, starter);
     if (!parent) return 1;
@@ -157,7 +162,7 @@ static int read_main(DWORD starter) {
     GetEnvironmentVariableA("DROIDDECK_COMPANION_PORT", port, sizeof port);
     int p = atoi(port);
     link_setup(token, p > 0 && p < 65536 ? p : GAME.port);
-    reader_run();
+    reader_run(again);
     return 0;
 }
 
@@ -190,11 +195,14 @@ static void look(int *chain, int *running) {
         char name[128];
         if (!WideCharToMultiByte(CP_UTF8, 0, e.szExeFile, -1, name, sizeof name, NULL, NULL)) continue;
         if (!_stricmp(name, GAME.exe)) *running = 1;
-        for (int i = 0; i < 16 && GAME.watch[i]; i++) if (!_stricmp(name, GAME.watch[i])) now[i]++, *chain = 1;
+        for (int i = 0; i < 16 && GAME.watch[i]; i++) {
+            int only_log = GAME.watch[i][0] == '-';
+            if (!_stricmp(name, GAME.watch[i] + only_log)) now[i]++, *chain |= !only_log;
+        }
     }
     CloseHandle(s);
     for (int i = 0; i < 16 && GAME.watch[i]; i++) {
-        if (!there[i] != !now[i] && lines++ < 200) plat_log("programs: %s %s", GAME.watch[i], now[i] ? "is running" : "is gone");
+        if (!there[i] != !now[i] && lines++ < 200) plat_log("programs: %s %s", GAME.watch[i] + (GAME.watch[i][0] == '-'), now[i] ? "is running" : "is gone");
         there[i] = now[i];
     }
 }
@@ -211,7 +219,11 @@ int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) {
     if (up) *up = 0;
     const wchar_t *args = rest(GetCommandLineW());
     while (*args == L' ' || *args == L'\t') args++;
-    if (!wcsncmp(args, L"--read ", 7)) return read_main(wcstoul(args + 7, NULL, 10));
+    if (!wcsncmp(args, L"--read ", 7)) {
+        wchar_t *more;
+        DWORD starter = wcstoul(args + 7, &more, 10);
+        return read_main(starter, wcsstr(more, L"again") != NULL);
+    }
 
     static wchar_t command[33000];
     HANDLE first = NULL, reader = NULL;
@@ -228,7 +240,7 @@ int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) {
     for (;;) {
         if (!reader && readers < 3) {
             readers++;
-            _snwprintf(command, 33000, L"\"%ls\" --read %lu", self, GetCurrentProcessId());
+            _snwprintf(command, 33000, L"\"%ls\" --read %lu%ls", self, GetCurrentProcessId(), readers > 1 ? L" again" : L"");
             command[32999] = 0;
             if (!start(command, game, &reader)) plat_log("the reader could not be started, error %lu", GetLastError()), reader = NULL;
         } else if (reader && WaitForSingleObject(reader, 0) == WAIT_OBJECT_0) {

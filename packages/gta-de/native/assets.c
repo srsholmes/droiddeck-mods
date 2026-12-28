@@ -164,7 +164,9 @@ static int pkg_open(Pkg *k, const char *path) {
     snprintf(s, sizeof s, "%s.uexp", path), k->e = unpack(s, &k->en);
     if (!k->a || !k->e || k->an < 200 || g32(k->a) != 0x9E2A83C1u) { pkg_free(k); return 0; }
     uint32_t o = 24 + 20 * (g32(k->a + 20) & 63);
+    if (o + 8 > k->an) { pkg_free(k); return 0; }
     k->total = g32(k->a + o), o += 4, o += 4 + (g32(k->a + o) & 255) + 4;
+    if (o + 36 > k->an) { pkg_free(k); return 0; }
     const uint8_t *p = k->a + o;
     k->names = g32(p), k->name_at = g32(p + 4), k->exports = g32(p + 16), k->export_at = g32(p + 20), k->imports = g32(p + 24), k->import_at = g32(p + 28);
     uint32_t end = g32(p + 32);
@@ -273,7 +275,7 @@ static int piece(const Pkg *k, Out *o, const float *add_, const float *times, ui
             sec = p - 14 - 36 * ns, total = 0;
             if (g32(sec - 4) != ns) continue;
             uint32_t i = 0;
-            for (; i < ns && g32(sec + 36 * i + 4) == total && g32(sec + 36 * i) < 32; i++) total += 3 * g32(sec + 36 * i + 8);
+            for (; i < ns && g32(sec + 36 * i + 4) == total && g32(sec + 36 * i) < 32 && g32(sec + 36 * i + 8) <= k->en / 6 && total <= k->en; i++) total += 3 * g32(sec + 36 * i + 8);
             if (i == ns && total) break;
         }
         if (ns > 32 || 14 + 36 * ns + 4 > at) continue;
@@ -366,7 +368,7 @@ static const char *make_map(void) {
         if (pkg_open(&k, path) && piece(&k, &o, plus, times, &triangles)) pieces++;
         else if (o.n = was, ++bad <= 3) plat_log("map: %s could not be read", path + dir);
         pkg_free(&k);
-        plat_sleep(1);
+        reader_busy(), plat_sleep(1);
     }
     plat_log("map: %u pieces, %u triangles, %u could not be read, %u KB", pieces, triangles, bad, (unsigned)(o.n >> 10));
     const char *why = o.bad ? "not enough memory for the map" : !pieces || bad * 4 > pieces ? "the map's pieces could not be read" : NULL;
@@ -433,7 +435,7 @@ static const char *make_art(void) {
     for (int i = 0; i < GAME.nart; i++) {
         if (picture(&o, &GAME.art[i])) got++;
         else plat_log("art: %s could not be read", GAME.art[i].path);
-        plat_sleep(1);
+        reader_busy(), plat_sleep(1);
     }
     plat_log("art: %u of %d pictures and fonts, %u KB", got, GAME.nart, (unsigned)(o.n >> 10));
     const char *why = o.bad ? "not enough memory for the pictures" : !got ? "none of the pictures could be read" : NULL;
@@ -455,7 +457,7 @@ static void done(Asset *a, const char *what, const char *why) {
     snprintf(a->why, sizeof a->why, "%s", why ? why : "");
     plat_log("%s: %s", what, why ? why : "ready");
 }
-void assets_make(void) {
+void assets_make(int skip) {
     uint32_t t = plat_ms();
     void *f = GAME.pak ? plat_file(GAME.pak) : NULL;
     int64_t size = f ? plat_file_size(f) : -1;
@@ -464,7 +466,7 @@ void assets_make(void) {
     if (GAME.radar && f && made("map.bin", "GTADEMAP", pak_size)) done(&MAP, "map", NULL);
     if (GAME.nart && f && made("art.bin", "GTADEART", pak_size)) done(&ART, "art", NULL);
     if (MAP.state == ASSET_READY && ART.state == ASSET_READY) return;
-    const char *why = !GAME.pak ? "this game has no list of map files yet" : pak_open();
+    const char *why = skip ? "unpacking ended the helper before; start the game again to retry" : !GAME.pak ? "this game has no list of map files yet" : pak_open();
     if (MAP.state != ASSET_READY) done(&MAP, "map", why ? why : GAME.radar ? make_map() : "this game's map files are not known yet");
     if (ART.state != ASSET_READY) done(&ART, "art", why ? why : GAME.nart ? make_art() : "this game's pictures are not known yet");
     pak_close();

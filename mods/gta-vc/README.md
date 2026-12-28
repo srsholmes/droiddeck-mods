@@ -4,6 +4,11 @@ Bottom-screen companion for the Steam version (1546990).
 
 **Status: 0.1.1, not yet run on the Thor.** 0.1.0 ran there on 2026-12-28: the Rockstar launcher accepted the helper; on foot and in a car the map, health, money, district and mission target were those of the game, at about 29.5 fps. Not seen there yet: the Tommy, Left and Setup pages, buildings, wanted stars, waypoints and long sessions.
 
+## Screenshots
+
+<img src="docs/screenshots/map.jpg" alt="The map of Vice City at Washington Beach" width="400">
+<img src="docs/screenshots/target.jpg" alt="The way and distance to the next place" width="400">
+
 ## What it shows
 
 - **Map:** the whole city with you on it, the game's own markers, the name of the district, and one place to go with its distance: your waypoint, or the mission's marker. With the police after you it points to the nearest Pay 'n' Spray.
@@ -12,10 +17,6 @@ Bottom-screen companion for the Steam version (1546990).
 - **Setup:** how far the start got, what works, and two switches that are off at the start: how far the nearest package is, and all packages on the map.
 
 Map, icons, paintings and letters come from your own game's files. If they can't be read, the page draws its own simpler ones and Setup says why.
-
-## Screenshots
-
-To come, from the Thor: `docs/screenshots/map.png`, `tommy.png` and `left.png`.
 
 ## Good to know
 

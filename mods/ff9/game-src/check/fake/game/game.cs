@@ -7,7 +7,7 @@ using UnityEngine;
 public class PersistenSingleton<T> : MonoBehaviour where T : MonoBehaviour { private static T instance; public static void Set(T t) => instance = t; }
 public class UIManager : PersistenSingleton<UIManager> { public static BattleHUD Battle { get; } = new(); public enum UIState { FieldHUD, MainMenu, Title } public UIState State { get; set; } public bool IsLoading { get; set; } }
 namespace Assets.Scripts.Common { public class SceneDirector : PersistenSingleton<SceneDirector> { public bool IsFading { get; set; } } }
-public class BattleHUD { public List<int> ReadyQueue { get; } = new(); public List<int> InputFinishList { get; } = new(); }
+public class BattleHUD { public List<int> ReadyQueue { get; } = new(); public List<int> InputFinishList { get; } = new(); public int CurrentPlayerIndex { get; set; } = -1; }
 public static class battle { public static int GARNET_SUMMON_FLAG; }
 public class CMD_DATA { }
 public class FF9StateSystem : PersistenSingleton<FF9StateSystem>

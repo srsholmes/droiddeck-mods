@@ -167,6 +167,8 @@ namespace FF9Companion
             "Memoria.Configuration+Hacks|StealingAlwaysWorks", Text + "|CardName",
         };
 
+        public static readonly string[] Turn = { "UIManager|Battle", "BattleHUD|CurrentPlayerIndex" };
+
         public static readonly string[] Art =
         {
             "UIManager|State", "UIManager|IsLoading", "Assets.Scripts.Common.SceneDirector|IsFading",

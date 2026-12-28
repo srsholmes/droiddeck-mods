@@ -35,8 +35,20 @@ namespace FF9Companion
         // The enemies of this fight that could be aimed at so far.
         static readonly List<long> met = new List<long>();
 
+        // Who stands at which place in the game's list of fighters, as far as this fight was read.
+        static readonly Dictionary<int, int> people = new Dictionary<int, int>();
+
         /// <summary>Call outside fights: the next one has other enemies under the same numbers.</summary>
-        public static void Forget() { met.Clear(); }
+        public static void Forget() { met.Clear(); people.Clear(); }
+
+        /// <summary>Whose command menu is open: "who" is missing while the game asks nobody.</summary>
+        public static string Turn()
+        {
+            object hud = Game.Static("UIManager", "Battle");
+            int who;
+            if (hud == null || !people.TryGetValue(Game.Int(Game.Get(hud, "CurrentPlayerIndex")), out who)) return NoTurn;
+            return "{\"who\":" + who + "}";
+        }
 
         /// <summary>Every yield is a place where the game may draw a frame before the rest is read.</summary>
         public static IEnumerable Read(JsonText json, string language)
@@ -95,7 +107,7 @@ namespace FF9Companion
 
         static bool InSight(object unit) { return Game.Bool(Game.Get(unit, "IsTargetable")) && !Game.Bool(Game.Get(unit, "IsDisappear")); }
 
-        public const string Inactive = "{\"active\":false}";
+        public const string Inactive = "{\"active\":false}", NoTurn = "{}";
 
         static long Number(object unit, string name) { return Convert.ToInt64(Game.Get(unit, name)); }
 
@@ -193,8 +205,10 @@ namespace FF9Companion
             ulong statuses = Statuses(unit);
             foreach (string name in Helpless) if ((statuses & Game.Flag(Status, name)) != 0) helpless = true;
             bool silenced = noMagic || (statuses & Game.Flag(Status, "Silence")) != 0;
+            int id = Game.Int(Game.Get(player, "Index")), place = Place((int)Number(unit, "Id"));
+            people[place] = id;
             json.Open()
-                .Add("id", Game.Int(Game.Get(player, "Index")))
+                .Add("id", id)
                 .Add("name", Game.Clean(Game.Get(unit, "Name")))
                 .Add("face", (string)Game.Call("Assets.Sources.Scripts.UI.Common.FF9UIDataTool", "AvatarSpriteName", Game.Get(Game.Get(player, "info"), "serial_no")))
                 .Add("level", Number(unit, "Level"))
@@ -206,7 +220,7 @@ namespace FF9Companion
                 .Add("magic", Number(unit, "Magic"))
                 .Add("weaponPower", Number(unit, "WeaponPower"));
             object hud = Game.Static("UIManager", "Battle");
-            if (hud != null) json.Add("ready", Ready(hud, (int)Number(unit, "Id")));
+            if (hud != null) json.Add("ready", Ready(hud, place));
             if (Game.Bool(Game.Get(unit, "HasTrance"))) json.Add("trance", Number(unit, "Trance"));
 
             if (CanSteal(player))
@@ -234,11 +248,16 @@ namespace FF9Companion
             json.EndList().Close();
         }
 
-        /// <summary>Whether the game waits for this person's command: the gauge is full and nothing was chosen yet.</summary>
-        static bool Ready(object hud, int unitBit)
+        static int Place(int unitBit)
         {
             int index = 0;
             while (index < 8 && 1 << index != unitBit) index++;
+            return index;
+        }
+
+        /// <summary>Whether the game waits for this person's command: the gauge is full and nothing was chosen yet.</summary>
+        static bool Ready(object hud, int index)
+        {
             return ((IList)Game.Get(hud, "ReadyQueue")).Contains(index) && !((IList)Game.Get(hud, "InputFinishList")).Contains(index);
         }
 

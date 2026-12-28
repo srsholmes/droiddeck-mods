@@ -181,6 +181,8 @@ export const protocol = defineProtocol({
         party: v.array(fighter),
       }),
     ]),
+    /** The person whose command menu is open, by character number. Missing while the game asks nobody. */
+    turn: v.object({ who: v.optional(v.number()) }),
   },
 });
 

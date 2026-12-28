@@ -29,6 +29,7 @@ function Screens() {
   const found = useFound(link === "waiting");
   const [tab, setTab] = useState<Tab>("now");
   const battle = useHeldFight();
+  const turn = useTurn();
   const party = useTopic("party");
   const status = useTopic("status");
   const fighting = battle !== undefined;
@@ -47,7 +48,7 @@ function Screens() {
         {tab === "more" ? (
           <MoreScreen />
         ) : tab === "now" && fighting ? (
-          <BattleScreen battle={battle} />
+          <BattleScreen battle={battle} turn={turn} />
         ) : !party || status?.screen === "title" ? (
           <TitleScreen {...(status && { status })} />
         ) : tab === "party" ? (
@@ -68,6 +69,21 @@ function useHeldFight(): Battle | undefined {
   const last = useRef<Battle>(undefined);
   last.current = battle?.active ? hold(last.current, battle) : undefined;
   return last.current;
+}
+
+/** Between two people the game closes one menu and opens the next: this long nothing changes on the page. */
+const TURN_GAP_MS = 600;
+
+/** Whose turn it is, by character number; undefined while the game asks nobody. */
+function useTurn(): number | undefined {
+  const who = useTopic("turn")?.who;
+  const [held, setHeld] = useState(who);
+  useEffect(() => {
+    if (who !== undefined) return setHeld(who);
+    const wait = setTimeout(() => setHeld(undefined), TURN_GAP_MS);
+    return () => clearTimeout(wait);
+  }, [who]);
+  return who ?? held;
 }
 
 const TABS: { key: Tab; label: string; file: string }[] = [

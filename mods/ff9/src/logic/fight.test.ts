@@ -158,3 +158,51 @@ test("shows the enemy worth stealing from until another is tapped", () => {
   expect(focus(b, 64)?.id).toBe(32);
   expect(focus(battle({ enemies: [] }), null)).toBeUndefined();
 });
+
+// Whose command menu is open decides what is suggested.
+const freya = person({ id: 4, name: "Freya", strength: 38, weaponPower: 42, magic: 20 });
+const thief = { ...zidane, strength: 36, weaponPower: 31 };
+const team = battle({ enemies: [serpion], party: [thief, mage, knight, dagger, freya] });
+const inTurn = (turn: number | undefined, against = serpion, over: Partial<Battle> = {}) => {
+  const { hero, move, thief: by } = plan({ ...team, ...over }, against, [], turn);
+  return hero === "steal" ? `steal ${by?.name}` : hero && `${move?.who.name} ${move?.move.name}`;
+};
+
+test("the suggestion follows the turn", () => {
+  expect(inTurn(1)).toBe("Vivi Blizzara");
+  expect(inTurn(2)).toBe("Dagger Shiva");
+  expect(inTurn(3)).toBe("Steiner Attack"); // beats it in one blow, for free
+  expect(inTurn(3, { ...serpion, hp: 2000 })).toBe("Steiner Blizzard Sword");
+  expect(inTurn(4)).toBe("Freya Attack");
+  expect(inTurn(0)).toBe("steal Zidane");
+  expect(inTurn(undefined)).toBe("Steiner Blizzard Sword");
+  expect(inTurn(7)).toBe("Steiner Blizzard Sword"); // not in this fight
+});
+
+test("somebody else's turn in a boss fight is not about stealing", () => {
+  expect(inTurn(4, serpion, { canFlee: false })).toBe("Freya Attack");
+  expect(inTurn(0, serpion, { canFlee: false })).toBe("steal Zidane");
+  expect(inTurn(undefined, serpion, { canFlee: false })).toBe("steal Zidane");
+});
+
+test("a turn is not spent on a hopeless steal, unless it is a boss", () => {
+  const rare = { ...serpion, steals: [{ rate: 256 }, { rate: 64 }, { rate: 16 }, { rate: 1, name: "Elixir", price: 9000 }] };
+  expect(inTurn(0, rare)).toBe("Zidane Attack");
+  expect(inTurn(0, rare, { canFlee: false })).toBe("steal Zidane");
+  expect(inTurn(0, { ...serpion, steals: [{ rate: 256 }] })).toBe("Zidane Attack");
+});
+
+test("without a weakness: a spell only when it is quicker than Attack", () => {
+  const plain = { ...serpion, weak: [] };
+  expect(damage(mage, blizzara, plain)).toBe(40 * (29 - 11));
+  expect(inTurn(1, plain)).toBe("Vivi Blizzara");
+  expect(inTurn(1, { ...plain, hp: 60 })).toBe("Vivi Blizzard");
+  expect(inTurn(3, plain)).toBe("Steiner Attack");
+  expect(plan({ ...team, party: [{ ...mage, strength: 24, weaponPower: 23 }] }, { ...plain, hp: 60 }, [], 1).move?.move.name).toBe("Attack");
+});
+
+test("a weapon the enemy absorbs is not suggested, even in that person's turn", () => {
+  const brand = { name: "Ice Brand", elements: ["Ice" as const], power: 0, mp: 0, weapon: true as const };
+  const cold = { ...serpion, weak: [], absorbs: ["Ice" as const] };
+  expect(plan({ ...team, party: [{ ...freya, moves: [brand] }] }, cold, [], 4)).toMatchObject({ hero: null, move: undefined });
+});

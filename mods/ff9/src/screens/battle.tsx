@@ -4,7 +4,7 @@ import { tipFor } from "../data/tips.ts";
 import { focus, groups, isBoss, plan, type BestMove } from "../logic/fight.ts";
 import { odds, stealLands, type Loot } from "../logic/steal.ts";
 import { Backdrop, Bar, Glove, ItemIcon, Mark, Portrait, Stone } from "../parts.tsx";
-import type { Battle, Element, Enemy } from "../protocol.ts";
+import type { Battle, Element, Enemy, Fighter } from "../protocol.ts";
 import { useSettings } from "../settings.ts";
 
 const COLOURS: Record<Element, string> = {
@@ -18,7 +18,7 @@ const COLOURS: Record<Element, string> = {
   Shadow: "#d4b4f4",
 };
 
-export function BattleScreen({ battle }: { battle: Battle }) {
+export function BattleScreen({ battle, turn }: { battle: Battle; turn?: number | undefined }) {
   const [held, setHeld] = useState<number | null>(null);
   const { advice, story } = useSettings();
   const enemy = focus(battle, held);
@@ -33,7 +33,7 @@ export function BattleScreen({ battle }: { battle: Battle }) {
     );
 
   const tip = tipFor(battle.scene);
-  const { thief, loot, move, hero } = plan(battle, enemy, tip?.avoid);
+  const { now, thief, loot, move, hero } = plan(battle, enemy, tip?.avoid, turn);
   const [best, ...others] = loot;
   const lands = thief ? stealLands(thief, enemy.level, battle.alwaysSteal) : 0;
   const waiting = !thief && battle.party.find((f) => f.thief && f.up);
@@ -67,8 +67,8 @@ export function BattleScreen({ battle }: { battle: Battle }) {
           ))}
         </nav>
       )}
-      {hero === "steal" && best && thief && <StealFirst loot={best} lands={lands} thief={thief.name} />}
-      {hero === "move" && move && <MoveNow best={move} />}
+      {hero === "steal" && best && thief && <StealFirst loot={best} lands={lands} thief={thief} turn={!!now} />}
+      {hero === "move" && move && <MoveNow best={move} turn={!!now} robbed={loot.length === 0} />}
       {hero === null && loot.length === 0 && (
         <Stone className="shrink-0">
           <p className="px-5 py-4 font-display text-[27px]">{enemy.steals.some((s) => s.rate > 0) ? "Nothing left to steal" : "Nothing to steal"}</p>
@@ -174,14 +174,15 @@ function Header({ enemy, count, boss, card, children }: HeaderProps) {
 /** One number for one try: getting past the enemy, then this item. */
 const oddsOf = (l: Loot, lands: number) => odds(l.chance * lands);
 
-function StealFirst({ loot, lands, thief }: { loot: Loot; lands: number; thief: string }) {
+function StealFirst({ loot, lands, thief, turn }: { loot: Loot; lands: number; thief: Fighter; turn: boolean }) {
   return (
     <Stone hero className="shrink-0">
       <Glove className="-left-1 top-1/2 -translate-y-1/2" />
       <div className="flex items-center gap-3 py-2 pl-[58px] pr-4">
+        {turn && <Portrait face={thief.face} name={thief.name} className="h-[84px] w-[68px]" ring={11} />}
         <ItemIcon icon={loot.icon} className="h-[72px] w-[72px]" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[18px] font-medium text-muted">Steal first · {thief}</p>
+          <p className="truncate text-[18px] font-medium text-muted">{turn ? `${thief.name}'s turn · Steal` : `Steal first · ${thief.name}`}</p>
           <p className={`truncate font-display leading-tight ${loot.name.length > 14 ? "text-[25px]" : "text-[33px]"}`}>{loot.name}</p>
           <p className="text-[24px] leading-none text-accent">
             {oddsOf(loot, lands)}
@@ -193,20 +194,24 @@ function StealFirst({ loot, lands, thief }: { loot: Loot; lands: number; thief: 
   );
 }
 
-function MoveNow({ best: { who, move } }: { best: BestMove }) {
+/** "turn": the game waits for this person's command. "robbed": nothing is left to steal. */
+function MoveNow({ best: { who, move }, turn, robbed }: { best: BestMove; turn: boolean; robbed: boolean }) {
+  const label = turn ? `${who.name}'s turn · Best move` : who.ready === false ? `Best move, once ${who.name} is ready` : "Best move now";
+  const weapon = move.elements.length > 0 ? `with ${move.name}` : robbed && who.thief ? "nothing left to steal" : "costs no MP";
+  const detail = move.weapon ? weapon : `${move.mp} MP`;
   return (
     <Stone hero className="shrink-0">
       <Glove className="-left-1 top-1/2 -translate-y-1/2" />
       <div className="flex items-center gap-3 py-2 pl-[58px] pr-4">
         <Portrait face={who.face} name={who.name} className="h-[84px] w-[68px]" ring={11} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[18px] font-medium text-muted">{who.ready === false ? `Best move, once ${who.name} is ready` : "Best move now"}</p>
+          <p className="truncate text-[18px] font-medium text-muted">{label}</p>
           <p className={`truncate font-display leading-tight ${move.name.length > 13 ? "text-[26px]" : "text-[36px] portrait:text-[29px]"}`}>
             {move.weapon ? "Attack" : move.name}
           </p>
-          <p className="truncate text-[20px] font-medium text-muted">
-            {who.name}
-            {move.weapon ? `, with ${move.name}` : `, ${move.mp} MP`}
+          <p className="truncate text-[20px] font-medium text-muted first-letter:uppercase">
+            {!turn && `${who.name}, `}
+            {detail}
             {move.from && `, from ${move.from}`}
           </p>
         </div>

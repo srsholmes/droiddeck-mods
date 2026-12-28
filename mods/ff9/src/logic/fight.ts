@@ -1,5 +1,5 @@
 import type { Battle, Element, Enemy, Fighter } from "../protocol.ts";
-import { bestFirst, bestThief, lootLeft, worth } from "./steal.ts";
+import { bestFirst, bestThief, lootLeft, stealLands, worth } from "./steal.ts";
 
 export const isBoss = (battle: Battle, enemy: Enemy): boolean => enemy.easyKill || !battle.canFlee;
 
@@ -19,15 +19,20 @@ type Move = Fighter["moves"][number];
 export interface BestMove {
   who: Fighter;
   move: Move;
-  element: Element;
 }
+
+/** Attack with the weapon in hand, when that has no element of its own. */
+const PLAIN: Move = { name: "Attack", elements: [], power: 0, mp: 0, weapon: true };
 
 const WEAKNESS = 1.5;
 /** The game plays a summon's short version most of the time, and that one hits for less. */
 const SHORT_SUMMON = 2 / 3;
 
+/** Whether the enemy is weak to it. */
+export const hitsWeakness = (move: Move, enemy: Enemy): boolean => move.elements.some((e) => enemy.weak.includes(e));
+
 /**
- * The least this move does to an enemy that is weak to it, by Memoria's rules (BattleCalculator.cs):
+ * The least this move does to an enemy, by Memoria's rules (BattleCalculator.cs):
  * the person's strength or magic, times the move's power less the enemy's defence. Undefined: not known.
  */
 export function damage(who: Fighter, move: Move, enemy: Enemy): number | undefined {
@@ -36,7 +41,7 @@ export function damage(who: Fighter, move: Move, enemy: Enemy): number | undefin
   const [attack, defence] = blow ? [who.strength, enemy.defence] : [who.magic, enemy.magicDefence];
   const power = blow ? who.weaponPower !== undefined && who.weaponPower + move.power : move.power;
   if (attack === undefined || defence === undefined || power === false) return undefined;
-  return Math.max(1, attack) * Math.max(1, power - defence) * WEAKNESS * (move.kind === "summon" ? SHORT_SUMMON : 1);
+  return Math.max(1, attack) * Math.max(1, power - defence) * (hitsWeakness(move, enemy) ? WEAKNESS : 1) * (move.kind === "summon" ? SHORT_SUMMON : 1);
 }
 
 const VIVI = 1;
@@ -46,26 +51,27 @@ const UNKNOWN = Number.MAX_SAFE_INTEGER;
  * The attack to use against a weakness: the fewest turns to beat the enemy, then the cheapest.
  * In ordinary fights a summon has to save more than one turn, or a spell goes first. Moves whose damage
  * is not known come last, strongest first.
+ * With "only", the best that person can do in their turn, with or without a weakness: a plain Attack counts too.
  */
-export function bestMove(battle: Battle, enemy: Enemy, avoid: readonly Element[] = []): BestMove | undefined {
+export function bestMove(battle: Battle, enemy: Enemy, avoid: readonly Element[] = [], only?: Fighter): BestMove | undefined {
   const bad = new Set<Element>([...avoid, ...enemy.absorbs, ...enemy.immune, ...enemy.halves]);
   const vivi = battle.party.some((f) => f.id === VIVI && canAct(f));
   const options: (BestMove & { turns: number })[] = [];
-  for (const who of battle.party) {
+  for (const who of only ? [only] : battle.party) {
     if (!canAct(who)) continue;
-    for (const move of who.moves) {
-      const element = move.elements.find((e) => enemy.weak.includes(e));
-      if (!element || move.mp > who.mp || move.elements.some((e) => bad.has(e))) continue;
+    const plain = only && !who.moves.some((m) => m.weapon) ? [PLAIN] : [];
+    for (const move of [...who.moves, ...plain]) {
+      if ((!only && !hitsWeakness(move, enemy)) || move.mp > who.mp || move.elements.some((e) => bad.has(e))) continue;
       if (move.kind === "sword" && !vivi) continue;
       const hit = damage(who, move, enemy);
       const wait = move.kind === "summon" && !isBoss(battle, enemy) ? 1 : 0;
-      options.push({ who, move, element, turns: hit === undefined ? UNKNOWN : Math.ceil(enemy.hp / hit) + wait });
+      options.push({ who, move, turns: hit === undefined ? UNKNOWN : Math.ceil(enemy.hp / hit) + wait });
     }
   }
   const late = (o: BestMove) => Number(o.move.kind === "summon") * 2 + Number(o.who.ready === false);
   options.sort((a, b) => a.turns - b.turns || late(a) - late(b) || (a.turns === UNKNOWN ? b.move.power - a.move.power : 0) || a.move.mp - b.move.mp);
   const [best] = options;
-  return best && { who: best.who, move: best.move, element: best.element };
+  return best && { who: best.who, move: best.move };
 }
 
 /**
@@ -99,11 +105,22 @@ export function groups(enemies: Enemy[]): Group[] {
   });
 }
 
-/** What to put in the big window. Bosses: the steal first, because the chance goes with the fight. */
-export function plan(battle: Battle, enemy: Enemy, avoid: readonly Element[] = []) {
-  const thief = bestThief(battle, enemy);
+/** In somebody's turn of an ordinary fight, a steal less likely than this is not worth the turn. */
+const FAIR_CHANCE = 0.2;
+
+/**
+ * What to put in the big window. Bosses: the steal first, because the chance goes with the fight.
+ * While somebody's command menu is open ("turn", a character number) it is about what that person can do.
+ */
+export function plan(battle: Battle, enemy: Enemy, avoid: readonly Element[] = [], turn?: number) {
+  const now = battle.party.find((f) => f.id === turn && canAct(f));
+  const thief = now?.thief ? now : bestThief(battle, enemy);
   const loot = bestFirst(lootLeft(enemy.steals, thief, battle.alwaysSteal));
-  const move = bestMove(battle, enemy, avoid);
-  const stealFirst = !!thief && loot.length > 0 && (isBoss(battle, enemy) || !move);
-  return { thief, loot, move, hero: stealFirst ? ("steal" as const) : move ? ("move" as const) : null };
+  const move = bestMove(battle, enemy, avoid, now);
+  const boss = isBoss(battle, enemy);
+  const [best] = loot;
+  const fair = !!thief && !!best && best.chance * stealLands(thief, enemy.level, battle.alwaysSteal) >= FAIR_CHANCE;
+  const weakness = !!move && hitsWeakness(move.move, enemy);
+  const stealFirst = !!thief && !!best && (now ? now === thief && (boss || (fair && !weakness)) : boss || !move);
+  return { now, thief, loot, move, hero: stealFirst ? ("steal" as const) : move ? ("move" as const) : null };
 }

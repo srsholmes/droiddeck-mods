@@ -111,8 +111,8 @@ if (args.Length > 2)
 using (var client = Accept())
 {
     var reader = new StreamReader(client.GetStream());
-    var replay = Enumerable.Range(0, 6).Select(_ => reader.ReadLine()!).ToList();
-    Expect(replay[0] == "secret" && replay.Skip(1).Select(Topic).SequenceEqual(["hello", "status", "art", "party", "battle"]), "a new connection gets everything again, in order");
+    var replay = Enumerable.Range(0, 7).Select(_ => reader.ReadLine()!).ToList();
+    Expect(replay[0] == "secret" && replay.Skip(1).Select(Topic).SequenceEqual(["hello", "status", "art", "party", "battle", "turn"]), "a new connection gets everything again, in order");
     Thread.Sleep(200);
     _ = Task.Run(() => { try { while (reader.ReadLine() is { } line) lock (lines) lines.Add(line); } catch (IOException) { } });
     FakeGame.Mage!.CurrentStatus = BattleStatus.Silence;
@@ -121,6 +121,19 @@ using (var client = Accept())
     var hurt = JsonDocument.Parse(Got("battle").Last()).RootElement.GetProperty("party");
     Expect(!hurt[0].GetProperty("canAct").GetBoolean() && hurt[0].GetProperty("up").GetBoolean(), "someone stopped cannot act, but is not knocked out");
     Expect(hurt[1].GetProperty("canAct").GetBoolean() && hurt[1].GetProperty("moves").GetArrayLength() == 0, "a silenced mage has no spells to suggest");
+
+    string Turn() => JsonDocument.Parse(Got("turn").Last()).RootElement.TryGetProperty("who", out var who) ? who.ToString() : "nobody";
+    Expect(Turn() == "nobody", "no command menu open: nobody's turn");
+    UIManager.Battle.CurrentPlayerIndex = 1;
+    Run(69, 69.3f);
+    Expect(Turn() == "1", "an open command menu is Vivi's turn, known within a third of a second");
+    UIManager.Battle.CurrentPlayerIndex = 0;
+    Run(69.3f, 69.6f);
+    Expect(Turn() == "0", "the turn moves on with the menu");
+    UIManager.Battle.CurrentPlayerIndex = -1;
+    Run(69.6f, 70);
+    Expect(Turn() == "nobody", "and ends when the menu closes");
+    UIManager.Battle.CurrentPlayerIndex = 0;
 
     // A summon hides the enemies, one of them first; then the fight loses one for good.
     JsonElement[] Foes() => JsonDocument.Parse(Got("battle").Last()).RootElement.GetProperty("enemies").EnumerateArray().ToArray();
@@ -150,6 +163,7 @@ using (var client = Accept())
     Application.loadedLevelName = "FieldMap";
     Run(75, 76);
     Expect(Got("battle").Last().Contains("\"active\":false"), "leaving the fight clears it");
+    Expect(Turn() == "nobody", "and the turn with it");
     FakeGame.Foes[1].CurrentHp = 100;
     game.cur_cmd = new();
     PersistentMode(2);

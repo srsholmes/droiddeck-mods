@@ -16,8 +16,8 @@ namespace FF9Companion
     public static class Entry
     {
         const int Port = 27462, ProtocolVersion = 1, MaxFailuresInARow = 3;
-        const string ModVersion = "0.1.3";
-        const float ReadEvery = 0.5f, PartyEveryInFights = 1f, ArtEvery = 0.05f, SettleSeconds = 5f;
+        const string ModVersion = "0.1.4";
+        const float ReadEvery = 0.5f, PartyEveryInFights = 1f, ArtEvery = 0.05f, TurnEvery = 0.1f, SettleSeconds = 5f;
         const double BudgetMs = 3;
 
         delegate IEnumerable Reader(JsonText json);
@@ -34,10 +34,10 @@ namespace FF9Companion
         static readonly object LogGate = new object();
         static string folder, language = "", screen = "title", lastError;
         static CompanionLink35 link;
-        static Topic party, battle;
+        static Topic party, battle, turn;
         static ArtExporter art;
         static bool artOff, commonOk, saidFirstData;
-        static float nextRead, nextParty, nextArt, startedAt;
+        static float nextRead, nextParty, nextArt, nextTurn, startedAt;
         static Meter reads, pictures;
         static int artState = -1;
 
@@ -56,15 +56,16 @@ namespace FF9Companion
             commonOk = Test("common", Names.Common);
             party = Make("party", Names.Party, PartyReader.Read);
             battle = Make("battle", Names.Battle, delegate(JsonText json) { return BattleReader.Read(json, language); });
+            turn = Make("turn", Names.Turn, null); // one number, read in Turn()
             artOff = !Test("art", Names.Art);
             string token = Environment.GetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN");
             Log("3/4 waiting for DroidDeck, secret " + (string.IsNullOrEmpty(token) ? "MISSING: DroidDeck will refuse this connection" : "found"));
-            link = new CompanionLink35(Port, ProtocolVersion, string.IsNullOrEmpty(token) ? null : token, new[] { "hello", "status", "art", "party", "battle" }, Log);
+            link = new CompanionLink35(Port, ProtocolVersion, string.IsNullOrEmpty(token) ? null : token, new[] { "hello", "status", "art", "party", "battle", "turn" }, Log);
             link.Publish("hello", Hello());
             if (!commonOk)
             {
                 // Nothing will be read, so this is the only time the page can hear why.
-                party.State = battle.State = "off";
+                party.State = battle.State = turn.State = "off";
                 artOff = true;
                 link.Publish("status", Status());
             }
@@ -81,6 +82,7 @@ namespace FF9Companion
                 if (art != null) art.Pause();
                 return;
             }
+            if (screen == "battle" && now >= nextTurn) { nextTurn = now + TurnEvery; Turn(); }
             bool reading = steps != null || due.Count > 0;
             if (!reading && now < nextRead)
             {
@@ -122,6 +124,7 @@ namespace FF9Companion
             {
                 BattleReader.Forget();
                 if (battle.State != "off") link.Publish("battle", BattleReader.Inactive);
+                if (turn.State != "off") link.Publish("turn", BattleReader.NoTurn);
             }
             link.Publish("status", Status());
         }
@@ -149,6 +152,19 @@ namespace FF9Companion
                 Failed(topic, e.InnerException ?? e);
             }
             return topic.Name;
+        }
+
+        /// <summary>Read more often than the rest, so the advice changes together with the game's menu.</summary>
+        static void Turn()
+        {
+            if (turn.State == "off") return;
+            try
+            {
+                link.Publish("turn", BattleReader.Turn());
+                turn.State = "ok";
+                turn.Failures = 0;
+            }
+            catch (Exception e) { Failed(turn, e.InnerException ?? e); }
         }
 
         static void Drop()
@@ -184,6 +200,7 @@ namespace FF9Companion
             if (++topic.Failures < MaxFailuresInARow) return;
             topic.State = "off";
             if (topic == battle) link.Publish("battle", BattleReader.Inactive);
+            if (topic == turn) link.Publish("turn", BattleReader.NoTurn);
         }
 
         static readonly string[] Menus = { "Pause", "MainMenu", "Item", "Ability", "Equip", "Status", "Card", "Config", "Serialize", "Shop", "Tutorial" };

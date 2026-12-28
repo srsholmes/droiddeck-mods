@@ -1,5 +1,5 @@
 /**
- * Pictures of every situation once its files are loaded, with the taps the fixtures can't make.
+ * Pictures of every situation once its files are loaded, with a tap on the map itself, which has no words a fixture could name.
  *   bun scripts/render.ts --stand-in              part of the check: the made-up files of scripts/stand-in.ts, into dist/shots
  *   bun scripts/render.ts <output folder> [name part]   your own copy of the game's files, see README. Never commit those pictures.
  * Fails when a page reports an error or cuts something off.
@@ -38,12 +38,7 @@ const CUT_OFF = `[...document.querySelectorAll("*")].filter((el) => {
 }).map((el) => el.outerHTML.slice(0, 120))`;
 
 /** Extra pictures that need a tap: fixture, name, what to tap. */
-const TAPS = [
-  ["map-closing-soon", "map-whole-room", 'button[aria-label="Show the whole room"]'],
-  ["map-closing-soon", "magic", "nav button:nth-child(2)"],
-  ["nobody-has-an-esper", "magic-no-espers", "nav button:nth-child(2)"],
-  ["battle-boss-steal", "battle-boss-tip", "footer .window:first-child button, footer button.underline"],
-] as const;
+const TAPS = [["map-closing-soon", "map-whole-room", 'button[aria-label="Show the whole room"]']] as const;
 
 await build(dir);
 const server = serve(dir, 0);

@@ -357,7 +357,9 @@ static enum result read_bag(struct text *out) {
 static int put_flags(struct text *out, const char *name, void *flags) {
     void *bits = PTR(flags, "bits");
     int32_t words = array_length(bits);
-    if (!in(words, 1, 64)) return 0;
+    if (!in(words, 1, 1024)) return 0;
+    // The real game makes room for 128 words and uses the first 1024 bits.
+    if (words > 32) words = 32;
     put(out, "%s\"%s\":\"", out->n ? "," : "", name);
     for (int i = 0; i < words; i++) put(out, "%08x", ((uint32_t *)array_data(bits))[i]);
     put(out, "\"");

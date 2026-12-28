@@ -131,7 +131,7 @@ static void *unit(struct klass *k, void *p) {
     return u;
 }
 static void *flags(unsigned first, unsigned last) {
-    void *f = make(&Flags), *a = array(32, 4);
+    void *f = make(&Flags), *a = array(128, 4);
     num(a, 0x20, (int)first);
     num(a, 0x20 + 31 * 4, (int)last);
     set(f, 0x10, a);

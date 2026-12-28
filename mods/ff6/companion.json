@@ -2,7 +2,7 @@
   "format": 1,
   "id": "ff6",
   "name": "Final Fantasy VI",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Simon Holmes",
   "description": "On the map: the room, the chests still shut, and a warning before a place closes for good. In a fight: weaknesses, what to steal and the best move now. And what your espers teach.",
   "games": [{ "steam": 1173820 }],

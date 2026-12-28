@@ -2,7 +2,7 @@
 
 Your run, a map that fills in as you explore, and the timed doors you can still make, on the bottom screen.
 
-**Status: 0.1.3 ran on the Thor on 28 December 2026** with game version 35, at 60 fps. 0.1.5 has new code for the link and has only been checked on a Mac. Not tried yet: a boss, death, curse, mutations, and sessions longer than a few minutes. What to check: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.3 ran on the Thor on 28 December 2026** with game version 35, at 60 fps. 0.1.5 has new code for the link and has only been checked on a Mac. Not tried yet: a boss, death, curse, mutations, and sessions longer than a few minutes.
 
 ## Screenshots
 
@@ -33,7 +33,7 @@ It only reads the game. It never changes a run or a save.
 
 ## Install
 
-1. Back up your save. DroidDeck's "Export saves" does not find this game's save: [docs/device-test.md](docs/device-test.md), step 1, says which folder to copy.
+1. Back up your save. DroidDeck's "Export saves" does not find it: copy Steam's folder `userdata/<your number>/588650` and, if it is there, the folder `save` in the game's folder.
 2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
    ```sh
@@ -47,10 +47,14 @@ It only reads the game. It never changes a run or a save.
 
 To update, do steps 2 and 3 again.
 
+## If something fails
+
+Open an issue with a picture of the page, `coremod/dead-cells-companion.log` and the newest file in `coremod/logs`, both in the game's folder. Without a `dead-cells-companion.log` the loader never started the mod.
+
 ## Undo
 
 Turn the companion off in DroidDeck. That removes what it installed and starts the normal game again. The loader leaves the `coremod` folder in the game's folder, with caches, logs and the art copied from your game, and may leave a `.modded.json` file next to the save. The game ignores both; you can delete them.
 
 ## Working on it
 
-`bun run check` here after every change, `bun run pack` for the package. Building and testing the game side, and what that needs: [game-src/README.md](game-src/README.md). Plan: [docs/plan.md](docs/plan.md). Licences: [NOTICES.md](NOTICES.md).
+`bun run check` here after every change, `bun run pack` for the package. Building and testing the game side, and what that needs: [game-src/README.md](game-src/README.md). Licences: [NOTICES.md](NOTICES.md).

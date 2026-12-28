@@ -4,6 +4,12 @@ Which door, which boon, what you are building towards, and what the next boss do
 
 **Status: 0.1.4, tested on a Mac only.** 0.1.2 was tested on the Thor. What changed since is new there: one bar for group fights, the texts of Chaos curses, names after a language change, and how the game's pictures are unpacked. What to check first: [docs/device-test.md](docs/device-test.md).
 
+## Screenshots
+
+<img src="docs/screenshots/doors.jpg" alt="The doors of Ephyra on a small map, best ones first" width="400">
+<img src="docs/screenshots/run.jpg" alt="The run: your boons and which gods to look for" width="400">
+<img src="docs/screenshots/boss.jpg" alt="The next boss and when the fight changes" width="400">
+
 ## What it shows
 
 - **Doors:** what each open door can do for your build. In places with more than four doors, such as the city of Ephyra, a small map with each reward at its door; without positions, a list.
@@ -19,8 +25,18 @@ DroidDeck with bottom-screen companions, and Hades II from Steam (app 1145350), 
 ## Install
 
 1. **Back up your saves**: DroidDeck, Hades II's settings, **Game saves**, export.
-2. Copy `hades2-0.1.4.ddcompanion` to `Download/DroidDeck/Companions` and import it under **All companions**.
-3. Choose it in Hades II's settings, **Bottom-screen companion**, and start the game. The first time, DroidDeck fetches the mod loader (4 MB), so be online.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- hades2
+   ```
+
+   No terminal? Download [hades2.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/hades2.ddcompanion) on the handheld.
+
+3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Hades II.
+4. Start the game. The first time, DroidDeck fetches the mod loader (4 MB), so be online.
+
+To update, do steps 2 and 3 again.
 
 ## Undo
 

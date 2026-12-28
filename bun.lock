@@ -62,6 +62,18 @@
         "valibot": "^1.1.0",
       },
     },
+    "packages/gta-de": {
+      "name": "@mods/gta-de",
+      "version": "0.1.0",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "packages/hades": {
       "name": "@mods/hades-shared",
       "version": "0.1.0",
@@ -132,6 +144,8 @@
     "@mods/art": ["@mods/art@workspace:packages/art"],
 
     "@mods/cli": ["@mods/cli@workspace:packages/cli"],
+
+    "@mods/gta-de": ["@mods/gta-de@workspace:packages/gta-de"],
 
     "@mods/hades": ["@mods/hades@workspace:mods/hades"],
 

@@ -123,7 +123,7 @@ function Header({ enemy, count, boss, card, children }: HeaderProps) {
   ] as const;
   const showLands = boss && enemy.lands.length > 0;
   return (
-    <header className={`flex min-h-0 flex-1 items-center gap-3 ${children ? "portrait:flex-wrap portrait:content-center" : ""}`}>
+    <header className={`flex min-h-0 flex-1 items-center gap-3 ${children ? "portrait:flex-wrap portrait:content-start" : "portrait:pt-[52px]"}`}>
       {enemy.face ? (
         <Portrait face={enemy.face} name={enemy.name} className="aspect-[3/4] h-full max-h-40 min-h-20 portrait:max-h-32" ring={16} />
       ) : (
@@ -136,7 +136,6 @@ function Header({ enemy, count, boss, card, children }: HeaderProps) {
         )
       )}
       <div className={`shade min-w-0 flex-1 ${children ? "portrait:basis-full" : ""}`}>
-        {!children && <BestMoveSwitch className="float-right ml-2" />}
         <h1 className={`font-display leading-none ${enemy.name.length > 13 ? "text-[27px]" : enemy.name.length > 9 ? "text-[34px]" : "text-[44px]"}`}>
           {enemy.name}
         </h1>
@@ -168,8 +167,10 @@ function Header({ enemy, count, boss, card, children }: HeaderProps) {
           )}
         </p>
       </div>
+      {/* always in the same corner, so a second tap finds it again */}
+      {!children && <BestMoveSwitch className="self-start portrait:absolute portrait:right-2 portrait:top-2" />}
       {children && (
-        <div className="flex shrink-0 flex-col items-end gap-1.5 portrait:w-full portrait:flex-row-reverse portrait:items-center portrait:justify-between">
+        <div className="flex shrink-0 flex-col items-end gap-1.5 self-start portrait:w-full portrait:flex-row-reverse portrait:items-center portrait:justify-between">
           <BestMoveSwitch />
           {children}
         </div>

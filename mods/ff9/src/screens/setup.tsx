@@ -64,7 +64,7 @@ function Choice(props: { label: string; on: boolean; pick: (yes: boolean) => voi
     <Stone className="shrink-0">
       <div className="px-5 py-2">
         <div className="flex items-center gap-2">
-          <h2 className="w-[104px] font-display text-[23px]">{props.label}</h2>
+          <h2 className="w-[112px] whitespace-nowrap font-display text-[21px]">{props.label}</h2>
           {button(true)}
           {button(false)}
         </div>

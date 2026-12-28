@@ -5,8 +5,8 @@ const REWARD = String.raw`GUI\Icons\RoomReward`;
 const RARITIES = ["common", "rare", "epic", "heroic", "legendary", "duo"];
 const known = (rarity: string | undefined) => (rarity && RARITIES.includes(rarity.toLowerCase()) ? rarity.toLowerCase() : "common");
 
-/** Enemy id to the character's name in the art. */
-const PEOPLE: Record<string, string> = { Harpy: "Megaera", Harpy2: "Alecto", Harpy3: "Tisiphone", HydraHeadImmortal: "Hydra" };
+/** Enemy id to the character's name in the art. The Hydra has only a small pale card in the Codex, which looks out of place here, so she gets none. */
+const PEOPLE: Record<string, string> = { Harpy: "Megaera", Harpy2: "Alecto", Harpy3: "Tisiphone" };
 const REGIONS = new Set(["Tartarus", "Asphodel", "Elysium", "Styx"]);
 
 /** Where Hades keeps its pictures: everything is in one package. Names read from its package list. */
@@ -15,6 +15,8 @@ export const art: ArtPlan = {
   names: "Content/Game/Animations/GUIAnimations.sjson",
   keep: [
     [/^GUI\\Screens\\BoonIcons\\/, { max: 180, pad: true }],
+    // Chaos and the Hammer keep their icons in folders of their own.
+    [/^GUI\\Screens\\(Chaos|WeaponIcons)\\/, { max: 180, pad: true }],
     [/^GUI\\Screens\\BoonIconFrames\\(common|rare|epic|heroic|legendary|duo)$/, { max: 222, pad: true }],
     [/^GUI\\Screens\\(BoonSlot1|MainMenuUpdateImage_Nyx)$/, { max: 1100 }],
     [/^GUI\\Screens\\BoonSelectSymbols\\[A-Z][a-z]+2$/, { max: 160, pad: true }],
@@ -27,7 +29,6 @@ export const art: ArtPlan = {
       /^Portraits\\Portraits_(Zeus|Poseidon|Athena|Aphrodite|Ares|Artemis|Dionysus|Hermes|Demeter|Megaera|Alecto|Tisiphone|Theseus|Minotaur|Hades|Chaos)_01$/,
       { max: 1100 },
     ],
-    [/^Portraits\\Codex\\CodexPortrait_Hydra$/, { max: 600 }],
   ],
   frame: (rarity) => `${GUI}\\BoonIconFrames\\${known(rarity)}`,
   iconShare: 150 / 222,

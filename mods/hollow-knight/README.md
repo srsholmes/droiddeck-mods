@@ -6,7 +6,7 @@ A DroidDeck bottom-screen companion for the Steam version (app 367520). Not for 
 
 ## Screenshots
 
-<img src="docs/screenshots/map.jpg" alt="The map of the Forgotten Crossroads, with the knight and its shade" width="400">
+<img src="docs/screenshots/both-screens.jpg" alt="Hollow Knight on both screens: the Forgotten Crossroads above, their map below" width="480">
 
 ## What it shows
 

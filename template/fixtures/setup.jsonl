@@ -1,0 +1,4 @@
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0","game":"1.0"}
+{"t":"status","v":1,"session":"a","seq":2,"stage":"playing"}
+{"t":"run","v":1,"session":"a","seq":3,"active":true,"life":100,"maxLife":100,"gold":0}
+{"tap":"Setup"}

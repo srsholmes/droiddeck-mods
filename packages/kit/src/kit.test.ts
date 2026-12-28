@@ -52,6 +52,40 @@ test("bad lines are dropped and named, never shown", () => {
   expect(store.getSnapshot().topics.run?.life).toBe(100);
   expect(store.errors).toHaveLength(5);
   expect(store.errors[1]).toContain("run: life");
+  expect(store.getSnapshot().lastError).toContain("version 2");
+  store.dispose();
+});
+
+test("the last error goes away when its topic is readable again, or the game restarts", () => {
+  const { store, say, raw } = setup();
+  const error = () => store.getSnapshot().lastError;
+  say({ t: "run", life: "lots" });
+  say({ t: "boss", id: "x" });
+  expect(error()).toContain("run: life");
+  say({ t: "run", life: 1 });
+  expect(error()).toBeUndefined();
+  raw("{oops");
+  say({ t: "beat" });
+  expect(error()).toBeUndefined();
+  say({ t: "run", life: "lots" });
+  say({ t: "beat", session: "b" });
+  expect(error()).toBeUndefined();
+  expect(store.errors).toHaveLength(3);
+  store.dispose();
+});
+
+test("a game side with another protocol version is told apart from a broken line", () => {
+  const { store, say, status } = setup();
+  const other = () => store.getSnapshot().otherVersion;
+  say({ t: "run", life: "lots" });
+  expect(other()).toBe(false);
+  say({ t: "beat", v: 2 });
+  expect(other()).toBe(true);
+  say({ t: "beat" });
+  expect(other()).toBe(false);
+  say({ t: "beat", v: 2 });
+  status("waiting");
+  expect(other()).toBe(false);
   store.dispose();
 });
 

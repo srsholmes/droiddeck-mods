@@ -1,0 +1,7 @@
+{"t":"hello","v":1,"session":"stopped","seq":1,"mod":"0.1.2","stage":4,"off":[],"stopped":true}
+{"t":"files","v":1,"session":"stopped","seq":2,"aa":{"bg_ff6_field":"standin","bg_ff6_town":"standin","common":"standin","fa_ff6_p001":"standin","fa_ff6_p002":"standin","fa_ff6_p005":"standin","fa_ff6_p006":"standin","fa_ff6_p007":"standin","map_10099":"standin","map_mine":"standin","map_town":"standin","map_works_1":"standin","map_works_2":"standin","master":"standin","message":"standin","mn_ff6_ghost":"standin","mn_ff6_grumbler":"standin","mn_ff6_hen":"standin"}}
+{"t":"place","v":1,"session":"stopped","seq":3}
+{"t":"party","v":1,"session":"stopped","seq":4,"members":[]}
+{"t":"bag","v":1,"session":"stopped","seq":5,"items":[]}
+{"t":"flags","v":1,"session":"stopped","seq":6,"story":"","treasure":""}
+{"t":"battle","v":1,"session":"stopped","seq":7,"on":false}

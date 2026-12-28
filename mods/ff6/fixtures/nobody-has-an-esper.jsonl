@@ -1,5 +1,5 @@
 {"t":"hello","v":1,"session":"nobody-has-an-esper","seq":1,"mod":"0.1.0","stage":4,"off":[]}
-{"t":"files","v":1,"session":"nobody-has-an-esper","seq":2,"aa":{}}
+{"t":"files","v":1,"session":"nobody-has-an-esper","seq":2,"aa":{"bg_ff6_field":"standin","bg_ff6_town":"standin","common":"standin","fa_ff6_p001":"standin","fa_ff6_p002":"standin","fa_ff6_p005":"standin","fa_ff6_p006":"standin","fa_ff6_p007":"standin","map_10099":"standin","map_mine":"standin","map_town":"standin","map_works_1":"standin","map_works_2":"standin","master":"standin","message":"standin","mn_ff6_ghost":"standin","mn_ff6_grumbler":"standin","mn_ff6_hen":"standin"}}
 {"t":"place","v":1,"session":"nobody-has-an-esper","seq":3,"map":317,"x":12,"y":23}
 {"t":"party","v":1,"session":"nobody-has-an-esper","seq":4,"members":[{"id":1,"name":"Terra","level":21,"hp":612,"maxHp":745,"mp":118,"maxMp":164,"commands":[7,3],"skills":[[370,100],[361,100],[366,100],[375,34]]},{"id":2,"name":"Locke","level":20,"hp":688,"maxHp":702,"mp":41,"maxMp":88,"commands":[10,7],"skills":[[372,60],[377,12],[373,30]]},{"id":5,"name":"Edgar","level":20,"hp":655,"maxHp":720,"mp":22,"maxMp":70,"commands":[14,7],"skills":[[399,20]]}]}
 {"t":"bag","v":1,"session":"nobody-has-an-esper","seq":5,"items":[[2,12],[32,1],[8,3]]}

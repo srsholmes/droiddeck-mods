@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "companion dev",
-    "check": "companion check",
+    "dev": "bun scripts/stand-in.ts && companion dev",
+    "check": "bun scripts/stand-in.ts && companion check && bun scripts/render.ts --stand-in",
     "typecheck": "tsc --noEmit",
-    "shots": "companion shots",
+    "shots": "bun scripts/stand-in.ts && companion shots && bun scripts/render.ts --stand-in",
     "pack": "companion pack"
   },
   "dependencies": {

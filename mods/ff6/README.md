@@ -30,7 +30,10 @@ bunx vitest run mods/ff6   # from the root: also runs game-src/reader.c against 
 game-src/build.sh          # after changing game-src: needs llvm-mingw
 ```
 
-The check runs without the game's files, so its pictures show the fallback look. For the real look, put your game's bundles in
-`game-files/FINAL FANTASY VI_Data/StreamingAssets/aa/StandaloneWindows64/` (git-ignored) and run `bun scripts/render.ts <output folder>`. Those pictures contain the game's art: do not commit them.
+The check runs without the game: `scripts/stand-in.ts` first writes made-up game files (invented names, rooms and pictures) into the git-ignored
+`game-files/`, and the fixtures ask for those. `map-no-game-files` shows the page when the files can't be read. The pictures land in `dist/shots/`.
+
+For the real look, put your game's bundles (or links to them) in `game-files/FINAL FANTASY VI_Data/StreamingAssets/aa/StandaloneWindows64/` and run
+`bun scripts/render.ts <output folder>`. The made-up files lie beside them without harm. Those pictures contain the game's art: do not commit them.
 
 English only for now: the names come from the game's English text file.

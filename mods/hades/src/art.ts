@@ -58,6 +58,9 @@ export const art: ArtPlan = {
     LockKeyDropRunProgress: `${REWARD}\\Key_01_Upgraded`,
     GiftDropRunProgress: `${REWARD}\\GiftDrop_01_Upgraded`,
     Shop: `${REWARD}\\Shop`,
+    TrialUpgrade: `${REWARD}\\Chaos`,
+    Story: `${REWARD}\\Mystery`,
+    Rest: `${REWARD}\\PostBoss_01`,
   },
   slab: () => `${GUI}\\BoonSlot1`,
   backdrop: (view, biome) => {

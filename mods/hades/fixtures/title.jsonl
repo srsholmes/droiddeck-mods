@@ -1,4 +1,4 @@
-{"t":"hello","v":1,"session":"fixture","seq":1,"game":"hades","exporter":"0.1.2","tested":"10929685","state":"ok","lang":"en","build":"10929685"}
+{"t":"hello","v":1,"session":"fixture","seq":1,"game":"hades","exporter":"0.1.3","tested":"10929685","state":"ok","lang":"en","build":"10929685"}
 {"t":"context","v":1,"session":"fixture","seq":2,"where":"menu","paused":false}
 {"t":"run","v":1,"session":"fixture","seq":3,"active":false}
 {"t":"doors","v":1,"session":"fixture","seq":4,"exits":[]}

@@ -1,5 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { judgeDoors } from "../../../packages/hades/src/logic/doors.ts";
+import { Build } from "../../../packages/hades/src/logic/rules.ts";
 import { game } from "./game.ts";
 
 const { art, bosses, combos } = game;
@@ -43,6 +45,21 @@ test("each reward in the fixtures without a god has a picture", () => {
   const plain = lines.flatMap((line) => line.exits ?? []).filter((exit) => exit.reward && !exit.god);
   expect(plain.length).toBeGreaterThan(5);
   expect(plain.filter((exit) => !art.rewards[exit.reward!])).toEqual([]);
+});
+
+test("no door is bare: every reward this game puts on one has a picture and a line about it", () => {
+  // RewardStoreData in the game's LootData.lua, without the boons of a god, plus what the exporter sends for a gate.
+  const kinds = ["RoomRewardMetaPointDrop", "GemDrop", "LockKeyDrop", "GiftDrop"];
+  const rewards = [
+    ...kinds,
+    ...kinds.map((kind) => `${kind}RunProgress`),
+    ...["SuperGemDrop", "SuperLockKeyDrop", "SuperGiftDrop", "RoomRewardMaxHealthDrop", "RoomRewardMoneyDrop"],
+    ...["StackUpgrade", "WeaponUpgrade", "Shop", "TrialUpgrade"],
+  ];
+  const build = new Build({ traits: {}, req: {}, gods: {} }, { active: true, traits: [], gods: [], pins: [], eligible: {} });
+  const exits = rewards.map((reward) => ({ id: reward, reward, name: reward, hidden: false, elite: false, also: [] }));
+  const bare = judgeDoors(build, undefined, { exits }).filter((door) => !door.text || !art.rewards[door.id]);
+  expect(bare).toEqual([]);
 });
 
 test("boss tips fit their health marks: one stretch more than there are marks, highest first", () => {

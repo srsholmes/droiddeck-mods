@@ -2,7 +2,7 @@
 
 Which door, which boon, what you are building towards, and what the boss does, on the bottom screen while you play. It only reads the game.
 
-**Status: 0.1.2, tested on a Mac only.** The version before it, 0.1.1, ran on the Thor: the game accepted our script, and the boon list, boons, health, Obols, Death Defiances and doors were right. Offers and boss fights have not been checked there yet.
+**Status: 0.1.3, tested on a Mac only.** The version before it, 0.1.2, ran on the Thor: the boon list, boons, health, Obols, Death Defiances, doors, hammer and Chaos offers, dying, giving up a run and the title screen all worked. Turning the companion off left the game's files as they were. Boss tips have not been checked there yet.
 
 ## What it shows
 
@@ -19,7 +19,7 @@ DroidDeck with bottom-screen companions, and Hades from Steam (app 1145360), Win
 ## Install
 
 1. **Back up your saves**: DroidDeck, Hades' settings, **Game saves**, export.
-2. Copy `hades-0.1.2.ddcompanion` to `Download/DroidDeck/Companions` and import it under **All companions**.
+2. Copy `hades-0.1.3.ddcompanion` to `Download/DroidDeck/Companions` and import it under **All companions**.
 3. Choose it in Hades' settings, **Bottom-screen companion**, and start the game.
 
 First time: follow [docs/device-test.md](docs/device-test.md).

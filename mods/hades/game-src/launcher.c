@@ -228,7 +228,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE previous, PWSTR arguments, int sho
   log_file = CreateFileW(game, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
   slash[1] = 0;
   read_build(game);
-  note("HadesDS 0.1.2; installed game build", strtoul(store.build, NULL, 10));
+  note("HadesDS 0.1.3; installed game build", strtoul(store.build, NULL, 10));
   wcscpy(slash + 1, L"Hades.exe");
   const wchar_t *args = relay_args(GetCommandLineW());
   if (wcslen(game) + wcslen(args) + 3 > PATH_CAP) return (int)fail("the command line is too long");

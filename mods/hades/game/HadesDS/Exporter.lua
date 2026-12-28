@@ -13,7 +13,7 @@
 -- The sampling loop, the menu tracking and the restart after a load follow ThorLive.lua from Underworld
 -- Companion, Copyright (c) 2026 gbppimentel-dev, MIT licence: see licenses/underworld-companion-MIT.txt.
 
-local VERSION = "0.1.2"
+local VERSION = "0.1.3"
 local TESTED_BUILD = "10929685" -- the Steam build whose scripts this was written against
 local PREFIX = "HADESDS:"
 local TICK = 0.1 -- seconds of screen time between looks
@@ -528,7 +528,9 @@ local function exit(door)
 	local reward, god, kind, hidden, icon, name, also
 	local preview = not (door.HideRewardPreview or room.HideRewardPreview)
 	if door.Name == "SecretDoor" then
-		kind = "chaos"
+		-- The gate shows nothing, but it looks like no other and always leads to Chaos.
+		kind, reward, name = "chaos", "TrialUpgrade", text("TrialUpgrade")
+		god = met("TrialUpgrade") and godKey("TrialUpgrade") or nil
 	elseif door.Name == "ShrinePointDoor" then
 		kind = "challenge"
 	end
@@ -588,8 +590,56 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Offer: the three choices, once the game has drawn their buttons
 
-local function option(item, loot, hero)
-	local id = item.ItemName
+local function eachTime(move)
+	return function(d) return d.TooltipDamage and "Each " .. move .. " costs " .. int(d.TooltipDamage) .. " health" end
+end
+
+-- What a curse does, in few words. The game's scripts can look up its names but not its descriptions, so the words
+-- are ours after them; the numbers are the ones on the button.
+local CURSES = {
+	ChaosCurseNoMoneyTrait = function() return "No Obols" end,
+	ChaosCurseAmmoUseDelayTrait = function(d) return d.AmmoDropUseDelay and "Cast ammo comes back " .. num(d.AmmoDropUseDelay) .. " s later" end,
+	ChaosCurseDeathWeaponTrait = function() return "Slain foes throw a bomb" end,
+	ChaosCurseHiddenRoomReward = function() return "Doors hide their rewards" end,
+	ChaosCurseDamageTrait = function(d) return d.TooltipDamageCurse and "You take " .. int(d.TooltipDamageCurse) .. "% more damage" end,
+	ChaosCurseTrapDamageTrait = function(d) return d.TooltipDamageIncrease and "Traps hurt " .. int(d.TooltipDamageIncrease) .. "% more" end,
+	ChaosCurseHealthTrait = function(d) return d.TooltipHealthCurse and int(math.abs(d.TooltipHealthCurse)) .. " less max health" end,
+	ChaosCurseMoveSpeedTrait = function(d) return d.TooltipSpeed and "You move " .. int(math.abs(d.TooltipSpeed)) .. "% slower" end,
+	ChaosCurseDashRangeTrait = function(d) return d.TooltipPenalty and "Dash " .. int(math.abs(d.TooltipPenalty)) .. "% shorter" end,
+	ChaosCurseSpawnTrait = function(d) return d.TooltipSpawnMultiplier and int(d.TooltipSpawnMultiplier) .. "% more foes" end,
+	ChaosCursePrimaryAttackTrait = eachTime("Attack"),
+	ChaosCurseSecondaryAttackTrait = eachTime("Special"),
+	ChaosCurseCastAttackTrait = eachTime("Cast"),
+	ChaosCurseDashAttackTrait = eachTime("Dash"),
+}
+
+-- `data` is what the game put behind the button: for Chaos, the curse with its numbers rolled.
+local function curseText(id, data)
+	if not CURSES[id] or type(data) ~= "table" or data.Name ~= id then return nil end
+	local effect = CURSES[id](data)
+	local n = data.RemainingUses
+	if not effect or type(n) ~= "number" then return effect or nil end
+	return effect .. " for " .. int(n) .. (data.UsesAsRooms and " chamber" or " encounter") .. (n == 1 and "" or "s")
+end
+
+-- The game has a name for every pair: "Roiling Soul".
+local function chaosName(item)
+	local curse, blessing = traitName(item.SecondaryItemName), traitName(item.ItemName)
+	return text("ChaosCombo_" .. item.SecondaryItemName .. "_" .. item.ItemName) or curse and blessing and curse .. " " .. blessing or blessing
+end
+
+-- Rerolls left, when this offer can be rerolled: the rule of CreateBoonLootButtons in UpgradeChoice.lua.
+local function rerolls(loot)
+	if type(IsMetaUpgradeSelected) ~= "function" or not IsMetaUpgradeSelected("RerollPanelMetaUpgrade") or loot.BlockReroll then return nil end
+	local costs = RerollCosts or {}
+	local cost = loot.Name == "WeaponUpgrade" and costs.Hammer or loot.Name ~= "WeaponUpgrade" and costs.Boon or -1
+	if cost <= 0 then return nil end
+	cost = cost + ((CurrentRun.CurrentRoom.SpentRerolls or {})[loot.ObjectId] or 0)
+	return (CurrentRun.NumRerolls or 0) >= cost and CurrentRun.NumRerolls or nil
+end
+
+local function option(item, loot, hero, data)
+	local id, curse = item.ItemName, item.SecondaryItemName
 	local def = TraitData[id] or (ConsumableData or {})[id] or {}
 	local have = 0
 	for _, trait in ipairs(heroTraits(hero)) do
@@ -601,10 +651,12 @@ local function option(item, loot, hero)
 	elseif item.TraitToReplace and have > 1 then
 		old, new = have, have -- an exchange keeps the level
 	end
-	return obj("id", str(id), "name", str(traitName(id)), "rarity", str(rarityOf(id, item.Rarity)), "slot", str(slotOf(id)),
+	-- The game rates a hammer upgrade "Common" inside, but shows no such word.
+	local rarity = loot.Name ~= "WeaponUpgrade" and rarityOf(id, item.Rarity) or nil
+	return obj("id", str(id), "name", str(curse and chaosName(item) or traitName(id)), "rarity", str(rarity), "slot", str(slotOf(id)),
 		"icon", str(def.Icon), "replaces", str(item.TraitToReplace), "oldLevel", int(old), "level", int(new),
 		"blocked", item.Blocked and "true" or nil,
-		"curse", str(item.SecondaryItemName), "curseName", item.SecondaryItemName and str(traitName(item.SecondaryItemName)) or nil)
+		"curse", str(curse), "curseName", curse and str(traitName(curse)) or nil, "curseText", curse and str(curseText(curse, data)) or nil)
 end
 
 local function offer()
@@ -620,9 +672,11 @@ local function offer()
 	local kind = loot.Name == "WeaponUpgrade" and "hammer" or loot.StackOnly and "pom" or def.TransformingTraits and "chaos"
 		or godKey(loot.Name) and "boon" or "other"
 	local options = {}
-	for _, item in ipairs(loot.UpgradeOptions) do options[#options + 1] = option(item, loot, CurrentRun.Hero) end
+	for i, item in ipairs(loot.UpgradeOptions) do
+		options[i] = option(item, loot, CurrentRun.Hero, (screen.Components["PurchaseButton" .. i] or {}).Data)
+	end
 	sendIfNew("offer", fields("open", flag(true), "source", str(loot.Name), "kind", str(kind), "god", str(godKey(loot.Name)),
-		"name", str(text(loot.Name)), "options", list(options), "rerolls", int(CurrentRun.NumRerolls)))
+		"name", str(text(loot.Name)), "options", list(options), "rerolls", int(rerolls(loot))))
 end
 
 ---------------------------------------------------------------------------------------------------

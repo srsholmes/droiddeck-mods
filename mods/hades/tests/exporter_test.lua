@@ -23,7 +23,7 @@ end
 local NAMES = { ZeusUpgrade = "Zeus", PoseidonUpgrade = "Poséidon", TrialUpgrade = "Chaos", HermesUpgrade = "Hermes",
 	ZeusWeaponTrait = 'Lightning "Strike"\\n{#Bold}Now', SwordWeapon = "Blade", Tartarus = "Tartarus", Harpy_Full = "Megaera, the Fury", Harpy = "Megaera", Curse = "Pauper's",
 	WeaponUpgrade = "Hammer", StackUpgrade = "Pom", RoomRewardMoneyDrop = "Obol", GemDrop = "Gemstones", GemDropRunProgress = "Gemstones, Brilliant",
-	OddRunProgress = "Odd, Better", HammerTrait = "Big Sword", SwordAspect = "Aspect of Z" }
+	OddRunProgress = "Odd, Better", ChaosCurseSpawnTrait = "Roiling", ChaosCombo_ChaosCurseSpawnTrait_Blessing = "Roiling Soul", HammerTrait = "Big Sword", SwordAspect = "Aspect of Z" }
 
 local function trait(name, more)
 	local t = { Name = name, Icon = "Icon_" .. name }
@@ -123,7 +123,7 @@ local before = globals()
 dofile(EXPORTER)
 local lines = after(3)
 has(lines[1], 'HADESDS:{"t":"hello","v":1,"session":"')
-has(lines[1], '"seq":1,"game":"hades","exporter":"0.1.2","tested":"10929685","state":"ok"')
+has(lines[1], '"seq":1,"game":"hades","exporter":"0.1.3","tested":"10929685","state":"ok"')
 has(E.newest("context", lines), '"where":"menu","paused":false')
 has(E.newest("run", lines), '"active":false}')
 has(E.newest("doors", lines), '"exits":[]}')
@@ -215,7 +215,7 @@ lines = after(0.15)
 local offer = E.newest("offer", lines)
 has(offer, '"open":true,"source":"ZeusUpgrade","kind":"boon","god":"Zeus","name":"Zeus","options":[{"id":"ZeusRushTrait","rarity":"Epic","slot":"Rush","icon":"Icon_ZeusRushTrait","replaces":"ZeusWeaponTrait","oldLevel":2,"level":2}')
 has(offer, '{"id":"DuoTrait","rarity":"Duo","icon":"Icon_DuoTrait"}')
-has(offer, '"id":"ZeusLegend","rarity":"Legendary","icon":"Icon_ZeusLegend","blocked":true}],"rerolls":2')
+has(offer, '"id":"ZeusLegend","rarity":"Legendary","icon":"Icon_ZeusLegend","blocked":true}]}') -- two rerolls left, but the Mirror talent for them is not chosen
 loot.UpgradeOptions = { { ItemName = "FallbackMoneyDrop", Type = "Consumable", Rarity = "Common" } }
 has(E.newest("offer", after(0.15)), '"options":[{"id":"FallbackMoneyDrop","rarity":"Common","icon":"Coin"}]')
 ActiveScreens.BoonMenu, ScreenAnchors.ChoiceScreen = nil, nil
@@ -231,8 +231,47 @@ end
 offer = openOffer({ Name = "StackUpgrade", StackOnly = true, StackNum = 2, UpgradeOptions = { { ItemName = "ZeusWeaponTrait", Rarity = "Common" } } })
 has(offer, '"source":"StackUpgrade","kind":"pom","name":"Pom"') has(offer, '"oldLevel":2,"level":4') lacks(offer, '"god"')
 offer = openOffer({ Name = "TrialUpgrade", UpgradeOptions = { { ItemName = "Blessing", SecondaryItemName = "Curse", Type = "TransformingTrait", Rarity = "Rare" } } })
-has(offer, '"source":"TrialUpgrade","kind":"chaos","god":"Chaos","name":"Chaos"') has(offer, '"curse":"Curse","curseName":"Pauper\'s"')
-has(openOffer({ Name = "WeaponUpgrade", UpgradeOptions = { { ItemName = "HammerTrait", Rarity = "Common" } } }), '"kind":"hammer","name":"Hammer"')
+has(offer, '"source":"TrialUpgrade","kind":"chaos","god":"Chaos","name":"Chaos"') has(offer, '"curse":"Curse","curseName":"Pauper\'s"') lacks(offer, "curseText")
+offer = openOffer({ Name = "WeaponUpgrade", UpgradeOptions = { { ItemName = "HammerTrait", Rarity = "Common" } } })
+has(offer, '"kind":"hammer","name":"Hammer"') lacks(offer, "rarity")
+
+-- Rerolls: only with the Mirror talent, never for hammers or where the game blocks them, and only while they can be paid.
+IsMetaUpgradeSelected = function(name) return name == "RerollPanelMetaUpgrade" end
+RerollCosts = { Boon = 1, Shop = 1, Hammer = -1, ReuseIncrement = 1 }
+local function rerollsOf(name, more)
+	local data = { Name = name, ObjectId = 77, UpgradeOptions = { { ItemName = "ZeusRushTrait", Rarity = "Common" } } }
+	for k, v in pairs(more or {}) do data[k] = v end
+	return tonumber(openOffer(data):match('"rerolls":(%d+)'))
+end
+assert(rerollsOf("ZeusUpgrade") == 2 and rerollsOf("StackUpgrade", { StackOnly = true }) == 2)
+assert(rerollsOf("WeaponUpgrade") == nil, "the game offers no reroll for a hammer")
+assert(rerollsOf("ZeusUpgrade", { BlockReroll = true }) == nil)
+CurrentRun.CurrentRoom.SpentRerolls = { [77] = 1, [78] = 5 }
+assert(rerollsOf("ZeusUpgrade") == 2, "the second one costs two, and two are left")
+CurrentRun.CurrentRoom.SpentRerolls = { [77] = 2 }
+assert(rerollsOf("ZeusUpgrade") == nil, "the third one costs three")
+CurrentRun.CurrentRoom.SpentRerolls = nil
+RerollCosts = nil
+assert(rerollsOf("ZeusUpgrade") == nil)
+IsMetaUpgradeSelected = nil
+
+-- Chaos: the pair's own name, and the curse with the numbers behind its button.
+local function chaosOffer(curse, data)
+	ActiveScreens.BoonMenu = {}
+	ScreenAnchors.ChoiceScreen = { Components = { PurchaseButton1 = { Data = data, LootData = { Name = "TrialUpgrade", UpgradeOptions = { { ItemName = "Blessing", SecondaryItemName = curse, Rarity = "Rare" } } } } } }
+	local line = E.newest("offer", after(0.15))
+	ActiveScreens.BoonMenu, ScreenAnchors.ChoiceScreen = nil, nil
+	after(0.15)
+	return line
+end
+offer = chaosOffer("ChaosCurseSpawnTrait", { Name = "ChaosCurseSpawnTrait", TooltipSpawnMultiplier = 34, RemainingUses = 4 })
+has(offer, '"name":"Roiling Soul","rarity":"Rare"') has(offer, '"curseName":"Roiling","curseText":"34% more foes for 4 encounters"')
+has(chaosOffer("ChaosCurseMoveSpeedTrait", { Name = "ChaosCurseMoveSpeedTrait", TooltipSpeed = -45, RemainingUses = 1 }), '"curseText":"You move 45% slower for 1 encounter"')
+has(chaosOffer("ChaosCurseHiddenRoomReward", { Name = "ChaosCurseHiddenRoomReward", RemainingUses = 5, UsesAsRooms = true }), '"curseText":"Doors hide their rewards for 5 chambers"')
+for _, data in ipairs({ { Name = "ChaosCurseSpawnTrait", RemainingUses = 4 }, { Name = "Another", TooltipSpawnMultiplier = 34 }, "odd" }) do
+	offer = chaosOffer("ChaosCurseSpawnTrait", data)
+	has(offer, '"curseName":"Roiling"') lacks(offer, "curseText") -- a number we cannot read is not made up
+end
 
 -- 6. Doors: nothing before they unlock, only what they show, left to right (the mock puts higher ids further left).
 local function door(id, room, more)
@@ -257,7 +296,10 @@ door(1, { NextRoomSet = { "Asphodel" }, ChosenRewardType = "Boon", ForceLootName
 door(0, { ChosenRewardType = "TrialUpgrade", ForceLootName = "ZeusUpgrade" }, { Name = "SecretDoor", HideRewardPreview = true })
 local doors = E.newest("doors", after(0.3))
 has(doors, '"exits":[{"id":9,"reward":"RoomRewardMoneyDrop","name":"Obol","icon":"RoomRewardMoneyDropPreview","kind":"miniboss","elite":true},{"id":8,"reward":"Devotion","god":"Zeus","name":"Zeus","icon":"SymbolZeus","also":[{"reward":"Devotion","god":"Poseidon","name":"Poséidon","icon":"SymbolPoseidon"}]},{"id":7,"reward":"HermesUpgrade","god":"Hermes","name":"Hermes","icon":"SymbolHermes"},{"id":4,"kind":"story"},{"id":3,"reward":"Shop","icon":"ShopPreview","kind":"shop"},')
-has(doors, '"icon":"SymbolZeus","kind":"boss","elite":true},{"id":1,"kind":"rest"},{"id":0,"kind":"chaos"}]')
+has(doors, '"icon":"SymbolZeus","kind":"boss","elite":true},{"id":1,"kind":"rest"},{"id":0,"reward":"TrialUpgrade","name":"Chaos","kind":"chaos"}]')
+GameState.LootPickups.TrialUpgrade = 1
+has(E.newest("doors", after(0.3)), '{"id":0,"reward":"TrialUpgrade","god":"Chaos","name":"Chaos","kind":"chaos"}]')
+GameState.LootPickups.TrialUpgrade = nil
 -- The better kind of a reward goes by the plain name; its own would read like two rewards.
 OfferedExitDoors = {}
 door(9, { ChosenRewardType = "GemDropRunProgress" })
@@ -419,6 +461,13 @@ for _, unknown in ipairs({ "", false }) do
 end
 RoomData, DeathLoopData, GetMapName, OfferedExitDoors = nil, nil, nil, {}
 after(1)
+
+-- Death Defiances down to none: 0 is a number to send, not an unknown.
+for left = 1, 0, -1 do
+	CurrentRun.Hero.LastStands = { left == 1 and {} or nil }
+	has(E.newest("run", after(0.6)), '"lives":' .. left .. ',"maxLives":3')
+end
+CurrentRun.Hero.LastStands = { {}, {} }
 
 -- Dying ends the run a while before the House has loaded.
 CurrentRun.Hero.IsDead = true

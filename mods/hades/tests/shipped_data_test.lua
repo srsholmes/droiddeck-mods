@@ -94,6 +94,26 @@ take()
 assert(picture() == before, "the exporter changed the game's tables")
 for k in pairs(_G) do assert(globals[k], "a new global: " .. tostring(k)) end
 
+-- Every curse Chaos can give, with the numbers the game's own code works out, must get its line.
+do
+	random, randomint = function() return 0.5 end, function(a, b) return math.floor((a + b) / 2) end
+	local curses = LootData.TrialUpgrade.TemporaryTraits
+	assert(#curses > 5)
+	for _, id in ipairs(curses) do
+		local data = GetProcessedTraitData({ Unit = hero, TraitName = id, Rarity = "Common" })
+		SetTraitTextData(data)
+		ActiveScreens.BoonMenu = {}
+		ScreenAnchors.ChoiceScreen = { Components = { PurchaseButton1 = { Data = data, LootData = { Name = "TrialUpgrade", UpgradeOptions = {
+			{ ItemName = LootData.TrialUpgrade.PermanentTraits[1], SecondaryItemName = id, Rarity = "Common" } } } } } }
+		E.run(0.15)
+		local line = assert(E.newest("offer", take()), "no offer for " .. id)
+		real("CURSE\t" .. id .. "\t" .. assert(line:match('"curseText":"([^"]+)"'), "no words for " .. id))
+	end
+	ActiveScreens.BoonMenu, ScreenAnchors.ChoiceScreen = nil, nil
+	E.run(0.3)
+	take()
+end
+
 -- random sets of boons -> the page's and the game's idea of what is unlocked
 local ids = {}
 for _, loot in pairs(LootData) do

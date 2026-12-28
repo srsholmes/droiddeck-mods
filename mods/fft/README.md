@@ -2,7 +2,15 @@
 
 Bottom-screen companion for the enhanced version on Steam (1004640).
 
-**Status: 0.1.2. 0.1.1 had its first run on the Thor on 2026-12-28; what 0.1.2 changed has only been tested on a Mac.** The start, portraits, turn order, health, conditions and jobs matched the game in the first story battle, at 60 frames a second. In 0.1.1 a won battle went back to the Party page. Random battles and long sessions are not tested yet. What to check first: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.3. 0.1.1 had its first run on the Thor on 2026-12-28; what 0.1.2 and 0.1.3 changed has only been tested on a Mac.** The start, portraits, turn order, health, conditions and jobs matched the game in the first story battle, at 60 frames a second. In 0.1.1 a won battle went back to the Party page. Random battles and long sessions are not tested yet. What to check first: [docs/device-test.md](docs/device-test.md).
+
+## Screenshots
+
+<!-- From the Thor, with the game running and no account names in them. To come:
+![A battle: every enemy against the unit whose turn it is](docs/screenshots/battle.png)
+![Party: the job tree and what opens next](docs/screenshots/party.png)
+![Setup: which parts work](docs/screenshots/setup.png)
+-->
 
 ## What it shows
 
@@ -22,8 +30,18 @@ Names and portraits come from your own game's files and are read while you play.
 ## Install
 
 1. **Back up your save**, see [docs/device-test.md](docs/device-test.md).
-2. Close the game, add `fft-0.1.2.ddcompanion` in DroidDeck and turn it on for the game. Your launch options stay as they are.
-3. Start the game from Steam as always.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- fft
+   ```
+
+   No terminal? Download [fft.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/fft.ddcompanion) on the handheld.
+
+3. Close the game. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for FINAL FANTASY TACTICS. Your launch options stay as they are.
+4. Start the game from Steam as always, choose the enhanced version and load a save.
+
+To update, do steps 2 and 3 again.
 
 `FFTDS.exe` starts the game, then reads it from outside. It can't write to the game or your saves, and it is no mod loader.
 

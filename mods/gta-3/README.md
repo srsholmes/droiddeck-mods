@@ -4,6 +4,11 @@ Bottom-screen companion for the Steam version (1546970).
 
 **Status: 0.1.1, not yet run on the Thor.** 0.1.0 ran there on 2026-12-28: the Rockstar launcher accepted the helper; in a new game the map, mission target, money, health and clock were those of the game, at 30 fps. Not seen there yet: driving, waypoints, wanted stars, picking up a package and long sessions. Counts and money were all zero, so they prove little.
 
+## Screenshots
+
+<img src="docs/screenshots/map.jpg" alt="The map of Liberty City with the mission target" width="400">
+<img src="docs/screenshots/left.jpg" alt="Hidden packages, rampages and stunt jumps left" width="400">
+
 ## What it shows
 
 - **Map:** Liberty City at night with you on it, the game's own markers, and the way and distance to your waypoint, the marker you tap, or the nearest mission marker. Also stars, health, armour, the car's health, the weapon in your hand, money and clock.
@@ -11,10 +16,6 @@ Bottom-screen companion for the Steam version (1546970).
 - **Setup:** the values beside where the game shows the same ones, what works, and two switches that are off at the start: packages and rampages on the map.
 
 Map, icons, pictures and letters come from your own game's files. If they can't be read, the page draws its own simpler ones and Setup says why.
-
-## Screenshots
-
-To come, from the Thor: `docs/screenshots/map.png`, `left.png` and `setup.png`.
 
 ## Good to know
 

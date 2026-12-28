@@ -11,7 +11,9 @@ import { WaitScreen } from "./screens/wait.tsx";
 
 /** The game's own letters, from its pak. */
 const FONTS = { "GTA Title": "RageItalicCom.ufont", "GTA Number": "GTAVC-Regular.ufont" };
-const first = new URLSearchParams(location.search).get("tab") ?? "";
+/** In the preview "?tab=left", or a fixture named "left-…", opens that page. DroidDeck sets neither. */
+const query = new URLSearchParams(location.search);
+const first = query.get("tab") ?? query.get("fixture")?.split("-")[0] ?? "";
 
 /** Picks the screen. */
 export function App() {

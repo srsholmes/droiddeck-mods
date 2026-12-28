@@ -58,7 +58,14 @@ export function App() {
     return (
       <TitleScreen
         title="This version is not supported yet"
-        text={`Start FF7 with 7th Heaven. Found ${hello.exe}, entry ${hello.entry}, ${hello.checks} of ${hello.checksOf} checks.`}
+        text={
+          <>
+            It needs the English game, started with 7th Heaven
+            <span className="mt-1 block text-[15px]">
+              Found {hello.exe}, entry {hello.entry}, {hello.checks} of {hello.checksOf} checks
+            </span>
+          </>
+        }
         kept={kept}
       />
     );

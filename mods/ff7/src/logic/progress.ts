@@ -43,7 +43,7 @@ export function progress(s: Seen): Step[] {
       s.hello && `${s.hello.supported ? "1.02 US" : "not supported"}, ${s.hello.checks} of ${s.hello.checksOf} checks`,
       s.hello?.supported === false,
     ),
-    step("First data", known && s.hasParty, known, known && !s.hasParty ? (s.mode ? "load a save" : undefined) : undefined),
+    step("Save loaded", known && s.hasParty, known, known && !s.hasParty ? (s.mode ? "load one, or start a new game" : undefined) : undefined),
     step(
       "Painting",
       s.painting === "ok",

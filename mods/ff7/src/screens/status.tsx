@@ -30,7 +30,7 @@ export function StatusScreen({ steps, painting }: { steps: Step[]; painting?: Pa
       <div data-clip className="absolute inset-0 overflow-hidden">
         <Backdrop painting={painting} className="scale-105 blur-sm brightness-50" />
       </div>
-      <div className="absolute inset-y-0 left-3 flex items-center" style={{ right: RAIL_WIDTH }}>
+      <div className="absolute inset-y-0 left-3 flex items-center" style={{ right: RAIL_WIDTH + 14 }}>
         <div className="window max-h-full w-full overflow-y-auto px-4 py-3">
           <h1 className="mb-2 text-2xl font-bold leading-none">How far it got</h1>
           <Steps steps={steps} />

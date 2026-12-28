@@ -41,12 +41,14 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
   const on = (p: { x: number; y: number }) => ({ x: view.x + p.x * view.scale, y: view.y + p.y * view.scale });
 
   const title = place ?? "Somewhere new";
+  const titleWidth = title.length * 17;
+  const titleRoom = panel.width - RAIL_WIDTH - 20;
   const pin = you && on(you);
   const spots = markers
     .map((m) => ({ ...on(m), text: m.text, rank: RANK[m.kind], kind: m.kind }))
     .filter((s) => s.x > 6 && s.x < panel.width - RAIL_WIDTH + 30 && s.y > 6 && s.y < panel.height - 6);
   const placed = placeLabels(spots, { x: 6, y: 6, width: panel.width - RAIL_WIDTH - 6, height: panel.height - 12 }, [
-    { x: 0, y: 0, width: title.length * 17 + 24, height: 54 },
+    { x: 0, y: 0, width: Math.min(titleWidth, titleRoom) + 24, height: 54 * Math.ceil(titleWidth / titleRoom) },
     { x: 0, y: panel.height - 72, width: panel.width - RAIL_WIDTH, height: 72 },
     ...(pin ? [{ x: pin.x - 29, y: pin.y - 64, width: 58, height: 68 }] : []),
   ]) as (Placed & { kind: Marker["kind"] })[];
@@ -130,7 +132,7 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
           )}
         </>,
       )}
-      <h1 className="absolute left-4 top-3 text-4xl font-bold leading-none" style={{ maxWidth: panel.width - RAIL_WIDTH - 20 }}>
+      <h1 className="absolute left-4 top-3 text-4xl font-bold leading-none" style={{ maxWidth: titleRoom }}>
         {title}
       </h1>
       <div className="absolute bottom-3 left-3 flex justify-center" style={{ right: RAIL_WIDTH }}>
@@ -143,7 +145,8 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
           <Summary here={here} left={left} />
           {stretch && (
             <span className="block text-danger">
-              {stretch.things.length} {stretch.things.length === 1 ? "thing closes" : "things close"} for good soon
+              {stretch.things.length} {stretch.things.length === 1 ? "thing closes" : "things close"} for good soon{" "}
+              <span className="text-white underline decoration-white/50 underline-offset-4">See</span>
             </span>
           )}
         </button>
@@ -152,8 +155,8 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
         <button
           type="button"
           onClick={() => setClosing(false)}
-          className="absolute inset-y-0 left-0 z-20 flex items-center bg-black/60 p-3 text-left"
-          style={{ right: RAIL_WIDTH }}
+          className="absolute inset-0 z-20 flex items-center bg-black/60 p-3 text-left"
+          style={{ paddingRight: RAIL_WIDTH }}
         >
           <span className="window block max-h-full w-full overflow-y-auto px-4 py-2.5">
             <span className="block text-lg font-bold text-danger">{stretch.before}</span>
@@ -163,6 +166,7 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
                 <span className="block text-base text-muted">{t.where}</span>
               </span>
             ))}
+            <span className="mt-2.5 block text-right text-base text-muted">Tap to close</span>
           </span>
         </button>
       )}

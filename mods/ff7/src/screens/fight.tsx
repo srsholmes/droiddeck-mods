@@ -77,7 +77,7 @@ export function FightScreen({ battle, party, tables, names, faces, painting }: P
           </header>
           <TipWindow tip={tip} type={type} caster={caster && { name: nameOf(caster), face: faces?.[caster.id] }} names={names} />
           <Facts type={type} names={names} />
-          <footer className="flex gap-4">
+          <footer className="flex items-end gap-4">
             {party.map((m) => (
               <Member key={m.slot} member={m} now={live.find((l) => l.slot === m.slot)} />
             ))}
@@ -97,7 +97,7 @@ function TipWindow({ tip, type, caster, names }: { tip: Tip; type: Battle["types
         ? [list(tip.elements), "It is weak to this, but nobody can cast it now"]
         : tip.kind === "unknown"
           ? [list(tip.elements), "It is weak to this"]
-          : ["No weak point", "Use your strongest"];
+          : ["No weak point", "Use your strongest attack"];
   const warn = [
     lean.heals.length && `${list(lean.heals)} heals it`,
     lean.none.length && `${list(lean.none)} does nothing`,
@@ -175,14 +175,14 @@ function Member({ member, now }: { member: Party["members"][number]; now?: Battl
   const max = now?.maxHp ?? member.maxHp;
   const limit = member.limit >= 255;
   const ready = (now?.atb ?? 0) >= 255;
-  const bar = limit
-    ? "linear-gradient(#ffd0f0,#ff5fb8 50%,#c02a86)"
-    : ready
-      ? "linear-gradient(#fff6b0,#ffd23c 50%,#d08a12)"
-      : "linear-gradient(#e6fbff,#7fd8ee 50%,#3a93b8)";
+  // the bar is the turn gauge and nothing else; a full Limit is said in words
+  const bar = ready ? "linear-gradient(#fff6b0,#ffd23c 50%,#d08a12)" : "linear-gradient(#e6fbff,#7fd8ee 50%,#3a93b8)";
   return (
     <div className="min-w-0 max-w-[150px] flex-1">
-      <p className="truncate text-lg font-bold leading-tight">{nameOf(member)}</p>
+      <p className="flex flex-wrap items-baseline justify-between gap-x-1 leading-tight">
+        <b className="max-w-full truncate text-lg">{nameOf(member)}</b>
+        <span className="shrink-0 text-[15px] text-muted">MP {now?.mp ?? member.mp}</span>
+      </p>
       <p className={`flex flex-wrap items-baseline justify-between text-lg leading-tight ${hp === 0 ? "text-danger" : hp <= max / 4 ? "text-accent" : ""}`}>
         <span>
           {hp}

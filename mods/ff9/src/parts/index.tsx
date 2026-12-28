@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { fraction } from "@mods/ui";
 import { useCell, usePicture } from "../art/index.tsx";
+import type { Enemy } from "../protocol.ts";
 
 const url = (file: string | undefined) => (file ? `url("${file}")` : undefined);
 
@@ -50,6 +51,12 @@ export function Portrait({ face, name, className = "", ring = 13 }: { face: stri
     </span>
   );
 }
+
+/** A full Trance gauge. */
+export const FULL_TRANCE = 255;
+
+/** The enemy's Tetra Master card in cards.png. */
+export const cardName = (enemy: Enemy | undefined) => (enemy?.card === undefined ? undefined : `card_${String(enemy.card).padStart(2, "0")}`);
 
 export function Bar({ value, max, label, trance = false }: { value: number; max: number; label: string; trance?: boolean }) {
   return (

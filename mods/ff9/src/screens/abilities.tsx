@@ -3,9 +3,11 @@ import { usePicture } from "../art/index.tsx";
 import { finished, learning, type Lesson } from "../logic/abilities.ts";
 import { Backdrop, Bar, Glove, ItemIcon, Portrait, Stone } from "../parts/index.tsx";
 import type { Member } from "../protocol.ts";
+import { useSettings } from "../settings.ts";
 
 /** One person at a time: what they are about to learn, and what is finished with. */
 export function AbilitiesScreen({ members }: { members: Member[] }) {
+  const { hints } = useSettings();
   const [picked, setPicked] = useState<number | null>(null);
   const member = members.find((m) => m.id === picked) ?? members.find((m) => learning(m).length > 0) ?? members[0];
   if (!member)
@@ -47,12 +49,13 @@ export function AbilitiesScreen({ members }: { members: Member[] }) {
             </p>
           </Stone>
         )}
-        {!first &&
+        {hints &&
+          !first &&
           member.spares.map((s) => <Row key={`spare ${s.name}`} lesson={{ item: s, ...(s.teaches[0] && { ability: s.teaches[0] }), left: 0 }} kind="spare" />)}
         {next.map((l) => (
           <Row key={`${l.item.name} ${l.ability?.name}`} lesson={l} kind="learning" />
         ))}
-        {member.learns && done.map((l) => <Row key={`done ${l.item.slot} ${l.item.name}`} lesson={l} kind="done" />)}
+        {member.learns && done.map((l) => <Row key={`done ${l.item.slot} ${l.item.name}`} lesson={l} kind={hints ? "done" : "learned"} />)}
       </div>
     </main>
   );
@@ -80,7 +83,10 @@ function Closest({ lesson: { item, ability, left } }: { lesson: Lesson }) {
   );
 }
 
-function Row({ lesson: { item, ability, left }, kind }: { lesson: Lesson; kind: "learning" | "done" | "spare" }) {
+/** "done" and "spare" are advice, so they only come with hints. */
+const SAYS = { learned: "Learned", done: "Safe to swap", spare: "Put this on" } as const;
+
+function Row({ lesson: { item, ability, left }, kind }: { lesson: Lesson; kind: "learning" | "learned" | "done" | "spare" }) {
   const stars = usePicture("stars.png");
   return (
     <Stone className="shrink-0">
@@ -91,9 +97,9 @@ function Row({ lesson: { item, ability, left }, kind }: { lesson: Lesson; kind: 
           <p className="truncate text-[24px]">{ability?.name ?? "Teaches nothing"}</p>
         </div>
         <div className="w-[136px] shrink-0">
-          <p className="text-[20px] text-accent">{kind === "learning" ? `${left} AP to go` : kind === "done" ? "Safe to swap" : "Put this on"}</p>
+          <p className="text-[20px] text-accent">{kind === "learning" ? `${left} AP to go` : (ability || kind !== "learned") && SAYS[kind]}</p>
           {kind === "learning" && ability && <Bar label={ability.name} value={ability.ap} max={ability.max} />}
-          {kind === "done" && ability && stars && <img src={stars} alt="" className="h-6" />}
+          {(kind === "done" || kind === "learned") && ability && stars && <img src={stars} alt="" className="h-6" />}
         </div>
       </div>
     </Stone>

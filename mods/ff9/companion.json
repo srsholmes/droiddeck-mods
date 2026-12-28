@@ -4,7 +4,7 @@
   "name": "Final Fantasy IX",
   "version": "0.1.7",
   "author": "Simon Holmes",
-  "description": "In a fight: what is left to steal, how likely, and what hurts. Between fights: the abilities you are still learning. Needs Memoria.",
+  "description": "The enemies and your party's MP and Trance in a fight, and the abilities you are still learning. Hints, off by default, add weaknesses, what to steal and how likely, the best move and tips. Needs Memoria.",
   "games": [{ "steam": 377840 }],
   "page": "page/index.html",
   "link": { "listen": "tcp://127.0.0.1:27462", "framing": "lines", "token": true },

@@ -3,9 +3,10 @@ import { useCell } from "../art/index.tsx";
 import { tipFor } from "../data/tips.ts";
 import { focus, groups, isBoss, plan, type BestMove } from "../logic/fight.ts";
 import { odds, stealLands, type Loot } from "../logic/steal.ts";
-import { Backdrop, Bar, Glove, ItemIcon, Mark, Portrait, Stone } from "../parts/index.tsx";
+import { Backdrop, Bar, cardName, FULL_TRANCE, Glove, ItemIcon, Mark, Portrait, Stone } from "../parts/index.tsx";
 import type { Battle, Element, Enemy, Fighter } from "../protocol.ts";
 import { change, useSettings } from "../settings.ts";
+import { PlainBattle } from "./plain-battle.tsx";
 
 const COLOURS: Record<Element, string> = {
   Fire: "#ffb08a",
@@ -18,11 +19,20 @@ const COLOURS: Record<Element, string> = {
   Shadow: "#d4b4f4",
 };
 
-export function BattleScreen({ battle, turn }: { battle: Battle; turn?: number | undefined }) {
+interface Props {
+  battle: Battle;
+  turn?: number | undefined;
+}
+
+export function BattleScreen(props: Props) {
+  return useSettings().hints ? <FullBattle {...props} /> : <PlainBattle {...props} />;
+}
+
+function FullBattle({ battle, turn }: Props) {
   const [held, setHeld] = useState<number | null>(null);
   const { advice, story, bestMove: guided } = useSettings();
   const enemy = focus(battle, held);
-  const card = useCell("cards.png", enemy?.card === undefined ? undefined : `card_${String(enemy.card).padStart(2, "0")}`);
+  const card = useCell("cards.png", cardName(enemy));
   const lead = battle.party.find((f) => f.thief) ?? battle.party[0];
   if (!enemy)
     return (
@@ -260,8 +270,6 @@ function StealCard({ loot, odds, tight }: { loot: Loot; odds: string; tight: boo
     </Stone>
   );
 }
-
-const FULL_TRANCE = 255;
 
 /** "header": beside the enemy's name. "row": a line of its own. "corner": next to a tip. */
 function Trance({ battle, place }: { battle: Battle; place: "header" | "row" | "corner" }) {

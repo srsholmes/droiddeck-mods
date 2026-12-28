@@ -132,6 +132,15 @@ export function groups(enemies: Enemy[]): Group[] {
   });
 }
 
+/** Who stands there, in the game's order. Nothing but the name counts, or a second button would tell of a difference the game has not shown. */
+export function byName(enemies: Enemy[]): { enemy: Enemy; count: number }[] {
+  const names = [...new Set(enemies.map((e) => e.name))];
+  return names.map((name) => {
+    const same = enemies.filter((e) => e.name === name);
+    return { enemy: same[0]!, count: same.length };
+  });
+}
+
 /** In somebody's turn of an ordinary fight, a steal less likely than this is not worth the turn. */
 const FAIR_CHANCE = 0.2;
 

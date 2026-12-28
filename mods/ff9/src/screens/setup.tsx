@@ -26,15 +26,22 @@ export function SetupScreen() {
   return (
     <main className="relative isolate flex h-full flex-col gap-1.5 overflow-y-auto p-2">
       <Backdrop who={0} dim={0.5} />
-      <Choice label="Best move" on={settings.bestMove} pick={(bestMove) => change({ bestMove })} yes="Show it" no="Up to me">
-        In a fight: what to do now. The button next to the enemy does the same.
+      <Choice label="Hints" on={settings.hints} pick={(hints) => change({ hints })} yes="On" no="Off">
+        Adds weaknesses, what to steal and tips to fights, and what to swap to Party.
       </Choice>
-      <Choice label="Advice" on={settings.advice === "all"} pick={(all) => change({ advice: all ? "all" : "facts" })} yes="With tips" no="Game facts">
-        Tips are marked "Guide tip". Facts are from your game.
-      </Choice>
-      <Choice label="Story" on={settings.story === "safe"} pick={(safe) => change({ story: safe ? "safe" : "all" })} yes="No spoilers" no="Tell me">
-        "Tell me" lets a tip say how a fight ends.
-      </Choice>
+      {settings.hints && (
+        <>
+          <Choice label="Best move" on={settings.bestMove} pick={(bestMove) => change({ bestMove })} yes="Show it" no="Up to me">
+            In a fight: what to do now. The button next to the enemy does the same.
+          </Choice>
+          <Choice label="Advice" on={settings.advice === "all"} pick={(all) => change({ advice: all ? "all" : "facts" })} yes="With tips" no="Game facts">
+            Tips are marked "Guide tip". Facts are from your game.
+          </Choice>
+          <Choice label="Story" on={settings.story === "safe"} pick={(safe) => change({ story: safe ? "safe" : "all" })} yes="No spoilers" no="Tell me">
+            "Tell me" lets a tip say how a fight ends.
+          </Choice>
+        </>
+      )}
       <Stone className="shrink-0">
         <div className="px-5 py-2">
           <h2 className="font-display text-[23px]">Connection</h2>
@@ -47,7 +54,7 @@ export function SetupScreen() {
             ))}
           </dl>
           {status?.error && <p className="mt-2 break-words text-[17px] font-medium text-[#ffb9a4]">{status.error}</p>}
-          <p className="mt-2 text-[17px] font-medium text-muted">Full log in the game folder: DroidDeckCompanion/companion/companion.log</p>
+          <p className="mt-2 break-words text-[17px] font-medium text-muted">Full log in the game folder: DroidDeckCompanion/companion/companion.log</p>
         </div>
       </Stone>
     </main>

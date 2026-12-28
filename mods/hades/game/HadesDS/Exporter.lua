@@ -13,7 +13,7 @@
 -- The sampling loop, the menu tracking and the restart after a load follow ThorLive.lua from Underworld
 -- Companion, Copyright (c) 2026 gbppimentel-dev, MIT licence: see licenses/underworld-companion-MIT.txt.
 
-local VERSION = "0.1.4"
+local VERSION = "0.1.5"
 local TESTED_BUILD = "10929685" -- the Steam build whose scripts this was written against
 local PREFIX = "HADESDS:"
 local TICK = 0.1 -- seconds of screen time between looks

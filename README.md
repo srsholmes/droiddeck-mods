@@ -8,6 +8,7 @@ Bottom-screen companions for PC games running in [DroidDeck](https://github.com/
 <!-- prettier-ignore-start -->
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
+| `mods/hades` | Hades | what each door and boon does for your build, the next boss | yes, 0.1.3 |
 | `mods/hades2` | Hades II | what each door and boon does for your build, the next boss | yes, 0.1.2 |
 <!-- prettier-ignore-end -->
 

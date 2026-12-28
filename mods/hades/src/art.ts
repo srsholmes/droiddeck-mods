@@ -1,4 +1,4 @@
-import type { ArtPlan } from "@mods/hades";
+import type { ArtPlan } from "@mods/hades-shared";
 
 const GUI = String.raw`GUI\Screens`;
 const REWARD = String.raw`GUI\Icons\RoomReward`;

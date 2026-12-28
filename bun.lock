@@ -12,9 +12,9 @@
       },
     },
     "mods/hades": {
-      "name": "@mods/hades1",
+      "name": "@mods/hades",
       "dependencies": {
-        "@mods/hades": "workspace:*",
+        "@mods/hades-shared": "workspace:*",
         "@mods/kit": "workspace:*",
         "@mods/ui": "workspace:*",
         "react": "^19.0.0",
@@ -133,9 +133,9 @@
 
     "@mods/cli": ["@mods/cli@workspace:packages/cli"],
 
-    "@mods/hades-shared": ["@mods/hades-shared@workspace:packages/hades"],
+    "@mods/hades": ["@mods/hades@workspace:mods/hades"],
 
-    "@mods/hades1": ["@mods/hades1@workspace:mods/hades"],
+    "@mods/hades-shared": ["@mods/hades-shared@workspace:packages/hades"],
 
     "@mods/hades2": ["@mods/hades2@workspace:mods/hades2"],
 

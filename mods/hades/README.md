@@ -2,7 +2,7 @@
 
 Which door, which boon, what you are building towards, and what the boss does, on the bottom screen while you play. It only reads the game.
 
-**Status: 0.1.4, tested on a Mac only.** 0.1.3 was tested on the Thor. In the test of 0.1.2 there, the boon list, boons, health, Obols, Death Defiances, doors, hammer and Chaos offers, dying, giving up a run and the title screen all worked. Turning the companion off left the game's files as they were. Boss tips have not been checked there yet.
+**Status: 0.1.5, tested on a Mac only.** 0.1.3 was tested on the Thor. What changed since is new there: boss health near full or empty, the last two bosses named before their fight, and how the game's pictures are unpacked. In the test of 0.1.2, the boon list, boons, health, Obols, Death Defiances, doors, hammer and Chaos offers, dying, giving up a run and the title screen all worked. Turning the companion off left the game's files as they were. Boss tips have not been checked there yet.
 
 ## What it shows
 
@@ -12,19 +12,19 @@ Which door, which boon, what you are building towards, and what the boss does, o
 - **Boss:** health and where the fight changes, with tips for Megaera. Before the fight it names a boss only if you have met it; which Fury it is shows once her door is open.
 - **Run:** what to look for next, your five slots, health, Call, Death Defiances and Obols.
 
-## What it needs
+## Needs
 
 DroidDeck with bottom-screen companions, and Hades from Steam (app 1145360), Windows version. Written against Steam build 10929685; the waiting screen shows your build beside it.
 
 ## Install
 
 1. **Back up your saves**: DroidDeck, Hades' settings, **Game saves**, export.
-2. Copy `hades-0.1.4.ddcompanion` to `Download/DroidDeck/Companions` and import it under **All companions**.
+2. Copy `hades-0.1.5.ddcompanion` to `Download/DroidDeck/Companions` and import it under **All companions**.
 3. Choose it in Hades' settings, **Bottom-screen companion**, and start the game.
 
 First time: follow [docs/device-test.md](docs/device-test.md).
 
-## Turn it off
+## Undo
 
 Close the game, then Hades' settings, **Bottom-screen companion**, **Off**. That puts the game's own `RoomManager.lua` back. `HadesDS.log` may stay in the game's folder and can be deleted.
 
@@ -48,13 +48,15 @@ Close the game, then Hades' settings, **Bottom-screen companion**, **Off**. That
 
 The page, the advice and the messages are shared with Hades II: [`packages/hades`](../../packages/hades).
 
-## Build and test
+## Working on it
 
 ```sh
-mods/hades/game-src/build.sh <llvm-mingw folder>              # game/bin/HadesDS.exe; built with llvm-mingw 20261104
+LLVM_MINGW=<folder> mods/hades/game-src/build.sh              # game/bin/HadesDS.exe; built with llvm-mingw 20261104
 uv run --with lupa python mods/hades/tests/run.py             # launcher, exporter on Lua 5.1 to 5.3, install and undo
 uv run --with lupa python mods/hades/tests/run.py --scripts <game>/Content/Scripts    # also your own copy of the scripts
 python3 mods/hades/tests/launcher_test.py mods/hades          # the built HadesDS.exe itself; needs wine and mingw-w64, runs in CI
 ```
 
-The version is in `companion.json`, `Exporter.lua` and `launcher.c`; the install test checks that they and the built program agree. Credits: [NOTICES.md](NOTICES.md).
+The version is in `companion.json`, `Exporter.lua` and `launcher.c`; the install test checks that they and the built program agree. `bun run check` and `bun run pack` here build the page and the package.
+
+Licences: [NOTICES.md](NOTICES.md). Plan: [docs/plan.md](docs/plan.md).

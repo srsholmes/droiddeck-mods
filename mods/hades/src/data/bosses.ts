@@ -1,4 +1,4 @@
-import { untested, type BossGuide } from "@mods/hades";
+import { untested, type BossGuide } from "@mods/hades-shared";
 
 /** The text follows docs/bosses.md, where each tip has its source. */
 export const bosses: readonly BossGuide[] = [

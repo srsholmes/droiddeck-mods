@@ -1,8 +1,21 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { checkBuilt, checkPort, checkVersion } from "@mods/cli/testing";
 import { expect, test } from "vitest";
 import { judgeDoors } from "../../../packages/hades/src/logic/doors.ts";
 import { Build } from "../../../packages/hades/src/logic/rules.ts";
 import { game } from "./game.ts";
+
+const mod = join(import.meta.dirname, "..");
+
+test("the shipped launcher was built from this source: run game-src/build.sh after changing it", () =>
+  checkBuilt(mod, { folders: ["game-src"], only: /\.[ch]$/ }));
+
+test("version and port are the same on both sides", () => {
+  checkVersion(mod, { file: "game/HadesDS/Exporter.lua", pattern: /^local VERSION = "([^"]+)"/m });
+  checkVersion(mod, { file: "game-src/launcher.c", pattern: /"HadesDS (\d+\.\d+\.\d+);/ });
+  checkPort(mod, { file: "game-src/launcher.c", pattern: /\b(27\d{3})\b/ });
+});
 
 const { art, bosses, combos } = game;
 const kept = (sprite: string) => art.keep.some(([pattern]) => pattern.test(sprite));

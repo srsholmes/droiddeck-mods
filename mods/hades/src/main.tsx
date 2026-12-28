@@ -1,5 +1,5 @@
 import "./main.css";
-import { start } from "@mods/hades/start";
+import { start } from "@mods/hades-shared/start";
 import { game } from "./game.ts";
 
 start(game);

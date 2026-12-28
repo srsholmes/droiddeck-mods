@@ -3,12 +3,11 @@
  * costs a call. What is a rule of the game (turn order, matches, evasion) is worked out by the page. */
 #include "core.h"
 #include "addr.h"
-#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define EXPORTER "0.1.2"
+#define EXPORTER "0.1.3"
 #define GAME "FFT_enhanced.exe"
 #define CLASSIC "FFT_classic.exe"
 #ifndef SETTLE_MS
@@ -19,147 +18,28 @@
 #define FIELD_MS 1000u
 #define BATTLE_MS 250u
 #define PARTY_MS 2000u
-#define SEND_MS 500u         /* a topic goes out at most twice a second */
-#define BEAT_MS 2000u
-#define MAX_LINE (512u << 10)
-/* kept in every half second */
-#define WIN_MS 500u
-#define WIN_CALLS 50u
-#define WIN_BYTES 200000u
-#define CHUNK 65536u
-/* A read may hold up the game while it lasts, so what counts is the share of the time spent in reads:
- * over a tenth for two windows in a row, or over half of one, and the reading stops for good. */
-#define SLOW_WINDOW_MS 5000u
-#define SLOW_PERCENT 10u
-#define FROZEN_PERCENT 50u
-
-/* ------------------------------------------------------------------ text */
-void put(Buf *b, const char *fmt, ...) {
-    va_list a;
-    if (b->n >= b->cap) return;
-    va_start(a, fmt);
-    int k = vsnprintf(b->p + b->n, b->cap - b->n, fmt, a);
-    va_end(a);
-    b->n = k < 0 || (size_t)k >= b->cap - b->n ? b->cap : b->n + (size_t)k; /* full: the line is dropped whole */
-}
-void put_text(Buf *b, const char *s) {
-    put(b, "\"");
-    for (; *s; s++) {
-        if (*s == '"' || *s == '\\') put(b, "\\%c", *s);
-        else if ((unsigned char)*s >= 0x20) put(b, "%c", *s);
-    }
-    put(b, "\"");
-}
-static uint32_t g16(const uint8_t *p) { return p[0] | (uint32_t)p[1] << 8; }
-static uint32_t g32(const uint8_t *p) { return g16(p) | g16(p + 2) << 16; }
 
 /* ------------------------------------------------------------------ reading */
 static uint64_t base;                       /* where the game is loaded */
-static uint32_t win_at, win_calls, win_bytes, total_calls, total_bytes, total_ms, worst_ms, stat_at;
-static uint32_t slow_at, slow_ms;           /* the window the reads are timed in, and how long they took in it */
 
-/* Waits when the budget of this half second is used up, so no path can go over it. */
-static int rd(uint32_t rva, void *out, uint32_t n) {
-    uint8_t *o = out;
-    uint64_t va = base + rva;
-    if ((uint64_t)rva + n > PE_IMAGE_SIZE) return 0;
-    while (n) {
-        uint32_t k = n < CHUNK ? n : CHUNK, now = plat_ms();
-        if (now - win_at >= WIN_MS) win_at = now, win_calls = win_bytes = 0;
-        if (win_calls + 1 > WIN_CALLS || win_bytes + k > WIN_BYTES) {
-            plat_sleep(WIN_MS - (now - win_at));
-            continue;
-        }
-        win_calls++, win_bytes += k, total_calls++, total_bytes += k;
-        int good = plat_read(va, o, k);
-        uint32_t took = plat_ms() - now;
-        total_ms += took, slow_ms += took;
-        if (took > worst_ms) worst_ms = took;
-        if (!good) return 0;
-        va += k, o += k, n -= k;
-    }
-    return 1;
-}
+static int rd(uint32_t rva, void *out, uint32_t n) { return (uint64_t)rva + n <= PE_IMAGE_SIZE && mem_read(base + rva, out, n); }
 
 /* ------------------------------------------------------------------ topics */
 enum { HELLO, STEPS, PLACE, PARTY, BATTLE, NTOPICS };
-static const char *const TOPIC[NTOPICS] = { "hello", "steps", "scene", "party", "battle" };
-static struct { char *body; size_t n, cap; uint32_t sent_at; int dirty, sent; } topic[NTOPICS];
-static char session[24];
-static uint32_t seq, last_line;
-static char *scratch;
-
-static Buf begin(void) { Buf b = { scratch, 0, MAX_LINE - 200 }; return b; }
-static void set(int t, const Buf *b) {
-    if (b->n >= b->cap) { plat_log("%s: too long, not sent", TOPIC[t]); return; }
-    if (topic[t].body && topic[t].n == b->n && !memcmp(topic[t].body, b->p, b->n)) return;
-    if (topic[t].cap < b->n + 1) {
-        char *p = realloc(topic[t].body, b->n + 1);
-        if (!p) return;
-        topic[t].body = p, topic[t].cap = b->n + 1;
-    }
-    memcpy(topic[t].body, b->p, b->n);
-    topic[t].n = b->n, topic[t].dirty = 1;
-}
-static void forget(int t) { topic[t].n = 0, topic[t].dirty = 0; free(topic[t].body), topic[t].body = NULL, topic[t].cap = 0; }
-
-static int line(const char *t, const char *body, size_t n) {
-    static char *out;
-    if (!out && !(out = malloc(MAX_LINE))) return 0;
-    int k = snprintf(out, MAX_LINE, "{\"t\":\"%s\",\"v\":1,\"session\":\"%s\",\"seq\":%u", t, session, ++seq);
-    if (n) out[k++] = ',', memcpy(out + k, body, n), k += (int)n;
-    out[k++] = '}';
-    last_line = plat_ms();
-    return link_line(out, (size_t)k);
-}
-static void flush(int fresh) {
-    uint32_t now = plat_ms();
-    for (int t = 0; t < NTOPICS; t++) {
-        if (!topic[t].body || (!fresh && (!topic[t].dirty || (topic[t].sent && now - topic[t].sent_at < SEND_MS)))) continue;
-        if (!line(TOPIC[t], topic[t].body, topic[t].n)) return;
-        topic[t].dirty = 0, topic[t].sent = 1, topic[t].sent_at = now;
-    }
-    if (plat_ms() - last_line >= BEAT_MS) line("beat", NULL, 0); /* the lines above took time */
-}
-
 /* ------------------------------------------------------------------ what worked so far */
 enum { ATTACHED, BUILD, CREW, FIGHT, NSTEPS };
-static const char *const STEP[NSTEPS] = { "attached", "build", "party", "battle" };
-static int step[NSTEPS];                    /* 0 waiting, 1 ok, 2 failed */
-static uint32_t rate_calls, rate_kb, rate_ms;
-static char why_not[NSTEPS][80], why_stopped[80];
 
-static void steps(void) {
-    static const char *const word[] = { "waiting", "ok", "failed" };
-    Buf b = begin();
-    for (int i = 0; i < NSTEPS; i++) put(&b, "%s\"%s\":\"%s\"", i ? "," : "", STEP[i], word[step[i]]);
-    if (rate_calls) put(&b, ",\"calls\":%u,\"kb\":%u,\"slowest\":%u", rate_calls, rate_kb, rate_ms);
-    char note[sizeof why_not + sizeof why_stopped] = "";
-    size_t n = 0;
-    if (why_stopped[0]) snprintf(note, sizeof note, "%s", why_stopped);
-    else for (int i = 0; i < NSTEPS; i++)
-        if (step[i] == 2 && why_not[i][0]) n += (size_t)snprintf(note + n, sizeof note - n, "%s%s", n ? "; " : "", why_not[i]);
-    if (note[0]) put(&b, ",\"note\":"), put_text(&b, note);
-    set(STEPS, &b);
-}
-static void step_to(int s, int v, const char *why) {
-    if (step[s] == v) return;
-    step[s] = v;
-    plat_log("step %s: %s%s%s", STEP[s], v == 1 ? "ok" : v == 2 ? "FAILED" : "waiting", why ? ", " : "", why ? why : "");
-    snprintf(why_not[s], sizeof why_not[s], "%s", v == 2 && why ? why : "");
-    steps();
-}
-static void rates(void) {
-    uint32_t now = plat_ms(), span = now - stat_at;
-    if (span < 10000) return;
-    uint32_t c = total_calls * 1000 / span, k = (uint32_t)(total_bytes / 1.024 / span);
-    if (step[ATTACHED] == 1 && (c || k)) {
-        static int lines;
-        rate_calls = c, rate_kb = k, rate_ms = worst_ms;
-        if (lines++ < 60) plat_log("reads: %u calls and %u KB a second, slowest %u ms, %u.%u%% of the time", c, k, worst_ms, total_ms * 100 / span, total_ms * 1000 / span % 10);
-        steps();
-    }
-    total_calls = total_bytes = total_ms = worst_ms = 0, stat_at = now;
+const Helper *helper(void) {
+    static const char *const watch[] = { "FFT_enhanced.exe", "FFT_classic.exe", NULL };
+    static const char *const topics[] = { "hello", "steps", "scene", "party", "battle", NULL };
+    static const char *const names[] = { "attached", "build", "party", "battle", NULL };
+    static const Helper h = {
+        .title = "FINAL FANTASY TACTICS", .version = EXPORTER, .starter = "FFT_enhanced.exe", .game = "FFT_enhanced.exe", .watch = watch,
+        .linger_ms = 15000, /* going from one version to the other leaves a gap */
+        .log = "FFTDS.log", .port = 27464,
+        .topics = topics, .steps = names, .steps_topic = STEPS, .calls = 50, .bytes = 200000, .top = TOP_64,
+    };
+    return &h;
 }
 
 /* ------------------------------------------------------------------ where the game is */
@@ -376,7 +256,7 @@ static void phase(void) {                   /* only for the log of the first tes
 }
 
 /* ------------------------------------------------------------------ one look at the game */
-static int fails, slow, stopped;            /* slow: windows in a row with too much reading */
+static int fails, stopped;
 
 static void stop(const char *why) {
     stopped = 1, fighting = 0;
@@ -385,16 +265,6 @@ static void stop(const char *why) {
     snprintf(why_stopped, sizeof why_stopped, "%s", why);
     steps();
     scene("stopped");
-}
-static void slow_from_now(void) { slow_at = plat_ms(), slow_ms = 0; }
-static void too_slow(void) {
-    uint32_t span = plat_ms() - slow_at;
-    if (stopped || span < SLOW_WINDOW_MS) return;
-    uint32_t share = slow_ms * 100 / span;
-    slow = share >= SLOW_PERCENT ? slow + 1 : 0;
-    if (slow) plat_log("reads: %u%% of the last %u ms went into reading", share, span);
-    slow_from_now();
-    if (slow >= 2 || share >= FROZEN_PERCENT) stop("reading the game is too slow on this setup");
 }
 
 /* how long until the next look */
@@ -414,23 +284,20 @@ static uint32_t tick(void) {
 
 /* ------------------------------------------------------------------ finding the game */
 static void new_session(void) {
-    static int n;
-    snprintf(session, sizeof session, "%x-%d", plat_ms(), ++n);
     forget(PLACE), forget(PARTY), forget(BATTLE);
-    for (int i = 0; i < NTOPICS; i++) topic[i].dirty = topic[i].body != NULL, topic[i].sent = 0; /* the page starts from nothing */
-    memset(step, 0, sizeof step), memset(why_not, 0, sizeof why_not), slow_from_now();
-    fails = slow = stopped = fighting = over = crew_n = 0, why_stopped[0] = 0, rate_calls = 0, seen = was_flag = was_left = crew_sum = 0, was_odd = 0;
-    steps();
+    session_new();
+    fails = stopped = fighting = over = crew_n = 0, seen = was_flag = was_left = crew_sum = 0, was_odd = 0;
+    steps_clear();
 }
 
 /* 1 the known build, 0 another, -1 its memory can't be read, -2 its program file can't be */
 static int same_build(void) {
-    uint8_t d[0x40], h[0x60];
-    if (!rd(0, d, sizeof d) || d[0] != 'M' || d[1] != 'Z' || g32(d + 0x3C) > 4096 || !rd(g32(d + 0x3C), h, sizeof h) || g32(h) != 0x4550) return -1;
-    int known = g32(h + 8) == PE_TIMESTAMP && g32(h + 0x50) == PE_IMAGE_SIZE;
-    plat_log("game: build stamp %08x, size %08x: %s", g32(h + 8), g32(h + 0x50), known ? "the known one, " BUILD_NAME : "unknown");
+    uint32_t stamp, size;
+    if (!mem_program(base, &stamp, &size)) return -1;
+    int known = stamp == PE_TIMESTAMP && size == PE_IMAGE_SIZE;
+    plat_log("game: %s", known ? "the known build, " BUILD_NAME : "an unknown build");
     size_t n;
-    uint8_t *exe = plat_program(&n);
+    uint8_t *exe = file_whole(GAME, 64u << 20, &n);
     if (!exe) { plat_log("find: the program file could not be read"); return -2; }
     int bad = find_check(exe, n);
     free(exe);
@@ -438,14 +305,22 @@ static int same_build(void) {
     return known && !bad;
 }
 
-void game_run(void) {
+/* Whether the game brings this file. Only looked for; the page reads it. */
+static int has(const char *path) {
+    void *f = plat_file(path);
+    if (f) plat_file_close(f);
+    return f != NULL;
+}
+
+void helper_read(const char *game_dir, const char *own_dir, int again) {
+    (void)game_dir, (void)own_dir, (void)again;
+
     uint32_t pid = 0, first = 0, look = plat_ms(), next = look;
     int live = 0, tries = 0, was = 0;
-    if (!(scratch = malloc(MAX_LINE))) return;
     new_session();
     Buf b = begin();
     put(&b, "\"exporter\":\"" EXPORTER "\",\"build\":\"" BUILD_NAME "\"");
-    int texts = plat_has("data\\enhanced\\0004.en.pac"), pictures = plat_has("data\\enhanced\\0008.pac");
+    int texts = has("data/enhanced/0004.en.pac"), pictures = has("data/enhanced/0008.pac");
     if (texts && pictures) put(&b, ",\"archives\":true");
     else {
         put(&b, ",\"missing\":[%s%s%s]", texts ? "" : "\"names\"", texts || pictures ? "" : ",", pictures ? "" : "\"portraits\"");
@@ -453,7 +328,6 @@ void game_run(void) {
     }
     set(HELLO, &b);
     if (link_token_missing()) plat_log("link: DroidDeck gave no token; is the companion turned on for this game?");
-    stat_at = plat_ms();
     while (!plat_quit()) {
         int link = link_poll();
         uint32_t now = plat_ms();
@@ -477,7 +351,7 @@ void game_run(void) {
             else if (step[ATTACHED] == 2) scene("stopped");
             else if (step[BUILD] == 2) scene("unsupported");
             else if (now - first < SETTLE_MS) scene("starting");
-            else if (!plat_open(pid, GAME, &base)) {
+            else if (!(base = plat_module(pid, GAME)) || !plat_open(pid)) {
                 if (++tries >= 3) step_to(ATTACHED, 2, "the game could not be opened for reading");
             } else {
                 int same = same_build();
@@ -491,8 +365,12 @@ void game_run(void) {
                 }
             }
         }
-        if (live && !stopped && (int32_t)(now - next) >= 0) next = now + tick(), too_slow();
-        rates();
+        if (live && !stopped && (int32_t)(now - next) >= 0) {
+            next = now + tick();
+            const char *why = stopped ? NULL : too_slow_look(); /* tick() may have stopped it */
+            if (why) stop(why);
+        }
+        if (rate_look(10000)) steps();
         flush(link == 2);
         plat_sleep(50);
     }

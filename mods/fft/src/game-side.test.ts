@@ -1,21 +1,23 @@
 // The real reading code (game-src/*.c, built for this machine) against a made-up game and a stand-in for DroidDeck.
-import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { createServer, type Socket } from "node:net";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { parseLine } from "@mods/kit";
+import { buildNative, checkBuilt, checkPort, checkVersion, replaceFile, startHelper, until } from "@mods/cli/testing";
 import { Memory, program } from "../game-src/test/memory.ts";
 import { protocol } from "./protocol.ts";
 
+/** What goes into the exe: not the tests, not the stand-in platform. */
+const SHIPPED = /^(?!.*\/test\/).*\.[ch]$/;
 const source = join(import.meta.dirname, "../game-src");
 const shared = mkdtempSync(join(tmpdir(), "fftds-"));
-const helper = join(shared, "helper");
+let helperPath: string;
 
 beforeAll(() => {
-  const files = ["test/plat_fake.c", "game.c", "link.c", "find.c"].map((f) => join(source, f));
-  execFileSync("cc", ["-std=gnu11", "-O1", "-Wall", "-Werror", "-Wno-format-truncation", "-DSETTLE_MS=100u", ...files, "-o", helper]);
+  helperPath = buildNative(
+    ["game.c", "find.c"].map((f) => join(source, f)),
+    ["-DSETTLE_MS=100u"],
+  );
 }, 60_000);
 afterAll(() => rmSync(shared, { recursive: true, force: true }));
 
@@ -23,61 +25,32 @@ afterAll(() => rmSync(shared, { recursive: true, force: true }));
 async function start(onTestFinished: (fn: () => void) => void, { slowMs = 0, exe = program(), archives = false } = {}) {
   const work = mkdtempSync(join(shared, "game-"));
   const memory = join(work, "memory");
-  writeFileSync(join(work, "exe"), exe);
-  let socket: Socket | undefined;
-  let log = "";
-  const h = {
-    lines: [] as string[],
-    log: () => log,
-    hangUp: () => socket!.destroy(),
-    /** The game runs with this in memory; calling again changes it, quit() ends it. */
-    run(m: Memory) {
-      writeFileSync(`${memory}.new`, m.file());
-      renameSync(`${memory}.new`, memory);
-    },
-    quit: () => rmSync(memory),
-    /** The newest message of a topic, checked against the page's protocol. */
-    newest(topic: string): any {
-      const line = [...h.lines].reverse().find((l) => l.includes(`"t":"${topic}"`));
-      if (!line) return undefined;
-      const parsed = parseLine(protocol, line);
-      if (!parsed.ok) throw new Error(parsed.error);
-      return parsed.data;
-    },
-  };
-  const server = createServer((s) => {
-    socket = s;
-    let rest = "";
-    s.setEncoding("utf8").on("data", (d) => {
-      const parts = (rest + d).split("\n");
-      rest = parts.pop()!;
-      h.lines.push(...parts);
-    });
-    s.on("error", () => {});
-  });
-  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
-  const port = (server.address() as { port: number }).port;
-  const child = spawn(helper, [memory, join(work, "exe"), String(port)], {
-    env: { DROIDDECK_COMPANION_TOKEN: "secret", FFT_SLOW_MS: String(slowMs), ...(archives && { FFT_ARCHIVES: "1" }) },
-    stdio: ["ignore", "ignore", "pipe"],
-  });
-  child.stderr.on("data", (d) => (log += d));
-  onTestFinished(() => {
-    child.kill("SIGKILL");
-    socket?.destroy();
-    server.close();
-  });
-  return h;
-}
-async function until(check: () => void, ms = 8000) {
-  for (const end = Date.now() + ms; ; await new Promise((r) => setTimeout(r, 50))) {
-    try {
-      return check();
-    } catch (e) {
-      if (Date.now() > end) throw e;
-    }
+  writeFileSync(join(work, "FFT_enhanced.exe"), exe);
+  if (archives) {
+    mkdirSync(join(work, "data/enhanced"), { recursive: true });
+    for (const name of ["0004.en.pac", "0008.pac"]) writeFileSync(join(work, "data/enhanced", name), "");
   }
+  const helper = await startHelper({
+    program: helperPath,
+    args: (port) => [memory, work, work, String(port)],
+    env: slowMs ? { SLOW_MS: String(slowMs) } : {},
+    protocol,
+  });
+  onTestFinished(helper.stop);
+  return {
+    ...helper,
+    /** The game runs with this in memory; calling again changes it, quit() ends it. */
+    run: (m: Memory) => replaceFile(memory, m.file()),
+    quit: () => rmSync(memory),
+  };
 }
+const mod = join(import.meta.dirname, "..");
+test("the shipped helper was built from this source", () => checkBuilt(mod, { folders: ["game-src"], shared: ["game-link/native"], only: SHIPPED }));
+test("version and port are the same on both sides", () => {
+  checkVersion(mod, { file: "game-src/game.c", pattern: /#define EXPORTER "([^"]+)"/ });
+  checkPort(mod, { file: "game-src/game.c", pattern: /\.port = (\d+)/ });
+});
+
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const fight = () =>

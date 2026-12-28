@@ -1,4 +1,5 @@
 /** A made-up game in memory and a made-up program file, laid out as game-src/addr.h says. Nothing in them is from the game. */
+import { memoryFile } from "@mods/cli/testing";
 
 const BASE = 0x7ff612340000n; // where plat_fake.c says the program is loaded: above 4 GB, as the real one
 const STAMP = 0x6a5e4a1b;
@@ -137,14 +138,7 @@ export class Memory {
 
   /** What plat_fake.c reads: address (8 bytes), size (4 bytes), bytes, again and again. */
   file(): Buffer {
-    return Buffer.concat(
-      [...this.regions].flatMap(([address, bytes]) => {
-        const head = Buffer.alloc(12);
-        head.writeBigUInt64LE(BASE + BigInt(address), 0);
-        head.writeUInt32LE(bytes.length, 8);
-        return [head, bytes];
-      }),
-    );
+    return memoryFile([...this.regions].map(([address, bytes]) => [BASE + BigInt(address), bytes] as const));
   }
 }
 

@@ -4,6 +4,10 @@ A DroidDeck bottom-screen companion for the Steam version (app 367520). Not for 
 
 **Status: 0.1.0 ran on the Thor on 2026-12-28; 0.1.2 has not yet.** The mod loads, and the map, position, masks, soul, Geo and shade matched the game, at the same frame rate as without it. Picking up Geo, real charms, a bench save and long sessions are not tested yet.
 
+## Screenshots
+
+<img src="docs/screenshots/map.jpg" alt="The map of the Forgotten Crossroads, with the knight and its shade" width="400">
+
 ## What it shows
 
 - **Map:** always open and following you, in the game's own drawings. Only what your own map shows. Masks, soul and Geo above it, your shade marked.
@@ -12,10 +16,6 @@ A DroidDeck bottom-screen companion for the Steam version (app 367520). Not for 
 - **Setup:** the switches (hints; follow only with Wayward Compass, the game's own rule) and how the connection is doing.
 
 It only reads. Saves, achievements and the game's own files are never changed.
-
-## Screenshots
-
-Pictures from the Thor to add: `docs/screenshots/map.png`, `docs/screenshots/charms.png`, `docs/screenshots/left-to-find.png`.
 
 ## Needs
 

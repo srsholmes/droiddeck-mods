@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { camera } from "./camera.ts";
-import { doors, frameAt, readChests, readRoom, region, tile } from "./room.ts";
+import { chestFiles, doors, frameAt, readChests, readRoom, region, tile } from "./room.ts";
 
 const props = (o: Record<string, unknown>) => Object.entries(o).map(([name, value]) => ({ name, value }));
 const entities = JSON.stringify({
@@ -79,4 +79,9 @@ test("the camera follows, stops at the edges, and centres small rooms", () => {
   expect(camera(view, frame, { x: 0, y: 0 }, false, 4)).toEqual({ scale: 4, x: 0, y: 100 });
   expect(camera(view, { ...frame, w: 5, h: 5 }, { x: 0, y: 0 }, false, 4)).toEqual({ scale: 4, x: 340, y: 240 });
   expect(camera(view, frame, undefined, true, 4).scale).toBeCloseTo(600 / 1600);
+});
+
+test("counts only the rooms asked for, not another place in the same file", () => {
+  const paths = ["a/Map_1_1/entity_default.json", "a/Map_1_11/entity_default.json", "a/Map_1_1/tilemap.json"];
+  expect(chestFiles(paths, ["Map_1_1", "Map_2_1"])).toEqual([paths[0]]);
 });

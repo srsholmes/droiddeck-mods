@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTopic } from "../companion.ts";
-import { readChests, readRoom, type RoomMap } from "../logic/room.ts";
+import { chestFiles, readChests, readRoom, type RoomMap } from "../logic/room.ts";
 import { readTables, type Room, type Tables } from "../logic/tables.ts";
 import { keepTrying } from "./retry.ts";
 import { bundle, path, pictureUrl, toCanvas, useBundleList } from "./files.ts";
@@ -54,7 +54,7 @@ const counted = new WeakMap<Tables, Map<number, number[]>>();
 export function useRoom(room: Room | undefined, tables?: Tables): LoadedRoom | "failed" | undefined {
   const others = useMemo(
     () =>
-      room && tables ? [...new Set([...tables.rooms.values()].filter((r) => r.area === room.area && r.bundle.startsWith("map_")).map((r) => r.bundle))] : [],
+      room && tables ? [...tables.rooms.values()].filter((r) => r.area === room.area && r.bundle.startsWith("map_")) : [],
     [room, tables],
   );
   const loaded = useAsync(room && `room ${room.room}`, async () => {
@@ -77,10 +77,14 @@ export function useRoom(room: Room | undefined, tables?: Tables): LoadedRoom | "
     const known = places.get(room!.area);
     if (known) return known;
     const flags = new Set<number>();
-    for (const key of others) {
+    for (const key of new Set(others.map((r) => r.bundle))) {
       // A file that can't be read fails the count: too few chests would read as "every chest here is open".
       const b = await bundle(key);
-      for (const p of b.paths) if (p.endsWith("/entity_default.json")) for (const c of readChests(b.text(p))) flags.add(c.flag);
+      const files = chestFiles(
+        b.paths,
+        others.map((r) => r.room),
+      );
+      for (const p of files) for (const c of readChests(b.text(p))) flags.add(c.flag);
       await new Promise((r) => setTimeout(r));
     }
     places.set(room!.area, [...flags]);

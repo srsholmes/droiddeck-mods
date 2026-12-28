@@ -60,6 +60,12 @@ export function readChests(entities: string): Chest[] {
     .map((o) => ({ x: o.x, y: o.y, flag: Number(o.props.flag_id) }));
 }
 
+/** The files with the chests of these rooms. One bundle can hold rooms of several places; a room without the file has no chests. */
+export function chestFiles(paths: string[], rooms: string[]): string[] {
+  const ends = rooms.map((r) => `/${r}/entity_default.json`.toLowerCase());
+  return paths.filter((p) => ends.some((end) => p.toLowerCase().endsWith(end)));
+}
+
 function objects(entities: string) {
   return flat((JSON.parse(entities) as Layer).layers).flatMap((l) =>
     (l.objects ?? []).map((o) => ({

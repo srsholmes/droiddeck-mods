@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "vampire-survivors",
+  "name": "Vampire Survivors",
+  "version": "0.1.0",
+  "author": "Simon Holmes",
+  "description": "What your build can evolve into, what is still missing and when the next chest that can do it comes. At a level-up: where each choice leads.",
+  "games": [
+    {
+      "steam": 1794680
+    }
+  ],
+  "page": "page/index.html",
+  "link": {
+    "listen": "tcp://127.0.0.1:27480",
+    "framing": "lines",
+    "token": true
+  },
+  "install": {
+    "files": [
+      {
+        "from": "game/version.dll",
+        "to": "version.dll"
+      },
+      {
+        "from": "game/vampire-survivors-companion.log",
+        "to": "vampire-survivors-companion.log"
+      }
+    ],
+    "env": {
+      "WINEDLLOVERRIDES": "version=n,b"
+    }
+  },
+  "permissions": ["game-files:read"]
+}

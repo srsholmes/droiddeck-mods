@@ -11,6 +11,18 @@
         "vitest": "^4.1.0",
       },
     },
+    "mods/vampire-survivors": {
+      "name": "@mods/vampire-survivors",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "packages/cli": {
       "name": "@mods/cli",
       "version": "0.1.0",
@@ -85,6 +97,8 @@
     "@mods/my-game": ["@mods/my-game@workspace:template"],
 
     "@mods/ui": ["@mods/ui@workspace:packages/ui"],
+
+    "@mods/vampire-survivors": ["@mods/vampire-survivors@workspace:mods/vampire-survivors"],
 
     "@nodelib/fs.scandir": ["@nodelib/fs.scandir@2.1.5", "", { "dependencies": { "@nodelib/fs.stat": "2.0.5", "run-parallel": "^1.1.9" } }, "sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g=="],
 

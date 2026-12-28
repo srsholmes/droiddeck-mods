@@ -1,0 +1,2 @@
+{"t":"hello","v":1,"session":"preview","seq":1,"mod":"0.1.0","game":"1.4.0.0"}
+{"t":"status","v":1,"session":"preview","seq":2,"stage":"menu","parts":{"chapter":"ok","found":"ok","now":"ok","room":"ok","journal":"ok"},"slowestMs":1.4}

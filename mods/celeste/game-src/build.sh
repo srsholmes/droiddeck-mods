@@ -33,7 +33,7 @@ compile -target:exe -nowarn:CS8632 "-out:$T/tests.exe" tests/Program.cs core/*.c
 "$MONO" "$T/tests.exe"
 
 # The starter itself, with a stand-in for the game. Exit code 7 shows that the game's own code comes back.
-mkdir -p "$T/stand-in/DroidDeckCeleste" "$T/stand-in/Content/Maps"
+mkdir -p "$T/stand-in/DroidDeckCeleste"
 cp "$OUT" "$T"/Microsoft.Xna.Framework*.dll "$T/stand-in/"
 compile -target:exe -platform:x86 $XNA "-out:$T/stand-in/Celeste.exe" stand-in/Celeste.cs
 code=0

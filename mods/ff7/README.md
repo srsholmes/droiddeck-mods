@@ -4,6 +4,11 @@ A second screen for FINAL FANTASY VII on the AYN Thor, in DroidDeck.
 
 **Status: 0.1.7, not run on the Thor yet. 0.1.5 ran there on 28 December 2026:** it started through 7th Heaven and showed the map, the world map and the page now called Setup. In real fights (Devil Ride and two Kalm Fangs, two Custom Sweepers) HP and MP matched the game, the tips were right and every enemy could be tapped. Turning it off removed both files. The word Limit shows for whoever has a full bar and goes away once it is used. Longer play and boss fights are not tested on it yet.
 
+## Screenshots
+
+<img src="docs/screenshots/map.jpg" alt="Wall Market with Cloud, the exits and what is left to take" width="400">
+<img src="docs/screenshots/fight.jpg" alt="A fight: the enemy, a tip, what to steal, and the party" width="400">
+
 ## What it shows
 
 - **Map:** the painted scene you stand in, with you, the exits, save points and things still to take. An exit gets its name once you have been there. It warns when something nearby in the story closes for good.
@@ -20,8 +25,18 @@ It only reads. It never writes to the game or its saves.
 ## Install
 
 1. Copy `ff7/workingdir/save` somewhere safe.
-2. Put `ff7-ds-0.1.7.ddcompanion` in `Download/DroidDeck/Companions` and import it under **All companions**.
-3. Choose it in the game's settings, **Bottom-screen companion**. Leave the launch option as it is, and start the game.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- ff7-ds
+   ```
+
+   No terminal? Download [ff7-ds.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/ff7-ds.ddcompanion) on the handheld.
+
+3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for FINAL FANTASY VII.
+4. Leave the launch option as it is, and start the game.
+
+To update, do steps 2 and 3 again.
 
 What to check the first time, and what the log means: [docs/device-test.md](docs/device-test.md).
 

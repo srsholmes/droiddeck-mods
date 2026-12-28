@@ -4,6 +4,12 @@ A DroidDeck bottom-screen companion for the Steam version (app 753640), with or 
 
 **Status: 0.1.1 ran on the Thor on 2026-12-28; 0.1.2 has not yet.** With an existing save, log, planets, ship and suit were read and the save was unchanged. Walking and flying, damage and repair, dying, switching profiles and card photos are not tested yet.
 
+## Screenshots
+
+<img src="docs/screenshots/log.jpg" alt="The ship log as a rumour map" width="400">
+<img src="docs/screenshots/planets.jpg" alt="Where the planets are now" width="400">
+<img src="docs/screenshots/ship.jpg" alt="The ship: damage, oxygen and fuel" width="400">
+
 ## What it shows
 
 - **Log:** your ship log, always open. As the rumour map, by planet, or as **loose ends**: places you have heard of but never visited, and places the game marks as unfinished. Tap a card for its photo and your notes.
@@ -16,10 +22,6 @@ A DroidDeck bottom-screen companion for the Steam version (app 753640), with or 
 One thing is easier than in the game: you can read the log away from the ship.
 
 It only reads. Saves, achievements and the game's own files are never changed.
-
-## Screenshots
-
-Pictures from the Thor to add, of the first planet only: `docs/screenshots/log.png`, `docs/screenshots/planets.png`, `docs/screenshots/ship.png`.
 
 ## Needs
 

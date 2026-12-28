@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "gta-sa",
+  "name": "Grand Theft Auto: San Andreas - The Definitive Edition",
+  "version": "0.1.0",
+  "author": "srsholmes",
+  "description": "A live map of San Andreas with your place, the game's own markers and your waypoint; health, money, wanted level and weapons; and what is left to collect.",
+  "games": [{ "steam": 1547000 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27476", "framing": "lines", "token": true },
+  "install": {
+    "files": [{ "from": "game/GTASADS", "to": "GTASADS" }],
+    "exe": { "replace": "PlayGTASanAndreas.exe", "with": "GTASADS/GTASADS.exe" }
+  },
+  "permissions": ["game-files:read"]
+}

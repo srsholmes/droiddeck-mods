@@ -2,15 +2,14 @@
 
 Bottom-screen companion for the enhanced version on Steam (1004640).
 
-**Status: 0.1.1 had its first run on the Thor on 2026-12-28; everything after it, the pages without advice included, has only been tested on a Mac.** The start, portraits, turn order, health, conditions and jobs matched the game in the first story battle, at 60 frames a second. Random battles and long sessions are not tested yet.
+**Status: runs on the Thor, last tried on 2026-12-28 in the first story battle.** The start, portraits, turn order, health, conditions and jobs matched the game in the first story battle, at 60 frames a second. Random battles and long sessions are not tested yet.
 
 ## Screenshots
 
-<!-- From the Thor, with the game running and no account names in them. To come:
-![A battle: both sides with their health](docs/screenshots/battle.png)
-![Party: the job tree](docs/screenshots/party.png)
-![Setup: which parts work](docs/screenshots/setup.png)
--->
+<img src="docs/screenshots/both-screens.jpg" alt="Final Fantasy Tactics on both screens: a battle above, both sides with their health and the next turns below" width="480">
+
+<img src="docs/screenshots/unit.jpg" alt="An enemy archer's level, HP, MP, speed, equipment and star sign" width="400">
+<img src="docs/screenshots/party.jpg" alt="Ramza's job tree: a closed job tells what it needs, not what it is" width="400">
 
 ## What it shows
 

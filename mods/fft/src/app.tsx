@@ -39,6 +39,8 @@ function Screen() {
   if (link === "port_busy" || (otherVersion && link !== "waiting") || (!setup && (link === "waiting" || !live)))
     return <WaitingScreen link={link} scene={scene?.at} onSetup={() => send({ type: "tap", tab: "setup" })} />;
   const silent = link === "stale" && !setup;
+  /* on your own turn nothing moves for as long as you think */
+  const thinking = fight?.units.some((u) => u.slot === fight.acting && u.yours);
   const rail = <Rail open={view.tab} onTap={(tab) => send({ type: "tap", tab })} />;
   const battling = view.tab === "battle" && fight !== undefined;
   return (
@@ -49,7 +51,7 @@ function Screen() {
             <div className="min-h-0 flex-1">
               <BattleScreen fight={fight} rail={rail} />
             </div>
-            {!silent && (fight.quiet ?? 0) >= 90 && <OldBattle />}
+            {!silent && (fight.quiet ?? 0) >= 90 && !thinking && <OldBattle />}
           </div>
         ) : (
           <div className="flex h-full portrait:flex-col">

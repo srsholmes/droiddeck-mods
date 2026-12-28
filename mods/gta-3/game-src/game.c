@@ -1,7 +1,7 @@
 /* Where GRAND THEFT AUTO III - THE DEFINITIVE EDITION keeps what the page shows. Worked out by reading
  * LibertyCity.exe 1.0.113.21181 (Steam build 16390603): each code pattern was there exactly once, and the code
  * around it reads or writes the value that way. No value has been seen in the running game yet.
- * docs/plan.md says where each proof is, docs/signatures.json holds the full list. */
+ * signatures.json holds the proof of each. */
 #include "gta_de.h"
 
 static const char *const WATCH[] = { "PlayGTA3.exe", "Rockstar-Games-Launcher.exe", "Launcher.exe", "LauncherPatcher.exe", "-RockstarService.exe",

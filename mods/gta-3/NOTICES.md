@@ -6,7 +6,7 @@ This companion is MIT licensed, see `LICENSE`. It uses work by others; their lic
 | ------------------------------------------------------------------------------------------------- | ------- | ----------------------------- | ----------------------------- |
 | [BaileyPillon/spira-companion-releases](https://github.com/BaileyPillon/spira-companion-releases) | MIT     | How to find and open the game | `game-link/native/plat_win.c` |
 
-Facts only, no code: hoXyy's autosplitters, GTAIII-DE-GoldHook, and the [Sanny Builder Library](https://library.sannybuilder.com/) (names and numbers of GTA III's weapons, blip colours and script). Every address was worked out and checked in the game's program file, see `docs/signatures.json`.
+Facts only, no code: hoXyy's autosplitters, GTAIII-DE-GoldHook, and the [Sanny Builder Library](https://library.sannybuilder.com/) (names and numbers of GTA III's weapons, blip colours and script). Every address was worked out and checked in the game's program file, see `game-src/signatures.json`.
 
 The game's files are packed with Oodle. The helper has no unpacker of its own: it calls the one that is part of the player's installed game.
 

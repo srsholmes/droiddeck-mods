@@ -49,9 +49,20 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  hades2-plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: python3 -m venv "$RUNNER_TEMP/lua" && "$RUNNER_TEMP/lua/bin/pip" install lupa==2.9
+      - run: '"$RUNNER_TEMP/lua/bin/python" mods/hades2/tests/plugin_test.py'
+
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [tests, companions]
+    needs: [tests, companions, hades2-plugin]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions: { contents: write }

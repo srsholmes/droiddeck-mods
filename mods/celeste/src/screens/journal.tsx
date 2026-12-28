@@ -12,7 +12,7 @@ export function JournalScreen({ current }: { current: number | undefined }) {
   if (useTopic("status")?.parts.journal === "off")
     return (
       <Note title="The journal is switched off">
-        <p>This part does not work with this version of the game. Settings says why.</p>
+        <p>This part does not work with this version of the game. Setup says why.</p>
       </Note>
     );
   if (!journal)

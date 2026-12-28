@@ -63,7 +63,7 @@ export function MapScreen(props: {
             </button>
           </div>
         ) : lost ? (
-          <p className="glass w-full px-4 py-2.5 text-center text-[17px] leading-tight">Your place cannot be read any more. Settings says why.</p>
+          <p className="glass w-full px-4 py-2.5 text-center text-[17px] leading-tight">Your place cannot be read any more. Setup says why.</p>
         ) : (
           now && (
             <div className="glass flex min-h-touch w-full items-center gap-3 px-3 text-[17px] min-[460px]:gap-4 min-[460px]:px-4 min-[460px]:text-[18px]">

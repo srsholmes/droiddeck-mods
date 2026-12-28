@@ -112,7 +112,7 @@ Check("complete", reader.Complete(parts));
 Same("icons: taken keeps its kind, twins are one, doors change", Next("icons").GetProperty("areas")[0].GetProperty("list").GetRawText(), "[[0,0,0,1],[17,100,0,2],[9,200,0,0]]");
 Same("goal", Next("goal").GetProperty("text").GetString(), "Go on");
 var ori = Next("ori");
-Same("numbers", $"{ori.GetProperty("health")}/{ori.GetProperty("maxHealth")} {ori.GetProperty("energy")}/{ori.GetProperty("maxEnergy")} {ori.GetProperty("done")}", "7/12 25/30 21");
+Same("numbers", $"{ori.GetProperty("maxHealth")} {ori.GetProperty("maxEnergy")} {ori.GetProperty("done")}", "12 30 21");
 Check("no death counter: left out", !ori.TryGetProperty("deaths", out _));
 link.Close();
 

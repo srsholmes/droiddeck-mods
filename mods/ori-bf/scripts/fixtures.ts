@@ -100,7 +100,7 @@ const hello = { t: "hello", exporter: "0.1.0", game: "1096284", stamp: "715acb83
 const status = (stage: string, more: object = {}) => ({ t: "status", stage, off: [], slowMs: 1, slowWhat: "icons", ...more });
 const place = { t: "place", doing: "play", area: A, x: tenths(spot.x + 4), y: tenths(spot.y - 6), soulX: tenths(spot.x - 40), soulY: tenths(spot.y - 4) };
 const goal = { t: "goal", text: "Find the #Old Lantern#!", at: [[grove[3]!.x * 10, grove[3]!.y * 10].map(Math.round)] };
-const ori = { t: "ori", health: 11, maxHealth: 20, energy: 25, maxEnergy: 40, keystones: 2, mapstones: 1, points: 3, cells: 9, level: 7, xp: 214, xpNext: 420, deaths: 23, minutes: 187, done: 31, hard: false }; // prettier-ignore
+const ori = { t: "ori", maxHealth: 20, maxEnergy: 40, keystones: 2, mapstones: 1, points: 3, cells: 9, level: 7, xp: 214, xpNext: 420, deaths: 23, minutes: 187, done: 31, hard: false }; // prettier-ignore
 
 const word = ["Amber", "Quick", "Deep", "Silver", "Gentle", "Bold", "Hidden", "Wide", "Bright", "Last"];
 const thing = { utility: "Sense", energy: "Breath", combat: "Spark" };
@@ -157,8 +157,8 @@ write("map-show-the-rest", ...game, { tap: "Spirit light: 7 left" }, { tap: "Sho
 write("map-without-markers", ...but(icons(110, things, false)), { tap: "Keystones: 2 left" });
 write("map-few-rooms", ...but(seen(20, 2), icons(20), have([15], 0, []), { ...place, soulX: undefined, soulY: undefined }));
 write("map-nothing-left", ...but(seen(999, 100), icons(999, [[17, 4, 4]])));
-write("map-loading-another-save", ...game, { wait: 300 }, { t: "place", doing: "loading" });
-write("map-outside", ...game, { wait: 300 }, { t: "place", doing: "play" });
+write("map-loading-another-save", ...game, { tap: "Map" }, { t: "place", doing: "loading" });
+write("map-outside", ...game, { tap: "Map" }, { t: "place", doing: "play" });
 write("map-only-the-place", hello, status("playing"), place, pictures);
 write("map-icons-not-read", ...but(status("playing", { off: ["icons", "goal"], error: "icons is off: MissingFieldException: Icon" })));
 write("map-rooms-not-read", ...without("world", "seen"), status("playing", { off: ["map", "rooms"] }));
@@ -171,11 +171,11 @@ write("skills-level-0", ...but({ ...ori, level: 0, points: 0 }), { tap: "Skills"
 write("skills-not-there-yet", ...without("tree"), { tap: "Skills" });
 write("ori", ...game, { tap: "Ori" });
 write("ori-everything", ...but(
-  { ...ori, health: 60, maxHealth: 60, energy: 150, maxEnergy: 150, cells: 33, level: 20, xp: 12999, xpNext: 13000, deaths: 1204, minutes: 5999, done: 100, keystones: 12, mapstones: 9 },
+  { ...ori, maxHealth: 60, maxEnergy: 150, cells: 33, level: 20, xp: 12999, xpNext: 13000, deaths: 1204, minutes: 5999, done: 100, keystones: 12, mapstones: 9 },
   have(Object.keys(names).map(Number), 10, ["waterVein", "gumonSeal", "sunstone", "waterPurified", "windRestored", "warmthReturned"]),
 ), { tap: "Ori" }); // prettier-ignore
 write("ori-a-move", ...game, { tap: "Ori" }, { tap: "Bounce" });
-write("ori-at-the-start", ...but({ t: "ori", health: 12, maxHealth: 12, keystones: 0, mapstones: 0, points: 0, cells: 0, level: 0, xp: 5, xpNext: 25, deaths: 0, minutes: 3, done: 0 }, have([], 0, [])), { tap: "Ori" }); // prettier-ignore
+write("ori-at-the-start", ...but({ t: "ori", maxHealth: 12, keystones: 0, mapstones: 0, points: 0, cells: 0, level: 0, xp: 5, xpNext: 25, deaths: 0, minutes: 3, done: 0 }, have([], 0, [])), { tap: "Ori" }); // prettier-ignore
 write("ori-unknown", ...without("ori", "have"), { tap: "Ori" });
 write("setup", ...but({ ...pictures, art: false, maps: [], failed: ["art"] }), { tap: "Ori" }, { tap: "Setup" });
 write("setup-something-missing", { ...hello, game: undefined }, ...without("hello"), status("playing", { off: ["icons", "skill tree"], slowMs: 14, error: "icons is off: MissingFieldException: Field not found: RuntimeWorldMapIcon.Icon" }), { tap: "Ori" }, { tap: "Setup" }); // prettier-ignore

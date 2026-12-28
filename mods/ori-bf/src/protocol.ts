@@ -90,11 +90,9 @@ export const protocol = defineProtocol({
     }),
     /** The numbers of the game's own screens. */
     ori: v.object({
-      /** In quarters of a health cell. */
-      health: v.optional(whole),
+      /** All of Ori's life, in quarters of a cell. What is left of it is on the game's own screen. */
       maxHealth: v.optional(whole),
       /** In tenths of an energy cell. */
-      energy: v.optional(whole),
       maxEnergy: v.optional(whole),
       keystones: v.optional(whole),
       mapstones: v.optional(whole),

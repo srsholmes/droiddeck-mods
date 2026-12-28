@@ -19,13 +19,12 @@ namespace OriCompanion
 
         /// <summary>Everything else, in one file.</summary>
         public static readonly string[] Art = (
-            "worldMapPlayerMarker keystoneIcon mapstonePickupIcon collectableMapstoneIcon mapstoneIcon healthUpgradeIcon energyUpgradeIcon abilityPointIcon experienceIcon "
+            "worldMapPlayerMarker keystoneIcon mapstonePickupIcon mapstoneIcon healthUpgradeIcon energyUpgradeIcon abilityPointIcon experienceIcon "
             + "breakableWallIcon breakableWallBrokenIcon breakableGroundIcon breakableGroundBrokenIcon 2slotDoorIcon 4slotDoorIcon keystoneDoorOpen "
-            + "energyGate energyGateOpen energyDoorIconTwo energyDoorIconFour energyDoorIconSix energyDoorIconEight energyDoorIconTen energyDoorIconTwelve "
+            + "energyGate energyGateOpen "
             + "skillPedestalIcon teleporterIcon soulFlameIcon "
             + "inventorySpiritFlameIcon inventoryWallJumpIcon inventoryChargeFlameIcon inventoryDoubleJumpIcon inventoryBashIcon inventoryStompIcon "
             + "inventoryGlideIcon inventoryClimbIcon inventoryChargeJumpIcon inventoryDashIcon inventoryGrenadeIcon "
-            + "inventoryWaterCleansedIcon inventoryWindRestoredIcon sunStoneA deathIconB timeIcon "
             + "collectionIconA collectionIconB collectionIconC collectionIconD collectionIconE collectionIconF collectionIconG collectionIconH collectionIconJ "
             + "collectionIconK speedIconA speedIconB speedIconCLarge speedIconD speedIconF speedIconG speedIconGrenadeUpgrade speedIconH "
             + "speedIconJ speedIconK utilityIconA utilityIconAirDash utilityIconB utilityIconC utilityIconChargeDash utilityIconD utilityIconE "

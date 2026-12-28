@@ -52,16 +52,16 @@ export const skillTextures: Record<number, string> = {
 /** The three branches, in the game's colours. */
 export const lanes = {
   utility: { name: "Utility", light: { "--lane": "#35c6cf", "--lane-deep": "#12556b", "--lane-pale": "#c4f6fa" } },
-  energy: { name: "Efficiency", light: { "--lane": "#a07ae6", "--lane-deep": "#46307e", "--lane-pale": "#e4d6ff" } },
+  energy: { name: "Energy", light: { "--lane": "#a07ae6", "--lane-deep": "#46307e", "--lane-pale": "#e4d6ff" } },
   combat: { name: "Combat", light: { "--lane": "#ff5f6b", "--lane-deep": "#7a2036", "--lane-pale": "#ffd3d6" } },
 } as const;
 
 /** Things found on the way, in the order of the story. Only those Ori has are ever named. */
-export const story: Record<string, { name: string; texture?: string }> = {
+export const story: Record<string, { name: string }> = {
   waterVein: { name: "Water Vein" },
   gumonSeal: { name: "Gumon Seal" },
-  sunstone: { name: "Sunstone", texture: "sunStoneA" },
-  waterPurified: { name: "Waters cleansed", texture: "inventoryWaterCleansedIcon" },
-  windRestored: { name: "Winds restored", texture: "inventoryWindRestoredIcon" },
+  sunstone: { name: "Sunstone" },
+  waterPurified: { name: "Waters cleansed" },
+  windRestored: { name: "Winds restored" },
   warmthReturned: { name: "Warmth returned" },
 };

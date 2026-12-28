@@ -229,8 +229,8 @@ namespace OriCompanion
         {
             SeinCharacter sein = Characters.Sein;
             JsonText json = new JsonText().Open();
-            json.Add("health", (long)Math.Ceiling(sein.Mortality.Health.Amount)).Add("maxHealth", sein.Mortality.Health.MaxHealth);
-            json.Add("energy", (long)Math.Floor(sein.Energy.Current * 10 + 0.01)).Add("maxEnergy", Tenths(sein.Energy.Max));
+            json.Add("maxHealth", sein.Mortality.Health.MaxHealth);
+            json.Add("maxEnergy", Tenths(sein.Energy.Max));
             json.Add("keystones", sein.Inventory.Keystones).Add("mapstones", sein.Inventory.MapStones);
             json.Add("points", sein.Level.SkillPoints).Add("cells", sein.Inventory.SkillPointsCollected);
             json.Add("level", sein.Level.Current).Add("xp", sein.Level.Experience).Add("xpNext", sein.Level.ExperienceForNextLevel);

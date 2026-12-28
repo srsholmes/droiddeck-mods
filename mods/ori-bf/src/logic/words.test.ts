@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { gaveUp, pauseWord, plain, quarters, time, waitingWords } from "./words.ts";
+import { gaveUp, pauseWord, plain, time, waitingWords } from "./words.ts";
 
 test("the game's marks are not shown", () => {
   expect(plain("Hold [SpiritFlame] to use the #Big\nFlame#")).toBe("Hold Spirit Flame to use the Big Flame");
@@ -7,7 +7,6 @@ test("the game's marks are not shown", () => {
   expect(plain(undefined)).toBeUndefined();
 });
 
-test("life in quarters", () => expect([0, 1, 4, 11, 14].map(quarters)).toEqual(["0", "¼", "1", "2¾", "3½"]));
 test("time", () => expect([5, 60, 754].map(time)).toEqual(["0:05", "1:00", "12:34"]));
 
 test("says what it waits for", () => {

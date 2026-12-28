@@ -42,11 +42,4 @@ export function plain(text: string | undefined): string | undefined {
   return words || undefined;
 }
 
-const QUARTERS = ["", "¼", "½", "¾"];
-/** Life in quarters of a cell, as cells: 11 is 2¾. */
-export function quarters(n: number): string {
-  const whole = Math.floor(n / 4);
-  return `${whole || n % 4 === 0 ? whole : ""}${QUARTERS[n % 4]}`;
-}
-
 export const time = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;

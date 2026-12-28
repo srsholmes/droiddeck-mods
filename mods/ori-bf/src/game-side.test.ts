@@ -2,7 +2,7 @@ import { checkBuilt, checkPort, checkVersion } from "@mods/cli/testing";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { moves, skillTextures, story } from "./data/abilities.ts";
+import { moves, skillTextures } from "./data/abilities.ts";
 import { kindOf } from "./data/kinds.ts";
 
 const mod = join(import.meta.dirname, "..");
@@ -20,7 +20,7 @@ const names = read("game-src/core/PictureNames.cs");
 
 test("the game side copies every picture the page asks for", () => {
   const kinds = Array.from({ length: 24 }, (_, i) => kindOf(i)?.texture);
-  const wanted = [...kinds, ...[...Object.values(moves), ...Object.values(story)].map((a) => a.texture), ...Object.values(skillTextures)];
+  const wanted = [...kinds, ...Object.values(moves).map((a) => a.texture), ...Object.values(skillTextures)];
   const copied = new Set(names.match(/[\w]+/g));
   expect(wanted.filter((t) => t && !copied.has(t))).toEqual([]);
 });

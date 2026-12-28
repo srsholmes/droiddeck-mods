@@ -1,7 +1,7 @@
 {"t":"goal","v":1,"session":"game-side","seq":1,"text":"Go on","at":[[50,60]]}
 {"t":"have","v":1,"session":"game-side","seq":2,"abilities":[0,10],"moves":[{"id":0,"name":"Bash","text":"Hold \"[Bash]\""}],"story":[],"wells":[{"id":"a","name":"Well A","at":[10,20]}]}
 {"t":"icons","v":1,"session":"game-side","seq":3,"areas":[{"id":"cave","list":[[0,0,0,1],[17,100,0,2],[9,200,0,0]]},{"id":"woods","list":[]}]}
-{"t":"ori","v":1,"session":"game-side","seq":4,"health":7,"maxHealth":12,"energy":25,"maxEnergy":30,"keystones":0,"mapstones":0,"points":0,"cells":0,"level":0,"xp":0,"xpNext":0,"minutes":0,"done":21}
+{"t":"ori","v":1,"session":"game-side","seq":4,"maxHealth":12,"maxEnergy":30,"keystones":0,"mapstones":0,"points":0,"cells":0,"level":0,"xp":0,"xpNext":0,"minutes":0,"done":21}
 {"t":"place","v":1,"session":"game-side","seq":5,"doing":"play","area":"cave","x":1013,"y":-30,"soulX":70,"soulY":80}
 {"t":"seen","v":1,"session":"game-side","seq":6,"areas":[{"id":"cave","rooms":"20","done":42},{"id":"woods","rooms":"","done":0,"shut":true}]}
 {"t":"tree","v":1,"session":"game-side","seq":7,"lanes":[{"kind":"energy","skills":[]},{"kind":"utility","skills":[{"id":10,"name":"Magnet","cost":1,"hard":2,"needs":[]},{"id":38,"name":"Markers","text":"Shows things","cost":1,"hard":2,"needs":[0,10]}]},{"kind":"combat","skills":[]}]}

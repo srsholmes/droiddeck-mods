@@ -1,6 +1,71 @@
 @import "@mods/ui/base.css";
 
-/* The game's look: colours as "r g b", and bundled fonts. */
+@font-face {
+  font-family: "Cinzel";
+  font-weight: 700;
+  src: url("./fonts/cinzel-latin-700-normal.woff2");
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 500;
+  src: url("./fonts/alegreya-sans-latin-500-normal.woff2");
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 800;
+  src: url("./fonts/alegreya-sans-latin-800-normal.woff2");
+}
+
+/* The game's menu: a deep blue window with a pale metal edge, over a dark, lamp-lit world. Gold means "do this now". */
 :root {
-  --accent: 226 168 74;
+  --ground: 9 8 20;
+  --panel: 30 28 104;
+  --ink: 250 249 255;
+  --muted: 196 199 236;
+  --accent: 255 214 92;
+  --danger: 255 142 124;
+  --font-display: "Cinzel", serif;
+  --font-body: "Alegreya Sans", sans-serif;
+}
+
+body {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.12;
+}
+
+@layer components {
+  .window {
+    border: 2px solid #e4e8f4;
+    border-radius: 7px;
+    background: linear-gradient(176deg, #5a5ec4 0%, #35379a 26%, #1c1b70 68%, #100e4c 100%);
+    box-shadow:
+      0 0 0 1px #3c4260,
+      inset 0 0 0 1px #5d6488,
+      inset 0 10px 16px -10px rgb(255 255 255 / 0.55),
+      0 8px 18px rgb(0 0 0 / 0.65);
+    text-shadow: 1px 2px 0 rgb(0 0 20 / 0.85);
+  }
+  .shade {
+    text-shadow:
+      0 2px 0 #000,
+      0 0 8px #000,
+      0 0 3px #000;
+  }
+  .pixel {
+    image-rendering: pixelated;
+  }
+  /* A lamp above, darkness at the edges. */
+  .lamp {
+    background:
+      radial-gradient(75% 60% at 50% 42%, rgb(255 190 110 / 0.16), transparent 70%),
+      radial-gradient(110% 95% at 50% 45%, transparent 45%, rgb(4 3 14 / 0.9) 100%),
+      linear-gradient(rgb(4 3 14 / 0.65), transparent 20%, transparent 68%, rgb(4 3 14 / 0.75));
+  }
+  /* What stands behind a screen when the game's own picture is not there. */
+  .dusk {
+    background:
+      radial-gradient(60% 45% at 50% 45%, #7a4b2b 0%, transparent 75%), radial-gradient(45% 35% at 18% 28%, #5b3a4f 0%, transparent 75%),
+      radial-gradient(45% 35% at 84% 32%, #35407e 0%, transparent 75%), linear-gradient(#1a1838, #0b0919);
+  }
 }

@@ -24,7 +24,7 @@ It only reads. Saves, achievements and the game's own files are never changed.
 
 ## Install
 
-1. Back up your save: [docs/device-test.md](docs/device-test.md), step 1, says where it is.
+1. Back up your save: copy `steamapps/compatdata/367520/pfx/drive_c/users/steamuser/AppData/LocalLow/Team Cherry/Hollow Knight` somewhere safe. The saves are `user1.dat` to `user4.dat`.
 2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
    ```sh
@@ -38,6 +38,10 @@ It only reads. Saves, achievements and the game's own files are never changed.
 
 To update, do steps 2 and 3 again.
 
+## If something fails
+
+Open an issue with `BepInEx/plugins/DroidDeckHollowKnight/companion.log` (ours, it reaches `3/3` when all is well) and `BepInEx/LogOutput.log` (the loader's), both in the game's folder.
+
 ## Undo
 
 Turn the companion off in DroidDeck. That removes the mod and BepInEx. BepInEx may leave `BepInEx/config`, `BepInEx/cache` and `LogOutput.log`; they do nothing and can be deleted.
@@ -46,4 +50,4 @@ Turn the companion off in DroidDeck. That removes the mod and BepInEx. BepInEx m
 
 `bun run check` and `bun run pack` here build the page and the package. After changing C# code, run `game-src/build.sh`; it needs a .NET SDK, BepInEx and your own copy of the game's `Managed` folder. A test fails if the DLL does not match its source.
 
-Licences: [NOTICES.md](NOTICES.md). Plan and reviews: [docs/plan.md](docs/plan.md).
+Licences: [NOTICES.md](NOTICES.md).

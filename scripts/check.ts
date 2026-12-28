@@ -1,21 +1,35 @@
 // bun run check [mod id ...]: formatting, types, unit tests and every mod's own check, side by side.
-import { readdir } from "node:fs/promises";
-import { existsSync } from "node:fs";
+//   --repo          only formatting, types and unit tests
+//   --mods          only the mods' own checks
+//   --since <ref>   only the mods that the changes since <ref> can affect
+import { parseArgs } from "node:util";
 import { join } from "node:path";
+import { affected, modFolders, root } from "./mods.ts";
 
-const root = join(import.meta.dir, "..");
-const wanted = process.argv.slice(2);
-const mods = (await readdir(join(root, "mods"))).filter((id) => existsSync(join(root, "mods", id, "companion.json"))).sort();
+const { values: only, positionals } = parseArgs({
+  args: process.argv.slice(2),
+  allowPositionals: true,
+  options: { repo: { type: "boolean" }, mods: { type: "boolean" }, since: { type: "string" } },
+});
+const mods = await modFolders();
+let wanted = positionals;
+let dirs = ["template", ...mods.map((id) => `mods/${id}`)];
+if (only.since) {
+  const files = (await Bun.$`git diff --name-only ${only.since}...HEAD`.cwd(root).text()).split("\n").filter(Boolean);
+  wanted = affected(files, mods);
+  dirs = ["template", ...wanted.map((id) => `mods/${id}`)];
+} else if (wanted.length) dirs = wanted.map((id) => `mods/${id}`);
 const missing = wanted.filter((id) => !mods.includes(id));
 if (missing.length) throw new Error(`no such mod: ${missing.join(", ")}`);
-const dirs = wanted.length ? wanted.map((id) => `mods/${id}`) : ["template", ...mods.map((id) => `mods/${id}`)];
 
-const jobs: { name: string; cmd: string[]; dir: string }[] = [
+type Job = { name: string; cmd: string[]; dir: string };
+const repo: Job[] = [
   { name: "formatting", cmd: ["bun", "run", "format:check"], dir: "." },
   { name: "types of packages and scripts", cmd: ["bun", "run", "tsc", "--noEmit", "-p", "tsconfig.json"], dir: "." },
   { name: "unit tests", cmd: ["bun", "run", "test"], dir: "." },
-  ...dirs.map((dir) => ({ name: dir, cmd: ["bun", "run", "check"], dir })),
 ];
+const own: Job[] = dirs.map((dir) => ({ name: dir, cmd: ["bun", "run", "check"], dir }));
+const jobs = [...(only.mods ? [] : repo), ...(only.repo ? [] : own)];
 
 /** Each mod check starts a browser, so only a few run at once. */
 const AT_ONCE = 4;

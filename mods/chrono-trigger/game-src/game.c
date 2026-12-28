@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define EXPORTER "0.1.1"
+#define EXPORTER "0.1.2"
 #ifndef SETTLE_MS
 #define SETTLE_MS 10000u     /* the game's start is left alone */
 #endif
@@ -120,7 +120,7 @@ static void flush(int fresh) {
         if (!line(TOPIC[t], topic[t].body, topic[t].n)) return;
         topic[t].dirty = 0, topic[t].sent = 1, topic[t].sent_at = now;
     }
-    if (now - last_line >= BEAT_MS) line("beat", NULL, 0);
+    if (plat_ms() - last_line >= BEAT_MS) line("beat", NULL, 0); /* the lines above took time */
 }
 
 /* ------------------------------------------------------------------ what worked so far */
@@ -283,20 +283,24 @@ static int fighting(void) {
 /* ------------------------------------------------------------------ battle */
 static int looks, battle_fails;             /* looks at this battle so far */
 
-static void battle_over(void) {
-    if (!looks) return;
-    looks = battle_fails = 0;
-    plat_log("battle: over");
+/* the page keeps the last battle it was told, so it has to be taken back */
+static void no_battle(void) {
     if (!topic[BATTLE].body) return;
     Buf b = begin();
     put(&b, "\"active\":false,\"foes\":[],\"friends\":[]");
     set(BATTLE, &b);
 }
+static void battle_over(void) {
+    if (!looks) return;
+    looks = battle_fails = 0;
+    plat_log("battle: over");
+    no_battle();
+}
 static void battle(void) {
     uint8_t f[11 * FIGHTER_N], ids[32], show[48];
     if (++looks < 2) return;                /* the first look may fall into the start of the fight */
     if (!rd(canvas + FIGHTERS, f, sizeof f) || !rd(canvas + FOE_IDS, ids, sizeof ids) || !rd(canvas + SHOWN, show, sizeof show)) {
-        if (++battle_fails == 3) forget(BATTLE), step_to(FIGHT, 2, "the battle could not be read");
+        if (++battle_fails == 3) no_battle(), step_to(FIGHT, 2, "the battle could not be read");
         return;
     }
     Buf b = begin();
@@ -347,8 +351,9 @@ static void too_slow(void) {
 }
 
 static void title(void) {
-    for (int i = PARTY; i < NTOPICS; i++) forget(i);
-    playing = looks = 0;
+    battle_over();
+    for (int i = PARTY; i < NTOPICS; i++) if (i != BATTLE) forget(i);
+    playing = 0;
     scene("title");
 }
 

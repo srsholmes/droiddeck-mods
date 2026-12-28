@@ -57,7 +57,8 @@ export class Memory {
     this.regions.set(address, bytes);
     return bytes;
   }
-  forget(what: "canvas" | "director") {
+  forget(what: "canvas" | "director" | "fighters") {
+    if (what === "fighters") return void this.regions.set(CANVAS, this.canvas(0).subarray(0, 0x15ba0));
     this.regions.delete(what === "canvas" ? CANVAS : DIRECTOR);
   }
   canvas(at: number): Buffer {

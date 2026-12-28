@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version of Chrono Trigger (613830).
 
-**Status: 0.1.1, first run on the Thor on 2026-12-28.** From a new game to the first fight, the place, era, chests, party, enemies and health matched the game, at the same frame rate as without it. Weaknesses, techs, later eras, bosses, saves from later in the story and long sessions are not tested yet. What to check first: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.2. 0.1.1 had its first run on the Thor on 2026-12-28; what 0.1.2 changed has only been tested on a Mac.** In that run, from a new game to the first fight, the place, era, chests, party, enemies and health matched the game, at the same frame rate as without it. Weaknesses, techs, later eras, bosses, saves from later in the story and long sessions are not tested yet. What to check first: [docs/device-test.md](docs/device-test.md).
 
 ## What it shows
 
@@ -27,7 +27,7 @@ Spoilers are off. Enemy HP shows only when the game itself shows it. Both can be
 ## Install
 
 1. **Back up your save**, see [docs/device-test.md](docs/device-test.md).
-2. Close the game, add `chrono-trigger-0.1.1.ddcompanion` in DroidDeck and turn it on for the game.
+2. Close the game, add `chrono-trigger-0.1.2.ddcompanion` in DroidDeck and turn it on for the game.
 3. Start the game from Steam as always.
 
 `CTDS.exe` starts the game, then reads it from outside. It can't write to the game or your saves. Pictures and tables are copied from your own game into `CTDS/cache/` (about 17 MB); none are in the package.

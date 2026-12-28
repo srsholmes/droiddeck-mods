@@ -186,6 +186,27 @@ test.concurrent("a fight from start to end", { timeout: 25_000 }, async ({ onTes
   expect(log().match(/enemy 126/g)).toHaveLength(1);
 });
 
+test.concurrent("a fight is taken back at the title and when it can't be read any more", { timeout: 25_000 }, async ({ onTestFinished }) => {
+  const { newest, run } = await start(onTestFinished);
+  const over = { active: false, foes: [], friends: [] };
+  const m = loaded();
+  m.battle([beast]);
+  run(m);
+  await until(() => expect(newest("battle")?.active).toBe(true));
+  m.screen("title");
+  run(m);
+  await until(() => expect(newest("scene").at).toBe("title"));
+  await until(() => expect(newest("battle")).toEqual(over));
+  const again = loaded();
+  again.battle([beast]);
+  run(again);
+  await until(() => expect(newest("battle").active).toBe(true));
+  again.forget("fighters");
+  run(again);
+  await until(() => expect(newest("steps")).toMatchObject({ battle: "failed", note: "the battle could not be read" }));
+  await until(() => expect(newest("battle")).toEqual(over));
+});
+
 test.concurrent(
   "impossible numbers are left out, long names are followed, a name that is no text is left out",
   { timeout: 15_000 },

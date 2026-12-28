@@ -168,7 +168,7 @@ int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) {
     int started = start(command, game, &played);
     DWORD error = GetLastError();
     log_clear();
-    plat_log("Chrono Trigger companion 0.1.1. It only reads the game.");
+    plat_log("Chrono Trigger companion 0.1.2. It only reads the game.");
     if (!started) { plat_log("the game could not be started, error %lu", error); return 1; }
     plat_log("the game is started");
     int readers = 0;

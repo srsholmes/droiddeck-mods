@@ -2,7 +2,7 @@
   "format": 1,
   "id": "chrono-trigger",
   "name": "Chrono Trigger",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "srsholmes",
   "description": "In a fight: the monster, what hurts it and who can do that now. Elsewhere: chests left, places about to close, and your next techs.",
   "games": [{ "steam": 613830 }],

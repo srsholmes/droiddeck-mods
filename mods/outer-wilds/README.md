@@ -6,8 +6,9 @@ A DroidDeck bottom-screen companion for the Steam version (app 753640), with or 
 
 ## Screenshots
 
+<img src="docs/screenshots/both-screens.jpg" alt="Outer Wilds on both screens: the game above, where the planets are now below" width="480">
+
 <img src="docs/screenshots/log.jpg" alt="The ship log as a rumour map" width="400">
-<img src="docs/screenshots/planets.jpg" alt="Where the planets are now" width="400">
 <img src="docs/screenshots/ship.jpg" alt="The ship: damage, oxygen and fuel" width="400">
 
 ## What it shows

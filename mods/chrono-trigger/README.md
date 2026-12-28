@@ -2,16 +2,24 @@
 
 Bottom-screen companion for the Steam version of Chrono Trigger (613830).
 
-**Status: 0.1.2. 0.1.1 had its first run on the Thor on 2026-12-28; what 0.1.2 changed has only been tested on a Mac.** In that run, from a new game to the first fight, the place, era, chests, party, enemies and health matched the game, at the same frame rate as without it. Weaknesses, techs, later eras, bosses, saves from later in the story and long sessions are not tested yet. What to check first: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.3. 0.1.1 had its first run on the Thor on 2026-12-28; what 0.1.2 and 0.1.3 changed has only been tested on a Mac.** In that run, from a new game to the first fight, the place, era, chests, party, enemies and health matched the game, at the same frame rate as without it. Weaknesses, techs, later eras, bosses, saves from later in the story and long sessions are not tested yet. What to check first: [docs/device-test.md](docs/device-test.md).
+
+## Screenshots
+
+<!-- From the Thor, with the game running and no account names in them. To come:
+![A fight: the monster, its weakness and the best tech for it](docs/screenshots/battle.png)
+![Journey: the place, its era and the chests left](docs/screenshots/journey.png)
+![Party: what each learns next](docs/screenshots/party.png)
+-->
 
 ## What it shows
 
 - **Battle** opens by itself: the monster, what it is weak to, what heals it, and the best tech your party has learned and can pay for right now, alone and together. It follows barriers that change. Bosses with a trick have a short "Tip"; tips are our words, the rest is the game's data.
 - **Journey:** the era and place, chests left here, places you left unfinished, and a warning before the story closes a place. "Where to next?" stays folded until you tap it. Once every era is open: the side stories.
 - **Party:** the three in front, what each learns next, and what they can do together.
-- **Link:** which parts work, and why one doesn't.
+- **Setup:** which parts work, and why one doesn't.
 
-Spoilers are off. Enemy HP shows only when the game itself shows it. Both can be changed on the Link tab.
+Spoilers are off. Enemy HP shows only when the game itself shows it. Both can be changed on the Setup tab.
 
 ## Limits
 
@@ -27,8 +35,18 @@ Spoilers are off. Enemy HP shows only when the game itself shows it. Both can be
 ## Install
 
 1. **Back up your save**, see [docs/device-test.md](docs/device-test.md).
-2. Close the game, add `chrono-trigger-0.1.2.ddcompanion` in DroidDeck and turn it on for the game.
-3. Start the game from Steam as always.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- chrono-trigger
+   ```
+
+   No terminal? Download [chrono-trigger.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/chrono-trigger.ddcompanion) on the handheld.
+
+3. Close the game. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Chrono Trigger.
+4. Start the game from Steam as always and load a save.
+
+To update, do steps 2 and 3 again.
 
 `CTDS.exe` starts the game, then reads it from outside. It can't write to the game or your saves. Pictures and tables are copied from your own game into `CTDS/cache/` (about 17 MB); none are in the package.
 

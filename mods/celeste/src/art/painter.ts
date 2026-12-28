@@ -11,6 +11,20 @@ const TILE = 8;
 const HIDING = new Set(["fakeWall", "coverupWall", "fakeBlock", "exitBlock", "conditionBlock"]);
 const BLOCKS = new Set([...HIDING, "fallingBlock", "dashBlock", "crumbleWallOnRumble"]);
 
+/** The room's walls with the false ones in place. */
+function closed(room: MapRoom): string[][] {
+  const rows = Array.from({ length: Math.ceil(room.h / TILE) }, (_, y) => [...(room.solids[y] ?? "")]);
+  const across = Math.ceil(room.w / TILE);
+  for (const t of room.things) {
+    if (!HIDING.has(t.name)) continue;
+    const [x0, y0] = [Math.floor(t.x / TILE), Math.floor(t.y / TILE)];
+    for (let y = Math.max(0, y0); y < Math.min(rows.length, y0 + Math.ceil(t.h / TILE)); y++)
+      for (let x = Math.max(0, x0); x < Math.min(across, x0 + Math.ceil(t.w / TILE)); x++) rows[y]![x] = tileOf(t);
+  }
+  return rows;
+}
+const tileOf = (t: Thing) => String(t.has["tiletype"] ?? t.has["tileType"] ?? "3");
+
 const dice = (x: number, y: number) => {
   let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
   n = Math.imul(n ^ (n >>> 13), 1274126177);
@@ -51,15 +65,16 @@ export class Painter {
     const w = (canvas.width = Math.ceil(room.w / TILE));
     const h = (canvas.height = Math.ceil(room.h / TILE));
     const image = new ImageData(w, h);
+    const front = closed(room);
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
-        const front = this.colour(this.art.front.get(room.solids[y]?.[x] ?? "0")?.sheet);
-        const back = front ? undefined : this.colour(this.art.back.get(room.back[y]?.[x] ?? "0")?.sheet);
-        const c = front ?? back;
+        const wall = this.colour(this.art.front.get(front[y]?.[x] ?? "0")?.sheet);
+        const back = wall ? undefined : this.colour(this.art.back.get(room.back[y]?.[x] ?? "0")?.sheet);
+        const c = wall ?? back;
         const at = (y * w + x) * 4;
         if (c) {
           // Edges of the ground catch the light, as in the tiles themselves.
-          const edge = front && (room.solids[y - 1]?.[x] ?? "0") === "0" && y > 0 ? 1.8 : front ? 1.25 : 0.55;
+          const edge = wall && (front[y - 1]?.[x] ?? "0") === "0" && y > 0 ? 1.8 : wall ? 1.25 : 0.55;
           image.data.set([c[0] * edge, c[1] * edge, c[2] * edge, 255], at);
         } else image.data.set([14, 18, 36, 235], at);
       }
@@ -234,7 +249,7 @@ export class Painter {
 
   private block(to: CanvasRenderingContext2D, room: MapRoom, t: Thing, box: Box) {
     if (t.x + t.w < box.left || t.x > box.right || t.y + t.h < box.top || t.y > box.bottom) return;
-    const id = String(t.has["tiletype"] ?? t.has["tileType"] ?? "3");
+    const id = tileOf(t);
     const [x0, y0] = [Math.floor(t.x / TILE), Math.floor(t.y / TILE)];
     const [w, h] = [Math.ceil(t.w / TILE), Math.ceil(t.h / TILE)];
     const blends = HIDING.has(t.name);

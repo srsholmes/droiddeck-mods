@@ -196,14 +196,57 @@ using (var client = Accept())
     int[] costs = JsonDocument.Parse(Got("battle").Last()).RootElement.GetProperty("party")[1].GetProperty("moves").EnumerateArray().Select(m => m.GetProperty("mp").GetInt32()).ToArray();
     Expect(costs.SequenceEqual([12, 3]), $"MP as the game's menu charges it ({string.Join(", ", costs)})");
 
+    // What the advice needs to know about both sides, and about the place.
+    float clock = 78;
+    JsonElement Now() { Run(clock += 1, clock + 0.9f); return JsonDocument.Parse(Got("battle").Last()).RootElement; }
+    string Names(JsonElement b, int who) => string.Join(", ", b.GetProperty("party")[who].GetProperty("moves").EnumerateArray().Select(m => m.GetProperty("name").GetString()));
+    bool Is(JsonElement on, string name) => on.GetProperty(name).GetBoolean();
+    var plain = Now();
+    Expect(!Is(plain, "friendly") && !Is(plain.GetProperty("enemies")[0], "flies") && !Is(plain.GetProperty("enemies")[0], "undead") && !Is(plain.GetProperty("party")[1], "healing"), "nothing special in an ordinary fight");
+    Expect(!plain.GetProperty("party")[0].TryGetProperty("reversedPower", out _), "weapons count as they are");
+    Expect(Names(plain, 1) == "Fire, Blizzard", $"no Bio before it is learned, no Comet, which has a rule of its own, and no Doomsday, which hits the party too ({Names(plain, 1)})");
+    Expect(Names(plain, 2) == "ThunderSlash, FireSword, BlizzardSword", $"Steiner has the magic swords of the spells Vivi knows or wears ({Names(plain, 2)})");
+    FF9StateSystem.Common.FF9.party.member[2].ap[38] = 40;
+    FakeGame.Foes[0].IsLevitate = FakeGame.Foes[0].IsZombie = true;
+    FakeGame.Fighter.IsHealingRod = true;
+    FF9StateSystem.Common.FF9.party.member[2].saExtended.Add(SupportAbility.Healer);
+    game.btl_scene.Info.ReverseAttack = true;
+    ff9.w_friendlyBattles.Add(192);
+    FF9StateSystem.Battle.battleMapIndex = 192;
+    var special = Now();
+    Expect(Names(special, 1) == "Fire, Blizzard, Bio" && Names(special, 2).EndsWith("BioSword"), "a known attack without an element is sent, for both");
+    Expect(special.GetProperty("party")[1].GetProperty("moves")[2].GetProperty("elements").GetArrayLength() == 0, "with an empty list of elements");
+    Expect(Is(special.GetProperty("enemies")[0], "flies") && Is(special.GetProperty("enemies")[0], "undead"), "an enemy that flies, and is undead");
+    Expect(Is(special.GetProperty("party")[0], "healing") && Is(special.GetProperty("party")[1], "healing") && !Is(special.GetProperty("party")[2], "healing"), "the Healing Rod and the Healer ability turn Attack into healing");
+    Expect(special.GetProperty("party")[0].GetProperty("reversedPower").GetInt32() == 48 && special.GetProperty("party")[1].GetProperty("reversedPower").GetInt32() == 37, "Ipsen's Castle: 60 less the power, with the level where that counts");
+    Expect(Is(special, "friendly"), "a friendly monster");
+    FakeGame.Fighter.WeaponPower = 71;
+    foreach (var bad in new[] { BattleStatus.Silence, BattleStatus.Heat, BattleStatus.Mini })
+    {
+        FakeGame.Mage.CurrentStatus = bad;
+        Expect(Names(Now(), 2) == "ThunderSlash", $"no magic swords while Vivi has {bad}");
+    }
+    FakeGame.Mage.CurrentStatus = 0;
+    foreach (var bad in new[] { BattleStatus.Silence, BattleStatus.Mini })
+    {
+        FakeGame.Knight!.CurrentStatus = bad;
+        Expect(Names(Now(), 2) == "ThunderSlash", $"nor while Steiner has {bad}");
+    }
+    FakeGame.Knight!.CurrentStatus = 0;
+    var units = game.units.ToList();
+    game.units.Remove(FakeGame.Mage);
+    var without = Now();
+    Expect(Names(without, 1) == "ThunderSlash" && without.GetProperty("party")[0].GetProperty("reversedPower").GetInt32() == 1, "nor without Vivi; and a strong weapon is worth one point there");
+    game.units = units;
+
     // A slow device: every item name takes longer than a frame's share, so each gets a frame of its own.
     PersistentMode(1);
     Application.loadedLevelName = "FieldMap";
-    Run(78, 79);
+    Run(88, 89);
     FF9TextTool.SlowMs = 4;
     int most = 0, before = Got("party").Count;
     FF9StateSystem.Common.FF9.party.member[0].level++;
-    for (float t = 79; t < 81; t += 0.02f)
+    for (float t = 89; t < 91; t += 0.02f)
     {
         FF9TextTool.Asked = 0;
         Time.realtimeSinceStartup = t;
@@ -219,12 +262,12 @@ using (var client = Accept())
     var had = bag.ToList();
     FF9TextTool.OnItem = bag.Clear;
     FF9StateSystem.Common.FF9.party.member[0].level++;
-    Run(81, 82);
+    Run(91, 92);
     bag.AddRange(had);
     before = Got("party").Count;
     FF9StateSystem.Common.FF9.party.member[0].level++;
     FF9TextTool.OnItem = () => Application.loadedLevelName = "Title";
-    Run(82, 83);
+    Run(92, 93);
     Expect(Got("party").Count == before && !Log().Contains("party error"), "a read is dropped when its screen is gone, without an error");
     FF9TextTool.OnItem = null;
     FF9TextTool.SlowMs = 0;
@@ -233,12 +276,12 @@ using (var client = Accept())
     PersistentMode(2);
     Application.loadedLevelName = "BattleMap";
     FakeGame.Fighter!.Broken = true;
-    Run(83, 87);
+    Run(93, 97);
     Expect(GameLoopManager.Listeners == 1 && Log().Contains("battle error 3 of 3") && !Log().Contains("battle error 4"), "a broken topic stops alone after three errors");
     typeof(PersistenSingleton<FF9StateSystem>).GetField("instance", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null, new FF9StateSystem());
     FF9StateSystem.Common.FF9 = null!;
     Memoria.Assets.Localization.CurrentSymbol = null!;
-    Run(87, 92);
+    Run(97, 102);
     Expect(GameLoopManager.Listeners == 1, "a game without state does not throw into Memoria's frame");
     GameLoopManager.End();
 }
@@ -469,7 +512,7 @@ string Topic(string line) => JsonDocument.Parse(line).RootElement.GetProperty("t
 static class FakeGame
 {
     public static readonly FF9StateSystem System = new();
-    public static BattleUnit? Fighter, Mage;
+    public static BattleUnit? Fighter, Mage, Knight;
     public static BattleUnit[] Foes = [];
     public static readonly List<string> Notes = [];
     public static void Note(string text) { lock (Notes) Notes.Add(text); }
@@ -488,19 +531,39 @@ static class FakeGame
         items[RegularItem.LeatherHat] = new() { ability = [25], equip = 1 << 10, type = ItemType.Helmet, shape = 14, color = 9, price = 150 };
         items[RegularItem.Potion] = new() { ability = [], type = ItemType.Item | ItemType.Usable, shape = 22, color = 8, price = 50 };
         FF9.ff9abil._FF9Abil_PaData[CharacterPresetId.Zidane] = [new() { Id = 192 + 24, Ap = 40 }];
-        FF9.ff9abil._FF9Abil_PaData[CharacterPresetId.Vivi] = [new() { Id = 25, Ap = 25 }, new() { Id = 29, Ap = 30 }];
+        FF9.ff9abil._FF9Abil_PaData[CharacterPresetId.Vivi] = [new() { Id = 25, Ap = 25 }, new() { Id = 29, Ap = 30 }, new() { Id = 38, Ap = 40 }, new() { Id = 42, Ap = 55 }, new() { Id = 48, Ap = 150 }];
         FF9.ff9abil.actions[25] = new() { MP = 6, Category = 2, Ref = { ScriptId = 9, Power = 14, Elements = EffectElement.Fire } };
         FF9.ff9abil.actions[29] = new() { MP = 6, Category = 2, Ref = { Power = 14, Elements = new ElementSet { ElementToken.Cold } } };
+        FF9.ff9abil.actions[38] = new() { MP = 18, Category = 19, Ref = { ScriptId = 9, Power = 42, Elements = EffectElement.None } };
+        FF9.ff9abil.actions[42] = new() { MP = 16, Category = 22, Ref = { ScriptId = 18, Power = 56, Elements = EffectElement.None } };
+        FF9.ff9abil.actions[48] = new() { MP = 72, Category = 18, Info = { Target = TargetType.Everyone }, Ref = { ScriptId = 9, Power = 112, Elements = EffectElement.Dark } };
+        // Steiner's own list in Memoria's Steiner.csv: sword arts only, not one magic sword.
+        FF9.ff9abil._FF9Abil_PaData[CharacterPresetId.Steiner] = [.. Enumerable.Range(141, 12).Select(id => new CharacterAbility { Id = id, Ap = 30 })];
+        for (int id = 141; id <= 152; id++) FF9.ff9abil.actions[id] = new() { Ref = { Elements = EffectElement.None } };
+        FF9.ff9abil.actions[149] = new() { MP = 24, Category = 12, Ref = { ScriptId = 20, Power = 19, Elements = EffectElement.Thunder } };
+        AA_DATA Sword(int power, int mp, EffectElement element) => new() { MP = mp, Category = 2, Info = { Target = TargetType.SingleEnemy }, Ref = { ScriptId = 63, Power = power, Elements = element } };
+        FF9.ff9abil.actions[50] = Sword(5, 6, EffectElement.Fire);
+        FF9.ff9abil.actions[56] = Sword(5, 6, EffectElement.Cold);
+        FF9.ff9abil.actions[75] = Sword(20, 20, EffectElement.None);
+        FF9BattleDB.MagicSwordData[0] = new()
+        {
+            Supporter = CharacterId.Vivi, Beneficiary = CharacterId.Steiner, BaseAbilities = [25, 29, 38], UnlockedAbilities = [50, 56, 75],
+            SupporterBlockingStatus = BattleStatus.Silence | BattleStatus.Confuse | BattleStatus.Berserk | BattleStatus.Sleep | BattleStatus.Heat | BattleStatus.Mini,
+            BeneficiaryBlockingStatus = BattleStatus.Sleep | BattleStatus.Mini,
+        };
+        CharacterCommands.CommandSets[CharacterPresetId.Steiner] = new() { Regular = [BattleCommandId.Attack] };
         CharacterCommands.CommandSets[CharacterPresetId.Zidane] = new() { Regular = [BattleCommandId.Attack, BattleCommandId.Steal] };
         CharacterCommands.CommandSets[CharacterPresetId.Vivi] = new() { Regular = [BattleCommandId.Attack] };
 
         PLAYER zidane = new() { Name = "Zidane", level = 12, ap = { [192 + 24] = 10 }, saExtended = { SupportAbility.Bandit } };
         zidane.equip[0] = RegularItem.Dagger;
-        PLAYER vivi = new() { Name = "Vivi", Index = CharacterId.Vivi, PresetId = CharacterPresetId.Vivi, info = { serial_no = CharacterSerialNumber.C }, level = 11, ap = { [25] = 25 } };
+        PLAYER vivi = new() { Name = "Vivi", Index = CharacterId.Vivi, PresetId = CharacterPresetId.Vivi, info = { serial_no = CharacterSerialNumber.C }, level = 11, ap = { [25] = 25, [38] = 12, [42] = 55, [48] = 150 } };
         vivi.equip[0] = RegularItem.IceStaff;
         var state = FF9StateSystem.Common.FF9;
         state.party.member[0] = zidane;
         state.party.member[2] = vivi;
+        PLAYER steiner = new() { Name = "Steiner", Index = CharacterId.Steiner, PresetId = CharacterPresetId.Steiner, level = 11, ap = { [149] = 30 } };
+        state.party.member[3] = steiner;
         state.item.Add(new() { id = RegularItem.LeatherHat, count = 1 });
         state.item.Add(new() { id = RegularItem.Potion, count = 9 });
 
@@ -517,7 +580,7 @@ static class FakeGame
                 Enemy = new() { StealableItems = [RegularItem.Potion, RegularItem.LeatherHat, RegularItem.NoItem, RegularItem.NoItem], StealableItemRates = [256, 64, 16, 1] } },
             new() { Id = 32, Name = "Mu", Level = 4, Enemy = new() { StealableItems = [RegularItem.Potion, RegularItem.NoItem, RegularItem.NoItem, RegularItem.NoItem], StealableItemRates = [256, 64, 16, 1] } },
         ];
-        battle.units = [Fighter, Mage = new() { player = vivi, Id = 2, Name = "Vivi", Level = 11 }, .. Foes];
+        battle.units = [Fighter, Mage = new() { player = vivi, Id = 2, Name = "Vivi", Level = 11 }, Knight = new() { player = steiner, Id = 4, Name = "Steiner", Level = 11 }, .. Foes];
 
         UIAtlas Atlas(params string[] names)
         {

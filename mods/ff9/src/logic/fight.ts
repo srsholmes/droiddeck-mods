@@ -37,6 +37,12 @@ export const hitsWeakness = (move: Move, enemy: Enemy): boolean => move.elements
 
 const isHalved = (move: Move, enemy: Enemy): boolean => move.elements.some((e) => enemy.halves.includes(e));
 
+/** Magic of the ground against something in the air. A weapon's element does not count for this. */
+const misses = (move: Move, enemy: Enemy): boolean => !move.weapon && !!enemy.flies && move.elements.includes("Earth");
+
+/** An Attack that gives HP instead. */
+const heals = (who: Fighter, move: Move, enemy: Enemy): boolean => !!move.weapon && !!who.healing && !enemy.undead;
+
 /**
  * The least this move does to an enemy, by Memoria's rules (BattleCalculator.cs):
  * the person's strength or magic, times the move's power less the enemy's defence. Undefined: not known.
@@ -45,7 +51,8 @@ export function damage(who: Fighter, move: Move, enemy: Enemy): number | undefin
   const blow = move.weapon || move.kind === "sword";
   if (!blow && !move.kind) return undefined;
   const [attack, defence] = blow ? [move.weapon ? (who.blow ?? who.strength) : who.strength, enemy.defence] : [who.magic, enemy.magicDefence];
-  const power = blow ? who.weaponPower !== undefined && who.weaponPower + move.power : move.power;
+  const weapon = move.weapon ? (who.reversedPower ?? who.weaponPower) : who.weaponPower;
+  const power = blow ? weapon !== undefined && weapon + move.power : move.power;
   if (attack === undefined || defence === undefined || power === false) return undefined;
   return (
     Math.max(1, attack) *
@@ -66,8 +73,10 @@ const UNKNOWN = 1e9;
  * In ordinary fights a summon has to save more than one turn, or a spell goes first. Moves whose damage
  * is not known come last, strongest first, and after those the ones the enemy takes half from.
  * With "only", the best that person can do in their turn, with or without a weakness: a plain Attack counts too.
+ * Friendly monsters are not to be attacked at all.
  */
 export function bestMove(battle: Battle, enemy: Enemy, avoid: readonly Element[] = [], only?: Fighter): BestMove | undefined {
+  if (battle.friendly) return undefined;
   const bad = new Set<Element>([...avoid, ...enemy.absorbs, ...enemy.immune]);
   const vivi = battle.party.some((f) => f.id === VIVI && canAct(f));
   const options: (BestMove & { turns: number })[] = [];
@@ -76,7 +85,7 @@ export function bestMove(battle: Battle, enemy: Enemy, avoid: readonly Element[]
     const plain = only && !who.moves.some((m) => m.weapon) ? [PLAIN] : [];
     for (const move of [...who.moves, ...plain]) {
       if ((!only && !hitsWeakness(move, enemy)) || move.mp > who.mp || move.elements.some((e) => bad.has(e))) continue;
-      if (move.kind === "sword" && !vivi) continue;
+      if ((move.kind === "sword" && !vivi) || misses(move, enemy) || heals(who, move, enemy)) continue;
       const hit = damage(who, move, enemy);
       const wait = move.kind === "summon" && !isBoss(battle, enemy) ? 1 : 0;
       options.push({ who, move, turns: hit === undefined ? UNKNOWN + Number(isHalved(move, enemy)) : Math.ceil(enemy.hp / hit) + wait });
@@ -139,6 +148,6 @@ export function plan(battle: Battle, enemy: Enemy, avoid: readonly Element[] = [
   const [best] = loot;
   const fair = !!thief && !!best && best.chance * stealLands(thief, enemy.level, battle.alwaysSteal) >= FAIR_CHANCE;
   const weakness = !!move && hitsWeakness(move.move, enemy);
-  const stealFirst = !!thief && !!best && (now ? now === thief && (boss || (fair && !weakness)) : boss || !move);
+  const stealFirst = !battle.friendly && !!thief && !!best && (now ? now === thief && (boss || (fair && !weakness)) : boss || !move);
   return { now, thief, loot, move, hero: stealFirst ? ("steal" as const) : move ? ("move" as const) : null };
 }

@@ -249,3 +249,44 @@ test("of two moves that are as quick, the one that uses the weakness", () => {
   expect(one({ ...mage, moves: [fira, blizzard] }, { ...serpion, hp: 700 })).toBe("Fira"); // one turn less
   expect(one({ ...dagger, moves: [ramuh, shiva] }, { ...serpion, weak: [] })).toBe("Ramuh");
 });
+
+const alone = (who: Fighter, against: Enemy, over: Partial<Battle> = {}) => plan({ ...team, party: [who], ...over }, against, [], who.id);
+
+test("a spell without an element counts when it is the strongest", () => {
+  const bio = { name: "Bio", elements: [], power: 42, mp: 18, kind: "spell" as const };
+  const caster = { ...mage, moves: [blizzara, bio] };
+  expect(alone(caster, { ...serpion, weak: [], hp: 1200 }).move?.move.name).toBe("Bio");
+  expect(pick([caster], serpion)).toBe("Blizzara"); // the whole party's advice is about the weakness
+});
+
+test("an Attack that heals is only for the undead", () => {
+  const healer = { ...dagger, moves: [], strength: 20, weaponPower: 23, healing: true };
+  expect(alone(healer, serpion)).toMatchObject({ hero: null, move: undefined });
+  expect(alone(healer, { ...serpion, undead: true }).move?.move.name).toBe("Attack");
+  expect(alone({ ...healer, moves: [shiva] }, serpion).move?.move.name).toBe("Shiva");
+  const cold = { name: "Ice Staff", elements: ["Ice" as const], power: 0, mp: 0, weapon: true as const };
+  expect(pick([{ ...healer, moves: [cold] }], serpion)).toBeUndefined();
+});
+
+test("Earth magic misses what flies, also one that is weak to it", () => {
+  const fenrir = { ...shiva, name: "Fenrir", elements: ["Earth" as const], power: 42 };
+  const eiko = { ...dagger, moves: [fenrir] };
+  const bird = { ...serpion, weak: ["Earth" as const] };
+  expect(pick([eiko], bird)).toBe("Fenrir");
+  expect(pick([eiko], { ...bird, flies: true })).toBeUndefined();
+  expect(alone({ ...eiko, strength: 20, weaponPower: 12 }, { ...bird, flies: true }).move?.move.name).toBe("Attack");
+  const rock = { name: "Rock", elements: ["Earth" as const], power: 0, mp: 0, weapon: true as const };
+  expect(pick([{ ...knight, moves: [rock] }], { ...bird, flies: true })).toBe("Rock"); // only magic misses
+});
+
+test("where strong weapons are weak, Attack counts with the turned power and magic swords do not", () => {
+  const swing = { name: "Attack", elements: [], power: 0, mp: 0, weapon: true as const };
+  const ipsen = { ...knight, weaponPower: 71, reversedPower: 1 };
+  expect(damage(ipsen, swing, serpion)).toBe(40);
+  expect(damage(ipsen, knight.moves[0]!, serpion)).toBe(40 * (71 + 5 - 10) * 1.5);
+  expect(alone({ ...mage, strength: 24, weaponPower: 71, reversedPower: 1 }, { ...serpion, weak: [] }).move?.move.name).toBe("Blizzara");
+});
+
+test("friendly monsters are not to be attacked or robbed", () => {
+  for (const turn of [undefined, 0, 1, 4]) expect(inTurn(turn, serpion, { friendly: true })).toBeNull();
+});

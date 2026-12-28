@@ -36,6 +36,10 @@ const enemy = v.object({
   /** Against blows, and against spells. */
   defence: v.optional(count),
   magicDefence: v.optional(count),
+  /** In the air, by nature or with Float: Earth magic misses it. */
+  flies: v.optional(v.boolean()),
+  /** Undead, by nature or with Zombie. */
+  undead: v.optional(v.boolean()),
   /** The game's "Easy Kill" guard, which marks most bosses. */
   easyKill: v.boolean(),
   weak: v.array(element),
@@ -65,6 +69,7 @@ const enemy = v.object({
 
 const move = v.object({
   name: v.string(),
+  /** Empty for one without an element. */
   elements: v.array(element),
   /** The game's own power number. 0 for a plain weapon hit. */
   power: count,
@@ -97,6 +102,10 @@ const fighter = v.object({
   strength: v.optional(count),
   magic: v.optional(count),
   weaponPower: v.optional(count),
+  /** What Attack counts with instead where strong weapons are weak (Ipsen's Castle). Missing in other fights. */
+  reversedPower: v.optional(count),
+  /** The Healing Rod or the Healer ability: Attack gives HP to all but the undead. */
+  healing: v.optional(v.boolean()),
   /** What Attack multiplies the weapon's power with: depends on the kind of weapon. */
   blow: v.optional(count),
   /** In the back row with a short weapon: Attack does half. */
@@ -107,7 +116,10 @@ const fighter = v.object({
   trance: v.optional(count),
   /** Only for someone with the Steal command. */
   thief: v.optional(v.object({ bandit: v.boolean(), masterThief: v.boolean() })),
-  /** Elemental attacks they can use now. Spells are left out while they are silenced. */
+  /**
+   * Attacks they can use now that have an element or a known "kind". Left out: spells while they are silenced, magic swords
+   * while an ailment of either person blocks them, and what also hits the own party.
+   */
   moves: v.array(move),
 });
 
@@ -179,6 +191,8 @@ export const protocol = defineProtocol({
         scene: v.optional(v.string()),
         /** False in boss fights and other forced ones. */
         canFlee: v.boolean(),
+        /** One of the friendly monsters on the world map, who want an item and no fight. */
+        friendly: v.optional(v.boolean()),
         /** Memoria's StealingAlwaysWorks cheat: 0 off, 1 or 2 the rarest item always comes first. 2 also skips the first roll. */
         alwaysSteal: count,
         enemies: v.array(enemy),

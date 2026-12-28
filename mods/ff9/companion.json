@@ -2,7 +2,7 @@
   "format": 1,
   "id": "ff9",
   "name": "Final Fantasy IX",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "author": "Simon Holmes",
   "description": "In a fight: what is left to steal, how likely, and what hurts. Between fights: the abilities you are still learning. Needs Memoria.",
   "games": [{ "steam": 377840 }],

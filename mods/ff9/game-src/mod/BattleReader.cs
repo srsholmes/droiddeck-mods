@@ -26,6 +26,7 @@ namespace FF9Companion
         static readonly string[] Helpless = { "Petrify", "Venom", "Stop", "Freeze", "Sleep", "Jump", "Death", "Confuse", "Berserk" };
         const int MagicCategory = 2; // AA_DATA.Category: Silence blocks it
         const int SummonType = 4; // AA_DATA.Type
+        const int EveryoneTarget = 12; // TargetType: the own party too
         // How Memoria works out the damage, by the number of its battle script. Others follow rules of their own.
         const int SpellScript = 9, SwordMagicScript = 63, SummonScript = 85;
 
@@ -57,11 +58,12 @@ namespace FF9Companion
             int phase = Game.Int(Game.Get(battle, "btl_phase"));
             if (phase < PhaseEnter || phase > PhaseMenuOff) { json.Open().Add("active", false).Close(); yield break; }
 
-            object scene = Game.Get(battle, "btl_scene");
+            object scene = Game.Get(battle, "btl_scene"), info = Game.Get(scene, "Info");
             string name = (string)Game.Get(scene, "nameIdentifier");
             json.Open().Add("active", true);
             if (!string.IsNullOrEmpty(name)) json.Add("scene", name);
-            json.Add("canFlee", Game.Bool(Game.Get(Game.Get(scene, "Info"), "Runaway")))
+            json.Add("canFlee", Game.Bool(Game.Get(info, "Runaway")))
+                .Add("friendly", Friendly())
                 .Add("alwaysSteal", Game.Int(Game.Static("Memoria.Configuration+Hacks", "StealingAlwaysWorks")));
 
             List<object> party = new List<object>(), enemies = Enemies(battle, party);
@@ -71,10 +73,17 @@ namespace FF9Companion
             foreach (object unit in enemies)
                 foreach (object pause in Enemy(json, unit)) yield return pause;
             json.EndList().List("party");
-            bool noMagic = Game.Bool(Game.Get(Game.Get(scene, "Info"), "NoMagical"));
+            bool noMagic = Game.Bool(Game.Get(info, "NoMagical")), reversed = Game.Bool(Game.Get(info, "ReverseAttack"));
             foreach (object unit in party)
-                foreach (object pause in Fighter(json, unit, noMagic, enemies)) yield return pause;
+                foreach (object pause in Fighter(json, unit, noMagic, reversed, enemies, party)) yield return pause;
             json.EndList().Close();
+        }
+
+        /// <summary>The meetings on the world map that ask for an item, as Memoria's IsFriendlyBattle tells them apart.</summary>
+        static bool Friendly()
+        {
+            object fight = Game.Get(Game.Static("FF9StateSystem", "Battle"), "battleMapIndex");
+            return Game.Bool(Game.CallOn(Game.Static("ff9", "w_friendlyBattles"), "Contains", Convert.ToUInt16(fight)));
         }
 
         /// <summary>
@@ -135,6 +144,8 @@ namespace FF9Companion
                 .Add("maxHp", Number(unit, "MaximumHp"))
                 .Add("defence", Number(unit, "PhysicalDefence"))
                 .Add("magicDefence", Number(unit, "MagicDefence"))
+                .Add("flies", Game.Bool(Game.Get(unit, "IsLevitate")))
+                .Add("undead", Game.Bool(Game.Get(unit, "IsZombie")))
                 .Add("easyKill", (statuses & Game.Flag(Status, "EasyKill")) != 0)
                 .Add("weak", ElementNames(Game.Get(unit, "WeakElement")))
                 .Add("absorbs", ElementNames(Game.Get(unit, "AbsorbElement")))
@@ -198,7 +209,7 @@ namespace FF9Companion
             json.EndList();
         }
 
-        static IEnumerable Fighter(JsonText json, object unit, bool noMagic, List<object> enemies)
+        static IEnumerable Fighter(JsonText json, object unit, bool noMagic, bool reversed, List<object> enemies, List<object> party)
         {
             object player = Game.Get(unit, "Player");
             bool up = Number(unit, "CurrentHp") > 0, helpless = false;
@@ -218,7 +229,8 @@ namespace FF9Companion
                 .Add("mp", Number(unit, "CurrentMp"))
                 .Add("strength", Number(unit, "Strength"))
                 .Add("magic", Number(unit, "Magic"));
-            Weapon(json, unit, enemies);
+            Weapon(json, unit, reversed, enemies);
+            json.Add("healing", Healing(unit, player));
             object hud = Game.Static("UIManager", "Battle");
             if (hud != null) json.Add("ready", Ready(hud, place));
             if (Game.Bool(Game.Get(unit, "HasTrance"))) json.Add("trance", Number(unit, "Trance"));
@@ -245,20 +257,52 @@ namespace FF9Companion
             IDictionary all = (IDictionary)Game.Static("FF9.ff9abil", "_FF9Abil_PaData");
             object preset = Game.Get(player, "PresetId");
             if (all.Contains(preset)) foreach (object ability in (Array)all[preset]) { Move(json, player, gear, ability, silenced); yield return null; }
+            foreach (object pause in MagicSwords(json, unit, player, party, silenced)) yield return pause;
             json.EndList().Close();
+        }
+
+        /// <summary>
+        /// Steiner's magic swords are not in his own list: the game derives them from what Vivi has learned or wears
+        /// (BattleHUD.SetAbilityMagic), and some ailments of either of them block these moves alone.
+        /// </summary>
+        static IEnumerable MagicSwords(JsonText json, object unit, object player, List<object> party, bool silenced)
+        {
+            foreach (object set in ((IDictionary)Game.Static("FF9BattleDB", "MagicSwordData")).Values)
+            {
+                if (!Game.Get(player, "Index").Equals(Game.Get(set, "Beneficiary")) || Blocked(unit, set, "BeneficiaryBlockingStatus")) continue;
+                foreach (object other in party)
+                {
+                    object helper = Game.Get(other, "Player");
+                    if (!Game.Get(helper, "Index").Equals(Game.Get(set, "Supporter")) || Blocked(other, set, "SupporterBlockingStatus")) continue;
+                    int[] taught = (int[])Game.Get(set, "BaseAbilities"), swords = (int[])Game.Get(set, "UnlockedAbilities");
+                    List<object> gear = PartyReader.Gear(helper);
+                    for (int i = 0; i < taught.Length && i < swords.Length; i++) { Move(json, player, swords[i], helper, gear, taught[i], silenced); yield return null; }
+                }
+            }
+        }
+
+        static bool Blocked(object unit, object set, string by) { return (Statuses(unit) & Convert.ToUInt64(Game.Get(set, by))) != 0; }
+
+        /// <summary>Attack gives HP to all but the undead: the Healing Rod and the Healer ability (AbilityFeatures.txt).</summary>
+        static bool Healing(object unit, object player)
+        {
+            if (Game.Bool(Game.Get(unit, "IsHealingRod"))) return true;
+            foreach (object support in (IEnumerable)Game.Get(player, "saExtended")) if (support.ToString() == "Healer") return true;
+            return false;
         }
 
         /// <summary>
         /// What Attack is worked out from, by the weapon's rule (Memoria's 0001 to 0007 weapon scripts, without their random part),
         /// and whether the enemies are too far away for it: a short weapon does half from the back row.
         /// </summary>
-        static void Weapon(JsonText json, object unit, List<object> enemies)
+        static void Weapon(JsonText json, object unit, bool reversed, List<object> enemies)
         {
             long strength = Number(unit, "Strength"), power = Number(unit, "WeaponPower");
             object weapon = Game.Get(Game.Get(unit, "Data"), "weapon");
             int rule = weapon == null ? 0 : Game.Int(Game.Get(Game.Get(weapon, "Ref"), "ScriptId"));
             if (rule == 7) power += Number(unit, "Level");
             json.Add("weaponPower", power);
+            if (reversed) json.Add("reversedPower", Math.Max(1, 60 - power)); // PenaltyReverseAttack
             if (rule == 1 || rule == 6 || rule == 7) json.Add("blow", strength);
             else if (rule == 5) json.Add("blow", strength / 2); // anything up to their strength
             else if (rule >= 2 && rule <= 4) json.Add("blow", (strength + Number(unit, rule == 2 ? "Will" : rule == 3 ? "Dexterity" : "Magic")) / 2);
@@ -300,27 +344,34 @@ namespace FF9Companion
             return false;
         }
 
-        /// <summary>An elemental attack this player can use now: learned, or lent by something they wear.</summary>
+        /// <summary>An attack this player can use now: learned, or lent by something they wear.</summary>
         static void Move(JsonText json, object player, List<object> gear, object ability, bool silenced)
         {
             if (Game.Bool(Game.Get(ability, "IsPassive"))) return;
             int id = Game.Int(Game.Get(ability, "Id"));
-            if (id == 0) return;
+            if (id != 0) Move(json, player, id, player, gear, id, silenced);
+        }
+
+        /// <summary>The same for a move that comes with something else ("taught"), which "holder" has learned or wears in "gear".</summary>
+        static void Move(JsonText json, object player, int id, object holder, List<object> gear, int taught, bool silenced)
+        {
             object action = Game.Call("FF9.ff9abil", "GetActionAbility", id), effect = Game.Get(action, "Ref");
             if (silenced && (Game.Int(Game.Get(action, "Category")) & MagicCategory) != 0) return;
             int power = Game.Int(Game.Get(effect, "Power"));
             List<string> elements = ElementNames(Game.Get(effect, "Elements"));
-            if (power <= 0 || elements.Count == 0 || Game.Bool(Game.Get(Game.Get(action, "Info"), "DefaultAlly"))) return;
+            string kind = Kind(Game.Int(Game.Get(effect, "ScriptId")));
+            object info = Game.Get(action, "Info");
+            // Without an element only the ones whose damage is known are attacks for certain.
+            if (power <= 0 || (elements.Count == 0 && kind == null) || Game.Bool(Game.Get(info, "DefaultAlly")) || Game.Int(Game.Get(info, "Target")) == EveryoneTarget) return;
 
             object from = null;
-            if (!PartyReader.Knows(player, id))
+            if (!PartyReader.Knows(holder, taught))
             {
                 foreach (object item in gear)
-                    if (from == null && PartyReader.IsItem(item) && Array.IndexOf((int[])Game.Get(PartyReader.Items[item], "ability"), id) >= 0) from = item;
+                    if (from == null && PartyReader.IsItem(item) && Array.IndexOf((int[])Game.Get(PartyReader.Items[item], "ability"), taught) >= 0) from = item;
                 if (from == null) return;
             }
             json.Open().Add("name", PartyReader.AbilityName(id)).Add("elements", elements).Add("power", power).Add("mp", Cost(player, action));
-            string kind = Kind(Game.Int(Game.Get(effect, "ScriptId")));
             if (kind != null) json.Add("kind", kind);
             if (from != null) json.Add("from", PartyReader.ItemName(from)).Add("icon", PartyReader.Icon(PartyReader.Items[from]));
             json.Close();

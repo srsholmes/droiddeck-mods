@@ -19,7 +19,7 @@ public class FF9StateSystem : PersistenSingleton<FF9StateSystem>
     public static BattleStateSystem Battle { get; } = new();
 }
 public class CommonState { public FF9StateGlobal FF9 = new(); }
-public class BattleStateSystem { public FF9StateBattleSystem FF9Battle = new(); }
+public class BattleStateSystem { public int battleMapIndex; public FF9StateBattleSystem FF9Battle = new(); }
 public class FF9StateGlobal
 {
     public PARTY_DATA party = new();
@@ -45,11 +45,13 @@ public class FF9ITEM_DATA { public int[] ability; public ulong equip; public Ite
 public static class ff9item { public static Dictionary<RegularItem, FF9ITEM_DATA> _FF9Item_Data = new(); }
 public static class ff9feqp { public static ulong GetCharacterEquipMask(PLAYER p) => 1ul << (11 - (int)p.Index); }
 public class AA_DATA { public byte Category, Type; public BattleCommandInfo Info = new(); public BTL_REF Ref = new(); public int MP; }
-public class BattleCommandInfo { public bool DefaultAlly; }
+public class BattleCommandInfo { public bool DefaultAlly; public TargetType Target; }
+public static class ff9 { public static HashSet<ushort> w_friendlyBattles = new(); }
+public static class FF9BattleDB { public static Dictionary<int, BattleMagicSwordSet> MagicSwordData = new(); }
 // An EffectElement up to Memoria 2026-10-31, an ElementSet since v2026.11.09. object, so one run covers both.
 public class BTL_REF { public int ScriptId, Power; public object Elements; }
 public class BTL_SCENE { public BTL_SCENE_INFO Info = new(); public string nameIdentifier; }
-public class BTL_SCENE_INFO { public bool Runaway, NoMagical; }
+public class BTL_SCENE_INFO { public bool Runaway, NoMagical, ReverseAttack; }
 public class FF9StateBattleSystem
 {
     public byte btl_phase;
@@ -69,12 +71,14 @@ namespace Memoria.Data
     public enum CharacterSerialNumber { A, B, C }
     public enum RegularItem { Dagger = 1, IceStaff = 58, LeatherHat = 112, Potion = 236, NoItem = 255 }
     [Flags] public enum ItemType : byte { Weapon = 128, Armlet = 64, Helmet = 32, Armor = 16, Accessory = 8, Item = 4, Gem = 2, Usable = 1 }
-    public enum SupportAbility { MasterThief = 24, Bandit = 41 }
-    public enum BattleAbilityId { Fire = 25, Blizzard = 29 }
+    public enum SupportAbility { MasterThief = 24, Healer, Bandit = 41 }
+    public enum BattleAbilityId { Fire = 25, Blizzard = 29, Bio = 38, Comet = 42, Doomsday = 48, FireSword = 50, BlizzardSword = 56, BioSword = 75, ThunderSlash = 149 }
+    public enum TargetType : byte { SingleAny, SingleEnemy = 2, ManyAny, AllEnemy = 8, Everyone = 12 }
+    public class BattleMagicSwordSet { public CharacterId Supporter, Beneficiary; public int[] BaseAbilities, UnlockedAbilities; public BattleStatus SupporterBlockingStatus, BeneficiaryBlockingStatus; }
     public enum BattleCommandId { None, Attack, Steal }
     public enum TetraMasterCardId { Goblin, Fang }
-    [Flags] public enum BattleStatus : uint { Petrify = 1, Silence = 8, Blind = 16, EasyKill = 128, Confuse = 1024, Berserk = 2048, Stop = 4096, Poison = 65536, Sleep = 131072, Slow = 1048576, Mini = 268435456 }
-    [Flags] public enum EffectElement : byte { None = 0, Fire = 1, Cold = 2 }
+    [Flags] public enum BattleStatus : uint { Petrify = 1, Silence = 8, Blind = 16, EasyKill = 128, Confuse = 1024, Berserk = 2048, Stop = 4096, Poison = 65536, Sleep = 131072, Slow = 1048576, Heat = 16777216, Mini = 268435456 }
+    [Flags] public enum EffectElement : byte { None = 0, Fire = 1, Cold = 2, Thunder = 4, Dark = 128 }
     public enum ElementToken { Fire, Cold }
     public class ElementSet : HashSet<ElementToken> { public EffectElement ToEffectElement() { EffectElement e = 0; foreach (var t in this) e |= (EffectElement)(1 << (int)t); return e; } }
     public class CharacterEquipment { public RegularItem[] a = { RegularItem.NoItem, RegularItem.NoItem, RegularItem.NoItem, RegularItem.NoItem, RegularItem.NoItem }; public RegularItem this[int i] { get => a[i]; set => a[i] = value; } }
@@ -151,6 +155,9 @@ namespace Memoria
         public byte Dexterity { get; set; } = 30;
         public byte Row { get; set; }
         public bool HasLongRangeWeapon { get; set; }
+        public bool IsLevitate { get; set; }
+        public bool IsZombie { get; set; }
+        public bool IsHealingRod { get; set; }
         public BTL_DATA Data { get; } = new();
         public int PhysicalDefence { get; set; } = 10;
         public int MagicDefence { get; set; } = 11;

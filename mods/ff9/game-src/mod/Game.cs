@@ -151,11 +151,12 @@ namespace FF9Companion
         public static readonly string[] Battle =
         {
             "FF9StateSystem|Battle", "BattleStateSystem|FF9Battle", "FF9StateBattleSystem|btl_phase", "FF9StateBattleSystem|btl_scene",
-            "FF9StateBattleSystem|EnumerateBattleUnits", "BTL_SCENE|Info", "BTL_SCENE|nameIdentifier", "BTL_SCENE_INFO|Runaway", "BTL_SCENE_INFO|NoMagical", "FF9StateBattleSystem|cur_cmd",
+            "FF9StateBattleSystem|EnumerateBattleUnits", "BTL_SCENE|Info", "BTL_SCENE|nameIdentifier", "BTL_SCENE_INFO|Runaway", "BTL_SCENE_INFO|NoMagical", "BTL_SCENE_INFO|ReverseAttack", "BattleStateSystem|battleMapIndex", "ff9|w_friendlyBattles", "FF9StateBattleSystem|cur_cmd",
             "UIManager|Battle", "BattleHUD|ReadyQueue", "BattleHUD|InputFinishList",
             "Memoria.BattleUnit|Id", "Memoria.BattleUnit|IsPlayer", "Memoria.BattleUnit|IsTargetable", "Memoria.BattleUnit|IsDisappear", "Memoria.BattleUnit|Name",
             "Memoria.BattleUnit|Level", "Memoria.BattleUnit|Will", "Memoria.BattleUnit|CurrentHp", "Memoria.BattleUnit|MaximumHp", "Memoria.BattleUnit|CurrentMp",
             "Memoria.BattleUnit|Strength", "Memoria.BattleUnit|Magic", "Memoria.BattleUnit|WeaponPower", "Memoria.BattleUnit|Dexterity", "Memoria.BattleUnit|Row", "Memoria.BattleUnit|HasLongRangeWeapon", "Memoria.BattleUnit|Data", "BTL_DATA|weapon", "Memoria.Data.ItemAttack|Ref", "Memoria.BattleUnit|PhysicalDefence", "Memoria.BattleUnit|MagicDefence",
+            "Memoria.BattleUnit|IsLevitate", "Memoria.BattleUnit|IsZombie", "Memoria.BattleUnit|IsHealingRod",
             "Memoria.BattleUnit|HasTrance", "Memoria.BattleUnit|Trance", "Memoria.BattleUnit|Player", "Memoria.BattleUnit|Enemy",
             "Memoria.BattleUnit|WeakElement", "Memoria.BattleUnit|AbsorbElement", "Memoria.BattleUnit|GuardElement", "Memoria.BattleUnit|HalfElement", "Memoria.BattleUnit|WeaponElement",
             "Memoria.BattleUnit|ResistStatus", "Memoria.BattleUnit|CurrentStatus", "Memoria.BattleUnit|PermanentStatus",
@@ -163,7 +164,9 @@ namespace FF9Companion
             "PLAYER|PresetId", "PLAYER|mpCostFactor", "battle|GARNET_SUMMON_FLAG", "PLAYER|saExtended", "FF9StateGlobal|GetPlayer",
             "Memoria.Database.CharacterCommands|CommandSets", "Memoria.Data.CharacterCommandSet|Regular",
             "FF9.ff9abil|_FF9Abil_PaData", "Memoria.Data.CharacterAbility|Id", "Memoria.Data.CharacterAbility|IsPassive", "FF9.ff9abil|GetActionAbility",
-            "AA_DATA|Ref", "AA_DATA|MP", "AA_DATA|Info", "AA_DATA|Category", "AA_DATA|Type", "BTL_REF|ScriptId", "BTL_REF|Power", "BTL_REF|Elements", "BattleCommandInfo|DefaultAlly",
+            "AA_DATA|Ref", "AA_DATA|MP", "AA_DATA|Info", "AA_DATA|Category", "AA_DATA|Type", "BTL_REF|ScriptId", "BTL_REF|Power", "BTL_REF|Elements", "BattleCommandInfo|DefaultAlly", "BattleCommandInfo|Target",
+            "FF9BattleDB|MagicSwordData", "Memoria.Data.BattleMagicSwordSet|Supporter", "Memoria.Data.BattleMagicSwordSet|Beneficiary", "Memoria.Data.BattleMagicSwordSet|BaseAbilities",
+            "Memoria.Data.BattleMagicSwordSet|UnlockedAbilities", "Memoria.Data.BattleMagicSwordSet|SupporterBlockingStatus", "Memoria.Data.BattleMagicSwordSet|BeneficiaryBlockingStatus",
             "Memoria.Configuration+Hacks|StealingAlwaysWorks", Text + "|CardName",
         };
 

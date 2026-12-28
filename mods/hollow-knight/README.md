@@ -2,7 +2,7 @@
 
 A DroidDeck bottom-screen companion for the Steam version (app 367520). Not for Silksong.
 
-**Status: not yet run on the Thor.** Tested on a Mac only: the page with made-up messages, the game part compiled against the real game files and its rules tested without the game.
+**Status: 0.1.0, first run on the Thor on 2026-12-28.** The mod loads, and the map, position, masks, soul, Geo and shade matched the game, at the same frame rate as without it. Picking up Geo, real charms, a bench save and long sessions are not tested yet.
 
 ## What it shows
 

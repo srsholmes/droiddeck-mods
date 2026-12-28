@@ -188,7 +188,7 @@ function Told({ member, job }: { member: Member; job: number }) {
         <ul className="flex flex-wrap gap-x-4 font-bold leading-[22px]">
           {known.map((n) => (
             <li key={n.job} className="whitespace-nowrap">
-              {placeName(member, n.job, names)} {n.has} of {n.level}
+              {placeName(member, n.job, names)} level {n.has} of {n.level}
             </li>
           ))}
           {rest > 0 && (

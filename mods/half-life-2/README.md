@@ -2,7 +2,7 @@
 
 A page for the bottom screen while you play Half-Life 2 (Steam) in DroidDeck. There is no mod in the game.
 
-**Status: 0.1.1 ran on the Thor on 28 December 2026, in Water Hazard; 0.1.3 has not yet.** Not tested yet: walking into the next area, finding a cache, Episodes, long sessions. What to check: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.1 ran on the Thor on 28 December 2026, in Water Hazard; 0.1.3 has not yet.** Not tested yet: walking into the next area, finding a cache, Episodes, long sessions.
 
 ## What it shows
 
@@ -13,7 +13,7 @@ Health and ammo can be up to four seconds old: asking the game for them costs on
 
 ## What it cannot show
 
-Suit armour, suit power and which guns you own: the game does not print them. It cannot switch weapons. A plugin could do all that, but would have to pass the check that guards Steam's anti-cheat servers, so it is not used. See [docs/plan.md](docs/plan.md).
+Suit armour, suit power and which guns you own: the game does not print them. It cannot switch weapons. A plugin could do all that, but would have to pass the check that guards Steam's anti-cheat servers, so it is not used.
 
 Crowbar, gravity gun and bugbait all show as "No gun in hand", because the game only tells what ammo a weapon takes. Kinds of ammo you have never carried stay blank.
 
@@ -24,7 +24,7 @@ Crowbar, gravity gun and bugbait all show as "No gun in hand", because the game 
 
 ## Install
 
-1. Back up your saves: [docs/device-test.md](docs/device-test.md), step 1.
+1. Back up your saves: copy the folder `hl2/save` out of the game's folder. If you have a `hl2_complete/cfg/game.cfg` of your own, copy that too: the companion puts one there.
 2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
    ```sh
@@ -37,6 +37,10 @@ Crowbar, gravity gun and bugbait all show as "No gun in hand", because the game 
 4. Start the game from DroidDeck and load a save.
 
 To update, do steps 2 and 3 again.
+
+## If something fails
+
+Open an issue with a picture of the page and the end of `hl2/console.log`, taken before the next start, which empties it. Remove your player name and Steam id from it first.
 
 ## Undo
 
@@ -52,4 +56,4 @@ The game starts with `-g15 -condebug -conclearlog +exec ddc_start.cfg`. A small 
 - `src/art/` reads pictures and fonts from your own install
 - `game/cfg/` is the console script; how often it runs is set in `ddc_start.cfg`
 
-Licences: [NOTICES.md](NOTICES.md). Plan: [docs/plan.md](docs/plan.md).
+Licences: [NOTICES.md](NOTICES.md).

@@ -93,7 +93,7 @@ static int degrees(float r) { int d = (int)lroundf(r * 57.29578f) % 360; return 
 #define PED_MAX 0xC00
 static uint8_t ped[PED_MAX];
 static uint32_t ped_need(void) {
-    int far[] = { L->ped_health + 4, L->ped_armour + 4, L->ped_vehicle + 8, L->ped_in_vehicle + 4, L->ped_slot + 1, L->ped_wanted + 8, L->entity_pos + 12, L->ped_weapons + L->weapon_count * L->weapon_size, 0x60 }, n = 0;
+    int far[] = { L->ped_health + 4, L->ped_armour + 4, L->ped_max_health + 4, L->ped_vehicle + 8, L->ped_in_vehicle + 4, L->ped_slot + 1, L->ped_wanted + 8, L->entity_pos + 12, L->ped_weapons + L->weapon_count * L->weapon_size, 0x60 }, n = 0;
     for (size_t i = 0; i < sizeof far / sizeof *far; i++) if (far[i] > n) n = far[i];
     return n > PED_MAX ? PED_MAX : (uint32_t)n;
 }
@@ -151,7 +151,9 @@ static int player(void) {
 #define NEXT (k++ ? "," : "")
     if (L->ped_health >= 0) { float h = gf(ped + L->ped_health); if (isfinite(h) && h > -1000 && h < 2000) put(&b, "%s\"health\":%d", NEXT, h <= 0 ? 0 : h < 1 ? 1 : (int)h); }
     if (L->ped_armour >= 0) { float h = gf(ped + L->ped_armour); if (isfinite(h) && h > -1 && h < 2000) put(&b, "%s\"armour\":%d", NEXT, h <= 0 ? 0 : (int)h); }
-    if (L->player_max_health > 0 && info[L->player_max_health]) put(&b, "%s\"maxHealth\":%u", NEXT, info[L->player_max_health]);
+    float most = L->ped_max_health > 0 ? gf(ped + L->ped_max_health) : 0;
+    if (isfinite(most) && most >= 1 && most < 2000) put(&b, "%s\"maxHealth\":%d", NEXT, (int)most);
+    else if (L->player_max_health > 0 && info[L->player_max_health]) put(&b, "%s\"maxHealth\":%u", NEXT, info[L->player_max_health]);
     if (L->player_max_armour > 0 && info[L->player_max_armour]) put(&b, "%s\"maxArmour\":%u", NEXT, info[L->player_max_armour]);
     if (L->player_money >= 0) put(&b, "%s\"money\":%d", NEXT, (int32_t)g32(info + L->player_money));
     if (L->player_wanted >= 0 || L->ped_wanted) {
@@ -221,9 +223,10 @@ static int blips(void) {
 }
 
 /* ------------------------------------------------------------------ what is left to collect */
+static int tags_wait; /* places were found this time and there are more to look up: the next look comes sooner */
 static int tag_left(int count, const uint8_t *tags, Buf *b, int *items) { /* how many, -1: not known yet */
     static struct { uint64_t of; int16_t at[3]; } where[128];
-    int left = 0, known = 1, ask = 8; /* they never move: each is looked up once, a few per round */
+    int left = 0, known = 1, ask = 8, news = 0; /* they never move: each is looked up once, a few per round */
     for (int i = 0; i < count; i++) {
         uint64_t e = g64(tags + i * L->tag_size);
         uint8_t raw[0x80];
@@ -233,12 +236,13 @@ static int tag_left(int count, const uint8_t *tags, Buf *b, int *items) { /* how
             if (!ask) { known = 0; continue; }
             ask--;
             if (!mem_read(e, raw, sizeof raw) || !spot(raw, sizeof raw, &s)) { known = 0; continue; }
-            where[i].of = e, where[i].at[0] = (int16_t)s.x, where[i].at[1] = (int16_t)s.y, where[i].at[2] = (int16_t)s.z;
+            news = 1, where[i].of = e, where[i].at[0] = (int16_t)s.x, where[i].at[1] = (int16_t)s.y, where[i].at[2] = (int16_t)s.z;
         }
         if (tags[i * L->tag_size + 8] > L->tag_done) continue;
         left++;
         put(b, "%s[%d,%d,%d]", (*items)++ ? "," : "", where[i].at[0], where[i].at[1], where[i].at[2]);
     }
+    tags_wait = !known && news;
     return known ? left : -1;
 }
 /* An i32 of its own; -1: not known */
@@ -249,6 +253,7 @@ static int own_number(int field) {
 static int collect(void) {
     static uint8_t picks[700 * 0x28], tags[128 * 0x10];
     int have_picks = 0, ntags = 0, n = 0;
+    tags_wait = 0;
     uint8_t v[4];
     if (has(F_PICKUPS) && L->pickup_size > 0 && L->pickup_count * L->pickup_size <= (int)sizeof picks) {
         if (!mem_read(global(F_PICKUPS), picks, (uint32_t)(L->pickup_count * L->pickup_size))) return 0;
@@ -347,7 +352,7 @@ static void tick(void) {
     int first = !seen_player;
     seen_player = 1;
     if (first || now - blips_at >= BLIPS_MS) blips_at = now, part(BLIPS, blips, "\"list\":[]");
-    if (first || now - collect_at >= COLLECT_MS) collect_at = now, part(COLLECT, collect, "\"groups\":[]");
+    if (first || now - collect_at >= (tags_wait ? PLAYER_MS : COLLECT_MS)) collect_at = now, part(COLLECT, collect, "\"groups\":[]");
     if (first && topic[BLIPS].body) plat_log("blips: {%.*s}", (int)(topic[BLIPS].n > 400 ? 400 : topic[BLIPS].n), topic[BLIPS].body);
     if (first && topic[COLLECT].body) plat_log("collect: {%.*s}", (int)(topic[COLLECT].n > 200 ? 200 : topic[COLLECT].n), topic[COLLECT].body);
     stage("playing", NULL);

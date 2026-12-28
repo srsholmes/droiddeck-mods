@@ -85,7 +85,9 @@ function Next({ run, plan }: { run: Run; plan: DoorPlan | undefined }) {
         <span className="truncate text-lg">{target.names[0]}</span>
       </p>
     );
-  return <p className="outlined min-w-0 truncate text-lg text-muted">{run.noHitKills ? `${run.noHitKills} kills without a hit` : levelName(run.biome, hints)}</p>;
+  return (
+    <p className="outlined min-w-0 truncate text-lg text-muted">{run.noHitKills ? `${run.noHitKills} kills without a hit` : levelName(run.biome, hints)}</p>
+  );
 }
 
 const EXTRAS: Partial<Record<Item["slot"], string>> = { aspect: "Aspect", backpack: "Backpack", amulet: "Amulet" };

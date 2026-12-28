@@ -39,4 +39,5 @@ export function roomMark(type: string | undefined, seen = true): RoomMark | unde
 
 /** Passages that the game names after something else than where all their ways lead. The name we get would give that away. */
 const TELLING = new Set(["Clock Tower, Forgotten Sepulcher", "Defiled Necropolis", "The Crown"]);
-export const levelName = (biome: string | undefined, hints: boolean): string | undefined => (!hints && biome !== undefined && TELLING.has(biome) ? undefined : biome);
+export const levelName = (biome: string | undefined, hints: boolean): string | undefined =>
+  !hints && biome !== undefined && TELLING.has(biome) ? undefined : biome;

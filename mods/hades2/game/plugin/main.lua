@@ -1,7 +1,7 @@
 -- Hades II companion for DroidDeck: sends what is happening in the run to the page on the bottom screen.
 -- It only reads the game's tables. Messages: packages/hades/src/protocol.ts in the companion's repository. MIT licence.
 
-local VERSION = "0.1.4"
+local VERSION = "0.1.5"
 local TESTED_BUILD = "25481925" -- Steam build the field names were read from
 local HOST, PORT = "127.0.0.1", tonumber(os.getenv("DROIDDECK_COMPANION_PORT") or "") or 27452
 local TOKEN = os.getenv("DROIDDECK_COMPANION_TOKEN")
@@ -465,7 +465,10 @@ end
 
 -- The boss at the end of each region (room set). Only one the player has stood before is named, so nobody is given away.
 local BOSSES = { F = "Hecate", G = "Scylla", H = "InfestedCerberus", I = "Chronos", N = "Polyphemus", O = "Eris", P = "Prometheus", Q = "TyphonHead" }
-local function nextBoss(biome)
+-- Once the fight is won there is no next one in this region.
+local function nextBoss(biome, room)
+	local where, fight = tostring(room.Name), type(room.Encounter) == "table" and room.Encounter or {}
+	if where:match("_PostBoss") or where:match("_Boss%d") and (fight.Completed or fight.BossKillPresentation) then return nil end
 	local entered = G().GameState and G().GameState.RoomsEntered
 	if not entered or not BOSSES[biome] then return nil end
 	return (entered[biome .. "_Boss01"] or entered[biome .. "_Boss02"]) and BOSSES[biome] or nil
@@ -510,7 +513,7 @@ local function readRun()
 		lives = lives, maxLives = whole(hero.MaxLastStands),
 		gold = whole(g.GameState and g.GameState.Resources and g.GameState.Resources.Money),
 		biome = biome, biomeName = biome and name("Biome" .. biome) or nil,
-		nextBoss = biome and nextBoss(biome) or nil,
+		nextBoss = biome and nextBoss(biome, room) or nil,
 		depth = whole(run.RunDepthCache), room = room.Name,
 		weapon = weapon, weaponName = name(weapon),
 		aspect = aspect and aspect.Name or nil, aspectName = aspect and name(aspect.Name) or nil,
@@ -543,6 +546,8 @@ local function readExit(id, door, hideAll)
 	local kind, override = room.ChosenRewardType, room.RewardPreviewOverride
 	local arrow = door.DefaultRewardPreviewOverride -- drawn on ways out that lead on, instead of a reward
 	local here = g.RoomData and g.RoomData[g.CurrentRun.CurrentRoom.Name]
+	-- The curse that hides rewards leaves what the game draws instead of one.
+	local covered = hideAll and not override and not room.NextRoomSet and not (arrow and here and here.UseDefaultRewardPreview)
 	-- In Ephyra the way back and the side rooms are plain doors: no preview, but no question mark either.
 	local way = (where == "N_Hub" or door.ReturnToPreviousRoomName == "N_Hub") and "city" or door.ReturnToPreviousRoom and "back" or where:match("^N_Sub") and "side" or nil
 	if where:match("^Chaos_") then
@@ -553,7 +558,7 @@ local function readExit(id, door, hideAll)
 		exit.kind = way
 	elseif way and (door.HideRewardPreview or room.HideRewardPreview) then
 		exit.kind = way
-	elseif door.HideRewardPreview or room.HideRewardPreview or hideAll then
+	elseif door.HideRewardPreview or room.HideRewardPreview or covered then
 		exit.hidden, exit.kind = true, nil
 	elseif arrow and (here and here.UseDefaultRewardPreview or kind == nil and not override and not room.NextRoomSet and not room.CageRewards) then
 		exit.kind = exit.kind or "exit"

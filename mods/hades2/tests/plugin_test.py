@@ -83,6 +83,15 @@ def test_next_boss_only_when_met(game):
     unmet = last(game("run() take('ZeusB')", 1), "run")
     assert unmet["biome"] == "N" and "nextBoss" not in unmet, unmet
     assert last(game("GameState.RoomsEntered = { N_Boss01 = 1 }", 1), "run")["nextBoss"] == "Polyphemus"
+    assert last(game('room("N_Boss01")', 1), "run")["nextBoss"] == "Polyphemus", "the fight is still to come"
+    dying = last(game("CurrentRun.CurrentRoom.Encounter.BossKillPresentation = true", 1), "run")
+    assert "nextBoss" not in dying, dying
+    game("CurrentRun.CurrentRoom.Encounter = { Completed = true }", 1)
+    beaten = last(game("CurrentRun.Hero.Health = 49", 1), "run")
+    assert "nextBoss" not in beaten, beaten
+    after = last(game('room("N_PostBoss01")', 1), "run")
+    assert "nextBoss" not in after, after
+    game('room("A_Room", "Boon")', 1)
 
 
 def test_doors(game):
@@ -125,6 +134,22 @@ def test_doors_without_a_plain_reward(game):
     assert (boss["kind"], boss["name"]) == ("boss", "The MixerFBoss"), boss
     met = last(game("GameState.UseRecord.TrialUpgrade = 1", 1), "doors")["exits"][0]
     assert met["god"] == "Chaos", met
+    # The curse that hides rewards: the game still draws what is no reward, such as the countdown, the shop before the boss and the way on.
+    game("REAL_VALUE, HasHeroTraitValue = HasHeroTraitValue, function(key) return key == 'HiddenRoomReward' end")
+    cursed = last(game('''MapState.OfferedExitDoors = {
+        [1] = { ObjectId = 1, Room = { Name = "I_Combat01", ChosenRewardType = "ClockworkGoal", RewardPreviewOverride = "ClockworkCountdown3" } },
+        [2] = { ObjectId = 2, Room = { Name = "I_PreBoss01", ChosenRewardType = "Shop", RewardPreviewOverride = "ShopPreview" } },
+        [3] = { ObjectId = 3, Room = { Name = "F_PostBoss01", NextRoomSet = { "G" } } },
+        [4] = { ObjectId = 4, Room = { Name = "N_Combat01", ChosenRewardType = "WeaponUpgrade" } },
+        [5] = { ObjectId = 5, HideRewardPreview = true, Room = { Name = "I_Combat02", RewardPreviewOverride = "ClockworkCountdown2" } } }''', 1), "doors")["exits"]
+    assert [(e.get("kind"), e.get("reward"), e.get("name"), e.get("hidden")) for e in cursed] == [
+        (None, "ClockworkCountdown3", None, None), ("shop", None, None, None), ("exit", None, "The BiomeG", None),
+        (None, None, None, True), (None, None, None, True)], cursed
+    game('room("A_Arrows") MapState.OfferedExitDoors = {}', 1)
+    arrow = last(game('''CurrentRun.CurrentRoom.ExitsUnlocked = true
+        MapState.OfferedExitDoors = { [1] = { ObjectId = 1, DefaultRewardPreviewOverride = "Arrow", Room = { Name = "Q_X", ChosenRewardType = "WeaponUpgrade" } } }''', 1), "doors")["exits"]
+    assert [(e.get("kind"), e.get("hidden")) for e in arrow] == [("exit", None)], arrow
+    game('HasHeroTraitValue = REAL_VALUE room("A_Room", "Boon")')
     game("MapState.OfferedExitDoors = {}", 1)
 
 

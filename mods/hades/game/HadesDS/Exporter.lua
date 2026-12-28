@@ -465,6 +465,9 @@ local FURIES = { A_Boss01 = { "BossHarpy1", "Harpy" }, A_Boss02 = { "BossHarpy2"
 local ONLY = { Asphodel = { "BossHydra", "HydraHeadImmortal" }, Elysium = { "BossTheseusAndMinotaur", "Theseus" }, Styx = { "BossHades", "Hades" } }
 
 local function nextBoss(room)
+	-- Once the fight is won there is no next one in this region.
+	local where, fight = tostring(room.Name), room.Encounter or {}
+	if where:find("_PostBoss") or where:find("_Boss%d") and (fight.Completed or fight.BossKillPresentation) then return nil end
 	local seen = GameState.EncountersOccurredCache or {}
 	local only = ONLY[room.RoomSetName]
 	if only then return (seen[only[1]] or 0) > 0 and only[2] or nil end

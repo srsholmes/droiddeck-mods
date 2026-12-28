@@ -390,6 +390,27 @@ for region, fight in pairs({ Elysium = { "BossTheseusAndMinotaur", "Theseus" }, 
 	GameState.EncountersOccurredCache[fight[1]] = 1
 	has(E.newest("run", after(0.6)), '"nextBoss":"' .. fight[2] .. '"')
 end
+-- A boss is next until beaten: not while she dies, not when the fight is over, not in the room after it.
+local room = CurrentRun.CurrentRoom
+local usual, encounter = room.Name, room.Encounter
+local function noneNext()
+	CurrentRun.Money = CurrentRun.Money + 1 -- so that a line is sent in any case
+	lacks(assert(E.newest("run", after(0.6))), "nextBoss")
+end
+for _, place in ipairs({ { "Asphodel", "B", "HydraHeadImmortal" }, { "Elysium", "C", "Theseus" }, { "Styx", "D", "Hades" } }) do
+	local named = '"nextBoss":"' .. place[3] .. '"'
+	room.RoomSetName, room.Name, room.Encounter = place[1], place[2] .. "_MiniBoss01", { Completed = true }
+	has(E.newest("run", after(0.6)), named, "a lesser boss is not the one")
+	room.Name, room.Encounter = place[2] .. "_Boss01", { Completed = false }
+	has(E.newest("run", after(0.6)), named, "the fight is still to come")
+	room.Encounter.BossKillPresentation = true
+	noneNext()
+	room.Encounter = { Completed = true }
+	noneNext()
+	room.Name, room.Encounter = place[2] .. "_PostBoss01", nil
+	noneNext()
+end
+room.Name, room.Encounter = usual, encounter
 CurrentRun.CurrentRoom.RoomSetName = "Tartarus"
 lacks(E.newest("run", after(0.6)), "nextBoss")
 -- Which Fury it is shows when her door is open, and again only when she has been met.

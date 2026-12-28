@@ -1,6 +1,12 @@
 # Ori and the Will of the Wisps
 
-**Status: built and checked on the Mac only. It has never run in the game or on the Thor.** Try [docs/device-test.md](docs/device-test.md) first.
+Bottom-screen companion for the Steam version of the game (1057090).
+
+**Status: 0.1.1. Version 0.1.0 ran on the Thor on 28 December 2026** in a new game: the painted map opens with Ori on it, at 58 frames a second. 0.1.1 has not run there yet. Not tried in the game: other areas, shards, quests, a second save, long sessions.
+
+## Screenshots
+
+Still to be taken on the Thor, for `docs/screenshots/`: `map.png` (the painted map with Ori), `ori.png` (buttons and shards) and `quests.png`.
 
 ## What it shows
 
@@ -15,13 +21,26 @@ It only reads. It changes nothing in the game, your save or your achievements. I
 
 ## Needs
 
+- DroidDeck on a handheld with two screens, such as the AYN Thor.
 - The Steam version of the game (app 1057090). Made for build 5845748; another version is said on the page.
+- No mod loader. Another mod that also needs `version.dll` cannot be used together with this one.
 - About 85 MB beside the game for its pictures: the companion copies the few it needs out of the game's own files, one map at a time as you reach new areas. None are in this package.
 
 ## Install
 
-1. Import the `.ddcompanion` file in DroidDeck and turn it on for Ori and the Will of the Wisps.
-2. Start the game as always. The first pictures should follow within a minute of loading a save; until then the rooms are drawn as plain shapes.
+1. Back up your save: [docs/device-test.md](docs/device-test.md), step 1.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- ori-wotw
+   ```
+
+   No terminal? Download [ori-wotw.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/ori-wotw.ddcompanion) on the handheld.
+
+3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Ori and the Will of the Wisps.
+4. Start the game and load a save. The first pictures follow within a minute; until then the rooms are drawn as plain shapes.
+
+To update, do steps 2 and 3 again.
 
 ## Undo
 
@@ -40,4 +59,4 @@ mkdir -p game-files/ori-wotw-companion
 bun scripts/render.ts <folder for the pictures>
 ```
 
-The game part is built by `game-src/build.sh` and needs llvm-mingw. `src/game-side.test.ts` runs its reading code against a made-up game and notices a forgotten build. How it works and why: [docs/plan.md](docs/plan.md).
+The game part is built by `game-src/build.sh` and needs llvm-mingw. `src/game-side.test.ts` runs its reading code against a made-up game, its `main.c` against made-up failures, and notices a forgotten build. How it works and why: [docs/plan.md](docs/plan.md).

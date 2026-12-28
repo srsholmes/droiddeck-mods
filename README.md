@@ -8,6 +8,7 @@ Bottom-screen companions for PC games running in [DroidDeck](https://github.com/
 <!-- prettier-ignore-start -->
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
+| `mods/ori-wotw` | Ori and the Will of the Wisps | the painted map always open, what is left nearby, buttons, shards, quests | 0.1.0 yes, 58 fps |
 <!-- prettier-ignore-end -->
 
 Each has `docs/device-test.md` with how to install, check and undo it.

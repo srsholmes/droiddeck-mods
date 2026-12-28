@@ -11,3 +11,4 @@
 {"wait": 300}
 {"t":"battle","v":1,"session":"battle-won","seq":10,"active":false,"foes":[],"friends":[]}
 {"t":"scene","v":1,"session":"battle-won","seq":11,"at":"field"}
+{"tap":"Hints are off"}

@@ -56,10 +56,12 @@ export function warnings(r: Reading): string[] {
   return out;
 }
 
-/** The enemy to show: the tapped one while it stands, else a big one, its parts in the order of the tips, else the one with the most health. */
-export function target(foes: readonly Foe[], tapped?: number): Foe | undefined {
+/** The enemy to show: the tapped one while it stands, without hints else the first in the game's own order, with them a big one, its parts in the order of the tips, else the one with the most health. */
+export function target(foes: readonly Foe[], tapped?: number, hints = true): Foe | undefined {
   const by = (f: Foe) => (BIG.has(f.id) ? 1e6 : 0) - (LAST.has(f.id) ? 5e5 : 0) + f.hp;
-  return foes.find((f) => f.slot === tapped) ?? [...foes].sort((a, b) => by(b) - by(a) || a.slot - b.slot)[0];
+  const chosen = foes.find((f) => f.slot === tapped);
+  if (chosen || !hints) return chosen ?? [...foes].sort((a, b) => a.slot - b.slot)[0];
+  return [...foes].sort((a, b) => by(b) - by(a) || a.slot - b.slot)[0];
 }
 
 /** What a tech does to an enemy, by the power in the game's table: 0 nothing, less than 0 it heals. */

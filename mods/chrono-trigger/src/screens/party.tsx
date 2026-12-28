@@ -3,6 +3,8 @@ import type { Tables } from "../art/tables.ts";
 import { HEROES } from "../data/heroes.ts";
 import { nextTech, secret, together, type Known } from "../logic/techs.ts";
 import { usePicture, Window } from "../parts/art.tsx";
+import { HintsOff } from "../parts/hints.tsx";
+import { useSettings } from "../parts/settings.ts";
 import type { protocol } from "../protocol.ts";
 
 type Member = TopicData<typeof protocol, "party">["members"][number];
@@ -22,6 +24,7 @@ export function PartyScreen({
   known: Known;
   names: ReadonlyMap<number, string>;
 }) {
+  const { hints } = useSettings();
   const front = members.filter((m) => m.front);
   const joint =
     tables &&
@@ -36,17 +39,17 @@ export function PartyScreen({
     <main className="stage absolute inset-0 flex flex-col overflow-hidden">
       <div className="flex min-h-0 flex-1">
         {front.map((m) => (
-          <Hero key={m.id} hero={m} story={story} tables={tables} name={names.get(m.id)!} />
+          <Hero key={m.id} hints={hints} hero={m} story={story} tables={tables} name={names.get(m.id)!} />
         ))}
       </div>
-      {joint && joint.total > 0 && (
+      {joint && (hints ? joint.total > 0 : joint.ready.length > 0) && (
         <Window className="m-2 mt-1.5 px-2 pb-0.5">
           <p>
             <span className="soft">Together: </span>
             {joint.ready.length ? joint.ready.map((t) => t.name ?? "a tech").join(", ") : "nothing yet"}
           </p>
-          {joint.next && untold && <p className="soft text-[17px] leading-[20px]">More with the story</p>}
-          {joint.next && !untold && (
+          {hints && joint.next && untold && <p className="soft text-[17px] leading-[20px]">More with the story</p>}
+          {hints && joint.next && !untold && (
             <p className="soft text-[17px] leading-[20px]">
               Next: {joint.next.tech.name ?? "a tech"}, when{" "}
               {joint.next.lacks
@@ -57,17 +60,20 @@ export function PartyScreen({
                 .join(" and ")}
             </p>
           )}
-          {!joint.next && <p className="text-[17px] leading-[20px] text-[rgb(var(--green))]">✓ All of them learned</p>}
+          {hints && !joint.next && <p className="text-[17px] leading-[20px] text-[rgb(var(--green))]">✓ All of them learned</p>}
         </Window>
       )}
+      {!hints && <HintsOff className="mx-3" />}
     </main>
   );
 }
 
-function Hero({ hero, story, name, tables }: { hero: Member; story: number; name: string; tables: Tables | undefined }) {
+function Hero({ hints, hero, story, name, tables }: { hints: boolean; hero: Member; story: number; name: string; tables: Tables | undefined }) {
   const painted = usePicture(`figure:${hero.id}`);
   const next = nextTech(hero.id, hero.techs);
   const untold = next && secret(hero.id, next.nth, hero.techs, story);
+  /* the last one learned, by the game's own order */
+  const last = tables?.techs.find((t) => t.by.length === 1 && t.by[0]!.hero === hero.id && t.by[0]!.needs === hero.techs);
   const tech = next && tables?.techs.find((t) => t.by.length === 1 && t.by[0]!.hero === hero.id && t.by[0]!.needs === next.nth);
   return (
     <section className="hero" style={{ backgroundColor: HEROES[hero.id]!.colour }}>
@@ -90,7 +96,12 @@ function Hero({ hero, story, name, tables }: { hero: Member; story: number; name
           <span className="soft">Lv {hero.level}</span>
         </p>
         <p className="mt-0.5 text-[17px] leading-[19px]">
-          {next ? (
+          {!hints ? (
+            <>
+              <span className="soft">{hero.techs === 0 ? "No techs yet" : `${hero.techs} ${hero.techs === 1 ? "tech" : "techs"} known`}</span>
+              {last?.name && <span className="block">{last.name}</span>}
+            </>
+          ) : next ? (
             <>
               <span className="soft">Next: </span>
               {untold ? `tech ${next.nth}` : (tech?.name ?? `tech ${next.nth}`)}

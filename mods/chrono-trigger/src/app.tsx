@@ -68,7 +68,7 @@ export function App() {
             <StateScreen title="No party yet" text="Load a save and they will be here." />
           )
         ) : (
-          <JourneyScreen save={save} room={place?.room} tables={tables} names={names} />
+          <JourneyScreen save={save} room={place?.room} tables={tables} front={party?.members.filter((m) => m.front) ?? []} names={names} />
         )}
       </div>
       {silent && (

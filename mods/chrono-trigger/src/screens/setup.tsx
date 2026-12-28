@@ -15,7 +15,7 @@ const STEPS = [
 ] as const;
 const MARK = { waiting: ["…", "Not yet", "text-muted"], ok: ["✓", "Works", "text-[rgb(var(--green))]"], failed: ["!", "Failed", "text-danger"] } as const;
 
-/** How far the reading got, in the order it happens, and the two settings. The same lines are in CTDS/CTDS.log. */
+/** How far the reading got, in the order it happens, and the settings. The same lines are in CTDS/CTDS.log. */
 export function SetupScreen({ steps, art, hello }: { steps: Data<"steps">; art: Data<"art">; hello: Data<"hello"> }) {
   const loading = useArtState();
   const settings = useSettings();
@@ -46,14 +46,34 @@ export function SetupScreen({ steps, art, hello }: { steps: Data<"steps">; art: 
           {hello && `, version ${hello.exporter}`}
         </p>
       </Window>
-      <div className="relative flex gap-2">
-        <Switch on={settings.health} onTap={() => change({ health: !settings.health })}>
-          Always show enemy HP
-        </Switch>
-        <Switch on={settings.ahead} onTap={() => change({ ahead: !settings.ahead })}>
-          Always say where to go next
-        </Switch>
-      </div>
+      <Window className="flex shrink-0 items-center gap-3 px-2 py-0.5">
+        <p className="min-w-0 flex-1 text-[17px] leading-[19px]">
+          <b className="block text-[21px] leading-[24px]">Hints</b>
+          <span className="soft">
+            Add weaknesses, the best tech and tips to fights; chests, closing places and where to go to Journey; techs to come to Party.
+          </span>
+        </p>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={settings.hints}
+          aria-label="Hints"
+          onClick={() => change({ hints: !settings.hints })}
+          className={`h-12 w-16 shrink-0 border-2 text-[21px] ${settings.hints ? "border-[rgb(var(--green))] text-[rgb(var(--green))]" : "border-[#8d9aa6]"}`}
+        >
+          {settings.hints ? "On" : "Off"}
+        </button>
+      </Window>
+      {settings.hints && (
+        <div className="relative flex gap-2">
+          <Switch on={settings.health} onTap={() => change({ health: !settings.health })}>
+            Always show enemy HP
+          </Switch>
+          <Switch on={settings.ahead} onTap={() => change({ ahead: !settings.ahead })}>
+            Always say where to go next
+          </Switch>
+        </div>
+      )}
     </main>
   );
 }

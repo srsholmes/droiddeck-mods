@@ -3,6 +3,8 @@ import type { Tables } from "../art/tables.ts";
 import { ERAS } from "../data/story.ts";
 import { atPlace, closing, here, heroNames, leftBehind, next, places, sideStories } from "../logic/places.ts";
 import { Window } from "../parts/art.tsx";
+import { Heroes } from "../parts/heroes.tsx";
+import { HintsOff } from "../parts/hints.tsx";
 import { Painting } from "../parts/painting.tsx";
 import { useSettings } from "../parts/settings.ts";
 
@@ -13,25 +15,27 @@ export function JourneyScreen({
   save,
   room: loaded,
   tables,
+  front,
   names,
 }: {
   save: { story: number; flags: string } | undefined;
   room: number | undefined;
   tables: Tables | undefined;
+  front: Parameters<typeof Heroes>[0]["heroes"];
   names: ReadonlyMap<number, string>;
 }) {
-  const { ahead } = useSettings();
+  const { hints, ahead } = useSettings();
   const room = atPlace(loaded);
   /* the step that was asked for: the one after it is folded again */
   const [asked, ask] = useState<number>();
   const { story = 0, flags = "" } = save ?? {};
   const now = tables && save && room !== undefined ? here(tables, room, flags) : undefined;
   const all = tables && save ? places(tables, flags) : undefined;
-  const soon = save && closing(all, story, now);
-  const behind = all ? leftBehind(all, story, now) : [];
-  const sides = save ? sideStories(story, flags) : [];
+  const soon = hints && save && closing(all, story, now);
+  const behind = hints && all ? leftBehind(all, story, now) : [];
+  const sides = hints && save ? sideStories(story, flags) : [];
   const open = sides.filter((s) => !s.done);
-  const to = save && next(story);
+  const to = hints && save && next(story);
   const era = now?.era ? ERAS[now.era] : undefined;
   return (
     <main className="absolute inset-0 flex flex-col overflow-hidden">
@@ -48,7 +52,7 @@ export function JourneyScreen({
         </h1>
         <i className="needle" />
         {now?.name && <h2 className="title text-[26px] leading-[29px]">{heroNames(now.name, names)}</h2>}
-        {now && now.chests > 0 && (
+        {hints && now && now.chests > 0 && (
           <p className="mt-0.5">
             {now.inPlace === 0 ? (
               <>
@@ -61,10 +65,16 @@ export function JourneyScreen({
             )}
           </p>
         )}
-        {now && now.chests === 0 && <p className="soft mt-0.5">No chests here</p>}
-        {room === undefined && <p className="soft">Walk into a place to see what is left there.</p>}
+        {hints && now && now.chests === 0 && <p className="soft mt-0.5">No chests here</p>}
+        {hints && room === undefined && <p className="soft">Walk into a place to see what is left there.</p>}
       </header>
       <div className="scroll relative flex max-h-[60%] shrink-0 flex-col gap-2 p-3 pt-1">
+        {!hints && (
+          <>
+            <HintsOff className="-mb-2" />
+            <Heroes heroes={front} names={names} />
+          </>
+        )}
         {behind.length > 0 && (
           <Window className="shrink-0 px-2 pb-0.5">
             <p className="soft text-[17px] leading-[20px]">Left behind</p>

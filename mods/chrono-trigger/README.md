@@ -2,23 +2,30 @@
 
 Bottom-screen companion for the Steam version of Chrono Trigger (613830).
 
-**Status: 0.1.4. 0.1.1 had its first run on the Thor on 2026-12-28; what 0.1.2 to 0.1.4 changed has only been tested on a Mac.** New in 0.1.4: going back to the title clears the last save from the screen, boss fights with several parts show the part to hit, and Party gives less away. In the run of 0.1.1, from a new game to the first fight, the place, era, chests, party, enemies and health matched the game, at the same frame rate as without it. Weaknesses, techs, later eras, bosses, saves from later in the story and long sessions are not tested yet.
+**Status: 0.1.4. 0.1.1 had its first run on the Thor on 2026-12-28; what 0.1.2 to 0.1.4 changed has only been tested on a Mac.** New in 0.1.4: going back to the title clears the last save from the screen, boss fights with several parts show the part to hit, and Party gives less away. In the run of 0.1.1, from a new game to the first fight, the place, era, chests, party, enemies and health matched the game, at the same frame rate as without it. Weaknesses, techs, later eras, bosses, saves from later in the story, long sessions and the **Hints** switch are not tested there yet.
 
 ## Screenshots
 
-<img src="docs/screenshots/both-screens.jpg" alt="Chrono Trigger on both screens: a fight above, the enemies and the advice below" width="480">
+<img src="docs/screenshots/both-screens.jpg" alt="Chrono Trigger on both screens: a fight above, the enemies and the advice below, with Hints on" width="480">
 
-<img src="docs/screenshots/journey.jpg" alt="Truce in 1000 A.D., with the chests left" width="400">
-<img src="docs/screenshots/party.jpg" alt="Crono, his health and his next tech" width="400">
+<img src="docs/screenshots/journey.jpg" alt="Truce in 1000 A.D., with the chests left, with Hints on" width="400">
+<img src="docs/screenshots/party.jpg" alt="Crono, his health and his next tech, with Hints on" width="400">
+
+All three pictures show what the page tells with **Hints** on.
 
 ## What it shows
 
-- **Battle** opens by itself: the monster, what it is weak to, what heals it, and the best tech your party has learned and can pay for right now, alone and together. It follows barriers that change. Bosses with a trick have a short "Tip"; tips are our words, the rest is the game's data.
-- **Journey:** the era and place, chests left here, places you left unfinished, and a warning before the story closes a place. "Where to next?" stays folded until you tap it. Once every era is open: the side stories.
-- **Party:** the three in front, what each learns next, and what they can do together.
-- **Setup:** which parts work, and why one doesn't.
+- **Battle** opens by itself: the monsters by name, and your party's HP and MP. Enemy HP shows when the game itself shows it.
+- **Journey:** the era and place you are in, and how the party is.
+- **Party:** the three in front, the techs they know, and what they can do together.
+- **Setup:** the switches, which parts work, and why one doesn't.
 
-Spoilers are off. Enemy HP shows only when the game itself shows it. Both can be changed on the Setup tab.
+**Hints** are off until you turn them on, on the Setup tab or by tapping "Hints are off". The choice is remembered. They add:
+
+- **Battle:** what the monster is weak to, what heals it, what Charm takes, and the best tech your party has learned and can pay for right now, alone and together. It follows barriers that change. Bosses with a trick have a short "Tip"; tips are our words, the rest is the game's data.
+- **Journey:** chests left here, places you left unfinished, and a warning before the story closes a place. "Where to next?" stays folded until you tap it. Once every era is open: the side stories.
+- **Party:** what each learns next, and the next tech together.
+- **Setup:** two more switches, to always show enemy HP and to always say where to go next.
 
 ## Limits
 

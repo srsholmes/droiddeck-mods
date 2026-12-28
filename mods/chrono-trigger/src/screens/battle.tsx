@@ -6,15 +6,17 @@ import { advise, canCharm, headline, label, read, target, warnings, type Battle,
 import type { Known } from "../logic/techs.ts";
 import { ElementIcon, Face, Pixels, usePicture, useTables, Window } from "../parts/art.tsx";
 import { Dial } from "../parts/dial.tsx";
+import { Heroes } from "../parts/heroes.tsx";
+import { HintsOff } from "../parts/hints.tsx";
 import { useSettings } from "../parts/settings.ts";
 
 /** The monster on the clock face, what hurts it, and who can do that now. */
 export function BattleScreen({ battle, met, known, names }: { battle: Battle; met: Seen["met"]; known: Known; names: ReadonlyMap<number, string> }) {
   const tables = useTables();
-  const { health } = useSettings();
+  const { hints, health } = useSettings();
   const [tapped, tap] = useState<number>();
   const { foes, friends } = battle;
-  const foe = target(foes, tapped);
+  const foe = target(foes, tapped, hints);
   if (!foe) return <Quiet title={met.length ? "They are beaten" : "A fight begins"} friends={friends} names={names} />;
 
   const several = foes.length > 1;
@@ -23,9 +25,9 @@ export function BattleScreen({ battle, met, known, names }: { battle: Battle; me
   const part = PARTS[foe.id];
   const reading = read(foe);
   const head = headline(reading);
-  const tip = TIPS[foe.id];
-  const charm = canCharm(friends, known) ? tables?.charms.get(foe.id) : undefined;
-  const notes = [...warnings(reading), ...(charm ? [`Charm: ${charm}`] : [])];
+  const tip = hints ? TIPS[foe.id] : undefined;
+  const charm = hints && canCharm(friends, known) ? tables?.charms.get(foe.id) : undefined;
+  const notes = hints ? [...warnings(reading), ...(charm ? [`Charm: ${charm}`] : [])] : [];
   return (
     <main className="stage absolute inset-0 flex flex-col overflow-hidden">
       <Dial className={several ? "-top-6 right-[-50px] h-[330px] w-[310px]" : "-top-7 left-[-18px] h-[330px] w-[310px]"} />
@@ -34,7 +36,7 @@ export function BattleScreen({ battle, met, known, names }: { battle: Battle; me
         {several ? (
           <>
             <div key={foe.slot} className="rise absolute bottom-1 right-[10px] flex w-[190px] items-end justify-center portrait:w-[170px]">
-              <Pixels name={`monster:${foe.id}`} max={upright ? [160, 130] : [180, tip ? 92 : 128]} className="monster" />
+              <Pixels name={`monster:${foe.id}`} max={upright ? [160, 130] : [180, tip || !hints ? 92 : 128]} className="monster" />
             </div>
             <div className="relative flex h-full flex-col gap-1.5 p-3 pb-1">
               <div className="flex items-start gap-2">
@@ -58,29 +60,29 @@ export function BattleScreen({ battle, met, known, names }: { battle: Battle; me
                   {part && <span className="block text-[21px] leading-[23px]">{part}</span>}
                 </h1>
               </div>
-              <Reads key={foe.slot} head={head} mark={foe.elements.join()} row />
+              {hints && <Reads key={foe.slot} head={head} mark={foe.elements.join()} row />}
               {notes.map((n) => (
                 <p key={n} className="max-w-[56%] text-[18px] leading-[21px]">
                   {n}
                 </p>
               ))}
-              <Health foe={foe} always={health} />
+              <Health foe={foe} always={hints && health} />
             </div>
           </>
         ) : (
           <>
             <div className="ground absolute bottom-0 left-[8px] h-[44px] w-[55%]" />
             <div key={foe.id} className="rise absolute bottom-3 left-[8px] flex h-full w-[55%] items-end justify-center">
-              <Pixels name={`monster:${foe.id}`} max={upright ? [200, 200] : [236, tip ? 156 : 196]} className="monster" />
+              <Pixels name={`monster:${foe.id}`} max={upright ? [200, 200] : [236, tip || !hints ? 156 : 196]} className="monster" />
             </div>
             <div className="flex h-full flex-col p-3 pb-1">
               <h1 className="title relative text-[30px] leading-[32px]">
                 {name}
                 {part && `, ${part}`}
               </h1>
-              <Health foe={foe} always={health} />
+              <Health foe={foe} always={hints && health} />
               <div className="relative mb-auto ml-auto mt-auto w-[45%] pl-2">
-                <Reads key={foe.slot} head={head} mark={foe.elements.join()} />
+                {hints && <Reads key={foe.slot} head={head} mark={foe.elements.join()} />}
                 {notes.map((n) => (
                   <p key={n} className="mt-1 text-[18px] leading-[21px]">
                     {n}
@@ -98,8 +100,17 @@ export function BattleScreen({ battle, met, known, names }: { battle: Battle; me
             <p className="text-[18px] leading-[21px]">{tip}</p>
           </Window>
         )}
-        <Do battle={battle} foe={foe} known={known} names={names} techs={tables?.techs} short={several || tip !== undefined} />
-        <Friends friends={friends} names={names} />
+        {hints ? (
+          <>
+            <Do battle={battle} foe={foe} known={known} names={names} techs={tables?.techs} short={several || tip !== undefined} />
+            <Friends friends={friends} names={names} />
+          </>
+        ) : (
+          <>
+            <HintsOff className="-mb-2" />
+            <Heroes heroes={friends} names={names} />
+          </>
+        )}
       </footer>
     </main>
   );

@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { checkBuilt, checkVersion } from "@mods/cli/testing";
 import { parseLine } from "@mods/kit";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { protocol } from "./protocol.ts";
@@ -177,8 +177,7 @@ describe("main.c takes back what it can no longer read", () => {
   });
 });
 
-test("game/version.dll was built from these sources", () => {
-  const hash = createHash("sha256");
-  for (const file of ["main.c", "reader.c", "reader.h", "version.def"]) hash.update(readFileSync(join(source, file)));
-  expect(readFileSync(join(source, "../game/version.dll")).includes(hash.digest("hex"))).toBe(true);
-});
+const mod = join(import.meta.dirname, "..");
+test("game/version.dll was built from these sources: run game-src/build.sh after changing them", () =>
+  checkBuilt(mod, { folders: ["game-src"], only: /game-src\/[^/]+\.(c|h|def)$/ }));
+test("the version is the same on both sides", () => checkVersion(mod, { file: "game-src/main.c", pattern: /#define VERSION "([^"]+)"/ }));

@@ -12,7 +12,7 @@
 
 #include "reader.h"
 
-#define VERSION "0.1.2"
+#define VERSION "0.1.3"
 #ifndef SOURCE_HASH
 #define SOURCE_HASH "unknown"
 #endif

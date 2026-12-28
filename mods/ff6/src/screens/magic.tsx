@@ -2,9 +2,9 @@ import { useState, type ReactNode } from "react";
 import type { Member } from "../logic/battle.ts";
 import { closest, lessons } from "../logic/magic.ts";
 import type { Tables } from "../logic/tables.ts";
-import { Footer, Gold, Quiet } from "../ui/footer.tsx";
-import { Face } from "../ui/sprite.tsx";
-import { Stage } from "../ui/stage.tsx";
+import { Footer, Gold, Quiet } from "../parts/footer.tsx";
+import { Face } from "../parts/sprite.tsx";
+import { Stage } from "../parts/stage.tsx";
 
 /** What the espers are teaching, and who is nearly there. */
 export function MagicScreen({ party, tables, menu }: { party: Member[]; tables?: Tables; menu: ReactNode }) {

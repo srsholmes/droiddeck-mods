@@ -24,6 +24,6 @@ test("a tab tapped in one fight is forgotten with that fight", () => {
 test("shows how far the connection has come", () => {
   expect(steps("waiting", 3).map((s) => s.state)).toEqual(["now", "later", "later", "later"]);
   expect(steps("connected", 3).map((s) => s.state)).toEqual(["done", "done", "done", "now"]);
-  expect(hint("connected", 1, { brake: true })).toContain("switched itself off");
-  expect(hint("connected", 4, { stopped: true })).toContain("stopped reading");
+  expect(hint(1, { brake: true })).toContain("switched itself off");
+  expect(hint(4, { stopped: true })).toContain("stopped reading");
 });

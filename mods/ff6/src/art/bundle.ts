@@ -1,4 +1,4 @@
-import { lz4 } from "./lz4.ts";
+import { lz4 } from "@mods/art";
 
 /** Reads the parts of Unity 2019.4 asset bundles a page needs: texts and uncompressed pictures. Knows nothing about any game. */
 

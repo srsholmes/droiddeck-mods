@@ -1,14 +1,14 @@
 import { useState, type ReactNode } from "react";
-import type { LoadedRoom } from "../game/hooks.ts";
+import type { LoadedRoom } from "../art/hooks.ts";
 import { bit, type Flags } from "../logic/flags.ts";
 import { mapLine } from "../logic/map-line.ts";
 import { closing } from "../logic/missables.ts";
 import { frameAt, inside } from "../logic/room.ts";
 import type { Room } from "../logic/tables.ts";
-import { Alarm, Footer, Gold, Quiet } from "../ui/footer.tsx";
-import { RoomView } from "../ui/room-view.tsx";
-import { Stage } from "../ui/stage.tsx";
-import { Window } from "../ui/window.tsx";
+import { Alarm, Footer, Gold, Quiet } from "../parts/footer.tsx";
+import { RoomView } from "../parts/room-view.tsx";
+import { Stage } from "../parts/stage.tsx";
+import { Window } from "../parts/window.tsx";
 
 export interface MapProps {
   info?: Room;

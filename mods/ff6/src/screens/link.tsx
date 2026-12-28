@@ -1,10 +1,12 @@
 import type { LinkState } from "@mods/kit";
+import { useLinkWords } from "@mods/ui";
 import { hint, steps } from "../logic/steps.ts";
-import { Hand, Sprite } from "../ui/sprite.tsx";
-import { Stage } from "../ui/stage.tsx";
+import { Hand, Sprite } from "../parts/sprite.tsx";
+import { Stage } from "../parts/stage.tsx";
 
 /** Before a save is loaded, and when reading stopped: how far the connection has come. */
 export function LinkScreen({ link, hello }: { link: LinkState; hello?: { mod: string; stage: number; off: string[]; brake?: boolean; stopped?: boolean } }) {
+  const words = useLinkWords(link, "Final Fantasy VI", { log: "ff6-companion.log" });
   return (
     <Stage>
       <header className="grid h-28 shrink-0 place-items-center">
@@ -29,7 +31,8 @@ export function LinkScreen({ link, hello }: { link: LinkState; hello?: { mod: st
         ))}
       </ol>
       <footer className="shade text-center">
-        <p className="text-[19px] text-accent">{hint(link, hello?.stage, hello)}</p>
+        <p className="text-[19px] text-accent">{words?.title ?? hint(hello?.stage, hello)}</p>
+        {words && <p className="text-[17px]">{words.text}</p>}
         {hello && (
           <p className="text-[15px] text-muted">
             Game part {hello.mod}

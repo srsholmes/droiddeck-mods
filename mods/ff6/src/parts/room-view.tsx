@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { LoadedRoom } from "../game/hooks.ts";
-import { paintRegion, paintScene } from "../game/paint.ts";
+import { useSize } from "@mods/ui";
+import { useEffect, useMemo, useRef } from "react";
+import type { LoadedRoom } from "../art/hooks.ts";
+import { paintRegion, paintScene } from "../art/paint.ts";
 import { camera } from "../logic/camera.ts";
 import { doors, inside, region, type Frame } from "../logic/room.ts";
 import { Face } from "./sprite.tsx";
@@ -25,18 +26,13 @@ export function RoomView({
   isOpen: (flag: number) => boolean | undefined;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [size, setSize] = useState<{ w: number; h: number }>();
-  useEffect(() => {
-    const watch = new ResizeObserver(([entry]) => setSize({ w: Math.round(entry!.contentRect.width), h: Math.round(entry!.contentRect.height) }));
-    watch.observe(canvas.current!);
-    return () => watch.disconnect();
-  }, []);
+  const size = useSize(canvas);
 
   const ratio = window.devicePixelRatio || 1;
   const cam =
     size &&
     camera(
-      { width: Math.round(size.w * ratio), height: Math.round(size.h * ratio), top: TOP * ratio, bottom: BOTTOM * ratio },
+      { width: Math.round(size.width * ratio), height: Math.round(size.height * ratio), top: TOP * ratio, bottom: BOTTOM * ratio },
       frame,
       player,
       whole,
@@ -48,8 +44,8 @@ export function RoomView({
   useEffect(() => {
     const el = canvas.current!;
     if (!size || !cam) return;
-    el.width = Math.round(size.w * ratio);
-    el.height = Math.round(size.h * ratio);
+    el.width = Math.round(size.width * ratio);
+    el.height = Math.round(size.height * ratio);
     paintScene(el, {
       region: painted,
       part,

@@ -1,4 +1,4 @@
-import { usePicture } from "../game/hooks.ts";
+import { usePicture } from "../art/hooks.ts";
 
 /** One of the game's pictures with crisp pixels. Draws nothing until it is there. */
 export function Sprite({ bundle, file, className = "", alt = "" }: { bundle?: string; file?: string; className?: string; alt?: string }) {

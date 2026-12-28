@@ -2,13 +2,13 @@ import { useState, type ReactNode } from "react";
 import { fraction } from "@mods/ui";
 import { ELEMENTS } from "../data/elements.ts";
 import { BOSS_TIPS } from "../data/tips.ts";
-import { usePicture } from "../game/hooks.ts";
+import { usePicture } from "../art/hooks.ts";
 import { advice, effects, firstEnemy, steal, type Effect, type Enemy, type Member } from "../logic/battle.ts";
 import type { Tables } from "../logic/tables.ts";
-import { Footer, Gold, Quiet } from "../ui/footer.tsx";
-import { Sprite } from "../ui/sprite.tsx";
-import { Stage } from "../ui/stage.tsx";
-import { Window } from "../ui/window.tsx";
+import { Footer, Gold, Quiet } from "../parts/footer.tsx";
+import { Sprite } from "../parts/sprite.tsx";
+import { Stage } from "../parts/stage.tsx";
+import { Window } from "../parts/window.tsx";
 
 export interface BattleProps {
   enemies: Enemy[];

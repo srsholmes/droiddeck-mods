@@ -22,3 +22,8 @@ test("a damaged file is an error, not nonsense", () => {
   expect(() => openBundle(buffer(whole.subarray(0, whole.length - 40))).picture("a.png")).toThrow();
   expect(() => openBundle(buffer(new TextEncoder().encode("not a bundle at all\0")))).toThrow();
 });
+
+test("a file that is no bundle is an error", () => {
+  expect(() => openBundle(new ArrayBuffer(0))).toThrow();
+  expect(() => openBundle(new TextEncoder().encode("UnityFS\0 but nothing after it").buffer as ArrayBuffer)).toThrow();
+});

@@ -1,4 +1,4 @@
-/** Writes the smallest Unity bundle src/unity/bundle.ts can read: texts and pictures, nothing packed. For made-up files only. */
+/** Writes the smallest Unity bundle src/art/bundle.ts can read: texts and pictures, nothing packed. For made-up files only. */
 
 export interface Drawing {
   width: number;

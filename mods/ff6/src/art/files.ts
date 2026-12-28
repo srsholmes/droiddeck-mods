@@ -1,4 +1,4 @@
-import { openBundle, type Bundle, type Picture } from "../unity/bundle.ts";
+import { openBundle, type Bundle, type Picture } from "./bundle.ts";
 
 /** Loads the player's own game files. Everything here can fail; callers then show words instead of pictures. */
 

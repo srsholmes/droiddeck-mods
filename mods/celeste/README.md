@@ -2,7 +2,7 @@
 
 Celeste has no map. Now it does: the chapter as you explored it, drawn on the bottom screen from your own game, with the strawberries you still miss.
 
-**Status: 0.1.0 ran on the Thor on 28 December 2026, at 59.9 fps.** Room, map, berries and journal matched the game, and the explored map survived the game being killed. 0.1.1 has new code for the link and has only been checked on a Mac: the page with the game's real maps and pictures, the game side with a small stand-in game. Not tried yet: a second chapter in one session, B-sides, long sessions, Farewell. What to check: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.0 ran on the Thor on 28 December 2026, at 59.9 fps.** Room, map, berries and journal matched the game, and the explored map survived the game being killed. 0.1.1 has new code for the link and has only been checked on a Mac: the page with the game's real maps and pictures, the game side with a small stand-in game. Not tried yet: a second chapter in one session, B-sides, long sessions, Farewell.
 
 ## Screenshots
 
@@ -50,6 +50,10 @@ To update, do steps 2 and 3 again.
 
 It adds `DroidDeckCeleste.exe` and the folder `DroidDeckCeleste/` to the game's folder, and DroidDeck starts that program instead of `Celeste.exe`. It loads the untouched game and runs it.
 
+## If something fails
+
+Open an issue with a picture of the Setup screen and `DroidDeckCeleste/companion.log` from the game's folder. Copy the log before the next start, which empties it.
+
 ## Undo
 
 Turn the companion off in DroidDeck. That removes `DroidDeckCeleste.exe` and `DroidDeckCeleste/`; `Celeste.exe` was never changed.
@@ -58,4 +62,4 @@ Turn the companion off in DroidDeck. That removes `DroidDeckCeleste.exe` and `Dr
 
 `bun run check` here after every change, `bun run pack` for the package. To see the game's art in the preview, put your own copy of the game's `Content` folder in `game-files/` (git-ignored) and add `"files":true` to a fixture's `hello` line for the moment.
 
-The game side is C#: `game-src/build.sh` says what it needs, builds the starter, and tests it with a stand-in game. How and why it works this way: [docs/plan.md](docs/plan.md). Licences: [NOTICES.md](NOTICES.md).
+The game side is C#: `game-src/build.sh` says what it needs, builds the starter, and tests it with a stand-in game. Licences: [NOTICES.md](NOTICES.md).

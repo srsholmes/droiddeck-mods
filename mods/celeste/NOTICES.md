@@ -4,7 +4,7 @@
 | --------------------- | --------------------------- | --------------------------------------- |
 | Fredoka (`src/fonts`) | The Fredoka Project Authors | SIL OFL 1.1, `licenses/fredoka-OFL.txt` |
 
-No code was copied from Everest, TheCelesteTracker-Mod or ConsistencyTrackerMod; they were read about as leads. `docs/plan.md` says what each one is.
+No code was copied from Everest, TheCelesteTracker-Mod or ConsistencyTrackerMod; they were read about as leads.
 
 The readers for the game's files (`src/game`) and the outline of XNA's public names (`game-src/tools/xna`) are our own, written to match how the game behaves. The outline is only for compiling and is not part of the package.
 

@@ -6,9 +6,10 @@ Bottom-screen companion for the Steam version of Chrono Trigger (613830).
 
 ## Screenshots
 
+<img src="docs/screenshots/both-screens.jpg" alt="Chrono Trigger on both screens: a fight above, the enemies and the advice below" width="480">
+
 <img src="docs/screenshots/journey.jpg" alt="Truce in 1000 A.D., with the chests left" width="400">
 <img src="docs/screenshots/party.jpg" alt="Crono, his health and his next tech" width="400">
-<img src="docs/screenshots/battle.jpg" alt="A fight with three Scarabs: no weakness" width="400">
 
 ## What it shows
 

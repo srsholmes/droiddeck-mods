@@ -28,7 +28,7 @@ It only reads. It changes nothing in the game, your save or your achievements.
 
 ## Install
 
-1. Back up your save: [docs/device-test.md](docs/device-test.md), step 1.
+1. Back up your save: copy the folder `steamapps/compatdata/1794680/pfx/drive_c/users/steamuser/AppData/Roaming/Vampire_Survivors_*` somewhere safe. This path has not been checked on the Thor.
 2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
    ```sh
@@ -42,6 +42,10 @@ It only reads. It changes nothing in the game, your save or your achievements.
 
 To update, do steps 2 and 3 again.
 
+## If something fails
+
+Open an issue with a picture of the page and `vampire-survivors-companion.log` from the game's folder. Copy the log before the next start, which empties it. An empty log means the game did not load `version.dll`.
+
 ## Undo
 
 Turn the companion off in DroidDeck. That removes both files it added to the game's folder, `version.dll` and `vampire-survivors-companion.log`; nothing stays behind. If the game does not start at all, delete `version.dll` by hand.
@@ -52,4 +56,4 @@ Turn the companion off in DroidDeck. That removes both files it added to the gam
 
 `resources.assets`, `sharedassets0.assets`, `globalgamemanagers.assets`, `globalgamemanagers.assets.resS`
 
-The game part is built by `game-src/build.sh` and needs llvm-mingw. `src/game-side.test.ts` runs its reading code against a made-up game and and its `main.c` against made-up failures, and notices a forgotten build. How it works and why: [docs/plan.md](docs/plan.md).
+The game part is built by `game-src/build.sh` and needs llvm-mingw. `src/game-side.test.ts` runs its reading code against a made-up game and and its `main.c` against made-up failures, and notices a forgotten build.

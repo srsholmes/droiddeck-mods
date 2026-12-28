@@ -4,6 +4,10 @@ A bottom-screen companion for FINAL FANTASY VI Pixel Remaster (Steam 1173820).
 
 **Status: 0.1.3. Version 0.1.1 ran on the Thor on 28 December 2026**: the map follows the party, a fight shows HP, weaknesses and what can be stolen, and the map comes back after a win; 59.6 frames a second with it on. 0.1.2 and 0.1.3 have not run there yet. Not tried in the game: opening a chest, stealing, espers, bosses, long sessions. What to check: [docs/device-test.md](docs/device-test.md).
 
+## Screenshots
+
+<img src="docs/screenshots/map.jpg" alt="A room in Narshe, lit around the party, with the chests left" width="400">
+
 ## What it shows
 
 - **Map**: the room you are in, lit around the party. Chests that are still shut glow. It counts what is left in the room and in the whole place, and warns before a place closes for good. Tap the map for the whole room.
@@ -21,8 +25,20 @@ It only reads. It changes nothing in the game, the save or the settings, and sen
 ## Install
 
 1. Back up your save: [docs/device-test.md](docs/device-test.md), step 1.
-2. Add `ff6-0.1.3.ddcompanion` in DroidDeck and turn it on for the game. That puts `version.dll` and `ff6-companion.log` in the game's folder and sets `WINEDLLOVERRIDES=version=n,b`.
-3. Start the game and load a save.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- ff6
+   ```
+
+   No terminal? Download [ff6.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/ff6.ddcompanion) on the handheld.
+
+3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for the game.
+4. Start the game and load a save.
+
+To update, do steps 2 and 3 again.
+
+It puts `version.dll` and `ff6-companion.log` in the game's folder and sets `WINEDLLOVERRIDES=version=n,b`.
 
 ## Undo
 

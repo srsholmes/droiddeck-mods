@@ -14,7 +14,7 @@ test.concurrent("sends the token, then hello, then what it knows; a new connecti
   await until(() => expect(g.newest("stage")).toMatchObject({ at: "playing" }));
   expect(g.lines[0]).toContain("secret");
   expect(JSON.parse(g.lines[1]!).t).toBe("hello");
-  expect(g.newest("hello")).toEqual({ game: "gta-vc", helper: "0.1.0", build: "1.0.113.21181", missing: [] });
+  expect(g.newest("hello")).toEqual({ game: "gta-vc", helper: "0.0.0", build: "1.0.113.21181", missing: [] });
   expect(g.newest("player")).toEqual({ x: 100, y: -200, z: 10, heading: 90 });
   expect(g.newest("status")).toEqual({ health: 87, armour: 40, maxHealth: 125, money: -50, wanted: 2, clock: { h: 7, m: 5 }, mission: true });
   const before = g.lines.length;

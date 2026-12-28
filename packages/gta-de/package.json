@@ -6,6 +6,7 @@
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
+    "./react": "./src/react/index.ts",
     "./testing": "./native/test/world.ts"
   },
   "dependencies": {

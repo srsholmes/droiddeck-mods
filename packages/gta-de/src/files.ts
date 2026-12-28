@@ -35,16 +35,25 @@ function text(bytes: ArrayBuffer, at: number, n: number): string {
 const srgb = (v: number) => Math.round(255 * Math.min(1, v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));
 
 /**
- * A few blocks of the San Andreas map have their ground plate far above everything else, where it would cover the
- * streets. Such a plate goes to the bottom.
+ * A few blocks of the San Andreas map have a big plate of ground far above everything else, where it would cover the
+ * streets. Such a plate goes to the bottom. Small things that stand high, such as roofs, stay.
  */
 const LOOSE = 150;
-export function settle(runs: Run[]): Run[] {
+const BIG = 0.15;
+export function settle(runs: Run[], points: Int16Array, [x0, y0, x1, y1]: Piece["box"]): Run[] {
   const levels = [...new Set(runs.map((r) => r.level))].sort((a, b) => a - b);
   const top = levels.at(-1);
   const next = levels.at(-2);
   if (top === undefined || next === undefined || top - next < LOOSE) return runs;
-  return runs.map((r) => (r.level === top ? { ...r, level: levels[0]! - 1 } : r));
+  return runs.map((r) => (r.level === top && area(r, points) > BIG * (x1 - x0) * (y1 - y0) ? { ...r, level: levels[0]! - 1 } : r));
+}
+function area({ corners: c }: Run, p: Int16Array): number {
+  let twice = 0;
+  for (let i = 0; i < c.length; i += 3) {
+    const [a, b, d] = [c[i]! * 2, c[i + 1]! * 2, c[i + 2]! * 2];
+    twice += Math.abs((p[b]! - p[a]!) * (p[d + 1]! - p[a + 1]!) - (p[d]! - p[a]!) * (p[b + 1]! - p[a + 1]!));
+  }
+  return twice / 2;
 }
 
 export function readMap(bytes: ArrayBuffer): MapFile {
@@ -78,7 +87,7 @@ export function readMap(bytes: ArrayBuffer): MapFile {
       if (x > box[2]) box[2] = x;
       if (y > box[3]) box[3] = y;
     }
-    pieces.push({ points, runs: settle(runs), box });
+    pieces.push({ points, runs: settle(runs, points, box), box });
   }
   return { colours, pieces };
 }

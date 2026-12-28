@@ -34,11 +34,14 @@ test("a file that is empty, cut short or from another version is refused", () =>
   );
 });
 
-test("a ground plate far above the rest goes to the bottom", () => {
-  const run = (level: number) => ({ colour: 0, level, corners: new Uint16Array() });
-  expect(settle([run(-300), run(-30), run(-550)]).map((r) => r.level)).toEqual([-300, -551, -550]);
-  expect(settle([run(-300), run(-290)]).map((r) => r.level)).toEqual([-300, -290]);
-  expect(settle([run(-30)]).map((r) => r.level)).toEqual([-30]);
+test("a big ground plate far above the rest goes to the bottom, a roof stays", () => {
+  const points = new Int16Array([0, 0, 100, 0, 100, 100, 5, 5, 9, 5, 9, 9]);
+  const run = (level: number, big = true) => ({ colour: 0, level, corners: new Uint16Array(big ? [0, 1, 2] : [3, 4, 5]) });
+  const levels = (...runs: ReturnType<typeof run>[]) => settle(runs, points, [0, 0, 100, 100]).map((r) => r.level);
+  expect(levels(run(-300), run(-30), run(-550))).toEqual([-300, -551, -550]);
+  expect(levels(run(-300), run(-30, false))).toEqual([-300, -30]);
+  expect(levels(run(-300), run(-290))).toEqual([-300, -290]);
+  expect(levels(run(-30))).toEqual([-30]);
 });
 
 test("decodes pictures", () => {

@@ -1,3 +1,5 @@
+import { useOtherVersion } from "@mods/kit/react";
+import { SilenceNote } from "@mods/ui";
 import { useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
 import { lowHealth } from "./logic/advice.ts";
@@ -11,23 +13,24 @@ import { NowScreen } from "./screens/now.tsx";
 import { SeasonScreen } from "./screens/season.tsx";
 import { WaitingScreen } from "./screens/waiting.tsx";
 
-export type Page = TabKey | "season";
+type Page = TabKey | "season";
 
 /** Picks the screen. The page never changes it by itself. */
-export function App({ start = "now", asked = false }: { start?: Page; asked?: boolean }) {
+export function App() {
+  const otherVersion = useOtherVersion();
   const link = useLink();
   const hello = useTopic("hello");
   const me = useTopic("me");
   const time = useTopic("time");
-  const [page, setPage] = useState<Page>(start);
+  const [page, setPage] = useState<Page>("now");
 
-  if (link === "port_busy" || link === "waiting" || hello?.stage !== "world" || !me || !time)
+  if (otherVersion || link === "port_busy" || link === "waiting" || hello?.stage !== "world" || !me || !time)
     return (
       <Stage mood="camp">
         <WaitingScreen link={link} hello={hello} />
       </Stage>
     );
-  return <World hello={hello} me={me} time={time} page={page} setPage={setPage} asked={asked} />;
+  return <World hello={hello} me={me} time={time} page={page} setPage={setPage} />;
 }
 
 interface WorldProps {
@@ -36,16 +39,15 @@ interface WorldProps {
   time: Time;
   page: Page;
   setPage: (page: Page) => void;
-  asked: boolean;
 }
 
 /** Goes away with its world (every new session starts without `me`), so what you asked to see in one world is not told in the next. */
-function World({ hello, me, time, page, setPage, asked }: WorldProps) {
+function World({ hello, me, time, page, setPage }: WorldProps) {
   const link = useLink();
   const items = useTopic("bag")?.items ?? NONE;
   const recipes = useTopic("book")?.recipes ?? NONE;
   const pot = useTopic("dishes");
-  const [told, setTold] = useState(asked);
+  const [told, setTold] = useState(false);
 
   const season = seasonView(time);
   const onSeason = page === "season" && season?.next;
@@ -54,7 +56,7 @@ function World({ hello, me, time, page, setPage, asked }: WorldProps) {
   return (
     <Stage mood={onSeason && seen ? (season.next === "winter" ? "winter" : "day") : moodOf(time)} danger={danger}>
       <div className="flex h-full flex-col gap-2">
-        <div className="min-h-0 flex-1">
+        <div className={`min-h-0 flex-1 ${link === "stale" ? "opacity-40" : ""}`}>
           {onSeason ? (
             <SeasonScreen
               season={season}
@@ -71,7 +73,7 @@ function World({ hello, me, time, page, setPage, asked }: WorldProps) {
             <NowScreen me={me} time={time} items={items} recipes={recipes} onSeason={() => setPage("season")} />
           )}
         </div>
-        {link === "stale" && <p className="mx-2 bg-danger px-2 py-1 text-center text-[15px]">The game has stopped sending. This may be old.</p>}
+        <SilenceNote link={link} className="mx-2 bg-danger px-2 py-1 text-center text-[15px]" />
         <TabBar active={page === "season" ? "now" : page} onChange={setPage} />
       </div>
     </Stage>

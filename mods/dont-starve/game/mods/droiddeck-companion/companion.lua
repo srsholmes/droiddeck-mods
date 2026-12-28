@@ -8,7 +8,7 @@ local G = GLOBAL
 local pcall, rawget = G.pcall, G.rawget
 local floor = math.floor
 
-local EXPORTER = "0.1.1"
+local EXPORTER = "0.1.2"
 local PROTOCOL = 1
 local HOST, PORT = "127.0.0.1", 27475
 local LOG_FILE = "../droiddeck-companion.log"

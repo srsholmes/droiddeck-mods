@@ -1,7 +1,7 @@
 name = "DroidDeck Companion"
 description = "Shows your meters, food and recipes on the second screen. Read only: it changes nothing in the game."
 author = "srsholmes"
-version = "0.1.1"
+version = "0.1.2"
 forumthread = ""
 api_version = 6
 dont_starve_compatible = true

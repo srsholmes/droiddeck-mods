@@ -17,6 +17,8 @@ describe.skipIf(missing)("the mod in a pretend game", () => {
   test.each(names)("%s: what it sends is what the page expects, and is the fixture", (name) => {
     const sent = lua("fixture", name);
     for (const line of sent.trim().split("\n")) expect(parseLine(protocol, line)).toMatchObject({ ok: true });
-    expect(sent).toBe(readFileSync(new URL(`../fixtures/${name}.jsonl`, import.meta.url), "utf8"));
+    // The lines that press a button are ours.
+    const fixture = readFileSync(new URL(`../fixtures/${name}.jsonl`, import.meta.url), "utf8").replace(/^\{"tap".*\n/gm, "");
+    expect(sent).toBe(fixture);
   });
 });

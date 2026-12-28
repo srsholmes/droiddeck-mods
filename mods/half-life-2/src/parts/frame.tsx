@@ -1,3 +1,5 @@
+import type { LinkState } from "@mods/kit";
+import { SilenceNote } from "@mods/ui";
 import type { ReactNode } from "react";
 import { Stage } from "./stage.tsx";
 
@@ -8,16 +10,12 @@ const TABS: [TabKey, string][] = [
 ];
 
 /** Painting, the screen itself, and the two tabs. */
-export function Frame(props: { place: number; danger?: boolean; stale: boolean; tab: TabKey; onTab: (t: TabKey) => void; children: ReactNode }) {
+export function Frame(props: { place: number; danger?: boolean; link: LinkState; tab: TabKey; onTab: (t: TabKey) => void; children: ReactNode }) {
   return (
     <Stage place={props.place} danger={props.danger}>
       <div className="flex h-full flex-col gap-2 p-2">
-        {props.stale && (
-          <p role="status" className="glass px-3 py-1 text-center text-[0.95rem] text-danger">
-            The game went quiet. This may be old.
-          </p>
-        )}
-        <main className="flex min-h-0 flex-1 flex-col gap-2">{props.children}</main>
+        <SilenceNote link={props.link} className="glass px-3 py-1 text-center text-[0.95rem] text-danger" />
+        <main className={`flex min-h-0 flex-1 flex-col gap-2 ${props.link === "stale" ? "opacity-40" : ""}`}>{props.children}</main>
         <nav className="glass flex shrink-0">
           {TABS.map(([key, label]) => {
             const on = key === props.tab;

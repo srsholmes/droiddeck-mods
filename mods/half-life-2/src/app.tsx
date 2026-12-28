@@ -1,3 +1,4 @@
+import { linkWords } from "@mods/ui";
 import { useEffect, useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
 import { chapterOf, isMenuMap } from "./data/chapters.ts";
@@ -6,28 +7,29 @@ import { Frame, type TabKey } from "./parts/frame.tsx";
 import { AMMO } from "./protocol.ts";
 import { ChapterScreen } from "./screens/chapter.tsx";
 import { LOW_HEALTH, SuitScreen } from "./screens/suit.tsx";
+import { UnknownPlaceScreen } from "./screens/unknown-place.tsx";
 import { WaitingScreen } from "./screens/waiting.tsx";
 
 /** Picks the screen. Screens themselves live in src/screens, one file each. */
-export function App(start: { tab: TabKey; hint: boolean; seen: readonly string[] }) {
+export function App() {
   const link = useLink();
   const reading = useTopic("reading");
   const vitals = useTopic("vitals");
   const ammo = useTopic("ammo");
   const place = useTopic("place");
   const written = useTopic("found")?.caches ?? [];
-  const [tab, setTab] = useState(start.tab);
-  const seen = useRemembered("ammo-seen");
-  const ticked = useRemembered("caches-ticked");
+  const [tab, setTab] = useState<TabKey>("suit");
+  const seen = useRemembered("half-life-2.ammo-seen", "ammo-seen");
+  const ticked = useRemembered("half-life-2.caches-ticked", "caches-ticked");
 
-  const carried = AMMO.filter((a) => (ammo?.stock[a] ?? 0) > 0 || start.seen.includes(a)).join();
+  const carried = AMMO.filter((a) => (ammo?.stock[a] ?? 0) > 0).join();
   useEffect(() => {
     seen.add(carried ? carried.split(",") : []);
   }, [carried]);
 
   const steps = { log: link !== "waiting", loop: reading?.loop === true, player: reading?.player === true };
-  if (link === "waiting" || link === "port_busy")
-    return <WaitingScreen title="Waiting for Half-Life 2" text="Start the game with this companion turned on." steps={steps} />;
+  const words = linkWords(link, "Half-Life 2");
+  if (words && words.kind !== "quiet") return <WaitingScreen title={words.title} text={words.text} steps={steps} />;
   if (!reading?.loop) return <WaitingScreen title="Half-Life 2 is starting" text="The page fills in by itself once you are in the game." steps={steps} />;
   if (place && isMenuMap(place.map)) return <WaitingScreen title="Main menu" text="Load a save or start a chapter." />;
   if (!reading.player || !vitals || !ammo)
@@ -40,7 +42,7 @@ export function App(start: { tab: TabKey; hint: boolean; seen: readonly string[]
     );
 
   const chapter = place && chapterOf(place.map);
-  const frame = { place: chapter?.painting ?? 1, stale: link === "stale", tab, onTab: setTab };
+  const frame = { place: chapter?.painting ?? 1, link, tab, onTab: setTab };
   if (tab === "suit")
     return (
       <Frame {...frame} danger={vitals.health < LOW_HEALTH}>
@@ -52,7 +54,6 @@ export function App(start: { tab: TabKey; hint: boolean; seen: readonly string[]
       {place && chapter ? (
         <ChapterScreen
           chapter={chapter}
-          startOpen={start.hint}
           map={place.map}
           at={place.at}
           found={new Set([...written, ...ticked.names])}
@@ -60,12 +61,7 @@ export function App(start: { tab: TabKey; hint: boolean; seen: readonly string[]
           onUnmark={ticked.remove}
         />
       ) : (
-        <div className="glass m-auto max-w-[26rem] p-6 text-center">
-          <h1 className="text-[1.6rem] font-light">I do not know this place</h1>
-          <p className="mt-2 text-[1.05rem] text-muted">
-            Chapters and caches cover Half-Life 2 itself, not the Episodes or Lost Coast. The Suit page still works.
-          </p>
-        </div>
+        <UnknownPlaceScreen />
       )}
     </Frame>
   );

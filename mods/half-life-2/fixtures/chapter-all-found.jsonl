@@ -4,3 +4,4 @@
 {"t": "vitals", "v": 1, "session": "preview", "seq": 3, "health": 100, "suit": true}
 {"t": "ammo", "v": 1, "session": "preview", "seq": 4, "clip": 32, "type": "SMG1", "altType": "SMG1_Grenade", "reloading": false, "stock": {"Pistol": 96, "SMG1": 135}}
 {"t": "found", "v": 1, "session": "preview", "seq": 5, "caches": ["KLEINERSLAB", "CANALSSTATION", "VENTCRAWL", "SEWERGRATE", "CANALSTUNNEL", "STEAMPIPE", "CURVEDROOM", "SHANTYTOWN"]}
+{"tap": "Chapter"}

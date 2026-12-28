@@ -7,8 +7,6 @@ import { Digits } from "../parts/glyph.tsx";
 
 interface Props {
   chapter: Chapter;
-  /** Begin with the hint showing. Only the preview does. */
-  startOpen?: boolean;
   map: string;
   at?: [number, number, number];
   found: ReadonlySet<string>;
@@ -16,11 +14,11 @@ interface Props {
   onUnmark: (id: string) => void;
 }
 
-export function ChapterScreen({ chapter, startOpen, map, at, found, onMark, onUnmark }: Props) {
+export function ChapterScreen({ chapter, map, at, found, onMark, onUnmark }: Props) {
   const { titles } = useArt();
   const picture = usePicture(chapterPicture(chapter.key));
   // Closes by itself on the next map: the answer would be about another cache.
-  const [openOn, setOpenOn] = useState<string | null>(startOpen ? map : null);
+  const [openOn, setOpenOn] = useState<string | null>(null);
   const [marked, setMarked] = useState<string | null>(null);
   const caches = cachesOfChapter(chapter.key);
   const have = caches.filter((c) => found.has(c.id)).length;

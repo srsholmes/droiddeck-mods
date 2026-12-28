@@ -3,7 +3,7 @@
   "id": "my-game",
   "name": "My Game",
   "version": "0.1.0",
-  "author": "you",
+  "author": "Simon Holmes",
   "description": "What the page shows, in one sentence.",
   "games": [{ "steam": 480 }],
   "page": "page/index.html",

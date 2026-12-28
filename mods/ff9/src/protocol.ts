@@ -3,8 +3,8 @@ import { defineProtocol, v } from "@mods/kit";
 /** The names the game side sends; see Elements in game-src/mod/BattleReader.cs. */
 const element = v.picklist(["Fire", "Ice", "Thunder", "Earth", "Water", "Wind", "Holy", "Shadow"]);
 const count = v.pipe(v.number(), v.integer(), v.minValue(0));
-/** "shape_colour" of the item's icon, a name in the art sheet items.png after "item". */
-const icon = v.pipe(v.string(), v.regex(/^\d\d_\d\d$/));
+/** "shape_colour" of the item's icon, a name in the art sheet items.png after "item". Two digits each, more for some mods' items. */
+const icon = v.pipe(v.string(), v.regex(/^\d{2,}_\d{2,}$/));
 /** "waiting": not read yet. "off": this game version lacks something it needs, or it failed three times in a row. */
 const topicState = v.picklist(["waiting", "ok", "off"]);
 
@@ -82,11 +82,14 @@ const fighter = v.object({
   spirit: count,
   /** False when knocked out. */
   up: v.boolean(),
+  /** False when knocked out, or when an ailment such as Stop, Sleep or Petrify takes their turn away. */
+  canAct: v.optional(v.boolean()),
   mp: count,
   /** 0 to 255. Missing before the character has a Trance gauge. */
   trance: v.optional(count),
   /** Only for someone with the Steal command. */
   thief: v.optional(v.object({ bandit: v.boolean(), masterThief: v.boolean() })),
+  /** Elemental attacks they can use now. Spells are left out while they are silenced. */
   moves: v.array(move),
 });
 
@@ -106,12 +109,15 @@ export const protocol = defineProtocol({
     }),
     /** How far the game side got, for the More screen. */
     status: v.object({
-      screen: v.picklist(["title", "field", "world", "battle"]),
+      /** "other": a card game, an ending, or loading. */
+      screen: v.picklist(["title", "field", "world", "battle", "other"]),
       party: topicState,
       battle: topicState,
       art: v.picklist(["ok", "off"]),
       /** Slowest single read since the game started. */
       slowestMs: count,
+      /** Slowest single step of copying pictures, which runs outside fights. Missing before the first one. */
+      slowestArtMs: v.optional(count),
       /** The game's language symbol, "US", "FR" and so on. */
       language: v.optional(v.string()),
       /** The last thing that went wrong, for a bug report. */
@@ -120,6 +126,8 @@ export const protocol = defineProtocol({
     /** Pictures copied from the player's own game into DroidDeckCompanion/art. */
     art: v.object({
       version: count,
+      /** Changes when the files were made again; part of their address, so the page never shows an old copy. */
+      stamp: v.optional(v.string()),
       /** Files that are complete. Never ask for one that is not listed. */
       ready: v.array(v.string()),
       total: count,

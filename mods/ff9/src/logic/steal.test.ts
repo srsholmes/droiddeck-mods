@@ -30,6 +30,10 @@ test("slots are tried from the rarest, and an empty slot still uses its roll", (
   expect([sword, plate].map((l) => odds(l!.chance))).toEqual(["1 in 256", "1 in 4"]);
 });
 
+test("odds in plain words", () => {
+  expect([0.97, 0.8, 0.51, 0.5, 0.2, 0].map(odds)).toEqual(["Every time", "8 in 10", "1 in 2", "1 in 2", "1 in 5", "Not now"]);
+});
+
 test("Master Thief skips empty slots and lifts low rates to 32", () => {
   const [sword, plate] = lootLeft(beatrix, { ...zidane, thief: { bandit: false, masterThief: true } });
   expect(sword!.chance).toBe(1 / 8);

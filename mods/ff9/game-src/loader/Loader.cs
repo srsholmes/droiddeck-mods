@@ -32,7 +32,7 @@ namespace DroidDeckCompanion
         static Delegate handler;
         static MethodInfo removeUpdate;
         static string folder;
-        static Frame real;
+        static Frame real, stop;
         static int failures;
 
         internal static void Arm()
@@ -74,6 +74,8 @@ namespace DroidDeckCompanion
                     if (real == null || ++failures >= MaxFailuresInARow)
                     {
                         removeUpdate.Invoke(null, new object[] { handler });
+                        // Closes the connection, or the page would show the last state as if it were live.
+                        if (stop != null) stop();
                         Log(false, "stopped, the game goes on without it: " + e);
                     }
                     else Log(false, "error " + failures + " of " + MaxFailuresInARow + ": " + e);
@@ -86,6 +88,7 @@ namespace DroidDeckCompanion
         {
             Assembly assembly = Assembly.LoadFile(Path.Combine(Path.Combine(folder, "companion"), "Companion.dll"));
             MethodInfo start = assembly.GetType("FF9Companion.Entry", true).GetMethod("Start");
+            stop = (Frame)Delegate.CreateDelegate(typeof(Frame), start.DeclaringType.GetMethod("Stop"));
             MethodInfo tick = (MethodInfo)start.Invoke(null, new object[] { folder });
             Frame frame = (Frame)Delegate.CreateDelegate(typeof(Frame), tick);
             Log(false, "2/4 companion loaded");

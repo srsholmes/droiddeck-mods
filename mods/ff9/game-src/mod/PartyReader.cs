@@ -23,7 +23,14 @@ namespace FF9Companion
             return members;
         }
 
-        public static bool IsItem(object id) { return id != null && Items.Contains(id) && id.ToString() != "NoItem"; }
+        static object noItem;
+
+        public static bool IsItem(object id)
+        {
+            if (id == null) return false;
+            if (noItem == null) noItem = Enum.Parse(id.GetType(), "NoItem");
+            return !id.Equals(noItem) && Items.Contains(id);
+        }
 
         public static string ItemName(object id) { return Game.Clean(Game.Call(Text, "ItemName", id)); }
 

@@ -15,8 +15,8 @@ namespace FF9Companion
     public static class Entry
     {
         const int Port = 27462, ProtocolVersion = 1, MaxFailuresInARow = 3;
-        const string ModVersion = "0.1.0";
-        const float ReadEvery = 0.5f, ArtEvery = 0.4f, SettleSeconds = 5f;
+        const string ModVersion = "0.1.1";
+        const float ReadEvery = 0.5f, PartyEveryInFights = 1f, ArtEvery = 0.4f, SettleSeconds = 5f;
 
         delegate string Reader();
 
@@ -30,13 +30,13 @@ namespace FF9Companion
         }
 
         static readonly object LogGate = new object();
-        static string folder, language = "", screen = "", lastError;
+        static string folder, language = "", screen = "title", lastError;
         static CompanionLink35 link;
         static Topic party, battle;
         static ArtExporter art;
         static bool artOff, commonOk, saidFirstData;
-        static float nextRead, nextArt, startedAt;
-        static double slowestMs;
+        static float nextRead, nextParty, nextArt, startedAt;
+        static double slowestMs, slowestArtMs;
 
         public static MethodInfo Start(string companionFolder)
         {
@@ -50,6 +50,13 @@ namespace FF9Companion
             Log("3/4 waiting for DroidDeck, secret " + (string.IsNullOrEmpty(token) ? "MISSING: DroidDeck will refuse this connection" : "found"));
             link = new CompanionLink35(Port, ProtocolVersion, string.IsNullOrEmpty(token) ? null : token, new[] { "hello", "status", "art", "party", "battle" }, Log);
             link.Publish("hello", Hello());
+            if (!commonOk)
+            {
+                // Nothing will be read, so this is the only time the page can hear why.
+                party.State = battle.State = "off";
+                artOff = true;
+                link.Publish("status", Status());
+            }
             OnQuit();
             return typeof(Entry).GetMethod("Tick");
         }
@@ -70,15 +77,16 @@ namespace FF9Companion
             bool fighting = mode == 2 && level == "BattleMap";
             // The party data also exists behind the title screen, from the last game played.
             bool playing = fighting || level == "FieldMap" || level == "WorldMap";
-            screen = !playing ? "title" : fighting ? "battle" : level == "WorldMap" ? "world" : "field";
+            screen = level == "Title" ? "title" : !playing ? "other" : fighting ? "battle" : level == "WorldMap" ? "world" : "field";
 
             if (playing)
             {
-                Run(party);
+                // Gear and AP do not change during a fight: read them less often there.
+                if (!fighting || now >= nextParty) { nextParty = now + PartyEveryInFights; Run(party); }
                 if (fighting) Run(battle);
-                else if (battle.State != "off") link.Publish("battle", BattleReader.Inactive);
                 if (!saidFirstData && party.State == "ok") { saidFirstData = true; Log("4/4 first data sent"); }
             }
+            if (!fighting && battle.State != "off") link.Publish("battle", BattleReader.Inactive);
             double ms = watch.Elapsed.TotalMilliseconds;
             if (ms > slowestMs + 1) { slowestMs = ms; Log("slowest read so far: " + ms.ToString("0.0") + " ms"); }
             if (!fighting && now >= nextArt) { nextArt = now + ArtEvery; Art(); }
@@ -99,8 +107,9 @@ namespace FF9Companion
         {
             List<string> missing = Game.Missing(needs);
             if (missing.Count == 0) return true;
-            lastError = name + " is off: this game version has no " + string.Join(", ", missing.ToArray());
-            Log(lastError);
+            string error = name + " is off: this game version has no " + string.Join(", ", missing.ToArray());
+            if (lastError == null) lastError = error; // the first one explains the rest
+            Log(error);
             return false;
         }
 
@@ -132,7 +141,10 @@ namespace FF9Companion
             try
             {
                 if (art == null) art = new ArtExporter(folder, ModFolders(), Log);
+                Stopwatch watch = Stopwatch.StartNew();
                 art.Next();
+                double ms = watch.Elapsed.TotalMilliseconds;
+                if (ms > slowestArtMs + 1) { slowestArtMs = ms; Log("slowest picture step so far: " + ms.ToString("0.0") + " ms"); }
                 link.Publish("art", art.Json());
             }
             catch (Exception e)
@@ -171,6 +183,7 @@ namespace FF9Companion
             JsonText json = new JsonText().Open()
                 .Add("screen", screen).Add("party", party.State).Add("battle", battle.State)
                 .Add("art", artOff ? "off" : "ok").Add("slowestMs", (long)Math.Ceiling(slowestMs));
+            if (slowestArtMs > 0) json.Add("slowestArtMs", (long)Math.Ceiling(slowestArtMs));
             if (language.Length > 0) json.Add("language", language);
             if (lastError != null) json.Add("error", lastError.Length > 300 ? lastError.Substring(0, 300) : lastError);
             return json.Close().ToString();
@@ -181,13 +194,14 @@ namespace FF9Companion
             try
             {
                 EventInfo quit = Type.GetType("Memoria.Prime.GameLoopManager, Memoria.Prime", true).GetEvent("Quit", BindingFlags.Public | BindingFlags.Static);
-                Delegate handler = Delegate.CreateDelegate(quit.EventHandlerType, typeof(Entry).GetMethod("Quit", BindingFlags.NonPublic | BindingFlags.Static));
+                Delegate handler = Delegate.CreateDelegate(quit.EventHandlerType, typeof(Entry).GetMethod("Stop"));
                 quit.GetAddMethod().Invoke(null, new object[] { handler });
             }
             catch (Exception e) { Log("cannot follow the game's quit: " + e.Message); }
         }
 
-        static void Quit()
+        /// <summary>Drops the connection: at the game's quit, and when the loader gives up.</summary>
+        public static void Stop()
         {
             try { link.Close(); }
             catch (Exception) { }

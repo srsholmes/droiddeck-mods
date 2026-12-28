@@ -34,6 +34,9 @@ export function BattleScreen({ battle }: { battle: Battle }) {
   const tip = tipFor(battle.scene);
   const { thief, loot, move, hero } = plan(battle, enemy, tip?.avoid);
   const [best, ...others] = loot;
+  const lands = thief ? stealLands(thief, enemy.level, battle.alwaysSteal) : 0;
+  const waiting = !thief && battle.party.find((f) => f.thief && f.up);
+  const cardOdds = (l: Loot) => (thief ? oddsOf(l, lands) : waiting ? `${waiting.name} can't act` : "Can be stolen");
   const rest = hero === "steal" ? others : loot;
   const text = advice === "facts" ? undefined : (story === "all" && tip?.spoiler) || tip?.text;
   return (
@@ -48,14 +51,14 @@ export function BattleScreen({ battle }: { battle: Battle }) {
               type="button"
               aria-pressed={e.id === enemy.id}
               onClick={() => setHeld(e.id === held ? null : e.id)}
-              className={`h-11 min-w-0 flex-1 truncate border-2 px-2 ${e.id === enemy.id ? "border-[#8fb0ff] bg-[#23386e]" : "border-[#4b5356] bg-black/60 text-muted"}`}
+              className="pick h-11 min-w-0 flex-1 truncate px-2"
             >
               {e.name}
             </button>
           ))}
         </nav>
       )}
-      {hero === "steal" && best && thief && <StealFirst loot={best} lands={stealLands(thief, enemy.level, battle.alwaysSteal)} thief={thief.name} />}
+      {hero === "steal" && best && thief && <StealFirst loot={best} lands={lands} thief={thief.name} />}
       {hero === "move" && move && <MoveNow best={move} />}
       {hero === null && loot.length === 0 && (
         <Stone className="shrink-0">
@@ -65,7 +68,7 @@ export function BattleScreen({ battle }: { battle: Battle }) {
       {rest.length > 0 && (
         <div className="flex shrink-0 gap-1.5">
           {rest.slice(0, 3).map((l) => (
-            <StealCard key={l.name + l.rate} loot={l} thief={!!thief} tight={rest.length > 2} />
+            <StealCard key={l.name + l.rate} loot={l} odds={cardOdds(l)} tight={rest.length > 2} />
           ))}
         </div>
       )}
@@ -127,7 +130,7 @@ function Header({ enemy, boss }: { enemy: Enemy; boss: boolean }) {
         )}
         {showLands && (
           <p className="text-[22px]">
-            <span className="text-accent">{enemy.lands.slice(0, 2).join(", ")}</span> can land
+            <span className="text-accent">{enemy.lands.slice(0, 2).join(", ")}</span> {enemy.lands.length > 1 ? "work" : "works"}
           </p>
         )}
         <p className="flex flex-wrap gap-x-3 text-[18px]">
@@ -146,7 +149,8 @@ function Header({ enemy, boss }: { enemy: Enemy; boss: boolean }) {
   );
 }
 
-const oddsOf = (l: Loot) => (l.rate >= 256 ? "Once a steal lands" : odds(l.chance));
+/** One number for one try: getting past the enemy, then this item. */
+const oddsOf = (l: Loot, lands: number) => odds(l.chance * lands);
 
 function StealFirst({ loot, lands, thief }: { loot: Loot; lands: number; thief: string }) {
   return (
@@ -155,12 +159,10 @@ function StealFirst({ loot, lands, thief }: { loot: Loot; lands: number; thief: 
       <div className="flex items-center gap-3 py-2 pl-[58px] pr-4">
         <ItemIcon icon={loot.icon} className="h-[72px] w-[72px]" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[18px] font-medium text-muted">
-            Steal first · {thief} lands {lands >= 0.995 ? "every time" : `${Math.max(1, Math.round(lands * 10))} in 10`}
-          </p>
+          <p className="truncate text-[18px] font-medium text-muted">Steal first · {thief}</p>
           <p className={`truncate font-display leading-tight ${loot.name.length > 14 ? "text-[25px]" : "text-[33px]"}`}>{loot.name}</p>
           <p className="text-[24px] leading-none text-accent">
-            {oddsOf(loot)}
+            {oddsOf(loot, lands)}
             {loot.teaches[0] && <span className="ml-3 text-[19px] font-medium text-muted">Teaches {loot.teaches[0]}</span>}
           </p>
         </div>
@@ -191,14 +193,14 @@ function MoveNow({ best: { who, move } }: { best: BestMove }) {
   );
 }
 
-function StealCard({ loot, thief, tight }: { loot: Loot; thief: boolean; tight: boolean }) {
+function StealCard({ loot, odds, tight }: { loot: Loot; odds: string; tight: boolean }) {
   return (
     <Stone className="min-w-0 flex-1">
       <div className={`flex items-center gap-2 py-2 ${tight ? "px-3" : "px-4"}`}>
         {!tight && <ItemIcon icon={loot.icon} className="h-11 w-11" />}
         <div className="min-w-0">
           <p className={tight ? "text-[18px]" : "truncate text-[21px]"}>{loot.name}</p>
-          <p className="text-[18px] text-accent">{!thief ? "Can be stolen" : tight && loot.rate >= 256 ? "Once it lands" : oddsOf(loot)}</p>
+          <p className="text-[18px] text-accent">{odds}</p>
         </div>
       </div>
     </Stone>
@@ -211,15 +213,17 @@ function Trance({ battle, wide }: { battle: Battle; wide: boolean }) {
   const people = battle.party.filter((f) => f.trance !== undefined);
   if (!people.length) return null;
   return (
-    <Stone className={wide ? "flex-1" : "flex-[2]"}>
-      <div className="flex h-full items-center justify-center gap-2 px-3 py-1.5">
-        {wide && <p className="mr-2 font-medium text-muted">Trance</p>}
-        {people.map((f) => (
-          <div key={f.id} className={`w-10 ${f.up ? "" : "opacity-40 grayscale"}`}>
-            <Portrait face={f.face} name={f.name} className="h-11 w-10" ring={6} />
-            <Bar trance label={`Trance, ${f.name}`} value={f.trance ?? 0} max={FULL_TRANCE} />
-          </div>
-        ))}
+    <Stone className={wide ? "flex-1" : "shrink-0"}>
+      <div className={`flex h-full items-center justify-center px-3 py-1.5 ${wide ? "gap-4" : "flex-col gap-0.5"}`}>
+        <p className={`font-medium text-muted ${wide ? "" : "text-[17px]"}`}>Trance</p>
+        <div className="flex gap-2">
+          {people.map((f) => (
+            <div key={f.id} className={`w-10 ${f.up ? "" : "opacity-40 grayscale"}`}>
+              <Portrait face={f.face} name={f.name} className={wide ? "h-11 w-10" : "h-9 w-10"} ring={6} />
+              <Bar trance label={`Trance, ${f.name}`} value={f.trance ?? 0} max={FULL_TRANCE} />
+            </div>
+          ))}
+        </div>
       </div>
     </Stone>
   );

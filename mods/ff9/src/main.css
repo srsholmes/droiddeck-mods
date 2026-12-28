@@ -78,6 +78,20 @@ body {
     pointer-events: none;
   }
 
+  /* A choice: the same stone, pressed in blue when it is on. */
+  .pick {
+    border: 2px solid;
+    border-color: #8d9896 #23282c #23282c #8d9896;
+    color: rgb(var(--muted));
+    background: linear-gradient(160deg, #3d4347, #1c2125);
+    text-shadow: 0 1px 2px #000;
+  }
+  .pick[aria-pressed="true"] {
+    border-color: #c4d6ff #40599c #40599c #c4d6ff;
+    color: #fff;
+    background: linear-gradient(160deg, #3f5da8, #1d2f63);
+  }
+
   .bar {
     height: 13px;
     border: 1px solid #05080a;

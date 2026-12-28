@@ -3,6 +3,9 @@ import { bestFirst, bestThief, lootLeft, worth } from "./steal.ts";
 
 export const isBoss = (battle: Battle, enemy: Enemy): boolean => enemy.easyKill || !battle.canFlee;
 
+/** Whether this person can take a turn now. */
+export const canAct = (who: Fighter): boolean => who.up && who.canAct !== false;
+
 /** The enemy to show large: the one the player tapped, else the one with the best steal left. */
 export function focus(battle: Battle, held: number | null): Enemy | undefined {
   const tapped = battle.enemies.find((e) => e.id === held);
@@ -22,7 +25,7 @@ export function bestMove(battle: Battle, enemy: Enemy, avoid: readonly Element[]
   const bad = new Set<Element>([...avoid, ...enemy.absorbs, ...enemy.immune, ...enemy.halves]);
   const options: BestMove[] = [];
   for (const who of battle.party) {
-    if (!who.up) continue;
+    if (!canAct(who)) continue;
     for (const move of who.moves) {
       const element = move.elements.find((e) => enemy.weak.includes(e));
       if (element && move.mp <= who.mp && !move.elements.some((e) => bad.has(e))) options.push({ who, move, element });

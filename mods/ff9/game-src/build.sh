@@ -15,3 +15,7 @@ csc -r:"$M/mscorlib.dll" -out:$OUT/StreamingAssets/Scripts/Memoria.Scripts.Droid
 csc -r:"$M/mscorlib.dll" -r:"$M/System.dll" -r:"$M/UnityEngine.dll" -out:$OUT/companion/Companion.dll mod/*.cs ../../../game-link/csharp35/CompanionLink35.cs
 
 "$DOTNET" run -v q --project check -- "$M" $OUT
+
+# src/built.test.ts compares this list, so a DLL that does not match its source cannot be merged.
+(cd ../../.. && shasum -a 256 game-link/csharp35/*.cs mods/ff9/game-src/loader/*.cs mods/ff9/game-src/mod/*.cs \
+  mods/ff9/game/DroidDeckCompanion/companion/Companion.dll mods/ff9/game/DroidDeckCompanion/StreamingAssets/Scripts/*.dll) >built.sha256

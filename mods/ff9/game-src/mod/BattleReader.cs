@@ -22,6 +22,10 @@ namespace FF9Companion
             { "Silence", "Silence" }, { "Poison", "Poison" }, { "Mini", "Mini" }, { "Berserk", "Berserk" },
         };
 
+        // Memoria's CannotAct, Sleep and Jump, and the two that take the choice away.
+        static readonly string[] Helpless = { "Petrify", "Venom", "Stop", "Freeze", "Sleep", "Jump", "Death", "Confuse", "Berserk" };
+        const int MagicCategory = 2; // AA_DATA.Category: Silence blocks it
+
         static Dictionary<string, int> cards;
         static string cardsLanguage;
 
@@ -57,16 +61,20 @@ namespace FF9Companion
 
         static List<string> ElementNames(object flags)
         {
+            // An EffectElement in Memoria up to 2026-11; newer builds keep some as an ElementSet, a set of element numbers.
+            if (!(flags is IConvertible)) flags = Game.CallOn(flags, "ToEffectElement");
             int bits = Convert.ToInt32(flags);
             List<string> names = new List<string>();
             for (int i = 0; i < Elements.Length; i++) if ((bits & (1 << i)) != 0) names.Add(Elements[i]);
             return names;
         }
 
+        static ulong Statuses(object unit) { return Convert.ToUInt64(Game.Get(unit, "CurrentStatus")) | Convert.ToUInt64(Game.Get(unit, "PermanentStatus")); }
+
         static void Enemy(JsonText json, object unit, string language)
         {
             string name = Game.Clean(Game.Get(unit, "Name"));
-            ulong statuses = Convert.ToUInt64(Game.Get(unit, "CurrentStatus")) | Convert.ToUInt64(Game.Get(unit, "PermanentStatus"));
+            ulong statuses = Statuses(unit);
             json.Open()
                 .Add("id", Number(unit, "Id"))
                 .Add("name", name)
@@ -137,13 +145,18 @@ namespace FF9Companion
         static void Fighter(JsonText json, object unit)
         {
             object player = Game.Get(unit, "Player");
+            bool up = Number(unit, "CurrentHp") > 0, helpless = false;
+            ulong statuses = Statuses(unit);
+            foreach (string name in Helpless) if ((statuses & Game.Flag(Status, name)) != 0) helpless = true;
+            bool silenced = (statuses & Game.Flag(Status, "Silence")) != 0;
             json.Open()
                 .Add("id", Game.Int(Game.Get(player, "Index")))
                 .Add("name", Game.Clean(Game.Get(unit, "Name")))
                 .Add("face", (string)Game.Call("Assets.Sources.Scripts.UI.Common.FF9UIDataTool", "AvatarSpriteName", Game.Get(Game.Get(player, "info"), "serial_no")))
                 .Add("level", Number(unit, "Level"))
                 .Add("spirit", Number(unit, "Will"))
-                .Add("up", Number(unit, "CurrentHp") > 0)
+                .Add("up", up)
+                .Add("canAct", up && !helpless)
                 .Add("mp", Number(unit, "CurrentMp"));
             if (Game.Bool(Game.Get(unit, "HasTrance"))) json.Add("trance", Number(unit, "Trance"));
 
@@ -167,7 +180,7 @@ namespace FF9Companion
                     .Add("icon", PartyReader.Icon(PartyReader.Items[gear[0]])).Close();
             IDictionary all = (IDictionary)Game.Static("FF9.ff9abil", "_FF9Abil_PaData");
             object preset = Game.Get(player, "PresetId");
-            if (all.Contains(preset)) foreach (object ability in (Array)all[preset]) Move(json, player, gear, ability);
+            if (all.Contains(preset)) foreach (object ability in (Array)all[preset]) Move(json, player, gear, ability, silenced);
             json.EndList().Close();
         }
 
@@ -181,12 +194,13 @@ namespace FF9Companion
         }
 
         /// <summary>An elemental attack this player can use now: learned, or lent by something they wear.</summary>
-        static void Move(JsonText json, object player, List<object> gear, object ability)
+        static void Move(JsonText json, object player, List<object> gear, object ability, bool silenced)
         {
             if (Game.Bool(Game.Get(ability, "IsPassive"))) return;
             int id = Game.Int(Game.Get(ability, "Id"));
             if (id == 0) return;
             object action = Game.Call("FF9.ff9abil", "GetActionAbility", id), effect = Game.Get(action, "Ref");
+            if (silenced && (Game.Int(Game.Get(action, "Category")) & MagicCategory) != 0) return;
             int power = Game.Int(Game.Get(effect, "Power"));
             List<string> elements = ElementNames(Game.Get(effect, "Elements"));
             if (power <= 0 || elements.Count == 0 || Game.Bool(Game.Get(Game.Get(action, "Info"), "DefaultAlly"))) return;

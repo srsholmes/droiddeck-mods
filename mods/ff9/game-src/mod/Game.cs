@@ -16,6 +16,8 @@ namespace FF9Companion
         static readonly Dictionary<string, Type> types = new Dictionary<string, Type>();
         static readonly Dictionary<Type, Dictionary<string, MemberInfo>> members = new Dictionary<Type, Dictionary<string, MemberInfo>>();
 
+        static readonly Dictionary<string, ulong> flags = new Dictionary<string, ulong>();
+
         public static Type T(string name)
         {
             Type type;
@@ -83,8 +85,11 @@ namespace FF9Companion
         /// <summary>A flags value by name, 0 when this build does not have the name.</summary>
         public static ulong Flag(string type, string name)
         {
+            string key = type + "." + name;
+            ulong flag;
+            if (flags.TryGetValue(key, out flag)) return flag;
             Type t = T(type);
-            return Enum.IsDefined(t, name) ? Convert.ToUInt64(Enum.Parse(t, name)) : 0;
+            return flags[key] = Enum.IsDefined(t, name) ? Convert.ToUInt64(Enum.Parse(t, name)) : 0;
         }
 
         /// <summary>A name as the player sees it: the game's text tags ([FEED=1], {W123H4}) and control characters removed.</summary>
@@ -156,7 +161,7 @@ namespace FF9Companion
             "PLAYER|PresetId", "PLAYER|saExtended", "FF9StateGlobal|GetPlayer",
             "Memoria.Database.CharacterCommands|CommandSets", "Memoria.Data.CharacterCommandSet|Regular",
             "FF9.ff9abil|_FF9Abil_PaData", "Memoria.Data.CharacterAbility|Id", "Memoria.Data.CharacterAbility|IsPassive", "FF9.ff9abil|GetActionAbility",
-            "AA_DATA|Ref", "AA_DATA|MP", "AA_DATA|Info", "BTL_REF|Power", "BTL_REF|Elements", "BattleCommandInfo|DefaultAlly",
+            "AA_DATA|Ref", "AA_DATA|MP", "AA_DATA|Info", "AA_DATA|Category", "BTL_REF|Power", "BTL_REF|Elements", "BattleCommandInfo|DefaultAlly",
             "Memoria.Configuration+Hacks|StealingAlwaysWorks", Text + "|CardName",
         };
 

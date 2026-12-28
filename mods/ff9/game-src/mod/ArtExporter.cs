@@ -11,7 +11,8 @@ namespace FF9Companion
     /// <summary>
     /// Copies the pictures the page needs out of the player's own running game, once, into files the package shipped
     /// as tiny placeholders. The game thread only reads one texture back per step; cutting and writing happen on a
-    /// background thread. A picture is announced after its file is closed. Kept for the next start until the mods change.
+    /// background thread. A picture is announced after its file is closed. Kept until the mods change; a missing one is
+    /// tried again at the next start.
     /// </summary>
     sealed class ArtExporter
     {
@@ -31,7 +32,7 @@ namespace FF9Companion
 
         sealed class Sheet { public string File; public int Columns, Rows, CellWidth, CellHeight; public List<string> Names; }
 
-        readonly string folder, key;
+        readonly string folder, key, stamp;
         readonly LinkLog log;
         readonly Queue<Step> steps = new Queue<Step>();
         readonly object gate = new object();
@@ -49,21 +50,23 @@ namespace FF9Companion
             key = "art " + Format + " " + mods;
             string index = Path.Combine(folder, "index.txt");
             string[] kept = File.Exists(index) ? File.ReadAllLines(index) : new string[0];
-            if (kept.Length > 1 && kept[0] == key) { Restore(kept); return; }
             if (kept.Length == 0) { finished = true; log("no pictures: art/index.txt is missing"); return; }
+            // New whenever the files were made again, so the page does not show an old picture from its cache.
+            stamp = (File.GetLastWriteTimeUtc(index).Ticks / TimeSpan.TicksPerSecond).ToString();
+            if (kept.Length > 1 && kept[0] == key) Restore(kept);
 
             Atlas("GrayAtlas", new[] { "dialog_bg", "stone.png", "dialog_frame_timer", "window.png", "dialog_frame_info", "ring.png" });
             Atlas("BlueAtlas", new[] { "dialog_bg", "blue.png" });
-            steps.Enqueue(IconAtlas);
-            steps.Enqueue(delegate { SheetOf(new[] { "FaceAtlas" }, "faces.png", Numbered("face", Faces)); });
-            steps.Enqueue(delegate { SheetOf(new[] { "QuadMistImageAtlas", "QuadMistCardAtlas" }, "cards.png", Numbered("card_", Cards)); });
+            Want(Icons, IconAtlas);
+            Want("faces.png", delegate { SheetOf(new[] { "FaceAtlas" }, "faces.png", Numbered("face", Faces)); });
+            Want("cards.png", delegate { SheetOf(new[] { "QuadMistImageAtlas", "QuadMistCardAtlas" }, "cards.png", Numbered("card_", Cards)); });
             for (int i = 0; i < Paintings; i++)
             {
                 int n = i;
-                steps.Enqueue(delegate { Picture("EmbeddedAsset/UI/Sprites/title_image_0" + n, "paint" + n + ".png", false); });
+                Want("paint" + n + ".png", delegate { Picture("EmbeddedAsset/UI/Sprites/title_image_0" + n, "paint" + n + ".png", false); });
             }
-            steps.Enqueue(delegate { Picture("EmbeddedAsset/UI/Materials/title_logo", "logo.png", true); });
-            Total = 3 + 1 + 4 + 1 + 1 + Paintings + 1;
+            Want("logo.png", delegate { Picture("EmbeddedAsset/UI/Materials/title_logo", "logo.png", true); });
+            finished = steps.Count == 0;
         }
 
         /// <summary>One small piece of work on the game thread. Never call it during a fight.</summary>
@@ -87,7 +90,7 @@ namespace FF9Companion
         {
             lock (gate)
             {
-                JsonText json = new JsonText().Open().Add("version", version).Add("ready", ready).Add("total", Total).Add("done", finished).List("sheets");
+                JsonText json = new JsonText().Open().Add("version", version).Add("stamp", stamp).Add("ready", ready).Add("total", Total).Add("done", finished).List("sheets");
                 foreach (Sheet sheet in sheets)
                     json.Open().Add("file", sheet.File).Add("columns", sheet.Columns).Add("rows", sheet.Rows)
                         .Add("cellWidth", sheet.CellWidth).Add("cellHeight", sheet.CellHeight).Add("names", sheet.Names).Close();
@@ -104,15 +107,30 @@ namespace FF9Companion
             return names;
         }
 
+        void Want(string file, Step step) { Want(new[] { null, file }, step); }
+
+        /// <summary>Queues the step unless every file it makes is there from last time. Takes pairs: sprite (or null), file.</summary>
+        void Want(string[] spriteAndFile, Step step)
+        {
+            bool missing = false;
+            for (int i = 1; i < spriteAndFile.Length; i += 2)
+            {
+                Total++;
+                if (!ready.Contains(spriteAndFile[i])) missing = true;
+            }
+            if (missing) steps.Enqueue(step);
+        }
+
         void Atlas(string atlas, string[] spriteAndFile)
         {
-            steps.Enqueue(delegate { Sprites(Game.Static(Ui, atlas), spriteAndFile, new Dictionary<Texture, Pixels>()); });
+            Want(spriteAndFile, delegate { Sprites(Game.Static(Ui, atlas), spriteAndFile, new Dictionary<Texture, Pixels>()); });
         }
 
         void Sprites(object atlas, string[] spriteAndFile, Dictionary<Texture, Pixels> read)
         {
             for (int i = 0; i < spriteAndFile.Length; i += 2)
             {
+                if (spriteAndFile[i] == null || Has(spriteAndFile[i + 1])) continue;
                 Pixels from;
                 Cut cut = Find(atlas, spriteAndFile[i], read, out from);
                 if (cut == null) { log("the game has no picture " + spriteAndFile[i]); continue; }
@@ -121,11 +139,17 @@ namespace FF9Companion
             }
         }
 
+        bool Has(string file) { lock (gate) return ready.Contains(file); }
+
+        static readonly string[] Icons = { "cursor_hand_choice", "glove.png", "icon_world_map", "now.png", "icon_equip_1", "party.png", "ap_bar_complete_star", "stars.png", null, "items.png" };
+
+        /// <summary>The icons and the item sheet in one step: they share the most expensive texture to read.</summary>
         void IconAtlas()
         {
             object atlas = Game.Static(Ui, "IconAtlas");
             Dictionary<Texture, Pixels> read = new Dictionary<Texture, Pixels>();
-            Sprites(atlas, new[] { "cursor_hand_choice", "glove.png", "icon_world_map", "now.png", "icon_equip_1", "party.png", "ap_bar_complete_star", "stars.png" }, read);
+            Sprites(atlas, Icons, read);
+            if (Has("items.png")) return;
             List<string> names = new List<string>();
             foreach (object data in PartyReader.Items.Values)
             {
@@ -184,7 +208,7 @@ namespace FF9Companion
                     for (int y = 0; y < cut.Height; y++) Array.Copy(one, y * cut.Width, all, (top + y) * width + left, cut.Width);
                 }
                 Save(file, all, width, height, true);
-                lock (gate) sheets.Add(sheet);
+                lock (gate) { sheets.RemoveAll(delegate(Sheet old) { return old.File == file; }); sheets.Add(sheet); }
             });
         }
 
@@ -297,7 +321,6 @@ namespace FF9Companion
 
         void Restore(string[] lines)
         {
-            finished = true;
             version = 1;
             foreach (string line in lines)
             {
@@ -315,7 +338,6 @@ namespace FF9Companion
                     sheets.Add(s);
                 }
             }
-            Total = ready.Count;
             log("pictures from last time: " + ready.Count);
         }
     }

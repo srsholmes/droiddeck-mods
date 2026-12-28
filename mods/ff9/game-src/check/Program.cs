@@ -44,13 +44,7 @@ if (Directory.Exists(managed))
 else Console.WriteLine($"skip the game's own libraries: {managed} not found");
 
 // A copy of the package, so the log and pictures of the test stay out of it.
-var folder = Directory.CreateTempSubdirectory("ff9-check").FullName;
-foreach (var file in Directory.GetFiles(package, "*", SearchOption.AllDirectories))
-{
-    var to = Path.Combine(folder, Path.GetRelativePath(package, file));
-    Directory.CreateDirectory(Path.GetDirectoryName(to)!);
-    File.Copy(file, to);
-}
+var folder = Copy();
 var filesBefore = Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Order().ToList();
 string Log() => File.ReadAllText($"{folder}/companion/companion.log");
 
@@ -85,7 +79,10 @@ Expect(Got("party").Count == 1, "an unchanged party is sent once");
 Expect(Got("party")[0].Contains("MasterThief \\\"quoted\\\"") && !Got("party")[0].Contains("FEED"), "names are escaped and free of text tags");
 var fight = JsonDocument.Parse(Got("battle").Last()).RootElement;
 Expect(fight.GetProperty("enemies")[0].GetProperty("steals").GetArrayLength() == 4, "all four steal slots are sent");
-Expect(fight.GetProperty("party")[1].GetProperty("moves")[0].GetProperty("from").GetString() == "IceStaff", "an ability lent by gear names the gear");
+var moves = fight.GetProperty("party")[1].GetProperty("moves").EnumerateArray().ToList();
+Expect(moves.Any(m => m.GetProperty("elements")[0].GetString() == "Fire"), "elements read as EffectElement (Memoria up to 2026-10-31)");
+Expect(moves.Any(m => m.GetProperty("elements")[0].GetString() == "Ice" && m.GetProperty("from").GetString() == "IceStaff"), "elements read as ElementSet (Memoria v2026.11.09 and newer), and lent by gear");
+Expect(fight.GetProperty("party").EnumerateArray().All(p => p.GetProperty("canAct").GetBoolean()), "healthy people can act");
 Expect(Got("art").Last().Contains("\"done\":true") && new FileInfo($"{folder}/art/items.png").Length > 1000, "pictures were copied");
 Expect(Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Order().SequenceEqual(filesBefore), "no file was created next to the shipped ones");
 if (args.Length > 2)
@@ -100,8 +97,15 @@ using (var client = Accept())
     var replay = Enumerable.Range(0, 6).Select(_ => reader.ReadLine()!).ToList();
     Expect(replay[0] == "secret" && replay.Skip(1).Select(Topic).SequenceEqual(["hello", "status", "art", "party", "battle"]), "a new connection gets everything again, in order");
     Thread.Sleep(200);
+    _ = Task.Run(() => { try { while (reader.ReadLine() is { } line) lock (lines) lines.Add(line); } catch (IOException) { } });
+    FakeGame.Mage!.CurrentStatus = BattleStatus.Silence;
+    FakeGame.Fighter!.CurrentStatus = BattleStatus.Stop;
+    Run(64, 66);
+    var hurt = JsonDocument.Parse(Got("battle").Last()).RootElement.GetProperty("party");
+    Expect(!hurt[0].GetProperty("canAct").GetBoolean() && hurt[0].GetProperty("up").GetBoolean(), "someone stopped cannot act, but is not knocked out");
+    Expect(hurt[1].GetProperty("canAct").GetBoolean() && hurt[1].GetProperty("moves").GetArrayLength() == 0, "a silenced mage has no spells to suggest");
     FakeGame.Fighter!.Broken = true;
-    Run(64, 70);
+    Run(66, 70);
     Expect(GameLoopManager.Listeners == 1 && Log().Contains("battle error 3 of 3") && !Log().Contains("battle error 4"), "a broken topic stops alone after three errors");
     typeof(PersistenSingleton<FF9StateSystem>).GetField("instance", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null, new FF9StateSystem());
     FF9StateSystem.Common.FF9 = null!;
@@ -115,12 +119,83 @@ using (var client = Accept())
 var loaderType = AppDomain.CurrentDomain.GetAssemblies().First(a => a.GetName().Name == "Memoria.Scripts.DroidDeckCompanion").GetType("DroidDeckCompanion.Loader")!;
 var realField = loaderType.GetField("real", BindingFlags.NonPublic | BindingFlags.Static)!;
 realField.SetValue(null, Delegate.CreateDelegate(realField.FieldType, typeof(FakeGame).GetMethod(nameof(FakeGame.Throw))!));
+var loaderStop = (Delegate)loaderType.GetField("stop", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
+Expect(loaderStop.Method.Name == "Stop", "the loader can close the connection when it gives up");
 for (int i = 0; i < 5; i++) GameLoopManager.Frame();
 Expect(GameLoopManager.Listeners == 0, "after three errors in a row the loader unsubscribes, and nothing escaped");
+
+// The same again from other copies of the package: another path loads a fresh DLL, as a new start of the game does.
+Type Fresh(string at) => Assembly.LoadFile($"{at}/{RealPath}").GetType("FF9Companion.Entry")!;
+object Field(object on, string name) => on.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(on)!;
+
+// Pictures: only some exist in the fake game. The next start tries the missing ones again and keeps the rest.
+{
+    var at = Copy();
+    var type = Fresh(at).Assembly.GetType("FF9Companion.ArtExporter")!;
+    var logType = type.Assembly.GetType("CompanionKit.LinkLog")!;
+    JsonElement Export()
+    {
+        var art = Activator.CreateInstance(type, at, "mods", Delegate.CreateDelegate(logType, typeof(FakeGame).GetMethod(nameof(FakeGame.Ignore))!))!;
+        for (int i = 0; i < 60 && !(bool)Field(art, "finished"); i++) { type.GetMethod("Next")!.Invoke(art, null); Thread.Sleep(20); }
+        return JsonDocument.Parse((string)type.GetMethod("Json")!.Invoke(art, null)!).RootElement;
+    }
+    string[] Ready(JsonElement a) => a.GetProperty("ready").EnumerateArray().Select(f => f.GetString()!).ToArray();
+    var first = Export();
+    Expect(first.GetProperty("total").GetInt32() == 20 && !Ready(first).Contains("paint1.png"), "a missing picture is counted as missing");
+    var kept = File.GetLastWriteTimeUtc($"{at}/art/items.png");
+    Resources.Known["EmbeddedAsset/UI/Sprites/title_image_01"] = Resources.Known["EmbeddedAsset/UI/Sprites/title_image_00"];
+    var second = Export();
+    Expect(Ready(second).Contains("paint1.png") && Ready(second).Length == Ready(first).Length + 1 && Ready(second).Distinct().Count() == Ready(second).Length, "the next start copies what was missing");
+    Expect(second.GetProperty("total").GetInt32() == 20 && File.GetLastWriteTimeUtc($"{at}/art/items.png") == kept, "and leaves the finished pictures alone");
+    Expect(second.GetProperty("sheets").GetArrayLength() == first.GetProperty("sheets").GetArrayLength(), "each sheet is listed once");
+}
+
+// A game version without something every topic needs.
+{
+    var at = Copy();
+    var entry = Fresh(at);
+    ((string[])entry.Assembly.GetType("FF9Companion.Names")!.GetField("Common")!.GetValue(null)!)[0] = "FF9StateSystem|renamed";
+    entry.GetMethod("Start")!.Invoke(null, [at]);
+    using var client = Accept();
+    var reader = new StreamReader(client.GetStream());
+    var got = Enumerable.Range(0, 3).Select(_ => reader.ReadLine()!).ToList();
+    Expect(Topic(got[2]) == "status" && got[2].Contains("\"party\":\"off\"") && got[2].Contains("renamed"), "an unknown game version tells the page why nothing is read");
+    entry.GetMethod("Stop")!.Invoke(null, null);
+    Expect(reader.ReadToEnd() is not null, "Stop closes the connection");
+}
+
+// DroidDeck closes a connection whose first line is not its token. That must not fill the log.
+{
+    var type = Fresh(Copy()).Assembly.GetType("CompanionKit.CompanionLink35")!;
+    var logType = type.Assembly.GetType("CompanionKit.LinkLog")!;
+    var link = Activator.CreateInstance(type, 27462, 1, "wrong", new[] { "hello" }, Delegate.CreateDelegate(logType, typeof(FakeGame).GetMethod(nameof(FakeGame.Note))!))!;
+    var tries = new List<long>();
+    var publish = type.GetMethod("Publish")!;
+    for (int i = 0; i < 4; i++)
+    {
+        Accept().Close();
+        tries.Add(Environment.TickCount64);
+        for (int n = 0; n < 5; n++) { publish.Invoke(link, ["hello", $"{{\"n\":{i * 10 + n}}}"]); Thread.Sleep(20); }
+    }
+    type.GetMethod("Close")!.Invoke(link, null);
+    Expect(tries[3] - tries[2] > 3000, "a refused connection is tried less and less often");
+    lock (FakeGame.Notes) Expect(FakeGame.Notes.Count == 2 && FakeGame.Notes[1].StartsWith("cannot stay connected"), $"and written down once ({string.Join(" | ", FakeGame.Notes)})");
+}
 
 Console.WriteLine(failures == 0 ? "all good" : $"{failures} failed\n{Log()}");
 return failures == 0 ? 0 : 1;
 
+string Copy()
+{
+    var to = Directory.CreateTempSubdirectory("ff9-check").FullName;
+    foreach (var file in Directory.GetFiles(package, "*", SearchOption.AllDirectories))
+    {
+        var at = Path.Combine(to, Path.GetRelativePath(package, file));
+        Directory.CreateDirectory(Path.GetDirectoryName(at)!);
+        File.Copy(file, at);
+    }
+    return to;
+}
 TcpClient Accept()
 {
     var task = listener.AcceptTcpClientAsync();
@@ -138,7 +213,10 @@ string Topic(string line) => JsonDocument.Parse(line).RootElement.GetProperty("t
 static class FakeGame
 {
     public static readonly FF9StateSystem System = new();
-    public static BattleUnit? Fighter;
+    public static BattleUnit? Fighter, Mage;
+    public static readonly List<string> Notes = [];
+    public static void Note(string text) { lock (Notes) Notes.Add(text); }
+    public static void Ignore(string text) { }
     public static void Throw() => throw new InvalidOperationException("thrown on purpose");
 
     public static void Fill()
@@ -155,14 +233,14 @@ static class FakeGame
         items[RegularItem.Potion] = new() { ability = [], type = ItemType.Item | ItemType.Usable, shape = 22, color = 8, price = 50 };
         FF9.ff9abil._FF9Abil_PaData[CharacterPresetId.Zidane] = [new() { Id = 192 + 24, Ap = 40 }];
         FF9.ff9abil._FF9Abil_PaData[CharacterPresetId.Vivi] = [new() { Id = 25, Ap = 25 }, new() { Id = 29, Ap = 30 }];
-        FF9.ff9abil.actions[25] = new() { MP = 6, Ref = { Power = 14, Elements = 1 } };
-        FF9.ff9abil.actions[29] = new() { MP = 6, Ref = { Power = 14, Elements = 2 } };
+        FF9.ff9abil.actions[25] = new() { MP = 6, Category = 2, Ref = { Power = 14, Elements = EffectElement.Fire } };
+        FF9.ff9abil.actions[29] = new() { MP = 6, Category = 2, Ref = { Power = 14, Elements = new ElementSet { ElementToken.Cold } } };
         CharacterCommands.CommandSets[CharacterPresetId.Zidane] = new() { Regular = [BattleCommandId.Attack, BattleCommandId.Steal] };
         CharacterCommands.CommandSets[CharacterPresetId.Vivi] = new() { Regular = [BattleCommandId.Attack] };
 
         PLAYER zidane = new() { Name = "Zidane", level = 12, ap = { [192 + 24] = 10 }, saExtended = { SupportAbility.Bandit } };
         zidane.equip[0] = RegularItem.Dagger;
-        PLAYER vivi = new() { Name = "Vivi", Index = CharacterId.Vivi, PresetId = CharacterPresetId.Vivi, info = { serial_no = CharacterSerialNumber.C }, level = 11 };
+        PLAYER vivi = new() { Name = "Vivi", Index = CharacterId.Vivi, PresetId = CharacterPresetId.Vivi, info = { serial_no = CharacterSerialNumber.C }, level = 11, ap = { [25] = 25 } };
         vivi.equip[0] = RegularItem.IceStaff;
         var state = FF9StateSystem.Common.FF9;
         state.party.member[0] = zidane;
@@ -177,7 +255,7 @@ static class FakeGame
         Fighter = new() { player = zidane, Id = 1, Name = "Zidane", Level = 12 };
         battle.units =
         [
-            Fighter, new() { player = vivi, Id = 2, Name = "Vivi", Level = 11 },
+            Fighter, Mage = new() { player = vivi, Id = 2, Name = "Vivi", Level = 11 },
             new() { Id = 16, Name = "Fang", Level = 5, WeakElement = EffectElement.Cold, ResistStatus = BattleStatus.Stop,
                 Enemy = new() { StealableItems = [RegularItem.Potion, RegularItem.LeatherHat, RegularItem.NoItem, RegularItem.NoItem], StealableItemRates = [256, 64, 16, 1] } },
         ];

@@ -12,11 +12,12 @@ export function MoreScreen() {
   const status = useTopic("status");
   const art = useTopic("art");
   const rows: [string, string][] = [
-    ["Game part", hello ? `Connected, ${hello.mod}` : "Not yet"],
+    ["Version", hello?.mod ?? "Not yet"],
     ["Party", STATE[status?.party ?? "waiting"]],
     ["Fights", STATE[status?.battle ?? "waiting"]],
     ["Pictures", status?.art === "off" ? "Off" : art ? `${art.ready.length} of ${art.total}` : "Not yet"],
     ["Slowest read", status ? `${status.slowestMs} ms` : "Not yet"],
+    ["Slowest picture", status?.slowestArtMs === undefined ? "Not yet" : `${status.slowestArtMs} ms`],
   ];
   return (
     <main className="relative isolate flex h-full flex-col gap-1.5 overflow-y-auto p-2">
@@ -28,9 +29,9 @@ export function MoreScreen() {
         "Tell me" lets a tip say how a fight ends.
       </Choice>
       <Stone className="shrink-0">
-        <div className="px-5 py-3">
-          <h2 className="font-display text-[23px]">How far it got</h2>
-          <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-5 gap-y-0.5 text-[20px]">
+        <div className="px-5 py-2">
+          <h2 className="font-display text-[23px]">Connection</h2>
+          <dl className="mt-1 grid grid-cols-[auto_1fr_auto_auto] gap-x-3 gap-y-0.5 text-[18px]">
             {rows.map(([name, value]) => (
               <div key={name} className="contents">
                 <dt className="font-medium text-muted">{name}</dt>
@@ -39,7 +40,7 @@ export function MoreScreen() {
             ))}
           </dl>
           {status?.error && <p className="mt-2 break-words text-[17px] font-medium text-[#ffb9a4]">{status.error}</p>}
-          <p className="mt-2 text-[17px] font-medium text-muted">Full log: DroidDeckCompanion/companion/companion.log</p>
+          <p className="mt-2 text-[17px] font-medium text-muted">Full log in the game folder: DroidDeckCompanion/companion/companion.log</p>
         </div>
       </Stone>
     </main>
@@ -48,24 +49,19 @@ export function MoreScreen() {
 
 function Choice(props: { label: string; on: boolean; pick: (yes: boolean) => void; yes: string; no: string; children: ReactNode }) {
   const button = (yes: boolean) => (
-    <button
-      type="button"
-      aria-pressed={props.on === yes}
-      onClick={() => props.pick(yes)}
-      className={`h-12 flex-1 border-2 px-2 text-[20px] ${props.on === yes ? "border-[#8fb0ff] bg-[#23386e]" : "border-[#4b5356] bg-black/50 text-muted"}`}
-    >
+    <button type="button" aria-pressed={props.on === yes} onClick={() => props.pick(yes)} className="pick h-11 flex-1 px-2 text-[20px]">
       {yes ? props.yes : props.no}
     </button>
   );
   return (
     <Stone className="shrink-0">
-      <div className="px-5 py-2.5">
+      <div className="px-5 py-2">
         <div className="flex items-center gap-2">
           <h2 className="w-[86px] font-display text-[23px]">{props.label}</h2>
           {button(true)}
           {button(false)}
         </div>
-        <p className="mt-1.5 text-[17px] font-medium text-muted">{props.children}</p>
+        <p className="mt-1 text-[17px] font-medium text-muted">{props.children}</p>
       </div>
     </Stone>
   );

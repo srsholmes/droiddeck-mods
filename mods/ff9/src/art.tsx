@@ -34,7 +34,7 @@ export function ArtProvider({ children }: { children: ReactNode }) {
 /** Address of a picture, or undefined until the game has copied it. */
 export function usePicture(file: string): string | undefined {
   const { art, base } = useContext(Pictures);
-  return art.ready.includes(file) ? base + file : undefined;
+  return art.ready.includes(file) ? base + file + (art.stamp ? `?v=${art.stamp}` : "") : undefined;
 }
 
 /** One small picture out of a sheet, as a background that fills its box. */

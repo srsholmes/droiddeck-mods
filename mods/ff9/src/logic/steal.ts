@@ -62,13 +62,13 @@ export const bestFirst = (loot: Loot[]): Loot[] => [...loot].sort((a, b) => wort
 /** "1 in 4"; above a half "7 in 10". */
 export function odds(chance: number): string {
   if (chance >= 0.95) return "Every time";
-  if (chance > 0.5) return `${Math.round(chance * 10)} in 10`;
+  if (chance >= 0.55) return `${Math.round(chance * 10)} in 10`;
   if (chance <= 0) return "Not now";
   return `1 in ${Math.round(1 / chance)}`;
 }
 
-/** The person to steal with: whoever gets through most often. */
+/** The person to steal with: whoever can act and gets through most often. */
 export function bestThief(battle: Battle, enemy: Enemy): Fighter | undefined {
   const lands = (f: Fighter) => stealLands(f, enemy.level, battle.alwaysSteal);
-  return battle.party.filter((f) => f.thief && f.up).sort((a, b) => lands(b) - lands(a))[0];
+  return battle.party.filter((f) => f.thief && f.up && f.canAct !== false).sort((a, b) => lands(b) - lands(a))[0];
 }

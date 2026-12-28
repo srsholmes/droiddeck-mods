@@ -44,6 +44,18 @@ test("the strongest affordable move against a weakness", () => {
   expect(bestMove(battle({}), enemy({ weak: [] }))).toBeUndefined();
 });
 
+test("someone who cannot act is never told to", () => {
+  const stopped = battle({
+    canFlee: false,
+    party: [
+      { ...zidane, canAct: false },
+      { ...vivi, canAct: false },
+    ],
+  });
+  expect(plan(stopped, enemy({}))).toMatchObject({ thief: undefined, move: undefined, hero: null });
+  expect(plan({ ...stopped, party: [{ ...zidane, canAct: false }, vivi] }, enemy({})).hero).toBe("move");
+});
+
 test("never suggests what the guide warns about", () => {
   expect(bestMove(battle({}), enemy({ weak: ["Fire", "Holy"] }), tipFor("BSC_IF_E034")!.avoid)).toBeUndefined();
 });

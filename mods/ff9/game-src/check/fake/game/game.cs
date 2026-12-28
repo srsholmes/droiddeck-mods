@@ -38,9 +38,10 @@ public class PLAYER_INFO { public CharacterSerialNumber serial_no; }
 public class FF9ITEM_DATA { public int[] ability; public ulong equip; public ItemType type; public int shape, color; public uint price; }
 public static class ff9item { public static Dictionary<RegularItem, FF9ITEM_DATA> _FF9Item_Data = new(); }
 public static class ff9feqp { public static ulong GetCharacterEquipMask(PLAYER p) => 1ul << (11 - (int)p.Index); }
-public class AA_DATA { public BattleCommandInfo Info = new(); public BTL_REF Ref = new(); public int MP; }
+public class AA_DATA { public byte Category; public BattleCommandInfo Info = new(); public BTL_REF Ref = new(); public int MP; }
 public class BattleCommandInfo { public bool DefaultAlly; }
-public class BTL_REF { public int Power; public byte Elements; }
+// An EffectElement up to Memoria 2026-10-31, an ElementSet since v2026.11.09. object, so one run covers both.
+public class BTL_REF { public int Power; public object Elements; }
 public class BTL_SCENE { public BTL_SCENE_INFO Info = new(); public string nameIdentifier; }
 public class BTL_SCENE_INFO { public bool Runaway; }
 public class FF9StateBattleSystem
@@ -67,6 +68,8 @@ namespace Memoria.Data
     public enum TetraMasterCardId { Goblin, Fang }
     [Flags] public enum BattleStatus : uint { Petrify = 1, Silence = 8, Blind = 16, EasyKill = 128, Confuse = 1024, Berserk = 2048, Stop = 4096, Poison = 65536, Sleep = 131072, Slow = 1048576, Mini = 268435456 }
     [Flags] public enum EffectElement : byte { None = 0, Fire = 1, Cold = 2 }
+    public enum ElementToken { Fire, Cold }
+    public class ElementSet : HashSet<ElementToken> { public EffectElement ToEffectElement() { EffectElement e = 0; foreach (var t in this) e |= (EffectElement)(1 << (int)t); return e; } }
     public class CharacterEquipment { public RegularItem[] a = { RegularItem.NoItem, RegularItem.NoItem, RegularItem.NoItem, RegularItem.NoItem, RegularItem.NoItem }; public RegularItem this[int i] { get => a[i]; set => a[i] = value; } }
     public class CharacterAbility { public int Id; public bool IsPassive => Id >= 192; public int Ap; }
     public class CharacterCommandSet { public BattleCommandId[] Regular; }

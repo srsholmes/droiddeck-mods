@@ -1,7 +1,6 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { createArt, type Picture } from "../art/store.ts";
 import { useGameFile, useTopic } from "../companion.ts";
-import { ELEMENTS } from "../logic/advice.ts";
 
 const art = createArt();
 export const useArt = () => useSyncExternalStore(art.subscribe, art.get);
@@ -52,11 +51,13 @@ export function Face({ hero, name, size = 62 }: { hero: number; name: string; si
   );
 }
 
+/* written out in the order of ELEMENTS: the style sheet only keeps classes it finds as whole words */
+const DROPS = ["element-lightning", "element-shadow", "element-water", "element-fire"];
 /** The game's sign for an element; a coloured drop until it is there. The word always stands beside it. */
 export function ElementIcon({ element, size = 28 }: { element: number; size?: number }) {
   const p = usePicture(`element:${element}`);
   if (p) return <img src={p.src} alt="" draggable={false} className="pixels sign shrink-0" style={{ width: size, height: size }} />;
-  return <i className={`element-dot element-${ELEMENTS[element]!.toLowerCase()}`} style={{ width: size * 0.6, height: size * 0.6 }} />;
+  return <i className={`element-dot ${DROPS[element]}`} style={{ width: size * 0.6, height: size * 0.6 }} />;
 }
 
 /** One of the game's steel windows. Brass: do this. */

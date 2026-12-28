@@ -1,10 +1,10 @@
+import { useSize } from "@mods/ui";
 import { useMemo, useRef, type MouseEvent } from "react";
-import { Canvas, contain, usePictures } from "../art.tsx";
-import { labels, layout, SUN, wanderers } from "../logic/sky.ts";
-import { lander, painted, sun as paintSun } from "../paint.ts";
+import { Canvas, contain, usePictures } from "../art/pictures.tsx";
+import { labels, layout, named, SUN, wanderers } from "../logic/sky.ts";
+import { lander, painted, sun as paintSun } from "../parts/paint.ts";
 import type { Log, Sky } from "../protocol.ts";
-import { useSize } from "../use-size.ts";
-import { drawPlanet } from "./pieces.tsx";
+import { drawPlanet } from "../parts/pieces.tsx";
 
 const FONT = `20px "Federo", "Noto Sans", sans-serif`;
 let ruler: CanvasRenderingContext2D | null | undefined;
@@ -16,9 +16,12 @@ const width = (text: string) => {
 };
 
 /** Where the planets the log knows are right now. Tap one for its cards. */
-export function SkyScreen({ sky, log, onPlanet }: { sky: Sky; log: Log; onPlanet: (id: string) => void }) {
-  const [box, size] = useSize<HTMLDivElement>();
+export function SkyScreen({ sky: sent, log, onPlanet }: { sky: Sky; log: Log; onPlanet: (id: string) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const measured = useSize(box);
+  const size = useMemo(() => ({ w: measured?.width ?? 0, h: measured?.height ?? 0 }), [measured]);
   const find = usePictures();
+  const sky = useMemo(() => named(sent, log), [sent, log]);
   const seen = useRef(new Map<string, [number, number]>());
   const scene = useMemo(() => layout(sky, size, wanderers(seen.current, sky)), [sky, size]);
   const name = (id: string) => log.bodies.find((b) => b.id === id)?.name ?? "";

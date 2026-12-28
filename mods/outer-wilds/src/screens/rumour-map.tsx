@@ -1,18 +1,20 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { cover, lifted, usePictures } from "../art.tsx";
+import { useSize } from "@mods/ui";
+import { useMemo, useEffect, useRef, useState, type PointerEvent } from "react";
+import { cover, lifted, usePictures } from "../art/pictures.tsx";
 import { newest } from "../logic/log.ts";
 import { cardBox, edge, glide, hit, kept, NEAR, toScreen, whole, wrap, zoomed, type Point, type View } from "../logic/map.ts";
 import { seeded } from "../logic/random.ts";
-import { painted, photo, star, vignette } from "../paint.ts";
+import { painted, photo, star, vignette } from "../parts/paint.ts";
 import type { Entry, Log } from "../protocol.ts";
-import { useSize } from "../use-size.ts";
 
 const TAP = 9;
 
 /** The rumour map on a canvas: photos on strings. It opens on the newest card and stays where a finger leaves it. */
 export function RumourMap({ log, onOpen }: { log: Log; onOpen: (id: string) => void }) {
   const find = usePictures();
-  const [box, size] = useSize<HTMLDivElement>();
+  const box = useRef<HTMLDivElement>(null);
+  const measured = useSize(box);
+  const size = useMemo(() => ({ w: measured?.width ?? 0, h: measured?.height ?? 0 }), [measured]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const latest = newest(log.entries);
   const view = useRef<View | null>(null);

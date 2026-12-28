@@ -1,19 +1,22 @@
-import { Canvas, contain, usePictures, type Picture } from "../art.tsx";
+import { useSize } from "@mods/ui";
+import { useMemo, useRef } from "react";
+import { Canvas, contain, usePictures, type Picture } from "../art/pictures.tsx";
 import { useTopic } from "../companion.ts";
-import { Arc, FUEL, HEALTH, OXYGEN } from "../frame.tsx";
+import { Arc, FUEL, HEALTH, OXYGEN } from "../parts/frame.tsx";
 import { clock } from "../logic/warnings.ts";
-import { lander, painted, suitOutline } from "../paint.ts";
+import { lander, painted, suitOutline } from "../parts/paint.ts";
 import type { Ship } from "../protocol.ts";
-import { useSettings } from "../settings.tsx";
-import { useSize } from "../use-size.ts";
+import { useSettings } from "../settings.ts";
 
 /** What to repair before walking out, and what is left in the tanks. */
 export function ShipScreen({ ship }: { ship: Ship }) {
-  const [box, size] = useSize<HTMLDivElement>();
+  const box = useRef<HTMLDivElement>(null);
+  const measured = useSize(box);
+  const size = useMemo(() => ({ w: measured?.width ?? 0, h: measured?.height ?? 0 }), [measured]);
   const find = usePictures();
   const suit = useTopic("suit");
   const time = useTopic("clock")?.seconds;
-  const [settings] = useSettings();
+  const settings = useSettings();
   const lost = ship.state === "lost";
   const tall = size.h > size.w;
   const d = tall ? size.w * 0.5 : Math.min(size.h * 0.86, size.w * 0.4);

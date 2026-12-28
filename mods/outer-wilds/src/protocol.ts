@@ -17,7 +17,7 @@ const known = v.picklist(["heard", "visited"]);
 export const protocol = defineProtocol({
   version: 1,
   topics: {
-    /** First message on every connection: versions, for the More screen. */
+    /** First message on every connection: versions, for the Setup screen. */
     hello: v.object({ mod: v.optional(v.string()), game: v.optional(v.string()), unity: v.optional(v.string()), language: v.optional(v.string()) }),
 
     /** How the mod itself is doing. */
@@ -28,11 +28,11 @@ export const protocol = defineProtocol({
       parts: v.record(v.string(), v.picklist(["waiting", "ok", "off"])),
       /** The longest turn of each part on the game's own thread so far, ms. */
       slowest: v.record(v.string(), v.number()),
-      /** The last thing that went wrong. */
+      /** The last thing that went wrong: which part and what kind of error. The details are in the log file, they can name places. */
       error: v.optional(v.string()),
     }),
 
-    /** Pictures copied so far, name to file name in the mod's art folder. */
+    /** Pictures copied so far of what the log shows, name to file name in the mod's art folder. Empty at the title screen. */
     art: v.object({ stamp: v.string(), pics: v.record(v.string(), v.string()) }),
 
     /** The ship log as the player's own ship shows it. Empty at the title screen. */
@@ -74,7 +74,7 @@ export const protocol = defineProtocol({
       moreText: v.optional(v.string()),
     }),
 
-    /** Every 2 seconds. Planets the log knows, never the ones the game keeps off its planet page. */
+    /** Every 2 seconds, empty at the title screen. Planets the log knows, never the ones the game keeps off its planet page. */
     sky: v.object({
       /** of: the planet it circles, when that one is here too. */
       bodies: v.array(v.object({ id: v.string(), ...spot.entries, of: v.optional(v.string()) })),

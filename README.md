@@ -8,6 +8,7 @@ Bottom-screen companions for PC games running in [DroidDeck](https://github.com/
 <!-- prettier-ignore-start -->
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
+| `mods/outer-wilds` | Outer Wilds | the ship log always open, a live map of known planets, ship and suit | yes (0.1.1) |
 <!-- prettier-ignore-end -->
 
 Each has `docs/device-test.md` with how to install, check and undo it.

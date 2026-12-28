@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { cardsOn, type LooseEnd } from "../logic/log.ts";
 import type { Body, Entry, Log } from "../protocol.ts";
-import { Globe, More, Photo, Unread } from "./pieces.tsx";
-import { Quiet } from "../frame.tsx";
+import { Globe, More, Photo, Unread } from "../parts/pieces.tsx";
+import { Quiet } from "../parts/frame.tsx";
 
 /** Where to go next: heard of but never visited, or marked by the game as unfinished. */
 export function LooseEnds({ ends, bodies, onOpen }: { ends: LooseEnd[]; bodies: Body[]; onOpen: (id: string) => void }) {

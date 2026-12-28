@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Sky } from "../protocol.ts";
-import { labels, layout, PLANET, wanderers } from "./sky.ts";
+import { labels, layout, named, PLANET, wanderers } from "./sky.ts";
 
 const size = { w: 538, h: 300 };
 const sky: Sky = {
@@ -68,4 +68,10 @@ test("names stay inside the panel", () => {
     expect(left).toBeGreaterThanOrEqual(0);
     expect(left + 110).toBeLessThanOrEqual(size.w);
   }
+});
+
+test("a planet the log does not name is not drawn", () => {
+  const body = (id: string) => ({ id, name: id, state: "heard" as const, unread: false });
+  expect(named(sky, { bodies: [body("home"), body("moon")] }).bodies.map((b) => b.id)).toEqual(["home", "moon"]);
+  expect(named(sky, { bodies: [] })).toMatchObject({ bodies: [], me: sky.me });
 });

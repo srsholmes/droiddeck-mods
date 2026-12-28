@@ -1,80 +1,57 @@
 import { LinkGate } from "@mods/ui";
 import { useState } from "react";
-import { ArtProvider } from "./art.tsx";
+import { ArtProvider } from "./art/pictures.tsx";
 import { useLink, useTopic } from "./companion.ts";
-import { Backdrop, Nav, Quiet, Strip, type TabKey } from "./frame.tsx";
+import { Backdrop, Frame, type TabKey } from "./parts/frame.tsx";
 import { LogScreen } from "./screens/log.tsx";
-import { MoreScreen } from "./screens/more.tsx";
+import { RestingScreen } from "./screens/resting.tsx";
+import { SetupScreen } from "./screens/setup.tsx";
 import { ShipScreen } from "./screens/ship.tsx";
 import { SkyScreen } from "./screens/sky.tsx";
 import { WaitingScreen } from "./screens/waiting.tsx";
-import { SettingsProvider } from "./settings.tsx";
 
 /** Picks the screen. Screens themselves live in src/screens, one file each. */
 export function App() {
   return (
-    <SettingsProvider>
-      <ArtProvider>
-        <Backdrop>
-          <Screens />
-        </Backdrop>
-      </ArtProvider>
-    </SettingsProvider>
+    <ArtProvider>
+      <Backdrop>
+        <Screens />
+      </Backdrop>
+    </ArtProvider>
   );
 }
 
 function Screens() {
   const link = useLink();
-  const stage = useTopic("status")?.stage;
+  const playing = useTopic("status")?.stage === "playing";
   const [tab, setTab] = useState<TabKey>("log");
   const [planet, setPlanet] = useState<string>();
+  const show = (next: TabKey, on?: string) => {
+    setPlanet(on);
+    setTab(next);
+  };
 
-  if (link === "waiting" || link === "port_busy") return <WaitingScreen busy={link === "port_busy"} />;
+  if (link === "waiting" || link === "port_busy") return <WaitingScreen link={link} />;
   return (
     <LinkGate link={link} game="Outer Wilds">
-      <div className="flex h-full flex-col">
-        {stage === "playing" && <Strip />}
-        <main className="min-h-0 flex-1">
-          {tab === "more" ? (
-            <MoreScreen />
-          ) : (
-            <Playing
-              tab={tab}
-              planet={planet}
-              onPlanet={(id) => {
-                setPlanet(id);
-                setTab("log");
-              }}
-            />
-          )}
-        </main>
-        <Nav
-          active={tab}
-          onChange={(next) => {
-            setPlanet(undefined);
-            setTab(next);
-          }}
-        />
-      </div>
+      <Frame strip={playing} tab={tab} onTab={show}>
+        {tab === "setup" ? <SetupScreen /> : <Playing tab={tab} planet={planet} onPlanet={(id) => show("log", id)} />}
+      </Frame>
     </LinkGate>
   );
 }
 
-function Playing({ tab, planet, onPlanet }: { tab: Exclude<TabKey, "more">; planet: string | undefined; onPlanet: (id: string) => void }) {
+function Playing({ tab, planet, onPlanet }: { tab: Exclude<TabKey, "setup">; planet: string | undefined; onPlanet: (id: string) => void }) {
   const status = useTopic("status");
   const log = useTopic("log");
   const sky = useTopic("sky");
   const ship = useTopic("ship");
-  if (!status) return <Quiet title="Outer Wilds" text="Connected. Waiting for the first news." />;
-  if (status.stage === "stopped") return <Quiet title="The mod has stopped" text="The game goes on without it. The More tab says what went wrong." />;
-  if (status.stage === "title") return <Quiet title="Outer Wilds" text="Connected. Choose your expedition." />;
-  if (status.parts[tab] === "off")
-    return <Quiet title="Not in this version" text="The mod could not read this from your version of the game. The More tab has the details." />;
+  const stage = status?.stage;
+  const off = status?.parts[tab] === "off";
+  if (!stage || stage === "stopped" || stage === "title" || off) return <RestingScreen stage={stage} off={off} />;
   // The log is still true while the next loop loads. Where things are and what is broken is not.
   if (tab === "log" && log && log.entries.length > 0) return <LogScreen key={planet} log={log} planet={planet} />;
-  if (status.stage === "loading") return <Quiet title="One moment" text="Opening your eyes." />;
-  if (status.stage === "elsewhere") return <Quiet title="Out of reach" text="There is nothing to show here. Your log is safe." />;
-  if (tab === "sky" && sky && log) return <SkyScreen sky={sky} log={log} onPlanet={onPlanet} />;
-  if (tab === "ship" && ship) return <ShipScreen ship={ship} />;
-  return <Quiet title="One moment" text="Reading the game." />;
+  if (stage === "playing" && tab === "sky" && sky && log) return <SkyScreen sky={sky} log={log} onPlanet={onPlanet} />;
+  if (stage === "playing" && tab === "ship" && ship) return <ShipScreen ship={ship} />;
+  return <RestingScreen stage={stage} />;
 }

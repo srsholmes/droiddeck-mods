@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useGameFile, useTopic } from "./companion.ts";
-import { painted } from "./paint.ts";
+import { useGameFile, useTopic } from "../companion.ts";
+import { painted } from "../parts/paint.ts";
 
 const FOLDER = "BepInEx/plugins/DroidDeckOuterWilds/art/";
 

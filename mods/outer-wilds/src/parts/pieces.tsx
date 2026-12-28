@@ -1,5 +1,5 @@
-import { Canvas, contain, cover, lifted, usePictures } from "../art.tsx";
-import { painted, photo, planet, vignette } from "../paint.ts";
+import { Canvas, contain, cover, lifted, usePictures } from "../art/pictures.tsx";
+import { painted, photo, planet, vignette } from "./paint.ts";
 import type { Entry } from "../protocol.ts";
 
 /** The game's "!" and "*", in its colours. */

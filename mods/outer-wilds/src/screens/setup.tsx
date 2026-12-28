@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { useLink, useTopic } from "../companion.ts";
-import { useSettings } from "../settings.tsx";
+import { change, useSettings } from "../settings.ts";
 
 const PARTS: Record<string, string> = { log: "Ship log", suit: "Suit", ship: "Ship", sky: "Planets", clock: "Clock", pictures: "Pictures" };
 const STATE = { ok: "working", waiting: "waiting", off: "off" } as const;
 
 /** One switch, and how far the connection got: one look tells what broke. */
-export function MoreScreen() {
-  const [settings, change] = useSettings();
+export function SetupScreen() {
+  const settings = useSettings();
   const hello = useTopic("hello");
   const status = useTopic("status");
   const link = useLink();
@@ -32,7 +32,7 @@ export function MoreScreen() {
       </button>
       <h2 className="mt-4 font-display text-[21px] text-accent">Connection</h2>
       <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-5 gap-y-0.5">
-        <Fact name="Game">{hello?.game ? `${hello.game}, ${link === "stale" ? "gone quiet" : "talking"}` : "nothing heard yet"}</Fact>
+        <Fact name="Game">{hello?.game ? `${hello.game}, ${link === "stale" ? "no signal" : "talking"}` : "nothing heard yet"}</Fact>
         <Fact name="Mod">{hello?.mod ?? "unknown"}</Fact>
         {Object.entries(PARTS).map(([key, name]) => {
           const state = status?.parts[key];

@@ -1,4 +1,4 @@
-import { seeded } from "./logic/random.ts";
+import { seeded } from "../logic/random.ts";
 
 // Our own paintings: the night behind every screen, and stand-ins for the game's pictures until the mod has copied them.
 type G = CanvasRenderingContext2D;

@@ -1,13 +1,16 @@
+import { useSize } from "@mods/ui";
+import { useMemo, useRef } from "react";
 import { connected } from "../logic/log.ts";
 import type { Entry, Log } from "../protocol.ts";
-import { useSize } from "../use-size.ts";
-import { Globe, More, Photo, Unread } from "./pieces.tsx";
+import { Globe, More, Photo, Unread } from "../parts/pieces.tsx";
 
 /** One card: its photo, and everything the player wrote down about it. */
 export function Card({ log, entry, onOpen, onClose }: { log: Log; entry: Entry; onOpen: (id: string) => void; onClose: () => void }) {
   const body = log.bodies.find((b) => b.id === entry.body);
   const near = connected(log, entry.id);
-  const [box, size] = useSize<HTMLDivElement>();
+  const box = useRef<HTMLDivElement>(null);
+  const measured = useSize(box);
+  const size = useMemo(() => ({ w: measured?.width ?? 0, h: measured?.height ?? 0 }), [measured]);
   const tall = size.h > size.w;
   const photo = tall ? Math.min(size.w * 0.42, size.h * 0.32) : Math.min(size.w * 0.42, size.h - 74);
   return (

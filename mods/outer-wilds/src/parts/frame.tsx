@@ -1,23 +1,24 @@
-import type { ReactNode } from "react";
-import { Canvas } from "./art.tsx";
-import { useTopic } from "./companion.ts";
-import { warning } from "./logic/warnings.ts";
+import { useSize } from "@mods/ui";
+import { useRef, type ReactNode } from "react";
+import { Canvas } from "../art/pictures.tsx";
+import { useTopic } from "../companion.ts";
+import { warning } from "../logic/warnings.ts";
 import { night, painted } from "./paint.ts";
-import { useSize } from "./use-size.ts";
 
-export type TabKey = "log" | "sky" | "ship" | "more";
+export type TabKey = "log" | "sky" | "ship" | "setup";
 export const OXYGEN = "#7FF0EE";
 export const FUEL = "#F0B55C";
 export const HEALTH = "#F3EBDD";
 
 /** The painted night behind everything. */
 export function Backdrop({ children }: { children: ReactNode }) {
-  const [box, size] = useSize<HTMLDivElement>();
+  const box = useRef<HTMLDivElement>(null);
+  const { width, height } = useSize(box) ?? { width: 0, height: 0 };
   return (
     <div ref={box} className="relative h-full">
       <Canvas
-        w={size.w}
-        h={size.h}
+        w={width}
+        h={height}
         className="absolute inset-0"
         draw={(g, w, h) =>
           g.drawImage(
@@ -63,7 +64,7 @@ function Tank({ name, value, color, short }: { name: string; value: number | und
 }
 
 /** What keeps you alive, always there while playing. */
-export function Strip() {
+function Strip() {
   const suit = useTopic("suit");
   const ship = useTopic("ship");
   const alarm = warning(suit, ship);
@@ -101,16 +102,35 @@ const ICONS: Record<TabKey, ReactNode> = {
     </>
   ),
   ship: <path d="M10.500 1C7 4 6.500 8 7 14h7c.5-6 0-10-3.500-13ZM7 10l-4 5v4l4-3M14 10l4 5v4l-4-3M9 17v3M12 17v3M10.500 6.500v2" />,
-  more: <path d="M4 11h.01M10.500 11h.01M17 11h.01" strokeWidth="4" />,
+  setup: <path d="M4 11h.01M10.500 11h.01M17 11h.01" strokeWidth="4" />,
 };
 const TABS: [TabKey, string][] = [
   ["log", "Log"],
   ["sky", "Planets"],
   ["ship", "Ship"],
-  ["more", "More"],
+  ["setup", "Setup"],
 ];
 
-export function Nav({ active, onChange }: { active: TabKey; onChange: (tab: TabKey) => void }) {
+interface FrameProps {
+  /** What keeps the player alive, on top. */
+  strip: boolean;
+  tab: TabKey;
+  onTab: (tab: TabKey) => void;
+  children: ReactNode;
+}
+
+/** A screen between the strip and the tabs. */
+export function Frame({ strip, tab, onTab, children }: FrameProps) {
+  return (
+    <div className="flex h-full flex-col">
+      {strip && <Strip />}
+      <main className="min-h-0 flex-1">{children}</main>
+      <Nav active={tab} onChange={onTab} />
+    </div>
+  );
+}
+
+function Nav({ active, onChange }: { active: TabKey; onChange: (tab: TabKey) => void }) {
   const damaged = (useTopic("ship")?.damaged.length ?? 0) > 0;
   return (
     <nav className="flex h-[50px] shrink-0 bg-[rgb(8_10_20/0.72)]">
@@ -149,7 +169,7 @@ export function Quiet({ title, text, children }: { title: string; text: string; 
     <section className="shade-text grid h-full place-content-center justify-items-center gap-2 px-8 text-center">
       <Campfire />
       <h1 className="font-display text-[34px] leading-tight">{title}</h1>
-      <p className="max-w-[26rem] text-[17px]">{text}</p>
+      <p className="max-w-[26rem] text-[17px] [overflow-wrap:anywhere]">{text}</p>
       {children}
     </section>
   );

@@ -1,4 +1,4 @@
-import type { Sky } from "../protocol.ts";
+import type { Log, Sky } from "../protocol.ts";
 import type { Point, Size } from "./map.ts";
 
 /** Just outside the outermost planet, game metres. */
@@ -27,6 +27,13 @@ export interface Scene {
   /** The player is at the ship: one mark for both. */
   together: boolean;
 }
+
+/** Only planets this log names: right after another profile was opened the positions can still be the last one's. */
+export const named = (sky: Sky, log: Pick<Log, "bodies">): Sky => {
+  const ids = new Set(log.bodies.map((b) => b.id));
+  const bodies = sky.bodies.filter((b) => ids.has(b.id));
+  return bodies.length === sky.bodies.length ? sky : { ...sky, bodies };
+};
 
 /** Distance from the sun on the panel, 0 to 1. The inner planets would be a clump at true scale. */
 const reach = (metres: number) => Math.min(1.04, 0.26 + 0.74 * Math.sqrt(Math.max(0, metres) / EDGE));

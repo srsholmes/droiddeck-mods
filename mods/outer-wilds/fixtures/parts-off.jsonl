@@ -1,5 +1,5 @@
 {"t": "hello", "v": 1, "session": "s1", "seq": 1, "mod": "0.1.0", "game": "1.1.16.1372", "unity": "2019.4.39f1", "language": "ENGLISH"}
-{"t": "status", "v": 1, "session": "s1", "seq": 2, "stage": "playing", "parts": {"log": "off", "suit": "ok", "ship": "off", "sky": "ok", "clock": "ok", "pictures": "off"}, "slowest": {"log": 1, "suit": 1, "ship": 2, "sky": 1, "clock": 1, "pictures": 3}, "error": "ship is off: MissingFieldException: Field not found"}
+{"t": "status", "v": 1, "session": "s1", "seq": 2, "stage": "playing", "parts": {"log": "off", "suit": "ok", "ship": "off", "sky": "ok", "clock": "ok", "pictures": "off"}, "slowest": {"log": 1, "suit": 1, "ship": 2, "sky": 1, "clock": 1, "pictures": 3}, "error": "ship is off: MissingFieldException"}
 {"t": "art", "v": 1, "session": "s1", "seq": 3, "stamp": "1", "pics": {}}
 {"t": "suit", "v": 1, "session": "s1", "seq": 4, "wearing": true, "oxygen": 0.78, "oxygenSeconds": 351, "fuel": 0.62, "health": 1, "leak": false, "refilling": false}
 {"t": "sky", "v": 1, "session": "s1", "seq": 5, "bodies": [{"id": "B1", "x": -3600, "y": 3900}, {"id": "B2", "x": 6900, "y": 5200}, {"id": "B3", "x": 7800, "y": 5500, "of": "B2"}, {"id": "B4", "x": -9800, "y": -5600}, {"id": "B5", "x": 17200, "y": -9200}], "me": {"x": -9650, "y": -5300}, "ship": {"x": -9950, "y": -5250}}

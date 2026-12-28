@@ -7,6 +7,7 @@ import { act } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "./app.tsx";
 import { mount } from "./companion.ts";
+import { madeUpTables } from "./testing/made-up.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 beforeEach(() => {
@@ -160,6 +161,18 @@ test("the party strip: the bar is HP, the turn is called Time and then Ready, an
   expect(cloudIs({})).toEqual({ hp: `${(119 / 357) * 100}%`, time: "40%", words: [] });
   expect(cloudIs({ atb: 255, limit: true })).toEqual({ hp: `${(119 / 357) * 100}%`, time: undefined, words: ["Ready", "Limit"] });
   expect(cloudIs({ hp: 0, atb: 255, limit: true })).toEqual({ hp: "0%", time: "0%", words: [] }); // down
+});
+
+test("an undead: healing hurts it, and a summon as the only answer can be used up", () => {
+  const b64 = (u: Uint8Array) => Buffer.from(u).toString("base64");
+  const { attacks, materia } = madeUpTables();
+  const page = playing();
+  page.say("kernel", { attacks: b64(attacks), materia: b64(materia) });
+  page.say("party", party({ members: [{ ...cloud, materia: [[0, 77, 0]] }] }));
+  page.say("mode", { mode: "battle", inGame: true });
+  page.say("battle", { ...fight(enemy(4, 0, 50)), types: [{ ...kind(0, "Guard", 2), elements: [[9, 6], [2, 2]] }] }); // prettier-ignore
+  expect(page.text()).toContain("Cloud has it, if not used up");
+  expect(page.text()).toContain("Healing hurts it");
 });
 
 test("a menu leaves the map as it was", () => {

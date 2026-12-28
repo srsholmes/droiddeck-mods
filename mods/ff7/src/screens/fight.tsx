@@ -112,7 +112,7 @@ function TipWindow({ tip, type, caster, names }: { tip: Tip; type: Battle["types
   const lean = leanings(type);
   const [title, line] =
     tip.kind === "spell"
-      ? [names?.attacks[tip.attack] || `${tip.element} magic`, `${caster?.name ?? "Someone"} has it${tip.summon ? ", if not used up in this fight" : ""}`]
+      ? [names?.attacks[tip.attack] || `${tip.element} magic`, `${caster?.name ?? "Someone"} has it${tip.summon ? ", if not used up" : ""}`]
       : tip.kind === "nobody"
         ? [list(tip.elements), "It is weak to this, but nobody can cast it now"]
         : tip.kind === "unknown"

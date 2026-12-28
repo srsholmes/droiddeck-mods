@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useSize } from "@mods/ui";
+import { useRef, useState } from "react";
 import { useTopic } from "../companion.ts";
-import { Empty } from "../frame.tsx";
-import { ItemPic, rarityColor, Slot } from "../item.tsx";
-import { useLive } from "../live.ts";
+import { Empty } from "../parts/frame.tsx";
+import { ItemPic, rarityColor, Slot } from "../parts/item.tsx";
+import { useLive } from "../parts/live.ts";
 import { bagNotes, coins, cornerCount } from "../logic/bag.ts";
 import type { Bag } from "../protocol.ts";
-import { useSize } from "../use-size.ts";
 
 const KIND: Record<string, string> = {
   weapon: "Weapon",
@@ -26,10 +26,11 @@ export function BagScreen({ onCraft }: { onCraft: () => void }) {
   const craft = useLive("craft");
   const status = useTopic("status");
   const [open, setOpen] = useState<number>();
-  const [ref, { w, h }] = useSize<HTMLDivElement>();
+  const ref = useRef<HTMLDivElement>(null);
+  const { width: w, height: h } = useSize(ref) ?? { width: 0, height: 0 };
   if (!bag) {
     return status?.parts.bag === "off" ? (
-      <Empty title="The bag is switched off" text="This part does not work with this version of the game. More says why." />
+      <Empty title="The bag is switched off" text="This part does not work with this version of the game. Setup says why." />
     ) : (
       <Empty pic="Item_48" title="Looking into your bag" text="One moment." />
     );

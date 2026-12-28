@@ -7,3 +7,5 @@
 {"t":"craft","v":1,"session":"craft-nothing","seq":7,"total":0,"items":[]}
 {"t":"town","v":1,"session":"craft-nothing","seq":8,"people":[{"type":22,"head":1,"name":"Andrew","role":"Guide","homeless":false,"x":2164.0,"y":290.0},{"type":17,"head":2,"name":"Walter","role":"Merchant","homeless":false,"x":2150.0,"y":290.0},{"type":18,"head":3,"name":"Emily","role":"Nurse","homeless":true,"x":2214.0,"y":290.0}],"waiting":[{"type":38,"role":"Demolitionist","head":4},{"type":20,"role":"Dryad","head":5}]}
 {"t":"bosses","v":1,"session":"craft-nothing","seq":9,"beaten":["king-slime"],"met":["king-slime","eye"],"crimson":false}
+{"tap":"Bag"}
+{"tap":"Craft here\n0"}

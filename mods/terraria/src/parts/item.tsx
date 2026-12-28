@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pic } from "./pictures.tsx";
+import { Pic } from "../art/pictures.tsx";
 
 /** The game's colours for how rare a thing is. */
 const RARITY: Record<string, string> = {

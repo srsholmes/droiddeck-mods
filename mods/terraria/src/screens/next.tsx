@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useTopic } from "../companion.ts";
 import { ROOM_RULES } from "../data/words.ts";
-import { Empty } from "../frame.tsx";
-import { useLive } from "../live.ts";
+import { Empty } from "../parts/frame.tsx";
+import { useLive } from "../parts/live.ts";
 import { bossList, nextBoss, readiness, type BossView, type Check } from "../logic/next.ts";
-import { Pic, usePicture } from "../pictures.tsx";
+import { Pic, usePicture } from "../art/pictures.tsx";
 import type { Me, Town, World } from "../protocol.ts";
-import { useSettings } from "../settings.tsx";
+import { useSettings } from "../settings.ts";
 import { fraction } from "@mods/ui";
 
 /** The boss to get ready for, which are done, and who needs a room. */
@@ -15,7 +15,7 @@ export function NextScreen({ me, world }: { me: Me | undefined; world: World | u
   const town = useLive("town");
   const bag = useLive("bag");
   const status = useTopic("status");
-  const [settings] = useSettings();
+  const settings = useSettings();
   const [picked, pick] = useState<string>();
   const [rooms, setRooms] = useState(false);
   if (status?.multiplayer)
@@ -24,7 +24,7 @@ export function NextScreen({ me, world }: { me: Me | undefined; world: World | u
     );
   if (!bosses) {
     return status?.parts.bosses === "off" ? (
-      <Empty title="Bosses are switched off" text="This part does not work with this version of the game. More says why." />
+      <Empty title="Bosses are switched off" text="This part does not work with this version of the game. Setup says why." />
     ) : (
       <Empty title="Looking at your world" text="One moment." />
     );
@@ -82,7 +82,7 @@ function BossCard({ view, isNext, checks }: { view: BossView; isNext: boolean; c
             <span className="text-ink">{boss.call}.</span> {boss.tips[0]}. <span className="hidden [@media(min-height:440px)]:inline">{boss.tips[1]}.</span>
           </p>
         ) : (
-          <p className="mt-1.5 text-[15px] leading-tight text-muted">Suggested numbers, our opinion. Its name stays hidden: More can change that.</p>
+          <p className="mt-1.5 text-[15px] leading-tight text-muted">Suggested numbers, our opinion. Its name stays hidden: Setup can change that.</p>
         )}
       </div>
     </section>

@@ -1,31 +1,62 @@
-# Terraria companion
+# Terraria
 
 Your explored map, always open on the bottom screen, with your bag, what you can craft here, and what to prepare for next.
 
-Version 0.1.0 runs on the Thor (tested 28 December 2026 with a new character on a large world); 0.1.1 has only been checked on a Mac. Crafting with real materials, underground, bosses, multiplayer and long sessions are not tested yet. Follow [docs/device-test.md](docs/device-test.md) the first time.
+**Status: 0.1.0 ran on the Thor on 28 December 2026**, with a new character on a large world, at 57 to 59.5 fps. 0.1.2 has new code for the link and has only been checked on a Mac. Not tried yet: crafting with real materials, underground, bosses, multiplayer and long sessions. What to check: [docs/device-test.md](docs/device-test.md).
 
-| Screen   | Shows                                                                                                         |
-| -------- | ------------------------------------------------------------------------------------------------------------- |
-| **Map**  | what you explored, around you; drag, zoom, back to me. Townsfolk, start, bed, where you died, effects, events |
-| **Bag**  | hotbar and bag as in the game, what runs low, coins, ammo. Tap a thing for its name                           |
-| Craft    | from Bag: everything you can make at this very place, real upgrades first                                     |
-| **Next** | the next boss with your numbers against suggested ones, bosses beaten, who has no room                        |
-| More     | the wrench: spoiler and clock switches, and how far the connection got                                        |
+## What it shows
+
+| Screen    | Shows                                                                                                         |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| **Map**   | what you explored, around you; drag, zoom, back to me. Townsfolk, start, bed, where you died, effects, events |
+| **Bag**   | hotbar and bag as in the game, what runs low, coins, ammo. Tap a thing for its name                           |
+| Craft     | from Bag: everything you can make at this very place, real upgrades first                                     |
+| **Next**  | the next boss with your numbers against suggested ones, bosses beaten, who has no room                        |
+| **Setup** | the wrench: spoiler and clock switches, and how far the link got                                              |
 
 It only reads. Nothing in your world, bag or save changes, and it presses nothing for you. Suggested boss numbers and tips are our opinion.
 
-- **Spoilers**: bosses you have not met have no name and no picture. "Show what is ahead" in More changes that.
-- **Clock**: as in the game, only with a watch. More can change that too.
+- **Spoilers**: bosses you have not met have no name and no picture. "Show what is ahead" in Setup changes that.
+- **Clock**: as in the game, only with a watch. Setup can change that too.
 - **On a server**: only your own life, bag, crafting and explored map. No bosses, no townsfolk, no chests.
 
-## Install and undo
+## Screenshots
 
-Turn the companion on in DroidDeck. It adds `DroidDeckTerraria.exe` and the folder `DroidDeckTerraria/` to the game's folder, and DroidDeck then starts that program instead of `Terraria.exe`. It loads the untouched game and runs it. Turn the companion off and both are gone.
+<!-- Taken on the Thor with the game running, no account names in them:
+![Your explored map, around you](docs/screenshots/map.png)
+![Hotbar and bag as in the game](docs/screenshots/bag.png)
+![The next boss, your numbers against suggested ones](docs/screenshots/next.png)
+-->
 
-After a Steam update it keeps working, or the part that no longer fits turns itself off and More names it.
+## Needs
+
+- DroidDeck on a handheld with two screens, such as the AYN Thor.
+- The Steam version of Terraria. Made for 1.4.6.2; after an update it keeps working, or the part that no longer fits turns itself off and Setup names it.
+
+## Install
+
+1. Back up your saves: the `Terraria` folder with `Players` and `Worlds`, in `Documents/My Games` of the game's Windows folder.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- terraria
+   ```
+
+   No terminal? Download [terraria.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/terraria.ddcompanion) on the handheld.
+
+3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Terraria.
+4. Start the game and enter a world.
+
+To update, do steps 2 and 3 again.
+
+It adds `DroidDeckTerraria.exe` and the folder `DroidDeckTerraria/` to the game's folder, and DroidDeck then starts that program instead of `Terraria.exe`. It loads the untouched game and runs it.
+
+## Undo
+
+Turn the companion off in DroidDeck. That removes `DroidDeckTerraria.exe` and `DroidDeckTerraria/`; `Terraria.exe` was never changed.
 
 ## Working on it
 
-`bun run check` here after every change. To see the game's art in the preview, put your own copy of the game's `Content` folder in `game-files/` (git-ignored) and add `"files":true` to a fixture's `hello` line for the moment.
+`bun run check` here after every change, `bun run pack` for the package. To see the game's art in the preview, put your own copy of the game's `Content` folder in `game-files/` (git-ignored) and add `"files":true` to a fixture's `hello` line for the moment.
 
-The game side is C#: `game-src/build.sh` says what it needs, builds the launcher, and tests it with a stand-in game. How and why it works this way: [docs/plan.md](docs/plan.md).
+The game side is C#: `game-src/build.sh` says what it needs, builds the launcher, and tests it with a stand-in game. How and why it works this way: [docs/plan.md](docs/plan.md). Licences: [NOTICES.md](NOTICES.md).

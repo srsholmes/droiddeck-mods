@@ -32,7 +32,13 @@ export function piecesInView(map: MapState, center: Point, zoom: number, w: numb
 
 /** Keeps the middle of the view inside the world, and on whole tiles so pixels stay sharp. */
 export function clampCenter(p: Point, world: { w: number; h: number } | undefined): Point {
-  const keep = (value: number, most: number) => Math.round(Math.min(most, Math.max(0, value)));
+  const { x, y } = within(p, world);
+  return { x: Math.round(x), y: Math.round(y) };
+}
+
+/** The same without rounding, for a finger: a slow drag comes in steps of less than a tile, which rounding would swallow. */
+export function within(p: Point, world: { w: number; h: number } | undefined): Point {
+  const keep = (value: number, most: number) => Math.min(most, Math.max(0, value));
   return { x: keep(p.x, world?.w ?? Infinity), y: keep(p.y, world?.h ?? Infinity) };
 }
 

@@ -1,7 +1,7 @@
 import { useTopic } from "../companion.ts";
-import { useLive } from "../live.ts";
-import { Empty } from "../frame.tsx";
-import { rarityColor, Slot } from "../item.tsx";
+import { useLive } from "../parts/live.ts";
+import { Empty } from "../parts/frame.tsx";
+import { rarityColor, Slot } from "../parts/item.tsx";
 import { groupCraft } from "../logic/craft.ts";
 import type { Makeable } from "../protocol.ts";
 
@@ -23,7 +23,7 @@ export function CraftScreen({ onBack }: { onBack: () => void }) {
       </div>
       <div className="min-h-0 flex-1">
         {off ? (
-          <Empty title="Crafting is switched off" text="This part does not work with this version of the game. More says why." />
+          <Empty title="Crafting is switched off" text="This part does not work with this version of the game. Setup says why." />
         ) : !craft ? (
           <Empty pic="Item_36" title="Looking around" text="Counting what is in reach." />
         ) : craft.items.length === 0 ? (

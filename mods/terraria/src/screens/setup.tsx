@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { useLink, useTopic } from "../companion.ts";
-import { usePictureCount } from "../pictures.tsx";
-import { useSettings } from "../settings.tsx";
+import { usePictureCount } from "../art/pictures.tsx";
+import { change, useSettings } from "../settings.ts";
 
 const PARTS: Record<string, string> = { me: "Life and place", world: "World", map: "Map", bag: "Bag", craft: "Crafting", town: "Townsfolk", bosses: "Bosses" };
 const STATE = { ok: "working", waiting: "waiting", off: "off" } as const;
 
 /** Two switches, and how far the connection got: one look tells what broke. */
-export function MoreScreen() {
-  const [settings, change] = useSettings();
+export function SetupScreen() {
+  const settings = useSettings();
   const hello = useTopic("hello");
   const status = useTopic("status");
   const link = useLink();
@@ -28,9 +28,9 @@ export function MoreScreen() {
           on={settings.clock}
           onClick={() => change({ clock: !settings.clock })}
         />
-        <h2 className="mt-2 font-display text-xl text-accent">Connection</h2>
+        <h2 className="mt-2 font-display text-xl text-accent">Setup</h2>
         <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5">
-          <Fact name="Game">{hello ? `${hello.game ?? "unknown version"}, ${link === "stale" ? "gone quiet" : "talking"}` : "nothing heard yet"}</Fact>
+          <Fact name="Game">{hello ? `${hello.game ?? "unknown version"}, ${link === "stale" ? "no signal" : "talking"}` : "nothing heard yet"}</Fact>
           <Fact name="Companion">{hello?.mod ?? "unknown"}</Fact>
           {Object.entries(PARTS).map(([key, name]) => {
             const hidden = status?.multiplayer && (key === "town" || key === "bosses");

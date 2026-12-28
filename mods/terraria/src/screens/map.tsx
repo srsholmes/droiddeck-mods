@@ -1,21 +1,21 @@
-import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useDrag, useSize } from "@mods/ui";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useGameFile, useTopic } from "../companion.ts";
 import { EVENTS } from "../data/words.ts";
-import { useLive } from "../live.ts";
-import { clampCenter, isNewMap, piecesInView, USUAL_ZOOM, wayTo, ZOOMS, type Point } from "../logic/map.ts";
-import { Pic, useFilesOpen } from "../pictures.tsx";
+import { useLive } from "../parts/live.ts";
+import { clampCenter, isNewMap, piecesInView, USUAL_ZOOM, wayTo, within, ZOOMS, type Point } from "../logic/map.ts";
+import { Pic, useFilesOpen } from "../art/pictures.tsx";
 import type { Me, World } from "../protocol.ts";
-import { useSize } from "../use-size.ts";
 
 /** What the player explored, always open, always around the player unless dragged away. */
 export function MapScreen({ me, world }: { me: Me | undefined; world: World | undefined }) {
   const map = useTopic("map");
   const town = useLive("town");
   const status = useTopic("status");
-  const [ref, { w, h }] = useSize<HTMLDivElement>();
+  const ref = useRef<HTMLDivElement>(null);
+  const { width: w, height: h } = useSize(ref) ?? { width: 0, height: 0 };
   const [zoomAt, setZoomAt] = useState(USUAL_ZOOM);
   const [away, setAway] = useState<Point>();
-  const drag = useRef<{ from: Point; center: Point } | undefined>(undefined);
   const folder = useGameFile("DroidDeckTerraria/map/");
   const files = useFilesOpen();
   const zoom = ZOOMS[zoomAt]!;
@@ -23,32 +23,18 @@ export function MapScreen({ me, world }: { me: Me | undefined; world: World | un
   const place = (p: Point): CSSProperties => ({ left: Math.round(w / 2 + (p.x - center.x) * zoom), top: Math.round(h / 2 + (p.y - center.y) * zoom) });
   const inView = (p: Point) => Math.abs(p.x - center.x) * zoom < w / 2 + 20 && Math.abs(p.y - center.y) * zoom < h / 2 + 20;
 
-  const down = (e: PointerEvent) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { from: { x: e.clientX, y: e.clientY }, center };
-  };
-  const move = (e: PointerEvent) => {
-    const d = drag.current;
-    if (!d) return;
-    const dx = e.clientX - d.from.x;
-    const dy = e.clientY - d.from.y;
-    if (!away && Math.hypot(dx, dy) < 8) return; // a tap, not a drag
-    setAway(clampCenter({ x: d.center.x - dx / zoom, y: d.center.y - dy / zoom }, world));
-  };
-  const up = () => void (drag.current = undefined);
+  const drag = useDrag({
+    onMove: (dx, dy) =>
+      setAway((at) => {
+        const from = at ?? center;
+        return within({ x: from.x - dx / zoom, y: from.y - dy / zoom }, world);
+      }),
+  });
 
   const off = status?.parts.map === "off";
   return (
     <div className="rim h-full p-1">
-      <div
-        ref={ref}
-        data-clip
-        className="relative h-full touch-none overflow-hidden rounded"
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-      >
+      <div ref={ref} data-clip className="relative h-full touch-none overflow-hidden rounded" {...drag}>
         <div className="absolute inset-0 bg-[rgb(8_9_28/0.22)]" />
         {map &&
           files &&
@@ -95,7 +81,7 @@ export function MapScreen({ me, world }: { me: Me | undefined; world: World | un
             ))}
         </div>
         <Foot me={me} lost={status?.parts.me === "off"} off={off} files={files} fresh={map !== undefined && isNewMap(map)} waiting={map === undefined} />
-        <div className="absolute bottom-1.5 right-1.5 flex flex-col gap-1.5" onPointerDown={(e) => e.stopPropagation()}>
+        <div className="absolute bottom-1.5 right-1.5 flex flex-col gap-1.5">
           <Button label="Closer" off={zoomAt === ZOOMS.length - 1} onClick={() => setZoomAt((z) => Math.min(ZOOMS.length - 1, z + 1))}>
             <path d="M12 4v16M4 12h16" />
           </Button>
@@ -117,8 +103,8 @@ function Foot({ me, lost, off, files, fresh, waiting }: { me: Me | undefined; lo
   let pic: string | undefined;
   let text: string | undefined;
   if (me?.dead) [pic, text] = ["MapDeath", me.respawn ? `You died. Back in ${me.respawn}` : "You died"];
-  else if (lost) text = "Your place cannot be read any more: see More";
-  else if (off) text = "The map is switched off: see More";
+  else if (lost) text = "Your place cannot be read any more: see Setup";
+  else if (off) text = "The map is switched off: see Setup";
   else if (!files) text = "The game’s folder cannot be read, so there is no map";
   else if (waiting) text = "Drawing your map";
   else if (me?.death) [pic, text] = ["MapDeath", `You died ${wayTo(me, me.death)}`];

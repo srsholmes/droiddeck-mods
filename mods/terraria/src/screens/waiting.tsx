@@ -1,23 +1,13 @@
-import { useEffect, useState } from "react";
-import { Quiet } from "../frame.tsx";
+import type { LinkState } from "@mods/kit";
+import { linkWords, useLinkWords } from "@mods/ui";
+import { Quiet } from "../parts/frame.tsx";
 
-/** How long a start may take before we say where to look. */
-const PATIENCE = 120_000;
+const HOW = { start: "Start the game from DroidDeck.", log: "DroidDeckTerraria/companion.log" };
 
-export function WaitingScreen({ busy }: { busy: boolean }) {
-  const [long, setLong] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setLong(true), PATIENCE);
-    return () => clearTimeout(timer);
-  }, []);
-  if (busy) return <Quiet title="Another app is in the way" text="It uses this companion’s port. Close other companion apps, then restart the game." />;
-  return (
-    <Quiet
-      logo
-      title="Terraria"
-      text={long ? "Still nothing. If the game is running, the companion did not start. This file in the game’s folder says why:" : "Waiting for the game"}
-    >
-      {long && <p className="mt-2 text-muted [overflow-wrap:anywhere]">DroidDeckTerraria/companion.log</p>}
-    </Quiet>
-  );
+/** The link is not there, or not yet, or has gone quiet before a world was open. */
+export function WaitingScreen({ link }: { link: LinkState }) {
+  // Connected, but the first status is still on its way: that is waiting too.
+  const words = useLinkWords(link, "Terraria", HOW) ?? linkWords("waiting", "Terraria", HOW)!;
+  const text = words.kind === "quiet" ? "The game may have closed. This page comes back by itself." : words.text;
+  return <Quiet logo={words.kind === "waiting" || words.kind === "quiet"} title={words.title} text={text} />;
 }

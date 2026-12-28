@@ -1,6 +1,6 @@
-import type { Me, World } from "./protocol.ts";
-import { darkness } from "./logic/clock.ts";
-import { usePicture } from "./pictures.tsx";
+import type { Me, World } from "../protocol.ts";
+import { darkness } from "../logic/clock.ts";
+import { usePicture } from "../art/pictures.tsx";
 
 /** The large painted scenes, by the number of the small map painting they go with. Underground there are only the small ones. */
 const LARGE: Record<number, number> = { 1: 9, 3: 10, 6: 8, 7: 7, 8: 6, 9: 4, 10: 3, 11: 1, 12: 2, 20: 5, 27: 9, 37: 8, 38: 7, 39: 6 };

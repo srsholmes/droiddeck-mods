@@ -4,7 +4,7 @@ import { bagNotes, coins, cornerCount } from "./bag.ts";
 import { clockText, darkness } from "./clock.ts";
 import { groupCraft, upgrade } from "./craft.ts";
 import { live } from "./live.ts";
-import { clampCenter, piecesInView, wayTo } from "./map.ts";
+import { clampCenter, piecesInView, wayTo, within } from "./map.ts";
 import { bossList, nextBoss, readiness } from "./next.ts";
 import { BOSSES } from "../data/bosses.ts";
 
@@ -120,4 +120,11 @@ test("only what still works and belongs to this game counts as live", () => {
   expect(live("me", {}, status({ multiplayer: true }))).toEqual({});
   expect(live("me", {}, status({ parts: { me: "off" } }))).toBeUndefined();
   expect(live("me", {}, undefined)).toEqual({});
+});
+
+test("a slow drag, in steps of less than a tile, still moves the map", () => {
+  const world = { w: 4200, h: 1200 };
+  let at = { x: 100, y: 1199.5 };
+  for (let step = 0; step < 20; step++) at = within({ x: at.x + 0.25, y: at.y + 0.25 }, world);
+  expect(at).toEqual({ x: 105, y: 1200 });
 });

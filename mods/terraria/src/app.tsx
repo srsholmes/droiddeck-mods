@@ -1,71 +1,67 @@
-import { useState, type ReactNode } from "react";
-import { Backdrop } from "./backdrop.tsx";
+import { useOtherVersion } from "@mods/kit/react";
+import { SilenceNote } from "@mods/ui";
+import { useState } from "react";
+import { PicturesProvider } from "./art/pictures.tsx";
 import { useLink, useTopic } from "./companion.ts";
-import { Quiet } from "./frame.tsx";
-import { Hud } from "./hud.tsx";
-import { useLive } from "./live.ts";
-import { Pic, PicturesProvider } from "./pictures.tsx";
-import type { Me, World } from "./protocol.ts";
+import { Quiet } from "./parts/frame.tsx";
+import { Hud } from "./parts/hud.tsx";
+import { useLive } from "./parts/live.ts";
+import { Scene } from "./parts/scene.tsx";
+import { Tab } from "./parts/tab.tsx";
 import { BagScreen } from "./screens/bag.tsx";
 import { CraftScreen } from "./screens/craft.tsx";
 import { MapScreen } from "./screens/map.tsx";
-import { MoreScreen } from "./screens/more.tsx";
 import { NextScreen } from "./screens/next.tsx";
+import { SetupScreen } from "./screens/setup.tsx";
 import { WaitingScreen } from "./screens/waiting.tsx";
-import { SettingsProvider } from "./settings.tsx";
 
-type Screen = "map" | "bag" | "craft" | "next" | "more";
-const SCREENS: readonly string[] = ["map", "bag", "craft", "next", "more"];
-/** In the preview a recording opens the screen it is named after ("bag-no-ammo"), so the checks see every screen. DroidDeck adds no such thing. */
-const first = new URLSearchParams(location.search).get("fixture")?.split("-")[0] ?? "";
-const asked = SCREENS.includes(first) ? (first as Screen) : "map";
+type Screen = "map" | "bag" | "craft" | "next" | "setup";
 
 export function App() {
   return (
-    <SettingsProvider>
-      <PicturesProvider>
-        <Stage />
-      </PicturesProvider>
-    </SettingsProvider>
+    <PicturesProvider>
+      <Stage />
+    </PicturesProvider>
   );
 }
 
 /** Picks the screen. Screens themselves live in src/screens, one file each. */
 function Stage() {
   const link = useLink();
+  const otherVersion = useOtherVersion();
   const status = useTopic("status");
   const me = useLive("me");
   const world = useLive("world");
-  const [screen, show] = useState<Screen>(asked);
+  const [screen, show] = useState<Screen>("map");
 
-  if (link === "waiting" || link === "port_busy" || !status)
+  if (link === "waiting" || link === "port_busy" || otherVersion || !status)
     return (
       <Scene dim={0}>
-        <WaitingScreen busy={link === "port_busy"} />
+        <WaitingScreen link={link} />
       </Scene>
     );
   if (status.stage !== "playing")
     return (
       <Scene dim={0}>
-        {screen === "more" ? (
+        {screen === "setup" ? (
           <div className="h-full p-1.5 pb-[62px]">
-            <MoreScreen />
+            <SetupScreen />
           </div>
+        ) : link === "stale" ? (
+          <WaitingScreen link={link} />
         ) : (
           <Quiet
             logo
             title="Terraria"
             text={
-              link === "stale"
-                ? "The game has gone quiet"
-                : status.stage === "stopped"
-                  ? "The companion stopped; the game goes on without it. More says why. Start the game again to try once more"
-                  : "Pick a world, and your map opens here"
+              status.stage === "stopped"
+                ? "The companion stopped; the game goes on without it. Setup says why. Start the game again to try once more"
+                : "Pick a world, and your map opens here"
             }
           />
         )}
         <div className="absolute bottom-1.5 right-1.5 flex h-[48px] w-[60px]">
-          <Tab label="More" pic="Item_509" on={screen === "more"} onClick={() => show(screen === "more" ? "map" : "more")} />
+          <Tab label="Setup" pic="Item_509" on={screen === "setup"} onClick={() => show(screen === "setup" ? "map" : "setup")} />
         </div>
       </Scene>
     );
@@ -79,42 +75,16 @@ function Stage() {
           {screen === "bag" && <BagScreen onCraft={() => show("craft")} />}
           {screen === "craft" && <CraftScreen onBack={() => show("bag")} />}
           {screen === "next" && <NextScreen me={me} world={world} />}
-          {screen === "more" && <MoreScreen />}
+          {screen === "setup" && <SetupScreen />}
         </main>
-        {link === "stale" && (
-          <p className="panel red absolute left-1/2 top-[74px] -translate-x-1/2 whitespace-nowrap px-4 py-1.5">The game has gone quiet. This may be old.</p>
-        )}
+        <SilenceNote link={link} className="panel red absolute left-1/2 top-[74px] -translate-x-1/2 whitespace-nowrap px-4 py-1.5" />
         <nav className="flex h-[46px] shrink-0 gap-2">
           <Tab label="Map" pic="Item_1315" on={screen === "map"} onClick={() => show("map")} wide />
           <Tab label="Bag" pic="Item_48" on={screen === "bag" || screen === "craft"} onClick={() => show("bag")} wide />
           <Tab label="Next" pic="Item_43" on={screen === "next"} onClick={() => show("next")} wide />
-          <Tab label="More" pic="Item_509" on={screen === "more"} onClick={() => show("more")} />
+          <Tab label="Setup" pic="Item_509" on={screen === "setup"} onClick={() => show("setup")} />
         </nav>
       </div>
     </Scene>
-  );
-}
-
-const Scene = ({ me, world, dim, children }: { me?: Me | undefined; world?: World | undefined; dim: number; children: ReactNode }) => (
-  <div className="relative h-full">
-    <Backdrop me={me} world={world} dim={dim} />
-    <div className="relative h-full">{children}</div>
-  </div>
-);
-
-function Tab({ label, pic, on, onClick, wide = false }: { label: string; pic: string; on: boolean; onClick: () => void; wide?: boolean }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-current={on ? "page" : undefined}
-      onClick={onClick}
-      className={`panel ${on ? "gold" : ""} flex min-w-[56px] items-center justify-center gap-2 font-display text-[20px] ${wide ? "flex-1" : ""}`}
-    >
-      <Pic name={pic} size={28}>
-        {!wide && <span className="text-[26px] leading-none">⋯</span>}
-      </Pic>
-      {wide && label}
-    </button>
   );
 }

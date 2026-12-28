@@ -1,6 +1,7 @@
+import { readStored, writeStored } from "@mods/kit";
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { useTopic } from "./companion.ts";
-import { readPicture } from "./xnb/xnb.ts";
+import { useTopic } from "../companion.ts";
+import { readPicture } from "./xnb.ts";
 
 /**
  * The game's own pictures, opened straight from the player's install: Content/Images/<name>.xnb.
@@ -11,6 +12,7 @@ export interface Picture {
   w: number;
   h: number;
 }
+/** Whether the game's folder could be read last time. */
 const REMEMBER = "terraria.files";
 
 export class Album {
@@ -92,11 +94,7 @@ export function PicturesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!hello) return;
     album.retry();
-    try {
-      localStorage.setItem(REMEMBER, hello.files ? "yes" : "no");
-    } catch {
-      // Not kept: the waiting screen is plain next time.
-    }
+    writeStored(REMEMBER, hello.files === true);
   }, [album, hello]);
   return (
     <Context value={album}>
@@ -107,13 +105,8 @@ export function PicturesProvider({ children }: { children: ReactNode }) {
 const Opened = createContext(false);
 export const useFilesOpen = () => useContext(Opened);
 
-function remembered(): boolean {
-  try {
-    return localStorage.getItem(REMEMBER) === "yes";
-  } catch {
-    return false;
-  }
-}
+// 0.1.1 and before stored the words yes and no.
+const remembered = () => readStored(REMEMBER, (v) => v === true || v === "yes") ?? false;
 
 /** Undefined while it loads, and for good when it cannot be read. */
 export function usePicture(name: string | undefined): Picture | undefined {

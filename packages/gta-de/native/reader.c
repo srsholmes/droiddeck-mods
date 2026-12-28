@@ -91,6 +91,8 @@ static void flush(int fresh) {
     if (now - last_line >= BEAT_MS) line("beat", NULL, 0);
 }
 
+void reader_busy(void) { int link = link_poll(); if (link) flush(link == 2); }
+
 static char stage_is[16], stage_why[120];
 static uint32_t rate_calls, rate_kb, rate_worst;
 static void stage(const char *at, const char *why) {
@@ -151,6 +153,20 @@ static uint32_t ped_need(void) {
     for (size_t i = 0; i < sizeof far / sizeof *far; i++) if (far[i] > n) n = far[i];
     return n > PED_MAX ? PED_MAX : (uint32_t)n;
 }
+/* Why there is no player, for the log: a wrong layout and a menu look the same from outside. Logged when it
+ * changes, and once more with the numbers after half a minute. */
+static int nobody(const char *why, unsigned who, uint64_t at, const Spot *s) {
+    static const char *was;
+    static uint32_t since;
+    static int again, lines;
+    uint32_t now = plat_ms();
+    if (why == was && (again || now - since < 30000)) return 0;
+    if (why != was) since = now, again = 0; else again = 1;
+    was = why;
+    if (lines++ < 60) plat_log("player: %s (player %u, person at %llx, matrix %llx, place %.1f %.1f %.1f)", why, who, (unsigned long long)at,
+                               (unsigned long long)(s && L->entity_matrix >= 0 ? g64(ped + L->entity_matrix) : 0), s ? s->x : 0, s ? s->y : 0, s ? s->z : 0);
+    return 0;
+}
 static uint8_t info[0x200]; /* the player's own record: money, what was found */
 /* 1: there is a player, 0: not in the world, -1: could not be read */
 static int player(void) {
@@ -160,10 +176,11 @@ static int player(void) {
     if (!rd(global(F_PLAYERS) + (uint64_t)(who > 1 ? 0 : who) * (uint32_t)L->player_size, info, (uint32_t)L->player_size)) return -1;
     uint64_t at = g64(info + L->player_ped);
     uint32_t n = ped_need();
-    if (!at) return 0;
-    if (!rd(at, ped, n)) return 0; /* being loaded */
+    if (!at) return nobody("none yet", who, 0, NULL);
+    if (!rd(at, ped, n)) return nobody("can't be read", who, at, NULL); /* or being loaded */
     Spot s;
-    if (!spot(ped, n, &s) || (s.x == 0 && s.y == 0 && s.z == 0)) return 0;
+    if (!spot(ped, n, &s)) return nobody("has no sane place", who, at, &s);
+    if (s.x == 0 && s.y == 0 && s.z == 0) return nobody("stands at zero", who, at, &s);
     uint64_t car = L->ped_vehicle >= 0 && L->ped_in_vehicle >= 0 && g32(ped + L->ped_in_vehicle) & L->in_vehicle_mask ? g64(ped + L->ped_vehicle) : 0;
     float car_health = NAN;
     if (car) {
@@ -367,6 +384,17 @@ static void rates(void) { /* what the reading costs; to the page and, now and th
     }
     sum_calls = sum_bytes = sum_ms = worst_ms = 0, stat_at = plat_ms();
 }
+/* Blips and collectibles: three failures in a row and it is no longer read; what the page has is taken back. */
+static int part_fails[NTOPICS];
+static void part(int t, int (*look)(void), const char *empty) {
+    if (part_fails[t] >= 3) return;
+    if (look()) { part_fails[t] = 0; return; }
+    if (++part_fails[t] < 3) return;
+    plat_log("%s: could not be read three times, left out from now on", TOPIC[t]);
+    Buf b = begin();
+    put(&b, "%s", empty);
+    set(t, &b);
+}
 static void tick(void) {
     uint32_t now = plat_ms();
     int p = player();
@@ -386,8 +414,8 @@ static void tick(void) {
     if (!seen_player && topic[STATUS].body) plat_log("status: {%.*s}", (int)(topic[STATUS].n > 400 ? 400 : topic[STATUS].n), topic[STATUS].body);
     int first = !seen_player;
     seen_player = 1;
-    if (first || now - blips_at >= BLIPS_MS) blips_at = now, blips();
-    if (first || now - collect_at >= COLLECT_MS) collect_at = now, collect();
+    if (first || now - blips_at >= BLIPS_MS) blips_at = now, part(BLIPS, blips, "\"list\":[]");
+    if (first || now - collect_at >= COLLECT_MS) collect_at = now, part(COLLECT, collect, "\"groups\":[]");
     if (first && topic[BLIPS].body) plat_log("blips: {%.*s}", (int)(topic[BLIPS].n > 400 ? 400 : topic[BLIPS].n), topic[BLIPS].body);
     if (first && topic[COLLECT].body) plat_log("collect: {%.*s}", (int)(topic[COLLECT].n > 200 ? 200 : topic[COLLECT].n), topic[COLLECT].body);
     stage("playing", NULL);
@@ -398,6 +426,7 @@ static void new_session(void) {
     snprintf(session, sizeof session, "%x-%d", plat_ms(), ++n);
     for (int t = PLAYER; t < NTOPICS; t++) forget(t);
     for (int t = 0; t < NTOPICS; t++) topic[t].dirty = topic[t].body != NULL, topic[t].sent = 0; /* the page starts from nothing */
+    memset(part_fails, 0, sizeof part_fails);
     fails = slow = stopped = seen_player = 0, stage_why[0] = 0, rate_calls = 0, slow_from_now();
 }
 /* The running game must be the file that was looked through: 1 yes, 0 another one, -1 can't be read */
@@ -408,7 +437,7 @@ static int same_program(void) {
     return g32(h + 8) == found.stamp && g32(h + 0x50) == found.image;
 }
 
-void reader_run(void) {
+void reader_run(int again) {
     uint32_t pid = 0, first = 0, look = plat_ms(), next = look;
     int live = 0, tries = 0, was = 0, given_up = 0;
     scratch = malloc(MAX_LINE), out_line = malloc(MAX_LINE);
@@ -418,7 +447,7 @@ void reader_run(void) {
     if (link_poll()) flush(1);
     find_all(&found), hello();
     if (link_poll()) flush(1);
-    assets_make(), files();
+    assets_make(again), files();
     look = plat_ms(), stat_at = look;
     while (!plat_quit()) {
         int link = link_poll();

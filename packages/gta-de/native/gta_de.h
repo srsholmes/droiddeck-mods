@@ -69,7 +69,8 @@ typedef struct { const char *path; int max_width; int ink; } Art; /* without end
 typedef struct {
     const char *id, *title, *exe;              /* "gta-sa", for the log, "SanAndreas.exe" */
     const char *exe_path, *starter;            /* from the game folder; starter: what Steam starts */
-    const char *const *watch;                  /* programs of the launch chain, for the log; ends with NULL */
+    const char *const *watch;                  /* programs of the launch chain, for the log; ends with NULL. A '-' in front: only logged,
+                                                  it may outlive the launcher and is no reason to wait */
     int port;
     uint32_t max_image;                        /* no address may lie behind this */
     float world;                               /* the map goes from -world to world */
@@ -131,7 +132,8 @@ int find_all(Found *out);                      /* reads the program file on disk
 enum { ASSET_WAITING, ASSET_READY, ASSET_FAILED };
 typedef struct { int state; uint32_t stamp; char why[96]; } Asset;
 extern Asset MAP, ART;
-void assets_make(void);
+void assets_make(int skip);                    /* skip: only what is there already; unpacking may have ended the reader before */
 
 /* ---- reader.c */
-void reader_run(void);
+void reader_run(int again);                    /* again: an earlier reader stopped by itself */
+void reader_busy(void);                        /* between the steps of long work: keeps the link alive */

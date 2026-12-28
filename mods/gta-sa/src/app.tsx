@@ -2,7 +2,7 @@ import { checks, road, type Player } from "@mods/gta-de";
 import { AssetsProvider, useSwitch } from "@mods/gta-de/react";
 import { useRef, useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
-import { lastOutside } from "./logic/outside.ts";
+import { lastOutside, type Memory } from "./logic/outside.ts";
 import { preview } from "./logic/preview.ts";
 import { Rail, type TabKey } from "./parts.tsx";
 import { HuntScreen } from "./screens/hunt.tsx";
@@ -27,8 +27,8 @@ export function App() {
   const [tab, setTab] = useState<TabKey>(START.tab ?? "map");
   const [asked, setShow] = useSwitch("gta-sa.show-places");
   const show = asked || !!START.places;
-  const me = useLastOutside(player);
   const way = road(link, stage, "San Andreas");
+  const me = useLastOutside(player, way.live);
   const groups = collect?.groups ?? [];
 
   const screen = () => {
@@ -42,8 +42,8 @@ export function App() {
         />
       );
     if (tab === "map" && player) return <MapScreen me={me} status={status} blips={blips?.list ?? []} finds={show ? groups : []} road={way} />;
-    if (tab === "status" && status) return <StatusScreen status={status} />;
-    if (tab === "hunt" && collect) return <HuntScreen groups={groups} me={me} show={show} onShow={setShow} />;
+    if (tab === "status" && status && way.live) return <StatusScreen status={status} />;
+    if (tab === "hunt" && collect && way.live) return <HuntScreen groups={groups} me={me} show={show} onShow={setShow} />;
     return <WaitScreen road={way} />;
   };
   return (
@@ -56,7 +56,8 @@ export function App() {
   );
 }
 
-function useLastOutside(player: Player | undefined): Player | undefined {
-  const outside = useRef<Player>(undefined);
-  return (outside.current = lastOutside(outside.current, player));
+function useLastOutside(player: Player | undefined, live: boolean): Player | undefined {
+  const memory = useRef<Memory>({});
+  memory.current = lastOutside(memory.current, player, live);
+  return memory.current.show;
 }

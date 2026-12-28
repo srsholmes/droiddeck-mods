@@ -37,6 +37,7 @@ public sealed class Part
         try
         {
             work();
+            if (state == "off") return; // turned off by its own work
             failures = 0;
             state = "ok";
         }

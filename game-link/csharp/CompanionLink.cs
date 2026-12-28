@@ -14,7 +14,8 @@ namespace CompanionKit;
 
 /// <summary>
 /// Sends topics to DroidDeck from a background thread. Call Publish from the game thread with plain data only
-/// (copy values out of game objects first). Keeps the latest of each topic and replays them on every connection.
+/// (copy values out of game objects first). It makes the JSON at once, also of a state that did not change: publish a big
+/// topic from a thread of the mod's own, or only when it changed. Keeps the latest of each topic and replays them on every connection.
 /// </summary>
 public sealed class CompanionLink
 {

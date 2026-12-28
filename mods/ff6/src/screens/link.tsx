@@ -1,12 +1,22 @@
 import type { LinkState } from "@mods/kit";
-import { useLinkWords } from "@mods/ui";
+import { UNSUPPORTED, useLinkWords } from "@mods/ui";
 import { hint, steps } from "../logic/steps.ts";
 import { Hand, Sprite } from "../parts/sprite.tsx";
 import { Stage } from "../parts/stage.tsx";
 
+interface Hello {
+  mod: string;
+  stage: number;
+  off: string[];
+  brake?: boolean;
+  stopped?: boolean;
+  unsupported?: string;
+}
+
 /** Before a save is loaded, and when reading stopped: how far the connection has come. */
-export function LinkScreen({ link, hello }: { link: LinkState; hello?: { mod: string; stage: number; off: string[]; brake?: boolean; stopped?: boolean } }) {
-  const words = useLinkWords(link, "Final Fantasy VI", { log: "ff6-companion.log" });
+export function LinkScreen({ link, hello }: { link: LinkState; hello?: Hello }) {
+  const words = useLinkWords(link, "Final Fantasy VI", { log: "ff6-companion.log" }) ?? (hello?.unsupported ? UNSUPPORTED : undefined);
+  const off = [...(hello?.unsupported ? [hello.unsupported] : []), ...(hello?.off ?? [])];
   return (
     <Stage>
       <header className="grid h-28 shrink-0 place-items-center">
@@ -36,7 +46,7 @@ export function LinkScreen({ link, hello }: { link: LinkState; hello?: { mod: st
         {hello && (
           <p className="text-[15px] text-muted">
             Game part {hello.mod}
-            {hello.off.length > 0 && `. Not found in this game version: ${hello.off.join("; ")}`}
+            {off.length > 0 && `. Not found in this game version: ${off.join("; ")}`}
           </p>
         )}
       </footer>

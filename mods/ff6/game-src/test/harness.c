@@ -1,6 +1,6 @@
 // A made-up game in memory, laid out like the real one (field positions from the game's own metadata), so that
 // reader.c runs on a Mac or Linux. Prints one line per topic: <topic> <result> <body>.
-//   harness <situation>: field, battle, title, odd (values out of range), renamed (fields this version does not have)
+//   harness <situation>: field, battle, title, odd (values out of range), renamed (fields this version does not have), lost (the class everything hangs on is gone)
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -212,6 +212,7 @@ static const char *image_get_name(void *i) { return i; }
 static void *class_from_name(void *image, const char *space, const char *name) {
     if (strcmp(image, "Assembly-CSharp.dll") || strncmp(space, "Last.", 5)) return NULL;
     if (is("renamed") && !strcmp(name, "DataStorage")) return NULL;
+    if (is("lost") && !strcmp(name, "UserDataManager")) return NULL;
     for (int i = 0; i < 4; i++)
         if (!strcmp(statics[i]->name, name)) return statics[i];
     return NULL;
@@ -262,7 +263,8 @@ int main(int argc, char **argv) {
     struct il2cpp fake = {IL2CPP(X)};
 #undef X
     reader_start(&fake);
-    printf("stage %d\n", reader_stage());
+    int stage = reader_stage();
+    printf("stage %d %s\n", stage, reader_missing() ? reader_missing() : "-");
     for (int round = 0; round < 2; round++) // twice: the second time everything is looked up already
         for (int t = 0; t < TOPICS; t++) {
             enum result r = reader_read(t, &out);

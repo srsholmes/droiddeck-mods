@@ -12,7 +12,7 @@
 
 #include "reader.h"
 
-#define VERSION "0.1.3"
+#define VERSION "0.1.4"
 #ifndef SOURCE_HASH
 #define SOURCE_HASH "unknown"
 #endif
@@ -120,12 +120,25 @@ struct shared {
 };
 static struct shared latest[TOPICS];
 static char off[TOPICS][96]; // what was not found, for the page
+static char lacks[64];       // the name without which nothing can be read, for the page
 static int gone[TOPICS];     // not read any more. Game thread only
 static int stage = 1, braked, stopped;
 static unsigned hello_version = 1;
 static LONG slowest_us;
 static volatile LONG watching; // DroidDeck is connected
 static volatile LONG timer_runs;
+
+// This version of the game lacks a name that everything else hangs on. Said once.
+static void unsupported(const char *name) {
+    EnterCriticalSection(&lock);
+    int first = !lacks[0];
+    if (first) {
+        snprintf(lacks, sizeof lacks, "%s", name);
+        hello_version++;
+    }
+    LeaveCriticalSection(&lock);
+    if (first) log_line("this version of the game has no %s: nothing can be read", name);
+}
 
 // ---- game thread
 
@@ -189,7 +202,11 @@ static void CALLBACK tick(HWND window, UINT message, UINT_PTR id, DWORD now) {
     static struct text text;
     static int strikes[TOPICS], stage_strikes, turn;
     static LARGE_INTEGER frequency;
-    InterlockedExchange(&timer_runs, 1);
+    if (!InterlockedExchange(&timer_runs, 1)) {
+        EnterCriticalSection(&lock);
+        if (stopped) stopped = 0, hello_version++; // start_timer had given up waiting, but here we are
+        LeaveCriticalSection(&lock);
+    }
     if (!watching) return;
     if (!frequency.QuadPart) QueryPerformanceFrequency(&frequency);
     LARGE_INTEGER begin, end;
@@ -211,6 +228,7 @@ static void CALLBACK tick(HWND window, UINT message, UINT_PTR id, DWORD now) {
         LeaveCriticalSection(&lock);
         log_line("stage %d", reached);
     }
+    if (reached == 2 && !crashed && reader_missing()) unsupported(reader_missing());
     turn++;
     if (reached >= 3)
         for (int t = 0; t < TOPICS; t++) {
@@ -257,14 +275,21 @@ static BOOL CALLBACK pick_window(HWND window, LPARAM found) {
     return FALSE;
 }
 
-// Gets the timer going. Returns 0 when this game cannot be read.
-static int start_timer(void) {
+// Nothing will be read, though no name is missing. The page says so instead of waiting.
+static void not_started(void) {
+    EnterCriticalSection(&lock);
+    if (!timer_runs) stopped = 1, hello_version++;
+    LeaveCriticalSection(&lock);
+}
+
+// Gets the timer going. When it cannot, hello says so.
+static void start_timer(void) {
     HMODULE game = GetModuleHandleW(L"GameAssembly.dll");
     struct il2cpp functions;
 #define X(type, name, args)                                                          \
     if (!(functions.name = (type(*) args)(void *)GetProcAddress(game, "il2cpp_" #name))) { \
-        log_line("GameAssembly.dll has no il2cpp_" #name);                             \
-        return 0;                                                                      \
+        unsupported("il2cpp_" #name);                                                  \
+        return;                                                                        \
     }
     IL2CPP(X)
 #undef X
@@ -275,7 +300,8 @@ static int start_timer(void) {
     HHOOK hook = SetWindowsHookExW(WH_GETMESSAGE, on_message, NULL, thread);
     if (!hook) {
         log_line("could not hook the window (%lu)", GetLastError());
-        return 0;
+        not_started();
+        return;
     }
     for (int i = 0; i < 300 && !timer_runs; i++) {
         PostThreadMessageW(thread, WM_NULL, 0, 0);
@@ -283,7 +309,7 @@ static int start_timer(void) {
     }
     UnhookWindowsHookEx(hook);
     log_line(timer_runs ? "timer runs on the game's thread" : "the game's thread never answered");
-    return timer_runs;
+    not_started();
 }
 
 struct message {
@@ -341,6 +367,7 @@ static int send_hello(SOCKET s) {
             comma = ",";
         }
     add(&m, "]%s%s", braked ? ",\"brake\":true" : "", stopped ? ",\"stopped\":true" : "");
+    if (lacks[0]) add(&m, ",\"unsupported\":\"%s\"", lacks);
     if (slowest_us) add(&m, ",\"slowUs\":%ld", slowest_us);
     LeaveCriticalSection(&lock);
     int ok = m.s && send_topic(s, "hello", m.s);

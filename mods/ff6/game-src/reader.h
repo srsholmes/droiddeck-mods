@@ -51,5 +51,5 @@ enum result {
 void reader_start(const struct il2cpp *functions);
 int reader_stage(void); // 2 nothing yet, 3 the game's data is there, 4 a save is loaded
 enum result reader_read(enum topic topic, struct text *out);
-const char *reader_missing(void); // the name that was not found by the last read
+const char *reader_missing(void); // the name that was not found by the last read or look at the stage
 #endif

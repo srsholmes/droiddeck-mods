@@ -1,5 +1,8 @@
 // The real main.c with a reader that crashes when told to. Prints every message the page would get.
 //   main-harness <what crashes: "stage" or a topic> <from which tick>
+//   main-harness class: the reader misses the name everything hangs on
+//   main-harness function | hook | silent | late: the timer does not start, as GameAssembly.dll lacks a function, the
+//   hook is refused, or the game's thread does not answer; "late": it answers after all
 #include <stdio.h>
 #include <sys/socket.h>
 static ssize_t to_page(int socket, const void *data, size_t size, int flags) {
@@ -16,10 +19,11 @@ static const char *breaks;
 static int round_, from, timer = 1, flushed_locked;
 
 void reader_start(const struct il2cpp *functions) { (void)functions; }
-const char *reader_missing(void) { return NULL; }
+static int is(const char *what) { return !strcmp(breaks, what); }
+const char *reader_missing(void) { return is("class") ? "UserDataManager" : NULL; }
 int reader_stage(void) {
     if (round_ >= from && !strcmp(breaks, "stage")) longjmp(crash, 1);
-    return 4;
+    return is("class") ? 2 : 4;
 }
 enum result reader_read(enum topic topic, struct text *out) {
     static const char *const body[TOPICS] = {
@@ -30,6 +34,10 @@ enum result reader_read(enum topic topic, struct text *out) {
     return READ_OK;
 }
 ULONGLONG GetTickCount64(void) { return 1000; }
+FARPROC GetProcAddress(HMODULE module, const char *name) { return (void)module, (void)name, is("function") ? NULL : (FARPROC)1; }
+HHOOK SetWindowsHookExW(int kind, LRESULT (*fn)(int, WPARAM, LPARAM), HINSTANCE module, DWORD thread) {
+    return (void)kind, (void)fn, (void)module, (void)thread, is("hook") ? NULL : (HHOOK)1;
+}
 BOOL KillTimer(HWND window, UINT_PTR id) { return (void)window, (void)id, timer = 0, 1; }
 BOOL WriteFile(HANDLE file, const void *data, DWORD size, DWORD *written, void *unused) {
     return (void)file, (void)data, (void)unused, *written = size, 1;
@@ -51,6 +59,11 @@ int main(int argc, char **argv) {
     write_early(0);
     if (flushed_locked) return 2;
     watching = 1;
+    if (is("function") || is("hook") || is("silent") || is("late")) {
+        start_timer();
+        send_hello(1);
+        if (!is("late")) return 0;
+    }
     unsigned sent[TOPICS] = {0};
     for (round_ = 0; round_ < 24 && timer; round_++) {
         tick(NULL, 0, 1, 0);

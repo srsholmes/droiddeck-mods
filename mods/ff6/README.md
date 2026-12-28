@@ -2,7 +2,7 @@
 
 A bottom-screen companion for FINAL FANTASY VI Pixel Remaster (Steam 1173820).
 
-**Status: 0.1.3. Version 0.1.1 ran on the Thor on 28 December 2026**: the map follows the party, a fight shows HP, weaknesses and what can be stolen, and the map comes back after a win; 59.6 frames a second with it on. 0.1.2 and 0.1.3 have not run there yet. Not tried in the game: opening a chest, stealing, espers, bosses, long sessions.
+**Status: 0.1.4. Version 0.1.1 ran on the Thor on 28 December 2026**: the map follows the party, a fight shows HP, weaknesses and what can be stolen, and the map comes back after a win; 59.6 frames a second with it on. 0.1.2 to 0.1.4 have not run there yet; 0.1.4 says so when it cannot read the game, instead of waiting for ever. Not tried in the game: opening a chest, stealing, espers, bosses, long sessions.
 
 ## Screenshots
 
@@ -50,7 +50,7 @@ Turn the companion off in DroidDeck. That removes both files and the setting; no
 
 ## How it works
 
-`version.dll` is a small library written for this companion ([game-src/](game-src)). The game loads it because Windows games look for that system library in their own folder first; it hands every real call on to the real one. It then reads the running game twice a second between two frames, through the functions the game's engine exports, and looks everything up by name. If a name is missing, that one detail is missing on the page. If the game closes within 20 seconds three times in a row, or reading keeps failing, it stops reading and the page says so.
+`version.dll` is a small library written for this companion ([game-src/](game-src)). The game loads it because Windows games look for that system library in their own folder first; it hands every real call on to the real one. It then reads the running game twice a second between two frames, through the functions the game's engine exports, and looks everything up by name. If a name is missing, that one detail is missing on the page. If the game closes within 20 seconds three times in a row, or reading keeps failing or cannot start, it stops reading and the page says so.
 
 Names, maps, portraits, enemies and backdrops are read by the page from your own copy of the game ([src/art/](src/art)). None of them are in this repository or in the package.
 

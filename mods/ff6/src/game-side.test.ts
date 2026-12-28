@@ -26,7 +26,7 @@ function play(situation: string) {
   for (const line of execFileSync(join(dir, "harness"), [situation], { encoding: "utf8" }).trimEnd().split("\n")) {
     const [topic, result, gap, ...body] = line.split(" ");
     if (topic === "stage") stage = Number(result);
-    else if (gap !== "-") gaps[topic!] = gap!;
+    if (gap !== "-") gaps[topic!] = gap!;
     if (topic === "stage" || result !== "0") continue;
     const text = body.join(" ");
     const parsed = parseLine(protocol, `{"t":"${topic}","v":1,"session":"s","seq":1${text && ","}${text}}`);
@@ -119,6 +119,12 @@ describe("reader.c speaks the protocol", () => {
     expect(topics.party.members[1]).not.toHaveProperty("esper");
   });
 
+  test("the class everything hangs on is gone: the stage names it", () => {
+    const { stage, gaps } = play("lost");
+    expect(stage).toBe(2);
+    expect(gaps.stage).toBe("UserDataManager");
+  });
+
   test("a number whose name is gone is left out, not 0, and a theft that can't be seen is not denied", () => {
     const { topics, gaps } = play("bare");
     expect(gaps).toEqual({ party: "currentMP", battle: "stealedTargetsDic" });
@@ -174,6 +180,27 @@ describe("main.c takes back what it can no longer read", () => {
     expect(now.hello.stopped).toBe(true);
     expect(now).toMatchObject({ place: {}, party: { members: [] }, bag: { items: [] }, battle: { on: false } });
     expect(now.place).not.toHaveProperty("map");
+  });
+});
+
+describe("main.c says so when it can never read", () => {
+  test("a name everything hangs on is missing", () => {
+    expect(crash("class").hello).toMatchObject({ stage: 2, unsupported: "UserDataManager" });
+    expect(crash("function").hello.unsupported).toBe("il2cpp_domain_get");
+    expect(crash("nothing").hello).not.toHaveProperty("unsupported");
+  });
+
+  test("the hook is refused, or the game's thread does not answer", () => {
+    for (const what of ["hook", "silent"]) {
+      expect(crash(what).hello.stopped).toBe(true);
+      expect(crash(what).hello).not.toHaveProperty("unsupported");
+    }
+  });
+
+  test("the game's thread answers late: reading goes on", () => {
+    const now = crash("late");
+    expect(now.hello).not.toHaveProperty("stopped");
+    expect(now.place.map).toBe(396);
   });
 });
 

@@ -65,6 +65,8 @@ ULONGLONG GetTickCount64(void);
 BOOL KillTimer(HWND window, UINT_PTR id);
 BOOL WriteFile(HANDLE file, const void *data, DWORD size, DWORD *written, void *unused);
 BOOL FlushFileBuffers(HANDLE file);
+FARPROC GetProcAddress(HMODULE module, const char *name);
+HHOOK SetWindowsHookExW(int kind, LRESULT (*fn)(int, WPARAM, LPARAM), HINSTANCE module, DWORD thread);
 
 #define NOTHING(type, name, args) static inline __attribute__((unused)) type name args { return (type)0; }
 NOTHING(UINT, GetSystemDirectoryW, (WCHAR *p, UINT n))
@@ -73,7 +75,6 @@ NOTHING(WCHAR *, lstrcpyW, (WCHAR *a, LPCWSTR b))
 NOTHING(int, lstrcmpW, (LPCWSTR a, LPCWSTR b))
 NOTHING(int, lstrcmpiW, (LPCWSTR a, LPCWSTR b))
 NOTHING(HMODULE, LoadLibraryW, (LPCWSTR p))
-NOTHING(FARPROC, GetProcAddress, (HMODULE m, const char *name))
 NOTHING(DWORD, GetFileSize, (HANDLE f, DWORD *high))
 NOTHING(DWORD, SetFilePointer, (HANDLE f, LONG to, LONG *high, DWORD from))
 NOTHING(HANDLE, CreateFileW, (LPCWSTR p, DWORD a, DWORD s, void *x, DWORD c, DWORD f, HANDLE t))
@@ -85,7 +86,6 @@ NOTHING(DWORD, GetCurrentProcessId, (void))
 NOTHING(int, GetClassNameW, (HWND w, WCHAR *name, int n))
 NOTHING(HMODULE, GetModuleHandleW, (LPCWSTR name))
 NOTHING(BOOL, EnumWindows, (BOOL (*each)(HWND, LPARAM), LPARAM l))
-NOTHING(HHOOK, SetWindowsHookExW, (int kind, LRESULT (*fn)(int, WPARAM, LPARAM), HINSTANCE m, DWORD thread))
 NOTHING(DWORD, GetLastError, (void))
 NOTHING(BOOL, PostThreadMessageW, (DWORD t, UINT m, WPARAM w, LPARAM l))
 NOTHING(BOOL, UnhookWindowsHookEx, (HHOOK h))

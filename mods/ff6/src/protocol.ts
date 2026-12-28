@@ -23,7 +23,9 @@ export const protocol = defineProtocol({
       off: v.array(v.string()),
       /** True when the DLL switched itself off because the game closed early three times in a row. */
       brake: v.optional(v.boolean()),
-      /** True once reading failed three times in a row and is off until the next start. The other topics are then empty. */
+      /** The name this version of the game lacks and nothing can be read without. Missing: none known. */
+      unsupported: v.optional(v.string()),
+      /** True once reading failed three times in a row, or could not start, and is off until the next start. The other topics are then empty. */
       stopped: v.optional(v.boolean()),
       /** Slowest read so far, in microseconds. */
       slowUs: v.optional(amount),

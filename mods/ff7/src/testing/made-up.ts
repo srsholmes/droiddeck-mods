@@ -226,7 +226,7 @@ export function madeUpFile(width = WIDTH): Uint8Array {
   return Uint8Array.from(w.bytes);
 }
 
-/** 128 attacks and 96 materia with a few filled in: Lightning, Fire and Restore as the game has them. */
+/** 128 attacks and 96 materia with a few filled in: Lightning, Fire, Restore and Enemy Skill as the game has them. */
 export function madeUpTables(): { attacks: Uint8Array; materia: Uint8Array } {
   const attacks = new Uint8Array(128 * 28);
   const attack = (n: number, mp: number, power: number, elements: number, target = 0b1111) => {
@@ -243,6 +243,9 @@ export function madeUpTables(): { attacks: Uint8Array; materia: Uint8Array } {
   attack(34, 22, 20, 4);
   attack(35, 52, 64, 4);
   attack(59, 40, 30, 4, 0b10111);
+  attack(75, 34, 255, 512, 0b101);
+  attack(80, 10, 14, 1, 0b11);
+  attack(85, 34, 52, 64, 0b111);
   const materia = new Uint8Array(96 * 20).fill(0xff);
   const teach = (n: number, type: number, levels: number[], spells: number[]) => {
     levels.forEach((ap, i) => {
@@ -252,6 +255,7 @@ export function madeUpTables(): { attacks: Uint8Array; materia: Uint8Array } {
     materia[n * 20 + 0x0d] = type;
     spells.forEach((s, i) => (materia[n * 20 + 0x0e + i] = s));
   };
+  teach(44, 7, [], []);
   teach(49, 9, [2500, 18000, 35000], [27, 28]);
   teach(51, 9, [2500, 18000, 35000], [33, 34, 35]);
   teach(57, 9, [2500, 18000, 35000], [0]);

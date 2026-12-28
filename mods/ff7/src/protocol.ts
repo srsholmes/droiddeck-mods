@@ -90,7 +90,7 @@ export const protocol = defineProtocol({
             maxMp: uint,
             weapon: uint,
             armour: uint,
-            /** [slot, materia number, AP]: slots 0-7 weapon, 8-15 armour. AP 16777215 means mastered. */
+            /** [slot, materia number, AP]: slots 0-7 weapon, 8-15 armour. AP 16777215 means mastered; for Enemy Skill it is a bit per skill. */
             materia: v.array(v.tuple([uint, uint, uint])),
           }),
         ),

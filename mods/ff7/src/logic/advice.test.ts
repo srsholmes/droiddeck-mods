@@ -20,7 +20,7 @@ const member = (slot: number, materia: [number, number, number][], mp = 99): Par
   armour: 0,
   materia,
 });
-const [FIRE, ICE, LIGHTNING] = [0, 1, 2];
+const [FIRE, ICE, LIGHTNING, WATER] = [0, 1, 2, 6];
 
 test("materia teach by AP", () => {
   expect(learned(tables, 51, 0)).toEqual([33]);
@@ -44,6 +44,17 @@ test("picks the strongest spell on the weak point that someone can pay for", () 
     elements: ["Lightning"],
   });
   expect(tipFor(weak, [member(0, [[0, 51, 0]])], [{ slot: 0, hp: 50, maxHp: 100, mp: 1, atb: 0, limit: false }], tables)).toMatchObject({ kind: "nobody" });
+});
+
+test("Enemy Skills count, each once it is learned", () => {
+  const [WHITE_WIND, FLAME_THROWER, AQUALUNG] = [1 << 3, 1 << 8, 1 << 13];
+  expect(learned(tables, 44, 0)).toEqual([]);
+  expect(learned(tables, 44, WHITE_WIND | AQUALUNG)).toEqual([75, 85]);
+  expect(learned(tables, 44, 0xffffff)).toEqual(Array.from({ length: 24 }, (_, i) => 72 + i));
+  const knows = (skills: number) => [member(0, [[0, 44, skills]])];
+  expect(tipFor(enemy([[WATER, 2]]), knows(AQUALUNG), [], tables)).toMatchObject({ kind: "spell", attack: 85, element: "Water", mp: 34 });
+  expect(tipFor(enemy([[FIRE, 2]]), knows(FLAME_THROWER), [], tables)).toMatchObject({ kind: "spell", attack: 80 });
+  expect(tipFor(enemy([[WATER, 2]]), knows(WHITE_WIND | FLAME_THROWER), [], tables)).toEqual({ kind: "nobody", elements: ["Water"] });
 });
 
 test("a summon only when there is no spell", () => {

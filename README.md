@@ -23,7 +23,7 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 <!-- prettier-ignore-start -->
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
-| `mods/dont-starve` | Don't Starve | what to deal with next, food and crock pot, what to craft | yes, 60 fps |
+| `mods/dont-starve` | Don't Starve | meters, clock, food, what to craft; with Hints on what to do next and the crock pot | yes, 60 fps |
 <!-- prettier-ignore-end -->
 
 ## Working here

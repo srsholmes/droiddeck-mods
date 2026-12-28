@@ -196,8 +196,8 @@ export function madeUpField(width = WIDTH): Map<number, Uint8Array> {
 }
 
 /** The whole field file as the game has it in memory: a header and nine sections. */
-export function madeUpFile(): Uint8Array {
-  const field = madeUpField();
+export function madeUpFile(width = WIDTH): Uint8Array {
+  const field = madeUpField(width);
   const w = new Writer().u16(0).u32(9);
   let at = 42;
   const all = Array.from({ length: 9 }, (_, i) => field.get(i) ?? new Uint8Array(8));

@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { parseLine } from "@mods/kit";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { Bytes } from "./logic/bytes.ts";
+import { readTiles } from "./logic/painting.ts";
 import { joinScene, type ScenePart } from "./logic/scene.ts";
 import { protocol } from "./protocol.ts";
 import { madeUpField, madeUpFile, toFf7 } from "./testing/made-up.ts";
@@ -207,6 +208,93 @@ test("reads a fight, with the HP the game shows and not the one that spoils the 
     types: [{ type: 0, name: "Air Buster", level: 15, elements: [[2, 2]], loot: [[63, 257]], back: 40 }],
   }); // prettier-ignore
   expect(find(samples[2], "battle")).toMatchObject({ enemies: [] });
+});
+
+test("counts the known code addresses that match, so a changed exe is noticed", () => {
+  const known = [...readFileSync(join(src, "ff7_102_us.h"), "utf8").matchAll(/\{(0x[0-9A-F]+), (A_\w+)\}/g)];
+  const address = (name: string) => Number(new RegExp(`#define ${name} (0x[0-9A-F]+)u`).exec(readFileSync(join(src, "ff7_102_us.h"), "utf8"))![1]);
+  const pokes = known.map(([, at, name]) => poke(Number(at), u32(address(name!))));
+  const checks = (...commands: string[]) => execFileSync(join(dir, "harness"), { input: [...commands, "checks", ""].join("\n") }).toString();
+  expect(known).toHaveLength(10);
+  expect(checks()).toBe("checks 0\n");
+  expect(checks(...pokes)).toBe("checks 10\n");
+  expect(checks(...pokes.slice(3))).toBe("checks 7\n");
+});
+
+const fighter = (i: number, type: number, hp: number, max: number) =>
+  [poke(0x9ab0dc + 0x68 * i + 8, [type]), poke(0x9ab0dc + 0x68 * i + 0x2c, u32(hp, max)), poke(0x9a8b14 + 0x44 * i + 0x38, u16(hp))].join("\n");
+const present = (...slots: number[]) => poke(0x9ab0ba, u16(slots.reduce((n, i) => n | (1 << i), 0)));
+
+test("a fight: the dead stay in it with no HP, the absent and the half set up are left out", () => {
+  const [, s] = run(
+    ...save,
+    fighter(0, 0, 0, 357), // Cloud is down
+    fighter(4, 0, 0, 100),
+    fighter(5, 1, 80, 100),
+    fighter(6, 2, 90, 100), // not present
+    fighter(7, 0, 200, 100), // more than it can have: still being set up
+    fighter(8, 255, 50, 100), // no such kind of enemy
+    present(4, 5, 7, 8),
+    mode(2),
+    "sample 0",
+    "sample 2000",
+  );
+  const battle = find(s, "battle") as unknown as { party: object[]; enemies: object[]; types: { type: number }[] };
+  expect(battle.party).toMatchObject([{ slot: 0, hp: 0 }]);
+  expect(battle.enemies).toEqual([{ slot: 4, type: 0, hp: 0, maxHp: 100 }, { slot: 5, type: 1, hp: 80, maxHp: 100 }]); // prettier-ignore
+  expect(battle.types.map((t) => t.type)).toEqual([0, 1]);
+});
+
+test("a second fight starts with real HP, not with what the last one showed", () => {
+  const samples = run(
+    ...save,
+    fighter(4, 0, 10, 500),
+    present(4),
+    mode(2),
+    "sample 0",
+    "sample 2000",
+    mode(1),
+    "sample 2500",
+    mode(23), // the swirl: a fight is coming, its records are the old ones
+    "sample 3000",
+    mode(2),
+    poke(0x9ab0dc + 0x68 * 4 + 0x2c, u32(400, 400)),
+    "sample 3500",
+  );
+  const hp = samples.map((s) => (find(s, "battle") as unknown as { enemies: { hp: number }[] }).enemies.map((e) => e.hp));
+  expect(hp).toEqual([[10], [10], [], [], [400]]);
+  expect(find(samples[3], "mode")).toMatchObject({ mode: "battle" });
+});
+
+test.each([
+  ["the title", 20],
+  ["game over", 26],
+])("menus keep the game going, %s ends it", (_, end) => {
+  const samples = run(...save, "sample 0", mode(1), "sample 500", mode(5), "sample 1000", mode(end), "sample 1500", mode(5), "sample 2000");
+  expect(samples.map((s) => find(s, "mode")!.inGame)).toEqual([false, true, true, false, false]); // last: the title's load menu
+  // where you stand stays as it was while a menu is open, and nothing is read outside a game
+  expect(samples.map((s) => !!find(s, "field"))).toEqual([false, true, false, false, false]);
+  expect(samples.map((s) => !!find(s, "party"))).toEqual([false, true, true, false, false]);
+});
+
+test("going to another place: no scene number until the new one is there, then the new one", () => {
+  const place = (id: number, at: number, file: Uint8Array) => [poke(0xcc15d0, u16(id)), poke(HEAP + at, file), poke(0xcff594, u32(HEAP + at))];
+  const samples = run(
+    ...save,
+    ...place(150, 0, madeUpFile()),
+    mode(1),
+    "sample 0",
+    "sample 500",
+    poke(0xcff594, u32(0)), // the old one is gone, the new one is being unpacked
+    "sample 1000",
+    ...place(151, 0x200000, madeUpFile(224)),
+    "sample 1500",
+    "sample 2000",
+  );
+  expect(samples.map((s) => find(s, "field")!.rev)).toEqual([undefined, 1, undefined, undefined, 2]);
+  expect(samples.map((s) => find(s, "sceneA")?.id)).toEqual([undefined, 150, undefined, undefined, 151]);
+  const joined = joinScene(find(samples[4], "sceneA") as unknown as ScenePart, find(samples[4], "sceneB") as unknown as ScenePart);
+  expect(readTiles(joined!.sections.get(8)!).width).toBe(224);
 });
 
 test("rubbish in memory never breaks a message", () => {

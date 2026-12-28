@@ -1,19 +1,67 @@
+# Every pull request: tests, the companions' own checks, and a test build of all packages.
+# Every push to main: the same, then a new version of each mod whose package changed (scripts/release.ts).
 name: check
 on:
   push: { branches: [main] }
   pull_request:
 permissions: { contents: read }
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 jobs:
-  check:
+  tests:
+    name: format, types, unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: bun run check --repo
+
+  companions:
+    name: companions and packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
       - run: sudo apt-get update && sudo apt-get install -y libnss3 libatk-bridge2.0-0 libcups2 libgbm1 libxkbcommon0 libpango-1.0-0 libasound2t64
       - run: scripts/get-chromium-109.sh "$RUNNER_TEMP/c109"
-      - run: bun run check
+      - name: check the companions (in a pull request, those it can affect)
+        run: bun run check --mods ${BASE:+--since "origin/$BASE"}
         env:
+          BASE: ${{ github.base_ref }}
           CHROMIUM_109: ${{ runner.temp }}/c109/chrome-linux/chrome
+      - name: pack everything, and say in the summary what a merge releases
+        run: bun run release:build
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: companions
+          path: dist/release
+          retention-days: 14
+          if-no-files-found: ignore
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [tests, companions]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: write }
+    # One at a time. A run dropped because a newer one waits loses nothing: each releases every change since the last release.
+    concurrency: { group: release, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/release.ts publish
+        env:
+          GH_TOKEN: ${{ github.token }}

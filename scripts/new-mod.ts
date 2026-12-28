@@ -18,7 +18,7 @@ for (const other of await readdir(join(root, "mods"))) {
 await cp(join(root, "template"), dir, { recursive: true, filter: (p) => !/\/(node_modules|dist)$/.test(p) });
 await cp(join(dir, "game/mods/my-game-companion"), join(dir, `game/mods/${id}-companion`), { recursive: true });
 await Bun.$`rm -r ${join(dir, "game/mods/my-game-companion")}`;
-for (const file of ["package.json", "tsconfig.json", "companion.json", "src/app.tsx"]) {
+for (const file of ["package.json", "tsconfig.json", "companion.json", "README.md", "src/app.tsx"]) {
   const path = join(dir, file);
   const text = await Bun.file(path).text();
   await Bun.write(
@@ -27,6 +27,7 @@ for (const file of ["package.json", "tsconfig.json", "companion.json", "src/app.
       .replaceAll("my-game", id)
       .replaceAll("My Game", name)
       .replace('"steam": 480', `"steam": ${steam}`)
+      .replace("(480)", `(${steam})`)
       .replace(":20000", `:${port}`)
       .replace("../tsconfig.base.json", "../../tsconfig.base.json"),
   );

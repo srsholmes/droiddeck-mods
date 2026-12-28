@@ -35,5 +35,17 @@ test("pictures must be there, small, described and in the repo", async () => {
     expect.stringContaining("map.png needs a text"),
     expect.stringContaining("huge.png is larger than 1 MB"),
     expect.stringContaining("is on another site"),
+    expect.stringContaining("z.png needs a text"),
   ]);
+});
+
+test("a picture inside a comment is not shown, so it does not count", async () => {
+  const problems = await checkReadme(mod(`<!--\n![The map](docs/screenshots/map.png)\n![b](docs/screenshots/gone.png)\n-->\n\n${INSTALL}\n`));
+  expect(problems).toEqual([expect.stringContaining("no picture from docs/screenshots/")]);
+});
+
+test("reads titles, ./ and html pictures too", async () => {
+  expect(await checkReadme(mod(`![The map](./docs/screenshots/map.png "Map")\n\n${INSTALL}\n`))).toEqual([]);
+  expect(await checkReadme(mod(`<img alt="The map" width="300" src="docs/screenshots/map.png">\n\n${INSTALL}\n`))).toEqual([]);
+  expect(await checkReadme(mod(`<img src="docs/screenshots/map.png">\n\n${INSTALL}\n`))).toEqual([expect.stringContaining("map.png needs a text")]);
 });

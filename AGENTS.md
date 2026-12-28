@@ -38,7 +38,7 @@ Other commands in a mod: `bun run dev` (live preview), `bun run pack` (makes the
 
 Merging releases. On every push to `main`, after the checks, CI makes a release `<id>-<version>` for each mod whose version has none yet, and puts its package in the release `companions` (always the latest), where `install.sh` and the README links find it. Nobody tags or uploads by hand.
 
-- A change to a released mod's `companion.json`, `game/`, `src/` or `public/` needs a new `version`; CI fails otherwise. A change in `packages/` or `game-link/` reaches players only with a new version of the mods that use it.
+- A change to a released mod's `companion.json`, `game/`, `src/`, `public/`, licences or notices needs a new `version`; CI fails otherwise. A change in `packages/` or `game-link/` reaches players only with a new version of the mods that use it.
 - A released version never changes. Fix it with a new one.
 - `bun run release:build` makes everything a release would hold in `dist/release/`. Each pull request has the same files as the artifact `companions`, to try on the device.
 - `companions.json` in the latest release has entries ready for DroidDeck's own catalog; they only lack the `screenshot`.

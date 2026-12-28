@@ -86,7 +86,7 @@ const manifestOf = async (folder: string): Promise<Manifest> => JSON.parse(await
 
 /** Everything in a mod's folder that ends up in its package. A README or a test may change without a release. */
 const shipped = (folder: string) => [
-  ...["companion.json", "game", "src", "public"].map((p) => `mods/${folder}/${p}`),
+  ...["companion.json", "game", "src", "public", "licenses", "LICENSE", "NOTICES.md"].map((p) => `mods/${folder}/${p}`),
   `:(exclude,glob)mods/${folder}/src/**/*.test.*`,
 ];
 
@@ -114,24 +114,40 @@ async function pack(folder: string, manifest: Manifest, out: string): Promise<st
 }
 
 async function notes(folder: string, m: Manifest): Promise<string> {
-  const before = run(["git", "tag", "--list", `${m.id}-[0-9]*`, "--sort=-version:refname"])!
+  // the part after the id has to be a version: half-life-2-0.1.0 is not a release of "half-life"
+  const before = run(["git", "tag", "--list", `${m.id}-*`, "--sort=-version:refname"])!
     .split("\n")
-    .find((t) => t && t !== tagOf(m));
+    .find((t) => /^\d+(\.\d+)+$/.test(t.slice(m.id.length + 1)) && t !== tagOf(m));
   const log = before && run(["git", "log", "--no-merges", "--max-count=30", "--pretty=- %s", `${before}..HEAD`, "--", `mods/${folder}`]);
   const readme = `https://github.com/${REPO}/blob/${tagOf(m)}/mods/${folder}/README.md`;
   return `${m.description}\n\n\`\`\`sh\n${installLine(m.id)}\n\`\`\`\n\nPictures, what it needs and how to undo it: [README](${readme}).\n${log ? `\n**Changes since ${before}**\n\n${log}\n` : ""}`;
 }
 
+/** The tags that have a release. One that was cut off before it was published is removed, so that it is made again. */
+function releasedTags(ours: ReadonlySet<string>): Set<string> {
+  const list = run(["gh", "release", "list", "-R", REPO, "--limit", "1000", "--json", "tagName,isDraft"])!;
+  const releases = (JSON.parse(list) as { tagName: string; isDraft: boolean }[]).filter((r) => ours.has(r.tagName));
+  for (const { tagName } of releases.filter((r) => r.isDraft)) run(["gh", "release", "delete", tagName, "-R", REPO, "--yes"]);
+  return new Set(releases.filter((r) => !r.isDraft).map((r) => r.tagName));
+}
+
 async function release(publish: boolean) {
+  const mods = await Promise.all((await modFolders()).map(async (folder) => ({ folder, manifest: await manifestOf(folder) })));
+  const twice = mods.find((a, i) => mods.findIndex((b) => b.manifest.id === a.manifest.id) !== i);
+  if (twice) throw new Error(`mods/${twice.folder}: another mod already has the id "${twice.manifest.id}"`);
+  // An older run that ends after a newer one, or is started again later, would put old versions back in "companions".
+  const tip = publish && run(["git", "ls-remote", "origin", "refs/heads/main"])!.split("\t")[0];
+  if (publish && tip !== run(["git", "rev-parse", "HEAD"])) return console.log("main has a newer commit, whose own run releases everything");
+  const released = publish ? releasedTags(new Set([ROLLING, ...mods.map((m) => tagOf(m.manifest))])) : new Set<string>();
+
   const out = join(root, "dist/release");
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
   const all: Released[] = [];
-  for (const folder of await modFolders()) {
-    const manifest = await manifestOf(folder);
+  for (const { folder, manifest } of mods) {
     const tag = tagOf(manifest);
     let file = join(out, `${manifest.id}.ddcompanion`);
-    const exists = publish && run(["gh", "release", "view", tag, "-R", REPO], { allowFailure: true }) !== undefined;
+    const exists = released.has(tag);
     // a released version is taken as it is: packing it again gives a zip with another hash
     if (exists) run(["gh", "release", "download", tag, "-R", REPO, "-p", `${tag}.ddcompanion`, "-O", file]);
     else file = await pack(folder, manifest, out);
@@ -159,9 +175,9 @@ async function release(publish: boolean) {
   const files = [...all.map((r) => `${r.manifest.id}.ddcompanion`), "companions.json", "companions.txt", "install.sh"];
   const about = ["--title", "All companions, newest versions", "--notes-file", join(root, "dist/notes.md"), "--latest"];
   const paths = files.map((f) => join(out, f));
-  const old = run(["gh", "release", "view", ROLLING, "-R", REPO, "--json", "assets", "--jq", ".assets[].name"], { allowFailure: true });
-  if (old === undefined) run(["gh", "release", "create", ROLLING, ...paths, "-R", REPO, ...about]);
+  if (!released.has(ROLLING)) run(["gh", "release", "create", ROLLING, ...paths, "-R", REPO, ...about]);
   else {
+    const old = run(["gh", "release", "view", ROLLING, "-R", REPO, "--json", "assets", "--jq", ".assets[].name"])!;
     run(["gh", "release", "upload", ROLLING, ...paths, "-R", REPO, "--clobber"]);
     run(["gh", "release", "edit", ROLLING, "-R", REPO, ...about]);
     for (const gone of old.split("\n").filter((f) => f && !files.includes(f))) run(["gh", "release", "delete-asset", ROLLING, gone, "-R", REPO, "--yes"]);

@@ -43,6 +43,7 @@ main() {
   command -v curl >/dev/null 2>&1 || die "This needs curl."
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
+  trap 'exit 1' HUP INT TERM
   tab=$(printf '\t')
   get companions.txt "$tmp/companions.txt" # id, version, sha256, name
 
@@ -80,7 +81,7 @@ main() {
     echo "Copied to $FOLDER on the handheld: $*"
   else
     for id; do cp "$tmp/$id.ddcompanion" "./$id.ddcompanion"; done
-    echo "No handheld found, so this was saved in the current folder: $*"
+    echo "No handheld found (or adb sees more than one device), so this was saved in the current folder: $*"
     echo "Copy it to $FOLDER on the handheld."
   fi
   echo

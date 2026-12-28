@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import type { CommandArgs, CommandName, Protocol, TopicData, TopicName } from "./protocol.ts";
 import { createStore, type CompanionStore, type LinkState } from "./store.ts";
 
+export { createSettings } from "./settings.ts";
+
 /**
  * Typed hooks for one protocol. Call once, in src/companion.ts:
  *   export const { mount, useTopic, useLink, useCommand } = createCompanion(protocol);

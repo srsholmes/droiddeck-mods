@@ -6,8 +6,9 @@ The second screen answers the four questions you keep opening menus for: what do
 
 ## Screenshots
 
+<img src="docs/screenshots/both-screens.jpg" alt="Don't Starve on both screens: dusk above, the warning before dark below" width="480">
+
 <img src="docs/screenshots/now.jpg" alt="Health, hunger and sanity, the clock and the season" width="400">
-<img src="docs/screenshots/dark.jpg" alt="A warning before dark: no light, and what a torch still needs" width="400">
 <img src="docs/screenshots/food.jpg" alt="Food in the order it rots, and the best dish" width="400">
 
 ## What it shows

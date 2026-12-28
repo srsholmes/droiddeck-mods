@@ -14,6 +14,8 @@ const DENSITY = 1240 / 538;
 /** Chromium 109, the version on the Thor. scripts/get-chromium-109.sh installs it. */
 const CHROMIUM_109 = [process.env.CHROMIUM_109 ?? "", join(homedir(), "Work/personal/toolchains/chromium-109/chrome-mac/Chromium.app/Contents/MacOS/Chromium")];
 
+export const chromiumPath = () => CHROMIUM_109.find((p) => p && existsSync(p));
+
 /** Elements whose content is cut off by hidden overflow. Scrolling lists are fine; mark deliberate crops with data-clip. */
 const FIND_CLIPPED = `[...document.querySelectorAll("*")].filter((el) => {
   const css = getComputedStyle(el), root = el === document.documentElement;
@@ -60,7 +62,7 @@ const FIND_OVERLAPS = `(() => {
 
 /** Opens every fixture in Chromium 109, writes dist/shots/*.png, returns the problems seen. */
 export async function shots(dir: string): Promise<string[]> {
-  const executablePath = CHROMIUM_109.find((p) => p && existsSync(p));
+  const executablePath = chromiumPath();
   if (!executablePath) return ["Chromium 109 not found: run scripts/get-chromium-109.sh in the kit, or set CHROMIUM_109"];
   await build(dir);
   const server = serve(dir, 0);

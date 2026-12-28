@@ -1,0 +1,120 @@
+import { usePicture } from "../art/library.ts";
+import { nextThing } from "../logic/advice.ts";
+import { moonName, nextUp, minutes, howLong } from "../logic/clock.ts";
+import { seasonView } from "../logic/season.ts";
+import { Badge } from "../parts/badge.tsx";
+import { ClockFace } from "../parts/clock-face.tsx";
+import { Frame, Thorns } from "../parts/frame.tsx";
+import { Lettering } from "../parts/lettering.tsx";
+import { Slot } from "../parts/slot.tsx";
+import type { Item, Me, Recipe, Time } from "../protocol.ts";
+
+const TITLE = { danger: "#ff9273", warn: "#ffd27a", calm: "#f3e7ce" } as const;
+
+export function NowScreen({
+  me,
+  time,
+  items,
+  recipes,
+  onSeason,
+}: {
+  me: Me;
+  time: Time;
+  items: readonly Item[];
+  recipes: readonly Recipe[];
+  onSeason: () => void;
+}) {
+  const advice = nextThing(me, time, items, recipes);
+  const next = nextUp(time);
+  const starving = me.hunger !== undefined && me.hungerPerDay ? (me.hunger / me.hungerPerDay) * 480 : undefined;
+  const low = (value: number | undefined, max: number | undefined, share: number) => value !== undefined && !!max && value / max <= share;
+  const drift = me.sanityPerMinute ?? 0;
+  return (
+    <main className="flex h-full min-h-0 flex-col justify-between gap-1 px-3 pt-2">
+      <Thorns className="flex min-h-[94px] items-center gap-3 px-9 pb-3 pt-3 portrait:min-h-[106px]">
+        {advice.item && <Slot id={advice.item.id} image={advice.item.image} size={56} />}
+        <div className="min-w-0">
+          <Lettering text={advice.title} size={45} colour={TITLE[advice.tone]} className="-mb-1" />
+          <p className="text-[17px] leading-tight text-ink portrait:text-[15px]">{advice.text}</p>
+        </div>
+      </Thorns>
+      <div className="grid min-h-0 flex-1 grid-cols-[176px_1fr] items-center gap-3 portrait:grid-cols-[156px_1fr] portrait:content-evenly">
+        <section className="flex flex-col items-center portrait:order-2" aria-label="Clock">
+          <ClockFace time={time} />
+          {next ? (
+            <Lettering text={`${next.label} ${minutes(next.seconds)}`} size={34} className="mt-1" />
+          ) : (
+            <span className="inked text-[16px]">{time.place && time.place !== "surface" ? "Always dark here" : ""}</span>
+          )}
+        </section>
+        <div className="flex min-w-0 flex-col gap-2 portrait:contents">
+          <section className="flex gap-2 portrait:order-1 portrait:col-span-2" aria-label="You">
+            <Badge kind="health" value={me.health} max={me.maxHealth} full={me.fullHealth} low={low(me.health, me.maxHealth, 0.3)} />
+            <Badge
+              kind="hunger"
+              value={me.hunger}
+              max={me.maxHunger}
+              trend={starving === undefined ? undefined : "down"}
+              note={starving === undefined ? undefined : starving < 30 ? "Empty" : `${howLong(starving)} left`}
+              low={low(me.hunger, me.maxHunger, 0.2)}
+            />
+            <Badge
+              kind="sanity"
+              value={me.sanity}
+              max={me.maxSanity}
+              full={me.fullSanity}
+              trend={drift < 0 ? "down" : drift > 0 ? "up" : undefined}
+              note={me.insane ? "Insane" : undefined}
+              low={low(me.sanity, me.maxSanity, 0.25)}
+            />
+          </section>
+          <Around me={me} time={time} onSeason={onSeason} />
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function Around({ me, time, onSeason }: { me: Me; time: Time; onSeason: () => void }) {
+  const season = seasonView(time);
+  const moon = moonName(time.moon);
+  const disc = usePicture("moon_phases", time.moon ?? "new");
+  const surface = !time.place || time.place === "surface";
+  const warmth = me.warmth === undefined ? undefined : me.warmth < 0 ? "Freezing" : me.warmth <= 5 ? "Getting cold" : me.warmth < 20 ? "Cool" : "Warm enough";
+  const hint = season?.left === undefined ? (time.seasonFixed ? "Seasons stand still" : "") : `${season.left} ${season.left === 1 ? "day" : "days"} left`;
+  return (
+    <section className="flex min-w-0 flex-col gap-1 portrait:order-3" aria-label="Around you">
+      {season?.next ? (
+        <button type="button" onClick={onSeason} className="block text-left">
+          <Frame className="flex min-h-touch items-center justify-between" width={11}>
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 px-1">
+              <Lettering text={season.now} size={32} colour="#ffd98c" />
+              <span className="text-[17px]">{hint}</span>
+            </span>
+            <span className="whitespace-nowrap pr-1 text-[15px] font-bold text-accent">Prepare ›</span>
+          </Frame>
+        </button>
+      ) : (
+        <Frame className="flex min-h-touch items-center gap-2 px-1" width={11}>
+          {season ? (
+            <>
+              <Lettering text={season.now} size={32} colour="#ffd98c" />
+              {hint && <span className="text-[17px]">{hint}</span>}
+            </>
+          ) : (
+            <Lettering text={time.place === "ruins" ? "In the ruins" : "In the caves"} size={32} />
+          )}
+        </Frame>
+      )}
+      <div className="inked flex flex-wrap items-center justify-between gap-x-3 px-1 text-[16px]">
+        {surface && moon && (
+          <span className="flex items-center gap-1">
+            {disc && <img src={disc} alt="" className="h-7 w-7" />}
+            {moon}
+          </span>
+        )}
+        {warmth && <span className={me.warmth! <= 5 ? "font-bold text-[#9fd8ff]" : ""}>{warmth}</span>}
+      </div>
+    </section>
+  );
+}

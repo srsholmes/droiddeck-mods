@@ -66,8 +66,8 @@ export function MapScreen({ me, status, blips, finds, road }: { me?: Player; sta
         )}
         {now?.health !== undefined && (
           <div className="w-[136px] shrink-0 space-y-1.5">
-            <Bar label="Health" value={now.health} max={Math.max(100, now.health)} className="bg-danger" />
-            {!!now.armour && <Bar label="Armour" value={now.armour} max={Math.max(100, now.armour)} className="bg-water" />}
+            <Bar label="Health" value={now.health} max={now.maxHealth ?? Math.max(100, now.health)} className="bg-danger" />
+            {!!now.armour && <Bar label="Armour" value={now.armour} max={now.maxArmour ?? Math.max(100, now.armour)} className="bg-water" />}
           </div>
         )}
       </div>

@@ -5,7 +5,7 @@
 static const char *const WATCH[] = { "PlayTest.exe", "Test.exe", NULL };
 static const Collect COLLECT[] = {
     { .kind = "packages", .total = 100, .model = 953, .type = NO, .counter = 0x200, .counter_old = 0x100 }, /* pickups of one model, and the game's own counter */
-    { .kind = "tags", .total = 4, .model = NO, .type = NO, .tags = 1 },
+    { .kind = "tags", .total = 40, .model = NO, .type = NO, .tags = 1 },
     { .kind = "jumps", .total = 32, .model = NO, .type = NO, .counter = 0x300 }, /* only a counter is known */
     { .kind = "rampages", .total = 35, .model = NO, .type = NO, .in_player = 0x40 }, /* counted in the player's record */
 };
@@ -32,14 +32,14 @@ const Game GAME = {
         .player_size = 0x100, .player_ped = 0, .player_wanted = 8, .player_money = 0x20, .player_max_health = 0x30, .player_max_armour = 0x31,
         .wanted_stars = 0x10, .wanted_stars_size = 1,
         .entity_matrix = NO, .entity_pos = 0x10, .entity_forward = 0x20, .entity_heading = NO, .entity_area = NO,
-        .ped_health = 0x100, .ped_armour = 0x104, .ped_vehicle = 0x110, .ped_in_vehicle = 0x118, .in_vehicle_mask = 1,
+        .ped_health = 0x100, .ped_armour = 0x104, .ped_max_health = 0x108, .ped_vehicle = 0x110, .ped_in_vehicle = 0x118, .in_vehicle_mask = 1,
         .ped_weapons = NO, .ped_slot = NO,
         .vehicle_health = 0x200,
         .blip_count = 32, .blip_size = 0x20, .blip_colour = 0, .blip_entity = 4, .blip_pos = 8, .blip_icon = 0x18, .blip_flags = 0x19, .blip_kind = 0x1A,
         .blip_used = 1, .blip_waypoint = 0x40,
         .ped_size = 0x200, .vehicle_size = 0x300, .object_size = NO,
         .pickup_count = 32, .pickup_size = 0x18, .pickup_pos = 0, .pickup_model = 8, .pickup_type = 10, .pickup_flags = 11,
-        .tag_max = 4, .tag_size = 0x10, .tag_done = 228,
+        .tag_max = 40, .tag_size = 0x10, .tag_done = 228,
     },
     .collect = COLLECT, .ncollect = sizeof COLLECT / sizeof *COLLECT,
     .pak = "Gameface/Content/Paks/test.pak",

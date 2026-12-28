@@ -21,8 +21,12 @@ export function StatusScreen({ status }: { status: Status }) {
           )}
         </header>
         <div className="w-[190px] space-y-1.5">
-          {status.health !== undefined && <Bar label="Health" value={status.health} max={Math.max(100, status.health)} className="bg-danger" />}
-          {status.armour !== undefined && <Bar label="Armour" value={status.armour} max={Math.max(100, status.armour)} className="bg-water" />}
+          {status.health !== undefined && (
+            <Bar label="Health" value={status.health} max={status.maxHealth ?? Math.max(100, status.health)} className="bg-danger" />
+          )}
+          {status.armour !== undefined && (
+            <Bar label="Armour" value={status.armour} max={status.maxArmour ?? Math.max(100, status.armour)} className="bg-water" />
+          )}
           <Stars lit={status.wanted ?? 0} className="h-7 gap-0.5" />
         </div>
         {hand && (

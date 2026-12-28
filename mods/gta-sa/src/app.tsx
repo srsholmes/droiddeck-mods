@@ -40,7 +40,7 @@ export function App() {
       );
     if (tab === "map" && player) return <MapScreen me={me} status={status} blips={blips?.list ?? []} finds={show ? groups : []} road={way} />;
     if (tab === "status" && status && way.live) return <StatusScreen status={status} />;
-    if (tab === "hunt" && collect && way.live) return <HuntScreen groups={groups} me={me} show={show} onShow={setShow} />;
+    if (tab === "hunt" && collect && way.live) return <HuntScreen groups={groups} missing={hello?.missing ?? []} me={me} show={show} onShow={setShow} />;
     return <WaitScreen road={way} />;
   };
   return (

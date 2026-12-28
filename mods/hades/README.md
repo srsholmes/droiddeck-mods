@@ -1,21 +1,59 @@
 # Hades
 
-Which door, which boon, what you are building towards, and what the next boss does. Read only. The page, the advice and the messages are shared with Hades II: [`packages/hades`](../../packages/hades).
+Which door, which boon, what you are building towards, and what the boss does, on the bottom screen while you play. It only reads the game.
+
+**Status: 0.1.1, not yet run on the Thor.** Tested on a Mac only, partly with the real game scripts. Whether the game accepts our script, and whether its messages reach the page, is still to be seen.
+
+## What it shows
+
+- **Doors:** what each open door can do for your build.
+- **Offer:** the three choices in the game's order, each with a reason, and what it would replace.
+- **Build:** the Duo or Legendary boon to aim for and what is still missing. Also shown when you pause.
+- **Boss:** health and where the fight changes, with tips for Megaera. A boss you have not met is not named before the fight.
+- **Run:** what to look for next, your five slots, health, Call, Death Defiances and Obols.
+
+## What it needs
+
+DroidDeck with bottom-screen companions, and Hades from Steam (app 1145360), Windows version. Written against Steam build 10929685; the waiting screen shows your build beside it.
+
+## Install
+
+1. **Back up your saves**: DroidDeck, Hades' settings, **Game saves**, export.
+2. Copy `hades-0.1.1.ddcompanion` to `Download/DroidDeck/Companions` and import it under **All companions**.
+3. Choose it in Hades' settings, **Bottom-screen companion**, and start the game.
+
+First time: follow [docs/device-test.md](docs/device-test.md).
+
+## Turn it off
+
+Close the game, then Hades' settings, **Bottom-screen companion**, **Off**. That puts the game's own `RoomManager.lua` back. `HadesDS.log` may stay in the game's folder and can be deleted.
+
+## Updates
+
+**Turn the companion off before** a game update, before Steam verifies files, and before importing a new version of this package. Then turn it on again.
+
+**Updated already?** The page then says "Mod has not said hello", and turning the companion off puts the old script over the new one. So:
+
+1. Turn the companion **off**.
+2. In Steam, **verify the game's files** and wait until it is done.
+3. Turn the companion **on** again.
+
+**Reinstalled DroidDeck, or cleared its data, while the companion was on?** DroidDeck has then forgotten what it changed. With the companion off, delete the folder `Content/Mods/HadesDS` in the game's folder and verify the files in Steam before you turn it on.
 
 ## How it works
 
-1. DroidDeck copies the game's `Content/Scripts/RoomManager.lua` aside and puts a two-line stub in its place, which loads that copy and then `Exporter.lua`. Turning the companion off puts the original back.
-2. `Exporter.lua` looks at the game ten times a second and prints one line of JSON per topic. It replaces no game function, uses only locals (the game saves stray globals), and stops for good after three errors in a row.
+1. DroidDeck copies the game's `Content/Scripts/RoomManager.lua` aside and puts a two-line stub in its place, which loads that copy and then `Exporter.lua`.
+2. `Exporter.lua` looks at the game ten times a second and prints one line of JSON per topic when it changes, and again about every ten seconds in case a line got lost. It replaces no game function, uses only locals (the game saves stray globals), and stops for good after three errors in a row.
 3. `HadesDS.exe` starts the untouched `Hades.exe` beside it, reads what it prints and passes our lines to DroidDeck. One thread only empties the pipe, so the game never waits for the network. It writes `HadesDS.log` in the game's folder.
 
-**After a game update, or before Steam verifies files: turn the companion off first**, then on again. Turned off after an update, it would put the old `RoomManager.lua` back; if that happened, verify the files in Steam with the companion off.
+The page, the advice and the messages are shared with Hades II: [`packages/hades`](../../packages/hades).
 
 ## Build and test
 
 ```sh
-mods/hades/game-src/build.sh <llvm-mingw folder>              # game/bin/HadesDS.exe
+mods/hades/game-src/build.sh <llvm-mingw folder>              # game/bin/HadesDS.exe; built with llvm-mingw 20261104
 uv run --with lupa python mods/hades/tests/run.py             # launcher, exporter on Lua 5.1 to 5.3, install and undo
 uv run --with lupa python mods/hades/tests/run.py --scripts <game>/Content/Scripts    # also your own copy of the scripts
 ```
 
-First test on the device: [docs/device-test.md](docs/device-test.md). Credits: [NOTICES.md](NOTICES.md).
+The version is in `companion.json`, `Exporter.lua` and `launcher.c`; the install test checks that they and the built program agree. Credits: [NOTICES.md](NOTICES.md).

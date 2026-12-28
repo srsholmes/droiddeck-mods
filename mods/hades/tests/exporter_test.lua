@@ -122,7 +122,7 @@ local before = globals()
 dofile(EXPORTER)
 local lines = after(3)
 has(lines[1], 'HADESDS:{"t":"hello","v":1,"session":"')
-has(lines[1], '"seq":1,"game":"hades","exporter":"0.1.0","state":"ok"')
+has(lines[1], '"seq":1,"game":"hades","exporter":"0.1.1","tested":"10929685","state":"ok"')
 has(E.newest("context", lines), '"where":"menu","paused":false')
 has(E.newest("run", lines), '"active":false}')
 has(E.newest("doors", lines), '"exits":[]}')
@@ -160,10 +160,21 @@ has(gods, '"Zeus":{"name":"Zeus","met":true}')
 has(rules[1], [["ZeusWeaponTrait":{"name":"Lightning \"Strike\" Now","god":"Zeus","slot":"Melee","icon":"Icon_ZeusWeaponTrait"}]])
 has(rules[1], '"ZeusLegend":{"OneOf":["ZeusWeaponTrait","ZeusShoutTrait"]}')
 
--- 3. Nothing changed: only beats, about one every two seconds.
-lines = after(20)
-for _, line in ipairs(lines) do has(line, '"t":"beat"', "only beats when nothing changes") end
-assert(#lines >= 9 and #lines <= 11, "beats: " .. #lines)
+-- 3. Nothing changed: a beat about every two seconds, and each topic again about every ten in case a line got lost.
+after(12)
+local latest = {}
+for _, line in ipairs(all) do latest[line:match('"t":"(%w+)"')] = line:gsub('"seq":%d+', "") end
+lines = after(24)
+local times = {}
+for _, line in ipairs(lines) do
+	local topic = line:match('"t":"(%w+)"')
+	times[topic] = (times[topic] or 0) + 1
+	if topic ~= "beat" then assert(line:gsub('"seq":%d+', "") == latest[topic], "a repeat says the same: " .. line) end
+end
+assert(times.beat >= 11 and times.beat <= 13, "beats: " .. times.beat)
+for _, topic in ipairs({ "hello", "gods", "context", "run", "doors", "offer", "boss" }) do
+	assert(times[topic] == 2, topic .. " repeated " .. tostring(times[topic]) .. " times in 24 s")
+end
 
 -- 4. A call, armour, the Duo's needs met, God Mode's own rate limit of twice a second.
 local hero = CurrentRun.Hero
@@ -295,6 +306,24 @@ ActiveScreens.TraitTrayScreen, ActiveScreens.Codex = {}, {}
 has(E.newest("context", after(0.2)), '"paused":false,"screen":"TraitTrayScreen"')
 ActiveScreens.TraitTrayScreen, ActiveScreens.Codex = nil, nil
 lacks(E.newest("context", after(0.2)), "screen")
+
+-- The Hydra is the only boss of Asphodel, and is named only to a player who has met her.
+CurrentRun.CurrentRoom.RoomSetName = "Asphodel"
+lacks(E.newest("run", after(0.6)), "nextBoss")
+GameState.EncountersOccurredCache = { BossHydra = 1 }
+has(E.newest("run", after(0.6)), '"nextBoss":"HydraHeadImmortal"')
+CurrentRun.CurrentRoom.RoomSetName = "Tartarus"
+lacks(E.newest("run", after(0.6)), "nextBoss")
+
+-- Another language: every name is asked for again.
+local english = GetDisplayName
+GetLanguage = function() return "fr" end
+GetDisplayName = function(a) return "FR " .. a.Text end
+lines = after(3)
+has(E.newest("rules", lines), '"name":"FR ZeusWeaponTrait"')
+has(E.newest("gods", lines), '"name":"FR ZeusUpgrade"')
+GetLanguage, GetDisplayName = function() return "en" end, english
+after(3)
 
 -- 9. Between runs, then back to the title screen.
 CurrentDeathAreaRoom = { Name = "DeathArea" }

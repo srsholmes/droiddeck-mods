@@ -123,6 +123,16 @@ static void bad_lines(void) {
   assert(s.accepted == 1);
 }
 
+/* The game left a line unfinished: the exporter's leading newline keeps ours whole. */
+static void after_an_unfinished_line(void) {
+  reset();
+  feed("Loading map..." P L("hello", "1", "") "\n");
+  assert(s.accepted == 0);
+  feed("Loading map...\n" P L("hello", "1", "") "\n\n" P L("run", "2", "") "\n");
+  expect(0, L("hello", "1", ""));
+  expect(0, L("run", "2", ""));
+}
+
 static void one_byte_at_a_time(void) {
   reset();
   const char *text = "noise HADESDS:\n" P L("offer", "4", ",\"name\":\"Z\xc3\xa9us\"") "\r\nHAD\n" P L("beat", "5", "") "\n";
@@ -224,6 +234,7 @@ int main(void) {
   build_number();
   new_session_forgets();
   bad_lines();
+  after_an_unfinished_line();
   one_byte_at_a_time();
   beats();
   arguments();

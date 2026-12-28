@@ -17,3 +17,15 @@ jobs:
       - run: bun run check
         env:
           CHROMIUM_109: ${{ runner.temp }}/c109/chrome-linux/chrome
+  hades-game-side:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: python3 -m venv "$RUNNER_TEMP/lua" && "$RUNNER_TEMP/lua/bin/pip" install lupa==2.9
+      # The thread checker cannot start with the runner's wider address randomisation.
+      - run: sudo sysctl -w vm.mmap_rnd_bits=28
+      - run: '"$RUNNER_TEMP/lua/bin/python" mods/hades/tests/run.py'

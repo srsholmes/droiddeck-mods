@@ -13,14 +13,17 @@
 -- The sampling loop, the menu tracking and the restart after a load follow ThorLive.lua from Underworld
 -- Companion, Copyright (c) 2026 gbppimentel-dev, MIT licence: see licenses/underworld-companion-MIT.txt.
 
-local VERSION = "0.1.0"
+local VERSION = "0.1.1"
+local TESTED_BUILD = "10929685" -- the Steam build whose scripts this was written against
 local PREFIX = "HADESDS:"
 local TICK = 0.1 -- seconds of screen time between looks
 local MAX_FAILURES = 3
+local REPEAT = 100 -- looks after which a topic that has not changed is sent again
 
 local out = print
 local session, seq = nil, 0
 local last = {} -- topic -> the body last sent
+local ticks, sentAt = 0, {} -- looks so far, and topic -> the look it was last sent in
 local failures = {} -- part of the exporter -> errors in a row
 local stopped = false
 local loopSerial = 0
@@ -95,14 +98,20 @@ end
 
 local PIECE = 4000 -- bytes; nobody knows how long a line the game's print takes
 
+-- HadesDS.exe finds our text only at the start of a line, so each line first ends whatever the game left unfinished.
+local function write(line)
+	out("\n" .. line)
+end
+
 local function send(topic, body)
 	seq = seq + 1
+	sentAt[topic] = ticks
 	local line = '{"t":"' .. topic .. '","v":1,"session":"' .. session .. '","seq":' .. int(seq) .. body .. "}"
 	if #line <= PIECE then
-		out(PREFIX .. line)
+		write(PREFIX .. line)
 	else
-		for at = 1, #line, PIECE do out("HADESDS+" .. line:sub(at, at + PIECE - 1)) end
-		out("HADESDS=" .. int(#line))
+		for at = 1, #line, PIECE do write("HADESDS+" .. line:sub(at, at + PIECE - 1)) end
+		write("HADESDS=" .. int(#line))
 	end
 	-- Lua 5.2's print flushes by itself; this covers a build where it does not.
 	if type(io) == "table" and io.stdout and io.stdout.flush then pcall(io.stdout.flush, io.stdout) end
@@ -114,6 +123,14 @@ local function sendIfNew(topic, body)
 	last[topic] = body
 end
 
+-- Other output of the game can still run through one of our lines and spoil it. Without this, a lost "hello" would
+-- leave the page waiting until the next start, and a lost "offer closed" would leave the offer on screen.
+local function sendOldAgain()
+	for _, topic in ipairs({ "hello", "gods", "context", "run", "doors", "offer", "boss" }) do
+		if last[topic] and ticks - sentAt[topic] >= REPEAT then send(topic, last[topic]) end
+	end
+end
+
 local function language()
 	if type(GetLanguage) ~= "function" then return nil end
 	local code = GetLanguage({})
@@ -121,7 +138,7 @@ local function language()
 end
 
 local function hello(state, reason)
-	sendIfNew("hello", fields("game", str("hades"), "exporter", str(VERSION), "state", str(state),
+	sendIfNew("hello", fields("game", str("hades"), "exporter", str(VERSION), "tested", str(TESTED_BUILD), "state", str(state),
 		"reason", str(reason and reason:sub(1, 200)), "lang", str(language()), "lua", str(_VERSION)))
 end
 
@@ -330,6 +347,7 @@ local function rules()
 	local code = language() or ""
 	if rulesFor ~= code then
 		rulesFor, rulesNext, rulesTraits, rulesReq = code, 1, {}, {}
+		names = {} -- they were in the old language
 	end
 	if rulesNext then
 		if loots[rulesNext] then readGod(loots[rulesNext], loots) end
@@ -429,6 +447,12 @@ local function inRules(id)
 	return ruled[id]
 end
 
+-- Asphodel has one boss, but the page may only name it to a player who has met it.
+local function nextBoss(room)
+	local seen = GameState.EncountersOccurredCache or {}
+	return room.RoomSetName == "Asphodel" and (seen.BossHydra or 0) > 0 and "HydraHeadImmortal" or nil
+end
+
 local function run()
 	if not inRun() then return sendIfNew("run", fields("active", flag(false))) end
 	local hero, room = CurrentRun.Hero, CurrentRun.CurrentRoom
@@ -467,7 +491,7 @@ local function run()
 		"depth", int(CurrentRun.RunDepthCache), "room", str(room.Name),
 		"weapon", str(weaponId), "weaponName", str(text(weaponId)), "aspect", str(aspect), "aspectName", str(text(aspect)),
 		"keepsake", str(GameState.LastAwardTrait), "traits", list(traits), "gods", strings(gods),
-		"eligible", eligible(held), "rerolls", int(CurrentRun.NumRerolls)))
+		"eligible", eligible(held), "nextBoss", str(nextBoss(room)), "rerolls", int(CurrentRun.NumRerolls)))
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -670,10 +694,12 @@ end
 local function beat()
 	send("beat", fields("avgMs", looks > 0 and num(spent / looks * 1000) or nil, "maxMs", looks > 0 and num(worst * 1000) or nil))
 	looks, spent, worst = 0, 0, 0
+	sendOldAgain()
 end
 
 local function look(n)
 	local began = seconds()
+	ticks = ticks + 1
 	if not checked then
 		local ok, reason = supported()
 		hello(ok and "ok" or "unsupported", reason)

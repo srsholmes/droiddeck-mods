@@ -33,12 +33,17 @@ static volatile LONG log_lines;
 static ULONGLONG began;
 
 /* One line in HadesDS.log. Never says anything about the token but its absence. */
-static void note(const char *text, unsigned long code) {
+static void write_note(const char *text, unsigned long code) {
   char line[200];
   DWORD written;
-  if (log_file == INVALID_HANDLE_VALUE || InterlockedIncrement(&log_lines) > 200) return;
+  if (log_file == INVALID_HANDLE_VALUE) return;
   int n = snprintf(line, sizeof line, "%5us  %s (%lu)\r\n", (unsigned)((GetTickCount64() - began) / 1000), text, code);
   if (n > 0 && (size_t)n < sizeof line) WriteFile(log_file, line, (DWORD)n, &written, NULL);
+}
+
+/* The link can close and open all evening, so the log stops growing at some point. */
+static void note(const char *text, unsigned long code) {
+  if (InterlockedIncrement(&log_lines) <= 200) write_note(text, code);
 }
 
 /* The first line of each kind, so the log shows which part of the game spoke. Called with the lock held. */
@@ -210,7 +215,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE previous, PWSTR arguments, int sho
   log_file = CreateFileW(game, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
   slash[1] = 0;
   read_build(game);
-  note("HadesDS 0.1.0; installed game build", strtoul(store.build, NULL, 10));
+  note("HadesDS 0.1.1; installed game build", strtoul(store.build, NULL, 10));
   wcscpy(slash + 1, L"Hades.exe");
   const wchar_t *args = relay_args(GetCommandLineW());
   if (wcslen(game) + wcslen(args) + 3 > PATH_CAP) return (int)fail("the command line is too long");
@@ -257,6 +262,6 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE previous, PWSTR arguments, int sho
   WaitForSingleObject(child.hProcess, INFINITE);
   DWORD code = 1;
   GetExitCodeProcess(child.hProcess, &code);
-  note("Hades.exe ended with", code);
+  write_note("Hades.exe ended with", code); /* always, however full the log is */
   ExitProcess(code); /* ends both threads, whatever they are waiting for */
 }

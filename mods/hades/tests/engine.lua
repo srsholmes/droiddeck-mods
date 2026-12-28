@@ -46,6 +46,8 @@ E.realPrint = E.realPrint or io.write
 -- Long messages come in pieces; the tests see them whole, as HadesDS.exe makes them.
 local whole
 function E.print(line)
+	assert(line:sub(1, 1) == "\n", "a line that does not first end the game's own")
+	line = line:sub(2)
 	local mark, rest = line:match("^HADESDS([+=])(.*)$")
 	if not mark then E.lines[#E.lines + 1] = line return end
 	assert(#line <= 4100, "a long piece")

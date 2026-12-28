@@ -116,6 +116,11 @@ var runs = 0;
 var own = new Part("own", () => runs++, log.Add);
 own.Run();
 Same("ok 1", $"{own.State} {runs}", "work of its own");
+Part? quits = null;
+quits = new Part("quits", () => { runs++; quits!.Off("no use"); }, log.Add);
+quits.Run();
+quits.Run();
+Same("off 2 quits is off: no use", $"{quits.State} {runs} {log[^1]}", "turned off by its own work");
 Console.WriteLine("ok Part");
 
 var file = Path.GetTempFileName();

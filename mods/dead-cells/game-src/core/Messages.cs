@@ -64,9 +64,10 @@ public static partial class Messages
     public static object? DoorList(Snapshot s, Catalog? catalog)
     {
         if (catalog == null || s.Run == null) return null;
-        var id = s.Level?.Id is { } own && catalog.Levels.ContainsKey(own) ? own : s.Run.MainLevel;
+        var id = (s.Main ?? s.Level)?.Id is { } own && catalog.Levels.ContainsKey(own) ? own : s.Run.MainLevel;
         if (id == null) return null;
-        string[] exits = [.. s.Level?.Rooms.Values.Select(r => r.ExitLevel).OfType<string>() ?? []];
+        // A side area has no exits of its own, so the main map's count there too.
+        string[] exits = [.. new[] { s.Main, s.Level }.OfType<LevelLayout>().SelectMany(l => l.Rooms.Values).Select(r => r.ExitLevel).OfType<string>().Distinct()];
         return new { doors = Doors.Ahead(catalog, id, exits).Select(d => new { name = d.Name, at = d.At, when = d.When }).ToArray() };
     }
 

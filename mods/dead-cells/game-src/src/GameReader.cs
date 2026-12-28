@@ -11,9 +11,8 @@ namespace DeadCellsCompanion;
 /// </summary>
 public sealed class GameReader(ModLog log)
 {
-    readonly Dictionary<string, HashSet<int>> explored = [];
+    readonly MapMemory maps = new();
     readonly Dictionary<string, int> failures = [];
-    LevelLayout? layout;
     LevelMap? layoutOf;
     int layoutRooms;
 
@@ -27,7 +26,7 @@ public sealed class GameReader(ModLog log)
         var map = game.curLevel?.map;
         if (map == null) return;
         ReadLayout(game, map);
-        if (map.getRoomAt(hero.cx, hero.cy) is { } room) explored[layout!.Key].Add(room.id);
+        if (map.getRoomAt(hero.cx, hero.cy) is { } room) maps.See(room.id);
     }
 
     public Snapshot Read()
@@ -51,8 +50,8 @@ public sealed class GameReader(ModLog log)
 
         var map = game.curLevel?.map;
         var here = map?.getRoomAt(hero.cx, hero.cy);
-        var level = map == null ? null : layout;
-        return new Snapshot(run, items, level, level == null ? [] : [.. explored[level.Key]], here?.id, hero.cx, hero.cy);
+        if (map == null) return new Snapshot(run, items, null, [], null, hero.cx, hero.cy);
+        return new Snapshot(run, items, maps.Layout, maps.Seen, here?.id, hero.cx, hero.cy) { Main = maps.Main };
     }
 
     static (dc.en.Hero, dc.pr.Game)? Current()
@@ -67,8 +66,9 @@ public sealed class GameReader(ModLog log)
     {
         var rooms = map.rooms;
         if (ReferenceEquals(map, layoutOf) && layoutRooms == rooms.length) return;
-        var key = $"{game.data.curRunId}:{map.id}:{map.seed}";
-        if (layout?.Key == key && layoutRooms == rooms.length)
+        var index = IndexOfLevel(game);
+        var key = MapMemory.Key(game.data.curRunId, map.id, map.seed, index);
+        if (maps.Has(key, rooms.length))
         {
             layoutOf = map;
             return;
@@ -82,12 +82,21 @@ public sealed class GameReader(ModLog log)
                 if ((object)r.links!.getDyn(l) is RoomLink { peer: { } peer } link) links.Add((link.cx, link.cy, peer.id));
             copy[r.id] = new RoomValues(r.id, r.x, r.y, r.wid, r.hei, r.rType?.ToString(), r.exitLevel?.ToString(), [.. links]);
         }
-        layout = new LevelLayout(key, map.id?.ToString(), map.wid, map.hei, copy);
+        var layout = new LevelLayout(key, map.id?.ToString(), map.wid, map.hei, copy);
+        maps.Enter(layout, rooms.length, main: index == 0);
         layoutOf = map;
-        layoutRooms = rooms.length; // the game's own count: an entry that is not a room is skipped in the copy
-        explored.TryAdd(key, []);
+        layoutRooms = rooms.length;
         failures.Clear(); // a new level gets a fresh try at the values that failed in the last one
-        log.Line($"level {layout.Id}: {copy.Count} rooms, {copy.Values.Sum(r => r.Links.Length)} openings, exits {string.Join(",", copy.Values.Select(r => r.ExitLevel).OfType<string>())}");
+        log.Line($"level {layout.Id} map {index}: {copy.Count} rooms, {copy.Values.Sum(r => r.Links.Length)} openings, exits {string.Join(",", copy.Values.Select(r => r.ExitLevel).OfType<string>())}");
+    }
+
+    /// <summary>The game builds the main map first, then the areas behind its doors, and adds a rift when the player opens one.</summary>
+    static int IndexOfLevel(dc.pr.Game game)
+    {
+        var levels = game.subLevels;
+        for (var i = 0; i < levels.length; i++)
+            if ((object)levels.getDyn(i) is dc.pr.Level level && level.HashlinkPointer == game.curLevel.HashlinkPointer) return i;
+        return -1;
     }
 
     // Reflection, because the enum's base type is not visible to a plain net11.0 build.

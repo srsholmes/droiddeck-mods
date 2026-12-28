@@ -1,7 +1,11 @@
 namespace DeadCellsCompanion;
 
 /// <summary>Plain values copied out of the game on its own thread. Nothing here points back into the game.</summary>
-public sealed record Snapshot(RunValues? Run, IReadOnlyList<ItemValues> Items, LevelLayout? Level, int[] Explored, int? Room, int HeroX, int HeroY);
+public sealed record Snapshot(RunValues? Run, IReadOnlyList<ItemValues> Items, LevelLayout? Level, int[] Explored, int? Room, int HeroX, int HeroY)
+{
+    /// <summary>The level's main map; the same as Level unless the player is in a side area or a rift.</summary>
+    public LevelLayout? Main { get; init; }
+}
 
 public sealed record RunValues(
     int Life, int MaxLife, int Gold, int Cells, int Brutality, int Tactics, int Survival, int KillsWithoutHit, int Curse, double Seconds, bool? ClockRunning,

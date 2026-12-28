@@ -30,12 +30,35 @@ Is("fork without expansions", catalog.PlaceName("T_AfterBridge"), "Stilt Village
 Is("nothing left in French", string.Join(",", catalog.Levels.Values.Where(l => l.Name.StartsWith("Passage vers") || l.Name.StartsWith("DLCP_")).Select(l => l.Id)), "");
 
 string Ahead(string at, params string[] exits) => string.Join("; ", Doors.Ahead(catalog, at, exits).Select(d => $"{d.When} {d.Name} {d.At}"));
-Is("doors from the Promenade", Ahead("PrisonCourtyard"), "next Ossuary 480; next Ramparts 480; later Stilt Village, Slumbering Sanctuary 900; later Graveyard 1170");
-Is("only the exits this run has", Ahead("PrisonCourtyard", "T_Roof"), "next Ramparts 480; later Stilt Village, Slumbering Sanctuary 900; later Graveyard 1170");
-Is("in the passage", Ahead("T_Roof"), "here Ramparts 480; later Stilt Village, Slumbering Sanctuary 900; later Graveyard 1170");
-Is("an expansion shows once it is in the run", Ahead("PrisonStart", "T_Courtyard", "T_PurpleGarden").Contains("later Dracula's Castle 480"), true);
+Is("doors from the Promenade", Ahead("PrisonCourtyard"), "next Ossuary 481; next Ramparts 481; later Stilt Village, Slumbering Sanctuary 901; later Graveyard 1171");
+Is("only the exits this run has", Ahead("PrisonCourtyard", "T_Roof"), "next Ramparts 481; later Stilt Village, Slumbering Sanctuary 901; later Graveyard 1171");
+Is("in the passage", Ahead("T_Roof"), "here Ramparts 481; later Stilt Village, Slumbering Sanctuary 901; later Graveyard 1171");
+Is("an expansion shows once it is in the run", Ahead("PrisonStart", "T_Courtyard", "T_PurpleGarden").Contains("later Dracula's Castle 481"), true);
 Is("no doors near the end", Ahead("Throne"), "");
 Is("unknown level", Ahead("Nowhere"), "");
+
+// A level is several maps with the same id and seed, and rooms numbered from 0 in each: here with the same number of rooms too.
+LevelLayout MapOf(int index, string id, params string?[] exits) => new(
+    MapMemory.Key(1, id, 7, index), id, 100, 50, exits.Select((exit, i) => new RoomValues(i, i * 10, 0, 10, 10, "Combat", exit, [])).ToDictionary(r => r.Id));
+var maps = new MapMemory();
+void Enter(int index, LevelLayout map) { if (!maps.Has(map.Key, map.Rooms.Count)) maps.Enter(map, map.Rooms.Count, main: index == 0); }
+var (mainMap, sideArea, rift) = (MapOf(0, "PrisonStart", null, "T_Courtyard", "T_PurpleGarden"), MapOf(1, "PrisonStart", null, null, null), MapOf(2, "Challenge", null, null));
+Snapshot At() => new(new RunValues(1, 1, 0, 0, 0, 0, 0, 0, 0, 60, true, null, null, "PrisonStart"), [], maps.Layout, maps.Seen, 0, 0, 0) { Main = maps.Main };
+string DoorsNow() => System.Text.Json.JsonSerializer.Serialize(Messages.DoorList(At(), catalog));
+Enter(0, mainMap);
+maps.See(0);
+maps.See(1);
+var doorsOfMain = DoorsNow();
+Is("the run's own exits count", doorsOfMain.Contains("Dracula\\u0027s Castle"), true);
+Enter(1, sideArea);
+Is("a side area is another map", ReferenceEquals(maps.Layout, sideArea), true);
+Is("nothing explored in a new side area", maps.Seen.Length, 0);
+maps.See(2);
+Is("same doors in a side area", DoorsNow(), doorsOfMain);
+Enter(2, rift);
+Is("same doors in a rift", DoorsNow(), doorsOfMain);
+Enter(0, mainMap);
+Is("back on the main map", (ReferenceEquals(maps.Layout, mainMap), string.Join(",", maps.Seen)), (true, "0,1"));
 
 timer.Restart();
 var sprites = GameArt.Sprites(pak.Read("atlas/ui.atlas"));
@@ -82,7 +105,7 @@ Is("words from an id", Messages.Words("T_PrisonDepths"), "Prison Depths");
 
 // One run through the real messages and the real link.
 RoomValues Room(int id, int x, int y, int w, int h, string type, string? exit, params (int, int, int)[] links) => new(id, x, y, w, h, type, exit, links);
-var level = new LevelLayout("1:PrisonCourtyard:7", "PrisonCourtyard", 200, 80, new[]
+var level = new LevelLayout("1:PrisonCourtyard:7:0", "PrisonCourtyard", 200, 80, new[]
 {
     Room(0, 0, 20, 30, 16, "Entrance", null, (29, 12, 1)),
     Room(1, 30, 18, 40, 20, "Combat", null, (0, 14, 0), (39, 10, 2)),

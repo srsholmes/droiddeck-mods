@@ -25,9 +25,11 @@ export function remember(shelf: Shelf | undefined, found: Found): Shelf {
   const old: Pick<Shelf, "rooms" | "checkpoints"> = shelf && !another(shelf, found) ? shelf : { rooms: {}, checkpoints: {} };
   // Where a berry was taken or a checkpoint reached, you have been, companion or not.
   const seen = [...found.rooms, ...found.checkpoints, ...found.berries.map(roomOf)];
+  // The Summit's credits play in cutscene rooms of its map. Shelves from before 0.1.2 may hold them.
+  const rooms = [...(old.rooms[place] ?? []), ...seen].filter((room) => !room.startsWith("credits-"));
   return {
     minutes: found.fileMinutes,
-    rooms: { ...old.rooms, [place]: [...new Set([...(old.rooms[place] ?? []), ...seen])].sort() },
+    rooms: { ...old.rooms, [place]: [...new Set(rooms)].sort() },
     checkpoints: { ...old.checkpoints, [place]: found.checkpoints },
   };
 }

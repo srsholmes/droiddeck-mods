@@ -49,6 +49,12 @@ test("seen rooms: kept over visits, each under its own chapter", () => {
   expect(shelf.rooms).toEqual({ "1/0": ["1", "2", "3", "6", "9b"], "1/1": ["1"] });
 });
 
+test("seen rooms: the credits play in the Summit's cutscene rooms, which are no places you explored", () => {
+  const before = { minutes: 60, rooms: { "7/0": ["a-00", "credits-summit"] }, checkpoints: { "7/0": [] } }; // stored by 0.1.1
+  const shelf = remember(before, found({ chapter: 7, rooms: ["a-01", "credits-dashes"], fileMinutes: 61 }));
+  expect(shelf.rooms["7/0"]).toEqual(["a-00", "a-01"]);
+});
+
 test("seen rooms survive a killed game, which starts again from an older file; another save in the slot empties them", () => {
   let shelf = remember(undefined, found({ chapter: 4, rooms: ["a-00", "a-01"], checkpoints: ["b-00"], fileMinutes: 60 }));
   shelf = remember(shelf, found({ chapter: 5, rooms: ["a-00", "a-05"], checkpoints: ["b-00"], berries: ["a-05:3"], fileMinutes: 65 }));

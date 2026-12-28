@@ -5,4 +5,4 @@
 {"t":"now","v":1,"session":"preview","seq":5,"chapter":1,"side":0,"room":"6","x":1312,"y":-1040,"roomDeaths":2,"roomMinutes":1,"deaths":31,"minutes":14,"paused":false,"golden":false}
 {"t":"found","v":1,"session":"preview","seq":6,"chapter":1,"side":0,"slot":0,"fileMinutes":412,"berries":["2:11","3b:2","5a:2","6:12"],"cassette":false,"heart":false,"rooms":["1","2","3","3b","4","5","5a","5z","6","6z","6zb"],"checkpoints":["6"]}
 {"tap":"Setup"}
-{"tap":"Hints\nCounts the berries you miss and shows their rooms"}
+{"tap":"Hints\nCounts the berries you miss, shows their rooms, and large rooms in full"}

@@ -6,5 +6,5 @@
 {"t":"room","v":1,"session":"preview","seq":6,"n":"b-00","things":["bounceBlock","checkpoint","fireBall","jumpThru","player","spinner","wallBooster"]}
 {"t":"found","v":1,"session":"preview","seq":7,"chapter":9,"side":1,"slot":0,"fileMinutes":412,"berries":[],"cassette":false,"heart":false,"rooms":["00","01","a-00","a-01","a-02","a-03","a-04","a-05","b-00"],"checkpoints":["a-00","b-00"]}
 {"tap":"Setup"}
-{"tap":"Hints\nCounts the berries you miss and shows their rooms"}
+{"tap":"Hints\nCounts the berries you miss, shows their rooms, and large rooms in full"}
 {"tap":"Map"}

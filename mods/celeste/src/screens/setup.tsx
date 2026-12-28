@@ -23,7 +23,12 @@ export function SetupScreen() {
     <div className="h-full p-2 pb-[62px]">
       <Paper className="h-full px-5 py-3">
         <div className="list h-full">
-          <Switch label="Hints" text="Counts the berries you miss and shows their rooms" on={settings.hints} set={(hints) => change({ hints })} />
+          <Switch
+            label="Hints"
+            text="Counts the berries you miss, shows their rooms, and large rooms in full"
+            on={settings.hints}
+            set={(hints) => change({ hints })}
+          />
           {settings.hints && (
             <>
               <Switch

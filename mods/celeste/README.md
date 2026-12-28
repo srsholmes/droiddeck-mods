@@ -2,7 +2,7 @@
 
 Celeste has no map. Now it does: the chapter as you explored it, drawn on the bottom screen from your own game, with the strawberries you found there.
 
-**Status: 0.1.0 ran on the Thor on 28 December 2026, at 59.9 fps.** Room, map, berries and journal matched the game, and the explored map survived the game being killed. 0.1.1 has new code for the link, and 0.1.2 no longer shows a crystal heart for Farewell, where only a fake one exists. Neither has run on the Thor, nor has the Hints switch, only on a Mac: the page with the game's real maps and pictures, the game side with a small stand-in game. Not tried yet: a second chapter in one session, B-sides, long sessions, Farewell.
+**Status: 0.1.0 ran on the Thor on 28 December 2026, at 59.9 fps.** Room, map, berries and journal matched the game, and the explored map survived the game being killed. 0.1.1 has new code for the link, and 0.1.2 no longer shows a crystal heart for Farewell, where only a fake one exists. Neither has run on the Thor, nor have the Hints switch and the large rooms that open as you walk them, only on a Mac: the page with the game's real maps and pictures, the game side with a small stand-in game. Not tried yet: a second chapter in one session, B-sides, long sessions, Farewell.
 
 ## Screenshots
 
@@ -21,14 +21,15 @@ Celeste has no map. Now it does: the chapter as you explored it, drawn on the bo
 | **Setup**   | the gear: the Hints switch, and how far the link got                                                                                  |
 
 - **Calm**: dim while you play, brighter when you pause. Nothing moves, flashes or makes a sound when you die.
-- **No spoilers**: rooms you have not seen, sections ahead, chapters ahead and berries you miss stay hidden. A room shows in full from the moment you enter it, only its false walls stay closed.
-- **Rooms from before the companion**: Celeste does not keep them. The map starts with what your save can prove (berries taken, checkpoints reached) and grows as you play.
+- **No spoilers**: rooms you have not seen, sections ahead, chapters ahead and berries you miss stay hidden. A room larger than the screen shows as far as you have had it on screen, and false walls stay closed, also under **All rooms**.
+- **Rooms from before the companion**: Celeste does not keep them. The map starts with what your save can prove (berries taken, checkpoints reached) and grows as you play. Of a large room you were in while the page was not open, it shows nothing until you are there again.
 - It only reads. Nothing in your game or save changes, and it presses nothing for you.
 
 **Hints** are off until you turn them on in Setup, and the choice is kept. They add:
 
 - how many berries each section holds; tap one you miss to see its room. Also whether there is a cassette, heart or golden berry
 - after 12 deaths in one room, a quiet **Stuck?** button with a tip for what the room is made of. Tips are our opinion, and **Offer tips** turns them off
+- rooms larger than the screen in full, as soon as you enter them
 - a further switch, **Show the whole map**, that opens the rooms and section names ahead
 
 ## Needs

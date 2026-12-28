@@ -41,7 +41,7 @@ function Stage() {
 
   const playing = status?.stage === "playing";
   const berry = pinned(pin, chapter);
-  const seen = useSeen(chapter, visited, now?.room);
+  const seen = useSeen(chapter, visited, now);
   if (chapter) gallery.enter(chapter.map, (chapter.spikes ?? "default").toLowerCase());
 
   if (link === "waiting" || link === "port_busy" || otherVersion || !status)
@@ -73,7 +73,7 @@ function Stage() {
       <BerriesScreen
         chapter={chapter}
         found={found}
-        seen={seen}
+        seen={seen.rooms}
         onShow={(wanted) => {
           show("map");
           setPin({ chapter, berry: wanted });

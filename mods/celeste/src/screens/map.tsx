@@ -4,6 +4,7 @@ import { useTopic } from "../companion.ts";
 import { count, totalKnown, type Berry } from "../logic/berries.ts";
 import { tipFor } from "../logic/tip.ts";
 import { MapView } from "../parts/map-view.tsx";
+import type { Seen } from "../parts/seen.ts";
 import type { Chapter, Found, Now } from "../protocol.ts";
 import { Ribbon } from "../parts/ribbon.tsx";
 import { useSettings } from "../settings.ts";
@@ -13,7 +14,7 @@ export function MapScreen(props: {
   chapter: Chapter;
   found: Found | undefined;
   now: Now | undefined;
-  seen: ReadonlySet<string>;
+  seen: Seen;
   /** The game no longer tells where you are. */
   lost: boolean;
   pin: Berry | undefined;
@@ -31,10 +32,19 @@ export function MapScreen(props: {
   const berries = count(chapter, found);
   // Without hints not even that there are none here, except on a B-side or C-side: the game says those have none.
   const total = settings.hints || totalKnown(journal, chapter) ? berries.total : undefined;
-  const counts = settings.hints ? berries.total > 0 : chapter.side === 0;
+  const counts = settings.hints ? berries.total > 0 : chapter.side === 0 && total !== 0;
   return (
     <>
-      <MapView chapter={chapter} now={now} seen={seen} whole={settings.hints && settings.whole} far={far && !pin} pin={pin} dim={calm && !far} />
+      <MapView
+        chapter={chapter}
+        now={now}
+        seen={seen.rooms}
+        parts={settings.hints ? undefined : seen.parts}
+        whole={settings.hints && settings.whole}
+        far={far && !pin}
+        pin={pin}
+        dim={calm && !far}
+      />
       <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <Ribbon chapter={chapter} quiet={calm} />
@@ -61,7 +71,9 @@ export function MapScreen(props: {
             <Pic name="collectables/strawberry" size={34}>
               <Shape name="berry" size={26} className="text-berry" />
             </Pic>
-            <p className="min-w-0 flex-1 text-[18px] leading-tight">{seen.has(pin.room) ? "In a room you have been in" : "In a room you have not seen yet"}</p>
+            <p className="min-w-0 flex-1 text-[18px] leading-tight">
+              {seen.rooms.has(pin.room) ? "In a room you have been in" : "In a room you have not seen yet"}
+            </p>
             <button type="button" className="min-h-touch shrink-0 px-3 font-display text-[18px] text-accent" onClick={onUnpin}>
               Back to me
             </button>

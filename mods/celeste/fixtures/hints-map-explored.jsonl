@@ -6,5 +6,5 @@
 {"t":"room","v":1,"session":"preview","seq":6,"n":"6","things":["checkpoint","dashBlock","fakeWall","jumpThru","player","refill","spikesUp","strawberry"]}
 {"t":"found","v":1,"session":"preview","seq":7,"chapter":1,"side":0,"slot":0,"fileMinutes":412,"berries":["2:11","3b:2","5a:2","6:12","7zb:2"],"cassette":false,"heart":false,"rooms":["1","2","3","3b","4","5","5a","5z","6","6a","6z","6zb","7zb"],"checkpoints":["6"]}
 {"tap":"Setup"}
-{"tap":"Hints\nCounts the berries you miss and shows their rooms"}
+{"tap":"Hints\nCounts the berries you miss, shows their rooms, and large rooms in full"}
 {"tap":"Map"}

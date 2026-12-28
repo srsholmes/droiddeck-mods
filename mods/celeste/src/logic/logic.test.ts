@@ -50,7 +50,7 @@ test("seen rooms: kept over visits, each under its own chapter", () => {
 });
 
 test("seen rooms: the credits play in the Summit's cutscene rooms, which are no places you explored", () => {
-  const before = { minutes: 60, rooms: { "7/0": ["a-00", "credits-summit"] }, checkpoints: { "7/0": [] } }; // stored by 0.1.1
+  const before = { minutes: 60, rooms: { "7/0": ["a-00", "credits-summit"] }, checkpoints: { "7/0": [] }, parts: {} }; // stored by 0.1.1
   const shelf = remember(before, found({ chapter: 7, rooms: ["a-01", "credits-dashes"], fileMinutes: 61 }));
   expect(shelf.rooms["7/0"]).toEqual(["a-00", "a-01"]);
 });

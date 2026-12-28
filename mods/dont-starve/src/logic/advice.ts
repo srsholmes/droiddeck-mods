@@ -48,7 +48,23 @@ function lightAdvice(time: Time, items: readonly Item[], recipes: readonly Recip
   };
 }
 
-/** The one thing to deal with next. The order is our advice; the numbers are the game's. */
+/** Without hints: how you are, as the game itself shows or tells it, and never what to do about it. */
+export function plainState(me: Me, time: Time, items: readonly Item[]): Advice {
+  if (me.dead) return { tone: "danger", title: "You are dead", text: `You made it to day ${time.day ?? "?"}.` };
+  const worn = items.filter((i) => i.where === "worn");
+  const text = worn.length
+    ? `On you: ${worn.map((i) => called(i) + (i.uses === undefined ? "" : ` ${Math.round(i.uses * 100)}%`)).join(", ")}.`
+    : "Nothing held or worn.";
+  const item = worn[0];
+  if (me.warmth !== undefined && me.warmth < 0) return { tone: "danger", title: "You are freezing", text, item };
+  if (me.hunger === 0) return { tone: "danger", title: "You are starving", text, item };
+  if (me.hounds) return { tone: "warn", title: "Something growls", text, item };
+  if (me.insane) return { tone: "warn", title: "You are insane", text, item };
+  const under = { caves: "In the caves", ruins: "In the ruins", surface: undefined }[time.place ?? "surface"];
+  return { tone: "calm", title: under ?? (time.phase ? { day: "Daylight", dusk: "Dusk", night: "Night" }[time.phase] : "In the wild"), text, item };
+}
+
+/** Only with hints. The one thing to deal with next. The order is our advice; the numbers are the game's. */
 export function nextThing(me: Me, time: Time, items: readonly Item[], recipes: readonly Recipe[], dlc = false): Advice {
   if (me.dead) return { tone: "danger", title: "You are dead", text: `You made it to day ${time.day ?? "?"}.` };
   const light = lightAdvice(time, items, recipes);

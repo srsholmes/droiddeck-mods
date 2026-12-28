@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { DISHES } from "../data/dishes.ts";
-import type { DishInfo, Item, Recipe, Time } from "../protocol.ts";
-import { lowHealth, nextThing } from "./advice.ts";
+import type { DishInfo, Item, Me, Recipe, Time } from "../protocol.ts";
+import { lowHealth, nextThing, plainState } from "./advice.ts";
 import { howLong, minutes, nextUp, segments, untilNight } from "./clock.ts";
 import { countOf, lightCheck, workbench } from "./craft.ts";
 import { resultOf, whatToCook, cookingKey } from "./crockpot.ts";
-import { bestFor, daysOfFood, freshness, spoilingFirst } from "./food.ts";
+import { larder, bestFor, daysOfFood, freshness, spoilingFirst } from "./food.ts";
 import { seasonView, winterList } from "./season.ts";
 
 const item = (id: string, more: Partial<Item> = {}): Item => ({ id, name: id, where: "bag", n: 1, ...more });
@@ -290,4 +290,24 @@ test("the pot is worked out again only when the answer can change", () => {
   const berries = (more: Partial<Item>) => cookingKey([item("berries", { cook: { fruit: 0.5 }, n: 3, hunger: 9, rots: 5000, ...more })]);
   expect(berries({ rots: 4990, fresh: 0.8 })).toBe(berries({}));
   for (const more of [{ n: 2 }, { rots: 900 }, { hunger: 6 }]) expect(berries(more)).not.toBe(berries({}));
+});
+
+describe("without hints", () => {
+  test("says how you are, never what to do", () => {
+    const axe: Item = { id: "axe", name: "Axe", where: "worn", n: 1, uses: 0.6 };
+    const say = (me: Me, time: Time = {}, items: Item[] = []) => {
+      const { title, text } = plainState(me, time, items);
+      return [title, text];
+    };
+    expect(say({ health: 10, maxHealth: 150 }, { phase: "dusk", left: 20 }, [axe])).toEqual(["Dusk", "On you: Axe 60%."]);
+    expect(say({ warmth: 3 }, { phase: "day" })).toEqual(["Daylight", "Nothing held or worn."]);
+    expect(say({ warmth: -1 })[0]).toBe("You are freezing");
+    expect(say({ hounds: true })[0]).toBe("Something growls");
+    expect(say({}, { place: "caves", phase: "day" })[0]).toBe("In the caves");
+    expect(say({ dead: true }, { day: 9 })[1]).toBe("You made it to day 9.");
+  });
+  test("food is in the order its freshness shows, what never rots last", () => {
+    const food = (id: string, fresh?: number): Item => ({ id, where: "bag", n: 1, hunger: 5, ...(fresh === undefined ? {} : { fresh }) });
+    expect(larder([food("a", 0.9), food("b"), food("c", 0.2), { id: "log", where: "bag", n: 1 }]).map((i) => i.id)).toEqual(["c", "a", "b"]);
+  });
 });

@@ -1,24 +1,31 @@
 # Don't Starve
 
-The second screen answers the four questions you keep opening menus for: what do I deal with next, what rots first, what can I cook, what can I make.
+Your meters, the clock, your food and what you can make, always open on the second screen. With Hints on it also says what to deal with next and what to cook.
 
-**Status: 0.1.0 ran on the Thor on 28 December 2026, on the first day of a new world, at the same 60 fps as without it; 0.1.3 has not yet.** New in 0.1.3: meters that round as the game's do, no warning of the dark under a full moon, and the days left in the first season of worlds that end in one season. Night, later seasons, the crock pot, spoiled food and long worlds are not tested yet.
+**Status: 0.1.0 ran on the Thor on 28 December 2026, on the first day of a new world, at the same 60 fps as without it; 0.1.3 and the Hints switch have not yet.** New in 0.1.3: meters that round as the game's do, no warning of the dark under a full moon, and the days left in the first season of worlds that end in one season. Night, later seasons, the crock pot, spoiled food and long worlds are not tested yet.
 
 ## Screenshots
 
-<img src="docs/screenshots/both-screens.jpg" alt="Don't Starve on both screens: dusk above, the warning before dark below" width="480">
+<img src="docs/screenshots/both-screens.jpg" alt="Don't Starve on both screens: dusk above, the warning before dark below, with Hints on" width="480">
 
-<img src="docs/screenshots/now.jpg" alt="Health, hunger and sanity, the clock and the season" width="400">
-<img src="docs/screenshots/food.jpg" alt="Food in the order it rots, and the best dish" width="400">
+<img src="docs/screenshots/now.jpg" alt="Health, hunger and sanity, the clock and the season, with Hints on" width="400">
+<img src="docs/screenshots/food.jpg" alt="Food in the order it rots, and the best dish, with Hints on" width="400">
 
 ## What it shows
 
-- **Now**: health, hunger and sanity, the clock, day, moon, warmth and season, and on top the one thing to deal with next. Before dark: do you carry a light, or what does a torch still need.
-- **Food**: how many days you can live on what you carry, when each thing rots, and the best crock pot dishes from it.
+- **Now**: health, hunger and sanity, the clock, day, season and what you hold or wear. The moon while it is up, and the cold once the game shows it.
+- **Food**: the food in your bags and how fresh each is, as on the game's own slots.
 - **Craft**: what you can make this moment, and exactly what the rest is short of.
-- Tap the season for a **packing list** for the next one. A season new to this world is not named until you ask.
+- **Setup** (the gear): the Hints switch, versions and the log.
 
-Read only: no item, world or save is changed. For the base game (Steam 219740). With an expansion on, the crock pot helper says it knows only the base game's dishes, and no next season is announced. Don't Starve Together is a different game and is not supported.
+**Hints** are off until you turn them on in Setup, and the choice is kept. They add:
+
+- on Now, the one thing to deal with next. Before dark: do you carry a light, or what does a torch still need
+- how long you last on your hunger, the days left in the season, and the moon and warmth at all times
+- on Food, how many days you can live on it, when each thing rots, and the best crock pot dishes from it
+- tap the season for a **packing list** for the next one. A season new to this world is not named until you ask
+
+Read only: no item, world or save is changed. For the base game (Steam 219740). With an expansion on, the crock pot helper (Hints) says it knows only the base game's dishes, and no next season is announced. Don't Starve Together is a different game and is not supported.
 
 ## Needs
 

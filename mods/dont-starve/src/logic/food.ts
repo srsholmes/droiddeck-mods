@@ -44,3 +44,7 @@ export function bestFor(items: readonly Item[], meter: "hunger" | "health" | "sa
     .filter((i) => i.where !== "worn" && (i[meter] ?? 0) > 0 && (i.health ?? 0) >= (meter === "health" ? 1 : -1))
     .sort((a, b) => score(b) - score(a))[0];
 }
+
+/** Everything to eat in your bags, stack by stack, what is least fresh first and what never rots last. */
+export const larder = (items: readonly Item[]): Item[] =>
+  items.filter((i) => i.hunger !== undefined && i.where !== "worn").sort((a, b) => (a.fresh ?? 2) - (b.fresh ?? 2));

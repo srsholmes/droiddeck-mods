@@ -1,5 +1,5 @@
 import { usePicture } from "../art/library.ts";
-import { lowHealth, nextThing } from "../logic/advice.ts";
+import { lowHealth, nextThing, plainState } from "../logic/advice.ts";
 import { moonName, nextUp, minutes, howLong } from "../logic/clock.ts";
 import { seasonView } from "../logic/season.ts";
 import { Badge } from "../parts/badge.tsx";
@@ -17,6 +17,7 @@ export function NowScreen({
   items,
   recipes,
   dlc,
+  hints,
   onSeason,
 }: {
   me: Me;
@@ -24,11 +25,13 @@ export function NowScreen({
   items: readonly Item[];
   recipes: readonly Recipe[];
   dlc: boolean;
+  hints: boolean;
   onSeason: () => void;
 }) {
-  const advice = nextThing(me, time, items, recipes, dlc);
+  const advice = hints ? nextThing(me, time, items, recipes, dlc) : plainState(me, time, items);
   const next = nextUp(time);
-  const starving = me.hunger !== undefined && me.hungerPerDay ? (me.hunger / me.hungerPerDay) * 480 : undefined;
+  // How long it lasts is our sum; the game shows only the meter.
+  const starving = hints && me.hunger !== undefined && me.hungerPerDay ? (me.hunger / me.hungerPerDay) * 480 : undefined;
   const low = (value: number | undefined, max: number | undefined, share: number) => value !== undefined && !!max && value / max <= share;
   const drift = me.sanityPerMinute ?? 0;
   return (
@@ -57,7 +60,7 @@ export function NowScreen({
               value={me.hunger}
               max={me.maxHunger}
               trend={starving === undefined ? undefined : "down"}
-              note={starving === undefined ? undefined : starving < 30 ? "Empty" : `${howLong(starving)} left`}
+              note={starving === undefined ? (me.hunger === 0 ? "Empty" : undefined) : starving < 30 ? "Empty" : `${howLong(starving)} left`}
               low={low(me.hunger, me.maxHunger, 0.2)}
             />
             <Badge
@@ -70,23 +73,41 @@ export function NowScreen({
               low={low(me.sanity, me.maxSanity, 0.25)}
             />
           </section>
-          <Around me={me} time={time} dlc={dlc} onSeason={onSeason} />
+          <Around me={me} time={time} dlc={dlc} hints={hints} onSeason={onSeason} />
         </div>
       </div>
     </main>
   );
 }
 
-function Around({ me, time, dlc, onSeason }: { me: Me; time: Time; dlc: boolean; onSeason: () => void }) {
+/** Without hints: no days left in the season, the moon only while it is up, and the cold only once the game shows it. */
+function Around({ me, time, dlc, hints, onSeason }: { me: Me; time: Time; dlc: boolean; hints: boolean; onSeason: () => void }) {
   const season = seasonView(time, dlc);
-  const moon = moonName(time.moon);
+  const moon = hints || time.phase === "night" ? moonName(time.moon) : undefined;
   const disc = usePicture("moon_phases", time.moon ?? "new");
   const surface = !time.place || time.place === "surface";
-  const warmth = me.warmth === undefined ? undefined : me.warmth < 0 ? "Freezing" : me.warmth <= 5 ? "Getting cold" : me.warmth < 20 ? "Cool" : "Warm enough";
-  const hint = season?.left === undefined ? (time.seasonFixed ? "Seasons stand still" : "") : `${season.left} ${season.left === 1 ? "day" : "days"} left`;
+  const warmth =
+    me.warmth === undefined
+      ? undefined
+      : me.warmth < 0
+        ? "Freezing"
+        : me.warmth <= 5
+          ? "Getting cold"
+          : !hints
+            ? undefined
+            : me.warmth < 20
+              ? "Cool"
+              : "Warm enough";
+  const hint = !hints
+    ? ""
+    : season?.left === undefined
+      ? time.seasonFixed
+        ? "Seasons stand still"
+        : ""
+      : `${season.left} ${season.left === 1 ? "day" : "days"} left`;
   return (
     <section className="flex min-w-0 flex-col gap-1 portrait:order-3" aria-label="Around you">
-      {season?.next ? (
+      {hints && season?.next ? (
         <button type="button" onClick={onSeason} className="block text-left">
           <Frame className="flex min-h-touch items-center justify-between" width={11}>
             <span className="flex min-w-0 flex-wrap items-center gap-x-2 px-1">

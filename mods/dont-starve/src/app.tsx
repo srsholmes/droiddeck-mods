@@ -9,9 +9,12 @@ import { TabBar, type TabKey } from "./parts/tab-bar.tsx";
 import type { Hello, Me, Time } from "./protocol.ts";
 import { CraftScreen } from "./screens/craft.tsx";
 import { FoodScreen } from "./screens/food.tsx";
+import { LarderScreen } from "./screens/larder.tsx";
 import { NowScreen } from "./screens/now.tsx";
 import { SeasonScreen } from "./screens/season.tsx";
+import { SetupScreen } from "./screens/setup.tsx";
 import { WaitingScreen } from "./screens/waiting.tsx";
+import { useSettings } from "./settings.ts";
 
 type Page = TabKey | "season";
 
@@ -47,10 +50,11 @@ function World({ hello, me, time, page, setPage }: WorldProps) {
   const items = useTopic("bag")?.items ?? NONE;
   const recipes = useTopic("book")?.recipes ?? NONE;
   const pot = useTopic("dishes");
+  const { hints } = useSettings();
   const [told, setTold] = useState(false);
 
   const season = seasonView(time, hello.dlc);
-  const onSeason = page === "season" && season?.next;
+  const onSeason = hints && page === "season" && season?.next;
   const seen = !!season?.nextSeen || told;
   const danger = !!me.dead || lowHealth(me);
   return (
@@ -65,12 +69,16 @@ function World({ hello, me, time, page, setPage }: WorldProps) {
               onShow={() => setTold(true)}
               onBack={() => setPage("now")}
             />
+          ) : page === "setup" ? (
+            <SetupScreen hello={hello} />
+          ) : page === "food" && !hints ? (
+            <LarderScreen items={items} />
           ) : page === "food" ? (
             <FoodScreen items={items} dishes={pot?.dishes ?? NONE} fetch={pot?.fetch ?? NONE} hungerPerDay={me.hungerPerDay} dlc={!!hello.dlc} />
           ) : page === "craft" ? (
             <CraftScreen items={items} recipes={recipes} />
           ) : (
-            <NowScreen me={me} time={time} items={items} recipes={recipes} dlc={!!hello.dlc} onSeason={() => setPage("season")} />
+            <NowScreen me={me} time={time} items={items} recipes={recipes} dlc={!!hello.dlc} hints={hints} onSeason={() => setPage("season")} />
           )}
         </div>
         <SilenceNote link={link} className="mx-2 bg-danger px-2 py-1 text-center text-[15px]" />

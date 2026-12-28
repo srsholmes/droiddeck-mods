@@ -2,7 +2,7 @@
 
 Your boons, health, doors and offers on the bottom screen while you play. With hints on, also which door, which boon, what you are building towards and what the boss does. It only reads the game.
 
-**Status: 0.1.6, tested on a Mac only.** It has not run on the Thor. New in it: a door without a picture counts as a plain way on, a beaten boss is no longer named as the next one, and the **Hints** switch. 0.1.3 was tested on the Thor. Also new there since: boss health near full or empty, the last two bosses named before their fight, and how the game's pictures are unpacked. In the test of 0.1.2, the boon list, boons, health, Obols, Death Defiances, doors, hammer and Chaos offers, dying, giving up a run and the title screen all worked. Turning the companion off left the game's files as they were. Boss tips have not been checked there yet.
+**Status: 0.1.6 ran on the Thor on 28 December 2026, a short run.** It connected, and the title screen, House, run, boon list, doors, a hammer offer and pause matched the game with **Hints** off, at 60 fps. Hints on brought the advice back at once, and the choice was still there after a restart. Turning the old version off first left all 107 checked game files as they were. Not seen there yet: a god's boon offer with hints off, a boss fight, the way on after a boss, and that a beaten boss is no longer named as the next one. Boss tips have not been checked there either.
 
 ## Screenshots
 

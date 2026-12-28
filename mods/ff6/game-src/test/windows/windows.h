@@ -100,6 +100,7 @@ NOTHING(DWORD, GetEnvironmentVariableA, (const char *name, char *to, DWORD n))
 NOTHING(DWORD, GetModuleFileNameW, (HMODULE m, WCHAR *to, DWORD n))
 NOTHING(BOOL, GetModuleHandleExW, (DWORD flags, LPCWSTR of, HMODULE *m))
 NOTHING(BOOL, DisableThreadLibraryCalls, (HMODULE m))
-NOTHING(BOOL, QueryPerformanceFrequency, (LARGE_INTEGER *n))
-NOTHING(BOOL, QueryPerformanceCounter, (LARGE_INTEGER *n))
+// Never 0: main.c divides by it, and x86 stops the program where a Mac's ARM gives 0.
+static inline BOOL QueryPerformanceFrequency(LARGE_INTEGER *n) { return n->QuadPart = 1000000, 1; }
+static inline BOOL QueryPerformanceCounter(LARGE_INTEGER *n) { return n->QuadPart = 0, 1; }
 static inline void Sleep(DWORD ms) { (void)ms; }

@@ -6,7 +6,8 @@ Bottom-screen companion for the Steam version of the game (1057090).
 
 ## Screenshots
 
-<img src="docs/screenshots/map.jpg" alt="The painted map with Ori on it" width="400">
+<img src="docs/screenshots/both-screens.jpg" alt="Ori and the Will of the Wisps on both screens: Inkwater Marsh above, the painted map below" width="480">
+
 <img src="docs/screenshots/left.jpg" alt="Life cells still to find in Inkwater Marsh" width="400">
 <img src="docs/screenshots/ori.jpg" alt="Abilities on the buttons, and shards worn" width="400">
 

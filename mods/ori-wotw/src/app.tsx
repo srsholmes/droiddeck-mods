@@ -14,6 +14,7 @@ import { QuestsScreen } from "./screens/quests.tsx";
 import { SetupScreen } from "./screens/setup.tsx";
 import { WaitingScreen } from "./screens/waiting.tsx";
 
+const ROOMS_GONE = "Newly found rooms are missing"; // the game part stopped reading them
 const UNCHECKED = "This game version isn't supported yet: things may be missing or wrong";
 
 /** Which screen shows when: how far the start is, then the page the player picked. */
@@ -54,6 +55,7 @@ export function App() {
   const quiet = link === "stale";
   const pause = place && pauseWord(place);
   const away = place?.doing === "play" ? undefined : pause; // what Ori carries is still read outside every area
+  const roomsGone = gaveUp(hello, "rooms") ? ROOMS_GONE : undefined;
   const unchecked = hello && !hello.game ? UNCHECKED : undefined;
   const painting = here.area in areas && !pictures?.maps.includes(here.area) && !pictures?.failed.includes(here.area);
   return (
@@ -67,8 +69,8 @@ export function App() {
           rooms={rooms}
           icons={icons}
           painting={painting}
-          note={quiet ? <SilenceNote link={link} /> : (pause ?? unchecked)}
-          dim={quiet || pause !== undefined}
+          note={quiet ? <SilenceNote link={link} /> : (pause ?? roomsGone ?? unchecked)}
+          dim={quiet || (pause ?? roomsGone) !== undefined}
         />
       )}
       <div className={quiet || away ? "opacity-40" : ""}>

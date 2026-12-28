@@ -140,6 +140,7 @@ const fixtures: Record<string, Line[]> = {
   "map-other-save": [hello, ...firstSave, pictures, { t: "place", save: 2, doing: "menu" }, of(2, place)],
   "map-other-save-read": [hello, ...firstSave, pictures, { t: "place", save: 2, doing: "menu" }, of(2, place), of(2, seen(60)), of(2, icons())],
   "start-2-back-at-the-title": [hello, ...firstSave, pictures, tap("Quests"), { t: "place", save: 2, doing: "menu" }],
+  "map-rooms-kept-failing": [...all, pictures, { ...hello, off: ["rooms: it kept failing"] }],
   "map-position-unknown": [hello, { t: "place", doing: "play", area: AREA }, outline, seen(170), icons(), pictures],
   "map-icons-unknown": [{ ...hello, off: ["icons: IsCollectedState"] }, place, outline, seen(170), pictures],
   "map-area-unknown": [hello, { t: "place", doing: "play" }],

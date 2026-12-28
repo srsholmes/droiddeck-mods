@@ -2,7 +2,7 @@
 
 The second screen answers the four questions you keep opening menus for: what do I deal with next, what rots first, what can I cook, what can I make.
 
-**Status: 0.1.0 ran on the Thor on 28 December 2026, on the first day of a new world, at the same 60 fps as without it; 0.1.2 has not yet.** Night, later seasons, the crock pot, spoiled food and long worlds are not tested yet. What to check: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.0 ran on the Thor on 28 December 2026, on the first day of a new world, at the same 60 fps as without it; 0.1.2 has not yet.** Night, later seasons, the crock pot, spoiled food and long worlds are not tested yet.
 
 ## Screenshots
 
@@ -27,7 +27,7 @@ Read only: no item, world or save is changed. For the base game (Steam 219740). 
 
 ## Install
 
-1. Back up your saves: [docs/device-test.md](docs/device-test.md), step 1.
+1. Back up your saves: copy Steam's folder `userdata/<your number>/219740/remote` somewhere safe.
 2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
    ```sh
@@ -40,6 +40,10 @@ Read only: no item, world or save is changed. For the base game (Steam 219740). 
 4. Start the game from DroidDeck. It warns that a mod is switched on: that is this companion, choose **I understand**.
 
 To update, do steps 2 and 3 again.
+
+## If something fails
+
+Open an issue with a picture of the page and the lines with `droiddeck-companion` from the game's log.
 
 ## Undo
 
@@ -57,4 +61,4 @@ luajit game-src/pretend-game.lua fixture day      # the mod's own output, as in 
 
 The fixtures are what the Lua mod really sends when it runs against `game-src/pretend-game.lua`, not hand-written lines; only a `{"tap": ...}` line at the end, which opens a tab, is ours. Copy the game's `data/images`, `data/anim` and `data/fonts` to `game-files/data/` and add `?art` to the preview to see the real pictures; that folder is git-ignored.
 
-Plan and reviews: [docs/plan.md](docs/plan.md), [docs/reviews](docs/reviews). Licence: MIT, see [NOTICES.md](NOTICES.md).
+Licence: MIT, see [NOTICES.md](NOTICES.md).

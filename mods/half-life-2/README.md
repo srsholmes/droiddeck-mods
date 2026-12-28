@@ -1,12 +1,15 @@
-# Half-Life 2 companion
+# Half-Life 2
 
 A page for the bottom screen while you play Half-Life 2 (Steam) in DroidDeck. There is no mod in the game.
 
-**Suit**: health, what is in the gun, and all your other ammo at once. A short tip when the gun in hand runs dry (our advice, not game data).
+**Status: 0.1.1 ran on the Thor on 28 December 2026, in Water Hazard; 0.1.3 has not yet.** Not tested yet: walking into the next area, finding a cache, Episodes, long sessions. What to check: [docs/device-test.md](docs/device-test.md).
 
-**Chapter**: where you are and how many lambda caches the chapter has and you found. Ask, and it says how far the nearest one is and whether it is above or below you. Nothing more. "Got it" ticks one off by hand.
+## What it shows
 
-**It runs on the Thor** (0.1.1, tested 28 December 2026 in Water Hazard; 0.1.2 not yet). Health and ammo can be up to four seconds old: asking the game for them costs one long frame, so it is done every four seconds. Not tested yet: walking into the next area, finding a cache, Episodes, long sessions. Steps: [docs/device-test.md](docs/device-test.md).
+- **Suit**: health, what is in the gun, and all your other ammo at once. A short tip when the gun in hand runs dry (our advice, not game data).
+- **Chapter**: where you are and how many lambda caches the chapter has and you found. Ask, and it says how far the nearest one is and whether it is above or below you. Nothing more. "Got it" ticks one off by hand.
+
+Health and ammo can be up to four seconds old: asking the game for them costs one long frame, so it is done every four seconds.
 
 ## What it cannot show
 
@@ -14,7 +17,24 @@ Suit armour, suit power and which guns you own: the game does not print them. It
 
 Crowbar, gravity gun and bugbait all show as "No gun in hand", because the game only tells what ammo a weapon takes. Kinds of ammo you have never carried stay blank.
 
-## How it works
+## Needs
+
+- DroidDeck on the AYN Thor.
+- The Steam version of Half-Life 2 (220), the Windows build. Made for version 9912070.
+
+## Install
+
+1. Back up your saves: [docs/device-test.md](docs/device-test.md), step 1.
+2. Add `half-life-2-<version>.ddcompanion` in DroidDeck and turn it on for Half-Life 2.
+3. Start the game from DroidDeck and load a save.
+
+## Undo
+
+Turn the companion off in DroidDeck. That removes the `.cfg` files and the start options. `hl2/console.log` stays; delete it if you like. It holds your player name and Steam id, so look before sharing it.
+
+## Working on it
+
+`bun run check` and `bun run pack` here build the page and the package. There is nothing to compile for the game side.
 
 The game starts with `-g15 -condebug -conclearlog +exec ddc_start.cfg`. A small console script runs two of the game's own commands: `status` (place) every second and `g15_dumpplayer` (health and ammo) every four. They print to `hl2/console.log`, and the page reads the end of that file. No cheats, no DLL, nothing sent to the game.
 
@@ -22,6 +42,4 @@ The game starts with `-g15 -condebug -conclearlog +exec ddc_start.cfg`. A small 
 - `src/art/` reads pictures and fonts from your own install
 - `game/cfg/` is the console script; how often it runs is set in `ddc_start.cfg`
 
-## Undo
-
-Turn the companion off in DroidDeck. That removes the `.cfg` files and the start options. `hl2/console.log` stays; delete it if you like. It holds your player name and Steam id, so look before sharing it.
+Licences: [NOTICES.md](NOTICES.md). Plan: [docs/plan.md](docs/plan.md).

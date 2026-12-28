@@ -6,7 +6,8 @@ Bottom-screen companion for the Steam version of Vampire Survivors (1794680).
 
 ## Screenshots
 
-<img src="docs/screenshots/level-up.jpg" alt="Level-up choices, with what each needs to evolve" width="400">
+<img src="docs/screenshots/both-screens.jpg" alt="Vampire Survivors on both screens: a level-up above, what each choice needs to evolve below" width="480">
+
 <img src="docs/screenshots/build.jpg" alt="The build: which weapons can evolve and what they need" width="400">
 
 ## What it shows

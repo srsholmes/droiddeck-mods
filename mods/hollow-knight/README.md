@@ -2,7 +2,7 @@
 
 A DroidDeck bottom-screen companion for the Steam version (app 367520). Not for Silksong.
 
-**Status: 0.1.0 ran on the Thor on 2026-12-28; 0.1.3 has not yet.** New in 0.1.3: the map drawings are copied the right way up and without pieces of other rooms, two rooms stay hidden until the game shows them, White Fragment, Kingsoul and Void Heart have their own pictures, and the big lists are only read when something changed. The mod loads, and the map, position, masks, soul, Geo and shade matched the game, at the same frame rate as without it. Picking up Geo, real charms, a bench save and long sessions are not tested yet.
+**Status: 0.1.3 ran on the Thor on 2026-12-28.** With nearly every area on the map, all 540 pictures were copied in about two seconds; the shapes of 464 of them, all room drawings included, were compared with the game's own and match. The map agrees with the game's own map around Dirtmouth, King's Pass and Howling Cliffs, Void Heart has its own picture, and the game holds 60 fps. Masks, soul, Geo, shade and damage were checked with 0.1.0. Not tested yet: picking up Geo, charms put on at a bench, a bench save, new finds showing up, changing rooms with 0.1.3, long sessions.
 
 ## Screenshots
 

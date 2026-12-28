@@ -44,11 +44,17 @@ test("Hints are off until turned on", () => {
 test("a fight says who stands there and how the party does; Hints add the rest", () => {
   const fight = (hints: boolean) => words(<BattleScreen enemies={enemies} party={party} bag={new Map()} tables={tables} hints={hints} {...extra} />);
   const plain = fight(false);
-  expect(plain).toMatch(/^ Rat .*Terra .*612 .*745.*118 MP.*Against Rat, Grumbler.*Hints are off/);
+  expect(plain).toMatch(/^ Rat .*Terra .*612 .*745.*118 MP.*Against Rat .*Hints are off/);
+  expect(plain).not.toMatch(/Grumbler|Next of/); // with a boss there, the others may not have come yet
   expect(plain).not.toMatch(/2,?410|3,?270|Weak|Absorb|Fire|Poison|[Ss]teal|Ring|Glove|Spark|tip/);
   const all = fight(true);
   expect(all).toMatch(/^ Grumbler .*2,410.*3,270.*Weak to.*Absorbs.*Steal first.*Ring, rarely Glove.*Guide tip/); // the boss is brought to the front
   expect(all).not.toContain("Hints are off");
+});
+
+test("without a boss everyone you face is named", () => {
+  const rats = [enemies[0]!, { ...enemies[0]!, uid: 3 }];
+  expect(words(<BattleScreen enemies={rats} party={party} bag={new Map()} tables={tables} hints={false} {...extra} />)).toMatch(/Next of 2.*Against 2 x Rat/);
 });
 
 test("the map counts no chests and warns of nothing; Hints do", () => {

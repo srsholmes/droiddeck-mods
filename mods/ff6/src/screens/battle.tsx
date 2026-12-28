@@ -28,7 +28,8 @@ export interface BattleProps {
 export function BattleScreen({ enemies, party, bag, scene, tables, hints, setup, menu }: BattleProps) {
   const [picked, setPicked] = useState<number>();
   const [tipFor, setTipFor] = useState<number>();
-  const enemy = enemies.find((e) => e.uid === picked && e.hp !== 0) ?? (hints ? firstEnemy(enemies, tables) : (enemies.find((e) => e.hp !== 0) ?? enemies[0]));
+  const tapped = hints || !mayHide(enemies, tables) ? enemies.find((e) => e.uid === picked && e.hp !== 0) : undefined;
+  const enemy = tapped ?? (hints ? firstEnemy(enemies, tables) : (enemies.find((e) => e.hp !== 0) ?? enemies[0]));
   const backdrop = tables?.backdrops.get(scene ?? 0);
   const url = usePicture(backdrop, backdrop?.toUpperCase());
   const back = url && (
@@ -55,7 +56,9 @@ export function BattleScreen({ enemies, party, bag, scene, tables, hints, setup,
   const loot = tables && steal(enemy, party, tables);
   const what = tables && advice(enemy, party, bag, tables, enemies);
   const tip = BOSS_TIPS[enemy.id];
-  const alive = enemies.filter((e) => e.hp !== 0);
+  // The game lists all of a boss fight, also who has not come on stage yet, and does not say who has: only the first is shown then.
+  const listed = enemies.filter((e) => e.hp !== 0);
+  const alive = !hints && mayHide(enemies, tables) ? listed.slice(0, 1) : listed;
   const showTip = tip && tipFor === enemy.uid;
 
   return (
@@ -173,6 +176,9 @@ export function BattleScreen({ enemies, party, bag, scene, tables, hints, setup,
     </Stage>
   );
 }
+
+/** Fights with a boss, or with somebody the tables do not know. */
+const mayHide = (enemies: Enemy[], tables?: Tables) => enemies.some((e) => tables?.monsters.get(e.id)?.boss !== false);
 
 /** Everyone you face, by the names the game lists: "2 x Road Ghost, Mill Rat". */
 function standing(alive: Enemy[], tables?: Tables): string {

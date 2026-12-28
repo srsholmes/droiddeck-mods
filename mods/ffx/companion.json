@@ -4,7 +4,7 @@
   "name": "Final Fantasy X",
   "version": "0.1.7",
   "author": "Simon Holmes",
-  "description": "Turn order, weaknesses and who can hit them in battle; the area's map, the way to go and its chests everywhere else.",
+  "description": "Turn order and your party in battle, and the area's map everywhere else. Hints, off by default, add weaknesses and who can hit them, the way to go and the chests still shut.",
   "games": [
     {
       "steam": 359870

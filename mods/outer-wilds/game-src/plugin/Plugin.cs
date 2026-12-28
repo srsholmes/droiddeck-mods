@@ -13,7 +13,7 @@ namespace OuterWildsCompanion;
 [BepInPlugin("droiddeck.outerwilds", "DroidDeck companion", Version)]
 public sealed class Plugin : BaseUnityPlugin
 {
-    public const string Version = "0.1.2";
+    public const string Version = "0.1.3";
 
     void Awake()
     {
@@ -72,6 +72,7 @@ sealed class Watcher : MonoBehaviour
             foreach (var planet in planets ?? new()) if (planet.Secret) onMap.Remove(planet.Id);
             if (planets == null || planets.Count == 0) onMap.Clear(); // not sure what is secret: show none
             Post("log", whole);
+            if (copier is { Off: true }) Post("art", copier.News(reader.Shown)); // its own turn no longer comes; what is copied already stays
         }, () => reader.Longest);
         Add("suit", .5f, () => Post("suit", GameReader.Suit()));
         Add("ship", 1, () => Post("ship", GameReader.Ship()));
@@ -217,8 +218,7 @@ sealed class Watcher : MonoBehaviour
                     }
                     else link.Publish(topic, state);
                 }
-                // "playing" is only said once the log of this very game was read, so the last profile's never shows.
-                var status = new Status { stage = stopped ? "stopped" : stage == "playing" && !logRead ? "loading" : stage, error = lastError.Length == 0 ? null : lastError };
+                var status = new Status { stage = Rules.Stage(stage, stopped, logRead, turns.Single(t => t.Part.Name == "log").Part.State == "off"), error = lastError.Length == 0 ? null : lastError };
                 foreach (var turn in turns)
                 {
                     status.parts[turn.Part.Name] = turn.Part.State;

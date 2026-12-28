@@ -73,7 +73,8 @@ static class GameReader
             state.oxygen = Rules.Share("ship oxygen", tanks.GetFractionalOxygen(), Say);
         }
         if (damage == null) throw new MissingMemberException("ShipDamageController is not on the ship");
-        state.state = damage.IsDestroyed() ? "lost" : "ok";
+        // Swallowed by the sun: the game only switches the ship off, its damage stays as it was.
+        state.state = damage.IsDestroyed() || !ship.gameObject.activeInHierarchy ? "lost" : "ok";
         state.reactor = damage.IsReactorCritical();
         state.noPower = damage.IsElectricalFailed();
         foreach (var hull in hulls)
@@ -83,7 +84,8 @@ static class GameReader
         return state;
     }
 
-    public static Clock Clock() => new() { seconds = TimeLoop.IsTimeFlowing() && TimeLoop.GetSecondsElapsed() is >= 0 and < 100000 and var s ? Math.Floor(s) : null };
+    /// <summary>Not TimeLoop.GetSecondsElapsed(): the game can set that back without telling the player.</summary>
+    public static Clock Clock() => new() { seconds = TimeLoop.IsTimeFlowing() && Time.timeSinceLevelLoad is >= 0 and < 100000 and var s ? Math.Floor(s) : null };
 
     /// <summary>
     /// In pieces, see Slices. The world moves around the player, so everything is measured from the sun, and anew in every piece:
@@ -110,9 +112,10 @@ static class GameReader
     {
         var sun = Locator.GetSunTransform();
         if (sun == null) return false;
-        var found = Locator.GetAstroObject(AstroObject.StringIDToAstroObjectName(id));
+        var found = Body(AstroObject.StringIDToAstroObjectName(id));
+        if (found == null) { Say($"no {id} on the live map: the game does not know where it is"); return true; }
         // Not active: it is gone, and the game's map takes its marker away too.
-        if (found == null || !found.gameObject.activeInHierarchy || At(id, found.transform, sun.position) is not { } at) return true;
+        if (!found.gameObject.activeInHierarchy || At(id, found.transform, sun.position) is not { } at) return true;
         string? of = null;
         var around = found.GetPrimaryBody();
         if (around != null)
@@ -120,6 +123,16 @@ static class GameReader
                 if (other != id && AstroObject.StringIDToAstroObjectName(other) == around.GetAstroObjectName()) { of = other; break; }
         sky.bodies.Add(new Place { id = id, x = at.X, y = at.Y, of = of });
         return true;
+    }
+
+    /// <summary>The Locator does not know these two moons, only their planets do.</summary>
+    static AstroObject? Body(AstroObject.Name name)
+    {
+        AstroObject.Name? planet = name switch { AstroObject.Name.TimberMoon => AstroObject.Name.TimberHearth, AstroObject.Name.VolcanicMoon => AstroObject.Name.BrittleHollow, _ => null };
+        if (planet == null) return Locator.GetAstroObject(name);
+        var around = Locator.GetAstroObject(planet.Value);
+        var moon = around != null ? around.GetMoon() : null;
+        return moon != null && moon.GetAstroObjectName() == name ? moon : null;
     }
 
     static void AddMe(Sky sky)
@@ -131,7 +144,14 @@ static class GameReader
     static void AddShip(Sky sky)
     {
         var (sun, ship) = (Locator.GetSunTransform(), Locator.GetShipTransform());
-        if (sun != null && ship != null && !HiddenPlaces.Ship() && At("the ship", ship, sun.position) is { } at) sky.ship = new Spot { x = at.X, y = at.Y };
+        if (sun != null && ship != null && Marked(ship) && !HiddenPlaces.Ship() && At("the ship", ship, sun.position) is { } at) sky.ship = new Spot { x = at.X, y = at.Y };
+    }
+
+    /// <summary>The game's map drops the ship's marker for good when the ship fails or vanishes. After a hull breach alone it stays.</summary>
+    static bool Marked(Transform ship)
+    {
+        var state = ship.GetComponent<ShipDamageController>();
+        return ship.gameObject.activeInHierarchy && !(state != null && state.IsSystemFailed());
     }
 
     static (double X, double Y)? At(string what, Transform thing, Vector3 middle)

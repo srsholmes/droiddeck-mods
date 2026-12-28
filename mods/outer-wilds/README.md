@@ -2,7 +2,7 @@
 
 A DroidDeck bottom-screen companion for the Steam version (app 753640), with or without Echoes of the Eye.
 
-**Status: 0.1.1 ran on the Thor on 2026-12-28; 0.1.2 has not yet.** With an existing save, log, planets, ship and suit were read and the save was unchanged. Walking and flying, damage and repair, dying, switching profiles and card photos are not tested yet.
+**Status: 0.1.1 ran on the Thor on 2026-12-28; 0.1.2 and 0.1.3 have not yet.** New in 0.1.3: a ship that is gone is shown as lost, two moons that were missing are on the live map, suit and ship go on when the log cannot be read, and the clock no longer jumps back. With 0.1.1 and an existing save, log, planets, ship and suit were read and the save was unchanged. Walking and flying, damage and repair, dying, switching profiles and card photos are not tested yet.
 
 ## Screenshots
 

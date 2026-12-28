@@ -51,6 +51,13 @@ Same("two arrows heard at once: one stays", Rules.Filter(new List<RawEntry>
     new() { Id = "B", State = Known.Heard, Facts = { Told("b", 1, "A") } },
 }, bodies, null).links.Count, 1);
 
+// How far it got.
+Same("the log is not read yet", Rules.Stage("playing", false, false, false), "loading");
+Same("the log is read", Rules.Stage("playing", false, true, false), "playing");
+Same("the log cannot be read: the rest goes on", Rules.Stage("playing", false, false, true), "playing");
+Same("at the title that changes nothing", Rules.Stage("title", false, false, true), "title");
+Same("stopped", Rules.Stage("playing", true, true, true), "stopped");
+
 // Numbers.
 var said = new List<string>();
 Same("a share", Rules.Share("oxygen", .456, said.Add), .46);
@@ -161,7 +168,7 @@ listener.Start();
 Environment.SetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN", "secret");
 var topics = new[] { "hello", "status", "art", "log", "suit", "ship", "sky", "clock" };
 var link = new CompanionLink(((IPEndPoint)listener.LocalEndpoint).Port, 1, topics);
-link.Publish("hello", new Hello { mod = "0.1.2", game = "1.1.16.1372", unity = "2019.4.39f1", language = "ENGLISH" });
+link.Publish("hello", new Hello { mod = "0.1.3", game = "1.1.16.1372", unity = "2019.4.39f1", language = "ENGLISH" });
 link.Publish("status", new Status { stage = "playing", parts = topics.Skip(3).Append("pictures").ToDictionary(t => t, _ => "ok"), slowest = { ["log"] = 1, ["ship"] = 2 } });
 link.Publish("art", new Art { stamp = "1" });
 link.Publish("log", log);

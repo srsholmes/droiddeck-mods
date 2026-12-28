@@ -98,6 +98,13 @@ public static class Rules
             || a.Value.Order == back.Order && string.CompareOrdinal(a.Key.From, a.Key.To) < 0).Select(a => a.Value.Link).ToList();
     }
 
+    /// <summary>
+    /// "playing" is only said once the log of this very game was read, so the last profile's never shows. A log that cannot be
+    /// read keeps nobody waiting: the suit and the ship are there without it.
+    /// </summary>
+    public static string Stage(string game, bool stopped, bool logRead, bool logOff) =>
+        stopped ? "stopped" : game == "playing" && !logRead && !logOff ? "loading" : game;
+
     /// <summary>A share of a tank, 0 to 1. Null, with one line in our log, when the number makes no sense.</summary>
     public static double? Share(string what, double value, Action<string> say)
     {

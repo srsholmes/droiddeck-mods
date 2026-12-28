@@ -47,7 +47,8 @@ function Playing({ tab, planet, onPlanet }: { tab: Exclude<TabKey, "setup">; pla
   const sky = useTopic("sky");
   const ship = useTopic("ship");
   const stage = status?.stage;
-  const off = status?.parts[tab] === "off";
+  // Without the log nothing says which planets may be shown.
+  const off = status?.parts[tab] === "off" || (tab === "sky" && status?.parts.log === "off");
   if (!stage || stage === "stopped" || stage === "title" || off) return <RestingScreen stage={stage} off={off} />;
   // The log is still true while the next loop loads. Where things are and what is broken is not.
   if (tab === "log" && log && log.entries.length > 0) return <LogScreen key={planet} log={log} planet={planet} />;

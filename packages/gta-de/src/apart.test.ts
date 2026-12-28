@@ -1,9 +1,10 @@
 // A game laid out like GTA III (native/test/apart.c): members instead of bits, floats, numbers of its own.
 import { join } from "node:path";
 import { test } from "vitest";
-import { program, readTable, startGame, until, World } from "../native/test/world.ts";
+import { build, program, readTable, startGame, until, World } from "../native/test/world.ts";
 
 const table = readTable(join(import.meta.dirname, "../native/test/apart.c"));
+build(table); // here, so that no test's time limit includes the compiler
 const world = () => new World(table).player({ at: [10, 20, 5], health: 60, wanted: 4 });
 
 test.concurrent("stars hang on the person; blips have a member for each thing", async ({ expect, onTestFinished }) => {

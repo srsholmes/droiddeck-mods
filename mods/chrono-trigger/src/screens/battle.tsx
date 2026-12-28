@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import type { Tech } from "../art/tables.ts";
-import { AYLA, HEROES } from "../data/heroes.ts";
+import { HEROES } from "../data/heroes.ts";
 import { PARTS, TIPS } from "../data/tips.ts";
-import { advise, headline, label, read, target, warnings, type Battle, type Seen } from "../logic/advice.ts";
+import { advise, canCharm, headline, label, read, target, warnings, type Battle, type Seen } from "../logic/advice.ts";
 import type { Known } from "../logic/techs.ts";
 import { ElementIcon, Face, Pixels, usePicture, useTables, Window } from "../parts/art.tsx";
 import { Dial } from "../parts/dial.tsx";
@@ -24,7 +24,7 @@ export function BattleScreen({ battle, met, known, names }: { battle: Battle; me
   const reading = read(foe);
   const head = headline(reading);
   const tip = TIPS[foe.id];
-  const charm = friends.some((f) => f.id === AYLA && f.hp > 0) ? tables?.charms.get(foe.id) : undefined;
+  const charm = canCharm(friends, known) ? tables?.charms.get(foe.id) : undefined;
   const notes = [...warnings(reading), ...(charm ? [`Charm: ${charm}`] : [])];
   return (
     <main className="stage absolute inset-0 flex flex-col overflow-hidden">

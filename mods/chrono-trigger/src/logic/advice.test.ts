@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Tech } from "../art/tables.ts";
 import { BIG, LAST, ONE_AT_A_TIME, PARTS } from "../data/tips.ts";
-import { advise, effect, follow, headline, label, nothingSeen, read, target, warnings, type Battle, type Foe } from "./advice.ts";
+import { advise, canCharm, effect, follow, headline, label, nothingSeen, read, target, warnings, type Battle, type Foe } from "./advice.ts";
 
 const foe = (elements: Foe["elements"], more: Partial<Foe> = {}): Foe => ({ slot: 0, id: 12, hp: 100, maxHp: 100, shown: false, elements, ...more });
 const tech = (id: number, by: [hero: number, mp: number, needs: number][], elements: number, power: number, reach: Tech["reach"] = "one"): Tech => ({
@@ -124,6 +124,11 @@ test("every part with an order has a tip that says so, and parts with one name a
   for (const id of [...LAST, ...ONE_AT_A_TIME]) expect(BIG.has(id)).toBe(true);
   const pairs = [[53, 54], [55, 56], [58, 181, 182], [110, 111], [179, 180], [184, 185], [215, 216]]; // prettier-ignore
   for (const ids of pairs) expect(new Set(ids.map((id) => PARTS[id]).filter(Boolean)).size).toBe(ids.length);
+});
+test("what can be charmed is told only when Ayla stands and has learned Charm", () => {
+  const ayla = { id: 5, hp: 90, maxHp: 100, mp: 20, maxMp: 20 };
+  const can = (hp: number, techs?: number) => canCharm([...friends, { ...ayla, hp }], new Map(techs === undefined ? [] : [[5, techs]]));
+  expect([can(90, 5), can(90, 4), can(90), can(0, 5), canCharm(friends, new Map([[5, 8]]))]).toEqual([true, false, false, false, false]);
 });
 test("two of a kind get letters; without the game's texts a number", () => {
   const foes = [foe([4, 4, 4, 4]), foe([4, 4, 4, 4], { slot: 1 }), foe([4, 4, 4, 4], { slot: 2, id: 0 })];

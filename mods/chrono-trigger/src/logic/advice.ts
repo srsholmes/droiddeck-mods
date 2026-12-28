@@ -2,6 +2,7 @@ import type { Tech } from "../art/tables.ts";
 import { BIG, LAST, ONE_AT_A_TIME } from "../data/tips.ts";
 import type { TopicData } from "@mods/kit";
 import type { protocol } from "../protocol.ts";
+import { AYLA } from "../data/heroes.ts";
 import { knows, type Known } from "./techs.ts";
 
 export type Battle = TopicData<typeof protocol, "battle">;
@@ -100,6 +101,9 @@ export function advise(techs: readonly Tech[], foe: Foe, foes: readonly Foe[], f
     ...(weak.length > 0 && !right.length && { nobody: true }),
   };
 }
+
+/** Charm is the fifth tech Ayla learns. */
+export const canCharm = (friends: readonly Friend[], known: Known) => friends.some((f) => f.id === AYLA && f.hp > 0) && (known.get(AYLA) ?? 0) >= 5;
 
 /** What this page saw of the fight so far. */
 export interface Seen {

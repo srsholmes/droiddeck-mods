@@ -95,7 +95,7 @@ export function testHints(game: Game, fixtures: string): void {
       page.tap("Build");
       return now + page.read();
     });
-    const wanted = ["Best pick", "Toward ", "Look for ", "Next boss", "Have it"];
+    const wanted = ["Best pick", "Unlocks ", "Look for ", "Next boss", "Have it"];
     expect(wanted.filter((words) => !seen.some((text) => text.includes(words)))).toEqual([]);
   });
 }

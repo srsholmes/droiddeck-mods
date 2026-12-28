@@ -45,14 +45,14 @@ function open() {
     tap: (label: string) => act(() => [...document.querySelectorAll("button")].find((b) => b.textContent!.includes(label))!.click()),
   };
 }
-const HELLO = { helper: "0.1.4", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
+const HELLO = { helper: "0.1.5", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
 const window_ = [[0, 0, 128], [0, 0, 80], [0, 0, 128], [0, 0, 32]]; // prettier-ignore
-const cloud = { slot: 0, id: 0, name: "Cloud", level: 9, hp: 301, maxHp: 357, mp: 54, maxMp: 62, limit: 0, weapon: 0, armour: 0, materia: [] };
+const cloud = { slot: 0, id: 0, name: "Cloud", level: 9, hp: 301, maxHp: 357, mp: 54, maxMp: 62, weapon: 0, armour: 0, materia: [] };
 const party = (more: Fields = {}) => ({ moment: 100, gil: 5, place: "Platform", window: window_, members: [cloud], ...more });
 const enemy = (slot: number, type: number, hp: number) => ({ slot, type, hp, maxHp: 100 });
 const kind = (type: number, name: string, weak: number) => ({ type, name, level: 5, elements: [[weak, 2]], loot: [] });
 const fight = (...enemies: object[]) => ({
-  party: [{ slot: 0, hp: 300, maxHp: 357, mp: 54, atb: 0 }],
+  party: [{ slot: 0, hp: 300, maxHp: 357, mp: 54, atb: 0, limit: false }],
   enemies,
   types: [kind(0, "Guard", 0), kind(1, "Hound", 1)],
 });
@@ -141,6 +141,20 @@ test("every living enemy can be brought to the front, also the second of a kind"
   page.tap("Guard");
   page.say("battle", fight(enemy(4, 0, 100), enemy(5, 1, 0), enemy(6, 1, 0), enemy(7, 1, 70)));
   expect(buttons()).toEqual(["Hound C"]); // the last one standing by its own name
+});
+
+test("the party strip: the bar is HP, the turn is called Time and then Ready, and Limit shows while it can be used", () => {
+  const page = playing();
+  page.say("mode", { mode: "battle", inGame: true });
+  const cloudIs = (now: Fields) => {
+    page.say("battle", { ...fight(enemy(4, 0, 50)), party: [{ slot: 0, hp: 119, maxHp: 357, mp: 54, atb: 102, limit: false, ...now }] });
+    const footer = document.querySelector("footer")!;
+    const bar = (name: string) => footer.querySelector<HTMLElement>(`[aria-label=${name}] > i`)?.style.width;
+    return { hp: bar("HP"), time: bar("Time"), words: ["Ready", "Limit"].filter((w) => footer.textContent!.includes(w)) };
+  };
+  expect(cloudIs({})).toEqual({ hp: `${(119 / 357) * 100}%`, time: "40%", words: [] });
+  expect(cloudIs({ atb: 255, limit: true })).toEqual({ hp: `${(119 / 357) * 100}%`, time: undefined, words: ["Ready", "Limit"] });
+  expect(cloudIs({ hp: 0, atb: 255, limit: true })).toEqual({ hp: "0%", time: "0%", words: [] }); // down
 });
 
 test("a menu leaves the map as it was", () => {

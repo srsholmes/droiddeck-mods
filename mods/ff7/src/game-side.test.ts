@@ -80,7 +80,7 @@ test("says nothing about a save until a game is under way", () => {
     moment: 100,
     gil: 1234,
     place: "Platform",
-    members: [{ slot: 0, name: 'Cl"oud', level: 7, hp: 300, maxHp: 357, limit: 255, materia: [[1, 51, 300]] }],
+    members: [{ slot: 0, name: 'Cl"oud', level: 7, hp: 300, maxHp: 357, materia: [[1, 51, 300]] }],
   });
 });
 
@@ -203,7 +203,7 @@ test("reads a fight, with the HP the game shows and not the one that spoils the 
   );
   expect(find(samples[0], "battle")).toMatchObject({ enemies: [{ hp: 700 }, { hp: 60000 }] });
   expect(find(samples[1], "battle")).toMatchObject({
-    party: [{ slot: 0, hp: 250, maxHp: 357, mp: 40, atb: 255 }],
+    party: [{ slot: 0, hp: 250, maxHp: 357, mp: 40, atb: 255, limit: false }],
     enemies: [{ slot: 4, hp: 860, maxHp: 1200 }, { slot: 5, hp: 62000, maxHp: 88000 }],
     types: [{ type: 0, name: "Air Buster", level: 15, elements: [[2, 2]], loot: [[63, 257]], back: 40 }],
   }); // prettier-ignore
@@ -243,6 +243,29 @@ test("a fight: the dead stay in it with no HP, the absent and the half set up ar
   expect(battle.party).toMatchObject([{ slot: 0, hp: 0 }]);
   expect(battle.enemies).toEqual([{ slot: 4, type: 0, hp: 0, maxHp: 100 }, { slot: 5, type: 1, hp: 80, maxHp: 100 }]); // prettier-ignore
   expect(battle.types.map((t) => t.type)).toEqual([0, 1]);
+});
+
+test("Limit follows the game's own flags in the fight, not the gauge in the save", () => {
+  const inFight = [...save, fighter(0, 0, 300, 357), fighter(1, 0, 200, 300), fighter(2, 0, 100, 300), mode(2)];
+  const ready = 0x9a889e;
+  const samples = run(
+    ...inFight,
+    poke(CLOUD + 0x0f, [255]), // full in the save: how the last fight ended, or a mod's own use of the byte
+    "sample 0",
+    poke(ready, u16(1 << 1)), // the second one gets it
+    "sample 500",
+    poke(ready, u16((1 << 1) | (1 << 0))),
+    "sample 1000",
+    poke(ready, u16(1 << 0)), // the second one used it
+    "sample 1500",
+  );
+  const limits = samples.map((s) => (find(s, "battle") as unknown as { party: { limit: boolean }[] }).party.map((p) => p.limit));
+  expect(limits).toEqual([
+    [false, false, false],
+    [false, true, false],
+    [true, true, false],
+    [true, false, false],
+  ]);
 });
 
 test("a second fight starts with real HP, not with what the last one showed", () => {

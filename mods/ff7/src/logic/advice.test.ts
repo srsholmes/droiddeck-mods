@@ -16,7 +16,6 @@ const member = (slot: number, materia: [number, number, number][], mp = 99): Par
   maxHp: 100,
   mp,
   maxMp: 99,
-  limit: 0,
   weapon: 0,
   armour: 0,
   materia,
@@ -40,11 +39,11 @@ test("picks the strongest spell on the weak point that someone can pay for", () 
   });
   expect(tipFor(weak, [member(0, [[0, 51, 0]]), member(1, [[0, 51, 2500]], 10)], [], tables)).toMatchObject({ attack: 33 });
   // MP and HP of the fight count, not those of the save
-  expect(tipFor(weak, [member(0, [[0, 51, 0]])], [{ slot: 0, hp: 0, maxHp: 100, mp: 99, atb: 0 }], tables)).toEqual({
+  expect(tipFor(weak, [member(0, [[0, 51, 0]])], [{ slot: 0, hp: 0, maxHp: 100, mp: 99, atb: 0, limit: false }], tables)).toEqual({
     kind: "nobody",
     elements: ["Lightning"],
   });
-  expect(tipFor(weak, [member(0, [[0, 51, 0]])], [{ slot: 0, hp: 50, maxHp: 100, mp: 1, atb: 0 }], tables)).toMatchObject({ kind: "nobody" });
+  expect(tipFor(weak, [member(0, [[0, 51, 0]])], [{ slot: 0, hp: 50, maxHp: 100, mp: 1, atb: 0, limit: false }], tables)).toMatchObject({ kind: "nobody" });
 });
 
 test("a summon only when there is no spell", () => {

@@ -163,7 +163,7 @@ static void sample_party(void) {
         if (hp > max) max = u16(c + 0x2E); // someone who just joined still has old totals
         if (mp > maxmp) maxmp = u16(c + 0x32);
         if (c[1] < 1 || c[1] > 99 || hp > 9999 || !max || max > 9999) continue;
-        put("%s{\"slot\":%d,\"id\":%u,\"level\":%u,\"hp\":%u,\"maxHp\":%u,\"mp\":%u,\"maxMp\":%u,\"limit\":%u", first ? "" : ",", slot, id, c[1], hp, max, mp, maxmp, c[0xF]);
+        put("%s{\"slot\":%d,\"id\":%u,\"level\":%u,\"hp\":%u,\"maxHp\":%u,\"mp\":%u,\"maxMp\":%u", first ? "" : ",", slot, id, c[1], hp, max, mp, maxmp);
         // young Cloud's own record starts without a name
         put_text("name", id == YOUNG_CLOUD && c[0x10] == 0xFF ? save + 0x54 + 0x10 : c + 0x10, 12);
         put(",\"weapon\":%u,\"armour\":%u,\"materia\":[", c[0x1C], c[0x1D]);
@@ -205,6 +205,8 @@ static void sample_battle(uint32_t now) {
     uint8_t again[BATTLE_SIZE];
     if (!steady(A_BATTLE, bat, again, BATTLE_SIZE) || !steady(A_BATTLE_SHOWN, shown, again, SHOWN_SIZE) || !steady(A_ENEMY_TYPES, types, again, sizeof types)) return;
     unsigned enemies = u16(bat + 0x1A);
+    // the gauge in the save (+0x0F) is only written when the fight is over (0x5C6CAD), and a mod keeps a picture's letter there
+    unsigned limit = u16(H.fixed(A_LIMIT_READY));
     begin();
     put(",\"party\":[");
     int first = 1;
@@ -212,7 +214,7 @@ static void sample_battle(uint32_t now) {
         const uint8_t *a = bat + 0x3C + 0x68 * i;
         int hp = (int)u32(a + 0x2C), max = (int)u32(a + 0x30);
         if (max <= 0 || max > 9999 || hp < 0 || hp > max) continue;
-        put("%s{\"slot\":%d,\"hp\":%d,\"maxHp\":%d,\"mp\":%u,\"atb\":%u}", first ? "" : ",", i, shown_hp(i, hp, max, now), max, u16(a + 0x28), u16(shown + 0x44 * i) >> 8);
+        put("%s{\"slot\":%d,\"hp\":%d,\"maxHp\":%d,\"mp\":%u,\"atb\":%u,\"limit\":%s}", first ? "" : ",", i, shown_hp(i, hp, max, now), max, u16(a + 0x28), u16(shown + 0x44 * i) >> 8, limit >> i & 1 ? "true" : "false");
         first = 0;
     }
     put("],\"enemies\":[");

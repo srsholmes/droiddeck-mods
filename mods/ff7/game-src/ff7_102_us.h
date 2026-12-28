@@ -21,6 +21,7 @@
 #define A_SAVEMAP 0xDBFD38u
 #define A_BATTLE 0x9AB0A0u       // FFNx battle_ai_context; actors at +0x3C, 0x68 each
 #define A_BATTLE_SHOWN 0x9A8B14u // 0x44 per actor: turn bar u16 at 0, shown HP u16 at +0x38
+#define A_LIMIT_READY 0x9A889Eu  // u16, 1 << slot while the Limit can be used: set by 0x4375CE, cleared by 0x43471B, tested by the menu at 0x6DD617
 #define A_ENEMY_TYPES 0x9A8E9Cu  // three scene.bin enemy records
 #define A_KERNEL_TABLE 0x7BA070u // nine pointers to kernel sections 1 to 9
 #define A_WINDOW_COLOURS 0x91EFC8u // four b,g,r,a: upper left, lower left, upper right, lower right

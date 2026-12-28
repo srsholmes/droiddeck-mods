@@ -86,8 +86,6 @@ export const protocol = defineProtocol({
             maxHp: uint,
             mp: uint,
             maxMp: uint,
-            /** Limit gauge, 0 to 255 (full). */
-            limit: uint,
             weapon: uint,
             armour: uint,
             /** [slot, materia number, AP]: slots 0-7 weapon, 8-15 armour. AP 16777215 means mastered. */
@@ -125,6 +123,8 @@ export const protocol = defineProtocol({
           mp: uint,
           /** Turn gauge, 0 to 255 (your turn). */
           atb: uint,
+          /** The Limit can be used now. */
+          limit: v.boolean(),
         }),
       ),
       enemies: v.array(

@@ -51,7 +51,7 @@ export function FightScreen({ battle, party, tables, names, faces, painting }: P
           </div>
         </div>
       ) : (
-        <div className="absolute inset-y-0 left-4 flex flex-col justify-between py-3" style={{ right: RAIL_WIDTH + 4 }}>
+        <div className="absolute inset-y-0 left-4 flex flex-col justify-between py-2" style={{ right: RAIL_WIDTH + 4 }}>
           <header>
             <div className="flex items-start justify-between gap-2">
               <h1 className={`font-bold ${title.length * 17 + siblings.length * 44 > 400 ? "text-2xl leading-[34px]" : "text-[34px] leading-none"}`}>
@@ -124,7 +124,7 @@ function TipWindow({ tip, type, caster, names }: { tip: Tip; type: Battle["types
     lean.half.length && `${list(lean.half)} only does half`,
   ].filter(Boolean) as string[];
   return (
-    <section data-clip className="window relative w-[330px] max-w-full overflow-hidden px-4 py-2">
+    <section data-clip className="window relative w-[330px] max-w-full shrink-0 overflow-hidden px-4 py-1.5">
       <div className={caster?.face ? "pr-[104px]" : ""}>
         <p className="text-base font-semibold leading-tight text-accent">{tip.kind === "no weakness" ? "Tip" : "Tip: use"}</p>
         <h2 className="text-[32px] font-bold leading-none">{title}</h2>
@@ -177,7 +177,7 @@ function Facts({ type, names }: { type: Battle["types"][number]; names?: Names }
     ),
   ].filter(Boolean);
   return (
-    <section className="text-[17px] leading-snug text-muted">
+    <section className="text-[17px] leading-tight text-muted">
       {behind && (
         <p className="text-xl font-bold leading-tight text-white">
           From behind: <span className="text-accent">{behind}x damage</span>
@@ -190,13 +190,13 @@ function Facts({ type, names }: { type: Battle["types"][number]; names?: Names }
   );
 }
 
+/** The game's own HP line is blue; an enemy's is red. */
+const HP_BAR = "linear-gradient(#cfe6ff,#5fa8f5 50%,#2f6cc0)";
+
 function Member({ member, now }: { member: Party["members"][number]; now?: Battle["party"][number] }) {
   const hp = now?.hp ?? member.hp;
   const max = now?.maxHp ?? member.maxHp;
-  const limit = member.limit >= 255;
-  const ready = (now?.atb ?? 0) >= 255;
-  // the bar is the turn gauge and nothing else; a full Limit is said in words
-  const bar = ready ? "linear-gradient(#fff6b0,#ffd23c 50%,#d08a12)" : "linear-gradient(#e6fbff,#7fd8ee 50%,#3a93b8)";
+  const time = hp > 0 ? (now?.atb ?? 0) : 0;
   return (
     <div className="min-w-0 max-w-[150px] flex-1">
       <p className="flex flex-wrap items-baseline justify-between gap-x-1 leading-tight">
@@ -208,10 +208,23 @@ function Member({ member, now }: { member: Party["members"][number]; now?: Battl
           {hp}
           <span className="text-[15px] text-muted">/{max}</span>
         </span>
-        {limit && hp > 0 && <b className="text-base leading-none text-[#ff9fd8]"> Limit</b>}
+        {now?.limit && hp > 0 && <b className="text-base leading-none text-[#ff9fd8]"> Limit</b>}
       </p>
-      <div className="gauge mt-1">
-        <i style={{ width: `${hp > 0 ? fraction(now?.atb ?? 0, 255) * 100 : 0}%`, background: bar }} />
+      <div className="gauge mt-0.5" role="meter" aria-label="HP" aria-valuenow={hp} aria-valuemax={max}>
+        <i style={{ width: `${fraction(hp, max) * 100}%`, background: hp <= max / 4 ? "linear-gradient(#fff6b0,#ffd23c 50%,#d08a12)" : HP_BAR }} />
+      </div>
+      {/* the turn: a thin line without the frame of the HP bar, and a word once it is full */}
+      <div className="mt-0.5 flex h-4 items-center gap-2 text-[15px] leading-none text-muted">
+        {time >= 255 ? (
+          <b className="text-white">Ready</b>
+        ) : (
+          <>
+            Time
+            <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/20" role="meter" aria-label="Time" aria-valuenow={time} aria-valuemax={255}>
+              <i className="block h-full bg-[#cfd6e4] transition-[width] duration-500 ease-linear" style={{ width: `${fraction(time, 255) * 100}%` }} />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
   "format": 1,
   "id": "ff7-ds",
   "name": "FINAL FANTASY VII companion",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "author": "srsholmes",
   "description": "The painted scene you stand in, with exits and things left to take, and what to use in a fight. Only for the game started through 7th Heaven.",
   "games": [{ "steam": 3837340 }],

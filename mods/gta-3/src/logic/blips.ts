@@ -1,4 +1,4 @@
-import { type Blip, distance, type Spot } from "@mods/gta-de";
+import { type Blip, distance, type Group, type Spot } from "@mods/gta-de";
 import { ICONS } from "../data/icons.ts";
 
 const CONTACT = 5;
@@ -6,6 +6,10 @@ export const isShop = (b: Blip) => !b.waypoint && !!ICONS[b.icon]?.shop;
 
 /** During a mission the game itself hides the people who give missions. */
 export const shown = (list: readonly Blip[], mission: boolean) => list.filter((b) => !(mission && b.kind === CONTACT));
+
+/** The collectibles to draw: those asked for. During a mission the game hides the rampages, though they stay in its list. */
+export const drawn = (groups: readonly Group[], asked: { packages: boolean; rampages: boolean }, mission: boolean) =>
+  groups.filter((g) => (g.kind === "packages" && asked.packages) || (g.kind === "rampages" && asked.rampages && !mission));
 
 /** The marker the player tapped. The game gives a freed id to the next marker, so its looks are kept too. */
 export interface Tapped {

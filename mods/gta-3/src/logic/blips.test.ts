@@ -1,6 +1,6 @@
-import type { Blip } from "@mods/gta-de";
+import type { Blip, Group } from "@mods/gta-de";
 import { expect, test } from "vitest";
-import { nameOf, pickTarget, shown, stillTapped, tap } from "./blips.ts";
+import { drawn, nameOf, pickTarget, shown, stillTapped, tap } from "./blips.ts";
 
 const me = { x: 0, y: 0 };
 const blip = (id: number, x: number, more: Partial<Blip> = {}): Blip => ({ id, x, y: 0, z: 0, icon: 0, kind: 4, colour: 0, ...more });
@@ -35,4 +35,11 @@ test("names", () => {
     "Marker",
     "Waypoint",
   ]);
+});
+test("packages and rampages are drawn when asked for, but on a mission no rampages, as in the game", () => {
+  const groups: Group[] = ["packages", "rampages", "jumps"].map((kind) => ({ kind, total: 20, left: 1, items: [[1, 2, 3]] }));
+  const kinds = (packages: boolean, rampages: boolean, mission: boolean) => drawn(groups, { packages, rampages }, mission).map((g) => g.kind);
+  expect(kinds(false, false, false)).toEqual([]);
+  expect(kinds(true, true, false)).toEqual(["packages", "rampages"]);
+  expect(kinds(true, true, true)).toEqual(["packages"]);
 });

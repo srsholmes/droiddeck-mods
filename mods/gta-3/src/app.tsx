@@ -2,6 +2,7 @@ import { checks, road } from "@mods/gta-de";
 import { useOtherVersion } from "@mods/kit/react";
 import { useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
+import { drawn } from "./logic/blips.ts";
 import { worded } from "./logic/words.ts";
 import { ArtProvider } from "./parts/art.tsx";
 import { Bar, type Tab } from "./parts/bar.tsx";
@@ -51,7 +52,7 @@ function Screens() {
       );
     if (linked && tab === "left") return <LeftScreen groups={groups} />;
     if (!playing) return <WaitingScreen road={way.live ? { ...way, title: "Nothing here yet", text: "Setup shows what can be read from the game." } : way} />;
-    const hunted = (groups ?? []).filter((g) => (g.kind === "packages" && packages) || (g.kind === "rampages" && rampages));
+    const hunted = drawn(groups ?? [], { packages, rampages }, !!status?.mission);
     return <MapScreen {...{ player, status, blips, files, hunted }} link={link} />;
   };
   return (

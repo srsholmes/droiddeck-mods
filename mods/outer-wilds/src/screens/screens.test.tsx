@@ -117,3 +117,13 @@ test("without a readable log the ship is still shown, and Planets says why it is
     expect(document.body.textContent).toContain("Not in this version");
   }
 });
+
+test("a failing reactor is stated, without advice", async () => {
+  send("status", { stage: "playing", parts: parts(), slowest: {} });
+  send("log", log);
+  send("ship", { ...ship([]), reactor: true });
+  await settle();
+  await press("Ship");
+  expect(document.body.textContent).toContain("The reactor is failing.");
+  expect(document.body.textContent).not.toMatch(/leave/i);
+});

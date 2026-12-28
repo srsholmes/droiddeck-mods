@@ -40,7 +40,7 @@ export function ShipScreen({ ship }: { ship: Ship }) {
             ))}
           </ul>
         )}
-        {!lost && ship.reactor && <p className="pb-1 text-[16px] font-bold leading-tight text-accent">Leave it before the reactor goes.</p>}
+        {!lost && ship.reactor && <p className="pb-1 text-[16px] font-bold leading-tight text-accent">The reactor is failing.</p>}
         {!lost && ship.noPower && <p className="pb-1 text-[16px] leading-tight">No power.</p>}
       </section>
       <section style={tall ? { height: d } : undefined} className={`relative ${tall ? "order-1 flex-none" : "flex-1"}`}>

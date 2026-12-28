@@ -2,6 +2,7 @@
 local send = ...
 CLOCK, FRAMES, LOGS, OPEN = 1000, {}, {}, true
 ACCEPT = 700 -- bytes taken per send call
+BUDGET = nil -- bytes still taken in all; nil: no limit
 local client = {}
 client.__index = client
 function client:settimeout() end
@@ -12,7 +13,8 @@ function client:getpeername() if OPEN then return "127.0.0.1", 27452 end end
 function client:receive() if OPEN then return nil, "timeout" end return nil, "closed" end
 function client:send(s, i)
 	if not OPEN then return nil, "closed", i - 1 end
-	local last = math.min(#s, i + ACCEPT - 1)
+	local last = math.min(#s, i + math.min(ACCEPT, BUDGET or ACCEPT) - 1)
+	if BUDGET then BUDGET = BUDGET - (last - i + 1) end
 	send(s:sub(i, last))
 	if last < #s then return nil, "timeout", last end
 	return last

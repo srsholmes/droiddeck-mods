@@ -3,7 +3,7 @@ import { companion } from "./companion.ts";
 import type { Game } from "./game.ts";
 import { chooseGoal } from "./logic/combos.ts";
 import { Build } from "./logic/rules.ts";
-import { OLD_AFTER_S, silence, type Silence } from "./logic/silence.ts";
+import { OLD_AFTER_S, silence, silentFor, since, type Silence, type Since } from "./logic/silence.ts";
 import { ViewPicker, type Moment, type View } from "./logic/view.ts";
 import { Rail } from "./parts/rail.tsx";
 import type { Rules, Run } from "./protocol.ts";
@@ -98,22 +98,20 @@ function useView(moment: Moment) {
   return { view, picker, tapped };
 }
 
-const STALE_AFTER_S = 6; // the kit calls the link stale this long after the last message
-
 /** Never lets old numbers pass for live ones. `looked` starts the time again, so that a paused player can still read a page. */
 function useSilence(link: ReturnType<typeof useLink>): { silence: Silence; dim: boolean; looked: () => void } {
-  const [since, setSince] = useState(0);
+  const [began, setBegan] = useState<Since>();
   const [touched, setTouched] = useState(0);
   const [, tick] = useReducer((n: number) => n + 1, 0);
   const silent = link !== "connected";
   useEffect(() => {
+    setBegan(since(link, Date.now()));
     if (!silent) return;
-    setSince(Date.now() - (link === "stale" ? STALE_AFTER_S * 1000 : 0));
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
   }, [silent, link]);
   const now = Date.now();
-  const what = silence(link, since ? Math.max(0, (now - since) / 1000) : 0);
+  const what = silence(link, silentFor(link, began, now));
   return { silence: what, dim: what.kind === "old" && now - touched > OLD_AFTER_S * 1000, looked: () => setTouched(Date.now()) };
 }
 

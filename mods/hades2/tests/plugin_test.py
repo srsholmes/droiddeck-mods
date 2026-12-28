@@ -111,6 +111,61 @@ def test_doors(game):
     assert arrows == [{"id": 1, "kind": "exit", "x": 1, "y": 0}], arrows
 
 
+def test_doors_without_a_plain_reward(game):
+    code = '''CurrentRun.CurrentRoom.ExitsUnlocked = true MapState.OfferedExitDoors = {
+        [1] = { ObjectId = 1, HideRewardPreview = true, Room = { Name = "Chaos_03", ChosenRewardType = "TrialUpgrade" } },
+        [2] = { ObjectId = 2, Room = { Name = "I_Combat01", ChosenRewardType = "ClockworkGoal", RewardPreviewOverride = "ClockworkCountdown3" } },
+        [3] = { ObjectId = 3, Room = { Name = "I_Intro", RoomSetName = "I", RewardPreviewOverride = "HadesLockIcon" } },
+        [4] = { ObjectId = 4, Room = { Name = "F_Boss01", ChosenRewardType = "MixerFBossDrop" } } }'''
+    game('NAMELESS = { MixerFBossDrop = true } run() MapState.OfferedExitDoors = {}', 1)
+    gate, countdown, lock, boss = last(game(code, 1), "doors")["exits"]
+    assert (gate["kind"], gate["reward"], gate.get("god"), gate.get("hidden")) == ("chaos", "TrialUpgrade", None, None), gate
+    assert countdown["reward"] == "ClockworkCountdown3" and "kind" not in countdown, countdown
+    assert (lock["kind"], lock["name"]) == ("exit", "The BiomeI"), lock
+    assert (boss["kind"], boss["name"]) == ("boss", "The MixerFBoss"), boss
+    met = last(game("GameState.UseRecord.TrialUpgrade = 1", 1), "doors")["exits"][0]
+    assert met["god"] == "Chaos", met
+    game("MapState.OfferedExitDoors = {}", 1)
+
+
+def test_rerolls_only_with_the_button(game):
+    def rerolls(setup, source='Name = "ZeusUpgrade", ObjectId = 7'):
+        game("closeOffer()", 0.5)
+        shown = last(game(f"{setup} offer({{ {source} }}, {{ {{ ItemName = 'ZeusA' }} }})", 0.5), "offer")
+        assert shown["open"], shown
+        return shown.get("rerolls")
+
+    assert rerolls("run() CurrentRun.NumRerolls = 2") is None, "without the talent the game has no such button"
+    assert rerolls("CurrentRun.Hero.TraitDictionary.PanelRerollMetaUpgrade = { {} }") == 2
+    assert rerolls("", 'Name = "ZeusUpgrade", ObjectId = 7, BlockReroll = true') is None
+    assert rerolls("", 'Name = "WeaponUpgrade", ObjectId = 7') is None, "a hammer cannot be rerolled"
+    assert rerolls("CurrentRun.CurrentRoom.SpentRerolls = { [7] = 1 }") == 2, "the second one costs 2"
+    assert rerolls("CurrentRun.CurrentRoom.SpentRerolls = { [7] = 2 }") is None, "the third costs 3, and 2 are left"
+    assert rerolls("", 'Name = "ZeusUpgrade", ObjectId = 8') == 2, "another boon starts at 1 again"
+    assert rerolls("CurrentRun.NumRerolls = 0", 'Name = "ZeusUpgrade", ObjectId = 8') is None
+    game("closeOffer()", 0.5)
+
+
+def test_chaos_says_what_the_curse_does(game):
+    def option(curse, data):
+        game("closeOffer()", 0.5)
+        code = "offer({ Name = 'TrialUpgrade', ObjectId = 9 }, { { ItemName = 'ZeusA', Type = 'TransformingTrait', SecondaryItemName = '%s' } }, %s)" % (curse, data)
+        return last(game(code, 0.5), "offer")["options"][0]
+
+    slow = option("ChaosSpeedCurse", "{ Name = 'ChaosSpeedCurse', RemainingUses = 4, ExtractData = { TooltipSpeedPenalty = 45.2 } }")
+    assert slow["name"] == "The ChaosCombo_ChaosSpeedCurse_ZeusA" and slow["curseName"] == "The ChaosSpeedCurse", slow
+    assert slow["curseText"] == "You move 45% slower for 4 encounters", slow
+    hidden = option("ChaosHiddenRoomRewardCurse", "{ Name = 'ChaosHiddenRoomRewardCurse', RemainingUses = 1, UsesAsRooms = true }")
+    assert hidden["curseText"] == "Doors hide their rewards for 1 room", hidden
+    assert option("ChaosRestrictBoonCurse", "{ Name = 'ChaosRestrictBoonCurse', RemainingUses = 3 }")["curseText"] == "One choice fewer in your next 3 god boons"
+    # Nothing is made up: no numbers, another trait behind the button, or a curse of a later version of the game.
+    assert "curseText" not in option("ChaosSpeedCurse", "{ Name = 'ChaosSpeedCurse', RemainingUses = 4 }")
+    assert "curseText" not in option("ChaosSpeedCurse", "{ Name = 'Other', ExtractData = { TooltipSpeedPenalty = 45 } }")
+    new = option("ChaosNewCurse", "{ Name = 'ChaosNewCurse', RemainingUses = 4 }")
+    assert "curseText" not in new and new["curseName"] == "The ChaosNewCurse"
+    game("closeOffer()", 0.5)
+
+
 def test_many_doors_have_places(game):
     game('run() room("N_Hub") CurrentRun.Hero.ObjectId = 740', 1)
     sent = game('''CurrentRun.CurrentRoom.ExitsUnlocked = true
@@ -130,6 +185,52 @@ def test_log_names_the_slow_part_and_waits(game):
     game("CurrentRun.CurrentRoom.ExitsUnlocked = true", 1)
     line = [x for x in game.log().splitlines() if "over 5 minutes" in x][-1]
     assert re.search(r"at most \(doors 15\.\d\d ms", line), line
+
+
+def test_bosses(game):
+    enemy = "{ Name = '%s', ObjectId = %d, UseBossHealthBar = true, Health = %d, MaxHealth = %d, %s }"
+    witch = enemy % ("Witch", 1, 75, 100, "AIStageActive = 1, AIStages = { { AIData = { AIEndHealthThreshold = 0.5 } } }")
+    shown = last(game("run() ActiveEnemies = { [1] = %s }" % witch, 1), "boss")["list"]
+    assert [(b["id"], b["hp"], b["frac"], b["marks"]) for b in shown] == [("Witch", 75, 0.75, [0.5])], shown
+    sent = []
+    for _ in range(40):
+        sent += [m for m in game("ActiveEnemies[1].Health = ActiveEnemies[1].Health - 1", 0.1) if m["t"] == "boss"]
+    assert 6 <= len(sent) <= 9, f"at most twice a second: {len(sent)} in 4 s"
+    # One bar for three of them, two with the same name, as the game draws it.
+    game("""CurrentRun.CurrentRoom.Encounter = { Name = 'Band', UseGroupHealthBar = true, GroupHealthBarTypes = { 'Singer', 'Drummer' },
+        HealthBarTextId = 'Band_Full', HealthBarUnitIds = { 1, 2, 3 }, GroupMaxHealth = 400 }
+        EnemyData = { Singer = { AIStages = { { AIData = { AIEndHealthThreshold = 0.7 } }, { AIData = { AIEndGroupHealthThreshold = 0.5 } }, { AIData = { AIEndGroupHealthThreshold = 0 } } } },
+            Drummer = { AIStages = { { AIData = { AIEndGroupHealthThreshold = 0.8 } }, { AIData = { AIEndGroupHealthThreshold = 0.5 } } } } }""")
+    band = "ActiveEnemies = { %s, %s, %s }" % (enemy % ("Singer", 1, 150, 200, "InvulnerableFlags = { A = true }"), enemy % ("Drummer", 2, 100, 100, ""), enemy % ("Drummer", 3, 50, 100, ""))
+    shown = last(game(band, 1), "boss")["list"]
+    assert shown == [{"id": "Singer", "name": "The Band_Full", "short": "The Singer", "hp": 300, "maxHp": 400, "frac": 0.75, "marks": [0.8, 0.5]}], shown
+    # The singer falls first: the bar keeps its name, and says so when nobody can be hurt.
+    alone = last(game("ActiveEnemies[1], ActiveEnemies[2] = nil, nil ActiveEnemies[3].InvulnerableFlags = { A = true }", 1), "boss")["list"]
+    assert [(b["id"], b["hp"], b.get("immune")) for b in alone] == [("Singer", 50, True)], alone
+    assert last(game("ActiveEnemies = {}", 1), "boss")["list"] == []
+    game('room("A_Room", "Boon")', 1)
+
+
+def test_unknown_pause_is_left_out(game):
+    context = last(game("table.insert(ActiveScreenOrder, 'Codex')", 1), "context")
+    assert context["screen"] == "Codex" and "paused" not in context, context
+    game("ActiveScreenOrder = {}", 1)
+
+
+def test_another_language(game):
+    messages = game("GetLanguage = function() return 'fr' end GetDisplayName = function(a) return 'Le ' .. a.Text end", 8)
+    rules = last(messages, "rules")
+    assert rules and rules["traits"]["ZeusA"]["name"] == "Le ZeusA", messages
+    assert last(messages, "gods")["gods"]["Zeus"]["name"] == "Le ZeusUpgrade"
+    assert last(game("", 12), "rules") is None, "read once per language"
+
+
+def test_slow_reader_gets_every_line_in_order(game):
+    game("", 4)
+    # Now and then a little is taken, so that lines are added while others still wait.
+    game.load("test", "BUDGET = 0 frames(9) for _ = 1, 6 do BUDGET = 90 frames(4.1) end BUDGET = nil")
+    got = [m["seq"] for m in game("", 5) if m["t"] == "beat"]
+    assert len(got) >= 15 and got == list(range(got[0], got[0] + len(got))), got
 
 
 def test_reconnect_repeats_everything(game):

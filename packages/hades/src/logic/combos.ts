@@ -35,7 +35,9 @@ function describe(build: Build, id: string, from: Goal["from"], combo?: Combo): 
   const p = build.progress(id);
   if (!p) return undefined;
   const wanted = combo?.goal === id ? combo.get : [];
-  let next = true;
+  // The guide's own pick first, then a god already met in this run. The picks go together: never two for one slot.
+  const picks = build.fill(p, id, (o) => (wanted.includes(o) ? 2 : build.godsOf(o).some((g) => build.run.gods.includes(g)) ? 1 : 0)) ?? [];
+  let empty = 0;
   const useful: string[] = [];
   const steps = p.needs
     .map((need): Step => {
@@ -43,11 +45,10 @@ function describe(build: Build, id: string, from: Goal["from"], combo?: Combo): 
       const known = need.options.filter((o) => build.isKnown(o));
       const open = known.filter((o) => build.isOpen(o));
       const options = open.length ? open : known;
-      // The guide's own pick first, then a god already met in this run.
-      const best = options.find((o) => wanted.includes(o)) ?? options.find((o) => build.godsOf(o).some((g) => build.run.gods.includes(g))) ?? options[0] ?? "";
+      const best = picks[empty] ?? options[0] ?? "";
       useful.push(...options);
-      const status = next ? "next" : "later";
-      next = false;
+      const status = empty === 0 ? "next" : "later";
+      empty++;
       return { id: best, status, instead: options.filter((o) => o !== best) };
     })
     // One held boon can fill two places at once: it is shown once.

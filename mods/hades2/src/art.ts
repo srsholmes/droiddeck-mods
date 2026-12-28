@@ -2,6 +2,7 @@ import type { ArtPlan } from "@mods/hades";
 
 const PACKAGES = "Content/Packages/1080p";
 const GUI = String.raw`GUI\Screens`;
+const RESOURCES = String.raw`Items\Resources`;
 const RARITIES = ["common", "rare", "epic", "heroic", "legendary", "duo"];
 const known = (rarity: string | undefined) => (rarity && RARITIES.includes(rarity.toLowerCase()) ? rarity.toLowerCase() : "common");
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
@@ -23,7 +24,16 @@ export const art: ArtPlan = {
     [/^GUI\\Screens\\VictoryScreen(Underworld|Surface)\\VictoryScreen/, { max: 1600 }],
     [/^GUI\\HUD\\HealthBar_1upMel$/, { max: 96 }],
     [/^GUI\\Icons\\(Currency_Big|Element_(Air|Fire|Water|Earth|Aether))$/, { max: 128 }],
-    [/^Items\\Loot\\(\w+_Preview|WeaponUpgrade|StackUpgrade|MaxManaDrop|PreviewOnly\\(Shop|Story|ChaosGate))$/, { max: 420 }],
+    [/^Items\\Loot\\((Boon\\)?\w+_Preview|WeaponUpgrade|StackUpgrade|MaxManaDrop|PreviewOnly\\(Shop|Story|ChaosGate))$/, { max: 420 }],
+    [
+      /^Items\\Loot\\(PreviewOnly\\ClockworkCountdown\d|TalentDrop(Minor)?\\TalentDrop(Minor)?0001|EmptyMaxHealth|ArmorBoost|HealthItem01|PomSlice)$/,
+      { max: 420 },
+    ],
+    [/^Items\\Loot\\(ElementalEssence|Essence(Air|Earth|Fire|Water))$/, { max: 420 }],
+    [
+      /^Items\\Resources\\(Common\\(MetaCurrency|MetaCardPointsCommon|MemPointsCommon)|Other\\(GiftDrop|GemPoints|Mixer5Common)|Boss\\Mixer[A-Z]Boss)$/,
+      { max: 420 },
+    ],
     [/^Portraits\\Codex\\CodexPortrait_\w+$/, { max: 500 }],
   ],
   frame: (rarity) => `${GUI}\\BoonIconFrames\\${known(rarity)}`,
@@ -51,6 +61,29 @@ export const art: ArtPlan = {
     HermesUpgrade: String.raw`Items\Loot\Boon\HermesUpgrade_Preview`,
     Shop: String.raw`Items\Loot\PreviewOnly\Shop`,
     Story: String.raw`Items\Loot\PreviewOnly\Story`,
+    TrialUpgrade: String.raw`Items\Loot\PreviewOnly\ChaosGate`,
+    MaxHealthDropSmall: String.raw`Items\Loot\MaxHealthDrop_Preview`,
+    EmptyMaxHealthSmallDrop: String.raw`Items\Loot\EmptyMaxHealth`,
+    MaxManaDropSmall: String.raw`Items\Loot\MaxManaDrop_Preview`,
+    RoomMoneyTinyDrop: String.raw`Items\Loot\MoneyDrop_Preview`,
+    ArmorBoost: String.raw`Items\Loot\ArmorBoost`,
+    RoomRewardHealDrop: String.raw`Items\Loot\HealthItem01`,
+    StoreRewardRandomStack: String.raw`Items\Loot\PomSlice`,
+    TalentDrop: String.raw`Items\Loot\TalentDrop\TalentDrop0001`,
+    TalentBigDrop: String.raw`Items\Loot\TalentDrop\TalentDrop0001`,
+    MinorTalentDrop: String.raw`Items\Loot\TalentDropMinor\TalentDropMinor0001`,
+    ElementalBoost: String.raw`Items\Loot\ElementalEssence`,
+    ...Object.fromEntries(["Air", "Earth", "Fire", "Water"].map((el) => [`${el}Boost`, `Items\\Loot\\Essence${el}`])),
+    GiftDrop: `${RESOURCES}\\Other\\GiftDrop`,
+    MetaCurrencyDrop: `${RESOURCES}\\Common\\MetaCurrency`,
+    MetaCurrencyBigDrop: `${RESOURCES}\\Common\\MetaCurrency`,
+    MetaCardPointsCommonDrop: `${RESOURCES}\\Common\\MetaCardPointsCommon`,
+    MetaCardPointsCommonBigDrop: `${RESOURCES}\\Common\\MetaCardPointsCommon`,
+    MemPointsCommonDrop: `${RESOURCES}\\Common\\MemPointsCommon`,
+    GemPointsBigDrop: `${RESOURCES}\\Other\\GemPoints`,
+    Mixer5CommonDrop: `${RESOURCES}\\Other\\Mixer5Common`,
+    ...Object.fromEntries([..."FGHINOPQ"].map((biome) => [`Mixer${biome}BossDrop`, `${RESOURCES}\\Boss\\Mixer${biome}Boss`])),
+    ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((n) => [`ClockworkCountdown${n}`, `Items\\Loot\\PreviewOnly\\ClockworkCountdown${n}`])),
   },
   slab: (rarity) => `${GUI}\\BoonSelect\\BoonSlot_${capital(known(rarity))}`,
   backdrop: (_view, biome) => {

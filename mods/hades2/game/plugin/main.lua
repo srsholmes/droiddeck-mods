@@ -1,7 +1,7 @@
 -- Hades II companion for DroidDeck: sends what is happening in the run to the page on the bottom screen.
 -- It only reads the game's tables. Messages: packages/hades/src/protocol.ts in the companion's repository. MIT licence.
 
-local VERSION = "0.1.1"
+local VERSION = "0.1.3"
 local TESTED_BUILD = "25481925" -- Steam build the field names were read from
 local HOST, PORT = "127.0.0.1", tonumber(os.getenv("DROIDDECK_COMPANION_PORT") or "") or 27452
 local TOKEN = os.getenv("DROIDDECK_COMPANION_TOKEN")
@@ -123,7 +123,7 @@ end
 -- ------------------------------------------------------------------ the link
 -- Never blocks. A line that was only partly accepted is always finished before anything newer goes out.
 local conn, connecting, connectedAt, retryAt = nil, nil, 0, 0
-local pending, offset, queue, queueAt = nil, 0, {}, 1
+local pending, offset, queue, queueAt, queueEnd = nil, 0, {}, 1, 0
 local rulesReady = false
 local connects, refused = 0, false
 
@@ -136,11 +136,12 @@ local function drop(wait)
 		log("nobody listens on port " .. PORT .. " yet, trying again every 2 seconds")
 	end
 	if connecting then pcall(connecting.close, connecting) end
-	conn, connecting, pending, offset, queue, queueAt = nil, nil, nil, 0, {}, 1
+	conn, connecting, pending, offset, queue, queueAt, queueEnd = nil, nil, nil, 0, {}, 1, 0
 	retryAt = now() + (wait or 2)
 end
 
-local function push(text) queue[#queue + 1] = text end
+-- The end is counted: sent lines leave holes at the front, and # cannot be trusted with those.
+local function push(text) queueEnd = queueEnd + 1; queue[queueEnd] = text end
 
 local function onConnected()
 	conn, connecting = connecting, nil
@@ -174,11 +175,10 @@ local function connect(t)
 end
 
 local function nextLine()
-	local text = queue[queueAt]
-	if text then
+	if queueAt <= queueEnd then
+		local text = queue[queueAt]
 		queue[queueAt] = nil
 		queueAt = queueAt + 1
-		if queueAt > #queue and next(queue) == nil then queue, queueAt = {}, 1 end
 		return text
 	end
 	for _, topic in ipairs(TOPICS) do
@@ -295,8 +295,15 @@ end
 -- their keys here; what is in them is read step by step.
 local function keysOf(t) local out = {} for k in pairs(t) do out[#out + 1] = k end return out end
 
+local function language()
+	local ok, code = pcall(G().GetLanguage, {})
+	return ok and type(code) == "string" and code or nil
+end
+
+local namesFor -- the language the names were read in
 local function startRules()
 	local g = G()
+	namesFor, names = language(), {}
 	local info = g.ScreenData and g.ScreenData.BoonInfo
 	if not info or not info.TraitDictionary or not g.TraitRequirements or not g.LootData or not next(g.TraitRequirements) then return false end
 	rulesWork = { step = "gods", at = 1, loots = keysOf(info.TraitDictionary), needs = keysOf(g.TraitRequirements), dictionary = info.TraitDictionary,
@@ -373,8 +380,9 @@ local function buildRules()
 	end
 end
 
--- The player can meet a god in the middle of a session.
+-- The player can meet a god in the middle of a session, or choose another language: then every name is read again.
 local function refreshGods()
+	if rulesReady and language() ~= namesFor then rulesReady = false; return end
 	if rulesReady then publish("gods", { gods = godsPart() }) end
 end
 
@@ -392,7 +400,7 @@ local function readContext()
 	local g = G()
 	local where = inHub() and "house" or inRun() and "run" or "menu"
 	local screen = g.ActiveScreenOrder and g.ActiveScreenOrder[#g.ActiveScreenOrder]
-	publish("context", { where = where, paused = false, screen = type(screen) == "string" and screen or nil })
+	publish("context", { where = where, screen = type(screen) == "string" and screen or nil })
 end
 
 local function held(t)
@@ -523,7 +531,8 @@ local function reward(kind, loot, room)
 		return { reward = kind, god = godKey(e.LootAName), name = name(e.LootAName) },
 			e.LootBName and { reward = "Boon", god = godKey(e.LootBName), name = name(e.LootBName) } or nil
 	end
-	return { reward = kind, name = name(kind) }
+	-- Resources only have a text without the "Drop" of what lies on the floor.
+	return { reward = kind, name = name(kind) or type(kind) == "string" and (name((kind:gsub("Drop$", ""))) or name((kind:gsub("BigDrop$", "")))) or nil }
 end
 
 local function readExit(id, door, hideAll)
@@ -536,7 +545,11 @@ local function readExit(id, door, hideAll)
 	local here = g.RoomData and g.RoomData[g.CurrentRun.CurrentRoom.Name]
 	-- In Ephyra the way back and the side rooms are plain doors: no preview, but no question mark either.
 	local way = (where == "N_Hub" or door.ReturnToPreviousRoomName == "N_Hub") and "city" or door.ReturnToPreviousRoom and "back" or where:match("^N_Sub") and "side" or nil
-	if way == "city" or way == "back" then
+	if where:match("^Chaos_") then
+		-- The gate shows no reward, but it looks like no other and always leads to Chaos.
+		exit.kind, exit.reward, exit.name = "chaos", "TrialUpgrade", name("TrialUpgrade")
+		exit.god = godMet("TrialUpgrade") and godKey("TrialUpgrade") or nil
+	elseif way == "city" or way == "back" then
 		exit.kind = way
 	elseif way and (door.HideRewardPreview or room.HideRewardPreview) then
 		exit.kind = way
@@ -546,6 +559,10 @@ local function readExit(id, door, hideAll)
 		exit.kind = exit.kind or "exit"
 	elseif override == "ShopPreview" then
 		exit.kind = "shop"
+	elseif override and tostring(override):match("^ClockworkCountdown%d$") then
+		exit.reward = override -- Tartarus: how many such doors are left before the boss
+	elseif override == "HadesLockIcon" then
+		exit.kind, exit.name = "exit", name("Biome" .. tostring(room.RoomSetName))
 	elseif override or room.NextRoomSet then
 		exit.name = type(room.NextRoomSet) == "table" and type(room.NextRoomSet[1]) == "string" and name("Biome" .. room.NextRoomSet[1]) or nil
 		if not exit.kind and (not override or tostring(override):match("^Exit")) then exit.kind = "exit" end
@@ -599,6 +616,51 @@ local function readDoors()
 	publish("doors", { exits = exits, me = me })
 end
 
+-- What a curse does, in our own few words after the game's; the numbers are the ones on the button.
+local function each(move, key, what)
+	return function(d) return d[key] and "Each " .. move .. " costs " .. whole(d[key]) .. " " .. what end
+end
+local CURSES = {
+	ChaosNoMoneyCurse = function() return "No gold" end,
+	ChaosHealthCurse = function(d) return d.TooltipHealthCurse and whole(math.abs(d.TooltipHealthCurse)) .. " less max health" end,
+	ChaosHiddenRoomRewardCurse = function() return "Doors hide their rewards" end,
+	ChaosDamageCurse = function(d) return d.TooltipDamageCurse and "You take " .. whole(d.TooltipDamageCurse) .. "% more damage" end,
+	ChaosPrimaryAttackCurse = each("Attack", "TooltipDamage", "health"),
+	ChaosSecondaryAttackCurse = each("Special", "TooltipDamage", "health"),
+	ChaosCastCurse = each("Cast", "TooltipDamage", "health"),
+	ChaosExAttackCurse = each("Omega move", "TooltipDamage", "health"),
+	ChaosDashCurse = each("Dash", "TooltipDrain", "magick"),
+	ChaosManaFocusCurse = function() return "Magick refills only between rooms" end,
+	ChaosDeathWeaponCurse = function() return "Slain foes throw a bomb" end,
+	ChaosSpeedCurse = function(d) return d.TooltipSpeedPenalty and "You move " .. whole(math.abs(d.TooltipSpeedPenalty)) .. "% slower" end,
+	ChaosStunCurse = function(d) return d.Duration and string.format("Each hit stuns you for %.1f s", d.Duration) end,
+	ChaosMetaUpgradeCurse = function() return "Your Arcana Cards do nothing" end,
+	-- These say themselves how long they last.
+	ChaosCommonCurse = function(_, n) return n and "Your next " .. n .. " god boons are Common", true end,
+	ChaosRestrictBoonCurse = function(_, n) return n and "One choice fewer in your next " .. n .. " god boons", true end,
+	ChaosTimeCurse = function(d, n)
+		return n and d.Duration and d.Damage and "Clear " .. n .. " encounters in " .. whole(d.Duration) .. " s or take " .. whole(d.Damage) .. " damage", true
+	end,
+}
+-- `data` is what the game put behind the button: for Chaos the curse, with its numbers rolled.
+local function curseText(id, data)
+	if not CURSES[id] or type(data) ~= "table" or data.Name ~= id then return nil end
+	local n = type(data.RemainingUses) == "number" and whole(data.RemainingUses) or nil
+	local effect, complete = CURSES[id](type(data.ExtractData) == "table" and data.ExtractData or {}, n)
+	if not effect or complete or not n then return effect or nil end
+	return effect .. " for " .. n .. (data.UsesAsRooms and " room" or " encounter") .. (n == 1 and "" or "s")
+end
+
+-- Rerolls left, when this offer can be rerolled: the rule for the button in the game's UpgradeChoiceLogic.lua.
+local function rerolls(source)
+	local g, run = G(), G().CurrentRun
+	if not g.HeroHasTrait or not g.HeroHasTrait("PanelRerollMetaUpgrade") or source.BlockReroll then return nil end
+	local cost = (g.RerollCosts or {})[source.Name == "WeaponUpgrade" and "Hammer" or "Boon"] or -1
+	if cost <= 0 then return nil end
+	cost = cost + ((run.CurrentRoom.SpentRerolls or {})[source.ObjectId] or 0)
+	return (run.NumRerolls or 0) >= cost and whole(run.NumRerolls) or nil
+end
+
 local KINDS = { WeaponUpgrade = "hammer", StackUpgrade = "pom", TrialUpgrade = "chaos" }
 local function readOffer()
 	local g = G()
@@ -625,12 +687,19 @@ local function readOffer()
 			row.level = row.oldLevel and row.oldLevel + (source.StackNum or 1) or nil
 		end
 		if o.Type == "TransformingTrait" and o.SecondaryItemName then
-			row.curse, row.curseName = o.SecondaryItemName, name(o.SecondaryItemName)
+			local curse = o.SecondaryItemName
+			row.curse, row.curseName = curse, name(curse)
+			local ok, text = pcall(curseText, curse, screen.UpgradeButtons[i] and screen.UpgradeButtons[i].Data)
+			row.curseText = ok and text or nil
+			-- The game draws the curse's picture and has a name for every pair.
+			local drawn = g.TraitData[curse] and g.TraitData[curse].Icon
+			row.icon = type(drawn) == "string" and drawn or row.icon
+			row.name = name("ChaosCombo_" .. curse .. "_" .. o.ItemName) or row.name
 		end
 		out[#out + 1] = row
 	end
 	local kind = source.StackOnly and "pom" or KINDS[source.Name] or (source.GodLoot or source.Name == "HermesUpgrade") and "boon" or "other"
-	publish("offer", { open = true, source = source.Name, kind = kind, god = godKey(source.Name), name = name(source.Name), options = out, rerolls = whole(g.CurrentRun.NumRerolls) })
+	publish("offer", { open = true, source = source.Name, kind = kind, god = godKey(source.Name), name = name(source.Name), options = out, rerolls = rerolls(source) })
 end
 
 -- Health marks of the part of the fight the boss is in. A stage with NewMaxHealth starts a new full bar.
@@ -653,8 +722,44 @@ local function marksOf(e)
 	return parts[active], active, #parts
 end
 
+-- Some fights have one health bar for everybody in them: Scylla and her band, Charybdis and its arms. The page shows that
+-- same bar, not the health of each. Returns nil in every other fight.
+local function groupBoss(run)
+	local g, encounter = G(), run.CurrentRoom.Encounter
+	if type(encounter) ~= "table" or not encounter.UseGroupHealthBar or type(encounter.GroupHealthBarTypes) ~= "table" then return nil end
+	local out = L()
+	local max, health, immune = encounter.GroupMaxHealth or 0, 0, true
+	for _, id in pairs(encounter.HealthBarUnitIds or {}) do
+		local e = (g.ActiveEnemies or {})[id]
+		if e then
+			health = health + math.max(0, e.Health or 0)
+			if not e.IsDead and (type(e.InvulnerableFlags) ~= "table" or next(e.InvulnerableFlags) == nil) then immune = false end
+		end
+	end
+	if max <= 0 or health <= 0 then return out end
+	-- The fight changes at shares of the whole bar. Each kind of enemy has its own list of them.
+	local marks, seen = L(), {}
+	for _, kind in ipairs(encounter.GroupHealthBarTypes) do
+		local stages = ((g.EnemyData or {})[kind] or {}).AIStages
+		for _, s in ipairs(type(stages) == "table" and stages or {}) do
+			local x = (s.AIData or {}).AIEndGroupHealthThreshold
+			if type(x) == "number" and x > 0.02 and x < 1 and not seen[x] then seen[x] = true; marks[#marks + 1] = x end
+		end
+	end
+	sort(marks, function(a, b) return a > b end)
+	local first = encounter.GroupHealthBarTypes[1]
+	local title = ((g.EncounterData or {})[encounter.Name] or encounter).HealthBarTextId
+	out[1] = {
+		id = first, name = name(title or "") or name(first), short = name(first), hp = whole(health), maxHp = whole(max),
+		frac = floor(math.min(1, health / max) * 1000 + 0.5) / 1000, marks = marks, immune = immune or nil,
+	}
+	return out
+end
+
 local function readBoss()
 	local g, list = G(), {}
+	local group = inRun() and groupBoss(inRun())
+	if group then publish("boss", { list = group }); return end
 	if inRun() then
 		for _, e in pairs(g.ActiveEnemies or {}) do
 			if type(e) == "table" and e.UseBossHealthBar and not e.HideHealthBar and not e.IsDead and (e.Health or 0) > 0 and (e.MaxHealth or 0) > 0 then list[#list + 1] = e end
@@ -683,7 +788,7 @@ end
 local JOBS = {
 	{ name = "rules", every = 0, run = buildRules, when = function() return not rulesReady end },
 	{ name = "offer", every = 0.1, run = readOffer },
-	{ name = "boss", every = 0.25, run = readBoss },
+	{ name = "boss", every = 0.5, run = readBoss },
 	{ name = "doors", every = 0.5, run = readDoors },
 	{ name = "context", every = 0.5, run = readContext },
 	{ name = "run", every = 0.5, run = readRun },
@@ -720,7 +825,7 @@ local function step(t)
 	if t - lastBeat >= 2 then
 		lastBeat = t
 		if peerClosed() then drop(1); timed("connection check", t); return end
-		if queueAt + 40 > #queue then push(line("beat", {})) end
+		if queueEnd - queueAt < 40 then push(line("beat", {})) end
 		t = timed("connection check", t)
 	end
 	if state == "ok" and G().TraitData then

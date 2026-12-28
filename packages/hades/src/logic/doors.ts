@@ -17,6 +17,7 @@ export interface DoorVerdict {
   score: number;
 }
 
+const ELEMENT = "For boons that count elements";
 /** Plain words for rewards, by the game's own ids. Any other reward keeps the name the game sends. */
 const REWARDS: Record<string, { title?: string; text?: string } | undefined> = {
   WeaponUpgrade: { title: "Hammer", text: "Changes your weapon" },
@@ -26,15 +27,36 @@ const REWARDS: Record<string, { title?: string; text?: string } | undefined> = {
   MaxHealthDrop: { title: "Max health", text: "For this run" },
   RoomRewardMaxHealthDrop: { title: "Max health", text: "For this run" },
   MaxHealthDropBig: { title: "Max health", text: "A big one" },
-  MaxManaDrop: { title: "Max magick" },
+  MaxHealthDropSmall: { title: "Max health", text: "A little" },
+  EmptyMaxHealthSmallDrop: { title: "Max health", text: "A little, without healing" },
+  MaxManaDrop: { title: "Max magick", text: "For this run" },
   MaxManaDropBig: { title: "Max magick", text: "A big one" },
-  RoomMoneyDrop: { title: "Gold" },
+  MaxManaDropSmall: { title: "Max magick", text: "A little" },
+  ArmorBoost: { title: "Armor", text: "Takes hits before your health" },
+  RoomRewardHealDrop: { title: "Food", text: "Heals you" },
+  RoomMoneyTinyDrop: { title: "Gold", text: "A little" },
+  RoomMoneyDrop: { title: "Gold", text: "For Charon's shop" },
   RoomMoneyBigDrop: { title: "Gold", text: "A lot of it" },
   RoomMoneyTripleDrop: { title: "Gold", text: "A lot of it" },
   RoomRewardMoneyDrop: { title: "Obols", text: "For Charon's shop" },
   SpellDrop: { title: "Selene", text: "A Hex" },
-  TalentDrop: { title: "Hex upgrade" },
-  MinorTalentDrop: { title: "Hex upgrade" },
+  TalentDrop: { title: "Hex upgrade", text: "Several for your Hex" },
+  MinorTalentDrop: { title: "Hex upgrade", text: "A small one" },
+  TalentBigDrop: { title: "Hex upgrade", text: "A big one" },
+  StoreRewardRandomStack: { title: "Pom slice", text: "Levels up a random boon" },
+  AirBoost: { title: "Air", text: ELEMENT },
+  EarthBoost: { title: "Earth", text: ELEMENT },
+  FireBoost: { title: "Fire", text: ELEMENT },
+  WaterBoost: { title: "Water", text: ELEMENT },
+  ElementalBoost: { title: "Elements", text: ELEMENT },
+  MetaCurrencyDrop: { title: "Bones", text: "To trade for resources" },
+  MetaCurrencyBigDrop: { title: "Bones", text: "A lot, to trade for resources" },
+  MetaCardPointsCommonDrop: { title: "Ashes", text: "For new Arcana Cards" },
+  MetaCardPointsCommonBigDrop: { title: "Ashes", text: "A lot, for new Arcana Cards" },
+  MemPointsCommonDrop: { title: "Psyche", text: "To use more Arcana Cards" },
+  ...Object.fromEntries(
+    [0, 1, 2, 3, 4, 5, 6].map((n) => [`ClockworkCountdown${n}`, { title: "Toward the boss", text: n > 1 ? `${n} to go` : "The last one" }]),
+  ),
   HermesUpgrade: { title: "Hermes", text: "Speed boons" },
   TrialUpgrade: { title: "Chaos", text: "Costs health. A curse first, then a boon" },
   Devotion: { text: "Pick one, the other attacks" },

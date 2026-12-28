@@ -41,11 +41,43 @@ ActiveScreens.UpgradeChoice, ActiveScreenOrder[1] = nil, nil
 local strike = trait("ZeusWeaponBoon", "Rare")
 table.insert(CurrentRun.Hero.Traits, strike); CurrentRun.Hero.TraitDictionary.ZeusWeaponBoon = { strike }
 frames(2)
+-- Every curse Chaos can give, with the numbers the game's own code works out, on a run that can reroll.
+CurrentRun.Hero.TraitDictionary.PanelRerollMetaUpgrade = { {} }
+CurrentRun.Hero.HeroTraitValuesCache = {}
+RandomFloat, RandomInt = function(a, b) return (a + b) / 2 end, function(a, b) return math.floor((a + b) / 2) end
+local chaos = DeepCopyTable(LootData.TrialUpgrade)
+chaos.Name, chaos.ObjectId = "TrialUpgrade", 77
+for _, id in ipairs(LootData.TrialUpgrade.TemporaryTraits) do
+	local data = GetProcessedTraitData({ Unit = CurrentRun.Hero, TraitName = id, Rarity = "Common" })
+	SetTraitTextData(data)
+	chaos.UpgradeOptions = { { Type = "TransformingTrait", ItemName = "ChaosWeaponBlessing", SecondaryItemName = id, Rarity = "Common" } }
+	screen = { Name = "UpgradeChoice", Source = chaos, UpgradeButtons = { { Data = data } } }
+	ScreenAnchors.ChoiceScreen, ActiveScreens.UpgradeChoice = screen, screen
+	frames(0.3)
+end
+ScreenAnchors.ChoiceScreen, ActiveScreens.UpgradeChoice, CurrentRun.Hero.TraitDictionary.PanelRerollMetaUpgrade = nil, nil, nil
 CurrentRun.CurrentRoom = { Name = "F_Boss01", RoomSetName = "F", Encounter = {} }
 local boss = DeepCopyTable(EnemyData.Hecate)
 boss.Name, boss.Health, boss.ObjectId, boss.AIStageActive = "Hecate", boss.MaxHealth, 99, 1
 ActiveEnemies = { [99] = boss, [5] = { Name = "Wisp", Health = 10, MaxHealth = 10 } }
 frames(2)
 boss.Health, boss.AIStageActive = 2904, 3
+frames(2)
+-- Scylla and her band share one bar.
+local fight = DeepCopyTable(EncounterData.BossScylla01)
+fight.Name, fight.HealthBarUnitIds = "BossScylla01", {}
+ActiveEnemies = {}
+CurrentRun.CurrentRoom = { Name = "G_Boss01", RoomSetName = "G", Encounter = fight }
+function GetIdsByType() return { 1, 2, 3 } end
+for i, who in ipairs(fight.GroupHealthBarTypes) do
+	local unit = DeepCopyTable(EnemyData[who])
+	unit.Name, unit.Health, unit.ObjectId = who, unit.MaxHealth, i
+	ActiveEnemies[i] = unit
+end
+local later = thread
+thread = function() end
+SetupGroupHealthBar(fight)
+thread = later
+ActiveEnemies[2].Health = 100
 frames(2)
 for _, l in ipairs(LOGS) do print(l) end

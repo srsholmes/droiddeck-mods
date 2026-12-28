@@ -1,4 +1,4 @@
-import { checks, road, type Player } from "@mods/gta-de";
+import { checks, lastOutside, road, type Memory, type Player } from "@mods/gta-de";
 import { AssetsProvider, useSwitch } from "@mods/gta-de/react";
 import { useRef, useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
@@ -26,8 +26,8 @@ export function App() {
   const [tab, setTab] = useState<TabKey>(first in TABS ? (first as TabKey) : "map");
   const [near, setNear] = useSwitch("gta-vc.nearest-package");
   const [places, setPlaces] = useSwitch("gta-vc.packages-on-map");
-  const me = useLastOutside(player);
   const way = road(link, stage, "Vice City");
+  const me = useLastOutside(player, way.live);
   const packages = collect?.groups.find((g) => g.kind === "packages");
 
   const screen = () => {
@@ -45,10 +45,11 @@ export function App() {
         />
       );
     if (tab === "map" && me) return <MapScreen me={me} status={status} blips={blips?.list ?? []} finds={places ? (packages?.items ?? []) : []} road={way} />;
-    if (tab === "tommy" && status) return <TommyScreen status={status} />;
-    if (tab === "left" && collect) return <LeftScreen groups={collect.groups} me={near ? me : undefined} />;
+    if (tab === "tommy" && status && way.live) return <TommyScreen status={status} />;
+    if (tab === "left" && collect && way.live) return <LeftScreen groups={collect.groups} me={near ? me : undefined} />;
     // started inside a building: nothing to put on the map yet
     if (player?.inside && way.live) return <WaitScreen road={{ ...way, title: "You are inside", text: "The map comes as soon as you step outside." }} />;
+    if (way.live) return <WaitScreen road={{ ...way, title: "Nothing here yet", text: "Setup shows what can be read from the game." }} />;
     return <WaitScreen road={way} />;
   };
   return (
@@ -61,10 +62,8 @@ export function App() {
   );
 }
 
-/** Inside a building the game's place is not on the map: the last one outside stays. */
-function useLastOutside(player: Player | undefined): Player | undefined {
-  const outside = useRef<Player>(undefined);
-  if (!player) return (outside.current = undefined);
-  if (!player.inside) return (outside.current = player);
-  return outside.current && { ...outside.current, inside: true };
+function useLastOutside(player: Player | undefined, live: boolean): Player | undefined {
+  const memory = useRef<Memory>({});
+  memory.current = lastOutside(memory.current, player, live);
+  return memory.current.show;
 }

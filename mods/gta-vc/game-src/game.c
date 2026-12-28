@@ -4,7 +4,7 @@
  * signatures.json holds the proof of each, docs/plan.md the layouts. */
 #include "gta_de.h"
 
-static const char *const WATCH[] = { "PlayGTAViceCity.exe", "Rockstar-Games-Launcher.exe", "Launcher.exe", "LauncherPatcher.exe", "RockstarService.exe",
+static const char *const WATCH[] = { "PlayGTAViceCity.exe", "Rockstar-Games-Launcher.exe", "Launcher.exe", "LauncherPatcher.exe", "-RockstarService.exe",
                                      "RockstarErrorHandler.exe", "SocialClubHelper.exe", "ViceCity.exe", NULL };
 
 /* The totals are used when the game's own number can't be read. */

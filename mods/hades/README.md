@@ -4,6 +4,12 @@ Which door, which boon, what you are building towards, and what the boss does, o
 
 **Status: 0.1.5, tested on a Mac only.** 0.1.3 was tested on the Thor. What changed since is new there: boss health near full or empty, the last two bosses named before their fight, and how the game's pictures are unpacked. In the test of 0.1.2, the boon list, boons, health, Obols, Death Defiances, doors, hammer and Chaos offers, dying, giving up a run and the title screen all worked. Turning the companion off left the game's files as they were. Boss tips have not been checked there yet.
 
+## Screenshots
+
+<img src="docs/screenshots/doors.jpg" alt="What each open door can do for your build" width="400">
+<img src="docs/screenshots/run.jpg" alt="The run: your boons and which gods to look for" width="400">
+<img src="docs/screenshots/build.jpg" alt="The recommended combo and the boon to get next" width="400">
+
 ## What it shows
 
 - **Doors:** what each open door can do for your build.
@@ -19,8 +25,18 @@ DroidDeck with bottom-screen companions, and Hades from Steam (app 1145360), Win
 ## Install
 
 1. **Back up your saves**: DroidDeck, Hades' settings, **Game saves**, export.
-2. Copy `hades-0.1.5.ddcompanion` to `Download/DroidDeck/Companions` and import it under **All companions**.
-3. Choose it in Hades' settings, **Bottom-screen companion**, and start the game.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- hades
+   ```
+
+   No terminal? Download [hades.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/hades.ddcompanion) on the handheld.
+
+3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Hades.
+4. Start the game.
+
+To update, do steps 2 and 3 again.
 
 First time: follow [docs/device-test.md](docs/device-test.md).
 

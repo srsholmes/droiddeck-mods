@@ -1,0 +1,6 @@
+@import "@mods/ui/base.css";
+
+/* The game's look: colours as "r g b", and bundled fonts. */
+:root {
+  --accent: 226 168 74;
+}

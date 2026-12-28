@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "celeste",
+  "name": "Celeste",
+  "version": "0.1.0",
+  "author": "you",
+  "description": "What the page shows, in one sentence.",
+  "games": [{ "steam": 504230 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27479", "framing": "lines", "token": true },
+  "install": { "files": [{ "from": "game/mods/celeste-companion", "to": "mods/celeste-companion" }] },
+  "permissions": []
+}

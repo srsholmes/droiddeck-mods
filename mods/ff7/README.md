@@ -2,7 +2,7 @@
 
 A second screen for FINAL FANTASY VII on the AYN Thor, in DroidDeck.
 
-**Status: 0.1.5. Runs on the Thor since 28 December 2026:** up to version 0.1.4 it started through 7th Heaven and showed the map, the world map and Status. In real fights (Devil Ride and two Kalm Fangs, two Custom Sweepers) HP and MP matched the game, the tips were right and every enemy could be tapped. Turning it off removed both files. What is new in 0.1.5 and longer play are not tested on it yet.
+**Status: 0.1.5. Runs on the Thor since 28 December 2026:** it started through 7th Heaven and showed the map, the world map and Status. In real fights (Devil Ride and two Kalm Fangs, two Custom Sweepers) HP and MP matched the game, the tips were right and every enemy could be tapped. Turning it off removed both files. The word Limit shows for whoever has a full bar and goes away once it is used. Longer play and boss fights are not tested on it yet.
 
 ## What it shows
 

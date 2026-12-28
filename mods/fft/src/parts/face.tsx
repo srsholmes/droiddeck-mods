@@ -7,7 +7,7 @@ export function Face({ of, name, size, side }: { of: Unit | Member; name: string
   return (
     <span
       className={`face block ${size > 100 ? "face-large" : ""}`}
-      style={{ width: size, height: size, ...(picture && { backgroundImage: `url(${picture})`, backgroundPosition: "50% 0" }) }}
+      style={{ width: size, height: size, ...(picture && { backgroundImage: `url(${picture})`, backgroundPosition: "50% 45%" }) }}
     >
       {!picture && (
         <b
@@ -21,7 +21,11 @@ export function Face({ of, name, size, side }: { of: Unit | Member; name: string
       {side && (
         /* friend and foe differ in shape too, not in colour alone */
         <svg aria-hidden viewBox="0 0 48 48" className="absolute inset-0 z-[1]">
-          <path d={side === "ally" ? "M3 40H45V45H3Z" : "M3 41L8 36L13 41L18 36L24 41L30 36L35 41L40 36L45 41V45H3Z"} fill={side === "ally" ? "#5f8fd0" : "#b9483a"} stroke="#120c08" />
+          <path
+            d={side === "ally" ? "M3 40H45V45H3Z" : "M3 41L8 36L13 41L18 36L24 41L30 36L35 41L40 36L45 41V45H3Z"}
+            fill={side === "ally" ? "#5f8fd0" : "#b9483a"}
+            stroke="#120c08"
+          />
         </svg>
       )}
     </span>

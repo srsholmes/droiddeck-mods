@@ -14,7 +14,10 @@ const TABS = [
 
 export function Rail({ open, onTap }: { open: Tab; onTap: (tab: Tab) => void }) {
   return (
-    <nav aria-label="Pages" className="relative z-10 flex w-16 shrink-0 flex-col justify-center gap-1 self-stretch py-2 portrait:h-16 portrait:w-full portrait:flex-row portrait:px-1 portrait:py-0">
+    <nav
+      aria-label="Pages"
+      className="relative z-10 flex w-16 shrink-0 flex-col justify-center gap-1 self-stretch py-2 portrait:h-16 portrait:w-full portrait:flex-row portrait:px-1 portrait:py-0"
+    >
       {TABS.map(([tab, word, look]) => (
         <button key={tab} type="button" aria-current={tab === open ? "page" : undefined} onClick={() => onTap(tab)} className={`tab ${look} portrait:flex-row`}>
           <svg aria-hidden width="34" height="34" viewBox="0 0 34 34">

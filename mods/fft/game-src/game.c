@@ -83,8 +83,8 @@ static int rd(uint32_t rva, void *out, uint32_t n) {
 }
 
 /* ------------------------------------------------------------------ topics */
-enum { HELLO, STEPS, PLACE, NAMES, PARTY, BATTLE, NTOPICS };
-static const char *const TOPIC[NTOPICS] = { "hello", "steps", "scene", "names", "party", "battle" };
+enum { HELLO, STEPS, PLACE, PARTY, BATTLE, NTOPICS };
+static const char *const TOPIC[NTOPICS] = { "hello", "steps", "scene", "party", "battle" };
 static struct { char *body; size_t n, cap; uint32_t sent_at; int dirty, sent; } topic[NTOPICS];
 static char session[24];
 static uint32_t seq, last_line;
@@ -124,8 +124,8 @@ static void flush(int fresh) {
 }
 
 /* ------------------------------------------------------------------ what worked so far */
-enum { ATTACHED, BUILD, CREW, FIGHT, WORDS, NSTEPS };
-static const char *const STEP[NSTEPS] = { "attached", "build", "party", "battle", "names" };
+enum { ATTACHED, BUILD, CREW, FIGHT, NSTEPS };
+static const char *const STEP[NSTEPS] = { "attached", "build", "party", "battle" };
 static int step[NSTEPS];                    /* 0 waiting, 1 ok, 2 failed */
 static uint32_t rate_calls, rate_kb, rate_ms;
 static char why_not[NSTEPS][80], why_stopped[80];
@@ -348,29 +348,6 @@ static void phase(void) {                   /* only for the log of the first tes
     if (lines < 200 && rd(PHASE, p, 4) && g32(p) != was) was = g32(p), lines++, plat_log("turn routine: step %u", was);
 }
 
-/* ------------------------------------------------------------------ names, as the unpacking copy left them */
-static void names(void) {
-    static uint32_t looked;
-    static int once;
-    if (step[WORDS] || (once && plat_ms() - looked < 2000)) return;
-    looked = plat_ms(), once = 1;
-    size_t n;
-    char *f = (char *)plat_file("names", &n);
-    if (!f) return;
-    /* {"jobs":...}\n; or !why. The newline is written last */
-    if (n > 3 && n < MAX_LINE / 2 && f[n - 1] == '\n' && f[0] == '{' && f[n - 2] == '}') {
-        Buf b = begin();
-        f[n - 2] = 0;
-        put(&b, "%s", f + 1);
-        set(NAMES, &b);
-        step_to(WORDS, 1, NULL);
-    } else if (n > 2 && f[0] == '!' && f[n - 1] == '\n') {
-        f[n - 1] = 0;
-        step_to(WORDS, 2, f + 1);
-    }
-    free(f);
-}
-
 /* ------------------------------------------------------------------ one look at the game */
 static int fails, slow, stopped;            /* slow: windows in a row with too much reading */
 
@@ -414,9 +391,7 @@ static void new_session(void) {
     snprintf(session, sizeof session, "%x-%d", plat_ms(), ++n);
     forget(PLACE), forget(PARTY), forget(BATTLE);
     for (int i = 0; i < NTOPICS; i++) topic[i].dirty = topic[i].body != NULL, topic[i].sent = 0; /* the page starts from nothing */
-    int words = step[WORDS];
     memset(step, 0, sizeof step), memset(why_not, 0, sizeof why_not), slow_from_now();
-    step[WORDS] = words;
     fails = slow = stopped = fighting = over = crew_n = 0, why_stopped[0] = 0, rate_calls = 0, seen = was_flag = crew_sum = 0;
     steps();
 }
@@ -428,7 +403,7 @@ static int same_build(void) {
     int known = g32(h + 8) == PE_TIMESTAMP && g32(h + 0x50) == PE_IMAGE_SIZE;
     plat_log("game: build stamp %08x, size %08x: %s", g32(h + 8), g32(h + 0x50), known ? "the known one, " BUILD_NAME : "unknown");
     size_t n;
-    uint8_t *exe = plat_file("exe", &n);
+    uint8_t *exe = plat_program(&n);
     if (!exe) { plat_log("find: the program file could not be read"); return 0; }
     int bad = find_check(exe, n);
     free(exe);
@@ -443,6 +418,9 @@ void game_run(void) {
     new_session();
     Buf b = begin();
     put(&b, "\"exporter\":\"" EXPORTER "\",\"build\":\"" BUILD_NAME "\"");
+    int texts = plat_has("data\\enhanced\\0004.en.pac"), pictures = plat_has("data\\enhanced\\0008.pac");
+    if (texts && pictures) put(&b, ",\"archives\":true");
+    else plat_log("archives: English texts %s, pictures %s", texts ? "found" : "missing", pictures ? "found" : "missing");
     set(HELLO, &b);
     if (link_token_missing()) plat_log("link: DroidDeck gave no token; is the companion turned on for this game?");
     stat_at = plat_ms();
@@ -484,7 +462,6 @@ void game_run(void) {
             }
         }
         if (live && !stopped && (int32_t)(now - next) >= 0) next = now + tick(), too_slow();
-        if (live) names();
         rates();
         flush(link == 2);
         plat_sleep(50);

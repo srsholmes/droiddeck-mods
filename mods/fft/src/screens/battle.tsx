@@ -4,13 +4,15 @@ import { called, elements, statusWords, unitName, wears } from "../logic/label.t
 import { lands, type Match } from "../logic/match.ts";
 import { chosen, pickOf, type Pick } from "../logic/pick.ts";
 import { coming, has } from "../logic/turns.ts";
+import { useNames } from "../parts/art.tsx";
 import { Bar } from "../parts/bar.tsx";
 import { Face } from "../parts/face.tsx";
-import type { Fight, Names, Unit } from "../protocol.ts";
+import type { Fight, Unit } from "../protocol.ts";
 
 const MARK: Record<Match, string> = { best: "M2 8L7 3L12 8M2 13L7 8L12 13", good: "M2 10L7 5L12 10", even: "M2 7.5H12", bad: "M2 5L7 10L12 5" };
 
-export function BattleScreen({ fight, names, rail }: { fight: Fight; names: Names | undefined; rail: ReactNode }) {
+export function BattleScreen({ fight, rail }: { fight: Fight; rail: ReactNode }) {
+  const names = useNames();
   const [pick, setPick] = useState<Pick>();
   const mine = measure(fight);
   const list = foes(fight);
@@ -18,46 +20,50 @@ export function BattleScreen({ fight, names, rail }: { fight: Fight; names: Name
   const choose = (u: Unit) => setPick(pickOf(fight, u));
   return (
     <main className="flex h-full flex-col">
-      <TurnLine fight={fight} names={names} onTap={choose} />
+      <TurnLine fight={fight} onTap={choose} />
       <div className="flex min-h-0 flex-1 portrait:flex-col">
         <div className="flex min-h-0 min-w-0 flex-1 portrait:flex-col-reverse portrait:gap-3 portrait:px-1.5">
-        {list.length > 1 && (
-          <nav
-            aria-label="Enemies"
-            className="scroll w-[182px] shrink-0 space-y-2.5 pb-3 pl-1.5 pr-3 pt-2.5 portrait:-mx-1.5 portrait:flex portrait:w-auto portrait:space-x-2.5 portrait:space-y-0 portrait:overflow-x-auto"
-          >
-            {list.map(({ unit: u, match }, i) => {
-              const on = u === unit;
-              return (
-                <button
-                  key={`${u.slot}/${u.who}`}
-                  type="button"
-                  aria-current={on || undefined}
-                  onClick={() => choose(u)}
-                  className={`paper flex h-[60px] w-[164px] shrink-0 items-center gap-[7px] pl-[7px] pr-2 text-left ${on ? "paper-on" : i % 2 ? "paper-row-2" : "paper-row"}`}
-                >
-                  <Face of={u} name={unitName(u, names)} size={48} />
-                  <span className="min-w-0 flex-1">
-                    <b className="block truncate font-extrabold leading-[20px]">{unitName(u, names)}</b>
-                    <Bar label="Health" value={u.hp} max={u.maxHp} />
-                    <span className="flex items-center gap-1 whitespace-nowrap text-[16px] font-bold leading-[21px]">
-                      {match ? (
-                        <>
-                          <Mark match={match} />
-                          {WORD[match]}
-                        </>
-                      ) : (
-                        `HP ${u.hp}`
-                      )}
+          {list.length > 1 && (
+            <nav
+              aria-label="Enemies"
+              className="scroll w-[182px] shrink-0 space-y-2.5 pb-3 pl-1.5 pr-3 pt-2.5 portrait:-mx-1.5 portrait:flex portrait:w-auto portrait:space-x-2.5 portrait:space-y-0 portrait:overflow-x-auto"
+            >
+              {list.map(({ unit: u, match }, i) => {
+                const on = u === unit;
+                return (
+                  <button
+                    key={`${u.slot}/${u.who}`}
+                    type="button"
+                    aria-current={on || undefined}
+                    onClick={() => choose(u)}
+                    className={`paper flex h-[60px] w-[164px] shrink-0 items-center gap-[7px] pl-[7px] pr-2 text-left ${on ? "paper-on" : i % 2 ? "paper-row-2" : "paper-row"}`}
+                  >
+                    <Face of={u} name={unitName(u, names)} size={48} />
+                    <span className="min-w-0 flex-1">
+                      <b className="block truncate font-extrabold leading-[20px]">{unitName(u, names)}</b>
+                      <Bar label="Health" value={u.hp} max={u.maxHp} />
+                      <span className="flex items-center gap-1 whitespace-nowrap text-[16px] font-bold leading-[21px]">
+                        {match ? (
+                          <>
+                            <Mark match={match} />
+                            {WORD[match]}
+                          </>
+                        ) : (
+                          `HP ${u.hp}`
+                        )}
+                      </span>
                     </span>
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
-        )}
-        {list.length < 2 && <span className="w-3 portrait:hidden" />}
-          {unit ? <Sheet key={`${unit.slot}/${unit.who}`} unit={unit} mine={mine} fight={fight} names={names} moved={pick !== undefined} /> : <p className="say title m-auto text-[28px]">No enemy is standing</p>}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+          {list.length < 2 && <span className="w-3 portrait:hidden" />}
+          {unit ? (
+            <Sheet key={`${unit.slot}/${unit.who}`} unit={unit} mine={mine} fight={fight} moved={pick !== undefined} />
+          ) : (
+            <p className="say title m-auto text-[28px]">No enemy is standing</p>
+          )}
         </div>
         {rail}
       </div>
@@ -74,16 +80,26 @@ function Mark({ match }: { match: Match }) {
 }
 
 /** What happens next, turns and spells, as many as fit on one line. */
-function TurnLine({ fight, names, onTap }: { fight: Fight; names: Names | undefined; onTap: (u: Unit) => void }) {
+function TurnLine({ fight, onTap }: { fight: Fight; onTap: (u: Unit) => void }) {
+  const names = useNames();
   const at = (slot: number) => fight.units.find((u) => u.slot === slot)!;
   return (
-    <ol aria-label="What happens next" data-clip className="strip relative z-10 flex h-14 shrink-0 flex-wrap justify-between gap-x-1.5 overflow-hidden px-[7px] pt-1">
+    <ol
+      aria-label="What happens next"
+      data-clip
+      className="strip relative z-10 flex h-14 shrink-0 flex-wrap justify-between gap-x-1.5 overflow-hidden px-[7px] pt-1"
+    >
       {coming(fight.units, fight.acting, 10).map((next, i) => {
         const unit = at(next.slot);
         const now = next.kind === "turn" && next.slot === fight.acting && i === 0;
         return (
           <li key={i} className="h-[60px]">
-            <button type="button" aria-label={`${unitName(unit, names)}, ${now ? "now" : `in ${next.ticks}`}`} onClick={() => onTap(unit)} className="flex h-12 items-center gap-1">
+            <button
+              type="button"
+              aria-label={`${unitName(unit, names)}, ${now ? "now" : `in ${next.ticks}`}`}
+              onClick={() => onTap(unit)}
+              className="flex h-12 items-center gap-1"
+            >
               {next.kind === "turn" ? (
                 <Face of={unit} name={unitName(unit, names)} size={48} side={unit.side} />
               ) : (
@@ -100,7 +116,8 @@ function TurnLine({ fight, names, onTap }: { fight: Fight; names: Names | undefi
   );
 }
 
-function Sheet({ unit, mine, fight, names, moved }: { unit: Unit; mine: Unit | undefined; fight: Fight; names: Names | undefined; moved: boolean }) {
+function Sheet({ unit, mine, fight, moved }: { unit: Unit; mine: Unit | undefined; fight: Fight; moved: boolean }) {
+  const names = useNames();
   const name = unitName(unit, names);
   const job = called({ who: 0xff, job: unit.job }, names);
   const enemy = unit.side === "enemy";
@@ -109,7 +126,12 @@ function Sheet({ unit, mine, fight, names, moved }: { unit: Unit; mine: Unit | u
   const [front, side, back] = (["front", "side", "back"] as const).map((from) => lands(unit, from, by)) as [number, number, number];
   const long = name.length > 8;
   const facts = [
-    ["Now", [unit.casting && `${names?.abilities?.[unit.casting.ability ?? -1] ?? "Spell"} lands in ${unit.casting.ticks}`, ...statusWords(unit.status)].filter(Boolean).join(", ")],
+    [
+      "Now",
+      [unit.casting && `${names?.abilities?.[unit.casting.ability ?? -1] ?? "Spell"} lands in ${unit.casting.ticks}`, ...statusWords(unit.status)]
+        .filter(Boolean)
+        .join(", "),
+    ],
     ["Weak to", elements(unit.weak)],
     ["Takes half from", elements(unit.halves)],
     ["Unhurt by", elements(unit.cancels)],
@@ -117,7 +139,10 @@ function Sheet({ unit, mine, fight, names, moved }: { unit: Unit; mine: Unit | u
     ["Wears", wears(unit, names)],
   ].filter((f): f is [string, string] => Boolean(f[1]));
   return (
-    <section aria-label={name} className={`${moved ? "slides" : ""} paper my-1.5 mr-1.5 flex min-h-0 min-w-0 flex-1 flex-col px-3 pb-2 pt-2 portrait:mx-1.5 portrait:mt-2.5`}>
+    <section
+      aria-label={name}
+      className={`${moved ? "slides" : ""} paper my-1.5 mr-1.5 flex min-h-0 min-w-0 flex-1 flex-col px-3 pb-2 pt-2 portrait:mx-1.5 portrait:mt-2.5`}
+    >
       <div className="-ml-1 flex shrink-0 gap-3">
         <Face of={unit} name={name} size={132} />
         <div className="flex min-w-0 flex-1 flex-col justify-center">
@@ -144,10 +169,15 @@ function Sheet({ unit, mine, fight, names, moved }: { unit: Unit; mine: Unit | u
             {matchLine(match)}
           </>
         ) : enemy ? (
-          mine ? "Its star sign is not known, so there is no match to tell" : "None of yours is left to compare it with"
+          mine ? (
+            "Its star sign is not known, so there is no match to tell"
+          ) : (
+            "None of yours is left to compare it with"
+          )
         ) : (
           <>
-            <b className="font-extrabold">MP {unit.mp}</b> of {unit.maxMp}, <b className="font-extrabold">speed {unit.speed}</b>, clock at {Math.min(100, unit.ct)} of 100
+            <b className="font-extrabold">MP {unit.mp}</b> of {unit.maxMp}, <b className="font-extrabold">speed {unit.speed}</b>, clock at{" "}
+            {Math.min(100, unit.ct)} of 100
           </>
         )}
       </p>

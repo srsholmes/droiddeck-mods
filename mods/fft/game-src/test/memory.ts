@@ -67,7 +67,19 @@ export class Memory {
     return this;
   }
 
-  member(place: number, m: { who?: number; job: number; gender?: number; sign?: number; level: number; exp?: number; name?: number; jobs?: Record<number, { jp?: number; total?: number; learned?: number }> }) {
+  member(
+    place: number,
+    m: {
+      who?: number;
+      job: number;
+      gender?: number;
+      sign?: number;
+      level: number;
+      exp?: number;
+      name?: number;
+      jobs?: Record<number, { jp?: number; total?: number; learned?: number }>;
+    },
+  ) {
     const b = this.at(ROSTER + place * 0x258);
     b.fill(0, 0, 0x258);
     b.writeUInt8(m.who ?? 0x80, 0);

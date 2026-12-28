@@ -14,8 +14,10 @@ int plat_open(uint32_t pid, const char *exe, uint64_t *base);
 int plat_read(uint64_t va, void *out, uint32_t n);
 int plat_alive(void);
 void plat_close(void);
-/* A whole file, to be freed: "exe" the game's program, "names" what the unpacking copy wrote. NULL if it is not there. */
-uint8_t *plat_file(const char *which, size_t *n);
+/* The game's whole program file, to be freed. NULL if it can't be read. */
+uint8_t *plat_program(size_t *n);
+/* Whether the game brings this file. Only looked for; the page reads it. */
+int plat_has(const char *path);
 void plat_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 
 /* ---- text building */

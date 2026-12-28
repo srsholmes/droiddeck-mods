@@ -1,5 +1,5 @@
 /* The helper without Windows: the "game" is a file of memory pieces (u64 address, u32 size, bytes).
- * plat_fake <memory file> <program file> <names file> <port>. The game runs while the file exists. */
+ * plat_fake <memory file> <program file> <port>. The game runs while the file exists. */
 #include "../core.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -9,7 +9,7 @@
 #include <sys/time.h>
 #include <unistd.h>
 
-static const char *mem_file, *exe_file, *names_file;
+static const char *mem_file, *exe_file;
 static uint8_t *mem;
 static size_t mem_n;
 static struct stat mem_was;
@@ -46,8 +46,9 @@ int plat_read(uint64_t va, void *out, uint32_t n) {
     }
     return 0;
 }
-uint8_t *plat_file(const char *which, size_t *n) {
-    FILE *f = fopen(!strcmp(which, "exe") ? exe_file : names_file, "rb");
+int plat_has(const char *path) { return getenv("FFT_ARCHIVES") && strstr(path, ".pac") != NULL; }
+uint8_t *plat_program(size_t *n) {
+    FILE *f = fopen(exe_file, "rb");
     if (!f) return NULL;
     uint8_t *p = malloc(64u << 20);
     *n = fread(p, 1, 64u << 20, f);
@@ -59,9 +60,9 @@ void plat_close(void) {}
 void plat_log(const char *fmt, ...) { va_list a; va_start(a, fmt); vfprintf(stderr, fmt, a); va_end(a); fputc('\n', stderr); }
 
 int main(int n, char **a) {
-    if (n < 5) return 2;
-    mem_file = a[1], exe_file = a[2], names_file = a[3];
-    link_setup(getenv("DROIDDECK_COMPANION_TOKEN"), atoi(a[4]));
+    if (n < 4) return 2;
+    mem_file = a[1], exe_file = a[2];
+    link_setup(getenv("DROIDDECK_COMPANION_TOKEN"), atoi(a[3]));
     game_run();
     return 0;
 }

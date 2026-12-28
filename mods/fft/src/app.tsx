@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
 import { firstView, nextView } from "./logic/view.ts";
+import { Art } from "./parts/art.tsx";
 import { Rail } from "./parts/rail.tsx";
 import { BattleScreen } from "./screens/battle.tsx";
 import { PartyScreen } from "./screens/party.tsx";
@@ -18,11 +19,21 @@ const STATES = {
   stopped: { title: "The companion stopped reading", text: "The game itself is fine. Link check says why" },
 };
 
-/** Picks the screen. Screens themselves live in src/screens, one file each. */
+/** The archives are read only once a save is loaded: until then the game itself is busy with its files. */
 export function App() {
+  const scene = useTopic("scene")?.at;
+  return (
+    <Art ready={useTopic("hello")?.archives === true && (scene === "world" || scene === "battle")}>
+      <Screen />
+    </Art>
+  );
+}
+
+/** Picks the screen. Screens themselves live in src/screens, one file each. */
+function Screen() {
   const link = useLink();
   const [scene, battle, party] = [useTopic("scene"), useTopic("battle"), useTopic("party")];
-  const [steps, names, hello] = [useTopic("steps"), useTopic("names"), useTopic("hello")];
+  const [steps, hello] = [useTopic("steps"), useTopic("hello")];
   const [view, send] = useReducer(nextView, firstView);
   const fight = battle?.active ? battle : undefined;
   const fighting = fight !== undefined;
@@ -42,14 +53,14 @@ export function App() {
     <div className="scene relative h-full">
       <div className={`h-full bg-[#060e114d] ${silent ? "[&_main]:opacity-40" : ""}`}>
         {battling ? (
-          <BattleScreen fight={fight} names={names} rail={rail} />
+          <BattleScreen fight={fight} rail={rail} />
         ) : (
           <div className="flex h-full portrait:flex-col">
             <div className="min-h-0 min-w-0 flex-1">
               {setup ? (
                 <SetupScreen connected={link !== "waiting"} steps={steps} version={hello?.exporter} />
               ) : view.tab === "party" ? (
-                <PartyScreen members={party?.members ?? []} names={names} />
+                <PartyScreen members={party?.members ?? []} />
               ) : (
                 <NoBattle broken={steps?.battle === "failed"} />
               )}
@@ -63,7 +74,9 @@ export function App() {
       ) : (
         battling &&
         (fight.quiet ?? 0) >= 90 && (
-          <p className="absolute inset-x-0 bottom-0 z-20 bg-[#0d1d21e6] py-1 text-center text-[16px] font-bold text-[#eadfbd]">Nothing has moved for a while. This battle may be over</p>
+          <p className="absolute inset-x-0 bottom-0 z-20 bg-[#0d1d21e6] py-1 text-center text-[16px] font-bold text-[#eadfbd]">
+            Nothing has moved for a while. This battle may be over
+          </p>
         )
       )}
     </div>

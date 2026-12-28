@@ -92,10 +92,15 @@ int plat_read(uint64_t va, void *out, uint32_t n) {
 int plat_alive(void) { return target && WaitForSingleObject(target, 0) == WAIT_TIMEOUT; }
 void plat_close(void) { if (target) CloseHandle(target); target = NULL; }
 
-uint8_t *plat_file(const char *which, size_t *n) {
+int plat_has(const char *path) {
     wchar_t p[1100];
-    if (!strcmp(which, "exe")) _snwprintf(p, 1100, L"%ls\\%ls", game, GAME);
-    else _snwprintf(p, 1100, L"%ls\\cache\\names.json", here);
+    _snwprintf(p, 1100, L"%ls\\%hs", game, path);
+    p[1099] = 0;
+    return GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES;
+}
+uint8_t *plat_program(size_t *n) {
+    wchar_t p[1100];
+    _snwprintf(p, 1100, L"%ls\\%ls", game, GAME);
     p[1099] = 0;
     HANDLE f = CreateFileW(p, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
     if (f == INVALID_HANDLE_VALUE) return NULL;

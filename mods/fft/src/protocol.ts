@@ -10,16 +10,7 @@ const byte = v.pipe(count, v.maxValue(255));
 const percent = v.pipe(count, v.maxValue(100));
 /** "waiting": not reached yet. "failed": tried and could not. */
 const step = v.picklist(["waiting", "ok", "failed"]);
-const element = v.picklist([
-  "fire",
-  "lightning",
-  "ice",
-  "wind",
-  "earth",
-  "water",
-  "holy",
-  "dark",
-]);
+const element = v.picklist(["fire", "lightning", "ice", "wind", "earth", "water", "holy", "dark"]);
 export const STATUSES = [
   "crystal",
   "ko",
@@ -71,7 +62,7 @@ const unit = v.object({
   slot,
   /** The game's number for the character; generic soldiers and monsters share theirs. */
   who: byte,
-  /** Number for topic names' people. Missing when the game gives none. */
+  /** The game's number for the name (table charaname). Missing when the game gives none. */
   name: v.optional(count),
   /** The game's job number: 0x4A-0x5D are src/data/jobs.ts, 0x5E and up are monsters. */
   job: byte,
@@ -107,7 +98,7 @@ const unit = v.object({
   cancels: v.array(element),
   halves: v.array(element),
   weak: v.array(element),
-  /** Item numbers for topic names: head, body, accessory, then the hands. Empty places are left out. */
+  /** Item numbers (table item): head, body, accessory, then the hands. Empty places are left out. */
   wears: v.array(count),
   /** A spell on its way: the game's ability number and the ticks until it lands. */
   casting: v.optional(v.object({ ability: v.optional(count), ticks: byte })),
@@ -117,7 +108,12 @@ export const protocol = defineProtocol({
   version: 1,
   topics: {
     /** First message on every connection. build: the one build of FFT_enhanced.exe this helper knows. */
-    hello: v.object({ exporter: v.string(), build: v.string() }),
+    hello: v.object({
+      exporter: v.string(),
+      build: v.string(),
+      /** The game's own files with names and portraits are where the page looks for them (src/archive/store.ts). */
+      archives: v.optional(v.literal(true)),
+    }),
     /** How far the first test got; drawn on the Setup page and written to FFTDS.log too. */
     steps: v.object({
       /** The game was found and opened for reading. */
@@ -128,8 +124,6 @@ export const protocol = defineProtocol({
       party: step,
       /** A battle was read. */
       battle: step,
-      /** Names were read from the game's archive. */
-      names: step,
       /** Reads a second, KB a second and the slowest read in ms, over the last 10 seconds. */
       calls: v.optional(count),
       kb: v.optional(count),
@@ -139,23 +133,7 @@ export const protocol = defineProtocol({
     }),
     /** "starting": the game is up and is left alone for 10 seconds. "title": no characters loaded. "classic": the other version of the game. */
     scene: v.object({
-      at: v.picklist([
-        "launcher",
-        "starting",
-        "title",
-        "world",
-        "battle",
-        "classic",
-        "unsupported",
-        "stopped",
-      ]),
-    }),
-    /** Names in the game's language, keyed by the game's numbers. Sent once; missing groups could not be read. */
-    names: v.object({
-      jobs: v.optional(v.record(v.string(), v.string())),
-      abilities: v.optional(v.record(v.string(), v.string())),
-      items: v.optional(v.record(v.string(), v.string())),
-      people: v.optional(v.record(v.string(), v.string())),
+      at: v.picklist(["launcher", "starting", "title", "world", "battle", "classic", "unsupported", "stopped"]),
     }),
     battle: v.variant("active", [
       v.object({ active: v.literal(false) }),
@@ -184,9 +162,7 @@ export const protocol = defineProtocol({
           brave: percent,
           faith: percent,
           /** Per job of src/data/jobs.ts: JP to spend, JP ever earned, and the learned places as 24 bits, first place highest. Monsters have none. */
-          jobs: v.optional(
-            v.array(v.object({ jp: count, total: count, learned: count })),
-          ),
+          jobs: v.optional(v.array(v.object({ jp: count, total: count, learned: count }))),
         }),
       ),
     }),
@@ -198,8 +174,5 @@ export type Fight = Extract<Battle, { active: true }>;
 export type Unit = v.InferOutput<typeof unit>;
 export type Element = v.InferOutput<typeof element>;
 export type Status = v.InferOutput<typeof status>;
-export type Member = v.InferOutput<
-  (typeof protocol)["topics"]["party"]
->["members"][number];
-export type Names = v.InferOutput<(typeof protocol)["topics"]["names"]>;
+export type Member = v.InferOutput<(typeof protocol)["topics"]["party"]>["members"][number];
 export type Steps = v.InferOutput<(typeof protocol)["topics"]["steps"]>;

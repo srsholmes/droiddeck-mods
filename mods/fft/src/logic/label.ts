@@ -1,5 +1,6 @@
 import { JOBS } from "../data/jobs.ts";
-import type { Element, Names, Status, Unit } from "../protocol.ts";
+import type { Names } from "../archive/store.ts";
+import type { Element, Status, Unit } from "../protocol.ts";
 import { jobRow } from "./jobs.ts";
 
 type Someone = { who: number; name?: number | undefined; job: number };

@@ -57,9 +57,9 @@ export interface Lesson {
 export function affordable(member: Member, job: number): Lesson[] {
   const mine = member.jobs?.[job];
   if (!mine) return [];
-  return JOBS[job]!.learn.flatMap(([ability, jp], place) => (ability && jp > 0 && jp < 9999 && jp <= mine.jp && !((mine.learned >> (23 - place)) & 1) ? [{ ability, jp }] : [])).sort(
-    (a, b) => a.jp - b.jp,
-  );
+  return JOBS[job]!.learn.flatMap(([ability, jp], place) =>
+    ability && jp > 0 && jp < 9999 && jp <= mine.jp && !((mine.learned >> (23 - place)) & 1) ? [{ ability, jp }] : [],
+  ).sort((a, b) => a.jp - b.jp);
 }
 
 /** Row of JOBS for the game's job number, or undefined for monsters and characters with a job of their own. */

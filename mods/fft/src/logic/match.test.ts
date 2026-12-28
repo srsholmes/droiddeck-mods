@@ -5,7 +5,21 @@ import { unit } from "./unit.fake.ts";
 const m = (a: number, b: number, monster = false) => match({ sign: a, gender: "male" }, { sign: b, gender: monster ? "monster" : "female" });
 
 test("Aries against every sign", () => {
-  expect(Array.from({ length: 13 }, (_, b) => m(0, b))).toEqual(["even", "even", "even", "bad", "good", "even", "best", "even", "good", "bad", "even", "even", "even"]);
+  expect(Array.from({ length: 13 }, (_, b) => m(0, b))).toEqual([
+    "even",
+    "even",
+    "even",
+    "bad",
+    "good",
+    "even",
+    "best",
+    "even",
+    "good",
+    "bad",
+    "even",
+    "even",
+    "even",
+  ]);
 });
 test("opposite signs: best between people of any sex, bad with a monster", () => {
   expect(match({ sign: 0, gender: "male" }, { sign: 6, gender: "male" })).toBe("best");

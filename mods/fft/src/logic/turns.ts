@@ -35,7 +35,9 @@ export function coming(units: readonly Unit[], acting: number | undefined, count
       for (const c of clocks) c.ct = Math.min(HIGHEST, c.ct + c.gain);
     }
     for (;;) {
-      const next = clocks.filter((c) => (c.ct >= FULL || c.next) && !(ticks === 0 && c.slot === acting)).sort((a, b) => Number(b.next) - Number(a.next) || b.ct - a.ct || a.slot - b.slot)[0];
+      const next = clocks
+        .filter((c) => (c.ct >= FULL || c.next) && !(ticks === 0 && c.slot === acting))
+        .sort((a, b) => Number(b.next) - Number(a.next) || b.ct - a.ct || a.slot - b.slot)[0];
       if (!next) break;
       list.push({ kind: "turn", slot: next.slot, ticks });
       next.ct = Math.max(0, Math.min(60, next.ct - FULL));

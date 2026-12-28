@@ -2,7 +2,12 @@ import { expect, test } from "vitest";
 import { chosen, pickOf } from "./pick.ts";
 import { unit } from "./unit.fake.ts";
 
-const units = [unit({ slot: 16, side: "ally", yours: true }), unit({ slot: 17, side: "ally", yours: true, sign: 3 }), unit({ slot: 0, hp: 10 }), unit({ slot: 1, hp: 90 })];
+const units = [
+  unit({ slot: 16, side: "ally", yours: true }),
+  unit({ slot: 17, side: "ally", yours: true, sign: 3 }),
+  unit({ slot: 0, hp: 10 }),
+  unit({ slot: 1, hp: 90 }),
+];
 const fight = { active: true as const, acting: 16, units };
 
 test("a tap holds for this turn only, and only while the unit stands", () => {

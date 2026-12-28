@@ -3,7 +3,21 @@ import { has } from "./turns.ts";
 
 export type Match = "best" | "good" | "even" | "bad";
 
-export const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces", "Serpentarius"] as const;
+export const SIGNS = [
+  "Aries",
+  "Taurus",
+  "Gemini",
+  "Cancer",
+  "Leo",
+  "Virgo",
+  "Libra",
+  "Scorpio",
+  "Sagittarius",
+  "Capricorn",
+  "Aquarius",
+  "Pisces",
+  "Serpentarius",
+] as const;
 export const FACTOR: Record<Match, number> = { best: 1.5, good: 1.25, even: 1, bad: 0.75 };
 
 /**

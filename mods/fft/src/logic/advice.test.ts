@@ -6,7 +6,14 @@ const me = unit({ slot: 16, side: "ally", yours: true, sign: 0 });
 const fight = (acting?: number) => ({
   active: true as const,
   acting,
-  units: [me, unit({ slot: 0, sign: 1, hp: 20 }), unit({ slot: 1, sign: 4, hp: 90 }), unit({ slot: 2, sign: 8, hp: 40 }), unit({ slot: 3, sign: 6, hp: 0, status: ["ko"] }), unit({ slot: 4, sign: 3, hp: 5 })],
+  units: [
+    me,
+    unit({ slot: 0, sign: 1, hp: 20 }),
+    unit({ slot: 1, sign: 4, hp: 90 }),
+    unit({ slot: 2, sign: 8, hp: 40 }),
+    unit({ slot: 3, sign: 6, hp: 0, status: ["ko"] }),
+    unit({ slot: 4, sign: 3, hp: 5 }),
+  ],
 });
 
 test("best match first, then the lowest health; the fallen are gone", () => {

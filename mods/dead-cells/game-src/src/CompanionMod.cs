@@ -56,7 +56,7 @@ public sealed class CompanionMod(ModInfo info) : ModBase(info), IOnFrameUpdate, 
         catch (Exception e)
         {
             log.Write($"{job} failed: {e}");
-            if (!pace.Failed(job)) return;
+            if (!pace.Failed(job, now)) return;
             stopped = true;
             problem = $"Reading the game failed: {e.GetType().Name}: {e.Message}";
             samples.TryAdd(new Snapshot(null, [], null, [], null, 0, 0));

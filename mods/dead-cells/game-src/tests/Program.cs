@@ -62,14 +62,21 @@ for (var ms = 0; ms < 10_000 && !gaveUp; ms += 16)
     switch (pace.Next(TimeSpan.FromMilliseconds(ms)))
     {
         case SampleJob.Track: pace.Worked(SampleJob.Track); break;
-        case SampleJob.Read: failedReads++; gaveUp = pace.Failed(SampleJob.Read); break;
+        case SampleJob.Read: failedReads++; gaveUp = pace.Failed(SampleJob.Read, TimeSpan.FromMilliseconds(ms)); break;
     }
 Is("gives up although room tracking works", (gaveUp, failedReads), (true, 3));
 pace = new SampleClock();
-pace.Failed(SampleJob.Read);
-pace.Failed(SampleJob.Read);
+pace.Failed(SampleJob.Read, default);
+pace.Failed(SampleJob.Read, default);
 pace.Worked(SampleJob.Read);
-Is("a hiccup is forgiven", pace.Failed(SampleJob.Read), false);
+Is("a hiccup is forgiven", pace.Failed(SampleJob.Read, default), false);
+
+// Everything fails for 1.5 seconds, as while a level is built: the frequent job must not use up its three tries in that time.
+pace = new SampleClock();
+gaveUp = false;
+for (var ms = 0; ms < 1500; ms += 16)
+    if (pace.Next(TimeSpan.FromMilliseconds(ms)) is { } job) gaveUp |= pace.Failed(job, TimeSpan.FromMilliseconds(ms));
+Is("a level being built is waited for", gaveUp, false);
 
 Is("words from an id", Messages.Words("T_PrisonDepths"), "Prison Depths");
 

@@ -4,9 +4,9 @@ Bottom-screen companion for Dead Cells (Steam 588650) in DroidDeck on the AYN Th
 
 - **Run**: health, stats, gear, gold, cells, flask and time.
 - **Map**: rooms appear as you enter them, with dashed ends where you have not been.
-- **Doors**: how long each timed door still stays open.
+- **Doors**: how long each timed door still stays open. It names doors you have not found yet, because by then it can be too late.
 
-Tested on the Thor on 28 December 2026 (0.1.3) with game version 35, at 60 fps.
+Tested on the Thor on 28 December 2026 (0.1.3) with game version 35, at 60 fps. 0.1.4 has only been checked on a Mac.
 
 **Know before you turn it on**
 

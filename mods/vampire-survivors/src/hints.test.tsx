@@ -9,10 +9,12 @@ import { mount } from "./companion.ts";
 import { change } from "./settings.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-afterEach(() => act(() => change({ hints: false })));
+afterEach(() => act(() => change({ hints: true })));
 
 const FIXTURES = join(import.meta.dirname, "../fixtures");
-const names = readdirSync(FIXTURES).map((f) => f.replace(".jsonl", ""));
+const names = readdirSync(FIXTURES)
+  .filter((f) => !f.startsWith("nohints-"))
+  .map((f) => f.replace(".jsonl", ""));
 
 /** Everything a situation sends, without its taps. The text leaves out the switch, which has to say what it adds. */
 function play(name: string) {
@@ -42,28 +44,33 @@ function play(name: string) {
 
 const HINTS = /evol|ready|need|chest|swarm|surround|ahead|our pick|toward|goes with|makes|closest/i;
 
-test.each(names)("%s: no hint until asked for", (name) => {
+test.each(names)("%s: no hint with hints off", (name) => {
+  act(() => change({ hints: false }));
   const { read } = play(name);
   expect(read()).toMatch(/Weapons|Level up!|Vampire Survivors/);
   expect(read()).not.toMatch(HINTS);
   expect(document.querySelector(".window-gold, .chest")).toBeNull();
 });
 
-test("with hints on: evolutions, the plan of the stage and our pick", () => {
+test("as installed: evolutions, the plan of the stage and our pick", () => {
   const { read, tap } = play("run-ready");
-  tap("Setup");
-  tap("Hints: off");
-  tap("Build");
   expect(read()).toContain("is ready");
   tap("Ahead");
   expect(read()).toContain("can evolve a weapon");
   expect(play("level-up").read()).toContain("Helps most (our pick)");
 });
 
+test("the switch in Setup turns hints off", () => {
+  const { read, tap } = play("run-ready");
+  tap("Setup");
+  tap("Hints: on");
+  tap("Build");
+  expect(read()).not.toMatch(HINTS);
+});
+
 test("hints that go off while Ahead is open leave the build, with its tab lit", () => {
   const { read, tap } = play("run-ready");
   const lit = () => document.querySelector("nav [aria-current], nav [aria-selected=true], [role=tablist] [aria-selected=true]")?.textContent;
-  act(() => change({ hints: true }));
   tap("Ahead");
   expect(lit()).toBe("Ahead");
   act(() => change({ hints: false }));

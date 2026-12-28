@@ -6,7 +6,7 @@ Bottom-screen companion for the Steam version of Vampire Survivors (1794680).
 
 ## Screenshots
 
-Taken with **Hints** on.
+Taken with **Hints** on, as installed.
 
 <img src="docs/screenshots/both-screens.jpg" alt="Vampire Survivors on both screens: a level-up above, what each choice needs to evolve below" width="480">
 
@@ -18,7 +18,7 @@ Taken with **Hints** on.
 - **Level up:** comes up by itself with the game's level-up screen: the same cards, and the level each would bring.
 - **Setup:** how far the connection got, the log file, and the switch for hints.
 
-**Hints** are off until you turn them on in Setup. They add:
+**Hints** are on. Turn them off in Setup to see only what the game itself shows. They add:
 
 - **Build:** what your weapons can evolve into, what is still missing, and whether something is ready. If it is: when the next boss chest comes that can do it.
 - **Level up:** where each card leads, and one marked when it clearly helps most. That mark is our opinion, not the game's.

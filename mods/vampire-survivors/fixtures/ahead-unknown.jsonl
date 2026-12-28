@@ -1,6 +1,4 @@
 {"t":"hello","v":1,"session":"a","seq":1,"mod":"0.1.0","stage":4,"off":[],"game":"Steam build 27500607"}
 {"t":"run","v":1,"session":"a","seq":2,"on":true}
 {"t":"build","v":1,"session":"a","seq":3,"weapons":[[0,4],[4,2]],"passives":[[136,1]]}
-{"tap":"Setup"}
-{"tap":"Hints: off"}
 {"tap": "Ahead"}

@@ -2,7 +2,7 @@
 
 Your explored map, always open on the bottom screen, with your bag, what you can craft here, and what to prepare for next.
 
-**Status: 0.1.0 ran on the Thor on 28 December 2026**, with a new character on a large world, at 57 to 59.5 fps. 0.1.2 has new code for the link and has only been checked on a Mac. Not tried yet: crafting with real materials, underground, bosses, multiplayer and long sessions. What to check: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.0 ran on the Thor on 28 December 2026**, with a new character on a large world, at 57 to 59.5 fps. 0.1.2 has new code for the link and has only been checked on a Mac. Not tried yet: crafting with real materials, underground, bosses, multiplayer and long sessions.
 
 ## What it shows
 
@@ -51,6 +51,10 @@ To update, do steps 2 and 3 again.
 
 It adds `DroidDeckTerraria.exe` and the folder `DroidDeckTerraria/` to the game's folder, and DroidDeck then starts that program instead of `Terraria.exe`. It loads the untouched game and runs it.
 
+## If something fails
+
+Open an issue with a picture of the Setup screen (the wrench) and `DroidDeckTerraria/companion.log` from the game's folder. Copy the log before the next start, which empties it.
+
 ## Undo
 
 Turn the companion off in DroidDeck. That removes `DroidDeckTerraria.exe` and `DroidDeckTerraria/`; `Terraria.exe` was never changed.
@@ -59,4 +63,4 @@ Turn the companion off in DroidDeck. That removes `DroidDeckTerraria.exe` and `D
 
 `bun run check` here after every change, `bun run pack` for the package. To see the game's art in the preview, put your own copy of the game's `Content` folder in `game-files/` (git-ignored) and add `"files":true` to a fixture's `hello` line for the moment.
 
-The game side is C#: `game-src/build.sh` says what it needs, builds the launcher, and tests it with a stand-in game. How and why it works this way: [docs/plan.md](docs/plan.md). Licences: [NOTICES.md](NOTICES.md).
+The game side is C#: `game-src/build.sh` says what it needs, builds the launcher, and tests it with a stand-in game. Licences: [NOTICES.md](NOTICES.md).

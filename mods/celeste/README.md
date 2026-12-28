@@ -6,7 +6,8 @@ Celeste has no map. Now it does: the chapter as you explored it, drawn on the bo
 
 ## Screenshots
 
-<img src="docs/screenshots/map.jpg" alt="The chapter map, with the rooms explored so far" width="400">
+<img src="docs/screenshots/both-screens.jpg" alt="Celeste on both screens: the game above, the chapter map below" width="480">
+
 <img src="docs/screenshots/berries.jpg" alt="Strawberries found and missing, by checkpoint" width="400">
 <img src="docs/screenshots/journal.jpg" alt="The journal: strawberries and deaths by chapter" width="400">
 

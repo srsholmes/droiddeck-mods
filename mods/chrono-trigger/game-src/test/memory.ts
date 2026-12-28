@@ -12,7 +12,7 @@ const IMPL = 0x21004000;
 const LAYER = 0x21006000;
 const LONG_NAME = 0x21007000;
 export const GAME = { stamp: 0x64cc707f, size: 0x455000 };
-const KIND = { field: 0x3a0300, world: 0x3aea8c, menu: 0x3b6670, title: 0x3b7c30, unknown: 0x3b2b38 };
+const KIND = { field: 0x3a0300, world: 0x3aea8c, menu: 0x3b6670, logo: 0x3b7c30, title: 0x3b806c, unknown: 0x3b2b38 };
 
 export interface Person {
   id: number;

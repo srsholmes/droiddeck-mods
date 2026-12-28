@@ -6,8 +6,8 @@ c0636192cd1d610fca07f18542e62ede9d1c26024c6e16b01df25a1c320dc528  game-link/nati
 1de6c5c6ffa7ad6940d265c61fe64a0f86ceda095f7d1b2c4c10f2b619b4d81a  game-link/native/stay.c
 5c86a57432ccbe466179a2b3a9a1fd17841fc0e9b7c2c7f817146700d196663c  game-link/native/steps.c
 ec045c4947c9f07dc2862b0a75e97018306b79e5415f285c565729bde539fb05  game-link/native/topics.c
-5ce34a58bc67aaac9cbbc8bfd47dec04d3ecff6edba51fd06432213bb53cfe80  mods/chrono-trigger/game-src/addr.h
+680aca577dd3fa0f399f72ee00b658ee2bbb8acbb82dfed3ec297b9a92edfeea  mods/chrono-trigger/game-src/addr.h
 df2636ebea8d8ad0fd68b9badcbc268fbc28d233b341d39e8789fb3b7ea84cf7  mods/chrono-trigger/game-src/arc.c
 bcb6f11ce318afd38730942a948eceb64917bbf352ac586d81cb4ee01f7e7b3c  mods/chrono-trigger/game-src/core.h
-10f15a3a7c3bc3ea6865562896eeafcb70017a0cdc6c3ae4db4b7af4da93fd1d  mods/chrono-trigger/game-src/game.c
-a0c94881cdac7a03ea2d15509f34f7351e1f472520af8e26612d32098959a8ed  mods/chrono-trigger/game/CTDS/CTDS.exe
+dcfe124bfb48af48bc2ce1fa274f3fc19c210df928031b6f7e814b578b5f5f9d  mods/chrono-trigger/game-src/game.c
+46519eaef91c76d6523fbd09234e0ea2a94757020d5ac43e09efafc2507ded70  mods/chrono-trigger/game/CTDS/CTDS.exe

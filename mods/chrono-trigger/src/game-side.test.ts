@@ -86,16 +86,19 @@ test.concurrent("does not read a version it does not know, also when only its si
   for (const topic of ["party", "place", "save", "battle"]) expect(newest(topic)).toBeUndefined();
 });
 
-test.concurrent("title, field, menu over it, world map, a cutscene, title again", { timeout: 25_000 }, async ({ onTestFinished }) => {
-  const { newest, run } = await start(onTestFinished);
+test.concurrent("logo, title, field, menu over it, world map, a cutscene, title again", { timeout: 25_000 }, async ({ onTestFinished }) => {
+  const { newest, run, lines } = await start(onTestFinished);
   const m = loaded();
-  m.screen("title");
+  m.screen("logo");
   run(m);
   await until(() => expect(newest("scene")).toEqual({ at: "title" }));
   expect(newest("party")).toBeUndefined();
+  m.screen("title");
+  run(m);
+  await until(() => expect(newest("steps")).toMatchObject({ screen: "ok" }));
   m.screen("unknown");
   run(m);
-  await new Promise((r) => setTimeout(r, 1500)); // the game's own title menu is not known either: nothing is shown before a field
+  await new Promise((r) => setTimeout(r, 1500)); // nothing is shown before a field
   expect(newest("scene")).toEqual({ at: "title" });
   m.screen("field");
   run(m);
@@ -119,6 +122,11 @@ test.concurrent("title, field, menu over it, world map, a cutscene, title again"
   m.screen("title");
   run(m);
   await until(() => expect(newest("scene").at).toBe("title"));
+  // the save stays in memory after quitting, and is not shown as if it were played
+  const sent = lines.length;
+  await new Promise((r) => setTimeout(r, 1500));
+  expect(newest("scene")).toEqual({ at: "title" });
+  expect(lines.slice(sent).filter((l) => /"t":"(party|save|place)"/.test(l))).toEqual([]);
 });
 
 test.concurrent("a fight from start to end", { timeout: 25_000 }, async ({ onTestFinished }) => {

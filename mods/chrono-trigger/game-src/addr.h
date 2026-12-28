@@ -39,5 +39,5 @@
 #define VT_WORLD 0x3AEA8Cu
 /* menus, shops, party change, naming, saving and loading */
 static const uint32_t VT_MENU[] = { 0x3B6670u, 0x3B1714u, 0x3B78ACu, 0x3B3C40u, 0x3B0A48u, 0x3B5764u, 0x3B7168u, 0x3B618Cu, 0x3B3818u };
-/* logo and licence */
-static const uint32_t VT_TITLE[] = { 0x3B7C30u, 0x3B5E4Cu };
+/* logo, licence, and the title itself: leaving a game goes straight to it, with the save still in memory */
+static const uint32_t VT_TITLE[] = { 0x3B7C30u, 0x3B5E4Cu, 0x3B806Cu };

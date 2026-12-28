@@ -1,7 +1,7 @@
 -- Hades II companion for DroidDeck: sends what is happening in the run to the page on the bottom screen.
 -- It only reads the game's tables. Messages: packages/hades/src/protocol.ts in the companion's repository. MIT licence.
 
-local VERSION = "0.1.2"
+local VERSION = "0.1.3"
 local TESTED_BUILD = "25481925" -- Steam build the field names were read from
 local HOST, PORT = "127.0.0.1", tonumber(os.getenv("DROIDDECK_COMPANION_PORT") or "") or 27452
 local TOKEN = os.getenv("DROIDDECK_COMPANION_TOKEN")
@@ -123,7 +123,7 @@ end
 -- ------------------------------------------------------------------ the link
 -- Never blocks. A line that was only partly accepted is always finished before anything newer goes out.
 local conn, connecting, connectedAt, retryAt = nil, nil, 0, 0
-local pending, offset, queue, queueAt = nil, 0, {}, 1
+local pending, offset, queue, queueAt, queueEnd = nil, 0, {}, 1, 0
 local rulesReady = false
 local connects, refused = 0, false
 
@@ -136,11 +136,12 @@ local function drop(wait)
 		log("nobody listens on port " .. PORT .. " yet, trying again every 2 seconds")
 	end
 	if connecting then pcall(connecting.close, connecting) end
-	conn, connecting, pending, offset, queue, queueAt = nil, nil, nil, 0, {}, 1
+	conn, connecting, pending, offset, queue, queueAt, queueEnd = nil, nil, nil, 0, {}, 1, 0
 	retryAt = now() + (wait or 2)
 end
 
-local function push(text) queue[#queue + 1] = text end
+-- The end is counted: sent lines leave holes at the front, and # cannot be trusted with those.
+local function push(text) queueEnd = queueEnd + 1; queue[queueEnd] = text end
 
 local function onConnected()
 	conn, connecting = connecting, nil
@@ -174,11 +175,10 @@ local function connect(t)
 end
 
 local function nextLine()
-	local text = queue[queueAt]
-	if text then
+	if queueAt <= queueEnd then
+		local text = queue[queueAt]
 		queue[queueAt] = nil
 		queueAt = queueAt + 1
-		if queueAt > #queue and next(queue) == nil then queue, queueAt = {}, 1 end
 		return text
 	end
 	for _, topic in ipairs(TOPICS) do
@@ -295,8 +295,15 @@ end
 -- their keys here; what is in them is read step by step.
 local function keysOf(t) local out = {} for k in pairs(t) do out[#out + 1] = k end return out end
 
+local function language()
+	local ok, code = pcall(G().GetLanguage, {})
+	return ok and type(code) == "string" and code or nil
+end
+
+local namesFor -- the language the names were read in
 local function startRules()
 	local g = G()
+	namesFor, names = language(), {}
 	local info = g.ScreenData and g.ScreenData.BoonInfo
 	if not info or not info.TraitDictionary or not g.TraitRequirements or not g.LootData or not next(g.TraitRequirements) then return false end
 	rulesWork = { step = "gods", at = 1, loots = keysOf(info.TraitDictionary), needs = keysOf(g.TraitRequirements), dictionary = info.TraitDictionary,
@@ -373,8 +380,9 @@ local function buildRules()
 	end
 end
 
--- The player can meet a god in the middle of a session.
+-- The player can meet a god in the middle of a session, or choose another language: then every name is read again.
 local function refreshGods()
+	if rulesReady and language() ~= namesFor then rulesReady = false; return end
 	if rulesReady then publish("gods", { gods = godsPart() }) end
 end
 
@@ -392,7 +400,7 @@ local function readContext()
 	local g = G()
 	local where = inHub() and "house" or inRun() and "run" or "menu"
 	local screen = g.ActiveScreenOrder and g.ActiveScreenOrder[#g.ActiveScreenOrder]
-	publish("context", { where = where, paused = false, screen = type(screen) == "string" and screen or nil })
+	publish("context", { where = where, screen = type(screen) == "string" and screen or nil })
 end
 
 local function held(t)
@@ -714,8 +722,44 @@ local function marksOf(e)
 	return parts[active], active, #parts
 end
 
+-- Some fights have one health bar for everybody in them: Scylla and her band, Charybdis and its arms. The page shows that
+-- same bar, not the health of each. Returns nil in every other fight.
+local function groupBoss(run)
+	local g, encounter = G(), run.CurrentRoom.Encounter
+	if type(encounter) ~= "table" or not encounter.UseGroupHealthBar or type(encounter.GroupHealthBarTypes) ~= "table" then return nil end
+	local out = L()
+	local max, health, immune = encounter.GroupMaxHealth or 0, 0, true
+	for _, id in pairs(encounter.HealthBarUnitIds or {}) do
+		local e = (g.ActiveEnemies or {})[id]
+		if e then
+			health = health + math.max(0, e.Health or 0)
+			if not e.IsDead and (type(e.InvulnerableFlags) ~= "table" or next(e.InvulnerableFlags) == nil) then immune = false end
+		end
+	end
+	if max <= 0 or health <= 0 then return out end
+	-- The fight changes at shares of the whole bar. Each kind of enemy has its own list of them.
+	local marks, seen = L(), {}
+	for _, kind in ipairs(encounter.GroupHealthBarTypes) do
+		local stages = ((g.EnemyData or {})[kind] or {}).AIStages
+		for _, s in ipairs(type(stages) == "table" and stages or {}) do
+			local x = (s.AIData or {}).AIEndGroupHealthThreshold
+			if type(x) == "number" and x > 0.02 and x < 1 and not seen[x] then seen[x] = true; marks[#marks + 1] = x end
+		end
+	end
+	sort(marks, function(a, b) return a > b end)
+	local first = encounter.GroupHealthBarTypes[1]
+	local title = ((g.EncounterData or {})[encounter.Name] or encounter).HealthBarTextId
+	out[1] = {
+		id = first, name = name(title or "") or name(first), short = name(first), hp = whole(health), maxHp = whole(max),
+		frac = floor(math.min(1, health / max) * 1000 + 0.5) / 1000, marks = marks, immune = immune or nil,
+	}
+	return out
+end
+
 local function readBoss()
 	local g, list = G(), {}
+	local group = inRun() and groupBoss(inRun())
+	if group then publish("boss", { list = group }); return end
 	if inRun() then
 		for _, e in pairs(g.ActiveEnemies or {}) do
 			if type(e) == "table" and e.UseBossHealthBar and not e.HideHealthBar and not e.IsDead and (e.Health or 0) > 0 and (e.MaxHealth or 0) > 0 then list[#list + 1] = e end
@@ -744,7 +788,7 @@ end
 local JOBS = {
 	{ name = "rules", every = 0, run = buildRules, when = function() return not rulesReady end },
 	{ name = "offer", every = 0.1, run = readOffer },
-	{ name = "boss", every = 0.25, run = readBoss },
+	{ name = "boss", every = 0.5, run = readBoss },
 	{ name = "doors", every = 0.5, run = readDoors },
 	{ name = "context", every = 0.5, run = readContext },
 	{ name = "run", every = 0.5, run = readRun },
@@ -781,7 +825,7 @@ local function step(t)
 	if t - lastBeat >= 2 then
 		lastBeat = t
 		if peerClosed() then drop(1); timed("connection check", t); return end
-		if queueAt + 40 > #queue then push(line("beat", {})) end
+		if queueEnd - queueAt < 40 then push(line("beat", {})) end
 		t = timed("connection check", t)
 	end
 	if state == "ok" and G().TraitData then

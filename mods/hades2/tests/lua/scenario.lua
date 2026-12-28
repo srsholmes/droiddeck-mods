@@ -63,4 +63,21 @@ ActiveEnemies = { [99] = boss, [5] = { Name = "Wisp", Health = 10, MaxHealth = 1
 frames(2)
 boss.Health, boss.AIStageActive = 2904, 3
 frames(2)
+-- Scylla and her band share one bar.
+local fight = DeepCopyTable(EncounterData.BossScylla01)
+fight.Name, fight.HealthBarUnitIds = "BossScylla01", {}
+ActiveEnemies = {}
+CurrentRun.CurrentRoom = { Name = "G_Boss01", RoomSetName = "G", Encounter = fight }
+function GetIdsByType() return { 1, 2, 3 } end
+for i, who in ipairs(fight.GroupHealthBarTypes) do
+	local unit = DeepCopyTable(EnemyData[who])
+	unit.Name, unit.Health, unit.ObjectId = who, unit.MaxHealth, i
+	ActiveEnemies[i] = unit
+end
+local later = thread
+thread = function() end
+SetupGroupHealthBar(fight)
+thread = later
+ActiveEnemies[2].Health = 100
+frames(2)
 for _, l in ipairs(LOGS) do print(l) end

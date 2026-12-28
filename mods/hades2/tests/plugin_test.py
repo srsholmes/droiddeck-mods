@@ -187,6 +187,52 @@ def test_log_names_the_slow_part_and_waits(game):
     assert re.search(r"at most \(doors 15\.\d\d ms", line), line
 
 
+def test_bosses(game):
+    enemy = "{ Name = '%s', ObjectId = %d, UseBossHealthBar = true, Health = %d, MaxHealth = %d, %s }"
+    witch = enemy % ("Witch", 1, 75, 100, "AIStageActive = 1, AIStages = { { AIData = { AIEndHealthThreshold = 0.5 } } }")
+    shown = last(game("run() ActiveEnemies = { [1] = %s }" % witch, 1), "boss")["list"]
+    assert [(b["id"], b["hp"], b["frac"], b["marks"]) for b in shown] == [("Witch", 75, 0.75, [0.5])], shown
+    sent = []
+    for _ in range(40):
+        sent += [m for m in game("ActiveEnemies[1].Health = ActiveEnemies[1].Health - 1", 0.1) if m["t"] == "boss"]
+    assert 6 <= len(sent) <= 9, f"at most twice a second: {len(sent)} in 4 s"
+    # One bar for three of them, two with the same name, as the game draws it.
+    game("""CurrentRun.CurrentRoom.Encounter = { Name = 'Band', UseGroupHealthBar = true, GroupHealthBarTypes = { 'Singer', 'Drummer' },
+        HealthBarTextId = 'Band_Full', HealthBarUnitIds = { 1, 2, 3 }, GroupMaxHealth = 400 }
+        EnemyData = { Singer = { AIStages = { { AIData = { AIEndHealthThreshold = 0.7 } }, { AIData = { AIEndGroupHealthThreshold = 0.5 } }, { AIData = { AIEndGroupHealthThreshold = 0 } } } },
+            Drummer = { AIStages = { { AIData = { AIEndGroupHealthThreshold = 0.8 } }, { AIData = { AIEndGroupHealthThreshold = 0.5 } } } } }""")
+    band = "ActiveEnemies = { %s, %s, %s }" % (enemy % ("Singer", 1, 150, 200, "InvulnerableFlags = { A = true }"), enemy % ("Drummer", 2, 100, 100, ""), enemy % ("Drummer", 3, 50, 100, ""))
+    shown = last(game(band, 1), "boss")["list"]
+    assert shown == [{"id": "Singer", "name": "The Band_Full", "short": "The Singer", "hp": 300, "maxHp": 400, "frac": 0.75, "marks": [0.8, 0.5]}], shown
+    # The singer falls first: the bar keeps its name, and says so when nobody can be hurt.
+    alone = last(game("ActiveEnemies[1], ActiveEnemies[2] = nil, nil ActiveEnemies[3].InvulnerableFlags = { A = true }", 1), "boss")["list"]
+    assert [(b["id"], b["hp"], b.get("immune")) for b in alone] == [("Singer", 50, True)], alone
+    assert last(game("ActiveEnemies = {}", 1), "boss")["list"] == []
+    game('room("A_Room", "Boon")', 1)
+
+
+def test_unknown_pause_is_left_out(game):
+    context = last(game("table.insert(ActiveScreenOrder, 'Codex')", 1), "context")
+    assert context["screen"] == "Codex" and "paused" not in context, context
+    game("ActiveScreenOrder = {}", 1)
+
+
+def test_another_language(game):
+    messages = game("GetLanguage = function() return 'fr' end GetDisplayName = function(a) return 'Le ' .. a.Text end", 8)
+    rules = last(messages, "rules")
+    assert rules and rules["traits"]["ZeusA"]["name"] == "Le ZeusA", messages
+    assert last(messages, "gods")["gods"]["Zeus"]["name"] == "Le ZeusUpgrade"
+    assert last(game("", 12), "rules") is None, "read once per language"
+
+
+def test_slow_reader_gets_every_line_in_order(game):
+    game("", 4)
+    # Now and then a little is taken, so that lines are added while others still wait.
+    game.load("test", "BUDGET = 0 frames(9) for _ = 1, 6 do BUDGET = 90 frames(4.1) end BUDGET = nil")
+    got = [m["seq"] for m in game("", 5) if m["t"] == "beat"]
+    assert len(got) >= 15 and got == list(range(got[0], got[0] + len(got))), got
+
+
 def test_reconnect_repeats_everything(game):
     game("OPEN = false", 3)
     messages = game("OPEN = true", 6)

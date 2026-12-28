@@ -70,6 +70,8 @@ def main():
     print(len(messages), "messages; largest", max(len(x) for x in lines), "bytes;",
           len(traits), "boons,", len(req), "requirements,", sum(v.get("kind") == "duo" for v in traits.values()), "duos,",
           sum("name" not in v for v in traits.values()), "without a name")
+    band = [m for m in messages if m["t"] == "boss" and m["list"]][-1]["list"]
+    assert [(b["id"], b["maxHp"], b["hp"], b["marks"]) for b in band] == [("Scylla", 19950, 12950, [0.5])], band
     curses = {o["curse"]: o for m in messages if m["t"] == "offer" for o in m.get("options", []) if "curse" in o}
     assert len(curses) == len(rt.eval("LootData.TrialUpgrade.TemporaryTraits")), curses
     for o in curses.values():

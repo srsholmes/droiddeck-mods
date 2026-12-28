@@ -36,7 +36,6 @@ export function MapScreen({ room, area, map, here, seen, chests, party, broken }
   const fog = useMemo(() => (mesh?.fog ? explored(mesh.fog, bits) : undefined), [mesh, bits]);
   const shown = (p: { x: number; z: number }) => !fog || fog.seen(p.x, p.z);
   const treasures = listTreasures(found ?? [], tables, shown);
-  const goal = mesh && marks.some((m) => m.kind === "goal");
   return (
     <main className="absolute inset-0 flex flex-col">
       <Painting
@@ -45,14 +44,13 @@ export function MapScreen({ room, area, map, here, seen, chests, party, broken }
         className={mesh ? "brightness-[.66] saturate-110" : "brightness-90"}
       />
       <Bar look="dark" dark={330} className="z-[5] mx-2 mt-2 h-12 shrink-0">
-        {goal && <Pic name="pointer" className="ml-3 w-9 drop-shadow-[0_2px_3px_#000]" />}
         <h1 className="say min-w-0 truncate pl-3 text-[26px] leading-[30px]">{title}</h1>
         {part && <span className="say ml-auto shrink-0 pl-2 pr-5 text-[17px] portrait:hidden">{part}</span>}
       </Bar>
       {mesh ? (
         <Area key={room} mesh={mesh} marks={marks} fog={fog} treasures={treasures} paint={painting(room)} />
       ) : (
-        <p className="say relative flex-1 p-5 text-[22px] text-muted">{broken ? "The map of this area could not be read." : "No map to show here."}</p>
+        <p className="say relative flex-1 p-5 text-[22px] text-muted">{broken ? "The map of this area could not be read." : "The game has no map here."}</p>
       )}
       <Found treasures={treasures} all={found?.length} party={party} room={room} />
     </main>
@@ -108,7 +106,7 @@ function Area({
           <Paths s={s} f={f} clear={clear} paint={paint} />
           {way && <Dots line={way.map(put)} clear={clear} f={f} />}
           {marks.map(
-            (m, i) => (m.kind === "save" || m.kind === "exit") && (!fog || fog.seen(m.x, m.z)) && <Place key={i} mark={m} put={(x, z) => put(turn(x, z))} />,
+            (m, i) => (m.kind === "save" || m.kind === "exit") && (!fog || fog.seen(m.x, m.z)) && <Place key={i} mark={m} size={size} put={(x, z) => put(turn(x, z))} />,
           )}
           {treasures.map((t, i) => (
             <Pin key={i} treasure={t} p={put(at(t))} />
@@ -293,12 +291,15 @@ function Chest({ icon, className = "" }: { icon: number | undefined; className?:
   );
 }
 
-function Place({ mark, put }: { mark: Mark; put: (x: number, z: number) => Point }) {
+function Place({ mark, size, put }: { mark: Mark; size: { w: number; h: number }; put: (x: number, z: number) => Point }) {
   if (mark.kind === "save") {
+    const p = put(mark.x, mark.z);
+    /* no half words at the edge */
+    const room = p[0] > 24 && p[0] < size.w - 24 && p[1] < size.h - 36;
     return (
-      <Spot p={put(mark.x, mark.z)} size={26}>
+      <Spot p={p} size={26}>
         <div className="h-full w-full rounded-full border border-white/80 bg-[radial-gradient(circle_at_38%_28%,#fff_0_8%,#57c7ff_40%,#1137a8)] shadow-[0_0_14px_#58c8ff]" />
-        <span className="say absolute left-1/2 top-[24px] -translate-x-1/2 text-[16px]">Save</span>
+        {room && <span className="say absolute left-1/2 top-[24px] -translate-x-1/2 text-[16px]">Save</span>}
       </Spot>
     );
   }
@@ -334,16 +335,17 @@ function You({ p, turn }: { p: Point; turn: number | undefined }) {
   const face = usePicture("face:0");
   return (
     <Spot p={p} size={46} className="transition-transform duration-500 ease-linear motion-reduce:transition-none">
-      {turn !== undefined && (
-        <svg viewBox="0 0 90 90" className="absolute -left-[22px] -top-[22px] h-[90px] w-[90px] max-w-none" style={{ transform: `rotate(${turn}deg)` }}>
-          <path d="M45 0l9 13H36z" fill="#ffcf5a" stroke="#2a1700" strokeWidth="1.5" />
-        </svg>
-      )}
       <div className="absolute inset-0 rotate-45 border-2 border-accent bg-[linear-gradient(135deg,#3d57c4,#101a4a)] shadow-[0_4px_12px_#000c]" />
       {face ? (
         <img src={face} alt="" className="absolute -left-1.5 -top-3.5 w-[58px] max-w-none drop-shadow-[0_4px_5px_#000b]" />
       ) : (
         <span className="say absolute inset-0 grid place-items-center text-[16px]">You</span>
+      )}
+      {/* above the portrait, or its hair hides which way is up */}
+      {turn !== undefined && (
+        <svg viewBox="0 0 90 90" className="absolute -left-[22px] -top-[22px] h-[90px] w-[90px] max-w-none" style={{ transform: `rotate(${turn}deg)` }}>
+          <path d="M45 0l9 13H36z" fill="#ffcf5a" stroke="#2a1700" strokeWidth="1.5" />
+        </svg>
       )}
     </Spot>
   );
@@ -387,7 +389,7 @@ function Found({ treasures, all, party, room }: { treasures: Treasure[]; all: nu
       <div className="scroll say flex h-full items-center px-3">
         {items.length ? (
           items.map((item, i) => (
-            <div key={i} className="flex h-full shrink-0 items-center" style={{ minWidth: items.length > 1 ? "46%" : undefined }}>
+            <div key={i} className="flex h-full shrink-0 items-center" style={{ minWidth: items.length > 1 ? "42%" : undefined }}>
               {i > 0 && <i className="separator mx-3.5" />}
               {item}
             </div>

@@ -154,6 +154,11 @@ body {
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
+/* more below: the last line fades, and comes clear at the end */
+.fades {
+  padding-bottom: 8px;
+  -webkit-mask: linear-gradient(#000 calc(100% - 10px), transparent);
+}
 .scroll::-webkit-scrollbar {
   display: none;
 }

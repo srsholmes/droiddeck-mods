@@ -38,11 +38,11 @@ export function BattleScreen({ battle, party, room }: { battle: Battle; party: P
             )}
             <Target enemy={enemy} told={told} />
           </div>
-          {answer && <Hit answer={answer} />}
+          {answer && <Hit answer={answer} weak={weakTo(enemy)} />}
           {told && fiend?.advice && (
-            <Panel n={5} className="flex max-h-[165px] min-h-[72px] flex-col px-2.5 pb-1.5 pt-2">
+            <Panel n={5} className="flex max-h-[170px] min-h-[72px] flex-col px-2.5 pb-1 pt-2">
               <Tag kind="game" />
-              <p className="scroll say mt-0.5 min-h-0 text-[17px] leading-[21px]">{fiend.advice}</p>
+              <p className="scroll fades say mt-0.5 min-h-0 text-[17px] leading-[21px]">{fiend.advice}</p>
             </Panel>
           )}
         </section>
@@ -105,20 +105,20 @@ function Target({ enemy, told }: { enemy: Enemy; told: boolean }) {
 }
 
 /** Who has a spell for the weakness. It says who can, never that it is the best move. */
-function Hit({ answer }: { answer: Answer }) {
+function Hit({ answer, weak }: { answer: Answer; weak: Element[] }) {
   if (answer.kind === "nobody") {
     return (
-      <Bar look="dark" dark={230} className="h-[58px] shrink-0">
-        <p className="say px-3.5 text-[18px] leading-[21px]">Nobody here has a spell for it</p>
+      <Bar look="dark" dark={290} className="h-[58px] shrink-0">
+        <p className="say pl-3.5 pr-7 text-[18px] leading-[21px]">Nobody here can cast {weak.map((e) => ELEMENT_NAMES[e]).join(" or ")}</p>
       </Bar>
     );
   }
-  const line = answer.kind === "bench" ? `On the bench: ${answer.name}` : `${answer.name} can hit it${answer.when ? ` ${answer.when}` : ""}`;
+  const line = answer.kind === "bench" ? `Swap in ${answer.name}` : `${answer.name}${answer.when ? `, ${answer.when}` : ""}`;
   return (
     <Bar look="bright" dark={262} className="h-[72px] shrink-0">
       <Pic name={`face:${answer.slot}`} className="absolute -bottom-[5px] left-0.5 h-[84px] drop-shadow-[0_4px_6px_#000b]" />
       <div className="say min-w-0 flex-1 pl-[86px] portrait:pr-3">
-        <p className="text-[16px] leading-[19px] text-accent landscape:whitespace-nowrap">{line}</p>
+        <p className="text-[18px] leading-[21px] text-accent landscape:max-w-[165px] landscape:truncate">{line}</p>
         <p className="text-[26px] leading-[30px]">{answer.spell}</p>
       </div>
       <p className="self-end whitespace-nowrap pr-3.5 text-[#1a2350] portrait:hidden">{answer.mp} MP</p>
@@ -132,7 +132,7 @@ function Turns({ battle, target, onTap }: { battle: Battle; target: number | und
   const first = turns[0];
   return (
     <ol
-      className="relative flex h-full w-[150px] shrink-0 flex-col gap-[3px] overflow-hidden py-1 pr-1.5"
+      className="relative flex h-full w-[150px] shrink-0 flex-col gap-[2px] overflow-hidden py-0.5 pr-1.5"
       data-clip
       key={first && `${battle.turns.length}${first.side}${first.slot}`}
     >
@@ -150,9 +150,9 @@ function Turns({ battle, target, onTap }: { battle: Battle; target: number | und
             >
               <TurnPicture turn={turn} enemy={turn.side === "enemy" ? (who as Enemy | undefined) : undefined} />
               <span
-                className={`say absolute inset-y-0 left-[9px] flex w-[78px] flex-col justify-center ${label ? "text-[19px] leading-[21px]" : "text-[17px] leading-[18px]"}`}
+                className={`say absolute inset-y-0 left-[9px] flex w-[78px] flex-col justify-center ${label ? "text-[19px] leading-[19px]" : "text-[17px] leading-[18px]"}`}
               >
-                {label && <span className="text-[16px] leading-[18px] text-accent">{label}</span>}
+                {label && <span className="text-[16px] leading-[17px] text-accent">{label}</span>}
                 <span>{name}</span>
               </span>
             </button>

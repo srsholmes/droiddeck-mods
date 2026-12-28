@@ -9,8 +9,8 @@ const STEPS = [
   ["attached", "Game found and opened"],
   ["build", "Game version recognised"],
   ["save", "Party and save read"],
-  ["map", "An area’s map read"],
-  ["battle", "A battle read"],
+  ["map", "Area map read"],
+  ["battle", "Battle read"],
 ] as const;
 const MARK = { waiting: ["…", "Not yet", "text-muted"], ok: ["✓", "Works", "text-[#8df0b8]"], failed: ["!", "Failed", "text-danger"] } as const;
 
@@ -23,7 +23,7 @@ export function LinkScreen({ steps, art, hello }: { steps: Data<"steps">; art: D
     <main className="absolute inset-0 flex flex-col gap-2 p-2">
       <Painting place="farplane" shade="#070d2499" />
       <Bar look="dark" dark={300} className="h-[46px] shrink-0">
-        <h1 className="say px-3 text-[26px]">What works so far</h1>
+        <h1 className="say px-3 text-[26px]">Link check</h1>
       </Bar>
       <Panel n={5} className="scroll min-h-0 flex-1 px-3 py-1">
         <ul>
@@ -45,9 +45,9 @@ export function LinkScreen({ steps, art, hello }: { steps: Data<"steps">; art: D
       <p className="say relative px-1 text-[16px] leading-[20px] text-muted">
         {steps?.calls === undefined
           ? "Nothing is written to the game, it is only read."
-          : `${steps.calls} reads and ${steps.kb ?? 0} KB a second, slowest ${steps.slowest ?? 0} ms.`}{" "}
-        Log: FFXDS/FFXDS.log
-        {hello && ` · ${hello.exporter}`}
+          : `${steps.calls} reads and ${steps.kb ?? 0} KB a second, slowest ${steps.slowest ?? 0} ms.`}
+        <br />
+        Log: FFXDS/FFXDS.log{hello && ` · version ${hello.exporter}`}
       </p>
     </main>
   );

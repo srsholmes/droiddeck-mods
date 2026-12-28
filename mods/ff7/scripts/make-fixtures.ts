@@ -17,7 +17,7 @@ const slim = [...madeUpField(224)];
 /** As a widescreen mod leaves it: flat columns on both sides, and a margin nobody painted. */
 const framed = [...madeUpField(320, { columns: 4, declared: 16 })];
 const tables = madeUpTables();
-const hello = { t: "hello", helper: "0.1.6", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
+const hello = { t: "hello", helper: "0.1.7", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
 const kernel = { t: "kernel", attacks: b64(tables.attacks), materia: b64(tables.materia) };
 const window = [[0, 88, 176], [0, 0, 80], [0, 0, 128], [0, 0, 32]]; // prettier-ignore
 const cloud = { slot: 0, id: 0, name: "Cloud", level: 9, hp: 301, maxHp: 357, mp: 54, maxMp: 62, weapon: 0, armour: 0, materia: [[0, 51, 300], [8, 57, 0]] }; // prettier-ignore

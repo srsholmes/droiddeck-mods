@@ -36,15 +36,23 @@ export function readTable(file: string): Table {
   return { file, exePath: text("exe_path")!, pak: text("pak"), place, at };
 }
 
-/** A program file with every code pattern once, or as often as `times` says. */
+/** A program file with every code pattern once, or as often as `times` says for a field in it. */
 export function program(t: Table, times: Record<string, number> = {}): Buffer {
   const text = Buffer.alloc(0x20000, 0xcc);
   let p = 0x100;
-  for (const [field, { code, disp, end, at }] of Object.entries(t.place))
-    for (let n = times[field] ?? 1; n--; p += 0x101) {
-      const bytes = code.split(" ").map((b) => (b.startsWith("?") ? 0x11 : parseInt(b, 16)));
-      text.set(bytes, p);
-      text.writeInt32LE(at - (0x1000 + p + end), p + disp);
+  // Fields that share their code, such as the hour and the minute, get it once, as in a real program.
+  const codes = new Map<string, string[]>();
+  for (const [field, { code }] of Object.entries(t.place)) codes.set(code, [...(codes.get(code) ?? []), field]);
+  for (const [code, fields] of codes)
+    for (let n = fields.map((f) => times[f] ?? 1).find((n) => n !== 1) ?? 1; n--; p += 0x101) {
+      text.set(
+        code.split(" ").map((b) => (b.startsWith("?") ? 0x11 : parseInt(b, 16))),
+        p,
+      );
+      for (const f of fields) {
+        const { disp, end, at } = t.place[f]!;
+        text.writeInt32LE(at - (0x1000 + p + end), p + disp);
+      }
     }
   const head = Buffer.alloc(0x400);
   head.write("MZ");
@@ -88,7 +96,8 @@ export class World {
     this.part(BASE + 0x80, 0x80).set(head.subarray(0x80));
     const { at } = t;
     this.global("F_PLAYERS", at.player_size! * 2 || 8);
-    for (const f of ["F_FOCUS", "F_ON_MISSION", "F_TAG_COUNT", "F_HOUR", "F_MINUTE", "F_DAY"]) this.global(f, 4);
+    for (const f of ["F_FOCUS", "F_ON_MISSION", "F_TAG_COUNT"]) this.global(f, 4);
+    for (const f of ["F_HOUR", "F_MINUTE", "F_DAY"]) this.global(f, 1); // single bytes, and they can be neighbours
     this.global("F_SCRIPT", 0x4000);
     this.global("F_RADAR", at.blip_count! * at.blip_size!);
     this.global("F_PICKUPS", at.pickup_count! * at.pickup_size!);
@@ -180,9 +189,9 @@ export class World {
     return this;
   }
   clock(h: number, m: number, day: number): this {
-    this.global("F_HOUR")[0] = h;
-    this.global("F_MINUTE")[0] = m;
-    this.global("F_DAY")[0] = day;
+    this.global("F_HOUR", 1)[0] = h;
+    this.global("F_MINUTE", 1)[0] = m;
+    this.global("F_DAY", 1)[0] = day;
     return this;
   }
   mission(on: boolean): this {

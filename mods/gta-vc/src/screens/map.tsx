@@ -16,17 +16,26 @@ const CONTACT = 5;
 const PINK = "#f65cb2";
 const GOAL = { waypoint: "to your mark", spray: "to the spray shop", mission: "to the next place" } as const;
 
+interface Props {
+  me: Player;
+  status?: Status;
+  blips: Blip[];
+  finds: Group["items"];
+  road: Road;
+  /** The player wants to be told what to do in danger. */
+  hints: boolean;
+}
 /** The whole city with you in it, and how far it is. */
-export function MapScreen({ me, status, blips, finds, road }: { me: Player; status?: Status; blips: Blip[]; finds: Group["items"]; road: Road }) {
+export function MapScreen({ me, status, blips, finds, road, hints }: Props) {
   const [zoom, setZoom] = useState(1);
   const [look, setLook] = useState<{ x: number; y: number }>();
   const list = useAssets().text("navig.zon");
   const districts = useMemo(() => readDistricts(list), [list]);
   const shown = status?.mission ? blips.filter((b) => b.kind !== CONTACT) : blips;
-  const goal = target(shown, me, status?.wanted, SPRAY);
+  const goal = target(shown, me, status?.wanted, SPRAY, hints);
   const away = goal ? distance(me, goal) : 0;
   const place = me.inside ? "Inside" : districtAt(districts, look ?? me);
-  const alarm = road.live ? warning(me, status) : undefined;
+  const alarm = road.live ? warning(me, status, hints) : undefined;
   const now = road.live ? status : undefined; // old numbers must not look live
   const gun = now?.weapons?.find((w) => w.slot === now.slot);
   const left = gun && ammo(gun);

@@ -7,13 +7,15 @@ interface Props {
   checks: Check[];
   hello?: Hello;
   stage?: Stage;
+  hints: boolean;
+  onHints: (on: boolean) => void;
   near: boolean;
   onNear: (on: boolean) => void;
   places: boolean;
   onPlaces: (on: boolean) => void;
 }
 /** What works, what does not and why; and what the page may give away. */
-export function SetupScreen({ road, checks, hello, stage, near, onNear, places, onPlaces }: Props) {
+export function SetupScreen({ road, checks, hello, stage, hints, onHints, near, onNear, places, onPlaces }: Props) {
   const broken = road.live && checks.some((c) => c.state === "no");
   return (
     <main className="absolute inset-0">
@@ -41,6 +43,12 @@ export function SetupScreen({ road, checks, hello, stage, near, onNear, places, 
           </ul>
         </div>
         <div className="rounded-xl border-[3px] border-ink bg-ground px-3 py-1">
+          <Toggle
+            on={hints}
+            onChange={onHints}
+            title="Hints"
+            text="With the police after you, the map points to the nearest Pay 'n' Spray. Also what to do in danger, and what the next packages bring."
+          />
           <Toggle on={near} onChange={onNear} title="How far is the nearest package" text="A number on Left. No direction." />
           <Toggle on={places} onChange={onPlaces} title="Packages on the map" text="Spoiler: shows every one that is left." />
         </div>

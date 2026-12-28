@@ -3,8 +3,8 @@ import { nextReward } from "../data/rewards.ts";
 import { foundOf } from "../logic/count.ts";
 import { Backdrop, Parcel } from "../parts/drawings.tsx";
 
-/** What is left to find. me: only when the player asked for the distance to the nearest package. */
-export function LeftScreen({ groups, me }: { groups: Group[]; me?: Player }) {
+/** What is left to find. me: only when the player asked for the distance to the nearest package. hints: name the next reward. */
+export function LeftScreen({ groups, me, hints }: { groups: Group[]; me?: Player; hints: boolean }) {
   const packages = foundOf(groups, "packages");
   const reward = packages && nextReward(packages.found);
   const nearest = me && !me.inside ? nearestLeft(groups, me, new Set(["packages"]), 1)[0] : undefined;
@@ -27,15 +27,17 @@ export function LeftScreen({ groups, me }: { groups: Group[]; me?: Player }) {
         {packages && (
           <div className="mt-1 rounded-xl border-[3px] border-ink bg-ground px-3 py-2 text-ink">
             <p className="text-[21px] font-bold leading-tight">
-              {reward ? (
+              {!reward ? (
+                "All of them. The city is yours."
+              ) : hints ? (
                 <>
                   <span className="text-[#c2207c]">{reward.toGo} more:</span> {reward.what}
                 </>
               ) : (
-                "All of them. The city is yours."
+                `${packages.total - packages.found} left to find`
               )}
             </p>
-            {reward && <p className="text-[17px] leading-tight text-muted">{reward.where}</p>}
+            {hints && reward && <p className="text-[17px] leading-tight text-muted">{reward.where}</p>}
             {nearest && (
               <p className="mt-1 border-t-2 border-ink/25 pt-1 text-[19px] font-bold leading-tight">
                 The nearest is {nearest.metres < 20 ? "right here" : `${metres(nearest.metres)} away`}

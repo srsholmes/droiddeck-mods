@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version (1546990).
 
-**Status: 0.1.2, not yet run on the Thor.** New in it: bullets are counted as the game does, the Uzi and the Mac have their own pictures, all weapons fit on Tommy, and mission contacts are hidden during a mission. 0.1.0 ran there on 2026-12-28: the Rockstar launcher accepted the helper; on foot and in a car the map, health, money, district and mission target were those of the game, at about 29.5 fps. Not seen there yet: the Tommy, Left and Setup pages, buildings, wanted stars, waypoints and long sessions.
+**Status: 0.1.2, not yet run on the Thor.** New in it: bullets are counted as the game does, the Uzi and the Mac have their own pictures, all weapons fit on Tommy, and mission contacts are hidden during a mission, and advice and package rewards are shown only with Hints on. 0.1.0 ran there on 2026-12-28: the Rockstar launcher accepted the helper; on foot and in a car the map, health, money, district and mission target were those of the game, at about 29.5 fps. Not seen there yet: the Tommy, Left and Setup pages, buildings, wanted stars, waypoints and long sessions.
 
 ## Screenshots
 
@@ -12,17 +12,17 @@ Bottom-screen companion for the Steam version (1546990).
 
 ## What it shows
 
-- **Map:** the whole city with you on it, the game's own markers, the name of the district, and one place to go with its distance: your waypoint, or the mission's marker. With the police after you it points to the nearest Pay 'n' Spray.
+- **Map:** the whole city with you on it, the game's own markers, the name of the district, and one place to go with its distance: your waypoint, or the mission's marker.
 - **Tommy:** money, health, armour, wanted level, time, and every weapon with its bullets.
-- **Left:** hidden packages, rampages and stunt jumps found, and what the next ten packages bring.
-- **Setup:** how far the start got, what works, and two switches that are off at the start: how far the nearest package is, and all packages on the map.
+- **Left:** hidden packages, rampages and stunt jumps found.
+- **Setup:** how far the start got, what works, and three switches that are off at the start: **Hints** (with the police after you the way to the nearest Pay 'n' Spray, what to do in danger, and what the next ten packages bring), how far the nearest package is, and all packages on the map.
 
 Map, icons, paintings and letters come from your own game's files. If they can't be read, the page draws its own simpler ones and Setup says why.
 
 ## Good to know
 
 - The whole map is visible from the start, also the island the story has not opened yet.
-- The package rewards are from public guides, not from the game.
+- The package rewards that Hints adds are from public guides, not from the game.
 - Rampages and stunt jumps are counted, but their places are not known.
 
 ## Needs

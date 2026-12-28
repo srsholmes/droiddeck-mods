@@ -27,6 +27,7 @@ export function App() {
   const [tab, setTab] = useState<TabKey>("map");
   const [near, setNear] = useSwitch("gta-vc.nearest-package");
   const [places, setPlaces] = useSwitch("gta-vc.packages-on-map");
+  const [hints, setHints] = useSwitch("gta-vc.hints");
   const way = worded(road(link, stage, "Vice City"), link, stage, useOtherVersion());
   const me = useLastOutside(player, link, stage);
   const packages = collect?.groups.find((g) => g.kind === "packages");
@@ -39,15 +40,18 @@ export function App() {
           hello={hello}
           stage={stage}
           checks={checks(hello, stage, files, { player: !!player, status: !!status, blips: !!blips, collect: !!collect?.groups.length })}
+          hints={hints}
+          onHints={setHints}
           near={near}
           onNear={setNear}
           places={places}
           onPlaces={setPlaces}
         />
       );
-    if (tab === "map" && me) return <MapScreen me={me} status={status} blips={blips?.list ?? []} finds={places ? (packages?.items ?? []) : []} road={way} />;
+    if (tab === "map" && me)
+      return <MapScreen me={me} status={status} blips={blips?.list ?? []} finds={places ? (packages?.items ?? []) : []} road={way} hints={hints} />;
     if (tab === "tommy" && status && way.live) return <TommyScreen status={status} />;
-    if (tab === "left" && collect && way.live) return <LeftScreen groups={collect.groups} me={near ? me : undefined} />;
+    if (tab === "left" && collect && way.live) return <LeftScreen groups={collect.groups} me={near ? me : undefined} hints={hints} />;
     // started inside a building: nothing to put on the map yet
     if (player?.inside && way.live) return <WaitScreen road={{ ...way, title: "You are inside", text: "The map comes as soon as you step outside." }} />;
     if (way.live) return <WaitScreen road={{ ...way, title: "Nothing here yet", text: "Setup shows what can be read from the game." }} />;

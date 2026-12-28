@@ -1,27 +1,48 @@
-# Vampire Survivors companion
+# Vampire Survivors
 
-For the bottom screen while you play Vampire Survivors:
+Bottom-screen companion for the Steam version of Vampire Survivors (1794680).
+
+**Status: 0.1.2. Version 0.1.1 ran on the Thor on 28 December 2026** in a short run of Mad Forest: clock, level, kills, weapons, chest times and four level-ups matched the game, at 59.9 frames a second. 0.1.2 has not run there yet. Not tried in the game: evolving a weapon, opening a chest, and late runs with hundreds of enemies.
+
+## Screenshots
+
+Still to be taken on the Thor, for `docs/screenshots/`: `build.png` (a weapon that is ready, with its next chest), `level-up.png` (one card marked) and `ahead.png` (the countdown).
+
+## What it shows
 
 - **Build:** what your weapons can evolve into, what is still missing, and whether something is ready. If it is: when the next boss chest comes that can do it.
 - **Level up:** comes up by itself with the game's level-up screen. The same cards, each with where it leads, and one marked when it clearly helps most. That mark is our opinion, not the game's.
 - **Ahead:** a countdown to the next chest that can evolve, and the chests and swarms of the coming minutes.
 
-An evolution you have never had shows as **?** until you tap it. Results the game hides are never listed.
+An evolution you have never had shows as **?** until you tap it. Results the game hides are never listed. In co-op it follows player one.
 
-It only reads. It changes nothing in the game, your save or your achievements. In co-op it follows player one.
+It only reads. It changes nothing in the game, your save or your achievements.
 
-**It runs on the Thor** (0.1.1, tested 28 December 2026 in a short run of Mad Forest). Evolving a weapon, opening a chest, and runs with hundreds of enemies are not tested yet. See [docs/device-test.md](docs/device-test.md).
+## Needs
 
-## Install and undo
+- DroidDeck on a handheld with two screens, such as the AYN Thor.
+- The Steam version of the game. Made for build 27500607. The game part finds everything by name, so most updates should not matter; the page says when nobody has checked your version, and what it could not find.
+- No mod loader. Another mod that also needs `version.dll` cannot be used together with this one.
 
-1. Import the `.ddcompanion` file in DroidDeck and turn it on for Vampire Survivors.
-2. Start the game as always.
+## Install
 
-Turning it off removes both files it added: `version.dll` and `vampire-survivors-companion.log`.
+1. Back up your save: [docs/device-test.md](docs/device-test.md), step 1.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
-## After a game update
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- vampire-survivors
+   ```
 
-The game part finds everything by name, so most updates should not matter. The page says when nobody has checked your version, and what it could not find.
+   No terminal? Download [vampire-survivors.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/vampire-survivors.ddcompanion) on the handheld.
+
+3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Vampire Survivors.
+4. Start the game and begin a run.
+
+To update, do steps 2 and 3 again.
+
+## Undo
+
+Turn the companion off in DroidDeck. That removes both files it added to the game's folder, `version.dll` and `vampire-survivors-companion.log`; nothing stays behind. If the game does not start at all, delete `version.dll` by hand.
 
 ## Working on it
 
@@ -29,4 +50,4 @@ The game part finds everything by name, so most updates should not matter. The p
 
 `resources.assets`, `sharedassets0.assets`, `globalgamemanagers.assets`, `globalgamemanagers.assets.resS`
 
-The game part is built by `game-src/build.sh` and needs llvm-mingw. `src/game-part.test.ts` runs its reading code against a made-up game and notices a forgotten build. How it works and why: [docs/plan.md](docs/plan.md).
+The game part is built by `game-src/build.sh` and needs llvm-mingw. `src/game-side.test.ts` runs its reading code against a made-up game and and its `main.c` against made-up failures, and notices a forgotten build. How it works and why: [docs/plan.md](docs/plan.md).

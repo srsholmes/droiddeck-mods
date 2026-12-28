@@ -47,6 +47,7 @@ function Companion() {
   const here = useTopic("here");
   const doors = useTopic("doors");
   const { hints } = useSettings();
+  const shown = !hints && tab === "Doors" ? "Run" : tab; // hints went off elsewhere: Doors is gone
 
   if (!run?.active || status?.stage === "stopped") {
     return (
@@ -60,12 +61,12 @@ function Companion() {
   const plan = hints && doors ? planDoors(doors.doors, run.time) : undefined;
   return (
     <div className="relative isolate flex h-full">
-      <Backdrop id={run.backdrop} shade={SHADE[tab]} />
-      {tab === "Run" && <RunScreen run={run} items={gear?.items} plan={plan} />}
-      {tab === "Map" && <MapScreen run={run} map={map} here={here} unexplored={hints} />}
-      {tab === "Doors" && <DoorsScreen run={run} plan={plan} artFailed={art?.ready === false} />}
-      {tab === "Setup" && <StatusScreen setup hello={hello} status={status} art={art} />}
-      <Nav tabs={hints ? ["Run", "Map", "Doors", "Setup"] : ["Run", "Map", "Setup"]} active={tab} onChange={setTab} />
+      <Backdrop id={run.backdrop} shade={SHADE[shown]} />
+      {shown === "Run" && <RunScreen run={run} items={gear?.items} plan={plan} />}
+      {shown === "Map" && <MapScreen run={run} map={map} here={here} hints={hints} />}
+      {shown === "Doors" && <DoorsScreen run={run} plan={plan} artFailed={art?.ready === false} />}
+      {shown === "Setup" && <StatusScreen setup hello={hello} status={status} art={art} />}
+      <Nav tabs={hints ? ["Run", "Map", "Doors", "Setup"] : ["Run", "Map", "Setup"]} active={shown} onChange={setTab} />
     </div>
   );
 }

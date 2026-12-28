@@ -29,6 +29,14 @@ const MARKS: Record<string, RoomMark> = {
   ScoreDoor: { label: "No-hit" },
 };
 
-export function roomMark(type: string | undefined): RoomMark | undefined {
-  return type !== undefined && Object.hasOwn(MARKS, type) ? MARKS[type] : undefined;
+const PLAIN = new Set(["Start", "Exit", "Warp"]);
+
+/** `seen`: false while the player may not have seen yet what is in the room, only that it is one. */
+export function roomMark(type: string | undefined, seen = true): RoomMark | undefined {
+  const mark = type !== undefined && Object.hasOwn(MARKS, type) ? MARKS[type] : undefined;
+  return seen || (mark && PLAIN.has(mark.label)) ? mark : undefined;
 }
+
+/** Passages that the game names after something else than where all their ways lead. The name we get would give that away. */
+const TELLING = new Set(["Clock Tower, Forgotten Sepulcher", "Defiled Necropolis", "The Crown"]);
+export const levelName = (biome: string | undefined, hints: boolean): string | undefined => (!hints && biome !== undefined && TELLING.has(biome) ? undefined : biome);

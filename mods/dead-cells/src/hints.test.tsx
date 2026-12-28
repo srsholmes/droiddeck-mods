@@ -56,8 +56,7 @@ test.each(names)("%s: no hint until asked for", (name) => {
     if (tab) tap(tab);
     expect(read()).toMatch(/Mod|Brutality|Cells|cells/);
     expect(read()).not.toMatch(/door|closes|left to reach|Graveyard|Sepulcher|Stilt/i);
-    // On the map it is the name on an exit the player has stood at.
-    if (tab !== "Map") expect(read()).not.toContain("Ossuary");
+    expect(read()).not.toMatch(/Ossuary|Exits:/);
     expect(dashed()).toBe(0);
   }
 });
@@ -75,4 +74,15 @@ test("with hints on: the doors, the next one on Run, and the ways not taken", ()
   expect(read()).toContain("Ossuary");
   tap("Doors");
   expect(read()).toContain("left to reach it");
+});
+
+test("hints that go off between runs with Doors open: the next run opens on Run", () => {
+  const { read, tap } = play("run");
+  const lit = () => document.querySelector("nav [aria-current]")?.textContent;
+  act(() => change({ hints: true }));
+  tap("Doors");
+  expect(lit()).toBe("Doors");
+  act(() => change({ hints: false }));
+  expect(read()).not.toMatch(/door/i);
+  expect(lit()).toBe("Run");
 });

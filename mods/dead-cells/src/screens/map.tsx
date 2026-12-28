@@ -3,7 +3,7 @@ import { useSize } from "@mods/ui";
 import { useRef, useState } from "react";
 import { useArt } from "../parts/art.tsx";
 import { linkSide, mapView, type View } from "../logic/map-view.ts";
-import { roomMark } from "../logic/rooms.ts";
+import { levelName, roomMark } from "../logic/rooms.ts";
 import { Purse } from "../parts/pieces.tsx";
 import type { protocol } from "../protocol.ts";
 import type { Run } from "./run.tsx";
@@ -12,14 +12,14 @@ type LevelMap = TopicData<typeof protocol, "map">;
 type Room = LevelMap["rooms"][number];
 type Here = TopicData<typeof protocol, "here">;
 
-/** `unexplored`: also mark the openings that lead to rooms the player has not been in. */
-export function MapScreen({ run, map, here, unexplored }: { run: Run; map: LevelMap | undefined; here: Here | undefined; unexplored: boolean }) {
-  const exits = [...new Set(map?.rooms.map((r) => r.to).filter((to) => to !== undefined))];
+/** With `hints`: also where the exits lead, and the openings to rooms the player has not been in. */
+export function MapScreen({ run, map, here, hints }: { run: Run; map: LevelMap | undefined; here: Here | undefined; hints: boolean }) {
+  const exits = hints ? [...new Set(map?.rooms.map((r) => r.to).filter((to) => to !== undefined))] : [];
   return (
     <main className="flex h-full min-w-0 flex-1 flex-col py-2 pl-3">
-      <h1 className="outlined flex-none font-display text-3xl leading-9 portrait:text-2xl">{run.biome ?? "This level"}</h1>
+      <h1 className="outlined flex-none font-display text-3xl leading-9 portrait:text-2xl">{levelName(run.biome, hints) ?? "This level"}</h1>
       {map?.rooms.length ? (
-        <Rooms map={map} here={here} unexplored={unexplored} />
+        <Rooms map={map} here={here} hints={hints} />
       ) : (
         <p className="flex flex-1 items-center text-xl">Rooms appear here as you explore.</p>
       )}
@@ -31,7 +31,7 @@ export function MapScreen({ run, map, here, unexplored }: { run: Run; map: Level
   );
 }
 
-function Rooms({ map, here, unexplored }: { map: LevelMap; here: Here | undefined; unexplored: boolean }) {
+function Rooms({ map, here, hints }: { map: LevelMap; here: Here | undefined; hints: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const box = useSize(ref);
   const [mode, setMode] = useState<"near" | "all">("near");
@@ -42,10 +42,10 @@ function Rooms({ map, here, unexplored }: { map: LevelMap; here: Here | undefine
       {view && box && (
         <svg width={box.width} height={box.height} className="absolute inset-0">
           {map.rooms.map((room) => (
-            <Openings key={room.id} room={room} view={view} unexplored={unexplored} />
+            <Openings key={room.id} room={room} view={view} unexplored={hints} />
           ))}
           {map.rooms.map((room) => (
-            <RoomBox key={room.id} room={room} view={view} here={room.id === here?.room ? here : undefined} />
+            <RoomBox key={room.id} room={room} view={view} here={room.id === here?.room ? here : undefined} hints={hints} />
           ))}
           {here && <Hero here={here} view={view} />}
         </svg>
@@ -94,10 +94,10 @@ function Openings({ room, view, unexplored }: { room: Room; view: View; unexplor
   });
 }
 
-function RoomBox({ room, view, here }: { room: Room; view: View; here: Here | undefined }) {
+function RoomBox({ room, view, here, hints }: { room: Room; view: View; here: Here | undefined; hints: boolean }) {
   const art = useArt();
   const box = rect(room, view);
-  const mark = roomMark(room.type);
+  const mark = roomMark(room.type, hints || !here);
   const picture = mark?.sprite && art.sprite(mark.sprite);
   const size = Math.min(34, box.width - 6, box.height - 6);
   const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];

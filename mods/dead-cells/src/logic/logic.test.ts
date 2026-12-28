@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { planDoors, type Door } from "./doors.ts";
 import { linkSide, mapView } from "./map-view.ts";
-import { roomMark } from "./rooms.ts";
+import { levelName, roomMark } from "./rooms.ts";
 
 const doors: Door[] = [
   { name: "Ramparts", at: 481, when: "next" },
@@ -73,4 +73,7 @@ test("a mimic shop looks like a shop, and odd types are plain rooms", () => {
   expect(roomMark("ShopMimic")).toEqual(roomMark("Shop"));
   expect(roomMark("Combat")).toBeUndefined();
   expect(roomMark("constructor")).toBeUndefined();
+  expect(["CursedTreasure", "TimedDoor", "Teleport", "Exit"].map((type) => roomMark(type, false)?.label)).toEqual([undefined, undefined, "Warp", "Exit"]);
+  expect(["The Crown", "Ramparts"].map((name) => levelName(name, false))).toEqual([undefined, "Ramparts"]);
+  expect(levelName("The Crown", true)).toBe("The Crown");
 });

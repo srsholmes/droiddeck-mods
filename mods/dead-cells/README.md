@@ -16,12 +16,12 @@ Taken with **Hints** on.
 ## What it shows
 
 - **Run**: health, stats, gear, gold, cells, flask and time.
-- **Map**: rooms appear as you enter them.
+- **Map**: rooms appear as you enter them. What was in one is marked once you leave it.
 - **Setup**: how far the connection got, and the switch for hints.
 
 **Hints** are off until you turn them on in Setup. They add:
 
-- **Map**: dashed ends where you have not been.
+- **Map**: dashed ends where you have not been, and where the exits lead.
 - **Run**: the time left for the next timed door.
 - **Doors**: how long each timed door still stays open. It names doors you have not found yet, because by then it can be too late.
 

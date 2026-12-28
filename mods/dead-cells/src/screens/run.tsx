@@ -1,8 +1,10 @@
 import type { TopicData } from "@mods/kit";
 import { clock, fraction } from "@mods/ui";
 import type { DoorPlan } from "../logic/doors.ts";
+import { levelName } from "../logic/rooms.ts";
 import { Purse, Slot, Sprite } from "../parts/pieces.tsx";
 import type { protocol } from "../protocol.ts";
+import { useSettings } from "../settings.ts";
 
 export type Run = Extract<TopicData<typeof protocol, "run">, { active: true }>;
 type Item = TopicData<typeof protocol, "gear">["items"][number];
@@ -68,6 +70,7 @@ function Health({ run }: { run: Run }) {
 /** The one line under the gear: a curse comes first, then the door to run for, then the kill streak. */
 function Next({ run, plan }: { run: Run; plan: DoorPlan | undefined }) {
   const target = plan?.target;
+  const { hints } = useSettings();
   if (run.curse)
     return (
       <p className="outlined min-w-0 text-xl leading-6 text-[#ff7a6b]">
@@ -82,7 +85,7 @@ function Next({ run, plan }: { run: Run; plan: DoorPlan | undefined }) {
         <span className="truncate text-lg">{target.names[0]}</span>
       </p>
     );
-  return <p className="outlined min-w-0 truncate text-lg text-muted">{run.noHitKills ? `${run.noHitKills} kills without a hit` : run.biome}</p>;
+  return <p className="outlined min-w-0 truncate text-lg text-muted">{run.noHitKills ? `${run.noHitKills} kills without a hit` : levelName(run.biome, hints)}</p>;
 }
 
 const EXTRAS: Partial<Record<Item["slot"], string>> = { aspect: "Aspect", backpack: "Backpack", amulet: "Amulet" };

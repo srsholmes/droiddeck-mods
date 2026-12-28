@@ -21,7 +21,12 @@ export const MISSABLES: Stretch[] = [
     ],
   },
   { from: 403, to: 409, before: "Before you leave Junon", things: [{ what: "Parade and send-off prizes", where: "one try each" }] },
-  { from: 409, to: 422, before: "Before you leave the ship", things: [{ what: "Ifrit materia", where: "on the deck, right after the fight there" }] },
+  {
+    from: 409,
+    to: 422,
+    before: "Before you leave the ship",
+    things: [{ what: "Ifrit materia", where: "in the engine room, right after the fight; take it before you leave the room" }],
+  },
   { from: 463, to: 469, before: "Before the race at the Gold Saucer", things: [{ what: "Ramuh materia", where: "jockeys' waiting room, Chocobo Square" }] },
   { from: 502, to: 523, before: "Before you leave Cosmo Canyon", things: [{ what: "Added Effect materia", where: "in the cave below the canyon" }] },
   {

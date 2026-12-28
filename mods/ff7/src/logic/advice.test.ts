@@ -111,4 +111,5 @@ test("small words", () => {
   expect(stretchAt(259)).toBeUndefined();
   expect(stretchAt(260)?.things).toHaveLength(3);
   expect(stretchAt(332)).toBeUndefined();
+  expect(stretchAt(409)?.things[0]).toMatchObject({ what: "Ifrit materia", where: expect.stringContaining("engine room") });
 });

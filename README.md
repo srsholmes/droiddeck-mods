@@ -23,7 +23,7 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 <!-- prettier-ignore-start -->
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
-| `mods/terraria` | Terraria | the explored map always open, bag, crafting, the next boss | yes, 57 to 59.5 fps (0.1.0) |
+| `mods/terraria` | Terraria | the explored map always open, bag, crafting, bosses met; with Hints on the next boss | yes, 57 to 59.5 fps (0.1.0) |
 <!-- prettier-ignore-end -->
 
 ## Working here

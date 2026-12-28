@@ -4,7 +4,7 @@
   "name": "Terraria",
   "version": "0.1.3",
   "author": "Simon Holmes",
-  "description": "Your explored map, always open. Your bag, ammo and what you can craft here at a glance, and what to prepare for next.",
+  "description": "Your explored map, always open. Your bag, ammo and what you can craft here at a glance, and the bosses and people of your world. With Hints on also the next boss.",
   "games": [
     {
       "steam": 105600

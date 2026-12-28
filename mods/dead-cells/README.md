@@ -6,7 +6,7 @@ Bottom-screen companion for Dead Cells (Steam 588650) in DroidDeck on the AYN Th
 - **Map**: rooms appear as you enter them, with dashed ends where you have not been.
 - **Doors**: how long each timed door still stays open.
 
-Tested on the Thor on 27 December 2026 with game version 35, at 60 fps.
+Tested on the Thor on 28 December 2026 (0.1.3) with game version 35, at 60 fps.
 
 **Know before you turn it on**
 

@@ -25,8 +25,8 @@ export function MapScreen() {
   const at = knight?.shade;
   const shade = useMemo(() => (at?.x !== undefined && at.y !== undefined ? { x: at.x, y: at.y } : undefined), [at?.x, at?.y]);
   const marks = useMemo(() => (settings.hints && finds && map ? spots(finds, map) : []), [settings.hints, finds, map]);
-  const tip = advice(knight, finds, charms);
-  const why = noMap(here, map, status?.parts.map === "off");
+  const tip = advice(knight, finds, charms, settings.hints);
+  const why = noMap(here, map, status?.parts.map === "off", settings.hints);
   const title = here?.area ?? AREAS[here?.zone ?? ""];
 
   return (
@@ -56,11 +56,11 @@ export function MapScreen() {
 }
 
 /** Why there is no map, or not all of it. instead: nothing useful to draw. */
-function noMap(here: Here | undefined, map: MapState | undefined, off: boolean): { text: string; instead: boolean } | undefined {
+function noMap(here: Here | undefined, map: MapState | undefined, off: boolean, hints: boolean): { text: string; instead: boolean } | undefined {
   if (off) return { text: "The map could not be read in this version of the game. See Setup.", instead: true };
   if (!map) return { text: "Reading the map…", instead: true };
   if (here && !here.mappable) return { text: "This place is on no map.", instead: true };
-  if (!map.hasMap) return { text: "You have no map yet. Follow the humming and the loose paper.", instead: true };
+  if (!map.hasMap) return { text: `You have no map yet.${hints ? " Follow the humming and the loose paper." : ""}`, instead: true };
   if (here?.zone && !map.zones.includes(here.zone)) return { text: "No map of this area yet.", instead: false };
   return undefined;
 }

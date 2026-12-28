@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { GRUBS, SHARDS, VESSELS } from "../data/things.ts";
 import type { Finds, MapState } from "../protocol.ts";
-import { elsewhere, fromPeople, leftByArea, missing, spots } from "./finds.ts";
+import { elsewhere, foundByArea, fromPeople, leftByArea, missing, spots } from "./finds.ts";
 
 const none: Finds = {
   percent: 0,
@@ -49,4 +49,12 @@ test("only rooms on the player's own map are marked", () => {
   expect(spots(none, map)).toHaveLength(3);
   expect(spots({ ...none, grubs: ["Ruins2_11:1"] }, map)).toHaveLength(2);
   expect(spots(none, { ...map, rooms: [] })).toEqual([]);
+});
+
+test("what was found is told by area, this one first, and adds up", () => {
+  expect(foundByArea(none, "TOWN")).toEqual([]);
+  expect(foundByArea({ ...none, shards: ["Room_Bretta"] }, undefined)).toEqual([{ zone: "TOWN", grub: 0, shard: 1, vessel: 0 }]);
+  const areas = foundByArea(all, "GREEN_PATH");
+  expect(areas[0]).toEqual({ zone: "GREEN_PATH", grub: 4, shard: 1, vessel: 1 });
+  expect(areas.reduce((n, a) => n + a.grub + a.shard + a.vessel, 0)).toBe(46 + 16 + 9);
 });

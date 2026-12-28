@@ -2,7 +2,7 @@
 
 A DroidDeck bottom-screen companion for the Steam version (app 367520). Not for Silksong.
 
-**Status: 0.1.3 ran on the Thor on 2026-12-28.** With nearly every area on the map, all 540 pictures were copied in about two seconds; the shapes of 464 of them, all room drawings included, were compared with the game's own and match. The map agrees with the game's own map around Dirtmouth, King's Pass and Howling Cliffs, Void Heart has its own picture, and the game holds 60 fps. Masks, soul, Geo, shade and damage were checked with 0.1.0. Not tested yet: picking up Geo, charms put on at a bench, a bench save, new finds showing up, changing rooms with 0.1.3, long sessions.
+**Status: 0.1.3 ran on the Thor on 2026-12-28.** With nearly every area on the map, all 540 pictures were copied in about two seconds; the shapes of 464 of them, all room drawings included, were compared with the game's own and match. The map agrees with the game's own map around Dirtmouth, King's Pass and Howling Cliffs, Void Heart has its own picture, and the game holds 60 fps. Masks, soul, Geo, shade and damage were checked with 0.1.0. Not tested yet: picking up Geo, charms put on at a bench, a bench save, new finds showing up, changing rooms with 0.1.3, long sessions, the Hints switch and the Found tab.
 
 ## Screenshots
 
@@ -12,8 +12,9 @@ A DroidDeck bottom-screen companion for the Steam version (app 367520). Not for 
 
 - **Map:** always open and following you, in the game's own drawings. Only what your own map shows. Masks, soul and Geo above it, your shade marked.
 - **Charms:** what you wear, your notches, what each charm you own does and whether it fits.
-- **Left to find:** completion, grubs, mask shards and vessel fragments per area you have been to. Places are named only after **Show me where**.
-- **Setup:** the switches (hints; follow only with Wayward Compass, the game's own rule) and how the connection is doing.
+- **Found:** the grubs, mask shards, vessel fragments and charms you have found, by area.
+- **Hints**, a switch that is off at the start, adds what the game keeps to itself: completion and totals, what is left in each area you have been to and where, dots for it on the map, what overcharming does, and tips such as a nail upgrade you can pay for.
+- **Setup:** the switches (Hints; follow only with Wayward Compass, the game's own rule) and how the connection is doing.
 
 It only reads. Saves, achievements and the game's own files are never changed.
 

@@ -6,11 +6,13 @@ export type Kind = "grub" | "shard" | "vessel";
 export interface Missing extends Thing {
   kind: Kind;
 }
-export interface AreaLeft {
-  zone: string;
+export interface Amounts {
   grub: number;
   shard: number;
   vessel: number;
+}
+export interface AreaLeft extends Amounts {
+  zone: string;
   missing: Missing[];
 }
 
@@ -20,6 +22,21 @@ export function missing(finds: Finds): Missing[] {
   return [...left("grub", GRUBS, finds.grubs), ...left("shard", SHARDS, finds.shards), ...left("vessel", VESSELS, finds.vessels)];
 }
 
+const amounts = (list: readonly Missing[]): Amounts => {
+  const count = (kind: Kind) => list.filter((t) => t.kind === kind).length;
+  return { grub: count("grub"), shard: count("shard"), vessel: count("vessel") };
+};
+
+/** What the player has found, by area: this area first. zone "": bought or given, which have no area. */
+export function foundByArea(finds: Finds, here: string | undefined): (Amounts & { zone: string })[] {
+  const own = (kind: Kind, all: readonly Thing[], found: readonly string[]) => all.filter((t) => found.includes(t.id)).map((t) => ({ ...t, kind }));
+  const got = [...own("grub", GRUBS, finds.grubs), ...own("shard", SHARDS, finds.shards), ...own("vessel", VESSELS, finds.vessels)];
+  return [...Object.keys(AREAS), ""]
+    .map((zone) => ({ zone, ...amounts(got.filter((t) => (t.zone ?? "") === zone)) }))
+    .filter((a) => a.grub + a.shard + a.vessel > 0)
+    .sort((a, b) => Number(b.zone === here) - Number(a.zone === here));
+}
+
 /** What is left in the areas the player has been to: this area first, then in the usual order. Finished areas are left out. */
 export function leftByArea(finds: Finds, here: string | undefined): AreaLeft[] {
   const all = missing(finds);
@@ -27,8 +44,7 @@ export function leftByArea(finds: Finds, here: string | undefined): AreaLeft[] {
     .filter((zone) => finds.visited.includes(zone))
     .map((zone) => {
       const own = all.filter((t) => t.zone === zone);
-      const count = (kind: Kind) => own.filter((t) => t.kind === kind).length;
-      return { zone, grub: count("grub"), shard: count("shard"), vessel: count("vessel"), missing: own };
+      return { zone, ...amounts(own), missing: own };
     })
     .filter((a) => a.missing.length > 0)
     .sort((a, b) => Number(b.zone === here) - Number(a.zone === here));

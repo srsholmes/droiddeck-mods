@@ -16,14 +16,18 @@ export interface Tip {
   text: string;
 }
 
-/** The one thing most worth saying now, or nothing. Only about people the player has met and things already carried. */
-export function advice(knight: Knight | undefined, finds: Finds | undefined, charms: Charms | undefined): Tip | undefined {
+/**
+ * The one thing most worth saying now, or nothing. Only about people the player has met and things already carried.
+ * Without hints only where the shade is.
+ */
+export function advice(knight: Knight | undefined, finds: Finds | undefined, charms: Charms | undefined, hints: boolean): Tip | undefined {
   if (!knight) return undefined;
   if (knight.shade) {
     const where = knight.shade.area ? ` in ${knight.shade.area}` : "";
     const carries = knight.shade.geo >= MUCH_GEO ? ` It holds ${knight.shade.geo} Geo.` : "";
-    return { tone: "danger", text: `Your shade waits${where}.${carries} Dying first loses it.` };
+    return { tone: "danger", text: `Your shade waits${where}.${carries}${hints ? " Dying first loses it." : ""}` };
   }
+  if (!hints) return undefined;
   if (knight.resting && charms && charms.used < charms.slots && spareCharm(charms))
     return { tone: "calm", text: `${notches(charms.slots - charms.used)} free. Another charm fits.` };
   if (finds) {
@@ -44,8 +48,8 @@ export function spareCharm(charms: Charms): boolean {
 
 const notches = (n: number) => (n === 1 ? "1 notch" : `${n} notches`);
 
-/** What it would take to wear this charm. */
-export function wearing(charms: Charms, id: number): string {
+/** What it would take to wear this charm. Overcharming is for the player to find out, so only hints tell of it. */
+export function wearing(charms: Charms, id: number, hints: boolean): string {
   const charm = charms.owned.find((c) => c.id === id);
   if (!charm) return "";
   if (charm.broken) return "Broken. Have it repaired first.";
@@ -53,6 +57,7 @@ export function wearing(charms: Charms, id: number): string {
   if (charms.equipped.includes(id)) return "You are wearing it.";
   const free = charms.slots - charms.used;
   if (charm.cost <= free) return "Fits now.";
+  if (!hints) return `Needs ${charm.cost - free} more ${charm.cost - free === 1 ? "notch" : "notches"}.`;
   if (free > 0) return "Would overcharm you: double damage.";
   return `Take off ${notches(charm.cost - free)} first.`;
 }

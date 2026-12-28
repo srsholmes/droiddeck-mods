@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Pic } from "../art/pictures.tsx";
 import { AREAS } from "../data/areas.ts";
 import { GRUBS, SHARDS, VESSELS } from "../data/things.ts";
-import { elsewhere, fromPeople, leftByArea, type Kind, type Missing } from "../logic/finds.ts";
+import { elsewhere, foundByArea, fromPeople, leftByArea, type Amounts, type Kind, type Missing } from "../logic/finds.ts";
 import { Mask, Vessel } from "../parts/ornaments.tsx";
 import type { Finds, MapState } from "../protocol.ts";
 import { change, useSettings } from "../settings.ts";
@@ -14,83 +14,114 @@ const NAMES: Record<Kind, [string, string]> = {
 };
 const COLOR: Record<Kind, string> = { grub: "#9be28a", shard: "#f3f6ff", vessel: "#8fd0ff" };
 
-export function FindsScreen({ finds, map, zone }: { finds: Finds; map: MapState | undefined; zone: string | undefined }) {
+interface Props {
+  finds: Finds;
+  map: MapState | undefined;
+  zone: string | undefined;
+}
+
+/** What the player has found; with hints on also the totals, and what is left and where. */
+export function FindsScreen({ finds, map, zone }: Props) {
   const { hints } = useSettings();
-  const areas = leftByArea(finds, zone);
-  const people = fromPeople(finds);
-  const far = elsewhere(finds);
   const charms = finds.groups.find((g) => g.id === "charms");
   const name = (z: string) => map?.labels.find((l) => l.zone === z)?.name || AREAS[z] || z;
+  const counts = [
+    { label: "Grubs", got: finds.grubs.length, of: GRUBS.length, pic: "pin:grub", size: 40, plain: <Dot color={COLOR.grub} /> },
+    { label: "Mask shards", got: finds.shards.length, of: SHARDS.length, pic: "ui:mask_large", size: 42, plain: <Mask size={38} state="full" /> },
+    { label: "Fragments", got: finds.vessels.length, of: VESSELS.length, pic: "ui:vessel", size: 42, plain: <Vessel size={42} part={0.6} /> },
+    ...(charms ? [{ label: "Charms", got: charms.got, of: charms.of, pic: "charm:charm_sprite_02", size: 42, plain: <Dot color="#b9a4ff" /> }] : []),
+  ].filter((c) => hints || c.got > 0); // a kind the player has never met is not named
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-end gap-4 px-5 pt-1">
-        <h1 className="font-display text-[64px] font-medium leading-none tabular-nums" aria-label={`${Math.floor(finds.percent)} percent complete`}>
-          {Math.floor(finds.percent)}
-          <span className="text-4xl text-accent">%</span>
-        </h1>
-        <p className="pb-2 text-lg leading-tight text-muted">complete, out of 112</p>
-      </div>
-      <Line part={finds.percent / 112} />
+      {hints ? (
+        <>
+          <div className="flex items-end gap-4 px-5 pt-1">
+            <h1 className="font-display text-[64px] font-medium leading-none tabular-nums" aria-label={`${Math.floor(finds.percent)} percent complete`}>
+              {Math.floor(finds.percent)}
+              <span className="text-4xl text-accent">%</span>
+            </h1>
+            <p className="pb-2 text-lg leading-tight text-muted">complete, out of 112</p>
+          </div>
+          <Line part={finds.percent / 112} />
+        </>
+      ) : (
+        <h1 className="px-5 pb-3 pt-2 font-display text-[34px] font-medium leading-tight">Found so far</h1>
+      )}
       <div className="flex justify-around px-3">
-        <Count label="Grubs" got={finds.grubs.length} of={GRUBS.length}>
-          <Pic name="pin:grub" size={40}>
-            <Dot color={COLOR.grub} />
-          </Pic>
-        </Count>
-        <Count label="Mask shards" got={finds.shards.length} of={SHARDS.length}>
-          <Pic name="ui:mask_large" size={42}>
-            <Mask size={38} state="full" />
-          </Pic>
-        </Count>
-        <Count label="Fragments" got={finds.vessels.length} of={VESSELS.length}>
-          <Pic name="ui:vessel" size={42}>
-            <Vessel size={42} part={0.6} />
-          </Pic>
-        </Count>
-        {charms && (
-          <Count label="Charms" got={charms.got} of={charms.of}>
-            <Pic name="charm:charm_sprite_02" size={42}>
-              <Dot color="#b9a4ff" />
+        {counts.map((c) => (
+          <Count key={c.label} label={c.label} got={c.got} of={hints ? c.of : undefined}>
+            <Pic name={c.pic} size={c.size}>
+              {c.plain}
             </Pic>
           </Count>
-        )}
+        ))}
       </div>
       <div className="fade-list mt-1 min-h-0 flex-1 overflow-y-auto px-5 py-2.5">
-        {areas.length + people.length + far === 0 && <p className="py-3 text-center text-2xl">Nothing left. You found them all.</p>}
-        <ul className="flex flex-col gap-2">
-          {areas.map((a) => (
-            <li key={a.zone}>
-              <Row title={name(a.zone)} here={a.zone === zone}>
-                {(["grub", "shard", "vessel"] as const)
-                  .filter((k) => a[k] > 0)
-                  .map((k) => (
-                    <Amount key={k} kind={k} n={a[k]} />
-                  ))}
-              </Row>
-              {hints && <Hints list={a.missing} />}
-            </li>
-          ))}
-          {far > 0 && <li className="text-[17px] text-muted">{far} more in places you have not been to</li>}
-          {hints && people.length > 0 && (
-            <li>
-              <Row title="From people" />
-              <Hints list={people} />
-            </li>
-          )}
-        </ul>
-        {!hints && areas.length + people.length > 0 && (
-          <button
-            type="button"
-            onClick={() => change({ hints: true })}
-            className="mt-2 min-h-touch w-full text-center text-lg text-accent underline decoration-accent/40 underline-offset-4"
-          >
-            Show me where
-          </button>
-        )}
+        {hints ? <Left finds={finds} zone={zone} name={name} /> : <Found finds={finds} zone={zone} name={name} none={counts.length === 0} />}
       </div>
     </div>
   );
 }
+
+interface ListProps {
+  finds: Finds;
+  zone: string | undefined;
+  name: (zone: string) => string;
+}
+
+function Found({ finds, zone, name, none }: ListProps & { none: boolean }) {
+  return (
+    <>
+      {none && <p className="py-3 text-center text-2xl">Nothing yet.</p>}
+      <ul className="flex flex-col gap-2">
+        {foundByArea(finds, zone).map((a) => (
+          <li key={a.zone}>
+            <Row title={a.zone ? name(a.zone) : "From people"} here={a.zone === zone}>
+              <Things of={a} />
+            </Row>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        onClick={() => change({ hints: true })}
+        className="mt-2 min-h-touch w-full text-center text-lg text-accent underline decoration-accent/40 underline-offset-4"
+      >
+        Hints are off. Turn them on
+      </button>
+    </>
+  );
+}
+
+function Left({ finds, zone, name }: ListProps) {
+  const areas = leftByArea(finds, zone);
+  const people = fromPeople(finds);
+  const far = elsewhere(finds);
+  return (
+    <>
+      {areas.length + people.length + far === 0 && <p className="py-3 text-center text-2xl">Nothing left. You found them all.</p>}
+      <ul className="flex flex-col gap-2">
+        {areas.map((a) => (
+          <li key={a.zone}>
+            <Row title={name(a.zone)} here={a.zone === zone}>
+              <Things of={a} />
+            </Row>
+            <Hints list={a.missing} />
+          </li>
+        ))}
+        {far > 0 && <li className="text-[17px] text-muted">{far} more in places you have not been to</li>}
+        {people.length > 0 && (
+          <li>
+            <Row title="From people" />
+            <Hints list={people} />
+          </li>
+        )}
+      </ul>
+    </>
+  );
+}
+
+const Things = ({ of }: { of: Amounts }) => (["grub", "shard", "vessel"] as const).filter((k) => of[k] > 0).map((k) => <Amount key={k} kind={k} n={of[k]} />);
 
 function Line({ part }: { part: number }) {
   const at = `${Math.min(1, Math.max(0, part)) * 100}%`;
@@ -102,12 +133,13 @@ function Line({ part }: { part: number }) {
   );
 }
 
-function Count({ label, got, of, children }: { label: string; got: number; of: number; children: ReactNode }) {
+function Count({ label, got, of, children }: { label: string; got: number; of?: number; children: ReactNode }) {
   return (
     <div className="flex items-center gap-1.5 portrait:flex-col">
       {children}
       <p className="text-base leading-none text-muted portrait:text-center">
-        <span className="font-display text-[22px] font-semibold text-ink">{got}</span> of {of}
+        <span className="font-display text-[22px] font-semibold text-ink">{got}</span>
+        {of !== undefined && ` of ${of}`}
         <br />
         {label}
       </p>

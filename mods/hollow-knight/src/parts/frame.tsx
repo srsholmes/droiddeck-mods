@@ -53,7 +53,7 @@ export type TabKey = "map" | "charms" | "finds" | "setup";
 const TABS: { key: TabKey; label: string }[] = [
   { key: "map", label: "Map" },
   { key: "charms", label: "Charms" },
-  { key: "finds", label: "Left to find" },
+  { key: "finds", label: "Found" },
   { key: "setup", label: "Setup" },
 ];
 

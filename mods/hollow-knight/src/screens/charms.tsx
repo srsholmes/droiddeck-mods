@@ -3,11 +3,13 @@ import { Pic } from "../art/pictures.tsx";
 import { wearing } from "../logic/advice.ts";
 import { Fleur, Notch } from "../parts/ornaments.tsx";
 import type { Charms } from "../protocol.ts";
+import { useSettings } from "../settings.ts";
 
 type Charm = Charms["owned"][number];
 
 export function CharmsScreen({ charms }: { charms: Charms }) {
   const worn = charms.equipped.flatMap((id) => charms.owned.find((c) => c.id === id) ?? []);
+  const { hints } = useSettings();
   const [chosen, choose] = useState<number>();
   const shown = charms.owned.find((c) => c.id === chosen) ?? worn[0] ?? charms.owned[0];
   if (!shown)
@@ -56,7 +58,7 @@ export function CharmsScreen({ charms }: { charms: Charms }) {
         <p className="flex shrink-0 gap-1.5" aria-label={`Costs ${shown.cost}`}>
           {shown.cost ? Array.from({ length: shown.cost }, (_, i) => <Notch key={i} full />) : <span className="text-muted">Costs nothing</span>}
         </p>
-        <p className="shrink-0 text-lg font-bold text-accent">{wearing(charms, shown.id)}</p>
+        <p className="shrink-0 text-lg font-bold text-accent">{wearing(charms, shown.id, hints)}</p>
         <p className="fade-list min-h-0 flex-1 overflow-y-auto pb-4 pt-1.5 text-[17px] leading-snug">{shown.text}</p>
       </aside>
     </div>

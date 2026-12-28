@@ -8,7 +8,7 @@ const PARTS: Record<string, string> = {
   here: "Your place",
   map: "Map",
   charms: "Charms",
-  finds: "Left to find",
+  finds: "Found",
   pictures: "Pictures",
 };
 const STATE = { ok: "working", waiting: "waiting", off: "off" } as const;
@@ -30,8 +30,8 @@ export function SetupScreen() {
         onClick={() => change({ compassOnly: !settings.compassOnly })}
       />
       <Switch
-        label="Show me where"
-        note="Hints, and dots on the map for what is missing."
+        label="Hints"
+        note="What is left and where, with dots on the map, tips, and your completion."
         on={settings.hints}
         onClick={() => change({ hints: !settings.hints })}
       />

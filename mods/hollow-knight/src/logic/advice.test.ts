@@ -1,7 +1,9 @@
 import { expect, test } from "vitest";
 import type { Charms, Finds, Knight } from "../protocol.ts";
-import { advice, wearing } from "./advice.ts";
+import * as rules from "./advice.ts";
 
+const advice = (k?: Knight, f?: Finds, c?: Charms) => rules.advice(k, f, c, true);
+const wearing = (charms: Charms, id: number) => rules.wearing(charms, id, true);
 const knight: Knight = { health: 5, maxHealth: 5, blue: 0, soul: 0, soulMax: 99, reserve: 0, reserveMax: 0, geo: 300, resting: false };
 const finds: Finds = {
   percent: 0,
@@ -68,4 +70,16 @@ test("a White Fragment is never offered for wearing", () => {
   const owned = [charm(1, 2), { ...charm(36, 1), half: true }];
   expect(wearing({ ...charms, owned }, 36)).toBe("Only half a charm. It cannot be worn.");
   expect(advice({ ...knight, resting: true }, finds, { ...charms, owned })).toBeUndefined();
+});
+
+test("without hints only the shade is mentioned, and what to do about it is not", () => {
+  const much = { ...finds, nailsmith: true, grubfather: true, grubGifts: 2, shardPieces: 3, vesselPieces: 2 };
+  expect(rules.advice({ ...knight, resting: true }, much, charms, false)).toBeUndefined();
+  expect(rules.advice({ ...knight, shade: { geo: 90, area: "Greenpath" } }, much, charms, false)?.text).toBe("Your shade waits in Greenpath. It holds 90 Geo.");
+});
+
+test("without hints a charm that does not fit only says how many notches it needs", () => {
+  expect(rules.wearing(charms, 2, false)).toBe("Fits now.");
+  expect(rules.wearing(charms, 3, false)).toBe("Needs 2 more notches.");
+  expect(rules.wearing({ ...charms, used: 3 }, 2, false)).toBe("Needs 1 more notch.");
 });

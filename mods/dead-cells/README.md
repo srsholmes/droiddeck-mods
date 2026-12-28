@@ -6,7 +6,8 @@ Your run, a map that fills in as you explore, and the timed doors you can still 
 
 ## Screenshots
 
-<img src="docs/screenshots/run.jpg" alt="The run: health, stats, gear and the next timed door" width="400">
+<img src="docs/screenshots/both-screens.jpg" alt="Dead Cells on both screens: the game above, the run with its gear below" width="480">
+
 <img src="docs/screenshots/map.jpg" alt="The level map, filling in as you explore" width="400">
 <img src="docs/screenshots/doors.jpg" alt="How long the timed doors stay open" width="400">
 

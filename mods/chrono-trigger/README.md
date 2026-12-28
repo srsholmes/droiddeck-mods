@@ -6,11 +6,9 @@ Bottom-screen companion for the Steam version of Chrono Trigger (613830).
 
 ## Screenshots
 
-<!-- From the Thor, with the game running and no account names in them. To come:
-![A fight: the monster, its weakness and the best tech for it](docs/screenshots/battle.png)
-![Journey: the place, its era and the chests left](docs/screenshots/journey.png)
-![Party: what each learns next](docs/screenshots/party.png)
--->
+<img src="docs/screenshots/journey.jpg" alt="Truce in 1000 A.D., with the chests left" width="400">
+<img src="docs/screenshots/party.jpg" alt="Crono, his health and his next tech" width="400">
+<img src="docs/screenshots/battle.jpg" alt="A fight with three Scarabs: no weakness" width="400">
 
 ## What it shows
 

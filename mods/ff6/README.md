@@ -6,7 +6,7 @@ A bottom-screen companion for FINAL FANTASY VI Pixel Remaster (Steam 1173820).
 
 ## Screenshots
 
-<img src="docs/screenshots/map.jpg" alt="A room in Narshe, lit around the party, with the chests left" width="400">
+<img src="docs/screenshots/both-screens.jpg" alt="Final Fantasy VI on both screens: Narshe above, the room and its chests below" width="480">
 
 ## What it shows
 

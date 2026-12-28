@@ -1,0 +1,43 @@
+import type { Item } from "../protocol.ts";
+import { DAY } from "./clock.ts";
+
+/** Food that is a net gain: fills you, and does not cost much health or sanity. */
+const goodToEat = (i: Item) => (i.hunger ?? 0) > 0 && (i.health ?? 0) >= -1 && i.where !== "worn";
+
+/**
+ * Days you can live on what you carry, eating the soonest to rot first. Food that rots before its turn comes is not counted.
+ * Undefined when the game did not say how fast you get hungry.
+ */
+export function daysOfFood(items: readonly Item[], hungerPerDay: number | undefined): number | undefined {
+  if (!hungerPerDay || hungerPerDay <= 0) return undefined;
+  let days = 0;
+  for (const i of items.filter(goodToEat).sort((a, b) => (a.rots ?? Infinity) - (b.rots ?? Infinity))) {
+    const feeds = ((i.hunger ?? 0) * i.n) / hungerPerDay;
+    const until = i.rots === undefined ? Infinity : i.rots / DAY;
+    days = Math.max(days, Math.min(days + feeds, until));
+  }
+  return days;
+}
+
+/** Food that is going off, soonest first. One entry per kind: the stack that goes first, with how many of the kind you carry. */
+export function spoilingFirst(items: readonly Item[]): Item[] {
+  const byId = new Map<string, Item>();
+  for (const i of items) {
+    if (i.rots === undefined || i.hunger === undefined) continue;
+    const seen = byId.get(i.id);
+    if (!seen) byId.set(i.id, i);
+    else byId.set(i.id, { ...(i.rots < seen.rots! ? i : seen), n: i.n + seen.n });
+  }
+  return [...byId.values()].sort((a, b) => a.rots! - b.rots!);
+}
+
+export type Freshness = "fresh" | "stale" | "spoiled";
+export const freshness = (fresh: number): Freshness => (fresh <= 0.2 ? "spoiled" : fresh < 0.5 ? "stale" : "fresh");
+
+/** The best thing in your bags to eat for one meter; a small bonus for what rots soon. Undefined when nothing helps. */
+export function bestFor(items: readonly Item[], meter: "hunger" | "health" | "sanity"): Item | undefined {
+  const score = (i: Item) => (i[meter] ?? 0) + (i.rots !== undefined && i.rots < DAY ? 1 : 0);
+  return items
+    .filter((i) => i.where !== "worn" && (i[meter] ?? 0) > 0 && (i.health ?? 0) >= (meter === "health" ? 1 : -1))
+    .sort((a, b) => score(b) - score(a))[0];
+}

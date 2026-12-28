@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "dont-starve",
+  "name": "Don't Starve",
+  "version": "0.1.0",
+  "author": "srsholmes",
+  "description": "What to do before dark, what spoils first, what the crock pot can make, and what is still missing to craft.",
+  "games": [{ "steam": 219740 }],
+  "page": "page/index.html",
+  "link": { "connect": "tcp://127.0.0.1:27475", "framing": "lines" },
+  "install": {
+    "files": [
+      { "from": "game/mods/droiddeck-companion", "to": "mods/droiddeck-companion" },
+      { "from": "game/mods/modsettings.lua", "to": "mods/modsettings.lua" }
+    ]
+  },
+  "permissions": ["game-files:read"]
+}

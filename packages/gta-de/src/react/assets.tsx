@@ -7,8 +7,10 @@ export interface Assets {
   map?: MapFile;
   /** A picture, unpacked the first time it is asked for. */
   picture(name: string): HTMLCanvasElement | undefined;
+  /** A text file, such as the list of districts. */
+  text(name: string): string | undefined;
 }
-const none: Assets = { picture: () => undefined };
+const none: Assets = { picture: () => undefined, text: () => undefined };
 const Context = createContext<Assets>(none);
 export const useAssets = () => useContext(Context);
 
@@ -47,6 +49,10 @@ export function AssetsProvider({
     const made = new Map<string, HTMLCanvasElement>();
     return {
       map,
+      text(name) {
+        const raw = art?.get(name);
+        return raw?.kind === "raw" ? new TextDecoder().decode(raw.data) : undefined;
+      },
       picture(name) {
         const raw = art?.get(name);
         if (!raw || raw.kind === "raw") return undefined;

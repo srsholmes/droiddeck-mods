@@ -190,15 +190,15 @@ static const wchar_t *rest(const wchar_t *c) {
     return c;
 }
 /* Looks through the running programs once, and logs which of them came and went. */
-static void look(int *chain, int *running) {
+/* 0: Windows could not list the programs this time, which says nothing about the game. */
+static int look(int *chain, int *running) {
     static int there[16];
     static int lines;
     const char *const *watch = helper()->watch;
     int now[16] = { 0 };
     PROCESSENTRY32W e = { .dwSize = sizeof e };
     HANDLE s = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    *chain = *running = 1; /* unknown: stay */
-    if (s == INVALID_HANDLE_VALUE) return;
+    if (s == INVALID_HANDLE_VALUE) return 0;
     *chain = *running = 0;
     for (BOOL more = Process32FirstW(s, &e); more; more = Process32NextW(s, &e)) {
         char name[128];
@@ -214,6 +214,7 @@ static void look(int *chain, int *running) {
         if (there[i] != now[i] && lines++ < 200) plat_log("programs: %s %s", watch[i] + (watch[i][0] == '-'), now[i] ? "is running" : "is gone");
         there[i] = now[i];
     }
+    return 1;
 }
 
 int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) {
@@ -268,7 +269,7 @@ int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) {
         }
         Sleep(2000);
         int chain, running;
-        look(&chain, &running);
+        if (!look(&chain, &running)) continue;
         if (running && !seen) seen = 1, plat_log("%s is running, %lu s after the start", h->game, (GetTickCount() - born) / 1000);
         verdict = stay_look(&stay, h, GetTickCount(), running, chain, first_gone);
     }

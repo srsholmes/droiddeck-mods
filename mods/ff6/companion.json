@@ -4,7 +4,7 @@
   "name": "Final Fantasy VI",
   "version": "0.1.4",
   "author": "Simon Holmes",
-  "description": "On the map: the room, the chests still shut, and a warning before a place closes for good. In a fight: weaknesses, what to steal and the best move now. And what your espers teach.",
+  "description": "The part of the room around you, your party in a fight, and what your espers teach. Hints, off by default, add the whole room, chests still shut, a warning before a place closes for good, weaknesses, what to steal and the best move.",
   "games": [{ "steam": 1173820 }],
   "page": "page/index.html",
   "link": { "listen": "tcp://127.0.0.1:27465", "framing": "lines", "token": true },

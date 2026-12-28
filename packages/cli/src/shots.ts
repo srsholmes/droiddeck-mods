@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { build } from "./build.ts";
 import { fixtureNames } from "./fixtures.ts";
+import { loading } from "./loading.ts";
 import { serve } from "./serve.ts";
 
 /** The Thor's bottom panel under DroidDeck's bar, in CSS px (1240x932 real pixels), and a portrait box. */
@@ -73,8 +74,11 @@ export async function shots(dir: string): Promise<string[]> {
         const page = await browser.newPage({ viewport, deviceScaleFactor: DENSITY });
         page.on("pageerror", (e) => problems.push(`${where}: ${e.message}`));
         page.on("console", (m) => m.type() === "error" && problems.push(`${where}: ${m.text()}`));
+        const loaded = loading(page);
         await page.goto(`${server.url}page/index.html?fixture=${name}&speed=0&noreload`);
         await page.waitForFunction("window.__replayed === true", undefined, { timeout: 10_000 });
+        for (const path of await loaded()) problems.push(`${where}: ${path} is still loading after 10 s`);
+        await page.evaluate("Promise.all([...document.images].map((i) => i.decode().catch(() => {})))");
         await page.evaluate("document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))))");
         for (const clipped of (await page.evaluate(FIND_CLIPPED)) as string[]) problems.push(`${where}: content is cut off in ${clipped}`);
         for (const overlap of (await page.evaluate(FIND_OVERLAPS)) as string[]) problems.push(`${where}: ${overlap}`);

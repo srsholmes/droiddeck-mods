@@ -6,6 +6,7 @@ import { checkManifest } from "./manifest.ts";
 import { checkFixtures } from "./fixtures.ts";
 import { dev } from "./dev.ts";
 import { pack } from "./pack.ts";
+import { checkReadme } from "./readme.ts";
 import { shots } from "./shots.ts";
 import { checkStandards } from "./standards.ts";
 
@@ -33,6 +34,7 @@ switch (command) {
     report("types", tsc.exitCode ? tsc.stdout.toString().trim().split("\n") : []);
     report("companion.json", await checkManifest(dir));
     report("fixtures match the protocol", await checkFixtures(dir));
+    report("README for players", await checkReadme(dir));
     if (!process.exitCode) report("page in Chromium 109, every fixture", await shots(dir));
     report("standards, see AGENTS.md", await checkStandards(dir));
     break;

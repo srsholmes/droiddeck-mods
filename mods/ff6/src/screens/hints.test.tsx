@@ -11,6 +11,7 @@ import { MagicScreen } from "./magic.tsx";
 import { MapScreen } from "./map.tsx";
 
 vi.mock("../art/hooks.ts", () => ({ usePicture: () => undefined }));
+vi.mock("../art/paint.ts", () => ({ paintRegion: () => undefined, paintScene: () => {} }));
 vi.stubGlobal("window", { devicePixelRatio: 1 }); // there is no browser here
 
 const words = (screen: ReactNode) => renderToStaticMarkup(screen).replace(/<[^>]*aria-label="([^"]*)"[^>]*>/g, " $1 ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "); // prettier-ignore

@@ -2,6 +2,7 @@ import { LinkGate } from "@mods/ui";
 import { useState } from "react";
 import { ArtProvider } from "./art/pictures.tsx";
 import { useLink, useTopic } from "./companion.ts";
+import { live } from "./logic/live.ts";
 import { Backdrop, Frame, type TabKey } from "./parts/frame.tsx";
 import { CharmsScreen } from "./screens/charms.tsx";
 import { FindsScreen } from "./screens/finds.tsx";
@@ -21,8 +22,9 @@ export function App() {
 
 function Screens() {
   const link = useLink();
-  const playing = useTopic("status")?.stage === "playing";
-  const zone = useTopic("here")?.zone;
+  const status = useTopic("status");
+  const playing = status?.stage === "playing";
+  const zone = live(status, "here", useTopic("here"))?.zone;
   const [tab, setTab] = useState<TabKey>("map");
 
   if (link === "waiting" || link === "port_busy")
@@ -41,13 +43,13 @@ function Screens() {
 }
 
 function Playing({ tab }: { tab: Exclude<TabKey, "setup"> }) {
-  const here = useTopic("here");
-  const map = useTopic("map");
-  const charms = useTopic("charms");
-  const finds = useTopic("finds");
-  const parts = useTopic("status")?.parts;
+  const status = useTopic("status");
+  const here = live(status, "here", useTopic("here"));
+  const map = live(status, "map", useTopic("map"));
+  const charms = live(status, "charms", useTopic("charms"));
+  const finds = live(status, "finds", useTopic("finds"));
   if (tab === "map") return <MapScreen />;
   if (tab === "charms" && charms) return <CharmsScreen charms={charms} />;
   if (tab === "finds" && finds) return <FindsScreen finds={finds} map={map} zone={here?.zone} />;
-  return <NotRead off={parts?.[tab] === "off"} />;
+  return <NotRead off={status?.parts[tab] === "off"} />;
 }

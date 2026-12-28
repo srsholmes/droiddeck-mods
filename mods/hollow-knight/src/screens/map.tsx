@@ -3,6 +3,7 @@ import { useTopic } from "../companion.ts";
 import { AREAS } from "../data/areas.ts";
 import { Hud } from "../parts/hud.tsx";
 import { advice } from "../logic/advice.ts";
+import { live } from "../logic/live.ts";
 import { spots } from "../logic/finds.ts";
 import { Fleur } from "../parts/ornaments.tsx";
 import type { Here, MapState } from "../protocol.ts";
@@ -10,12 +11,12 @@ import { useSettings } from "../settings.ts";
 import { MapView } from "./map-view.tsx";
 
 export function MapScreen() {
-  const knight = useTopic("knight");
-  const here = useTopic("here");
-  const map = useTopic("map");
-  const finds = useTopic("finds");
-  const charms = useTopic("charms");
   const status = useTopic("status");
+  const knight = live(status, "knight", useTopic("knight"));
+  const here = live(status, "here", useTopic("here"));
+  const map = live(status, "map", useTopic("map"));
+  const finds = live(status, "finds", useTopic("finds"));
+  const charms = live(status, "charms", useTopic("charms"));
   const settings = useSettings();
   const [whole, setWhole] = useState(false);
 

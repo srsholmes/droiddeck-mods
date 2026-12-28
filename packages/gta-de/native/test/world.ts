@@ -1,12 +1,12 @@
 // A made-up game for the tests of a helper: its memory, its program file and its pak, laid out as the mod's own
 // game table (game-src/game.c) says. Use: `const g = await startGame(table, onTestFinished); g.run(world(table)...)`.
-import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { createServer, type Socket } from "node:net";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { parseLine } from "@mods/kit";
+import { buildNative, memoryFile, replaceFile, startHelper } from "@mods/cli/testing";
 import { gtaProtocol } from "../../src/protocol.ts";
+
+export { until } from "@mods/cli/testing";
 
 const native = join(import.meta.dirname, "..");
 const BASE = 0x7ff612340000;
@@ -284,14 +284,7 @@ export class World {
   }
   /** For the fake platform: address, size, bytes, one after the other. */
   file(): Buffer {
-    return Buffer.concat(
-      [...this.parts].flatMap(([at, b]) => {
-        const h = Buffer.alloc(12);
-        h.writeBigUInt64LE(BigInt(at), 0);
-        h.writeUInt32LE(b.length, 8);
-        return [h, b];
-      }),
-    );
+    return memoryFile(this.parts);
   }
 }
 
@@ -344,28 +337,8 @@ const built = new Map<string, string>();
 export function build(t: Table): string {
   let exe = built.get(t.file);
   if (!exe) {
-    exe = join(mkdtempSync(join(tmpdir(), "gtade-")), "helper");
-    const files = ["test/plat_fake.c", "reader.c", "assets.c", "find.c", "link.c", "text.c"].map((f) => join(native, f));
-    execFileSync("cc", [
-      "-std=gnu11",
-      "-D_GNU_SOURCE",
-      "-O1",
-      "-Wall",
-      "-Wextra", // as build.sh, so that a table it would refuse fails here
-      "-Werror",
-      "-Wno-format-truncation",
-      "-fsanitize=address,undefined",
-      "-fno-sanitize-recover=all",
-      "-DSETTLE_MS=100u",
-      "-DSLOW_WINDOW_MS=1000u",
-      `-I${native}`,
-      ...files,
-      t.file,
-      "-o",
-      exe,
-      "-lm",
-      "-ldl",
-    ]);
+    const files = [t.file, ...["reader.c", "assets.c", "find.c", "unpack.c"].map((f) => join(native, f))];
+    exe = buildNative(files, [`-I${native}`, "-DSETTLE_MS=100u", "-DSLOW_WINDOW_MS=1000u"]);
     built.set(t.file, exe);
   }
   return exe;
@@ -378,7 +351,6 @@ export async function startGame(
   onTestFinished: (fn: () => void) => void,
   { slowMs = 0, exe = program(t), files = {} as Record<string, Buffer>, again = false } = {},
 ) {
-  const helper = build(t);
   const work = mkdtempSync(join(tmpdir(), "gtade-game-"));
   const put = (path: string, data: Buffer) => (
     mkdirSync(dirname(join(work, "game", path)), { recursive: true }),
@@ -388,59 +360,18 @@ export async function startGame(
   if (t.pak && Object.keys(files).length) put(t.pak, pak(files));
   const memory = join(work, "memory");
   mkdirSync(join(work, "own"));
-  let socket: Socket | undefined;
-  let log = "";
-  const lines: string[] = [];
-  const server = createServer((s) => {
-    socket = s;
-    let rest = "";
-    s.setEncoding("utf8").on("data", (d) => {
-      const parts = (rest + d).split("\n");
-      rest = parts.pop()!;
-      lines.push(...parts);
-    });
-    s.on("error", () => {});
+  const helper = await startHelper({
+    program: build(t),
+    args: (port) => [memory, join(work, "game"), join(work, "own"), String(port)],
+    env: { ...(slowMs && { SLOW_MS: String(slowMs) }), ...(again && { AGAIN: "1" }) },
+    protocol: gtaProtocol,
   });
-  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
-  const { port } = server.address() as { port: number };
-  const child = spawn(helper, [memory, join(work, "game"), join(work, "own"), String(port)], {
-    env: { DROIDDECK_COMPANION_TOKEN: "secret", GTADE_SLOW_MS: String(slowMs), ...(again && { GTADE_AGAIN: "1" }) },
-    stdio: ["ignore", "ignore", "pipe"],
-  });
-  child.stderr.on("data", (d) => (log += d));
-  onTestFinished(() => {
-    child.kill("SIGKILL");
-    socket?.destroy();
-    server.close();
-    rmSync(work, { recursive: true, force: true });
-  });
+  onTestFinished(() => (helper.stop(), rmSync(work, { recursive: true, force: true })));
   return {
-    lines,
-    log: () => log,
-    hangUp: () => socket!.destroy(),
+    ...helper,
     own: (name: string) => (existsSync(join(work, "own", name)) ? readFileSync(join(work, "own", name)) : undefined),
     /** The game runs with this in memory; calling again changes it, quit() ends it. */
-    run(w: World) {
-      writeFileSync(`${memory}.new`, w.file());
-      renameSync(`${memory}.new`, memory);
-    },
+    run: (w: World) => replaceFile(memory, w.file()),
     quit: () => rmSync(memory),
-    /** The newest message of a topic, checked against the protocol. */
-    newest(topic: string): any {
-      const line = [...lines].reverse().find((l) => l.includes(`"t":"${topic}"`));
-      if (!line) return undefined;
-      const parsed = parseLine(gtaProtocol, line);
-      if (!parsed.ok) throw new Error(parsed.error);
-      return parsed.data;
-    },
   };
-}
-export async function until(check: () => void, ms = 8000) {
-  for (const end = Date.now() + ms; ; await new Promise((r) => setTimeout(r, 40))) {
-    try {
-      return check();
-    } catch (e) {
-      if (Date.now() > end) throw e;
-    }
-  }
 }

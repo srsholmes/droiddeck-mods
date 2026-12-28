@@ -3,8 +3,8 @@
  * A game is one table, `const Game GAME` (see mods/gta-sa/game-src/game.c). Everything in it that is not known
  * stays 0 or NO; what depends on it is then left out of the messages, and the page copes. */
 #pragma once
-#include <stddef.h>
-#include <stdint.h>
+#include <string.h>
+#include "helper.h"
 
 #define HELPER_VERSION "0.1.0"
 #define NO (-1)
@@ -70,7 +70,7 @@ typedef struct { const char *path; int max_width; int ink; } Art; /* without end
 typedef struct {
     const char *id, *title, *exe;              /* "gta-sa", for the log, "SanAndreas.exe" */
     const char *exe_path, *starter;            /* from the game folder; starter: what Steam starts */
-    const char *const *watch;                  /* programs of the launch chain, for the log; ends with NULL. A '-' in front: only logged,
+    const char *const *watch;                  /* programs of the launch chain; ends with NULL. A '-' in front: only logged,
                                                   it may outlive the launcher and is no reason to wait */
     int port;
     uint32_t max_image;                        /* no address may lie behind this */
@@ -86,38 +86,10 @@ typedef struct {
 } Game;
 extern const Game GAME;
 
-/* ---- what the platform provides: plat_win.c in the game, test/plat_fake.c in the tests */
-uint32_t plat_ms(void);
-void plat_sleep(uint32_t ms);
-int plat_quit(void);
-uint32_t plat_find(const char *exe);           /* the running program of this name, 0 if none */
-int plat_open(uint32_t pid, const char *exe, uint64_t *base); /* for reading only */
-int plat_read(uint64_t va, void *out, uint32_t n);
-int plat_alive(void);
-void plat_close(void);
-void *plat_file(const char *path);             /* from the game folder, for reading; NULL if it is not there */
-int64_t plat_file_size(void *f);
-int plat_file_read(void *f, uint64_t at, void *out, uint32_t n);
-void plat_file_close(void *f);
-int plat_own(const char *name, uint64_t at, void *out, uint32_t n); /* reads one of the helper's own files */
-int plat_save(const char *name, const uint8_t *data, size_t n);     /* fills one the package brought; first 8 bytes last */
-int plat_unpack(const uint8_t *in, int n, uint8_t *out, int size);  /* with the game's own unpacker; 1 is good */
-void plat_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static inline float gf(const uint8_t *p) { float f; memcpy(&f, p, 4); return f; }
 
-/* ---- text.c */
-typedef struct { char *p; size_t n, cap; } Buf;
-void put(Buf *b, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
-void put_text(Buf *b, const char *s);
-static inline uint32_t g16(const uint8_t *p) { return p[0] | (uint32_t)p[1] << 8; }
-static inline uint32_t g32(const uint8_t *p) { return g16(p) | g16(p + 2) << 16; }
-static inline uint64_t g64(const uint8_t *p) { return g32(p) | (uint64_t)g32(p + 4) << 32; }
-float gf(const uint8_t *p);
-
-/* ---- link.c: the line link to DroidDeck */
-void link_setup(const char *token, int port);
-int link_poll(void);                           /* 0 none, 1 connected, 2 connected just now */
-int link_line(const char *s, size_t n);
-int link_token_missing(void);
+/* ---- unpack.c */
+int kraken(const uint8_t *in, int n, uint8_t *out, int size); /* with the game's own unpacker; 1 is good */
 
 /* ---- find.c */
 typedef struct {
@@ -136,5 +108,4 @@ extern Asset MAP, ART;
 void assets_make(int skip);                    /* skip: only what is there already; unpacking may have ended the reader before */
 
 /* ---- reader.c */
-void reader_run(int again);                    /* again: an earlier reader stopped by itself */
 void reader_busy(void);                        /* between the steps of long work: keeps the link alive */

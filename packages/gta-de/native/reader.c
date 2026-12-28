@@ -12,89 +12,30 @@
 #define PLAYER_MS 500u
 #define BLIPS_MS 1000u
 #define COLLECT_MS 3000u
-#define SEND_MS 500u         /* a topic goes out at most twice a second */
-#define BEAT_MS 2000u
-#define MAX_LINE (128u << 10)
-/* kept in every half second */
-#define WIN_MS 500u
-#define WIN_CALLS 60u
-#define WIN_BYTES 120000u
-/* A read may hold up the game while it lasts: over a tenth of the time for two windows in a row, or over half
- * of one, and the reading stops for good. */
-#ifndef SLOW_WINDOW_MS
-#define SLOW_WINDOW_MS 5000u
-#endif
-#define SLOW_PERCENT 10u
-#define FROZEN_PERCENT 50u
 #define MAX_GROUPS 8
 
 #define L (&GAME.at)
 static Found found;
 static uint64_t base;
 
-/* ------------------------------------------------------------------ reading */
-static uint32_t win_at, win_calls, win_bytes, sum_calls, sum_bytes, sum_ms, worst_ms, stat_at, slow_at, slow_ms;
-/* Waits when the budget of this half second is used up, so no path can go over it. */
-static int rd(uint64_t va, void *out, uint32_t n) {
-    if (va < 0x10000 || va + n > 0x7FFFFFFFFFFFull) return 0;
-    uint32_t now;
-    for (;;) {
-        now = plat_ms();
-        if (now - win_at >= WIN_MS) win_at = now, win_calls = win_bytes = 0;
-        if (win_calls < WIN_CALLS && (!win_bytes || win_bytes + n <= WIN_BYTES)) break;
-        plat_sleep(WIN_MS - (now - win_at));
-    }
-    win_calls++, win_bytes += n, sum_calls++, sum_bytes += n;
-    int good = plat_read(va, out, n);
-    uint32_t took = plat_ms() - now;
-    sum_ms += took, slow_ms += took;
-    if (took > worst_ms) worst_ms = took;
-    return good;
+const Helper *helper(void) {
+    static const char *const topics[] = { "hello", "stage", "files", "player", "status", "blips", "collect", NULL };
+    static Helper h;
+    if (!h.title)
+        h = (Helper){ .title = GAME.title, .version = HELPER_VERSION, .starter = GAME.starter, .game = GAME.exe, .watch = GAME.watch, .late = 1,
+                      .linger_ms = 20000, .log = "log.txt", .port = GAME.port, .topics = topics, .calls = 60, .bytes = 120000, .top = TOP_64 };
+    return &h;
 }
+
 static int has(int f) { return found.at[f] != 0; }
 static uint64_t global(int f) { return base + found.at[f]; }
 
 /* ------------------------------------------------------------------ topics */
-enum { HELLO, STAGE, FILES, PLAYER, STATUS, BLIPS, COLLECT, NTOPICS };
-static const char *const TOPIC[NTOPICS] = { "hello", "stage", "files", "player", "status", "blips", "collect" };
-static struct { char *body; size_t n, cap; uint32_t sent_at; int dirty, sent; } topic[NTOPICS];
-static char session[24], *scratch, *out_line;
-static uint32_t seq, last_line;
-
-static Buf begin(void) { Buf b = { scratch, 0, MAX_LINE - 200 }; return b; }
-static void set(int t, const Buf *b) {
-    if (b->n >= b->cap) { plat_log("%s: too long, not sent", TOPIC[t]); return; }
-    if (topic[t].body && topic[t].n == b->n && !memcmp(topic[t].body, b->p, b->n)) return;
-    if (topic[t].cap < b->n + 1) {
-        char *p = realloc(topic[t].body, b->n + 256);
-        if (!p) return;
-        topic[t].body = p, topic[t].cap = b->n + 256;
-    }
-    memcpy(topic[t].body, b->p, b->n);
-    topic[t].n = b->n, topic[t].dirty = 1;
-}
-static void forget(int t) { free(topic[t].body), topic[t].body = NULL, topic[t].cap = topic[t].n = 0, topic[t].dirty = 0; }
-static int line(const char *t, const char *body, size_t n) {
-    int k = snprintf(out_line, MAX_LINE, "{\"t\":\"%s\",\"v\":1,\"session\":\"%s\",\"seq\":%u", t, session, ++seq);
-    if (n) out_line[k++] = ',', memcpy(out_line + k, body, n), k += (int)n;
-    out_line[k++] = '}';
-    last_line = plat_ms();
-    return link_line(out_line, (size_t)k);
-}
-static void flush(int fresh) {
-    uint32_t now = plat_ms();
-    for (int t = 0; t < NTOPICS; t++) {
-        if (!topic[t].body || (!fresh && (!topic[t].dirty || (topic[t].sent && now - topic[t].sent_at < SEND_MS)))) continue;
-        if (!line(TOPIC[t], topic[t].body, topic[t].n)) return;
-        topic[t].dirty = 0, topic[t].sent = 1, topic[t].sent_at = now;
-    }
-    if (now - last_line >= BEAT_MS) line("beat", NULL, 0);
-}
+enum { HELLO, STAGE, FILES, PLAYER, STATUS, BLIPS, COLLECT, NTOPICS }; /* as in helper() */
 
 void reader_busy(void) { int link = link_poll(); if (link) flush(link == 2); }
 
 static char stage_is[16], stage_why[120];
-static uint32_t rate_calls, rate_kb, rate_worst;
 static void stage(const char *at, const char *why) {
     int moved = strcmp(at, stage_is) || strcmp(why ? why : "", stage_why);
     if (moved) plat_log("stage: %s%s%s", at, why ? ": " : "", why ? why : "");
@@ -102,7 +43,7 @@ static void stage(const char *at, const char *why) {
     Buf b = begin();
     put(&b, "\"at\":\"%s\"", at);
     if (why) put(&b, ",\"why\":"), put_text(&b, why);
-    if (rate_calls) put(&b, ",\"calls\":%u,\"kb\":%u,\"slowest\":%u", rate_calls, rate_kb, rate_worst);
+    if (rate.calls) put(&b, ",\"calls\":%u,\"kb\":%u,\"slowest\":%u", rate.calls, rate.kb, rate.slowest);
     set(STAGE, &b);
 }
 static void files(void) {
@@ -138,7 +79,7 @@ static int spot(const uint8_t *e, uint32_t n, Spot *s) {
     s->area = L->entity_area >= 0 && (uint32_t)L->entity_area < n ? e[L->entity_area] : -1;
     const uint8_t *pos = e + L->entity_pos, *fwd = L->entity_forward >= 0 ? e + L->entity_forward : NULL;
     if (matrix) {
-        if (!rd(matrix, m, sizeof m)) return 0;
+        if (!mem_read(matrix, m, sizeof m)) return 0;
         pos = m + L->matrix_pos, fwd = m + L->matrix_forward;
     }
     s->x = gf(pos), s->y = gf(pos + 4), s->z = gf(pos + 8);
@@ -175,12 +116,12 @@ static uint8_t info[0x200]; /* the player's own record: money, what was found */
 static int player(void) {
     uint8_t who = 0, w[0x40], t = 0;
     if (!has(F_PLAYERS) || L->player_size <= 0 || L->player_size > (int)sizeof info) return 0;
-    if (has(F_FOCUS) && !rd(global(F_FOCUS), &who, 1)) return -1;
-    if (!rd(global(F_PLAYERS) + (uint64_t)(who > 1 ? 0 : who) * (uint32_t)L->player_size, info, (uint32_t)L->player_size)) return -1;
+    if (has(F_FOCUS) && !mem_read(global(F_FOCUS), &who, 1)) return -1;
+    if (!mem_read(global(F_PLAYERS) + (uint64_t)(who > 1 ? 0 : who) * (uint32_t)L->player_size, info, (uint32_t)L->player_size)) return -1;
     uint64_t at = g64(info + L->player_ped);
     uint32_t n = ped_need();
     if (!at) return nobody("none yet", who, 0, NULL);
-    if (!rd(at, ped, n)) return nobody("can't be read", who, at, NULL); /* or being loaded */
+    if (!mem_read(at, ped, n)) return nobody("can't be read", who, at, NULL); /* or being loaded */
     Spot s;
     if (!spot(ped, n, &s)) return nobody("has no sane place", who, at, &s);
     if (s.x == 0 && s.y == 0 && s.z == 0) return nobody("stands at zero", who, at, &s);
@@ -189,11 +130,11 @@ static int player(void) {
     if (car) {
         uint8_t e[0x80];
         Spot c;
-        if (rd(car, e, sizeof e) && spot(e, sizeof e, &c)) s.x = c.x, s.y = c.y, s.z = c.z, s.heading = c.heading, s.turned = c.turned;
-        if (L->vehicle_health >= 0 && rd(car + (uint32_t)L->vehicle_health, e, 4)) car_health = gf(e);
+        if (mem_read(car, e, sizeof e) && spot(e, sizeof e, &c)) s.x = c.x, s.y = c.y, s.z = c.z, s.heading = c.heading, s.turned = c.turned;
+        if (L->vehicle_health >= 0 && mem_read(car + (uint32_t)L->vehicle_health, e, 4)) car_health = gf(e);
     }
     uint8_t area[4];
-    if (has(F_AREA) && rd(global(F_AREA), area, 4)) s.area = g32(area) ? 1 : 0;
+    if (has(F_AREA) && mem_read(global(F_AREA), area, 4)) s.area = g32(area) ? 1 : 0;
     Buf b = begin();
     put(&b, "\"x\":%.1f,\"y\":%.1f,\"z\":%.1f", s.x, s.y, s.z);
     if (s.turned) put(&b, ",\"heading\":%d", degrees(s.heading));
@@ -215,17 +156,17 @@ static int player(void) {
     if (L->player_money >= 0) put(&b, "%s\"money\":%d", NEXT, (int32_t)g32(info + L->player_money));
     if (L->player_wanted >= 0 || L->ped_wanted) {
         uint64_t p = L->ped_wanted ? g64(ped + L->ped_wanted) : g64(info + L->player_wanted);
-        if (rd(p + (uint32_t)L->wanted_stars, w, (uint32_t)L->wanted_stars_size)) {
+        if (mem_read(p + (uint32_t)L->wanted_stars, w, (uint32_t)L->wanted_stars_size)) {
             uint32_t stars = L->wanted_stars_size == 1 ? w[0] : g32(w);
             if (stars <= 6) put(&b, "%s\"wanted\":%u", NEXT, stars);
         }
     }
-    if (has(F_HOUR) && has(F_MINUTE) && rd(global(F_HOUR), &t, 1) && t < 24 && rd(global(F_MINUTE), w, 1) && w[0] < 60) {
+    if (has(F_HOUR) && has(F_MINUTE) && mem_read(global(F_HOUR), &t, 1) && t < 24 && mem_read(global(F_MINUTE), w, 1) && w[0] < 60) {
         put(&b, "%s\"clock\":{\"h\":%u,\"m\":%u", NEXT, t, w[0]);
-        if (has(F_DAY) && rd(global(F_DAY), w, 1) && w[0] >= 1 && w[0] <= 7) put(&b, ",\"day\":%u", w[0]);
+        if (has(F_DAY) && mem_read(global(F_DAY), w, 1) && w[0] >= 1 && w[0] <= 7) put(&b, ",\"day\":%u", w[0]);
         put(&b, "}");
     }
-    if (has(F_SCRIPT) && has(F_ON_MISSION) && rd(global(F_ON_MISSION), w, 4) && g32(w) > 0 && g32(w) < 400000 && rd(global(F_SCRIPT) + g32(w), w, 4) && g32(w) <= 1) put(&b, "%s\"mission\":%s", NEXT, g32(w) ? "true" : "false");
+    if (has(F_SCRIPT) && has(F_ON_MISSION) && mem_read(global(F_ON_MISSION), w, 4) && g32(w) > 0 && g32(w) < 400000 && mem_read(global(F_SCRIPT) + g32(w), w, 4) && g32(w) <= 1) put(&b, "%s\"mission\":%s", NEXT, g32(w) ? "true" : "false");
     if (L->ped_weapons >= 0) {
         int slot = L->ped_slot >= 0 ? (int8_t)ped[L->ped_slot] : -1, m = 0;
         if (slot >= 0 && slot < L->weapon_count) put(&b, "%s\"slot\":%d", NEXT, slot);
@@ -251,14 +192,14 @@ static int followed(int kind, uint32_t handle, Spot *s) {
     int size = kind == 1 ? L->vehicle_size : kind == 2 ? L->ped_size : L->object_size;
     uint8_t p[24], e[0x80];
     uint32_t i = handle >> 8;
-    if (size <= 0 || !has(field[kind]) || !rd(global(field[kind]), p, 8) || !rd(g64(p), p, 24)) return 0;
-    if (i >= g32(p + 16) || !rd(g64(p + 8) + i, e, 1) || e[0] != (handle & 255)) return 0;
-    return rd(g64(p) + (uint64_t)i * (uint32_t)size, e, sizeof e) && spot(e, sizeof e, s);
+    if (size <= 0 || !has(field[kind]) || !mem_read(global(field[kind]), p, 8) || !mem_read(g64(p), p, 24)) return 0;
+    if (i >= g32(p + 16) || !mem_read(g64(p + 8) + i, e, 1) || e[0] != (handle & 255)) return 0;
+    return mem_read(g64(p) + (uint64_t)i * (uint32_t)size, e, sizeof e) && spot(e, sizeof e, s);
 }
 static int blips(void) {
     static uint8_t all[256 * 0x40];
     if (!has(F_RADAR) || L->blip_size <= 0 || L->blip_count * L->blip_size > (int)sizeof all) return 1;
-    if (!rd(global(F_RADAR), all, (uint32_t)(L->blip_count * L->blip_size))) return 0;
+    if (!mem_read(global(F_RADAR), all, (uint32_t)(L->blip_count * L->blip_size))) return 0;
     Buf b = begin();
     int n = 0, follow = 10;
     put(&b, "\"list\":[");
@@ -291,7 +232,7 @@ static int tag_left(int count, const uint8_t *tags, Buf *b, int *items) { /* how
         if (where[i].of != e) {
             if (!ask) { known = 0; continue; }
             ask--;
-            if (!rd(e, raw, sizeof raw) || !spot(raw, sizeof raw, &s)) { known = 0; continue; }
+            if (!mem_read(e, raw, sizeof raw) || !spot(raw, sizeof raw, &s)) { known = 0; continue; }
             where[i].of = e, where[i].at[0] = (int16_t)s.x, where[i].at[1] = (int16_t)s.y, where[i].at[2] = (int16_t)s.z;
         }
         if (tags[i * L->tag_size + 8] > L->tag_done) continue;
@@ -303,19 +244,19 @@ static int tag_left(int count, const uint8_t *tags, Buf *b, int *items) { /* how
 /* An i32 of its own; -1: not known */
 static int own_number(int field) {
     uint8_t v[4];
-    return field && has(field) && rd(global(field), v, 4) ? (int)g32(v) : -1;
+    return field && has(field) && mem_read(global(field), v, 4) ? (int)g32(v) : -1;
 }
 static int collect(void) {
     static uint8_t picks[700 * 0x28], tags[128 * 0x10];
     int have_picks = 0, ntags = 0, n = 0;
     uint8_t v[4];
     if (has(F_PICKUPS) && L->pickup_size > 0 && L->pickup_count * L->pickup_size <= (int)sizeof picks) {
-        if (!rd(global(F_PICKUPS), picks, (uint32_t)(L->pickup_count * L->pickup_size))) return 0;
+        if (!mem_read(global(F_PICKUPS), picks, (uint32_t)(L->pickup_count * L->pickup_size))) return 0;
         have_picks = 1;
     }
-    if (has(F_TAGS) && has(F_TAG_COUNT) && L->tag_size == 0x10 && rd(global(F_TAG_COUNT), v, 4) && g32(v) > 0 && g32(v) <= (uint32_t)L->tag_max && L->tag_max <= 128) {
+    if (has(F_TAGS) && has(F_TAG_COUNT) && L->tag_size == 0x10 && mem_read(global(F_TAG_COUNT), v, 4) && g32(v) > 0 && g32(v) <= (uint32_t)L->tag_max && L->tag_max <= 128) {
         ntags = (int)g32(v);
-        if (!rd(global(F_TAGS) - 8, tags, (uint32_t)(ntags * L->tag_size))) return 0;
+        if (!mem_read(global(F_TAGS) - 8, tags, (uint32_t)(ntags * L->tag_size))) return 0;
     }
     Buf b = begin();
     put(&b, "\"groups\":[");
@@ -345,7 +286,7 @@ static int collect(void) {
             }
         }
         int32_t counter = c->counter_old && found.version[2] <= GAME.split_build ? c->counter_old : c->counter;
-        if (counter && has(F_SCRIPT) && rd(global(F_SCRIPT) + (uint32_t)counter, v, 4) && g32(v) <= (uint32_t)total) got = (int)g32(v);
+        if (counter && has(F_SCRIPT) && mem_read(global(F_SCRIPT) + (uint32_t)counter, v, 4) && g32(v) <= (uint32_t)total) got = (int)g32(v);
         if (c->in_player > 0 && c->in_player + 4 <= L->player_size && g32(info + c->in_player) <= (uint32_t)total) got = (int)g32(info + c->in_player);
         int own = own_number(c->counter_at);
         if (own >= 0 && own <= total) got = own;
@@ -361,41 +302,26 @@ static int collect(void) {
 }
 
 /* ------------------------------------------------------------------ one look at the game */
-static int fails, slow, stopped, seen_player;
+static int fails, stopped, seen_player;
 static uint32_t blips_at, collect_at;
-static void slow_from_now(void) { slow_at = plat_ms(), slow_ms = 0; }
 static void stop(const char *why) {
     stopped = 1;
     for (int t = PLAYER; t < NTOPICS; t++) forget(t);
     stage("stopped", why);
 }
-static void too_slow(void) {
-    uint32_t span = plat_ms() - slow_at;
-    if (stopped || span < SLOW_WINDOW_MS) return;
-    uint32_t share = slow_ms * 100 / span;
-    slow = share >= SLOW_PERCENT ? slow + 1 : 0;
-    if (slow) plat_log("reads: %u%% of the last %u ms went into reading", share, span);
-    slow_from_now();
-    if (slow >= 2 || share >= FROZEN_PERCENT) stop("reading the game is too slow on this setup");
-}
-static void rates(void) { /* what the reading costs; to the page and, now and then, to the log */
-    static uint32_t lines;
-    uint32_t span = plat_ms() - stat_at;
-    if (span < 30000) return;
-    if (sum_calls) {
-        rate_calls = sum_calls * 1000 / span, rate_kb = sum_bytes / 1024 * 1000 / span, rate_worst = worst_ms;
-        if (lines++ < 60) plat_log("reads: %u a second, %u KB a second, %u ms of %u, slowest %u ms", rate_calls, rate_kb, sum_ms, span, worst_ms);
-        char at[sizeof stage_is], why[sizeof stage_why]; /* stage() writes to the two it is given here */
-        memcpy(at, stage_is, sizeof at), memcpy(why, stage_why, sizeof why);
-        stage(at, why[0] ? why : NULL);
-    }
-    sum_calls = sum_bytes = sum_ms = worst_ms = 0, stat_at = plat_ms();
+static void costs(void) { /* what the reading costs, to the page */
+    const char *why = stopped ? NULL : too_slow_look();
+    if (why) stop(why);
+    if (!rate_look(30000)) return;
+    char at[sizeof stage_is], because[sizeof stage_why]; /* stage() writes to the two it is given here */
+    memcpy(at, stage_is, sizeof at), memcpy(because, stage_why, sizeof because);
+    stage(at, because[0] ? because : NULL);
 }
 static void part(int t, int (*look)(void), const char *empty) {
     if (part_fails[t] >= 3) return;
     if (look()) { part_fails[t] = 0; return; }
     if (++part_fails[t] < 3) return;
-    plat_log("%s: could not be read three times, left out from now on", TOPIC[t]);
+    plat_log("%s: could not be read three times, left out from now on", helper()->topics[t]);
     Buf b = begin();
     put(&b, "%s", empty);
     set(t, &b);
@@ -428,33 +354,28 @@ static void tick(void) {
 }
 
 static void new_session(void) {
-    static int n;
-    snprintf(session, sizeof session, "%x-%d", plat_ms(), ++n);
     for (int t = PLAYER; t < NTOPICS; t++) forget(t);
     memset(part_fails, 0, sizeof part_fails), hello();
-    for (int t = 0; t < NTOPICS; t++) topic[t].dirty = topic[t].body != NULL, topic[t].sent = 0; /* the page starts from nothing */
-    fails = slow = stopped = seen_player = 0, stage_why[0] = 0, rate_calls = 0, slow_from_now();
+    session_new();
+    fails = stopped = seen_player = 0, stage_why[0] = 0;
 }
 /* The running game must be the file that was looked through: 1 yes, 0 another one, -1 can't be read */
 static int same_program(void) {
-    uint8_t d[0x40], h[0x60];
-    if (!rd(base, d, sizeof d) || d[0] != 'M' || d[1] != 'Z' || g32(d + 0x3C) > 4096 || !rd(base + g32(d + 0x3C), h, sizeof h) || g32(h) != 0x4550) return -1;
-    plat_log("game: loaded at %llx, stamp %08x", (unsigned long long)base, g32(h + 8));
-    return g32(h + 8) == found.stamp && g32(h + 0x50) == found.image;
+    uint32_t stamp, image;
+    return mem_program(base, &stamp, &image) ? stamp == found.stamp && image == found.image : -1;
 }
 
-void reader_run(int again) {
+void helper_read(const char *game_dir, const char *own_dir, int again) {
+    (void)game_dir, (void)own_dir;
     uint32_t pid = 0, first = 0, look = plat_ms(), next = look;
     int live = 0, tries = 0, was = 0, given_up = 0;
-    scratch = malloc(MAX_LINE), out_line = malloc(MAX_LINE);
-    if (!scratch || !out_line) return;
     new_session(), files(), stage("launcher", NULL);
     if (link_token_missing()) plat_log("link: DroidDeck gave no token; is the companion turned on for this game?");
     if (link_poll()) flush(1);
     find_all(&found), hello();
     if (link_poll()) flush(1);
     assets_make(again), files();
-    look = plat_ms(), stat_at = look;
+    look = plat_ms();
     while (!plat_quit()) {
         int link = link_poll();
         uint32_t now = plat_ms();
@@ -473,7 +394,7 @@ void reader_run(int again) {
             else if (given_up) {}
             else if (now - first < SETTLE_MS) stage("starting", NULL);
             else if (!found.ok) given_up = 1, stage("unsupported", "the game's program file could not be read");
-            else if (!plat_open(pid, GAME.exe, &base)) {
+            else if (!(base = plat_module(pid, GAME.exe)) || !plat_open(pid)) {
                 if (++tries >= 5) given_up = 1, stage("stopped", "the game could not be opened for reading");
             } else {
                 int same = same_program();
@@ -486,8 +407,8 @@ void reader_run(int again) {
             }
         }
         /* nobody looking: one look for the log, then the game is left alone */
-        if (live && !stopped && (link || !seen_player) && (int32_t)(now - next) >= 0) next = now + (link ? PLAYER_MS : 5000), tick(), too_slow();
-        rates();
+        if (live && !stopped && (link || !seen_player) && (int32_t)(now - next) >= 0) next = now + (link ? PLAYER_MS : 5000), tick();
+        if (live) costs();
         if (link) flush(link == 2);
         plat_sleep(link ? 50 : 250);
     }

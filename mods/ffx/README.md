@@ -2,7 +2,7 @@
 
 Bottom-screen companion for Final Fantasy X, in the Steam version of FINAL FANTASY X/X-2 HD Remaster (359870).
 
-**Status: 0.1.2. Runs on the Thor since 28 December 2026**, tried there with 0.1.1 and UnX: the launcher, four maps, the chest list and a battle. Reading took 0.2 to 0.7% of the time, the slowest read 13 ms. Only the start of the game has been played with it, so later areas and bosses are untried. What to check: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.3. Runs on the Thor since 28 December 2026**, tried there with 0.1.1 and UnX: the launcher, four maps, the chest list and a battle. Reading took 0.2 to 0.7% of the time, the slowest read 13 ms. Only the start of the game has been played with it, so later areas and bosses are untried. What to check: [docs/device-test.md](docs/device-test.md).
 
 ## What it shows
 
@@ -22,7 +22,7 @@ Final Fantasy X-2 is left alone.
 ## Install
 
 1. **Back up your save**, see [docs/device-test.md](docs/device-test.md).
-2. Close the game, add `ffx-0.1.2.ddcompanion` in DroidDeck and turn it on for the game.
+2. Close the game, add `ffx-0.1.3.ddcompanion` in DroidDeck and turn it on for the game.
 3. Start the game from Steam as always. The usual launcher must appear.
 
 `FFXDS.exe` starts that launcher, then reads the running game from outside. It can't write to the game or your saves. Pictures, font and texts are copied from your own game into `FFXDS/cache/`; none are in the package.

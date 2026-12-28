@@ -167,7 +167,7 @@ int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) {
     int started = start(command, game, &launcher);
     DWORD error = GetLastError();
     log_clear();
-    plat_log("Final Fantasy X companion 0.1.2. It only reads the game; delete the FFXDS folder to be rid of it.");
+    plat_log("Final Fantasy X companion 0.1.3. It only reads the game; delete the FFXDS folder to be rid of it.");
     if (!started) { plat_log("the launcher could not be started, error %lu", error); return 1; }
     plat_log("the launcher is started");
     int readers = 0;

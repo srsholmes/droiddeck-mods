@@ -1,6 +1,8 @@
 import { defineProtocol, v, type TopicData } from "@mods/kit";
 
 const count = v.pipe(v.number(), v.integer(), v.minValue(0));
+/** An animated item: its file holds this many pictures, one above the other. Missing: one. */
+const frames = v.optional(v.pipe(v.number(), v.integer(), v.minValue(2)));
 /** World position in tiles, from the top left corner of the world. */
 const tile = v.number();
 /** The game's own number of an item. Its picture is Content/Images/Item_<id>.xnb. */
@@ -16,7 +18,12 @@ export const protocol = defineProtocol({
   version: 1,
   topics: {
     /** First message on every connection. */
-    hello: v.object({ mod: v.string(), game: v.optional(v.string()) }),
+    hello: v.object({
+      mod: v.string(),
+      game: v.optional(v.string()),
+      /** The mod sits in the game's folder with its pictures beside it, so the page can read them and the map pieces. Missing: it draws without. */
+      files: v.optional(v.boolean()),
+    }),
 
     /** How the mod itself is doing. */
     status: v.object({
@@ -94,13 +101,14 @@ export const protocol = defineProtocol({
         v.object({
           s: count,
           id: itemId,
+          f: frames,
           n: v.string(),
           c: count,
           r: v.number(),
           k: v.picklist(["weapon", "tool", "armor", "accessory", "heal", "mana", "potion", "ammo", "block", "other"]),
           fav: v.optional(v.boolean()),
           /** Weapons that shoot: how much fitting ammunition is carried, and the one used first. */
-          ammo: v.optional(v.object({ c: count, id: v.optional(itemId), n: v.optional(v.string()) })),
+          ammo: v.optional(v.object({ c: count, id: v.optional(itemId), f: frames, n: v.optional(v.string()) })),
           /** Life or mana one use gives back. */
           gives: v.optional(count),
         }),
@@ -130,6 +138,7 @@ export const protocol = defineProtocol({
       items: v.array(
         v.object({
           id: itemId,
+          f: frames,
           n: v.string(),
           r: v.number(),
           k: v.string(),
@@ -143,7 +152,7 @@ export const protocol = defineProtocol({
           defense: v.optional(count),
           place: v.optional(v.picklist(["head", "body", "legs"])),
           gives: v.optional(count),
-          needs: v.array(v.object({ id: itemId, n: v.string(), c: count, have: count })),
+          needs: v.array(v.object({ id: itemId, f: frames, n: v.string(), c: count, have: count })),
         }),
       ),
     }),

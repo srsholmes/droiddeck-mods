@@ -4,7 +4,7 @@ namespace TerrariaCompanion;
 #nullable enable
 #pragma warning disable CS0649
 
-public sealed class Hello { public string mod = ""; public string? game; }
+public sealed class Hello { public string mod = ""; public string? game; public bool? files; }
 
 public sealed class Status
 {
@@ -45,7 +45,7 @@ public sealed class World
 
 public sealed class MapState { public int size, columns; public Dictionary<string, int> pieces = new(); }
 
-public sealed class Ammo { public int c; public int? id; public string? n; }
+public sealed class Ammo { public int c; public int? id, f; public string? n; }
 
 public sealed class Slot
 {
@@ -53,7 +53,7 @@ public sealed class Slot
     public string n = "", k = "other";
     public bool? fav;
     public Ammo? ammo;
-    public int? gives;
+    public int? f, gives;
 }
 
 public sealed class Best { public int pick, axe, hammer, head, body, legs; }
@@ -67,13 +67,13 @@ public sealed class Bag
     public Best best = new();
 }
 
-public sealed class Need { public int id, c, have; public string n = ""; }
+public sealed class Need { public int id, c, have; public int? f; public string n = ""; }
 
 public sealed class Makeable
 {
     public int id, r, c, times;
     public string n = "", k = "other";
-    public int? pick, axe, hammer, damage, defense, gives;
+    public int? f, pick, axe, hammer, damage, defense, gives;
     public string? place;
     public List<Need> needs = new();
 }

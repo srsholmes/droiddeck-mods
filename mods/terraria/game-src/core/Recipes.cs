@@ -34,6 +34,8 @@ public sealed class Reach
 public static class Recipes
 {
     public const int Most = 150;
+    /// <summary>How many pictures an item's file holds; the launcher asks the game.</summary>
+    public static Func<int, int?> Frames = _ => null;
     static readonly string[] Useful = { "tool", "weapon", "armor", "accessory", "heal", "mana", "ammo", "potion", "other", "block" };
 
     public static Craft Craftable(IEnumerable<Row> rows, Reach reach, IReadOnlyDictionary<int, int[]> groups)
@@ -55,9 +57,13 @@ public static class Recipes
             var m = row.Makes;
             found.Add(new Makeable
             {
-                id = m.id, n = m.n, r = m.r, k = m.k, c = m.c, times = times, pick = m.pick, axe = m.axe, hammer = m.hammer, damage = m.damage,
+                id = m.id, f = m.f, n = m.n, r = m.r, k = m.k, c = m.c, times = times, pick = m.pick, axe = m.axe, hammer = m.hammer, damage = m.damage,
                 defense = m.defense, place = m.place, gives = m.gives,
-                needs = row.Needs.Select(need => new Need { id = Shown(need.id, reach, groups), n = need.n, c = need.c, have = have[need.id] }).ToList(),
+                needs = row.Needs.Select(need =>
+                {
+                    var id = Shown(need.id, reach, groups);
+                    return new Need { id = id, f = Frames(id), n = need.n, c = need.c, have = have[need.id] };
+                }).ToList(),
             });
         }
         // The same thing by two recipes is one line: the one there is more material for.

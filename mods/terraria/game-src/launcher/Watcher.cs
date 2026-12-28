@@ -65,7 +65,7 @@ static class Watcher
         foreach (var name in Topics.Skip(2)) parts[name] = new Part(name, Failed);
         map = new MapWriter(Path.Combine(folder, "DroidDeckTerraria", "map"));
         link = new CompanionLink(Port, ProtocolVersion, Topics);
-        link.Publish("hello", new Hello { mod = Program.Version, game = Reader.GameVersion() });
+        link.Publish("hello", new Hello { mod = Program.Version, game = Reader.GameVersion(), files = Directory.Exists(Path.Combine(folder, "Content", "Images")) ? true : null });
         new Thread(Work) { IsBackground = true, Name = "Companion work", Priority = ThreadPriority.BelowNormal }.Start();
         Listen();
     }

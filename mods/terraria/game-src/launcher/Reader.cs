@@ -138,6 +138,9 @@ static class Reader
         return world;
     }
 
+    /// <summary>Animated items have their pictures one above the other in one file.</summary>
+    public static int? Frames(int item) => Main.itemAnimations[item] is { FrameCount: > 1 } a ? a.FrameCount : null;
+
     static string Kind(Item i)
     {
         if (i.pick > 0 || i.axe > 0 || i.hammer > 0) return "tool";
@@ -167,7 +170,7 @@ static class Reader
             bag.best.pick = Math.Max(bag.best.pick, i.pick);
             bag.best.axe = Math.Max(bag.best.axe, i.axe * 5);
             bag.best.hammer = Math.Max(bag.best.hammer, i.hammer);
-            var slot = new Slot { s = s, id = i.type, n = i.Name, c = i.stack, r = i.rare, k = Kind(i), fav = i.favorited ? true : null };
+            var slot = new Slot { s = s, id = i.type, f = Frames(i.type), n = i.Name, c = i.stack, r = i.rare, k = Kind(i), fav = i.favorited ? true : null };
             if (i.healLife > 0 || i.healMana > 0) slot.gives = i.healLife > 0 ? i.healLife : i.healMana;
             if (i.useAmmo > 0) slot.ammo = AmmoFor(p, i.useAmmo);
             bag.slots.Add(slot);
@@ -187,7 +190,7 @@ static class Reader
             var i = p.inventory[(turn + 54) % 58];
             if (i == null || i.stack <= 0 || i.ammo != kind) continue;
             ammo.c += i.stack;
-            if (ammo.id == null) (ammo.id, ammo.n) = (i.type, i.Name);
+            if (ammo.id == null) (ammo.id, ammo.f, ammo.n) = (i.type, Frames(i.type), i.Name);
         }
         return ammo;
     }
@@ -250,6 +253,7 @@ static class Reader
     /// <summary>All recipes as plain rows, once: they do not change while the game runs.</summary>
     public static List<Row> Rows()
     {
+        Recipes.Frames = Frames;
         var rows = new List<Row>();
         foreach (var r in Main.recipe)
         {
@@ -263,7 +267,7 @@ static class Reader
                 TorchFavor = r.needTorchGodsFavor, Mechdusa = r.needMechdusa,
                 Makes = new Makeable
                 {
-                    id = i.type, n = i.Name, r = i.rare, k = kind, c = i.stack, pick = Some(i.pick), axe = Some(i.axe * 5), hammer = Some(i.hammer),
+                    id = i.type, f = Frames(i.type), n = i.Name, r = i.rare, k = kind, c = i.stack, pick = Some(i.pick), axe = Some(i.axe * 5), hammer = Some(i.hammer),
                     damage = Some(i.damage), defense = Some(i.defense), gives = Some(i.healLife > 0 ? i.healLife : i.healMana),
                     place = kind != "armor" ? null : i.headSlot >= 0 ? "head" : i.bodySlot >= 0 ? "body" : "legs",
                 },

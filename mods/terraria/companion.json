@@ -32,7 +32,5 @@
       "with": "DroidDeckTerraria.exe"
     }
   },
-  "permissions": [
-    "game-files:read"
-  ]
+  "permissions": ["game-files:read"]
 }

@@ -144,6 +144,10 @@ export class World {
       info.writeBigUInt64LE(0x31000000n, l.player_wanted!);
       this.part(0x31000000 + l.wanted_stars!, 4).writeUInt8(p.wanted ?? 0, 0);
     }
+    if (l.ped_wanted) {
+      e.writeBigUInt64LE(0x31000000n, l.ped_wanted);
+      this.part(0x31000000 + l.wanted_stars!, 4).writeUInt8(p.wanted ?? 0, 0);
+    }
     if (l.ped_in_vehicle! >= 0) {
       this.car = p.car ? 0x32000000 : 0;
       e.writeUInt32LE(p.car ? l.in_vehicle_mask! : 0, l.ped_in_vehicle!);
@@ -170,6 +174,11 @@ export class World {
     this.global("F_PLAYERS").writeIntLE(value, offset, bytes);
     return this;
   }
+  /** A number the program keeps by itself, such as F_JUMPS. */
+  number(field: string, value: number): this {
+    this.global(field, 4).writeInt32LE(value, 0);
+    return this;
+  }
   clock(h: number, m: number, day: number): this {
     this.global("F_HOUR")[0] = h;
     this.global("F_MINUTE")[0] = m;
@@ -193,6 +202,13 @@ export class World {
     r.writeUInt32LE(b.handle ?? 0, at + l.blip_entity!);
     (b.at ?? [0, 0, 0]).forEach((v, k) => r.writeFloatLE(v, at + l.blip_pos! + 4 * k));
     r[at + l.blip_icon!] = b.icon ?? 0;
+    if (l.blip_type) {
+      r.writeInt32LE(b.type ?? 4, at + l.blip_type);
+      r[at + l.blip_display!] = b.display ?? 2;
+      r[at + l.blip_in_use!] = 1;
+      r[at + l.blip_mark!] = b.waypoint ? 1 : 0;
+      return this;
+    }
     r[at + l.blip_flags!]! |= l.blip_used!;
     r[at + l.blip_kind!] = (b.display ?? 2) | ((b.type ?? 4) << 2) | (b.waypoint ? l.blip_waypoint! : 0);
     return this;
@@ -218,7 +234,8 @@ export class World {
     const l = this.t.at;
     const p = this.global("F_PICKUPS");
     const o = i * l.pickup_size!;
-    at.forEach((v, k) => p.writeInt16LE(v * 8, o + l.pickup_pos! + 2 * k));
+    if (l.pickup_spot) at.forEach((v, k) => p.writeFloatLE(v, o + l.pickup_spot! + 4 * k));
+    else at.forEach((v, k) => p.writeInt16LE(v * 8, o + l.pickup_pos! + 2 * k));
     p.writeUInt16LE(model, o + l.pickup_model!);
     p[o + l.pickup_type!] = type;
     p[o + l.pickup_flags!] = flags;

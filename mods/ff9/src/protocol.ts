@@ -97,6 +97,10 @@ const fighter = v.object({
   strength: v.optional(count),
   magic: v.optional(count),
   weaponPower: v.optional(count),
+  /** What Attack multiplies the weapon's power with: depends on the kind of weapon. */
+  blow: v.optional(count),
+  /** In the back row with a short weapon: Attack does half. */
+  far: v.optional(v.boolean()),
   /** The gauge is full and no command was given yet. */
   ready: v.optional(v.boolean()),
   /** 0 to 255. Missing before the character has a Trance gauge. */

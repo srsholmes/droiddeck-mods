@@ -10,6 +10,8 @@ namespace Assets.Scripts.Common { public class SceneDirector : PersistenSingleto
 public class BattleHUD { public List<int> ReadyQueue { get; } = new(); public List<int> InputFinishList { get; } = new(); public int CurrentPlayerIndex { get; set; } = -1; }
 public static class battle { public static int GARNET_SUMMON_FLAG; }
 public class CMD_DATA { }
+public class BTL_DATA { public ItemAttack weapon; }
+namespace Memoria.Data { public class ItemAttack { public BTL_REF Ref = new(); } }
 public class FF9StateSystem : PersistenSingleton<FF9StateSystem>
 {
     public byte mode;
@@ -146,6 +148,10 @@ namespace Memoria
         public byte Strength { get; set; } = 21;
         public byte Magic { get; set; } = 24;
         public int WeaponPower { get; set; } = 12;
+        public byte Dexterity { get; set; } = 30;
+        public byte Row { get; set; }
+        public bool HasLongRangeWeapon { get; set; }
+        public BTL_DATA Data { get; } = new();
         public int PhysicalDefence { get; set; } = 10;
         public int MagicDefence { get; set; } = 11;
         public uint CurrentHp { get; set; } = 100;

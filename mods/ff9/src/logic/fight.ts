@@ -27,6 +27,8 @@ const PLAIN: Move = { name: "Attack", elements: [], power: 0, mp: 0, weapon: tru
 const WEAKNESS = 1.5;
 /** The game plays a summon's short version most of the time, and that one hits for less. */
 const SHORT_SUMMON = 2 / 3;
+/** A short weapon from the back row. */
+const FAR = 0.5;
 
 /** Whether the enemy is weak to it. */
 export const hitsWeakness = (move: Move, enemy: Enemy): boolean => move.elements.some((e) => enemy.weak.includes(e));
@@ -38,10 +40,16 @@ export const hitsWeakness = (move: Move, enemy: Enemy): boolean => move.elements
 export function damage(who: Fighter, move: Move, enemy: Enemy): number | undefined {
   const blow = move.weapon || move.kind === "sword";
   if (!blow && !move.kind) return undefined;
-  const [attack, defence] = blow ? [who.strength, enemy.defence] : [who.magic, enemy.magicDefence];
+  const [attack, defence] = blow ? [move.weapon ? (who.blow ?? who.strength) : who.strength, enemy.defence] : [who.magic, enemy.magicDefence];
   const power = blow ? who.weaponPower !== undefined && who.weaponPower + move.power : move.power;
   if (attack === undefined || defence === undefined || power === false) return undefined;
-  return Math.max(1, attack) * Math.max(1, power - defence) * (hitsWeakness(move, enemy) ? WEAKNESS : 1) * (move.kind === "summon" ? SHORT_SUMMON : 1);
+  return (
+    Math.max(1, attack) *
+    Math.max(1, power - defence) *
+    (hitsWeakness(move, enemy) ? WEAKNESS : 1) *
+    (move.kind === "summon" ? SHORT_SUMMON : 1) *
+    (move.weapon && who.far ? FAR : 1)
+  );
 }
 
 const VIVI = 1;

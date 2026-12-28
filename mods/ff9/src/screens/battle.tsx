@@ -122,7 +122,7 @@ function Header({ enemy, count, boss, card, children }: HeaderProps) {
   ] as const;
   const showLands = boss && enemy.lands.length > 0;
   return (
-    <header className="flex min-h-0 flex-1 items-center gap-3">
+    <header className={`flex min-h-0 flex-1 items-center gap-3 ${children ? "portrait:flex-wrap portrait:content-center" : ""}`}>
       {enemy.face ? (
         <Portrait face={enemy.face} name={enemy.name} className="aspect-[3/4] h-full max-h-40 min-h-20 portrait:max-h-32" ring={16} />
       ) : (
@@ -134,7 +134,7 @@ function Header({ enemy, count, boss, card, children }: HeaderProps) {
           />
         )
       )}
-      <div className="shade min-w-0 flex-1">
+      <div className={`shade min-w-0 flex-1 ${children ? "portrait:basis-full" : ""}`}>
         <h1 className={`font-display leading-none ${enemy.name.length > 13 ? "text-[27px]" : enemy.name.length > 9 ? "text-[34px]" : "text-[44px]"}`}>
           {enemy.name}
         </h1>
@@ -180,13 +180,14 @@ function StealFirst({ loot, lands, thief, turn }: { loot: Loot; lands: number; t
       <Glove className="-left-1 top-1/2 -translate-y-1/2" />
       <div className="flex items-center gap-3 py-2 pl-[58px] pr-4">
         {turn && <Portrait face={thief.face} name={thief.name} className="h-[84px] w-[68px]" ring={11} />}
-        <ItemIcon icon={loot.icon} className="h-[72px] w-[72px]" />
+        {!turn && <ItemIcon icon={loot.icon} className="h-[72px] w-[72px]" />}
         <div className="min-w-0 flex-1">
           <p className="truncate text-[18px] font-medium text-muted">{turn ? `${thief.name}'s turn · Steal` : `Steal first · ${thief.name}`}</p>
-          <p className={`truncate font-display leading-tight ${loot.name.length > 14 ? "text-[25px]" : "text-[33px]"}`}>{loot.name}</p>
-          <p className="text-[24px] leading-none text-accent">
-            {oddsOf(loot, lands)}
-            {loot.teaches[0] && <span className="ml-3 text-[19px] font-medium text-muted">Teaches {loot.teaches[0]}</span>}
+          <p className={`truncate font-display leading-tight ${loot.name.length > 12 ? "text-[25px] portrait:text-[19px]" : "text-[33px]"}`}>{loot.name}</p>
+          <p className="flex items-center gap-2 text-[24px] leading-none text-accent">
+            {turn && <ItemIcon icon={loot.icon} className="h-7 w-7" />}
+            <span className="shrink-0">{oddsOf(loot, lands)}</span>
+            {loot.teaches[0] && <span className="ml-1 min-w-0 truncate text-[19px] font-medium text-muted">Teaches {loot.teaches[0]}</span>}
           </p>
         </div>
       </div>

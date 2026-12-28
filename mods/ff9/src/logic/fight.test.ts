@@ -206,3 +206,18 @@ test("a weapon the enemy absorbs is not suggested, even in that person's turn", 
   const cold = { ...serpion, weak: [], absorbs: ["Ice" as const] };
   expect(plan({ ...team, party: [{ ...freya, moves: [brand] }] }, cold, [], 4)).toMatchObject({ hero: null, move: undefined });
 });
+
+test("Attack follows the weapon's rule and the row", () => {
+  const swing = { name: "Attack", elements: [], power: 0, mp: 0, weapon: true as const };
+  const staff = { ...mage, strength: 24, weaponPower: 23, blow: 30 };
+  expect(damage(staff, swing, serpion)).toBe(30 * (23 - 10));
+  expect(damage({ ...staff, far: true }, swing, serpion)).toBe((30 * (23 - 10)) / 2);
+  expect(damage({ ...knight, blow: 1, far: true }, knight.moves[0]!, serpion)).toBe(40 * (46 + 5 - 10) * 1.5); // a magic sword is no plain blow
+});
+
+test("a mage in the back row casts against a weakness", () => {
+  const staff = { ...mage, strength: 24, weaponPower: 23, blow: 30 };
+  const near = plan({ ...team, party: [staff] }, { ...serpion, hp: 380 }, [], 1);
+  const back = plan({ ...team, party: [{ ...staff, far: true }] }, { ...serpion, hp: 380 }, [], 1);
+  expect([near.move?.move.name, back.move?.move.name]).toEqual(["Attack", "Blizzara"]);
+});

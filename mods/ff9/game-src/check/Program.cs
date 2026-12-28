@@ -117,6 +117,10 @@ using (var client = Accept())
     _ = Task.Run(() => { try { while (reader.ReadLine() is { } line) lock (lines) lines.Add(line); } catch (IOException) { } });
     FakeGame.Mage!.CurrentStatus = BattleStatus.Silence;
     FakeGame.Fighter!.CurrentStatus = BattleStatus.Stop;
+    ItemAttack Weapon(int rule) => new() { Ref = { ScriptId = rule } };
+    (FakeGame.Fighter.Data.weapon, FakeGame.Mage.Data.weapon) = (Weapon(3), Weapon(4));
+    FakeGame.Mage.HasLongRangeWeapon = true;
+    foreach (var foe in FakeGame.Foes) foe.Row = 2;
     Run(68, 69);
     var hurt = JsonDocument.Parse(Got("battle").Last()).RootElement.GetProperty("party");
     Expect(!hurt[0].GetProperty("canAct").GetBoolean() && hurt[0].GetProperty("up").GetBoolean(), "someone stopped cannot act, but is not knocked out");
@@ -134,6 +138,11 @@ using (var client = Accept())
     Run(69.6f, 70);
     Expect(Turn() == "nobody", "and ends when the menu closes");
     UIManager.Battle.CurrentPlayerIndex = 0;
+
+    string Blow(JsonElement who) => $"{(who.TryGetProperty("blow", out var blow) ? blow : "none")} x {who.GetProperty("weaponPower")}{(who.GetProperty("far").GetBoolean() ? " far" : "")}";
+    Expect(Blow(fight.GetProperty("party")[0]) == "none x 12", "no blow without a weapon rule");
+    Expect(Blow(hurt[0]) == "25 x 12 far", $"a knife: strength with speed, and short from the back row ({Blow(hurt[0])})");
+    Expect(Blow(hurt[1]) == "22 x 12", $"a rod: strength with magic, and long enough ({Blow(hurt[1])})");
 
     // A summon hides the enemies, one of them first; then the fight loses one for good.
     JsonElement[] Foes() => JsonDocument.Parse(Got("battle").Last()).RootElement.GetProperty("enemies").EnumerateArray().ToArray();
@@ -178,7 +187,12 @@ using (var client = Accept())
     FF9StateSystem.Common.FF9.party.member[2].mpCostFactor = 50;
     FF9.ff9abil.actions[25].Type = 4;
     battle.GARNET_SUMMON_FLAG = 1;
+    (FakeGame.Fighter.Data.weapon, FakeGame.Mage.Data.weapon) = (Weapon(5), Weapon(7));
+    FakeGame.Fighter.Row = 1;
     Run(77, 78);
+    var armed = JsonDocument.Parse(Got("battle").Last()).RootElement.GetProperty("party");
+    Expect(Blow(armed[0]) == "10 x 12", $"a fork: half their strength, from the front row ({Blow(armed[0])})");
+    Expect(Blow(armed[1]) == "21 x 23", $"a level weapon adds the level ({Blow(armed[1])})");
     int[] costs = JsonDocument.Parse(Got("battle").Last()).RootElement.GetProperty("party")[1].GetProperty("moves").EnumerateArray().Select(m => m.GetProperty("mp").GetInt32()).ToArray();
     Expect(costs.SequenceEqual([12, 3]), $"MP as the game's menu charges it ({string.Join(", ", costs)})");
 

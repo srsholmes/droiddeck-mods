@@ -73,7 +73,7 @@ namespace FF9Companion
             json.EndList().List("party");
             bool noMagic = Game.Bool(Game.Get(Game.Get(scene, "Info"), "NoMagical"));
             foreach (object unit in party)
-                foreach (object pause in Fighter(json, unit, noMagic)) yield return pause;
+                foreach (object pause in Fighter(json, unit, noMagic, enemies)) yield return pause;
             json.EndList().Close();
         }
 
@@ -198,7 +198,7 @@ namespace FF9Companion
             json.EndList();
         }
 
-        static IEnumerable Fighter(JsonText json, object unit, bool noMagic)
+        static IEnumerable Fighter(JsonText json, object unit, bool noMagic, List<object> enemies)
         {
             object player = Game.Get(unit, "Player");
             bool up = Number(unit, "CurrentHp") > 0, helpless = false;
@@ -217,8 +217,8 @@ namespace FF9Companion
                 .Add("canAct", up && !helpless)
                 .Add("mp", Number(unit, "CurrentMp"))
                 .Add("strength", Number(unit, "Strength"))
-                .Add("magic", Number(unit, "Magic"))
-                .Add("weaponPower", Number(unit, "WeaponPower"));
+                .Add("magic", Number(unit, "Magic"));
+            Weapon(json, unit, enemies);
             object hud = Game.Static("UIManager", "Battle");
             if (hud != null) json.Add("ready", Ready(hud, place));
             if (Game.Bool(Game.Get(unit, "HasTrance"))) json.Add("trance", Number(unit, "Trance"));
@@ -246,6 +246,26 @@ namespace FF9Companion
             object preset = Game.Get(player, "PresetId");
             if (all.Contains(preset)) foreach (object ability in (Array)all[preset]) { Move(json, player, gear, ability, silenced); yield return null; }
             json.EndList().Close();
+        }
+
+        /// <summary>
+        /// What Attack is worked out from, by the weapon's rule (Memoria's 0001 to 0007 weapon scripts, without their random part),
+        /// and whether the enemies are too far away for it: a short weapon does half from the back row.
+        /// </summary>
+        static void Weapon(JsonText json, object unit, List<object> enemies)
+        {
+            long strength = Number(unit, "Strength"), power = Number(unit, "WeaponPower");
+            object weapon = Game.Get(Game.Get(unit, "Data"), "weapon");
+            int rule = weapon == null ? 0 : Game.Int(Game.Get(Game.Get(weapon, "Ref"), "ScriptId"));
+            if (rule == 7) power += Number(unit, "Level");
+            json.Add("weaponPower", power);
+            if (rule == 1 || rule == 6 || rule == 7) json.Add("blow", strength);
+            else if (rule == 5) json.Add("blow", strength / 2); // anything up to their strength
+            else if (rule >= 2 && rule <= 4) json.Add("blow", (strength + Number(unit, rule == 2 ? "Will" : rule == 3 ? "Dexterity" : "Magic")) / 2);
+            bool far = false;
+            if (!Game.Bool(Game.Get(unit, "HasLongRangeWeapon")))
+                foreach (object enemy in enemies) far |= Math.Abs(Number(enemy, "Row") - Number(unit, "Row")) > 1;
+            json.Add("far", far);
         }
 
         static int Place(int unitBit)

@@ -155,7 +155,7 @@ namespace FF9Companion
             "UIManager|Battle", "BattleHUD|ReadyQueue", "BattleHUD|InputFinishList",
             "Memoria.BattleUnit|Id", "Memoria.BattleUnit|IsPlayer", "Memoria.BattleUnit|IsTargetable", "Memoria.BattleUnit|IsDisappear", "Memoria.BattleUnit|Name",
             "Memoria.BattleUnit|Level", "Memoria.BattleUnit|Will", "Memoria.BattleUnit|CurrentHp", "Memoria.BattleUnit|MaximumHp", "Memoria.BattleUnit|CurrentMp",
-            "Memoria.BattleUnit|Strength", "Memoria.BattleUnit|Magic", "Memoria.BattleUnit|WeaponPower", "Memoria.BattleUnit|PhysicalDefence", "Memoria.BattleUnit|MagicDefence",
+            "Memoria.BattleUnit|Strength", "Memoria.BattleUnit|Magic", "Memoria.BattleUnit|WeaponPower", "Memoria.BattleUnit|Dexterity", "Memoria.BattleUnit|Row", "Memoria.BattleUnit|HasLongRangeWeapon", "Memoria.BattleUnit|Data", "BTL_DATA|weapon", "Memoria.Data.ItemAttack|Ref", "Memoria.BattleUnit|PhysicalDefence", "Memoria.BattleUnit|MagicDefence",
             "Memoria.BattleUnit|HasTrance", "Memoria.BattleUnit|Trance", "Memoria.BattleUnit|Player", "Memoria.BattleUnit|Enemy",
             "Memoria.BattleUnit|WeakElement", "Memoria.BattleUnit|AbsorbElement", "Memoria.BattleUnit|GuardElement", "Memoria.BattleUnit|HalfElement", "Memoria.BattleUnit|WeaponElement",
             "Memoria.BattleUnit|ResistStatus", "Memoria.BattleUnit|CurrentStatus", "Memoria.BattleUnit|PermanentStatus",

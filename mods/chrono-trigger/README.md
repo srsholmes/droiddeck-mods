@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version of Chrono Trigger (613830).
 
-**Status: 0.1.3. 0.1.1 had its first run on the Thor on 2026-12-28; what 0.1.2 and 0.1.3 changed has only been tested on a Mac.** In that run, from a new game to the first fight, the place, era, chests, party, enemies and health matched the game, at the same frame rate as without it. Weaknesses, techs, later eras, bosses, saves from later in the story and long sessions are not tested yet. What to check first: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.3. 0.1.1 had its first run on the Thor on 2026-12-28; what 0.1.2 and 0.1.3 changed has only been tested on a Mac.** In that run, from a new game to the first fight, the place, era, chests, party, enemies and health matched the game, at the same frame rate as without it. Weaknesses, techs, later eras, bosses, saves from later in the story and long sessions are not tested yet.
 
 ## Screenshots
 
@@ -33,7 +33,7 @@ Spoilers are off. Enemy HP shows only when the game itself shows it. Both can be
 
 ## Install
 
-1. **Back up your save**, see [docs/device-test.md](docs/device-test.md).
+1. **Back up your save**: copy `steamapps/compatdata/613830/pfx/drive_c/users/steamuser/Documents/My Games/Chrono Trigger` somewhere safe. If it is not there, search for `save_00.bin`.
 2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
    ```sh
@@ -49,10 +49,14 @@ To update, do steps 2 and 3 again.
 
 `CTDS.exe` starts the game, then reads it from outside. It can't write to the game or your saves. Pictures and tables are copied from your own game into `CTDS/cache/` (about 17 MB); none are in the package.
 
+## If something fails
+
+Open an issue with a picture of the Setup screen and `CTDS/CTDS.log` from the game's folder. Copy the log before the next start, which empties it.
+
 ## Undo
 
 Close the game and turn the companion off in DroidDeck. The game starts directly again and the `CTDS` folder is deleted. If the folder is still in the game's folder, delete it by hand; no game file is in it.
 
 ## Working on it
 
-`bun run check` here, and `game-src/build.sh` after a change to `game-src/` (needs mingw-w64). `scripts/game-files.sh <game folder>` fills the preview with your own copy's pictures, and `bun scripts/render.ts <folder>` makes pictures with them; never commit those. Plan: [docs/plan.md](docs/plan.md). Sources and licences: [NOTICES.md](NOTICES.md).
+`bun run check` here, and `game-src/build.sh` after a change to `game-src/` (needs mingw-w64). `scripts/game-files.sh <game folder>` fills the preview with your own copy's pictures, and `bun scripts/render.ts <folder>` makes pictures with them; never commit those. Sources and licences: [NOTICES.md](NOTICES.md).

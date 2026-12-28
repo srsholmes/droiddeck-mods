@@ -1,6 +1,6 @@
 /**
  * The game's own tables, from the player's resources.bin. Little-endian, each starting with a u32 count. How they are laid
- * out was found by reading the files and the exe; docs/plan.md lists what is known.
+ * out was found by reading the files and the exe.
  */
 export interface Tech {
   id: number;

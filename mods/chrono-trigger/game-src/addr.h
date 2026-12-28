@@ -1,5 +1,5 @@
 /* Where Chrono Trigger keeps its state: "Chrono Trigger.exe" of 2023-07-26 (Steam), found by reading its machine code.
- * Element order and flag meaning agree with ctrando (MIT); see docs/plan.md and NOTICES.md. Offsets are from the start of
+ * Element order and flag meaning agree with ctrando (MIT); see NOTICES.md. Offsets are from the start of
  * the module in memory, which moves. Another build gets its own table. */
 #define GAME_EXE "Chrono Trigger.exe"
 #define GAME_DLL "libcocos2d.dll"

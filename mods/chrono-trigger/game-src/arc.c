@@ -1,6 +1,6 @@
 /* Copies the pieces the page draws with out of the player's own resources.bin into the empty cache files DroidDeck put
  * here with the package, so turning the package off removes them. The gzip blocks are copied as they are; the page unpacks
- * them. Never creates a file. The archive's layout is described in docs/plan.md.
+ * them. Never creates a file.
  *
  * A cache file: "DDCTPACK", u32 version, u32 file size, u32 entries, then for each entry u8 key length, key, u32 size; then
  * the pieces. The first 8 bytes are written last, so a half-written file is never taken for whole. */

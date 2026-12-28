@@ -4,7 +4,7 @@
   "name": "FINAL FANTASY TACTICS",
   "version": "0.1.3",
   "author": "Simon Holmes",
-  "description": "In battle: every enemy against the unit that is acting, from which side to hit, and what comes next. Elsewhere: jobs and what they open.",
+  "description": "In battle: both sides with health and conditions, and the next turns. Elsewhere: each character's job tree with levels and JP.",
   "games": [{ "steam": 1004640 }],
   "page": "page/index.html",
   "link": { "listen": "tcp://127.0.0.1:27464", "framing": "lines", "token": true },

@@ -11,6 +11,18 @@
         "vitest": "^4.1.0",
       },
     },
+    "mods/hollow-knight": {
+      "name": "@mods/hollow-knight",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "packages/art": {
       "name": "@mods/art",
       "version": "0.1.0",
@@ -107,6 +119,8 @@
     "@mods/cli": ["@mods/cli@workspace:packages/cli"],
 
     "@mods/gta-de": ["@mods/gta-de@workspace:packages/gta-de"],
+
+    "@mods/hollow-knight": ["@mods/hollow-knight@workspace:mods/hollow-knight"],
 
     "@mods/kit": ["@mods/kit@workspace:packages/kit"],
 

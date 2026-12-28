@@ -72,7 +72,7 @@ Inside `mods/<id>/`:
 
 **In the game**
 
-- Never slow the game down: read on the game thread, copy into plain data, send from a background thread. Time it. Reading once a second is usually enough.
+- Never slow the game down: read on the game thread, copy into plain data, send from a background thread. Where there is none (Lua in Hades II), send on the game thread with a non-blocking socket, a bounded number of sends per frame, and log lines written to disk only in quiet moments. Time it, and log which part the slowest frame was in. Reading once a second is usually enough.
 - Never crash the game: catch everything, stop after three failures in a row.
 - Read only, unless the companion is meant to send commands. Commands go in `commands` in the protocol and need the `commands` permission.
 - C# games: use `game-link/csharp/CompanionLink.cs`; it does the token, replay, change detection and heartbeat.
@@ -83,6 +83,7 @@ Inside `mods/<id>/`:
 - Chromium 109: Tailwind stays on version 3, no CSS `@scope`, `:has()` is fine. No network: fonts and pictures are bundled or read from the game with `useGameFile`.
 - 538x405 CSS px, touch, read at a glance during a fight: big text, few things, targets of at least 44 px.
 - Draw waiting, stale, between-runs and unknown states on purpose.
+- Mark pictures that carry meaning with `data-icon`. The check then fails when one lies over text or another picture, when texts overlap, and when something is outside the screen. `data-over` marks a badge laid on a picture on purpose.
 - Lists scroll inside themselves. Mark a deliberately cropped picture with `data-clip`.
 - Never ship or commit the game's art, sounds or text. Read them from the player's own install.
 - Do not spoil: show explored rooms and unlocked items only, unless the player asked otherwise.

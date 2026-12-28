@@ -3,13 +3,24 @@ import { createRoot } from "react-dom/client";
 import type { CommandArgs, CommandName, Protocol, TopicData, TopicName } from "./protocol.ts";
 import { createStore, type CompanionStore, type LinkState } from "./store.ts";
 
+export { createSettings } from "./settings.ts";
+
+/** One page has one store, so shared parts can reach it without knowing the mod's protocol. */
+const Context = createContext<CompanionStore<any> | null>(null);
+
+/** True while the game side speaks another version of the protocol than this page. False outside mount(). */
+export function useOtherVersion(): boolean {
+  const store = useContext(Context);
+  return useSyncExternalStore(store?.subscribe ?? nothing, () => store?.getSnapshot().otherVersion ?? false);
+}
+const nothing = () => () => {};
+
 /**
  * Typed hooks for one protocol. Call once, in src/companion.ts:
  *   export const { mount, useTopic, useLink, useCommand } = createCompanion(protocol);
  */
 export function createCompanion<P extends Protocol>(protocol: P) {
-  const Context = createContext<CompanionStore<P> | null>(null);
-  const useStore = () => {
+  const useStore = (): CompanionStore<P> => {
     const store = useContext(Context);
     if (!store) throw new Error("Render through mount()");
     return store;

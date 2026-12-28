@@ -1,12 +1,13 @@
 // The real helper with this game's own table (game-src/game.c), built for this machine and run against made-up memory
 // laid out as the table says. It proves that table, helper and page agree; only the real game can prove the table.
 import { join } from "node:path";
-import { program, readTable, startGame, until, World } from "@mods/gta-de/testing";
+import { build, program, readTable, startGame, until, World } from "@mods/gta-de/testing";
 import { test } from "vitest";
 import { pickTarget } from "./logic/blips.ts";
 import { held, left } from "./logic/status.ts";
 
 const table = readTable(join(import.meta.dirname, "../game-src/game.c"));
+build(table); // here, so that no test's time limit includes the compiler
 
 test.concurrent("everything the page shows comes through", async ({ expect, onTestFinished }) => {
   const g = await startGame(table, onTestFinished);

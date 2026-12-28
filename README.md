@@ -23,6 +23,7 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 <!-- prettier-ignore-start -->
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
+| `mods/ori-bf` | Ori and the Blind Forest | the game's painted map with Ori on it, what is left in the area, the skill tree | not yet |
 <!-- prettier-ignore-end -->
 
 ## Working here

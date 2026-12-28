@@ -1,0 +1,4 @@
+{"t":"hello","v":1,"session":"map-only-the-place","seq":1,"exporter":"0.1.0","game":"1096284","stamp":"715acb83c1ba"}
+{"t":"status","v":1,"session":"map-only-the-place","seq":2,"stage":"playing","off":[],"slowMs":1,"slowWhat":"icons"}
+{"t":"place","v":1,"session":"map-only-the-place","seq":3,"doing":"play","area":"sunkenGlades","x":-750,"y":-110,"soulX":-1190,"soulY":-90}
+{"t":"pictures","v":1,"session":"map-only-the-place","seq":4,"art":false,"maps":[],"failed":[]}

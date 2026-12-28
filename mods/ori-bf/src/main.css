@@ -1,0 +1,326 @@
+@import "@mods/ui/base.css";
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("./fonts/cinzel-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  src: url("./fonts/alegreya-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  src: url("./fonts/alegreya-sans-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+}
+
+/* Painted rooms floating in the dark. The brightest thing is always Ori, then what was tapped; gold means "chosen". */
+:root {
+  --ground: 6 11 22;
+  --panel: 13 26 48;
+  --ink: 238 246 255;
+  --muted: 168 190 217;
+  --accent: 255 207 107;
+  --danger: 255 122 107;
+  --font-display: "Cinzel", serif;
+  --font-body: "Alegreya Sans", sans-serif;
+}
+
+body {
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1.2;
+  font-variant-numeric: lining-nums;
+  touch-action: none;
+}
+
+@layer components {
+  .scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 0%, #16365f 0%, #0a1830 45%, #050a15 100%);
+  }
+  .far {
+    position: absolute;
+    inset: -8%;
+    background-size: cover;
+    background-position: center 35%;
+    filter: blur(14px) brightness(0.34) saturate(1.15);
+  }
+  .far-soft {
+    inset: -12%;
+    filter: blur(16px) brightness(0.55) saturate(1.2);
+  }
+  .dusk {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 110% at 50% 45%, transparent 40%, rgb(3 6 14 / 0.8) 100%);
+  }
+  .dusk::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.22;
+    background: radial-gradient(75% 60% at 50% -5%, var(--light), transparent 75%);
+  }
+  .motes {
+    position: absolute;
+    inset: 0;
+    opacity: 0.7;
+    background:
+      radial-gradient(1.5px 1.5px at 12% 22%, #dff1ff, transparent), radial-gradient(1px 1px at 31% 64%, #bfe2ff, transparent),
+      radial-gradient(2px 2px at 47% 12%, #ffe9b8, transparent), radial-gradient(1px 1px at 58% 78%, #dff1ff, transparent),
+      radial-gradient(1.5px 1.5px at 69% 34%, #bfe2ff, transparent), radial-gradient(1px 1px at 78% 58%, #ffe9b8, transparent),
+      radial-gradient(1.5px 1.5px at 88% 15%, #dff1ff, transparent), radial-gradient(1px 1px at 22% 88%, #ffe9b8, transparent);
+  }
+
+  /* The game's map is painted for a big dark screen; here it has to be read at a glance. */
+  .rooms {
+    filter: brightness(1.16) saturate(1.12);
+  }
+
+  /* Text lies on the painting, held up by the dark behind it. */
+  .shade {
+    text-shadow:
+      0 1px 2px rgb(2 5 12 / 0.95),
+      0 0 8px rgb(2 5 12 / 0.9),
+      0 0 18px rgb(2 5 12 / 0.8);
+  }
+  .lit {
+    filter: drop-shadow(0 0 5px rgb(126 200 255 / 0.55)) drop-shadow(0 1px 2px rgb(2 5 12 / 0.9));
+  }
+  .name {
+    font-family: var(--font-display);
+    font-size: 24px;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+  }
+  /* The name of a button that shows only a picture: for screen readers and for the fixtures' "tap". */
+  .spoken {
+    position: absolute;
+    opacity: 0;
+    font-size: 1px;
+    line-height: 1px;
+  }
+  .head {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto 0;
+    padding: 12px 76px 22px 16px;
+    pointer-events: none;
+    background: linear-gradient(rgb(3 7 16 / 0.72) 35%, transparent);
+  }
+  .foot {
+    position: absolute;
+    z-index: 2;
+    inset: auto 0 0 0;
+    padding: 16px 76px 0 8px;
+    background: linear-gradient(transparent, rgb(3 7 16 / 0.82) 45%);
+  }
+
+  /* Round medallions, lit from above, with a brushed rim. */
+  .medal {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 22%, #2e6ea8 0%, #143459 48%, #081529 85%);
+    box-shadow:
+      0 0 0 1.5px rgb(190 225 255 / 0.55),
+      0 0 0 4px rgb(8 18 36 / 0.7),
+      0 0 18px 2px rgb(90 170 240 / 0.35),
+      inset 0 2px 8px rgb(200 232 255 / 0.4),
+      inset 0 -8px 14px rgb(2 6 14 / 0.7);
+  }
+  .medal-empty {
+    background: radial-gradient(circle at 50% 25%, rgb(40 70 110 / 0.35), rgb(6 12 26 / 0.6));
+    box-shadow:
+      0 0 0 1.5px rgb(170 200 235 / 0.28),
+      inset 0 3px 10px rgb(2 6 14 / 0.8);
+  }
+  .medal-gold {
+    background: radial-gradient(circle at 50% 22%, #e2a545 0%, #7c4d18 52%, #261505 90%);
+    box-shadow:
+      0 0 0 1.5px rgb(255 226 160 / 0.8),
+      0 0 0 4px rgb(20 12 4 / 0.6),
+      0 0 22px 4px rgb(255 190 90 / 0.4),
+      inset 0 2px 8px rgb(255 240 200 / 0.5),
+      inset 0 -8px 14px rgb(20 8 0 / 0.6);
+  }
+
+  .nav {
+    position: absolute;
+    z-index: 3;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .emblem {
+    @apply medal;
+    width: 52px;
+    height: 52px;
+    opacity: 0.85;
+  }
+  .emblem[aria-pressed="true"] {
+    @apply medal-gold;
+    opacity: 1;
+  }
+  .page {
+    position: absolute;
+    inset: 0 76px 0 0;
+  }
+  @media (orientation: portrait) {
+    .nav {
+      top: auto;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      transform: none;
+      flex-direction: row;
+      justify-content: center;
+      gap: 34px;
+    }
+    .page {
+      inset: 0 0 74px 0;
+    }
+    .foot {
+      padding: 16px 4px 74px;
+    }
+  }
+
+  /* The skill tree: three branches of light, each with ten round skills on it. */
+  .branch {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  .branch::before {
+    content: "";
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    top: 50%;
+    height: 26px;
+    transform: translateY(-50%);
+    border-radius: 13px;
+    background:
+      linear-gradient(90deg, var(--lane), var(--lane)) center / 100% 2px no-repeat,
+      radial-gradient(60% 50% at 50% 50%, var(--lane), transparent 75%);
+    opacity: 0.55;
+  }
+  .skill {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+  }
+  .orb {
+    @apply medal;
+    width: 41px;
+    height: 41px;
+    background: radial-gradient(circle at 50% 22%, var(--lane) 0%, var(--lane-deep) 55%, #060d1c 95%);
+    box-shadow:
+      0 0 0 1.5px var(--lane-pale),
+      0 0 14px 1px var(--lane),
+      inset 0 2px 7px rgb(255 255 255 / 0.4),
+      inset 0 -7px 12px rgb(2 6 14 / 0.6);
+  }
+  .orb-open,
+  .orb-shut {
+    background: radial-gradient(circle at 50% 25%, #1b2c4a, #070e1d 80%);
+    box-shadow:
+      0 0 0 1.5px var(--lane),
+      inset 0 3px 10px rgb(2 6 14 / 0.8);
+  }
+  .orb-shut {
+    box-shadow:
+      0 0 0 1.5px rgb(170 200 235 / 0.25),
+      inset 0 3px 10px rgb(2 6 14 / 0.8);
+  }
+  .orb-shut > * {
+    opacity: 0.55;
+  }
+  .orb-open > * {
+    opacity: 0.9;
+  }
+  .orb-chosen {
+    outline: 2.5px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+  @media (orientation: portrait) {
+    .branch {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      width: 330px;
+    }
+    .branch::before {
+      display: none;
+    }
+  }
+
+  .scroll {
+    overflow-y: auto;
+    touch-action: pan-y;
+    scrollbar-width: none;
+  }
+  .scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .kind {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 48px;
+    max-width: 72px;
+    height: 52px;
+    flex: 1 1 0;
+    transition: opacity 0.2s;
+  }
+  .kind[aria-pressed="true"] {
+    color: rgb(var(--accent));
+  }
+  .kind[aria-pressed="true"] .lit {
+    filter: drop-shadow(0 0 8px rgb(255 207 107 / 0.95));
+  }
+  .others .kind:not([aria-pressed="true"]) {
+    opacity: 0.45;
+  }
+
+  .marker {
+    position: absolute;
+    left: -32px;
+    top: -32px;
+    width: 64px;
+    height: 64px;
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+  }
+  .marker::before {
+    content: "";
+    position: absolute;
+    inset: -26px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(225 244 255 / 0.75), rgb(130 205 255 / 0.32) 35%, transparent 70%);
+    animation: breathe 3s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    50% {
+      transform: scale(1.18);
+      opacity: 0.75;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marker::before {
+      animation: none;
+    }
+  }
+}

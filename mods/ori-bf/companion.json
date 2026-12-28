@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "id": "ori-bf",
+  "name": "Ori and the Blind Forest",
+  "version": "0.1.0",
+  "author": "Simon Holmes",
+  "description": "The game's own painted map, always open, with Ori on it and what is left in the area. Also the skill tree and what Ori has found.",
+  "games": [{ "steam": 387290 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27483", "framing": "lines", "token": true },
+  "install": {
+    "downloads": [
+      {
+        "url": "https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x86_5.4.23.6.zip",
+        "sha256": "a4024dafaca5d3784097e34b3c2921415030c0b461e52f30053ed8914be9622d",
+        "unzip": true,
+        "ifMissing": "BepInEx/core/BepInEx.dll"
+      }
+    ],
+    "files": [
+      { "from": "game/BepInEx/plugins/DroidDeckOri", "to": "BepInEx/plugins/DroidDeckOri" },
+      { "from": "game/BepInEx/config/BepInEx.cfg", "to": "BepInEx/config/BepInEx.cfg" },
+      { "from": "game/ori-bf-companion", "to": "ori-bf-companion" }
+    ],
+    "env": { "WINEDLLOVERRIDES": "winhttp=n,b" }
+  },
+  "permissions": ["game-files:read"]
+}

@@ -11,6 +11,19 @@
         "vitest": "^4.1.0",
       },
     },
+    "mods/ori-bf": {
+      "name": "@mods/ori-bf",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "packages/art": {
       "name": "@mods/art",
       "version": "0.1.0",
@@ -111,6 +124,8 @@
     "@mods/kit": ["@mods/kit@workspace:packages/kit"],
 
     "@mods/my-game": ["@mods/my-game@workspace:template"],
+
+    "@mods/ori-bf": ["@mods/ori-bf@workspace:mods/ori-bf"],
 
     "@mods/ui": ["@mods/ui@workspace:packages/ui"],
 

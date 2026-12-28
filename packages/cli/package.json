@@ -7,6 +7,9 @@
   "bin": {
     "companion": "./src/companion.ts"
   },
+  "exports": {
+    "./testing": "./src/testing/index.ts"
+  },
   "dependencies": {
     "@mods/kit": "workspace:*",
     "@mods/ui": "workspace:*",

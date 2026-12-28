@@ -37,9 +37,9 @@ export function advice(knight: Knight | undefined, finds: Finds | undefined, cha
   return undefined;
 }
 
-/** A charm that is not worn, not broken and fits the free notches. */
+/** A charm that is not worn, can be worn and fits the free notches. */
 export function spareCharm(charms: Charms): boolean {
-  return charms.owned.some((c) => !c.broken && !charms.equipped.includes(c.id) && c.cost <= charms.slots - charms.used);
+  return charms.owned.some((c) => !c.broken && !c.half && !charms.equipped.includes(c.id) && c.cost <= charms.slots - charms.used);
 }
 
 const notches = (n: number) => (n === 1 ? "1 notch" : `${n} notches`);
@@ -49,9 +49,10 @@ export function wearing(charms: Charms, id: number): string {
   const charm = charms.owned.find((c) => c.id === id);
   if (!charm) return "";
   if (charm.broken) return "Broken. Have it repaired first.";
+  if (charm.half) return "Only half a charm. It cannot be worn.";
   if (charms.equipped.includes(id)) return "You are wearing it.";
   const free = charms.slots - charms.used;
   if (charm.cost <= free) return "Fits now.";
   if (free > 0) return "Would overcharm you: double damage.";
-  return `Take off ${notches(charm.cost)} first.`;
+  return `Take off ${notches(charm.cost - free)} first.`;
 }

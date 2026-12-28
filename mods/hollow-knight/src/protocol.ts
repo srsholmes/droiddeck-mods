@@ -80,8 +80,10 @@ export const protocol = defineProtocol({
       used: count,
       over: v.boolean(),
       equipped: v.array(count),
-      /** In the game's own order. name and text in the player's language. */
-      owned: v.array(v.object({ id: count, cost: count, name: v.string(), text: v.string(), pic: v.string(), broken: v.boolean() })),
+      /** In the game's own order. name and text in the player's language. half: a White Fragment, which cannot be worn; missing for all others. */
+      owned: v.array(
+        v.object({ id: count, cost: count, name: v.string(), text: v.string(), pic: v.string(), broken: v.boolean(), half: v.optional(v.boolean()) }),
+      ),
     }),
 
     finds: v.object({

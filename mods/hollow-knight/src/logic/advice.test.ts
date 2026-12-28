@@ -60,5 +60,12 @@ test("what a charm needs", () => {
   expect(wearing(charms, 3)).toBe("Would overcharm you: double damage.");
   expect(wearing(charms, 4)).toContain("Broken");
   expect(wearing({ ...charms, used: 3 }, 2)).toBe("Take off 1 notch first.");
+  expect(wearing({ ...charms, used: 5, over: true }, 2)).toBe("Take off 3 notches first.");
   expect(wearing(charms, 99)).toBe("");
+});
+
+test("a White Fragment is never offered for wearing", () => {
+  const owned = [charm(1, 2), { ...charm(36, 1), half: true }];
+  expect(wearing({ ...charms, owned }, 36)).toBe("Only half a charm. It cannot be worn.");
+  expect(advice({ ...knight, resting: true }, finds, { ...charms, owned })).toBeUndefined();
 });

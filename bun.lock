@@ -11,6 +11,18 @@
         "vitest": "^4.1.0",
       },
     },
+    "mods/terraria": {
+      "name": "@mods/terraria",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "packages/art": {
       "name": "@mods/art",
       "version": "0.1.0",

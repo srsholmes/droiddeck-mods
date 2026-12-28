@@ -1,11 +1,12 @@
 77a70e6851d4183d0f493e0d673f1fbce9f50da2e14d3381378269f31545827a  game-link/csharp/CompanionLink.cs
+c58abd2c91df4c6a9d74f3fb84b122f1f17c7b58b4da72065a89901d705d6e41  mods/hollow-knight/game-src/core/FirstReads.cs
 57917bcef39052f6bd2e594ea10e9b4ab7fd3b3ccc52632eb2249ac0639f2e30  mods/hollow-knight/game-src/core/Messages.cs
 60e8e635fab88671f11ad48274548f3e8d615ed5bad37ab4d96948f95839e7f8  mods/hollow-knight/game-src/core/Part.cs
 7f8aeadc05e4a167b2a8bfa89791349653e6711db3dde92abcacf1e8b24fd431  mods/hollow-knight/game-src/core/Pictures.cs
-34d02831b1f8f2efd2b07054afdfc549847a5874451998a6e7706ae9ab737dae  mods/hollow-knight/game-src/core/Rules.cs
+f26177c6dce5bacce84d8fd18b35b22b357f1e33c81d718fd4d5f8c297f43373  mods/hollow-knight/game-src/core/Rules.cs
 d03327e3c06ec253be34ba7bffe66b5d6080e0e2d011e7d364ba1c2a96360076  mods/hollow-knight/game-src/core/Usings.cs
-42c6243dec5de66425312a59e140efd4f06af0b6fffe817599c11e4f6df7f126  mods/hollow-knight/game-src/plugin/ArtCopier.cs
+2ad2e1f13f6ea50a31b852ee01f69d4d5c18e3305d61efe8a513a08f327d2fe5  mods/hollow-knight/game-src/plugin/ArtCopier.cs
 9d1678a2563862c39b2f7e1e576cf9de8468d2e1ea20b61315d4a5efe7f259df  mods/hollow-knight/game-src/plugin/Fields.cs
 517891db47b6b9e1d6b819d2e62ed2de4306a51ddcc0438e0577039f25b21563  mods/hollow-knight/game-src/plugin/GameReader.cs
-abb15fabb74163d144e7315253ec7e2364424af618971a1293b34b96d410670e  mods/hollow-knight/game-src/plugin/Plugin.cs
-0579fe00b88aded7fd63e9fa7633f84ca3a4de2e21fb57eb345d5612420394bb  mods/hollow-knight/game-src/../game/BepInEx/plugins/DroidDeckHollowKnight/DroidDeckHollowKnight.dll
+bad96a79854ee86c31d1cdf3f5f4893ec7fc7b1eff04b843c52652d9999014f6  mods/hollow-knight/game-src/plugin/Plugin.cs
+68a1369e9379c7b24c711b9bb07633852ec89c2a0de16fcddb41210bee9797e6  mods/hollow-knight/game-src/../game/BepInEx/plugins/DroidDeckHollowKnight/DroidDeckHollowKnight.dll

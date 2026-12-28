@@ -11,7 +11,7 @@ namespace HollowKnightCompanion;
 [BepInPlugin("droiddeck.hollowknight", "DroidDeck companion", Version)]
 public sealed class Plugin : BaseUnityPlugin
 {
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.1";
     static ModLog? log;
 
     void Awake()
@@ -32,7 +32,7 @@ public sealed class Plugin : BaseUnityPlugin
 sealed class Watcher : MonoBehaviour
 {
     const int Port = 27472, ProtocolVersion = 1;
-    const float ReadEvery = 0.5f, SettleSeconds = 3f;
+    const float ReadEvery = 0.5f, SettleSeconds = 3f, WaitForAll = 10f;
     static readonly string[] Topics = { "hello", "status", "art", "knight", "here", "map", "charms", "finds" };
 
     static Watcher? alive;
@@ -42,6 +42,7 @@ sealed class Watcher : MonoBehaviour
     static Part[] parts = Array.Empty<Part>();
     static Part pictures = null!;
     static ArtCopier? copier;
+    static readonly FirstReads first = new(WaitForAll);
     static float nextRead, playingSince = -1;
     static double slowest, slowestArt;
     static int turn;
@@ -55,11 +56,11 @@ sealed class Watcher : MonoBehaviour
         link = new CompanionLink(Port, ProtocolVersion, Topics);
         parts = new[]
         {
-            Make("knight", GameReader.KnightFields, () => link.Publish("knight", GameReader.Knight(gm))),
-            Make("here", GameReader.HereFields, () => { if (GameReader.Here(gm) is { } here) link.Publish("here", here); }),
-            Make("map", GameReader.MapFields, () => { if (GameReader.MapState(gm) is { } map) link.Publish("map", map); }),
-            Make("charms", GameReader.CharmFields, () => link.Publish("charms", GameReader.Charms(gm))),
-            Make("finds", GameReader.FindsFields, () => link.Publish("finds", GameReader.Finds(gm))),
+            Make("knight", GameReader.KnightFields, () => Send("knight", GameReader.Knight(gm))),
+            Make("here", GameReader.HereFields, () => Send("here", GameReader.Here(gm))),
+            Make("map", GameReader.MapFields, () => Send("map", GameReader.MapState(gm))),
+            Make("charms", GameReader.CharmFields, () => Send("charms", GameReader.Charms(gm))),
+            Make("finds", GameReader.FindsFields, () => Send("finds", GameReader.Finds(gm))),
         };
         pictures = new Part("pictures", CopyPictures, Failed);
         link.Publish("hello", new Hello { mod = Plugin.Version, game = GameVersion(), unity = Application.unityVersion });
@@ -87,6 +88,14 @@ sealed class Watcher : MonoBehaviour
         var part = new Part(name, read, Failed);
         if (Fields.Missing(needs) is { } missing) part.Off(missing);
         return part;
+    }
+
+    /// <summary>Null: nothing to read at this moment, as between two rooms.</summary>
+    static void Send(string topic, object? state)
+    {
+        if (state == null) return;
+        link.Publish(topic, state);
+        first.Got(topic);
     }
 
     static void Failed(string text)
@@ -118,7 +127,12 @@ sealed class Watcher : MonoBehaviour
             return;
         }
         gm = playing;
-        if (playingSince < 0) playingSince = now;
+        if (playingSince < 0)
+        {
+            playingSince = now;
+            first.Begin(now, parts.Select(p => p.Name));
+            copier?.LookAgain();
+        }
         if (now >= nextRead)
         {
             nextRead = now + ReadEvery;
@@ -134,7 +148,8 @@ sealed class Watcher : MonoBehaviour
                 log.Line("3/3 first data read: " + string.Join(", ", parts.Select(p => p.Name + " " + p.State)) + $"; slowest read {slowest:0.0} ms");
             }
             copier ??= new ArtCopier(Path.Combine(folder, "art"), GameVersion(), log.Line);
-            Tell("playing");
+            foreach (var part in parts) if (part.State == "off") first.Got(part.Name);
+            Tell(first.Done(now) ? "playing" : "title");
             return; // pictures get their own frames
         }
         pictures.Run();

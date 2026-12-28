@@ -1,4 +1,4 @@
-{"t":"hello","v":1,"session":"mod","seq":1,"mod":"0.1.0","game":"1.5.12620","unity":"6000.0.61f1"}
+{"t":"hello","v":1,"session":"mod","seq":1,"mod":"0.1.1","game":"1.5.12620","unity":"6000.0.61f1"}
 {"t":"status","v":1,"session":"mod","seq":2,"stage":"playing","parts":{"art":"ok","knight":"ok","here":"ok","map":"ok","charms":"ok","finds":"ok","pictures":"ok"},"slowestMs":2.0,"slowestArtMs":4.0}
 {"t":"art","v":1,"session":"mod","seq":3,"stamp":"1","done":false,"sheets":[],"pics":{}}
 {"t":"knight","v":1,"session":"mod","seq":4,"health":4,"maxHealth":6,"blue":1,"soul":66,"soulMax":99,"reserve":0,"reserveMax":33,"geo":512,"resting":false,"shade":{"geo":90,"area":"Greenpath","x":-8.2,"y":5.1}}

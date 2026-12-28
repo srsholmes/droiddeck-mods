@@ -15,9 +15,13 @@ void Same<T>(string what, T got, T want) => Check($"{what}: got {got}, want {wan
 var none = Rules.Completion(_ => false, name => name == "maxHealthBase" ? 5 : 0, _ => false);
 Same("a new save", none.Sum(g => g.got), 0);
 Same("the game counts to 112", none.Sum(g => g.of), 112);
-int Full(string name) => name switch { "maxHealthBase" => 9, "MPReserveMax" => 99, "nailSmithUpgrades" => 4, _ => 2 };
+int Full(string name) => name switch { "maxHealthBase" => 9, "MPReserveMax" => 99, "nailSmithUpgrades" or "royalCharmState" => 4, _ => 2 };
 Same("a finished save", Rules.Completion(_ => true, Full, _ => true).Sum(g => g.got), 112);
 Same("banishing Grimm counts once", Rules.Completion(f => f is "killedNightmareGrimm" or "destroyedNightmareLantern", n => n == "maxHealthBase" ? 5 : 0, _ => false).Sum(g => g.got), 1);
+double CharmsWith(int royal) => Rules.Completion(f => f is "gotCharm_36" or "gotCharm_1", n => n == "royalCharmState" ? royal : 0, _ => false).Single(g => g.id == "charms").got;
+Same("one white fragment is not a charm yet", CharmsWith(1), 1.0);
+Same("the other one neither", CharmsWith(2), 1.0);
+Same("Kingsoul is", CharmsWith(3), 2.0);
 Same("no field twice", Rules.CompletionFields().Count(), Rules.CompletionFields().Distinct().Count());
 
 // The map.
@@ -95,13 +99,25 @@ worked = false; part.Run(); part.Run(); part.Run(); part.Run();
 Same("gives up", part.State, "off");
 Same("and says so once", said.Count(s => s.Contains("is off")), 1);
 
+// Another save: the page hears "playing" only when nothing of the last save is left.
+var first = new FirstReads(10);
+first.Begin(100, new[] { "here", "map" });
+Check("nothing read yet", !first.Done(100.5));
+first.Got("map");
+Check("one still from the last save", !first.Done(101));
+first.Got("here");
+Check("all read", first.Done(101.5));
+first.Begin(200, new[] { "here", "map" });
+Check("the next save starts over", !first.Done(201));
+Check("a silent topic does not hold it up for ever", first.Done(210));
+
 // What the plugin sends, over a real socket. `bun run check` holds these lines against src/protocol.ts.
 var listener = new TcpListener(IPAddress.Loopback, 0);
 listener.Start();
 Environment.SetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN", "secret");
 var topics = new[] { "hello", "status", "art", "knight", "here", "map", "charms", "finds" };
 var link = new CompanionLink(((IPEndPoint)listener.LocalEndpoint).Port, 1, topics);
-link.Publish("hello", new Hello { mod = "0.1.0", game = "1.5.12620", unity = "6000.0.61f1" });
+link.Publish("hello", new Hello { mod = "0.1.1", game = "1.5.12620", unity = "6000.0.61f1" });
 link.Publish("status", new Status { stage = "playing", slowestMs = 2, slowestArtMs = 4, parts = topics.Skip(2).Append("pictures").ToDictionary(t => t, _ => "ok") });
 link.Publish("art", new Art { stamp = "1", done = false });
 link.Publish("knight", new Knight { health = 4, maxHealth = 6, blue = 1, soul = 66, soulMax = 99, reserve = 0, reserveMax = 33, geo = 512, shade = new Shade { geo = 90, area = "Greenpath", x = -8.2, y = 5.1 } });

@@ -16,7 +16,7 @@ sealed class ArtCopier
     const string Format = "1"; // raise when the sheets are made differently
 
     sealed class Index { public string key = ""; public Art art = new(); }
-    sealed class Item { public string Key = ""; public Sprite Sprite = null!; public Color Tint; public int X, Y, W, H; }
+    sealed class Item { public string Key = ""; public Sprite Sprite = null!; public Color Tint; public int X, Y, W, H; public bool Drawn; }
     sealed class Job { public int Number; public readonly List<Item> Items = new(); public SheetPacker Packer = new(Size); }
 
     readonly string folder, key;
@@ -27,7 +27,7 @@ sealed class ArtCopier
     Job? job;
     int next, busy;
     RenderTexture? sheet;
-    bool planned, saved;
+    bool planned, saved, again;
 
     public ArtCopier(string folder, string gameVersion, Action<string> log)
     {
@@ -48,10 +48,17 @@ sealed class ArtCopier
         lock (gate) return new Art { stamp = art.stamp, done = art.done, sheets = art.sheets.ToList(), pics = new Dictionary<string, int[]>(art.pics) };
     }
 
+    /// <summary>A save was opened: once the copying in hand is done, copy what was not loaded before, like the rough rooms of a younger save.</summary>
+    public void LookAgain() => again = true;
+
     /// <summary>Call every frame while playing. Returns true when there is something new to tell the page.</summary>
     public bool Step(GameManager gm)
     {
-        if (saved) return false;
+        if (saved)
+        {
+            if (!again) return false;
+            again = planned = saved = false;
+        }
         if (!planned) { Plan(gm); return true; }
         if (job == null)
         {
@@ -62,6 +69,8 @@ sealed class ArtCopier
         }
         for (var n = 0; n < PerFrame && next < job.Items.Count; n++) Draw(job.Items[next++]);
         if (next < job.Items.Count) return false;
+        // Gone from memory before its turn, as when the player quits to the title. Not listed, so it is tried again and not kept as a hole.
+        if (job.Items.RemoveAll(i => !i.Drawn) is > 0 and var lost) log($"sheet {job.Number}: {lost} pictures were gone");
         Collect(job, sheet!);
         (job, sheet) = (null, null);
         return false;
@@ -117,6 +126,7 @@ sealed class ArtCopier
         Vector2 offset = item.Sprite.textureRectOffset;
         int x = Mathf.RoundToInt(offset.x), y = Mathf.RoundToInt(offset.y);
         Put(item.Sprite.texture, Mathf.RoundToInt(part.x), Mathf.RoundToInt(part.y), Mathf.Min(Mathf.RoundToInt(part.width), item.W - x), Mathf.Min(Mathf.RoundToInt(part.height), item.H - y), item.X + x, item.Y + y);
+        item.Drawn = true;
     }
 
     /// <summary>Through a plain copy first: the game's textures are compressed, and a sheet can only take its own format.</summary>

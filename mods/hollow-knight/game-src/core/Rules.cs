@@ -85,10 +85,15 @@ public static class Rules
     static (string, string, double)[] Table(params (string Group, string Fields, double Points)[] rows) =>
         rows.SelectMany(r => r.Fields.Split(' ').Select(f => (r.Group, f, r.Points))).ToArray();
 
+    /// <summary>
+    /// The game gives charm 36 with its first half (the white fragments set gotCharm_36 at once), but counts it only when both are joined.
+    /// </summary>
+    static bool Counts(int charm, Func<string, bool> flag, Func<string, int> number) => charm == 36 ? number("royalCharmState") > 2 : flag("gotCharm_" + charm);
+
     /// <summary>Every field the completion count needs, to test for before the first read.</summary>
     public static IEnumerable<string> CompletionFields() => Flags.Select(f => f.Field).Concat(Pantheons)
-        .Concat(new[] { "fireballLevel", "quakeLevel", "screamLevel", "nailSmithUpgrades", "maxHealthBase", "MPReserveMax", "killedNightmareGrimm", "destroyedNightmareLantern" })
-        .Concat(Enumerable.Range(1, CharmCount).Select(i => "gotCharm_" + i));
+        .Concat(new[] { "fireballLevel", "quakeLevel", "screamLevel", "nailSmithUpgrades", "maxHealthBase", "MPReserveMax", "killedNightmareGrimm", "destroyedNightmareLantern", "royalCharmState" })
+        .Concat(Enumerable.Range(1, CharmCount).Where(i => i != 36).Select(i => "gotCharm_" + i));
 
     /// <summary>
     /// The game's completion percentage (112 at most), counted without asking the game: its own method writes to the save data.
@@ -105,7 +110,7 @@ public static class Rules
             if (g.Key == "godhome") { of += Pantheons.Length; got += Pantheons.Count(pantheon); }
             Add(g.Key, got, of);
         }
-        Add("charms", Enumerable.Range(1, CharmCount).Count(i => flag("gotCharm_" + i)), CharmCount);
+        Add("charms", Enumerable.Range(1, CharmCount).Count(i => Counts(i, flag, number)), CharmCount);
         Add("spells", number("fireballLevel") + number("quakeLevel") + number("screamLevel"), 6);
         Add("nail", number("nailSmithUpgrades"), 4);
         Add("masks", number("maxHealthBase") - 5, 4);

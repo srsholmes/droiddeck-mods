@@ -17,6 +17,8 @@ export const art: ArtPlan = {
   names: "Content/Game/Animations/GUI_Boons_VFX.sjson",
   keep: [
     [/^GUI\\Screens\\BoonIcons\\/, { max: 180, pad: true }],
+    // Keepsakes and Charon's goods keep their icons in folders of their own.
+    [/^GUI\\Screens\\(AwardMenu\\Keepsake|ShopIcons\\Shop)_\d+$/, { max: 180, pad: true }],
     [/^GUI\\Screens\\BoonIconFrames\\(common|rare|epic|heroic|legendary|duo)$/, { max: 240, pad: true }],
     [/^GUI\\HUD\\PrimaryBoons\\SlotIcon_/, { max: 170 }],
     [/^GUI\\Screens\\BoonSelectSymbols\\[A-Z][a-z]+$/, { max: 420, pad: true }],

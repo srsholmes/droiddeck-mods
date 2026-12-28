@@ -4,6 +4,12 @@ Your run, a map that fills in as you explore, and the timed doors you can still 
 
 **Status: 0.1.3 ran on the Thor on 28 December 2026** with game version 35, at 60 fps. 0.1.5 has new code for the link and has only been checked on a Mac. Not tried yet: a boss, death, curse, mutations, and sessions longer than a few minutes. What to check: [docs/device-test.md](docs/device-test.md).
 
+## Screenshots
+
+<img src="docs/screenshots/run.jpg" alt="The run: health, stats, gear and the next timed door" width="400">
+<img src="docs/screenshots/map.jpg" alt="The level map, filling in as you explore" width="400">
+<img src="docs/screenshots/doors.jpg" alt="How long the timed doors stay open" width="400">
+
 ## What it shows
 
 - **Run**: health, stats, gear, gold, cells, flask and time.
@@ -16,14 +22,6 @@ It only reads the game. It never changes a run or a save.
 
 - Steam achievements are off while it is on: the mod loader (DCCM) disables them. They count again once it is off.
 - The game uses about 3 GB of memory instead of 1 GB, and the first start takes about a minute.
-
-## Screenshots
-
-<!-- Taken on the Thor with the game running, no account names in them:
-![Health, gear and the next timed door](docs/screenshots/run.png)
-![The rooms you have entered in this level](docs/screenshots/map.png)
-![How long the next timed door stays open](docs/screenshots/doors.png)
--->
 
 ## Needs
 

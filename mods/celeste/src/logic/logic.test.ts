@@ -1,8 +1,9 @@
 import { expect, test } from "vitest";
 import { ANYWHERE, TIPS, WIND } from "../data/tips.ts";
-import type { Chapter, Found, Journal } from "../protocol.ts";
+import type { Chapter, Found, Journal, Now, Status } from "../protocol.ts";
 import { count, sections } from "./berries.ts";
 import { complete, left, rows } from "./journal.ts";
+import { live, pinned } from "./live.ts";
 import { load, remember, roomOf, save } from "./memory.ts";
 import { DEATHS_BEFORE_TIP, tipFor } from "./tip.ts";
 import { around, centre, fit } from "./view.ts";
@@ -17,6 +18,8 @@ const chapter = {
   ],
 } as unknown as Chapter;
 const found = (more: Partial<Found> = {}): Found => ({
+  chapter: 1,
+  side: 0,
   slot: 0,
   fileMinutes: 10,
   berries: [],
@@ -37,15 +40,29 @@ test("berries by section; names of sections ahead stay hidden", () => {
   expect(count(chapter, found({ berries: ["1:1", "golden:9"] }))).toEqual({ found: 1, total: 4 });
 });
 
-test("seen rooms: kept over visits, forgotten when another save takes the slot", () => {
-  let shelf = remember(undefined, "1/0", found({ rooms: ["1", "2"], berries: ["9b:12"], checkpoints: ["6"] }));
+test("seen rooms: kept over visits, each under its own chapter", () => {
+  let shelf = remember(undefined, found({ rooms: ["1", "2"], berries: ["9b:12"], checkpoints: ["6"] }));
   expect(shelf.rooms["1/0"]).toEqual(["1", "2", "6", "9b"]);
-  shelf = remember(shelf, "1/0", found({ rooms: ["3"], fileMinutes: 12 }));
+  shelf = remember(shelf, found({ rooms: ["3"], checkpoints: ["6"], fileMinutes: 12 }));
   expect(shelf.rooms["1/0"]).toEqual(["1", "2", "3", "6", "9b"]);
-  shelf = remember(shelf, "1/1", found({ fileMinutes: 12 }));
-  expect(Object.keys(shelf.rooms)).toEqual(["1/0", "1/1"]);
-  expect(remember(shelf, "1/0", found({ fileMinutes: 3 })).rooms).toEqual({ "1/0": ["1"] });
+  shelf = remember(shelf, found({ side: 1, fileMinutes: 12 }));
+  expect(shelf.rooms).toEqual({ "1/0": ["1", "2", "3", "6", "9b"], "1/1": ["1"] });
+});
 
+test("seen rooms survive a killed game, which starts again from an older file; another save in the slot empties them", () => {
+  let shelf = remember(undefined, found({ chapter: 4, rooms: ["a-00", "a-01"], checkpoints: ["b-00"], fileMinutes: 60 }));
+  shelf = remember(shelf, found({ chapter: 5, rooms: ["a-00", "a-05"], checkpoints: ["b-00"], berries: ["a-05:3"], fileMinutes: 65 }));
+  const again = remember(shelf, found({ chapter: 5, rooms: ["a-00"], checkpoints: ["b-00"], fileMinutes: 60 }));
+  expect(again.rooms).toEqual({ "4/0": ["a-00", "a-01", "b-00"], "5/0": ["a-00", "a-05", "b-00"] });
+
+  // A save that just began, and one that never reached a checkpoint this slot had here.
+  expect(remember(shelf, found({ chapter: 0, rooms: ["0"], fileMinutes: 0 })).rooms).toEqual({ "0/0": ["0"] });
+  expect(remember(shelf, found({ chapter: 4, rooms: ["a-00"], fileMinutes: 40 })).rooms).toEqual({ "4/0": ["a-00"] });
+  expect(remember(shelf, found({ chapter: 4, rooms: ["a-00"], fileMinutes: 400 })).rooms).toEqual({ "4/0": ["a-00"] });
+});
+
+test("seen rooms: storage", () => {
+  const shelf = remember(undefined, found());
   const store = new Map<string, string>();
   const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
   save(2, shelf, storage);
@@ -111,4 +128,34 @@ test("the journal: no interludes, one lock for all that is ahead, only sides the
   expect(complete(list[1]!, 2)).toBe(false);
   expect(left(list[2]!, 3)).toEqual({ berries: 2, cassette: 1, hearts: 2 });
   expect(left(row(10, { hearts: [true], cassette: false }), 3)).toEqual({ berries: 0, cassette: 0, hearts: 0 });
+});
+
+test("only what belongs to this chapter and still works counts as live", () => {
+  const status = (stage: Status["stage"], off?: string): Status => ({
+    stage,
+    parts: { chapter: "ok", found: "ok", now: "ok", ...(off && { [off]: "off" }) },
+    slowestMs: 1,
+  });
+  const five = { id: 5, side: 0 } as Chapter;
+  const at = (n: number, side = 0) => ({ found: found({ chapter: n, side }), now: { chapter: n, side, room: "a-00" } as Now });
+  const playing = status("playing");
+  // The game sends a new chapter first; the lists of the last one are still there.
+  expect(live({ status: playing, chapter: five, ...at(4) })).toMatchObject({ chapter: five, found: undefined, visited: undefined, now: undefined });
+  expect(live({ status: playing, chapter: five, ...at(5, 1) }).found).toBeUndefined();
+  expect(live({ status: playing, chapter: five, ...at(5) })).toMatchObject({ found: { chapter: 5 }, now: { room: "a-00" }, stopped: false, lost: false });
+
+  expect(live({ status: status("menu"), chapter: five, ...at(5) })).toMatchObject({ chapter: undefined, found: undefined, now: undefined });
+  expect(live({ status: status("stopped"), chapter: five, ...at(5) })).toMatchObject({ stopped: true, chapter: undefined, now: undefined });
+  expect(live({ status: status("playing", "now"), chapter: five, ...at(5) })).toMatchObject({ lost: true, now: undefined, chapter: five });
+  expect(live({ status: status("playing", "found"), chapter: five, ...at(5) })).toMatchObject({ found: undefined, visited: { rooms: ["1"] } });
+  expect(live({ status: status("playing", "chapter"), chapter: five, ...at(5) }).chapter).toBeUndefined();
+});
+
+test("a berry you asked for is forgotten in another chapter", () => {
+  const at = (id: number, side = 0) => ({ id, side }) as Chapter;
+  const pin = { chapter: at(1), berry: berry("5:1") };
+  expect(pinned(pin, at(1))).toBe(pin.berry);
+  expect(pinned(pin, at(2))).toBeUndefined();
+  expect(pinned(pin, at(1, 1))).toBeUndefined();
+  expect(pinned(pin, undefined)).toBeUndefined();
 });

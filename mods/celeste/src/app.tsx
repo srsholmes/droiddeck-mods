@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { GalleryProvider, Pic, useGallery } from "./art.tsx";
 import { useGameFile, useLink, useTopic } from "./companion.ts";
-import type { Berry } from "./logic/berries.ts";
+import { live, pinned, type Pin } from "./logic/live.ts";
 import { BerriesScreen } from "./screens/berries.tsx";
 import { JournalScreen } from "./screens/journal.tsx";
 import { MapScreen } from "./screens/map.tsx";
@@ -32,17 +32,19 @@ export function App() {
 function Stage() {
   const link = useLink();
   const status = useTopic("status");
-  const topic = useTopic("chapter");
-  const found = useTopic("found");
-  const last = useTopic("now");
+  const { stopped, chapter, found, visited, now, lost } = live({
+    status,
+    chapter: useTopic("chapter"),
+    found: useTopic("found"),
+    now: useTopic("now"),
+  });
   const gallery = useGallery();
   const [screen, show] = useState<Screen>(asked);
-  const [pin, setPin] = useState<Berry>();
+  const [pin, setPin] = useState<Pin>();
 
   const playing = status?.stage === "playing";
-  const chapter = playing ? topic : undefined;
-  const now = playing ? last : undefined;
-  const seen = useSeen(chapter, found, now?.room);
+  const berry = pinned(pin, chapter);
+  const seen = useSeen(chapter, visited, now?.room);
   if (chapter) gallery.enter(chapter.map, (chapter.spikes ?? "default").toLowerCase());
 
   if (link === "waiting" || link === "port_busy" || !status)
@@ -52,7 +54,7 @@ function Stage() {
       </Title>
     );
 
-  const calm = playing && !now?.paused;
+  const calm = playing && !lost && !now?.paused;
   const go = (next: Screen) => {
     setPin(undefined);
     show(next);
@@ -64,6 +66,8 @@ function Stage() {
       <JournalScreen current={chapter?.id} />
     ) : link === "stale" && !chapter ? (
       <WaitingScreen why="quiet" />
+    ) : stopped ? (
+      <WaitingScreen why="stopped" />
     ) : !playing ? (
       <WaitingScreen why="menu" />
     ) : !chapter ? (
@@ -73,13 +77,13 @@ function Stage() {
         chapter={chapter}
         found={found}
         seen={seen}
-        onShow={(berry) => {
+        onShow={(wanted) => {
           show("map");
-          setPin(berry);
+          setPin({ chapter, berry: wanted });
         }}
       />
     ) : (
-      <MapScreen chapter={chapter} found={found} now={now} seen={seen} pin={pin} onUnpin={() => setPin(undefined)} calm={calm && !pin} />
+      <MapScreen chapter={chapter} found={found} now={now} seen={seen} lost={lost} pin={berry} onUnpin={() => setPin(undefined)} calm={calm && !berry} />
     );
 
   const inside = (

@@ -2,7 +2,7 @@ import { useTopic } from "../companion.ts";
 import { Note } from "../paper.tsx";
 
 /** Nothing to show yet, with the reason. */
-export function WaitingScreen({ why }: { why: "busy" | "starting" | "menu" | "chapter" | "quiet" }) {
+export function WaitingScreen({ why }: { why: "busy" | "starting" | "menu" | "chapter" | "quiet" | "stopped" }) {
   const status = useTopic("status");
   const off = Object.entries(status?.parts ?? {}).filter(([, s]) => s === "off");
   if (why === "busy")
@@ -21,6 +21,12 @@ export function WaitingScreen({ why }: { why: "busy" | "starting" | "menu" | "ch
     return (
       <Note title="Ready to climb">
         <p>Enter a chapter, and its map opens here.</p>
+      </Note>
+    );
+  if (why === "stopped")
+    return (
+      <Note title="The companion stopped">
+        <p>Something in the game could not be read. The game goes on without it. Start it again to try once more; the settings page says why.</p>
       </Note>
     );
   if (why === "quiet")

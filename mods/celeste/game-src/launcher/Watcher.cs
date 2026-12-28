@@ -13,7 +13,7 @@ namespace CelesteCompanion;
 static class Watcher
 {
     const int Port = 27479, ProtocolVersion = 1;
-    const int TickMs = 500, JournalMs = 5000, StartPatienceMs = 300_000;
+    const int MaxFailures = 3, TickMs = 500, JournalMs = 5000, StartPatienceMs = 300_000;
     static readonly string[] Topics = { "hello", "status", "chapter", "found", "now", "room", "journal" };
 
     static ModLog log = null!;
@@ -26,6 +26,7 @@ static class Watcher
     static volatile string lastError = "";
     static long nextTick, nextJournal;
     static double slowest;
+    static int failures;
 
     /// <summary>Waits in the background until the game shows its first screen, then asks XNA to call us once per frame.</summary>
     public static void Wait(string folder, ModLog companionLog)
@@ -96,11 +97,17 @@ static class Watcher
         var now = clock.ElapsedMilliseconds;
         if (stopped || now < nextTick) return;
         nextTick = now + TickMs;
-        try { Read(now); }
+        try
+        {
+            Read(now);
+            failures = 0;
+        }
         catch (Exception e)
         {
-            stopped = true;
+            if (++failures < MaxFailures) { Failed($"read, try {failures} of {MaxFailures}: {e}"); return; }
             Failed("stopped, the game goes on without it: " + e);
+            stopped = true; // the worker says so to the page, or old numbers would look alive
+            wake.Set();
         }
     }
 
@@ -148,7 +155,7 @@ static class Watcher
                 lock (fresh) { news = new(fresh); fresh.Clear(); }
                 foreach (var topic in Topics) if (news.TryGetValue(topic, out var state)) link.Publish(topic, state);
 
-                var status = new Status { stage = playing ? "playing" : "menu", slowestMs = Math.Ceiling(slowest), error = lastError.Length == 0 ? null : lastError };
+                var status = new Status { stage = stopped ? "stopped" : playing ? "playing" : "menu", slowestMs = Math.Ceiling(slowest), error = lastError.Length == 0 ? null : lastError };
                 foreach (var part in parts) status.parts[part.Key] = part.Value.State;
                 link.Publish("status", status);
 

@@ -26,7 +26,8 @@ namespace Monocle
         public Version Version;
         static Scene scene;
         public static Engine Instance { get; private set; }
-        public static Scene Scene { get => scene; set => scene = value; }
+        public static bool Broken;
+        public static Scene Scene { get => Broken ? throw new MissingFieldException("made up") : scene; set => scene = value; }
         public Engine() { Instance = this; }
         public void Frame() => Update(new GameTime());
     }
@@ -160,8 +161,26 @@ namespace Celeste
             Check("minutes, deaths, pause and golden berry are read: " + last, last.Contains("\"roomDeaths\":13") && last.Contains("\"roomMinutes\":3") && last.Contains("\"paused\":true") && last.Contains("\"golden\":true"));
             Check("a new berry is noticed", got.Last(l => l.Contains("\"t\":\"found\"")).Contains("\"2:7\""));
             Check("nothing is sent twice", got.Count(l => l.Contains("\"t\":\"chapter\"")) == 1 && got.Count(l => l.Contains("\"t\":\"found\"")) == 2);
+            Check("the journal counts red berries only: " + got.Last(l => l.Contains("\"t\":\"journal\"")), Regex.IsMatch(got.Last(l => l.Contains("\"t\":\"journal\"")), "\"id\":1,[^{}]*\"berries\":0,[^{}]*\"total\":2[,}]"));
             Check("no part gave up", !got.Any(l => l.Contains("\"off\"") || l.Contains("\"error\"")));
             File.WriteAllLines(args[0], got.Skip(1).Where(l => !l.Contains("\"t\":\"beat\"")).Select(l => Regex.Replace(l, "\"session\":\"[^\"]*\"", "\"session\":\"from-the-mod\"")));
+
+            // Another chapter: what belongs to it says so, because the chapter itself arrives first.
+            Scene = new Level { Session = new Session { Area = new AreaKey { ID = 2 }, Level = "1", LevelFlags = { "1" } } };
+            Run(1200);
+            lock (lines) got = lines.ToArray();
+            Check("found and now name their chapter", got.Last(l => l.Contains("\"t\":\"found\"")).Contains("\"chapter\":2,\"side\":0") && got.Last(l => l.Contains("\"t\":\"now\"")).Contains("\"chapter\":2,\"side\":0"));
+
+            // One bad read is forgiven, three in a row are the end, and the page is told.
+            string Stage() { lock (lines) return Regex.Match(lines.Last(l => l.Contains("\"t\":\"status\"")), "\"stage\":\"(\\w+)\"").Groups[1].Value; }
+            Broken = true;
+            Run(600);
+            Broken = false;
+            Run(1200);
+            Check("one bad read: still " + Stage(), Stage() == "playing");
+            Broken = true;
+            Run(2200);
+            Check("three bad reads: " + Stage(), Stage() == "stopped");
             return failed == 0 ? 7 : 1;
         }
 
@@ -183,10 +202,13 @@ namespace Celeste
             {
                 new AreaData { Name = "area_0", Icon = "areas/intro", Interlude = true, Mode = new[] { none, null, null } },
                 new AreaData { Name = "area_1", Icon = "areas/city", TitleBaseColor = new Color { R = 0x6c, G = 0x7c, B = 0x81 }, Mode = new[] { new ModeProperties { Path = "1-ForsakenCity", TotalStrawberries = 2, MapData = map, Checkpoints = new[] { new CheckpointData { Level = "2", Name = "checkpoint_1_0" } } }, null, null } },
-                new AreaData { Name = "area_2", Icon = "areas/oldsite", Mode = new[] { none, null, null } },
+                new AreaData { Name = "area_2", Icon = "areas/oldsite", Mode = new[] { new ModeProperties { Path = "2-OldSite", MapData = new MapData { Levels = { Room("1", 0) } } }, null, null } },
             };
             AreaStats Stats() => new AreaStats { Modes = new[] { new AreaModeStats(), new AreaModeStats(), new AreaModeStats() } };
             SaveData.Instance = new SaveData { FileSlot = 1, UnlockedAreas = 1, Time = 42L * 60 * 10_000_000, Areas = { Stats(), Stats(), Stats() } };
+            // Taken before: the golden berry and the moon berry. The game adds them to the same number as the red ones.
+            var mine = SaveData.Instance.Areas[1].Modes[0];
+            foreach (var id in new[] { new EntityID("1", 1), new EntityID("2", 8) }) { mine.Strawberries.Add(id); mine.TotalStrawberries++; }
             var player = new Player { Position = new Vector2 { X = 57.5f, Y = -3f } };
             var level = new Level { Session = new Session { Area = new AreaKey { ID = 1 }, Level = "1", LevelFlags = { "1" } } };
             level.Tracker.One = player;

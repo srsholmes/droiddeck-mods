@@ -18,7 +18,8 @@ export const protocol = defineProtocol({
 
     /** parts: each topic is waiting, ok or off. slowestMs: longest time one read took on the game's thread. */
     status: v.object({
-      stage: v.picklist(["menu", "playing"]),
+      /** stopped: the companion gave up for this start of the game; what it sent before is old. */
+      stage: v.picklist(["menu", "playing", "stopped"]),
       parts: v.record(v.string(), v.picklist(["waiting", "ok", "off"])),
       slowestMs: v.number(),
       error: v.optional(v.string()),
@@ -50,9 +51,12 @@ export const protocol = defineProtocol({
 
     /** What this save has found in the chapter being played. Sent when it changes. */
     found: v.object({
+      /** Whose list this is: the id and side of `chapter`. */
+      chapter: v.number(),
+      side: v.number(),
       /** Save slot, 0 to 2. */
       slot: v.number(),
-      /** Play time of the whole save in minutes. Going backwards means another save in the same slot. */
+      /** Play time of the whole save in minutes. It can go back a little: a killed game starts again from the last written file. */
       fileMinutes: v.number(),
       /** Every berry this save ever took here, the golden one too. */
       berries: v.array(v.string()),
@@ -66,6 +70,9 @@ export const protocol = defineProtocol({
 
     /** Twice a second at most. */
     now: v.object({
+      /** The id and side of `chapter`. */
+      chapter: v.number(),
+      side: v.number(),
       room: v.string(),
       /** Missing between a death and the next try. Rounded to a tile. */
       x: v.optional(v.number()),
@@ -102,8 +109,8 @@ export const protocol = defineProtocol({
           emblem: v.optional(v.string()),
           /** Prologue and epilogue: nothing to collect. */
           interlude: v.boolean(),
+          /** Found and there: the A-side's red berries, golden and moon berries aside. */
           berries: v.number(),
-          /** How many there are, golden and moon berries aside. */
           total: v.number(),
           cassette: v.boolean(),
           done: threeSides,

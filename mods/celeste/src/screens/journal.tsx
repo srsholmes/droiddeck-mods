@@ -9,6 +9,12 @@ const HEARTS = ["text-[#2f7fe0]", "text-berry", "text-gold"]; // A, B and C-side
 /** The save at a glance. What is not found is an outline; what is not unlocked is not mentioned. */
 export function JournalScreen({ current }: { current: number | undefined }) {
   const journal = useTopic("journal");
+  if (useTopic("status")?.parts.journal === "off")
+    return (
+      <Note title="The journal is switched off">
+        <p>This part does not work with this version of the game. Settings says why.</p>
+      </Note>
+    );
   if (!journal)
     return (
       <Note title="Your journal">
@@ -66,15 +72,11 @@ function Line({ row, sides, here }: { row: Row; sides: number; here: boolean }) 
       </span>
       <span className="min-w-0 flex-1 font-display text-[18px] leading-[1.05] min-[460px]:text-[19px]">{row.name}</span>
       {row.total > 0 && (
-        <span
-          role="img"
-          aria-label={`${Math.min(row.berries, row.total)} of ${row.total} strawberries`}
-          className="flex shrink-0 items-center gap-1 text-[18px]"
-        >
+        <span role="img" aria-label={`${row.berries} of ${row.total} strawberries`} className="flex shrink-0 items-center gap-1 text-[18px]">
           <Pic name="collectables/strawberry" size={28}>
             <Shape name="berry" size={20} className="text-berry" />
           </Pic>
-          {Math.min(row.berries, row.total)}/{row.total}
+          {row.berries}/{row.total}
         </span>
       )}
       <span className="flex shrink-0 min-[460px]:w-[126px] items-center justify-end gap-1">

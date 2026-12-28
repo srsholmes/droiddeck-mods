@@ -90,7 +90,7 @@ static class Reader
         var there = player != null && !player.Dead;
         return new Now
         {
-            room = s.Level, x = there ? Tile(player!.Position.X) : null, y = there ? Tile(player!.Position.Y) : null,
+            chapter = s.Area.ID, side = (int)s.Area.Mode, room = s.Level, x = there ? Tile(player!.Position.X) : null, y = there ? Tile(player!.Position.Y) : null,
             roomDeaths = s.DeathsInCurrentLevel, deaths = s.Deaths,
             roomMinutes = stay.Minutes(Key(s), s.Level, s.Time), minutes = Stay.Whole(s.Time),
             paused = level.Paused,
@@ -112,7 +112,7 @@ static class Reader
         foundSent = key;
         return new Found
         {
-            slot = save.FileSlot, fileMinutes = Stay.Whole(save.Time), cassette = cassette, heart = heart,
+            chapter = s.Area.ID, side = (int)s.Area.Mode, slot = save.FileSlot, fileMinutes = Stay.Whole(save.Time), cassette = cassette, heart = heart,
             berries = side.Strawberries.Select(b => b.Key).OrderBy(k => k, StringComparer.Ordinal).ToList(),
             rooms = s.LevelFlags.OrderBy(k => k, StringComparer.Ordinal).ToList(),
             checkpoints = side.Checkpoints.OrderBy(k => k, StringComparer.Ordinal).ToList(),
@@ -133,10 +133,12 @@ static class Reader
             var mine = save.Areas[i];
             // As the chapter wheel does: what is not unlocked has no name.
             var reached = i <= save.UnlockedAreas && (i < 10 || save.RevealedChapter9);
+            // The game's own count of berries has the golden and moon ones in it, and those of all sides; its total has not.
+            var red = area.Mode[0].MapData?.Strawberries.Count(b => !b.Bool("moon") && mine.Modes[0].Strawberries.Contains(new EntityID(b.Level.Name, b.ID)));
             var row = new JournalRow
             {
                 id = i, interlude = area.Interlude, name = reached ? Known(Dialog.Clean(area.Name)) : null, emblem = reached ? area.Icon : null,
-                berries = mine.TotalStrawberries, total = area.Mode[0].TotalStrawberries, cassette = mine.Cassette,
+                berries = red ?? 0, total = area.Mode[0].TotalStrawberries, cassette = mine.Cassette,
             };
             for (var m = 0; m < mine.Modes.Length && area.HasMode((AreaMode)m); m++)
             {

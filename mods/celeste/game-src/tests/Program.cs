@@ -23,7 +23,7 @@ Same("same room name, another side", stay.Minutes("1/1", "b", 4 * minute), 0);
 // The small JSON writer.
 var how = JsonSerializer.Create(new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 string Json(object o) => JObject.FromObject(o, how).ToString(Formatting.None);
-Same("unknown is left out, false and 0 are not", Json(new Now { room = "a\"\\\n" }), "{\"room\":\"a\\\"\\\\\\u000a\",\"roomDeaths\":0,\"deaths\":0,\"roomMinutes\":0,\"minutes\":0,\"paused\":false,\"golden\":false}");
+Same("unknown is left out, false and 0 are not", Json(new Now { room = "a\"\\\n" }), "{\"chapter\":0,\"side\":0,\"room\":\"a\\\"\\\\\\u000a\",\"roomDeaths\":0,\"deaths\":0,\"roomMinutes\":0,\"minutes\":0,\"paused\":false,\"golden\":false}");
 Same("lists and maps", Json(new Status { stage = "menu", parts = { ["now"] = "ok" }, slowestMs = 1.5 }), "{\"stage\":\"menu\",\"parts\":{\"now\":\"ok\"},\"slowestMs\":1.5}");
 Same("nested", Json(new Chapter { rooms = { new RoomBox { n = "é", x = -8 } } }).Contains("\"base\":\"\",") && Json(new Chapter { rooms = { new RoomBox { n = "é", x = -8 } } }).Contains("[{\"n\":\"é\",\"x\":-8,"), true);
 var line = new JObject { ["t"] = "now", ["v"] = 1 };

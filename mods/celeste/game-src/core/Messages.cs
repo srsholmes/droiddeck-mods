@@ -29,7 +29,7 @@ public sealed class Chapter
 
 public sealed class Found
 {
-    public int slot;
+    public int chapter, side, slot;
     public long fileMinutes;
     public List<string> berries = new(), rooms = new(), checkpoints = new();
     public bool cassette, heart;
@@ -37,6 +37,7 @@ public sealed class Found
 
 public sealed class Now
 {
+    public int chapter, side;
     public string room = "";
     public int? x, y;
     public int roomDeaths, deaths;

@@ -14,11 +14,13 @@ export function MapScreen(props: {
   found: Found | undefined;
   now: Now | undefined;
   seen: ReadonlySet<string>;
+  /** The game no longer tells where you are. */
+  lost: boolean;
   pin: Berry | undefined;
   onUnpin: () => void;
   calm: boolean;
 }) {
-  const { chapter, found, now, seen, pin, onUnpin, calm } = props;
+  const { chapter, found, now, seen, lost, pin, onUnpin, calm } = props;
   const room = useTopic("room");
   const [settings] = useSettings();
   const [far, setFar] = useState(false);
@@ -60,6 +62,8 @@ export function MapScreen(props: {
               Back to me
             </button>
           </div>
+        ) : lost ? (
+          <p className="glass w-full px-4 py-2.5 text-center text-[17px] leading-tight">Your place cannot be read any more. Settings says why.</p>
         ) : (
           now && (
             <div className="glass flex min-h-touch w-full items-center gap-3 px-3 text-[17px] min-[460px]:gap-4 min-[460px]:px-4 min-[460px]:text-[18px]">

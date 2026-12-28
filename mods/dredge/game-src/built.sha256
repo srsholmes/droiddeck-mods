@@ -1,0 +1,16 @@
+5caa389ddcb3e0825e7606eb92164b4a80694376822e247333770cf66b0164c1  game-link/csharp/CompanionLink.cs
+9ec24ccc0dbaac927845036bc654ebe7d626d7f4dcc234030f382f9818c04dbf  game-link/csharp/ModLog.cs
+edefaedb8b48598b93d328a88c403a03f43f6645bdd516127274c497a9e2e6b4  game-link/csharp/Part.cs
+538c6aade83b708c02eb351d3d42caa857fc160caf3a111704a590503930d0d3  mods/dredge/game-src/core/Messages.cs
+6e3e1b55a778094b90a98bc01a822b69ce41d3452b3473aa2bc9be775c8c252b  mods/dredge/game-src/core/Png.cs
+85f42b51590a927cd00642b304e7041521624b745489a3e52b6ea2c40c15edd2  mods/dredge/game-src/core/Rules.cs
+d0e3a22f822406dd55a052d1c32be63ad070187483675ce7f72454fa5e58b112  mods/dredge/game-src/core/Shelf.cs
+dc03e880453c3b99d11e888f6da12c1df703ee94619ec44d6f1977b8b15cb4c2  mods/dredge/game-src/core/Slices.cs
+8176f6cc59f9b6ac0d5e4515eddc83d4e45975cf2bde5b6aaa94af6f85b2dc69  mods/dredge/game-src/core/Usings.cs
+9d64aaadb91e77c6fa863ccb6c0d663efaaec41543bbd20e9febdc065f9b4d92  mods/dredge/game-src/plugin/ArtCopier.cs
+cd2bc2f8046618e64bbd76871c6afd5b5c31cb12368ec9484ab268ba2d7efde4  mods/dredge/game-src/plugin/BoatReader.cs
+d56fc54e0fe2bdd26104a85a59098683e4a76ad1801be94165f28541b3061f99  mods/dredge/game-src/plugin/ChartReader.cs
+6c1bbd585e2e08db509b2f056725d1dd33d4659d6714ba4f87fe6e3fee42ffe1  mods/dredge/game-src/plugin/GameReader.cs
+9d64c90faa07fea5f8de9cffd87e85cf10b68940a8ccb8aef33d0dd19d5547fd  mods/dredge/game-src/plugin/Plugin.cs
+534447027d7d3f74acf81fb8eab127f43acc95097ffe70831da318f7d9af82e5  mods/dredge/game-src/plugin/Words.cs
+6d3f605eb489c06941eb622954636cfa759ae9dd203eba2436c17943de139f09  mods/dredge/game-src/../game/BepInEx/plugins/DroidDeckDredge/DroidDeckDredge.dll

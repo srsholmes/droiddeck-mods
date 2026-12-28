@@ -11,7 +11,7 @@ A bottom-screen companion for FINAL FANTASY VI Pixel Remaster (Steam 1173820).
 ## What it shows
 
 - **Map**: the room you are in, lit around the party. Chests that are still shut glow. It counts what is left in the room and in the whole place, and warns before a place closes for good. Tap the map for the whole room.
-- **Fight** (comes up by itself): the enemy's HP and weaknesses, the strongest attack that hits a weakness and that somebody has the MP and the command for (it does not know about Silence and the like), and what can be stolen. Some bosses have a short tip behind a tap; the tips are our opinion, the rest is game data.
+- **Fight** (comes up by itself): the enemy's HP and weaknesses, the strongest attack that hits a weakness and that somebody has the MP and the command for (it does not know about Silence and the like, or relics that make spells cheaper), and what can be stolen. Some bosses have a short tip behind a tap; the tips are our opinion, the rest is game data.
 - **Magic**: what each member's esper teaches, how far along it is and how much Magic AP is left.
 
 It only reads. It changes nothing in the game, the save or the settings, and sends nothing anywhere except to DroidDeck on the same device.

@@ -126,7 +126,7 @@ export function BattleScreen({ enemies, party, bag, scene, tables, menu }: Battl
             {what?.kind === "none" && (
               <Quiet>
                 {list("weak").length
-                  ? "Nobody can use its weakness right now."
+                  ? "No good attack found for its weakness."
                   : known
                     ? "Hit it with what you do best."
                     : "The game has not said more about this enemy."}

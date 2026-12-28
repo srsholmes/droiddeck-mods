@@ -147,3 +147,5 @@ test("never offers a spell that hits the party too", () => {
   expect(bestAttack(enemy(10), [who], bag, quake)?.what).toBe("Spark");
   expect(bestAttack(enemy(10), [{ ...who, skills: [[5, 100]] }], bag, quake)).toBeUndefined();
 });
+
+test("Dualcast casts the same spells as Magic", () => expect(bestAttack(enemy(10), [{ ...mage, commands: [31] }], bag, tables)?.what).toBe("Blaze"));

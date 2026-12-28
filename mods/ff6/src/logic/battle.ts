@@ -23,7 +23,8 @@ export type Effect = "weak" | "half" | "immune" | "absorbs";
 const EFFECT: Record<number, Effect> = { 1: "weak", 401: "weak", 2: "half", 402: "half", 3: "immune", 4: "absorbs" };
 const TIMES: Record<Effect, number> = { weak: 2, half: 0.5, immune: 0, absorbs: -1 };
 
-const COMMAND = { magic: 7, steal: 10, mug: 11, tools: 14, blitz: 15 };
+/** dualcast is what the relic Soul of Thamasa makes of Magic: the same spells. */
+const COMMAND = { magic: 7, dualcast: 31, steal: 10, mug: 11, tools: 14, blitz: 15 };
 /** Bioblaster is a poison attack on all enemies, but the game's tables do not say so. Content id 32. */
 const BIOBLASTER = { item: 32, element: 6, power: 20 };
 
@@ -48,7 +49,7 @@ export interface Attack {
 /** A part to leave alone: until another part has fallen, also when the game lists no other, as that one may be hiding. */
 export const holdBack = (enemy: Enemy, enemies: Enemy[]): boolean => HOLD.has(enemy.id) && !enemies.some((e) => e.uid !== enemy.uid && e.hp === 0);
 
-/** The strongest attack the enemy is weak to, by MP, commands and what is learned. Silence and the like are not sent, so they are not looked at. Never one that hits the party too. `single`: nothing that hits all enemies. */
+/** The strongest attack the enemy is weak to, by MP, commands and what is learned. Silence and relics that make spells cheaper are not sent, so they are not looked at. Never one that hits the party too. `single`: nothing that hits all enemies. */
 export function bestAttack(enemy: Enemy, party: Member[], bag: Map<number, number>, t: Tables, single = false): Attack | undefined {
   const known = effects(enemy, t);
   if (!known) return undefined;
@@ -64,7 +65,7 @@ export function bestAttack(enemy: Enemy, party: Member[], bag: Map<number, numbe
     for (const [id, percent] of who.skills ?? []) {
       const s = t.skills.get(id);
       if (!s || percent < 100 || s.hits === "everyone" || (single && s.hits === "enemies")) continue;
-      if (s.kind === "magic" && can(COMMAND.magic) && who.mp !== undefined && who.mp >= s.mp) offer(who, s.name, s.element, s.power);
+      if (s.kind === "magic" && (can(COMMAND.magic) || can(COMMAND.dualcast)) && who.mp !== undefined && who.mp >= s.mp) offer(who, s.name, s.element, s.power);
       if (s.kind === "blitz" && can(COMMAND.blitz)) offer(who, s.name, s.element, s.power);
     }
     if (!single && can(COMMAND.tools) && bag.get(BIOBLASTER.item)) offer(who, t.names.get(BIOBLASTER.item), BIOBLASTER.element, BIOBLASTER.power);

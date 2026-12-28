@@ -5,7 +5,9 @@ import type { Names } from "../logic/archive.ts";
 import type { Painting } from "../logic/painting.ts";
 import type { Tables } from "../logic/tables.ts";
 import { Backdrop } from "../parts/canvas.tsx";
+import { HintsOff } from "../parts/hints.tsx";
 import { RAIL_WIDTH } from "../parts/rail.tsx";
+import { useSettings } from "../settings.ts";
 
 interface Props {
   battle?: Battle;
@@ -19,6 +21,7 @@ interface Props {
 const nameOf = (m: Party["members"][number] | undefined) => m?.name ?? "Someone";
 
 export function FightScreen({ battle, party, tables, names, faces, painting }: Props) {
+  const { hints } = useSettings();
   const [tapped, setTapped] = useState<number>();
   const focus = battle && focusOf(battle, tapped);
   const type = focus && battle.types.find((t) => t.type === focus.type);
@@ -47,9 +50,11 @@ export function FightScreen({ battle, party, tables, names, faces, painting }: P
         <div className="absolute inset-y-0 left-0 flex items-center justify-center p-4" style={{ right: RAIL_WIDTH }}>
           <div className="window px-5 py-3 text-center">
             <b className="block text-2xl">No fight now</b>
-            <span className="text-lg text-muted">What to use shows here when one starts</span>
+            <span className="text-lg text-muted">{hints ? "What to use shows here when one starts" : "Your party shows here when one starts"}</span>
           </div>
         </div>
+      ) : !hints ? (
+        <Plain battle={battle!} party={party} faces={faces} />
       ) : (
         <div className="absolute inset-y-0 left-4 flex flex-col justify-between py-2" style={{ right: RAIL_WIDTH + 4 }}>
           <header>
@@ -105,6 +110,29 @@ export function FightScreen({ battle, party, tables, names, faces, painting }: P
         </div>
       )}
     </main>
+  );
+}
+
+/** Without hints: who stands there, by the names the game shows, and your party large. */
+function Plain({ battle, party, faces }: { battle: Battle; party: Props["party"]; faces: Props["faces"] }) {
+  const kinds = battle.types
+    .map((t) => ({ ...t, alive: battle.enemies.filter((e) => e.type === t.type && e.hp > 0).length }))
+    .filter((t) => t.alive > 0)
+    .map((t) => `${t.name ?? "Enemy"}${t.alive > 1 ? ` x${t.alive}` : ""}`);
+  return (
+    <div className="absolute inset-y-0 left-4 flex flex-col justify-between pb-1 pt-2.5" style={{ right: RAIL_WIDTH + 4 }}>
+      <h1 className={`font-bold leading-tight ${kinds.length > 1 ? "text-2xl" : "text-[34px]"}`}>{kinds.join(", ")}</h1>
+      <div className="flex flex-col gap-2">
+        {party.map((m) => (
+          <div key={m.slot} className="window flex items-center gap-3 overflow-hidden px-3 py-1" data-clip>
+            {faces?.[m.id] && <img src={faces[m.id]} alt="" className="-my-1 h-[76px]" />}
+            <Member member={m} now={battle.party.find((l) => l.slot === m.slot)} large />
+          </div>
+        ))}
+        {!party.length && <p className="text-lg text-muted">Your party has not arrived yet</p>}
+      </div>
+      <HintsOff className="self-start" />
+    </div>
   );
 }
 
@@ -194,17 +222,19 @@ function Facts({ type, names }: { type: Battle["types"][number]; names?: Names }
 /** The game's own HP line is blue; an enemy's is red. */
 const HP_BAR = "linear-gradient(#cfe6ff,#5fa8f5 50%,#2f6cc0)";
 
-function Member({ member, now }: { member: Party["members"][number]; now?: Battle["party"][number] }) {
+function Member({ member, now, large = false }: { member: Party["members"][number]; now?: Battle["party"][number]; large?: boolean }) {
   const hp = now?.hp ?? member.hp;
   const max = now?.maxHp ?? member.maxHp;
   const time = hp > 0 ? (now?.atb ?? 0) : 0;
   return (
-    <div className="min-w-0 max-w-[150px] flex-1">
+    <div className={`min-w-0 flex-1 ${large ? "" : "max-w-[150px]"}`}>
       <p className="flex flex-wrap items-baseline justify-between gap-x-1 leading-tight">
-        <b className="max-w-full truncate text-lg">{nameOf(member)}</b>
-        <span className="shrink-0 text-[15px] text-muted">MP {now?.mp ?? member.mp}</span>
+        <b className={`max-w-full truncate ${large ? "text-xl leading-tight" : "text-lg"}`}>{nameOf(member)}</b>
+        <span className={`shrink-0 text-muted ${large ? "text-lg leading-tight" : "text-[15px]"}`}>MP {now?.mp ?? member.mp}</span>
       </p>
-      <p className={`flex flex-wrap items-baseline justify-between text-lg leading-tight ${hp === 0 ? "text-danger" : hp <= max / 4 ? "text-accent" : ""}`}>
+      <p
+        className={`flex flex-wrap items-baseline justify-between leading-tight ${large ? "text-2xl" : "text-lg"} ${hp === 0 ? "text-danger" : hp <= max / 4 ? "text-accent" : ""}`}
+      >
         <span>
           {hp}
           <span className="text-[15px] text-muted">/{max}</span>

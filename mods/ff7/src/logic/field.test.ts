@@ -17,8 +17,8 @@ const vars = (...bits: number[]) => {
   for (const b of bits) v[b >> 3]! |= 1 << (b & 7);
   return v;
 };
-const texts = (f: Field, v: Uint8Array, places = new Map<number, string>()) =>
-  markersFor(plan, project, f, v, undefined, places).map((m) => `${m.kind}: ${m.text}`);
+const texts = (f: Field, v: Uint8Array, places = new Map<number, string>(), hints = true) =>
+  markersFor(plan, project, f, v, undefined, places, hints).map((m) => `${m.kind}: ${m.text}`);
 
 test("reads things, doors and save points from the scripts", () => {
   expect(plan.things).toEqual([
@@ -113,4 +113,11 @@ test("unpacks LZS and reads FF7 text", () => {
   expect([...unpackLzs(new Bytes(packed)).raw]).toEqual([65, 66, 67, 65, 66, 67]);
   expect(ff7Text(new Bytes(Uint8Array.from([0x30, 0x4f, 0x54, 0x49, 0x4f, 0x4e, 0xff, 0x30])), 0, 8)).toBe("Potion");
   expect([...fromBase64("AQID")]).toEqual([1, 2, 3]);
+});
+
+test("without hints only the ways to places you have stood in are marked", () => {
+  const at: Field = { id: 150, rev: 1, shown: [0, 1, 2], linesOff: [] };
+  const v = new Uint8Array(1280);
+  expect(texts(at, v, new Map(), false)).toEqual([]);
+  expect(texts(at, v, new Map([[200, "Hut"]]), false)).toEqual(["door: Hut"]);
 });

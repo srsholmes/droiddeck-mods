@@ -35,7 +35,10 @@ export function thingName(thing: Thing, names: Names | undefined): string {
 /** Fields 1 to 64 stand for spots on the world map. */
 export const isWorldMap = (field: number) => field >= 1 && field <= 64;
 
-/** Everything to mark on the painting now. Places you have not been to are not named. */
+/**
+ * What to mark on the painting now. Places you have not been to are not named.
+ * Without `hints` only the ways to places you have stood in: whether you saw the rest yet is not known.
+ */
 export function markersFor(
   plan: FieldPlan,
   project: Project,
@@ -43,12 +46,17 @@ export function markersFor(
   vars: Uint8Array | undefined,
   names: Names | undefined,
   places: ReadonlyMap<number, string>,
+  hints: boolean,
 ): Marker[] {
   const out: Marker[] = [];
   const add = (kind: Marker["kind"], text: string, at: Point) => {
     const p = project(at);
     if (p) out.push({ kind, text, ...p });
   };
+  if (!hints) {
+    for (const d of plan.doors) if (places.has(d.to)) add("door", places.get(d.to)!, d.at);
+    return join(out);
+  }
   for (const t of plan.things) if (isThere(t, field, vars)) add("take", thingName(t, names), t.at);
   for (const s of plan.saves) add("save", "Save point", s);
   for (const d of plan.doors) add("door", isWorldMap(d.to) ? "World map" : (places.get(d.to) ?? "Exit"), d.at);

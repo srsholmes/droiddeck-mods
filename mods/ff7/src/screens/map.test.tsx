@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import type { LoadedScene } from "../state/scene.ts";
+import { change } from "../settings.ts";
 import { MapScreen } from "./map.tsx";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -26,8 +27,11 @@ test("nothing of the last scene stays when a narrower one follows", () => {
   });
   const el = document.body.appendChild(document.createElement("div"));
   const root = createRoot(el);
+  change({ hints: true });
   const show = (s: LoadedScene) =>
-    act(() => root.render(<MapScreen moment={0} leader={{ name: "Cloud" }} places={new Map()} scene={s} field={{ id: s.id, rev: s.rev, you: [10, 10, 0] }} />));
+    act(() =>
+      root.render(<MapScreen moment={0} gil={0} leader={{ name: "Cloud" }} places={new Map()} scene={s} field={{ id: s.id, rev: s.rev, you: [10, 10, 0] }} />),
+    );
   const seen = () => ({ paintings: [...el.querySelectorAll("canvas")].map((c) => c.width), exits: el.querySelectorAll("circle[r='6.5']").length });
 
   for (const width of [480, 224, 640]) {

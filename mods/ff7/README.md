@@ -2,19 +2,26 @@
 
 A second screen for FINAL FANTASY VII on the AYN Thor, in DroidDeck.
 
-**Status: 0.1.7, not run on the Thor yet. 0.1.5 ran there on 28 December 2026:** it started through 7th Heaven and showed the map, the world map and the page now called Setup. In real fights (Devil Ride and two Kalm Fangs, two Custom Sweepers) HP and MP matched the game, the tips were right and every enemy could be tapped. Turning it off removed both files. The word Limit shows for whoever has a full bar and goes away once it is used. Longer play and boss fights are not tested on it yet.
+**Status: 0.1.7, not run on the Thor yet. 0.1.5 ran there on 28 December 2026:** it started through 7th Heaven and showed the map, the world map and the page now called Setup. In real fights (Devil Ride and two Kalm Fangs, two Custom Sweepers) HP and MP matched the game, the tips were right and every enemy could be tapped. Turning it off removed both files. The word Limit shows for whoever has a full bar and goes away once it is used. Longer play and boss fights are not tested on it yet. The **Hints** switch has not run on the Thor.
 
 ## Screenshots
 
-<img src="docs/screenshots/both-screens.jpg" alt="FINAL FANTASY VII on both screens: Wall Market above, its map with the exits below" width="480">
+<img src="docs/screenshots/both-screens.jpg" alt="FINAL FANTASY VII on both screens: Wall Market above, its map below, with Hints on: all exits" width="480">
 
-<img src="docs/screenshots/fight.jpg" alt="A fight: the enemy, a tip, what to steal, and the party" width="400">
+<img src="docs/screenshots/fight.jpg" alt="A fight with Hints on: the enemy, a tip, what to steal, and the party" width="400">
+
+Both pictures show what the page tells with **Hints** on.
 
 ## What it shows
 
-- **Map:** the painted scene you stand in, with you, the exits, save points and things still to take. An exit gets its name once you have been there. It warns when something nearby in the story closes for good.
-- **Fight:** the enemy's HP and weak point, the best spell your party has for it, what it resists, steals and drops, and your party's HP and turn gauges.
-- **Setup:** how far the start got, step by step.
+- **Map:** the painted scene you stand in, with you, your gil, and the exits to places you have been, by name.
+- **Fight:** who you are fighting, and your party's HP, MP, turn gauges and Limits.
+- **Setup:** the Hints switch, and how far the start got, step by step.
+
+**Hints** are off until you turn them on, on the Setup page or by tapping "Hints are off". The choice is remembered. They add:
+
+- **Map:** things still to take, save points and every exit, and a warning when something nearby in the story closes for good.
+- **Fight:** the enemy's HP and weak point, the best spell your party has for it, what it resists, how hard a hit from behind is, and what it holds to steal, drop or morph into.
 
 It only reads. It never writes to the game or its saves.
 

@@ -89,6 +89,7 @@ export function App() {
         <MapScreen
           place={place}
           moment={party.moment}
+          gil={party.gil}
           leader={{ name: lead?.name ?? "You", face: lead && faces?.[lead.id] }}
           field={field}
           scene={scene}

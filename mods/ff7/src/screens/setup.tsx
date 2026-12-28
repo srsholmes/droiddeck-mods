@@ -1,6 +1,7 @@
 import type { Step } from "../logic/progress.ts";
 import type { Painting } from "../logic/painting.ts";
 import { Backdrop } from "../parts/canvas.tsx";
+import { HintsSwitch } from "../parts/hints.tsx";
 import { HAND_WIDTH } from "../parts/rail.tsx";
 
 /** How far this start got, for finding out what broke. */
@@ -32,7 +33,8 @@ export function SetupScreen({ steps, painting }: { steps: Step[]; painting?: Pai
       </div>
       <div className="absolute inset-y-0 left-3 flex items-center" style={{ right: HAND_WIDTH }}>
         <div className="window max-h-full w-full overflow-y-auto px-4 py-3">
-          <h1 className="mb-2 text-2xl font-bold leading-none">How far it got</h1>
+          <HintsSwitch />
+          <h2 className="mb-1.5 mt-2.5 border-t border-white/30 pt-2.5 text-xl font-bold leading-none">How far it got</h2>
           <Steps steps={steps} />
           <p className="mt-2.5 text-[15px] leading-tight text-muted">The game side writes the same to ff7-companion.log in ff7/workingdir.</p>
         </div>

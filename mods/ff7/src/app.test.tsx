@@ -7,6 +7,7 @@ import { act } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "./app.tsx";
 import { mount } from "./companion.ts";
+import { change } from "./settings.ts";
 import { madeUpTables } from "./testing/made-up.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -24,6 +25,7 @@ beforeEach(() => {
     setItem: (k: string, v: string) => void kept.set(k, v),
     removeItem: (k: string) => void kept.delete(k),
   });
+  change({ hints: true }); // most tests are about what they add
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -234,7 +236,7 @@ test("places kept by an older version still name the exits", () => {
 
 test("an exit has its name once you have been there, and loses it in a new game", async () => {
   const lines = readFileSync(join(import.meta.dirname, "../fixtures/field-things-left.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as Fields & { t: string }); // prettier-ignore
-  const scene = lines.filter((l) => l.t.startsWith("scene"));
+  const scene = lines.filter((l) => l.t?.startsWith("scene"));
   const page = playing();
   const go = async (id: number, rev: number, place: string, moment: number) => {
     page.say("field", { id, rev, you: [10, -80, 0] });
@@ -276,4 +278,36 @@ test("Setup names a file that could not be read", async () => {
   await page.wait(10);
   page.tap("Setup");
   expect(page.text()).toContain("ff7/kernel2.bin was not found");
+});
+
+/** Every message of a fixture, without the taps. */
+const recorded = (name: string) =>
+  readFileSync(join(import.meta.dirname, `../fixtures/${name}.jsonl`), "utf8").trim().split("\n").map((l) => JSON.parse(l) as Fields & { t?: string }).filter((l) => l.t); // prettier-ignore
+
+test("as it opens the page tells nothing the game has not shown; Hints brings it all, and is remembered", () => {
+  localStorage.removeItem("ff7.settings");
+  change({ hints: false });
+  const page = open();
+  page.status("connected");
+  const words = () => [page.text(), ...[...document.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label"))].join(" ");
+
+  for (const line of recorded("field-standing-at-the-bottom")) page.raw(line);
+  expect(words()).toContain("Quiet Valley");
+  expect(words()).toContain("1,250 gil");
+  expect(words()).not.toMatch(/Item|Materia|Exit|World map|Save point|left to take|closes? for good|Nothing left/);
+
+  for (const line of recorded("fight-boss")) page.raw({ ...line, session: "two" });
+  expect(words()).toContain("Iron Walker");
+  expect(words()).toContain("301");
+  expect(words()).not.toMatch(/860|1,200|Weak|weak|Tip|Lightning|Poison|steal|drop|From behind/);
+
+  page.tap("Hints are off");
+  expect(words()).toMatch(/860.*Tip: use.*Weak to Lightning.*From behind/s);
+  expect(JSON.parse(localStorage.getItem("ff7.settings")!)).toEqual({ hints: true });
+  page.tap("Map");
+  expect(words()).toMatch(/left to take/);
+  page.tap("Setup");
+  page.tap("On");
+  page.tap("Map");
+  expect(words()).not.toMatch(/left to take/);
 });

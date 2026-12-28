@@ -6,8 +6,10 @@ import { labelWidth, LABEL_HEIGHT, onEdge, placeLabels, viewOf, type Placed } fr
 import { markersFor, type Field, type Marker } from "../logic/markers.ts";
 import { PaintingCanvas } from "../parts/canvas.tsx";
 import { Face } from "../parts/face.tsx";
+import { HintsOff } from "../parts/hints.tsx";
 import { Night } from "../parts/night.tsx";
 import { RAIL_WIDTH } from "../parts/rail.tsx";
+import { useSettings } from "../settings.ts";
 import type { LoadedScene } from "../state/scene.ts";
 
 const RANK: Record<Marker["kind"], number> = { take: 0, save: 1, door: 2 };
@@ -23,6 +25,7 @@ const PANEL = { width: 538, height: 405 };
 interface Props {
   place?: string;
   moment: number;
+  gil: number;
   leader: { name: string; face?: string };
   field?: Field;
   scene?: LoadedScene;
@@ -31,7 +34,8 @@ interface Props {
   places: ReadonlyMap<number, string>;
 }
 
-export function MapScreen({ place, moment, leader, field, scene, vars, names, places }: Props) {
+export function MapScreen({ place, moment, gil, leader, field, scene, vars, names, places }: Props) {
+  const { hints } = useSettings();
   const ref = useRef<HTMLDivElement>(null);
   const panel = useSize(ref) ?? PANEL;
   const footRef = useRef<HTMLDivElement>(null);
@@ -41,8 +45,8 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
   const here = scene && field && field.rev === scene.rev ? scene : undefined;
   const painting = here && typeof here.painting !== "string" ? here.painting : undefined;
   const markers = useMemo(
-    () => (here?.project && field ? markersFor(here.plan, here.project, field, vars, names, places) : []),
-    [here, field, vars, names, places],
+    () => (here?.project && field ? markersFor(here.plan, here.project, field, vars, names, places, hints) : []),
+    [here, field, vars, names, places, hints],
   );
   const you = here?.project && field?.you ? here.project(field.you) : undefined;
   const plan = useMemo(() => floorPlan(here), [here]);
@@ -75,7 +79,7 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
     </div>
   );
   const left = markers.filter((m) => m.kind === "take").reduce((n, m) => n + (/^\d+ things$/.test(m.text) ? parseInt(m.text) : 1), 0);
-  const stretch = stretchAt(moment);
+  const stretch = hints ? stretchAt(moment) : undefined;
 
   return (
     <main ref={ref} data-clip className="absolute inset-0 overflow-hidden">
@@ -150,20 +154,27 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
         {title}
       </h1>
       <div ref={footRef} className="absolute left-3 flex justify-center" style={{ right: RAIL_WIDTH, bottom: FOOT_GAP }}>
-        <button
-          type="button"
-          disabled={!stretch}
-          onClick={() => setClosing(true)}
-          className="window min-h-[44px] px-4 py-1.5 text-lg font-semibold leading-tight"
-        >
-          <Summary here={here} left={left} />
-          {stretch && (
-            <span className="block text-danger">
-              {stretch.things.length} {stretch.things.length === 1 ? "thing closes" : "things close"} for good soon{" "}
-              <span className="text-white underline decoration-white/50 underline-offset-4">See</span>
-            </span>
-          )}
-        </button>
+        {hints ? (
+          <button
+            type="button"
+            disabled={!stretch}
+            onClick={() => setClosing(true)}
+            className="window min-h-[44px] px-4 py-1.5 text-lg font-semibold leading-tight"
+          >
+            <Summary here={here} left={left} />
+            {stretch && (
+              <span className="block text-danger">
+                {stretch.things.length} {stretch.things.length === 1 ? "thing closes" : "things close"} for good soon{" "}
+                <span className="text-white underline decoration-white/50 underline-offset-4">See</span>
+              </span>
+            )}
+          </button>
+        ) : (
+          <div className="window flex min-h-[44px] items-center gap-4 px-4 text-lg font-semibold leading-tight">
+            {here ? `${gil.toLocaleString("en")} gil` : "Loading this place…"}
+            <HintsOff />
+          </div>
+        )}
       </div>
       {closing && stretch && (
         <button

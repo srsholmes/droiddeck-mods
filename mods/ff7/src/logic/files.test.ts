@@ -84,6 +84,6 @@ test("things that nearly touch become one marker, and doors that do share the kn
     ],
     saves: [],
   };
-  const markers = markersFor(plan, ([x, y]) => ({ x, y }), field, undefined, names, new Map([[91, "Old Mill"]]));
+  const markers = markersFor(plan, ([x, y]) => ({ x, y }), field, undefined, names, new Map([[91, "Old Mill"]]), true);
   expect(markers.map((m) => m.text)).toEqual(["2 things", "Potion", "Old Mill"]);
 });

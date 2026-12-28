@@ -130,8 +130,24 @@ const fixtures: Record<string, object[]> = {
   "wrong-game-version": [{ ...hello, supported: false, entry: "00d1c2f0", checks: 1 }],
 };
 
+// Both looks: as it opens, and with everything the page can tell.
+const plain = [
+  "field-things-left",
+  "field-standing-at-the-bottom",
+  "field-painting-broken",
+  "fight-boss",
+  "fight-six-enemies-no-tables",
+  "fight-party-unknown",
+];
+for (const name of plain) fixtures[`${name}-hints-off`] = fixtures[name]!;
+fixtures["setup"] = [...fixtures["title-no-save-loaded"]!.slice(0, 1), mode("field"), party([cloud]), { tap: "Setup" }];
+for (const [name, lines] of Object.entries(fixtures))
+  if (/^fi(eld|ght)/.test(name) && !name.endsWith("-hints-off")) fixtures[name] = [...lines, { tap: "Hints are off" }];
+
 for (const [name, lines] of Object.entries(fixtures)) {
-  const text = lines.map((l, i) => ("wait" in l ? l : { t: (l as { t: string }).t, v: 1, session: "made-up", seq: i + 1, ...l })).map((l) => JSON.stringify(l));
+  const text = lines
+    .map((l, i) => ("wait" in l || "tap" in l ? l : { t: (l as { t: string }).t, v: 1, session: "made-up", seq: i + 1, ...l }))
+    .map((l) => JSON.stringify(l));
   await Bun.write(join(import.meta.dir, "../fixtures", `${name}.jsonl`), text.join("\n") + "\n");
 }
 console.log(`${Object.keys(fixtures).length} fixtures written`);

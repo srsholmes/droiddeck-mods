@@ -106,7 +106,9 @@ function Area({
           <Paths s={s} f={f} clear={clear} paint={paint} />
           {way && <Dots line={way.map(put)} clear={clear} f={f} />}
           {marks.map(
-            (m, i) => (m.kind === "save" || m.kind === "exit") && (!fog || fog.seen(m.x, m.z)) && <Place key={i} mark={m} size={size} put={(x, z) => put(turn(x, z))} />,
+            (m, i) =>
+              (m.kind === "save" || m.kind === "exit") &&
+              (!fog || fog.seen(m.x, m.z)) && <Place key={i} mark={m} size={size} put={(x, z) => put(turn(x, z))} />,
           )}
           {treasures.map((t, i) => (
             <Pin key={i} treasure={t} p={put(at(t))} />

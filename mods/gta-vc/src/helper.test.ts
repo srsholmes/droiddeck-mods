@@ -1,9 +1,10 @@
 // The helper with Vice City's own table, against made-up memory laid out the way the table says.
 import { join } from "node:path";
-import { readTable, startGame, until, World } from "@mods/gta-de/testing";
+import { build, readTable, startGame, until, World } from "@mods/gta-de/testing";
 import { test } from "vitest";
 
 const table = readTable(join(import.meta.dirname, "../game-src/game.c"));
+build(table); // here, so that no test's time limit includes the compiler
 const PACKAGE = 6;
 
 test.concurrent("place, status, guns, markers and counts arrive as the page expects them", async ({ expect, onTestFinished }) => {

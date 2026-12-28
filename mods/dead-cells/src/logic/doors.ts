@@ -23,7 +23,7 @@ export interface DoorPlan {
   missed: DoorGroup[];
 }
 
-/** The game keeps a door open while the clock is below its limit (TimedDoor.fixedUpdate). */
+/** A door is open while the clock is below `at`, one second past the time on its sign (ChallengeZDoor.checkChallengeCondition). */
 export function planDoors(doors: readonly Door[], time: number): DoorPlan {
   const groups = new Map<string, DoorGroup>();
   for (const door of doors) {

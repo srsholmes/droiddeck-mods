@@ -3,6 +3,7 @@ namespace DeadCellsCompanion;
 /// <summary>Which timed doors lie ahead. The page does the counting down.</summary>
 public static class Doors
 {
+    /// <param name="At">The first second at which it is closed.</param>
     public sealed record Door(string Name, int At, string When);
 
     /// <param name="levelId">The biome or passage the player is in.</param>
@@ -17,7 +18,7 @@ public static class Doors
         {
             foreach (var id in passages)
                 if (catalog.Levels[id].TimedMinutes is { } minutes && seen.Add(id))
-                    doors.Add(new Door(catalog.PlaceName(id)!, (int)Math.Round(minutes * 60), when));
+                    doors.Add(new Door(catalog.PlaceName(id)!, (int)Math.Round(minutes * 60) + 1, when)); // the game gives one second more (ChallengeZDoor.checkChallengeCondition)
         }
 
         // The run's own exits prove which expansions the player has; doors further on in other expansions stay out.

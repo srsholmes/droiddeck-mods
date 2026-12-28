@@ -84,7 +84,7 @@ export const protocol = defineProtocol({
     }),
     /** Rooms the player has stood in, in game tiles. Unexplored rooms are never sent. */
     map: v.object({
-      /** Changes with every level. */
+      /** Changes with every level and every side area. */
       level: v.string(),
       rooms: v.array(
         v.object({
@@ -109,7 +109,7 @@ export const protocol = defineProtocol({
       doors: v.array(
         v.object({
           name: v.string(),
-          /** Run time in seconds at which the door closes. */
+          /** Run time in seconds at which the door closes: 481 for one that says 8:00. */
           at: natural,
           when: v.picklist(["here", "next", "later"]),
         }),

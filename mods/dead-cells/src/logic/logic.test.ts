@@ -4,29 +4,29 @@ import { linkSide, mapView } from "./map-view.ts";
 import { roomMark } from "./rooms.ts";
 
 const doors: Door[] = [
-  { name: "Ramparts", at: 480, when: "next" },
-  { name: "Ossuary", at: 480, when: "next" },
-  { name: "Stilt Village", at: 900, when: "later" },
+  { name: "Ramparts", at: 481, when: "next" },
+  { name: "Ossuary", at: 481, when: "next" },
+  { name: "Stilt Village", at: 901, when: "later" },
 ];
 
 test("doors with the same limit are one goal", () => {
   const plan = planDoors(doors, 346);
-  expect(plan.target).toEqual({ names: ["Ramparts", "Ossuary"], at: 480, left: 134, near: true });
-  expect(plan.others.map((d) => d.at)).toEqual([900]);
+  expect(plan.target).toEqual({ names: ["Ramparts", "Ossuary"], at: 481, left: 135, near: true });
+  expect(plan.others.map((d) => d.at)).toEqual([901]);
   expect(plan.missed).toEqual([]);
 });
 
 test("a door closes at its limit, and the next one becomes the goal", () => {
-  expect(planDoors(doors, 479).target?.left).toBe(1);
-  const plan = planDoors(doors, 480);
+  expect(planDoors(doors, 480).target?.left).toBe(1);
+  const plan = planDoors(doors, 481);
   expect(plan.target?.names).toEqual(["Stilt Village"]);
   expect(plan.missed[0]?.names).toEqual(["Ramparts", "Ossuary"]);
 });
 
 test("a biome reached through several doors is named once", () => {
   const forks: Door[] = [
-    { name: "Stilt Village, Slumbering Sanctuary, Graveyard", at: 900, when: "later" },
-    { name: "Stilt Village, Slumbering Sanctuary", at: 900, when: "later" },
+    { name: "Stilt Village, Slumbering Sanctuary, Graveyard", at: 901, when: "later" },
+    { name: "Stilt Village, Slumbering Sanctuary", at: 901, when: "later" },
   ];
   expect(planDoors(forks, 673).target?.names).toEqual(["Stilt Village", "Slumbering Sanctuary", "Graveyard"]);
 });

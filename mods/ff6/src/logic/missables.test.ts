@@ -20,6 +20,15 @@ test("the factory warns only between its last chance and its end", () => {
   expect(at([S(4, 176), S(4, 177)], all)).toBeUndefined();
 });
 
+test("only what is really there keeps a warning up", () => {
+  const at = (area: number, story: number[], treasure: number[] = []) => closing(area, { story: words(story), treasure: words(treasure) });
+  // Area 17 has no chest with bit 103; it kept the warning up for ever.
+  expect(at(17, [S(1, 81)])).toBeUndefined();
+  // Bit 131 in area 44 is a hidden item, not a chest.
+  expect(at(44, [S(4, 177)])).toMatchObject({ chests: 0, hidden: 1 });
+  expect(at(44, [S(4, 177)], [131])).toBeUndefined();
+});
+
 test("no story bit set at all is a title screen, not a missed game", () => {
   expect(closing(FACTORY, { story: words([]), treasure: words([]) })).toBeUndefined();
 });

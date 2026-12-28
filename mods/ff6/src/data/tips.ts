@@ -19,6 +19,6 @@ export const BOSS_TIPS: Record<number, string> = {
   301: "Fire hurts it most. Heal early: its tentacles hit hard when it is angry.",
   302: "Fire and Lightning work best. Watch the clock.",
   303: "Fire and Lightning work best.",
-  361: "Fire and Lightning work best.",
+  361: "Fire works best, and Poison hurts it too.",
   359: "It casts Ultima when it dies. Have Reraise on someone before the last hit.",
 };

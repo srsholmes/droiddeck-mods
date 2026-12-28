@@ -77,7 +77,7 @@
       "opens": "S1:81",
       "soon": "S1:81",
       "closes": "S1:85",
-      "chests": [103],
+      "chests": [],
       "hidden": []
     },
     {
@@ -165,8 +165,8 @@
       "opens": "S4:177",
       "soon": "S4:177",
       "closes": "S1:193",
-      "chests": [131],
-      "hidden": []
+      "chests": [],
+      "hidden": [131]
     },
     {
       "area": 44,

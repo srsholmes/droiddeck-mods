@@ -83,9 +83,11 @@ test("licences: MIT with the holder or GPL-3.0, others' notices may stand beside
 test("documents: title, status, and the headings in order", async () => {
   make("celeste");
   change("celeste", "README.md", (t) => t.replace("# My Game", "# My Game companion").replace("**Status:", "**").replace("## Undo", "## Turn it off"));
-  remove("celeste", "docs/device-test.md");
+  add("celeste", "docs/plan.md");
+  add("celeste", "docs/screenshots/both-screens.jpg");
   const problems = (await check("celeste")).join("\n");
-  for (const part of ['without "companion"', '"**Status:"', 'no heading "## Undo"', "docs/device-test.md is missing"]) expect(problems).toContain(part);
+  for (const part of ['without "companion"', '"**Status:"', 'no heading "## Undo"', "docs/plan.md: only docs/screenshots"]) expect(problems).toContain(part);
+  expect(problems).not.toContain("docs/screenshots:");
 });
 
 test("headings may have others between them, but not swap places", () => {

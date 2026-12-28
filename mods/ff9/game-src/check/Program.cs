@@ -358,11 +358,27 @@ object Field(object on, string name) => on.GetType().GetField(name, BindingFlags
     // Or while the list itself was written.
     var index = $"{at}/art/index.txt";
     var text = File.ReadAllText(index);
-    foreach (var length in new[] { text.Length - 5, text.IndexOf("file|") + 7, text.IndexOf("sheet|") + 9 })
+    foreach (var length in new[] { 0, text.Length - 5, text.IndexOf("file|") + 7, text.IndexOf("sheet|") + 9 })
     {
         File.WriteAllText(index, text[..length]);
         Expect(Ready(Export(_ => "Hidden")).Length == Ready(second).Length, $"a list cut short at {length} costs time, not pictures");
     }
+
+    // Other mods: everything is made again, so the page must not take the old pictures from its cache.
+    File.WriteAllText(index, text.Replace("mods", "other mods"));
+    File.SetLastWriteTimeUtc(index, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+    long Stamp(object art) => long.Parse(Json(art).GetProperty("stamp").GetString()!);
+    Expect(Stamp(New()) > new DateTime(2026, 6, 1).Ticks / TimeSpan.TicksPerSecond, "after a change of mods the pictures get a new address at once");
+
+    // One sheet the game cannot give.
+    at = Copy();
+    var faces = Assets.Sources.Scripts.UI.Common.FF9UIDataTool.FaceAtlas.sprites;
+    Assets.Sources.Scripts.UI.Common.FF9UIDataTool.FaceAtlas.sprites = null!;
+    var most = New();
+    for (int i = 0; i < 20000 && !Done(most); i++) Frame(most, "Still");
+    Assets.Sources.Scripts.UI.Common.FF9UIDataTool.FaceAtlas.sprites = faces;
+    lock (FakeGame.Notes) { Expect(FakeGame.Notes.Count(n => n.Contains("skipped")) == 1, "a sheet that fails is written down"); FakeGame.Notes.Clear(); }
+    Expect(Ready(Json(most)).Length == Ready(second).Length - 1 && !Ready(Json(most)).Contains("faces.png"), "and costs only itself");
 }
 
 // A game version without something every topic needs.

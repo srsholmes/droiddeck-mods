@@ -72,10 +72,12 @@ namespace FF9Companion
             key = "art " + Format + " " + mods;
             string index = Path.Combine(folder, "index.txt");
             string[] kept = File.Exists(index) ? File.ReadAllLines(index) : new string[0];
-            if (kept.Length == 0) { finished = true; log("no pictures: art/index.txt is missing"); return; }
+            if (!File.Exists(index)) { finished = true; log("no pictures: art/index.txt is missing"); return; }
             // New whenever the files were made again, so the page does not show an old picture from its cache.
-            stamp = (File.GetLastWriteTimeUtc(index).Ticks / TimeSpan.TicksPerSecond).ToString();
-            if (kept.Length > 1 && kept[0] == key) Restore(kept);
+            // An empty list was cut short while it was written; one with another key is about to be made again.
+            bool same = kept.Length > 0 && kept[0] == key;
+            stamp = ((same ? File.GetLastWriteTimeUtc(index) : DateTime.UtcNow).Ticks / TimeSpan.TicksPerSecond).ToString();
+            if (same) Restore(kept);
 
             Atlas("GrayAtlas", new[] { "dialog_bg", "stone.png", "dialog_frame_timer", "window.png", "dialog_frame_info", "ring.png" });
             Atlas("BlueAtlas", new[] { "dialog_bg", "blue.png" });
@@ -102,10 +104,12 @@ namespace FF9Companion
             if (moment == Moment.Fight) { Pause(); return false; }
             if (waiting && !pace.May(moment, now)) return false;
             waiting = false;
-            if (current == null && !Begin()) return false;
+            Step step = current == null ? Begin() : null;
+            if (current == null && step == null) return false;
             Stopwatch watch = Stopwatch.StartNew();
             try
             {
+                if (step != null) current = step().GetEnumerator();
                 while (current.MoveNext())
                 {
                     if (current.Current == GoodMoment && !pace.May(moment, now)) { waiting = true; return true; }
@@ -118,17 +122,16 @@ namespace FF9Companion
             return true;
         }
 
-        /// <summary>The next picture, once the one before it is written.</summary>
-        bool Begin()
+        /// <summary>The next picture, once the one before it is written; null when there is none yet.</summary>
+        Step Begin()
         {
             lock (gate)
             {
-                if (finished || writing > 0) return false;
+                if (finished || writing > 0) return null;
                 finished = steps.Count == 0;
-                if (finished) { log(ready.Count == 0 ? "no pictures could be copied" : "pictures copied: " + ready.Count + " of " + Total); return false; }
+                if (finished) { log(ready.Count == 0 ? "no pictures could be copied" : "pictures copied: " + ready.Count + " of " + Total); return null; }
             }
-            current = steps.Dequeue()().GetEnumerator();
-            return true;
+            return steps.Dequeue();
         }
 
         /// <summary>Gives the graphics memory back, for example when a fight starts. Next() goes on where it was.</summary>

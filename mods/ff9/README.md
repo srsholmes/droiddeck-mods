@@ -2,7 +2,7 @@
 
 A DroidDeck bottom-screen companion for the Steam version (app 377840) with [Memoria](https://github.com/Albeoris/Memoria).
 
-**Status:** 0.1.1 ran on the Thor with Memoria v2026.10.31, Moguri, the 2K videos and the HD chocographs, at 60 fps: title, field, party, world map and an ordinary fight. 0.1.2 made reading shorter there (16.5 ms at most, 1.9 ms on average) but copying pictures stuttered for 30 seconds. Since 0.1.3 they are copied in 14 short steps on the title screen, once. In 0.1.4 the best move follows the turn: tried in ordinary fights with all four people; reading takes 2.3 ms on average there and 21 ms at most. Boss fights have not been tried on the Thor.
+**Status:** 0.1.1 ran on the Thor with Memoria v2026.10.31, Moguri, the 2K videos and the HD chocographs, at 60 fps: title, field, party, world map and an ordinary fight. 0.1.2 made reading shorter there (16.5 ms at most, 1.9 ms on average) but copying pictures stuttered for 30 seconds. Since 0.1.3 they are copied in 14 short steps on the title screen, once. In 0.1.4 the best move follows the turn: tried in ordinary fights with all four people; reading takes 2.3 ms on average there and 21 ms at most. 0.1.5 fixes bugs found by reading the code and has not run on the Thor yet. Boss fights have not been tried on the Thor.
 
 ## What it shows
 

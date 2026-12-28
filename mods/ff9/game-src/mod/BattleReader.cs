@@ -58,10 +58,10 @@ namespace FF9Companion
             if (phase < PhaseEnter || phase > PhaseMenuOff) { json.Open().Add("active", false).Close(); yield break; }
 
             object scene = Game.Get(battle, "btl_scene");
-            json.Open()
-                .Add("active", true)
-                .Add("scene", (string)Game.Get(scene, "nameIdentifier") ?? "")
-                .Add("canFlee", Game.Bool(Game.Get(Game.Get(scene, "Info"), "Runaway")))
+            string name = (string)Game.Get(scene, "nameIdentifier");
+            json.Open().Add("active", true);
+            if (!string.IsNullOrEmpty(name)) json.Add("scene", name);
+            json.Add("canFlee", Game.Bool(Game.Get(Game.Get(scene, "Info"), "Runaway")))
                 .Add("alwaysSteal", Game.Int(Game.Static("Memoria.Configuration+Hacks", "StealingAlwaysWorks")));
 
             List<object> party = new List<object>(), enemies = Enemies(battle, party);

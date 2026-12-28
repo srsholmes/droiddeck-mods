@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useSize } from "@mods/ui";
 import { stretchAt } from "../data/missables.ts";
 import type { Names } from "../logic/archive.ts";
 import { labelWidth, LABEL_HEIGHT, onEdge, placeLabels, viewOf, type Placed } from "../logic/layout.ts";
@@ -8,7 +9,6 @@ import { Face } from "../parts/face.tsx";
 import { Night } from "../parts/night.tsx";
 import { RAIL_WIDTH } from "../parts/rail.tsx";
 import type { LoadedScene } from "../state/scene.ts";
-import { useSize } from "../state/size.ts";
 
 const RANK: Record<Marker["kind"], number> = { take: 0, save: 1, door: 2 };
 const COLOUR: Record<Marker["kind"], string> = { take: "#ffe352", save: "#84ecf0", door: "#ffffff" };
@@ -16,6 +16,9 @@ const COLOUR: Record<Marker["kind"], string> = { take: "#ffe352", save: "#84ecf0
 /** The window at the bottom: its size with one line, until it is measured, and the space around it. */
 const FOOT = { width: 200, height: 44 };
 const FOOT_GAP = 10;
+
+/** Until it is measured. */
+const PANEL = { width: 538, height: 405 };
 
 interface Props {
   place?: string;
@@ -30,10 +33,10 @@ interface Props {
 
 export function MapScreen({ place, moment, leader, field, scene, vars, names, places }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const panel = useSize(ref);
+  const panel = useSize(ref) ?? PANEL;
   const footRef = useRef<HTMLDivElement>(null);
   /** The room above the window at the bottom, so it never covers you or an exit. */
-  const room = panel.height - useSize(footRef, FOOT).height - 2 * FOOT_GAP;
+  const room = panel.height - (useSize(footRef) ?? FOOT).height - 2 * FOOT_GAP;
   const [closing, setClosing] = useState(false);
   const here = scene && field && field.rev === scene.rev ? scene : undefined;
   const painting = here && typeof here.painting !== "string" ? here.painting : undefined;

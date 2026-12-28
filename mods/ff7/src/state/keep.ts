@@ -1,32 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
+import { readStored, writeStored } from "@mods/kit";
 import type { Field } from "../logic/markers.ts";
 import { parsePlaces, reached, visit, type Place } from "../logic/places.ts";
 import type { Painting } from "../logic/painting.ts";
 
-const PLACES = "ff7-places";
-const LAST = "ff7-last-painting";
-
-const read = (key: string) => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-const write = (key: string, value: string) => {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // full or blocked: the page works without it
-  }
-};
+const PLACES = "ff7.places";
+const LAST = "ff7.last-painting";
+const picture = (v: unknown) => (typeof v === "string" && v.startsWith("data:image/") ? v : undefined);
 
 /**
  * Names of the places you have stood in, by field number. They name the exits. Kept for the next start; a new game or an
  * older save forgets the ones from later in the story.
  */
 export function usePlaces(field: Field | undefined, party: { place?: string; moment: number } | undefined, onField: boolean): ReadonlyMap<number, string> {
-  const [places, setPlaces] = useState(() => parsePlaces(read(PLACES)));
+  const [places, setPlaces] = useState(() => readStored(PLACES, parsePlaces, { was: "ff7-places" }) ?? []);
   const place = party?.place;
   const moment = party?.moment;
   useEffect(() => {
@@ -46,13 +33,13 @@ export function usePlaces(field: Field | undefined, party: { place?: string; mom
 }
 
 function keep(old: Place[], next: Place[]): Place[] {
-  if (next !== old) write(PLACES, JSON.stringify(next));
+  if (next !== old) writeStored(PLACES, next);
   return next;
 }
 
 /** The last painting seen, for the waiting screen. */
 export function useLastPainting(painting: Painting | undefined): string | undefined {
-  const [kept] = useState(() => read(LAST) ?? undefined);
+  const [kept] = useState(() => readStored(LAST, picture, { was: "ff7-last-painting" }));
   useEffect(() => {
     if (!painting) return;
     const timer = setTimeout(() => {
@@ -60,7 +47,7 @@ export function useLastPainting(painting: Painting | undefined): string | undefi
       canvas.width = painting.width;
       canvas.height = painting.height;
       canvas.getContext("2d")!.putImageData(new ImageData(painting.pixels, painting.width, painting.height), 0, 0);
-      write(LAST, canvas.toDataURL("image/jpeg", 0.8));
+      writeStored(LAST, canvas.toDataURL("image/jpeg", 0.8));
     }, 5000);
     return () => clearTimeout(timer);
   }, [painting]);

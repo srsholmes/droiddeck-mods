@@ -13,7 +13,7 @@ test("a new game or an older save forgets places from later in the story", () =>
 
 test("puts a space after a comma, also in names kept by an older version", () => {
   expect(["2F,Store", "Sector 7, Slums", "Platform"].map(placeName)).toEqual(["2F, Store", "Sector 7, Slums", "Platform"]);
-  expect(parsePlaces('[{"id":1,"name":"2F,Store","moment":5}]')).toEqual([{ id: 1, name: "2F, Store", moment: 5 }]);
+  expect(parsePlaces([{ id: 1, name: "2F,Store", moment: 5 }])).toEqual([{ id: 1, name: "2F, Store", moment: 5 }]);
 });
 
 test("a second visit changes nothing, and a new name keeps the first time", () => {
@@ -23,6 +23,6 @@ test("a second visit changes nothing, and a new name keeps the first time", () =
 });
 
 test("reads back what it kept, and nothing from the old list or from rubbish", () => {
-  expect(parsePlaces(JSON.stringify([mill]))).toEqual([mill]);
-  for (const text of [null, "", "{", "null", '[[200,"Old Mill"]]', "[null]"]) expect(parsePlaces(text)).toEqual([]);
+  expect(parsePlaces([mill])).toEqual([mill]);
+  for (const odd of [undefined, null, "{", [[200, "Old Mill"]], [null]]) expect(parsePlaces(odd)).toEqual([]);
 });

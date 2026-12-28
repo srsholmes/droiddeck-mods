@@ -23,6 +23,7 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 <!-- prettier-ignore-start -->
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
+| `mods/dredge` | DREDGE | the chart always open with your boat on it, the hold and its worth, pursuits, fish caught | not yet |
 <!-- prettier-ignore-end -->
 
 ## Working here

@@ -50,10 +50,6 @@ body {
     background-position: center 35%;
     filter: blur(14px) brightness(0.34) saturate(1.15);
   }
-  .far-soft {
-    inset: -12%;
-    filter: blur(16px) brightness(0.55) saturate(1.2);
-  }
   .dusk {
     position: absolute;
     inset: 0;
@@ -117,8 +113,7 @@ body {
     position: absolute;
     z-index: 2;
     inset: auto 0 0 0;
-    padding: 16px 76px 0 8px;
-    background: linear-gradient(transparent, rgb(3 7 16 / 0.82) 45%);
+    padding: 0 8px;
   }
 
   /* Round medallions, lit from above, with a brushed rim. */
@@ -156,7 +151,7 @@ body {
     position: absolute;
     z-index: 3;
     right: 10px;
-    top: 50%;
+    top: 46%;
     transform: translateY(-50%);
     display: flex;
     flex-direction: column;
@@ -176,7 +171,28 @@ body {
     position: absolute;
     inset: 0 76px 0 0;
   }
+  /* Left of the emblems, in a page whose ground goes all the way. */
+  .beside {
+    margin-right: 72px;
+  }
+  .detail {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 104px;
+    padding: 0 12px;
+  }
+  .facts {
+    position: relative;
+    display: flex;
+    justify-content: space-around;
+    padding: 2px 12px 8px;
+  }
   @media (orientation: portrait) {
+    .facts {
+      padding-bottom: 78px;
+    }
     .nav {
       top: auto;
       bottom: 10px;
@@ -190,41 +206,70 @@ body {
     .page {
       inset: 0 0 74px 0;
     }
+    .beside {
+      margin-right: 0;
+    }
+    .detail {
+      height: 198px;
+      flex-shrink: 0;
+      padding-bottom: 74px;
+    }
     .foot {
-      padding: 16px 4px 74px;
+      padding: 0 4px 74px;
     }
   }
 
-  /* The skill tree: three branches of light, each with ten round skills on it. */
+  /* What stands on dark ground, with grass along the edge. */
+  .ground {
+    min-height: 10px;
+    background: linear-gradient(rgb(4 8 17 / 0.97), rgb(4 8 17 / 0.88));
+  }
+  .grass {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% - 4px);
+    width: 100%;
+    height: 24px;
+    pointer-events: none;
+  }
+
+  /* The skill tree: three boughs, each with ten round skills on it, low and high in turn. */
   .branch {
     position: relative;
     display: grid;
     grid-template-columns: repeat(10, minmax(0, 1fr));
+    height: 66px;
   }
-  .branch::before {
-    content: "";
+  .branch > b {
     position: absolute;
-    left: 5%;
-    right: 5%;
-    top: 50%;
-    height: 26px;
-    transform: translateY(-50%);
-    border-radius: 13px;
-    background:
-      linear-gradient(90deg, var(--lane), var(--lane)) center / 100% 2px no-repeat,
-      radial-gradient(60% 50% at 50% 50%, var(--lane), transparent 75%);
-    opacity: 0.55;
+    left: 4px;
+    top: -13px;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--lane-pale);
+  }
+  .bough {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 5px var(--lane-deep));
   }
   .skill {
     position: relative;
     display: grid;
     place-items: center;
     min-height: 48px;
+    transform: translateY(8px);
+  }
+  .skill:nth-of-type(even) {
+    transform: translateY(-8px);
   }
   .orb {
     @apply medal;
-    width: 41px;
-    height: 41px;
+    width: 43px;
+    height: 43px;
     background: radial-gradient(circle at 50% 22%, var(--lane) 0%, var(--lane-deep) 55%, #060d1c 95%);
     box-shadow:
       0 0 0 1.5px var(--lane-pale),
@@ -257,10 +302,16 @@ body {
   @media (orientation: portrait) {
     .branch {
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      width: 330px;
+      width: 340px;
+      height: 90px;
     }
-    .branch::before {
+    .branch > b,
+    .bough {
       display: none;
+    }
+    .skill,
+    .skill:nth-of-type(even) {
+      transform: none;
     }
   }
 
@@ -279,7 +330,6 @@ body {
     justify-content: center;
     gap: 2px;
     min-width: 48px;
-    max-width: 72px;
     height: 52px;
     flex: 1 1 0;
     transition: opacity 0.2s;
@@ -289,6 +339,9 @@ body {
   }
   .kind[aria-pressed="true"] .lit {
     filter: drop-shadow(0 0 8px rgb(255 207 107 / 0.95));
+  }
+  .kind-none {
+    opacity: 0.4;
   }
   .others .kind:not([aria-pressed="true"]) {
     opacity: 0.45;

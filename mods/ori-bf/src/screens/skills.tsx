@@ -1,9 +1,11 @@
 import type { TopicData } from "@mods/kit";
 import { useState } from "react";
 import type { Art } from "../art/use-art.ts";
-import { lanes, skillTextures } from "../data/abilities.ts";
+import { lanes, moves, skillTextures } from "../data/abilities.ts";
 import { costOf, needsOf, points, stateOf } from "../logic/skills.ts";
 import { plain } from "../logic/words.ts";
+import { Bough } from "../parts/bough.tsx";
+import { Ground } from "../parts/forest.tsx";
 import { Icon } from "../parts/icon.tsx";
 import type { protocol } from "../protocol.ts";
 
@@ -22,8 +24,8 @@ export function SkillsScreen({ art, tree, have, ori, broken }: { art: Art; tree:
   const cost = chosen && costOf(chosen.skill, ori?.hard);
   const state = chosen && stateOf(chosen.skill, have);
   return (
-    <div className="page flex flex-col px-2 pb-2 pt-3">
-      <header className="shade flex items-center justify-between px-2">
+    <div className="absolute inset-0 flex flex-col pt-2">
+      <header className="shade beside flex items-center justify-between px-3">
         <p className="flex items-center gap-2 leading-none">
           <Icon art={art} texture="abilityPointIcon" glyph="cell" className="h-[34px] w-[34px]" />
           <b className="text-[26px] font-extrabold text-accent">{ori?.points ?? "–"}</b>
@@ -31,11 +33,13 @@ export function SkillsScreen({ art, tree, have, ori, broken }: { art: Art; tree:
         </p>
         <p className="text-[16px] text-muted">{learned === undefined ? "" : `${learned} of ${all.length} learned`}</p>
       </header>
-      <div className="flex flex-1 flex-col items-center justify-evenly">
-        {tree.lanes.map((lane) => {
+      <div className="beside flex flex-1 flex-col items-center justify-evenly px-0.5 pb-5 pt-2">
+        {tree.lanes.map((lane, i) => {
           const { name, light } = lanes[lane.kind];
           return (
             <section key={lane.kind} aria-label={name} className="branch w-full" style={light as React.CSSProperties}>
+              <Bough seed={i * 7 + 3} learned={lane.skills.filter((s) => stateOf(s, have) === "have").length} />
+              <b className="shade">{name}</b>
               {lane.skills.map((skill) => {
                 const now = stateOf(skill, have);
                 return (
@@ -48,7 +52,7 @@ export function SkillsScreen({ art, tree, have, ori, broken }: { art: Art; tree:
                     className="skill"
                   >
                     <span className={`orb ${now === "have" ? "" : now === "open" ? "orb-open" : "orb-shut"} ${open === skill.id ? "orb-chosen" : ""}`}>
-                      <Icon art={art} texture={skillTextures[skill.id]} glyph="light" letter={plain(skill.name)} className="h-[34px] w-[34px] text-[12px]" />
+                      <Icon art={art} texture={skillTextures[skill.id]} glyph="light" letter={plain(skill.name)} className="h-[37px] w-[37px] text-[12px]" />
                     </span>
                   </button>
                 );
@@ -57,7 +61,7 @@ export function SkillsScreen({ art, tree, have, ori, broken }: { art: Art; tree:
           );
         })}
       </div>
-      <div className="shade flex h-[116px] items-center gap-4 px-2">
+      <Ground className="detail">
         {chosen ? (
           <>
             <span className={`orb !h-[78px] !w-[78px] ${state === "have" ? "" : "orb-open"}`} style={chosen.lane.light as React.CSSProperties}>
@@ -72,28 +76,35 @@ export function SkillsScreen({ art, tree, have, ori, broken }: { art: Art; tree:
             <div className="min-w-0 flex-1">
               <h2 className="font-display text-[19px] leading-tight">{plain(chosen.skill.name)}</h2>
               <p className="line-clamp-2 text-[17px] leading-tight">{plain(chosen.skill.text)}</p>
-              <p className="mt-0.5 text-[16px] leading-tight text-muted">
+              <div className="mt-0.5 flex min-h-[26px] flex-wrap items-center gap-x-3 text-[16px] leading-tight text-muted">
                 {state === "have" ? (
                   <span className="text-accent">Learned</span>
                 ) : (
                   <>
                     <span className={ori?.points !== undefined && ori.points >= cost! ? "text-accent" : ""}>{points(cost!)}</span>
-                    {needsOf(chosen.skill, tree, have).map(({ name, met }, i) => (
-                      <span key={name} className={met ? "" : "text-ink"}>
-                        {i ? ", " : " · needs "}
+                    {needsOf(chosen.skill, tree, have).map(({ id, name, met }, i) => (
+                      <span key={id} className={`flex items-center gap-1.5 ${met ? "" : "text-ink"}`}>
+                        {i === 0 && <span className="text-muted">needs</span>}
+                        <Icon
+                          art={art}
+                          texture={skillTextures[id] ?? moves[id]?.texture}
+                          glyph="light"
+                          letter={plain(name)}
+                          className="h-[26px] w-[26px] text-[17px]"
+                        />
                         {plain(name)}
                         {met && " ✓"}
                       </span>
                     ))}
                   </>
                 )}
-              </p>
+              </div>
             </div>
           </>
         ) : (
           <p className="w-full text-center text-muted">Tap a skill to see what it does and what it costs</p>
         )}
-      </div>
+      </Ground>
     </div>
   );
 }

@@ -13,6 +13,6 @@ test("learned, open or shut", () => {
 
 test("needs have names from the tree or from the moves, and strange ones are left out", () =>
   expect(needsOf(third, tree, have)).toEqual([
-    { name: "Skill 10", met: true },
-    { name: "Charge Flame", met: false },
+    { id: 10, name: "Skill 10", met: true },
+    { id: 2, name: "Charge Flame", met: false },
   ]));

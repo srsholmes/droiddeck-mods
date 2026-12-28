@@ -13,6 +13,8 @@ import { serve } from "../../../packages/cli/src/serve.ts";
 
 const dir = join(import.meta.dir, "..");
 const [out = join(dir, "dist/renders"), only = ""] = process.argv.slice(2);
+/** The page's own height on the Thor, or the whole panel's with HEIGHT=468. */
+const HEIGHT = Number(process.env.HEIGHT ?? 405);
 mkdirSync(out, { recursive: true });
 
 const [SKILLS, ORI] = ["nav button:nth-child(2)", "nav button:nth-child(3)"];
@@ -21,7 +23,7 @@ const TAPS: [string, string[]][] = [
   ["-light", ['[aria-label^="Spirit light"]']],
   ["-light-all", ['[aria-label^="Spirit light"]', "text=Show the rest"]],
   ["-skills", [SKILLS]],
-  ["-skill", [SKILLS, ".branch:nth-child(2) button:nth-child(8)"]],
+  ["-skill", [SKILLS, ".branch:nth-of-type(2) button:nth-of-type(8)"]],
   ["-ori", [ORI]],
   ["-move", [ORI, ".medal[aria-label]:nth-child(2)"]],
 ];
@@ -48,7 +50,7 @@ const browser = await chromium.launch({
 const queue = jobs
   .filter((j) => j.name.includes(only))
   .flatMap((j) => [
-    { ...j, suffix: "", width: 538, height: 468 },
+    { ...j, suffix: "", width: 538, height: HEIGHT },
     { ...j, suffix: "-portrait", width: 405, height: 538 },
   ]);
 async function work() {

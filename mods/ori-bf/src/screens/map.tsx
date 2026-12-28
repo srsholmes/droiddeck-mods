@@ -5,6 +5,7 @@ import { lightOf } from "../data/areas.ts";
 import { pickups } from "../data/kinds.ts";
 import { leftHere, readIcons, shown, withWells } from "../logic/icons.ts";
 import { plain } from "../logic/words.ts";
+import { Ground } from "../parts/forest.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { drawnRooms, paintedRooms, type Pins } from "../parts/map-canvas.ts";
 import { type MapControls, MapView } from "../parts/map-view.tsx";
@@ -99,50 +100,56 @@ export function MapScreen({ art, paintings, area, place, world, seen, icons, goa
           <p className="shade">{broken ? "This version's map can't be read" : "Waiting for the map"}</p>
         </div>
       )}
-      <footer className="foot">
-        {drawn && !following && (
-          <button type="button" aria-label="Back to Ori" onClick={() => controls.current?.follow()} className="emblem absolute -top-10 left-3 !opacity-100">
-            <Icon art={art} texture="worldMapPlayerMarker" glyph="ori" className="h-[34px] w-[34px]" />
-          </button>
-        )}
-        {now && (
-          <div className="mx-auto flex min-h-touch max-w-[440px] items-center justify-between gap-2 px-2">
-            <p className="shade">
-              <b className="font-extrabold">{now.many}</b> · {now.known === now.left ? "all on your map" : `${now.known || "none"} of ${now.left} on your map`}
-            </p>
-            {now.known < now.left && (
-              <button
-                type="button"
-                onClick={() => setChoice({ area, kind: now.kind, all: !all })}
-                className="shade flex min-h-touch items-center gap-2 px-2 font-extrabold text-accent"
-              >
-                <Icon art={art} glyph="eye" className="h-5 w-5" />
-                {all ? "Hide the rest" : "Show the rest"}
-              </button>
-            )}
-          </div>
-        )}
-        {left && left.length === 0 && <p className="name shade grid h-[60px] place-items-center text-accent">Nothing left here</p>}
-        {left && left.length > 0 && (
-          <div className={`flex justify-center pb-1 ${now ? "others" : ""}`}>
-            {left.map((l) => {
-              const { glyph, texture } = pickups.find((p) => p.kind === l.kind)!;
-              return (
+      <footer>
+        <Ground className="foot">
+          {drawn && !following && (
+            <button type="button" aria-label="Back to Ori" onClick={() => controls.current?.follow()} className="emblem absolute -top-20 left-3 !opacity-100">
+              <Icon art={art} texture="worldMapPlayerMarker" glyph="ori" className="h-[34px] w-[34px]" />
+            </button>
+          )}
+          {now && (
+            <div className="relative flex min-h-touch items-center justify-between gap-2 px-2">
+              <p className="shade">
+                <b className="font-extrabold">{now.many}</b> ·{" "}
+                {now.known === now.left ? "all on your map" : `${now.known || "none"} of ${now.left} on your map`}
+              </p>
+              {now.known < now.left && (
                 <button
-                  key={l.kind}
                   type="button"
-                  aria-label={`${l.many}: ${l.left} left`}
-                  aria-pressed={now?.kind === l.kind}
-                  onClick={() => setChoice(now?.kind === l.kind ? undefined : { area, kind: l.kind, all: false })}
-                  className="kind shade text-[20px] font-extrabold"
+                  onClick={() => setChoice({ area, kind: now.kind, all: !all })}
+                  className="shade flex min-h-touch items-center gap-2 px-2 font-extrabold text-accent"
                 >
-                  <Icon art={art} texture={texture} glyph={glyph} className="h-[32px] w-[32px]" />
-                  {l.left}
+                  <Icon art={art} glyph="eye" className="h-5 w-5" />
+                  {all ? "Hide the rest" : "Show the rest"}
                 </button>
-              );
-            })}
-          </div>
-        )}
+              )}
+            </div>
+          )}
+          {left && left.length === 0 && <p className="name relative grid h-[54px] place-items-center text-accent">Nothing left here</p>}
+          {left && left.length > 0 && (
+            <div className={`relative flex items-center ${now ? "others" : ""}`}>
+              <p className="w-[44px] shrink-0 pl-1 text-[16px] font-extrabold leading-[1.05] text-muted">Left here</p>
+              {pickups.map(({ kind, many, glyph, texture }) => {
+                // Every kind keeps its place, so that a glance finds it again.
+                const count = left.find((l) => l.kind === kind)?.left ?? 0;
+                return (
+                  <button
+                    key={kind}
+                    type="button"
+                    disabled={!count}
+                    aria-label={`${many}: ${count} left`}
+                    aria-pressed={now?.kind === kind}
+                    onClick={() => setChoice(now?.kind === kind ? undefined : { area, kind, all: false })}
+                    className={`kind text-[22px] font-extrabold ${count ? "" : "kind-none"}`}
+                  >
+                    <Icon art={art} texture={texture} glyph={glyph} className="h-[34px] w-[34px]" />
+                    {count}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </Ground>
       </footer>
     </>
   );

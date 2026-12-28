@@ -7,7 +7,7 @@ import { Icon } from "./icon.tsx";
 import { drawPins, drawRooms, type Pins, type Point, type Rooms } from "./map-canvas.ts";
 
 /** What lies over the map at each edge, so that nothing important is put under it. */
-const EDGE = { top: 48, right: 84, bottom: 100, left: 30 };
+const EDGE = { top: 48, right: 84, bottom: 128, left: 30 };
 
 export interface MapControls {
   follow(): void;

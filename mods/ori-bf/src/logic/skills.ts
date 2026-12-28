@@ -19,10 +19,10 @@ export const costOf = (skill: Skill, hard: boolean | undefined) => (hard ? skill
 export const points = (n: number) => `${n} ability ${n === 1 ? "point" : "points"}`;
 
 /** What a skill needs, by name, and whether Ori has it. Something without a name we know is left out. */
-export function needsOf(skill: Skill, tree: Tree, have: Have): { name: string; met: boolean }[] {
+export function needsOf(skill: Skill, tree: Tree, have: Have): { id: number; name: string; met: boolean }[] {
   const all = tree.lanes.flatMap((l) => l.skills);
   return skill.needs.flatMap((id) => {
     const name = all.find((s) => s.id === id)?.name ?? have?.moves.find((m) => m.id === id)?.name ?? moves[id]?.name;
-    return name ? { name, met: have?.abilities.includes(id) ?? false } : [];
+    return name ? { id, name, met: have?.abilities.includes(id) ?? false } : [];
   });
 }

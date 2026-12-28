@@ -1,7 +1,7 @@
 /* Where GRAND THEFT AUTO: SAN ANDREAS - THE DEFINITIVE EDITION keeps what the page shows. The code patterns and
  * layouts are from mpgtasan (Karimov-Akbar and contributors, MIT; see NOTICES.md). Each pattern was checked against
  * SanAndreas.exe 1.0.113.21181 (Steam build 16391096): exactly one hit. The layouts are checked by reading that
- * program, not yet in the running game; docs/plan.md says which. */
+ * program, not yet in the running game. */
 #include "gta_de.h"
 
 static const char *const WATCH[] = { "PlayGTASanAndreas.exe", "Rockstar-Games-Launcher.exe", "Launcher.exe", "LauncherPatcher.exe", "-RockstarService.exe",

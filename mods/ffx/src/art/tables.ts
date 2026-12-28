@@ -96,12 +96,15 @@ export function readTables(files: TableFiles): Tables {
   };
 }
 
+/** The helper sends the game's apostrophe straight, readText makes it curly. */
+const plain = (s: string) => s.replaceAll("’", "'");
+
 /**
  * The row for an enemy met in battle. Names repeat, so health decides; without a match nothing is said about it.
  * Some rows share both (two kinds of Warrior Monk): when their advice differs, none is given rather than the wrong one.
  */
 export function findFiend(tables: Tables | undefined, name: string | undefined, maxHp: number): Fiend | undefined {
-  const same = tables?.fiends.filter((f) => name && f.name === name) ?? [];
+  const same = tables?.fiends.filter((f) => name && plain(f.name) === plain(name)) ?? [];
   const alike = same.filter((f) => f.maxHp === maxHp);
   const first = alike[0] ?? (same.length === 1 ? same[0] : undefined);
   const told = new Set(alike.flatMap((f) => f.advice ?? []));

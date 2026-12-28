@@ -113,6 +113,13 @@ const tables = readTables({
         ] as [number, string][],
         bytes: [hp(60)],
       })),
+      {
+        texts: [
+          [0, "Mi'ihen Fang"],
+          [12, "Bites."],
+        ],
+        bytes: [hp(120)],
+      },
     ]),
   ],
   treasure: rows([0, 5, 0, 0], [2, 1, 0, 0x20], [2, 3, 0, 0x20], [5, 1, 1, 0], [10, 1, 0, 0xa0], [0, 0, 0, 0]),
@@ -139,6 +146,11 @@ test("a fiend is known by name and health, and an empty text is none", () => {
   expect(findFiend(tables, "Moth", 8)).toMatchObject({ id: 2 });
   expect(findFiend(tables, "Moth", 8)?.advice).toBeUndefined();
   expect(findFiend(undefined, "Moth", 7)).toBeUndefined();
+});
+
+test("an apostrophe is the same one on both sides: the helper sends it straight, our texts have it curly", () => {
+  expect(findFiend(tables, "Mi'ihen Fang", 120)?.advice).toBe("Bites.");
+  expect(findFiend(tables, "Mi’ihen Fang", 120)?.advice).toBe("Bites.");
 });
 
 test("rows with the same name and health that disagree give no advice; one that is only silent does not count", () => {

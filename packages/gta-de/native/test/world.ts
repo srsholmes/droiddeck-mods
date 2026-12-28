@@ -40,12 +40,22 @@ export function readTable(file: string): Table {
 export function program(t: Table, times: Record<string, number> = {}): Buffer {
   const text = Buffer.alloc(0x20000, 0xcc);
   let p = 0x100;
-  for (const [field, { code, disp, end, at }] of Object.entries(t.place))
+  // a place whose code is part of another's is written there: two values can hang on the same code
+  const put: { code: string; at: number }[] = [];
+  for (const [field, { code, disp, end, at }] of Object.entries(t.place).sort(([, a], [, b]) => b.code.length - a.code.length)) {
+    const within = field in times ? undefined : put.find((w) => w.code.includes(code));
+    if (within) {
+      const q = within.at + within.code.slice(0, within.code.indexOf(code)).length / 3;
+      text.writeInt32LE(at - (0x1000 + q + end), q + disp);
+      continue;
+    }
     for (let n = times[field] ?? 1; n--; p += 0x101) {
       const bytes = code.split(" ").map((b) => (b.startsWith("?") ? 0x11 : parseInt(b, 16)));
       text.set(bytes, p);
       text.writeInt32LE(at - (0x1000 + p + end), p + disp);
+      put.push({ code, at: p });
     }
+  }
   const head = Buffer.alloc(0x400);
   head.write("MZ");
   head.writeUInt32LE(0x80, 0x3c);

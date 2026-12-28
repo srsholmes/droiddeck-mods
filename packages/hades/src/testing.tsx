@@ -17,8 +17,9 @@ export function testHints(game: Game, fixtures: string): void {
     .filter((f) => !f.startsWith("hints-"))
     .map((f) => f.replace(".jsonl", ""));
 
-  /** Every start is a new page with hints off: vitest has no storage. The text leaves out the switch, which has to say what it adds. */
+  /** Every start is a new page with hints off, also where the test has storage. The text leaves out the switch, which has to say what it adds. */
   const play = (name: string) => {
+    globalThis.localStorage?.clear();
     let say = (_: string) => {};
     let status = (_: BridgeStatus) => {};
     window.droiddeck = {

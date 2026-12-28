@@ -34,11 +34,18 @@ test("all 45 caches have a chapter", () => {
 
 test("the nearest cache you have not found, on this map only", () => {
   const barn = CACHES.find((c) => c.id === "REDBARN")!;
-  const at: [number, number, number] = [barn.at[0] + 1000, barn.at[1], barn.at[2] - 200];
+  const at: [number, number, number] = [barn.at[0] + 1000, barn.at[1], barn.at[2] - 200 + 64];
   expect(nearest("d1_canals_06", at, new Set())).toEqual({ id: "REDBARN", metres: 19, level: "above" });
   expect(nearest("d1_canals_06", at, new Set(["REDBARN"]))?.id).not.toBe("REDBARN");
   expect(nearest("d1_canals_11", at, new Set())).toBeUndefined();
   expect(nearest("d1_canals_06", undefined, new Set())).toBeUndefined();
+});
+
+test("one floor up is above, one floor down is below, and the same floor is level", () => {
+  const barn = CACHES.find((c) => c.id === "REDBARN")!;
+  // The game prints where the eyes are: 64 units over the feet.
+  const standing = (floor: number) => nearest("d1_canals_06", [barn.at[0], barn.at[1], barn.at[2] + floor + 64], new Set())?.level;
+  expect([standing(-128), standing(0), standing(128)]).toEqual(["above", "level", "below"]);
 });
 
 test("the tick to undo is your last one here that the game has not listed itself", () => {

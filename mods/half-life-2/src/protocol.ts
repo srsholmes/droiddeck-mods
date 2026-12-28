@@ -45,7 +45,7 @@ export const protocol = defineProtocol({
     place: v.object({
       /** Map name, for example "d1_canals_06". */
       map: v.string(),
-      /** Position in game units; 1 unit is about 1.9 cm. */
+      /** Where your eyes are, not your feet, in game units; 1 unit is about 1.9 cm. */
       at: v.optional(v.tuple([v.number(), v.number(), v.number()])),
     }),
     /** Lambda caches in the game's own achievement file. It is written late, normally at the next area. */

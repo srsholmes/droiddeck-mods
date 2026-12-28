@@ -98,7 +98,14 @@ function judgePom(game: Pick<Game, "slots">, build: Build, goal: Goal | undefine
 export function judgeOffer(game: Pick<Game, "slots">, build: Build, goal: Goal | undefined, offer: Offer): Verdict[] {
   const scored = offer.options.map((o): Scored => {
     if (offer.kind === "pom") return judgePom(game, build, goal, o);
-    if (offer.kind === "chaos") return { id: o.id, score: 0, tone: "plain", text: o.curseName ? `First: ${o.curseName}` : "A curse comes first", best: false };
+    if (offer.kind === "chaos")
+      return {
+        id: o.id,
+        score: 0,
+        tone: "plain",
+        text: (o.curseText ?? o.curseName) ? `First: ${o.curseText ?? o.curseName}` : "A curse comes first",
+        best: false,
+      };
     // Hammers and hexes have no rules we can read, so the page says nothing it cannot back up.
     if (!build.rules.traits[o.id])
       return { id: o.id, score: 0, tone: "plain", text: o.blocked ? "Cannot be chosen" : o.replaces ? `Replaces ${build.name(o.replaces)}` : "", best: false };

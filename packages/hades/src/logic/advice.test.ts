@@ -147,6 +147,9 @@ test("offer: poms and chaos", () => {
     best: true,
   });
   expect(judgeOffer(game, b, undefined, offer([{ id: "x", curseName: "Slow" }], { kind: "chaos" }))[0]!.text).toBe("First: Slow");
+  expect(judgeOffer(game, b, undefined, offer([{ id: "x", curseName: "Slow", curseText: "You move 40% slower" }], { kind: "chaos" }))[0]!.text).toBe(
+    "First: You move 40% slower",
+  );
 });
 
 const exit = (e: Partial<Exit>): Exit => ({ id: "1", hidden: false, elite: false, also: [], ...e });
@@ -170,6 +173,19 @@ test("doors: one door is no choice, and a reward we do not know keeps the game's
     "Shiny",
     "Reward",
   ]);
+});
+
+test("doors: a reward says what it is for, but a hard fight or a combo comes first", () => {
+  const b = build(["WaveCast"], { weapon: "Staff" });
+  const text = (e: Partial<Exit>) => judgeDoors(b, chooseGoal(game, b), { exits: [exit(e)] })[0]!.text;
+  expect(text({ reward: "LockKeyDrop", name: "Keys" })).toBe("Opens weapons and Mirror talents");
+  expect(text({ reward: "LockKeyDrop", name: "Keys", kind: "miniboss" })).toBe("Tough fight");
+  expect(text({ reward: "LockKeyDrop", name: "Keys", kind: "challenge" })).toBe("Challenge");
+  expect(text({ reward: "TrialUpgrade", god: "Chaos", kind: "chaos" })).toBe("Costs health. A curse first, then a boon");
+  expect(text({ reward: "Devotion", god: "Hera", also: [{ god: "Hestia" }] })).toBe("Pick one, the other attacks");
+  expect(text({ reward: "Devotion", god: "Hera", also: [{ god: "Zeus" }] })).toBe("Can finish Storm");
+  expect(text({ kind: "story" })).toBe("They may have something for you");
+  expect(text({ kind: "miniboss" })).toBeUndefined(); // it is the title already
 });
 
 test("next boss: only the one the game names, so an unmet boss is never given away", () => {

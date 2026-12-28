@@ -27,7 +27,9 @@ export function DoorsScreen({ doors }: { doors: Doors }) {
   );
 }
 
-const rewardPicture = (art: Art, r: Partial<Exit>) => (r.kind === "story" ? art.plan.rewards.Story : art.plan.rewards[r.reward ?? ""]);
+/** Doors without a reward that have a picture of their own. */
+const PLACES: Record<string, string | undefined> = { story: "Story", rest: "Rest" };
+const rewardPicture = (art: Art, r: Partial<Exit>) => art.plan.rewards[r.reward ?? PLACES[r.kind ?? ""] ?? ""];
 
 interface Door {
   exit: Exit;

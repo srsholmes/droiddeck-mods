@@ -9,15 +9,19 @@ import type { Settings } from "../parts/settings.ts";
 import { BattleScreen } from "./battle.tsx";
 import { MapScreen } from "./map.tsx";
 
-const now = vi.hoisted(() => ({ settings: {} as object }));
+const now = vi.hoisted(() => ({ settings: {} as object, tables: undefined as object | undefined }));
 vi.mock("../parts/settings.ts", () => ({ useSettings: () => now.settings, change: () => {} }));
-vi.mock("../parts/art.tsx", () => ({ Painting: () => null, Pic: () => null, usePicture: () => undefined, useTables: () => undefined }));
+vi.mock("../parts/art.tsx", () => ({ Painting: () => null, Pic: () => null, usePicture: () => undefined, useTables: () => now.tables }));
 vi.mock("@mods/ui", async (real) => ({ ...(await real<object>()), useSize: () => ({ width: 468, height: 280 }) }));
 
 const as = (settings: Settings) => (now.settings = settings);
 const off: Settings = { hints: false, weakness: "always", ahead: true }; // what an older version may have stored must not matter
 const on: Settings = { hints: true, weakness: "always", ahead: false };
-beforeEach(() => void as(off));
+const fiend = { id: 1, name: "Blue Element", maxHp: 1500, advice: "Long Scan text." };
+beforeEach(() => {
+  as(off);
+  now.tables = { fiends: [{ ...fiend, sensor: "Short text." }], prize: () => undefined };
+});
 
 type Sent = Record<string, any>;
 const topics = (fixture: string): Sent =>
@@ -51,6 +55,22 @@ test("without Hints, Scan and Sensor still show what they show in the game, but 
     expect(told).toMatch(/1,500.*Weak to Thunder/);
     expect(told).not.toMatch(/Thundara/);
   }
+});
+
+test("Sensor has its own text, and tells nothing of an enemy that is immune to it or not in the tables", () => {
+  const sensor = (b: Sent) => (b.sensor = true);
+  const scan = (b: Sent) => b.enemies.forEach((e: Sent) => (e.scanned = true));
+  expect(words(battle("battle", sensor))).toMatch(/Weak to Thunder.*Short text/);
+  expect(words(battle("battle", sensor))).not.toContain("Long Scan text");
+  expect(words(battle("battle", scan))).toContain("Long Scan text");
+  for (const tables of [{ fiends: [fiend] }, { fiends: [] }, undefined])
+    for (const settings of [off, { ...on, weakness: "scan" } as Settings]) {
+      now.tables = tables;
+      as(settings);
+      expect(words(battle("battle", sensor))).toContain("Sensor shows nothing here");
+      expect(words(battle("battle", sensor))).not.toMatch(/1,500|Weak|Absorbs|Health|Long Scan|Thundara/);
+      expect(words(battle("battle", scan))).toMatch(/1,500.*Weak to Thunder/);
+    }
 });
 
 test("the map keeps the game's goal and what was taken; Hints add the rest", () => {

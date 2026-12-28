@@ -27,7 +27,7 @@ export function SettingsScreen() {
           <>
             <Choice
               title="Weaknesses in battle"
-              text={weakness === "always" ? "Health and weakness are shown straight away." : "Shown once you cast Scan or have Sensor, as in the game."}
+              text={weakness === "always" ? "Health and weakness are shown straight away." : "Shown once you cast Scan or have Sensor, if it works on it."}
             >
               <Option on={weakness === "always"} onClick={() => change({ weakness: "always" })}>
                 Straight away

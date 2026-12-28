@@ -70,11 +70,12 @@ test("a weakness that is absorbed or nulled is none", () => {
   expect(weakTo(enemy(0, { weak: ["fire", "ice", "holy"], absorbs: ["ice"], immune: ["holy"] }))).toEqual(["fire"]);
 });
 
-test("the weakness may be told always, or after Scan or with Sensor", () => {
-  expect(mayTell(battle(), enemy(0), "always")).toBe(true);
-  expect(mayTell(battle(), enemy(0), "scan")).toBe(false);
-  expect(mayTell(battle(), enemy(0, { scanned: true }), "scan")).toBe(true);
-  expect(mayTell(battle({ sensor: true }), enemy(0), "scan")).toBe(true);
+test("the weakness may be told always, or after Scan, or with Sensor unless the enemy is immune to it", () => {
+  expect(mayTell(battle(), enemy(0), "always", false)).toBe(true);
+  expect(mayTell(battle(), enemy(0), "scan", true)).toBe(false);
+  expect(mayTell(battle(), enemy(0, { scanned: true }), "scan", false)).toBe(true);
+  expect(mayTell(battle({ sensor: true }), enemy(0), "scan", true)).toBe(true);
+  expect(mayTell(battle({ sensor: true }), enemy(0), "scan", false)).toBe(false);
 });
 
 test("turns in words", () => {

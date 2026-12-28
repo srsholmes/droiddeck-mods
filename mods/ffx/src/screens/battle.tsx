@@ -41,7 +41,10 @@ export function BattleScreen({ battle: sent, party, room, fight }: Props) {
   const enemy = pickTarget(battle, tapped);
   const fiend = enemy && findFiend(tables, enemy.name, enemy.maxHp);
   const over = !enemy && fight.met.length > 0;
-  const told = enemy !== undefined && mayTell(battle, enemy, hints ? weakness : "scan");
+  const when = hints ? weakness : "scan";
+  const told = enemy !== undefined && mayTell(battle, enemy, when, fiend?.sensor !== undefined);
+  // Scan has a longer text than Sensor.
+  const advice = told ? (when === "always" || enemy.scanned ? fiend?.advice : fiend?.sensor) : undefined;
   const answer = hints && enemy && told ? whoCanHit(battle, enemy, party) : undefined;
   return (
     <main className="absolute inset-0 flex">
@@ -59,15 +62,15 @@ export function BattleScreen({ battle: sent, party, room, fight }: Props) {
                 className="absolute -top-1 right-0 max-h-[205px] w-[46%] max-w-[190px] object-contain object-top brightness-110 drop-shadow-[0_12px_16px_#000c]"
               />
             )}
-            <Target enemy={enemy} letter={letterOf(enemy.slot, fight)} told={told} />
+            <Target enemy={enemy} letter={letterOf(enemy.slot, fight)} told={told} sensor={battle.sensor} />
             {!hints && !told && <HintsOff className="relative mt-1 px-1" />}
           </div>
           {answer && <Hit answer={answer} weak={weakTo(enemy)} />}
           {!hints && <Members party={battle.party} />}
-          {told && fiend?.advice && (
+          {advice && (
             <Panel n={5} className="flex max-h-[170px] min-h-[72px] flex-col px-2.5 pb-1 pt-2">
               <Tag kind="game" />
-              <p className="scroll fades say mt-0.5 min-h-0 text-[17px] leading-[21px]">{fiend.advice}</p>
+              <p className="scroll fades say mt-0.5 min-h-0 text-[17px] leading-[21px]">{advice}</p>
             </Panel>
           )}
         </section>
@@ -78,7 +81,7 @@ export function BattleScreen({ battle: sent, party, room, fight }: Props) {
   );
 }
 
-function Target({ enemy, letter, told }: { enemy: Enemy; letter: string | undefined; told: boolean }) {
+function Target({ enemy, letter, told, sensor }: { enemy: Enemy; letter: string | undefined; told: boolean; sensor: boolean }) {
   const weak = weakTo(enemy);
   const list = (elements: Element[]) => elements.map((e) => ELEMENT_NAMES[e]).join(", ");
   const others = [
@@ -92,7 +95,7 @@ function Target({ enemy, letter, told }: { enemy: Enemy; letter: string | undefi
         {enemy.name ?? "Enemy"} {letter && <span className="text-accent">{letter}</span>}
       </h1>
       {!told ? (
-        <p className="mt-2 max-w-[200px] pl-1 text-muted">Scan or Sensor shows more here.</p>
+        <p className="mt-2 max-w-[200px] pl-1 text-muted">{sensor ? "Sensor shows nothing here." : "Scan or Sensor shows more here."}</p>
       ) : (
         <>
           <div className="mt-1 w-[150px] pl-1.5">

@@ -41,6 +41,8 @@ export interface Fiend {
   maxHp: number;
   /** What Scan says, or Sensor where Scan has nothing. */
   advice?: string;
+  /** What Sensor alone says. Missing for the immune and where the table has nothing; "" when rows alike differ. */
+  sensor?: string;
 }
 export interface Prize {
   text: string;
@@ -68,8 +70,9 @@ export function readTables(files: TableFiles): Tables {
   const items = table(files.item);
   const keys = table(files.key);
   const fiends = files.monsters.flatMap(table).map((row): Fiend => {
-    const advice = [row.text(12), row.text(4)].find((s) => !NOTHING.test(s));
-    return { id: row.id, name: row.text(0), maxHp: row.u32(20), ...(advice && { advice }) };
+    const [scan, sensor] = [row.text(12), row.text(4)].map((s) => (NOTHING.test(s) ? undefined : s));
+    const advice = scan ?? sensor;
+    return { id: row.id, name: row.text(0), maxHp: row.u32(20), ...(advice && { advice }), ...(sensor && { sensor }) };
   });
   return {
     fiends,
@@ -107,8 +110,14 @@ export function findFiend(tables: Tables | undefined, name: string | undefined, 
   const same = tables?.fiends.filter((f) => name && plain(f.name) === plain(name)) ?? [];
   const alike = same.filter((f) => f.maxHp === maxHp);
   const first = alike[0] ?? (same.length === 1 ? same[0] : undefined);
+  if (!first || alike.length < 2) return first;
   const told = new Set(alike.flatMap((f) => f.advice ?? []));
-  if (!first || !told.size) return first;
-  const { advice: _, ...rest } = first;
-  return told.size === 1 ? { ...rest, advice: [...told][0]! } : rest;
+  const sensed = new Set(alike.map((f) => f.sensor));
+  const { advice: _, sensor: __, ...rest } = first;
+  return {
+    ...rest,
+    ...(told.size === 1 && { advice: [...told][0]! }),
+    // One of them may be immune: then Sensor is not known to work.
+    ...(!sensed.has(undefined) && { sensor: sensed.size === 1 ? first.sensor! : "" }),
+  };
 }

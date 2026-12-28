@@ -14,7 +14,7 @@ The fight is shown with **Hints** on.
 
 ## What it shows
 
-- **Battle:** the turn order, your party's HP and MP, and after Scan or with Sensor the target's health, weaknesses and the game's own Scan text.
+- **Battle:** the turn order, your party's HP and MP, and after Scan or with Sensor the target's health, weaknesses and the game's own text for it. Many enemies are immune to Sensor; of those it shows nothing.
 - **Map:** the paths of the game's own small map, you, the goal, save spheres and exits it marks, and the chests you have opened.
 - **Setup:** which parts work, and why one doesn't.
 - **Settings:** the Hints switch.

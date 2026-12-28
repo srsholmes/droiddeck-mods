@@ -101,6 +101,7 @@ const tables = readTables({
       ...["Has a rifle.", "Has a torch."].map((s) => ({
         texts: [
           [0, "Guard"],
+          [4, "-"],
           [12, s],
         ] as [number, string][],
         bytes: [hp(300)],
@@ -156,6 +157,14 @@ test("an apostrophe is the same one on both sides: the helper sends it straight,
 test("rows with the same name and health that disagree give no advice; one that is only silent does not count", () => {
   expect(findFiend(tables, "Guard", 300)).toEqual({ id: 3, name: "Guard", maxHp: 300 });
   expect(findFiend(tables, "Bird", 60)).toEqual({ id: 5, name: "Bird", maxHp: 60, advice: "Flies." });
+});
+
+test("Sensor's text is kept apart, and is missing where it says nothing", () => {
+  expect(findFiend(tables, "Slug", 900)?.sensor).toBe("Big.");
+  expect(findFiend(tables, "Moth", 8)?.sensor).toBeUndefined();
+  const row = (name: string, sensor?: string) => ({ id: 1, name, maxHp: 9, ...(sensor && { sensor }) });
+  const alike = (a?: string, b?: string) => findFiend({ fiends: [row("Imp", a), row("Imp", b)], prize: () => undefined }, "Imp", 9)?.sensor;
+  expect([alike("A", "A"), alike("A", "B"), alike("A")]).toEqual(["A", "", undefined]);
 });
 
 test("the font has every letter, and a traced one keeps its hole", () => {

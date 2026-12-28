@@ -19,8 +19,9 @@ export function pickTarget(battle: Battle, tapped?: number): Enemy | undefined {
   return at(battle.aim) ?? at(tapped) ?? at(next?.slot) ?? [...up].sort((a, b) => b.maxHp - a.maxHp)[0];
 }
 
-/** Whether the page may tell what an enemy is weak to. */
-export const mayTell = (battle: Battle, enemy: Enemy, when: "always" | "scan") => when === "always" || enemy.scanned || battle.sensor;
+/** Whether the page may tell what an enemy is weak to. `senses`: the game has something for Sensor to say about it; many are immune. */
+export const mayTell = (battle: Battle, enemy: Enemy, when: "always" | "scan", senses: boolean) =>
+  when === "always" || enemy.scanned || (battle.sensor && senses);
 
 /** Nul'd or absorbed beats weak: both bits can be set by gear or the script. */
 export const weakTo = (e: Enemy): Element[] => e.weak.filter((x) => !e.absorbs.includes(x) && !e.immune.includes(x));

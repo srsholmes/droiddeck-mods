@@ -1,6 +1,6 @@
-import { LinkGate, Notice } from "@mods/ui";
+import { LinkGate } from "@mods/ui";
 import { useState } from "react";
-import { ArtProvider } from "./art.tsx";
+import { ArtProvider } from "./parts/art.tsx";
 import { useLink, useTopic } from "./companion.ts";
 import { planDoors } from "./logic/doors.ts";
 import { Backdrop } from "./parts/backdrop.tsx";
@@ -20,10 +20,13 @@ const SHADE: Record<Tab, string> = {
 /** Picks the screen. Screens themselves live in src/screens, one file each. */
 export function App() {
   const link = useLink();
-  if (link === "waiting")
-    return <Notice title="Waiting for Dead Cells" text="The first start with the companion takes about a minute, later ones half that." />;
   return (
-    <LinkGate link={link} game="Dead Cells">
+    <LinkGate
+      link={link}
+      game="Dead Cells"
+      start="Start the game from DroidDeck. The first start with the companion takes about a minute, later ones half that."
+      log="coremod/dead-cells-companion.log"
+    >
       <ArtProvider>
         <Companion />
       </ArtProvider>

@@ -1,6 +1,5 @@
 import type { TopicData } from "@mods/kit";
-import { fraction } from "@mods/ui";
-import { clock } from "../logic/time.ts";
+import { clock, fraction } from "@mods/ui";
 import type { DoorPlan } from "../logic/doors.ts";
 import { Purse, Slot, Sprite } from "../parts/pieces.tsx";
 import type { protocol } from "../protocol.ts";

@@ -2,19 +2,12 @@ import { expect, test } from "vitest";
 import { planDoors, type Door } from "./doors.ts";
 import { linkSide, mapView } from "./map-view.ts";
 import { roomMark } from "./rooms.ts";
-import { clock } from "./time.ts";
 
 const doors: Door[] = [
   { name: "Ramparts", at: 480, when: "next" },
   { name: "Ossuary", at: 480, when: "next" },
   { name: "Stilt Village", at: 900, when: "later" },
 ];
-
-test("clock", () => {
-  expect(clock(346)).toBe("5:46");
-  expect(clock(4505)).toBe("75:05");
-  expect(clock(0)).toBe("0:00");
-});
 
 test("doors with the same limit are one goal", () => {
   const plan = planDoors(doors, 346);

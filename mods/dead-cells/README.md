@@ -1,17 +1,57 @@
 # Dead Cells
 
-Bottom-screen companion for Dead Cells (Steam 588650) in DroidDeck on the AYN Thor.
+Your run, a map that fills in as you explore, and the timed doors you can still make, on the bottom screen.
+
+**Status: 0.1.3 ran on the Thor on 28 December 2026** with game version 35, at 60 fps. 0.1.5 has new code for the link and has only been checked on a Mac. Not tried yet: a boss, death, curse, mutations, and sessions longer than a few minutes. What to check: [docs/device-test.md](docs/device-test.md).
+
+## What it shows
 
 - **Run**: health, stats, gear, gold, cells, flask and time.
 - **Map**: rooms appear as you enter them, with dashed ends where you have not been.
 - **Doors**: how long each timed door still stays open. It names doors you have not found yet, because by then it can be too late.
 
-Tested on the Thor on 28 December 2026 (0.1.3) with game version 35, at 60 fps. 0.1.4 has only been checked on a Mac.
+It only reads the game. It never changes a run or a save.
 
 **Know before you turn it on**
 
 - Steam achievements are off while it is on: the mod loader (DCCM) disables them. They count again once it is off.
 - The game uses about 3 GB of memory instead of 1 GB, and the first start takes about a minute.
-- It only reads the game. It never changes a run or a save.
 
-Install, check and undo: [docs/device-test.md](docs/device-test.md). Building the game side: [game-src/README.md](game-src/README.md).
+## Screenshots
+
+<!-- Taken on the Thor with the game running, no account names in them:
+![Health, gear and the next timed door](docs/screenshots/run.png)
+![The rooms you have entered in this level](docs/screenshots/map.png)
+![How long the next timed door stays open](docs/screenshots/doors.png)
+-->
+
+## Needs
+
+- DroidDeck on a handheld with two screens, such as the AYN Thor.
+- The Steam version of Dead Cells (588650). Made for game version 35; another one still runs, and the page says it is not tested.
+- A connection the first time: DroidDeck downloads the mod loader and .NET.
+- Empty Steam launch options for the game.
+
+## Install
+
+1. Back up your save. DroidDeck's "Export saves" does not find this game's save: [docs/device-test.md](docs/device-test.md), step 1, says which folder to copy.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- dead-cells
+   ```
+
+   No terminal? Download [dead-cells.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/dead-cells.ddcompanion) on the handheld.
+
+3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Dead Cells.
+4. Start the game and a run. The first start takes about a minute.
+
+To update, do steps 2 and 3 again.
+
+## Undo
+
+Turn the companion off in DroidDeck. That removes what it installed and starts the normal game again. The loader leaves the `coremod` folder in the game's folder, with caches, logs and the art copied from your game, and may leave a `.modded.json` file next to the save. The game ignores both; you can delete them.
+
+## Working on it
+
+`bun run check` here after every change, `bun run pack` for the package. Building and testing the game side, and what that needs: [game-src/README.md](game-src/README.md). Plan: [docs/plan.md](docs/plan.md). Licences: [NOTICES.md](NOTICES.md).

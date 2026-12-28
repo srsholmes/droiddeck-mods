@@ -1,6 +1,7 @@
 import type { TopicData } from "@mods/kit";
-import { useLayoutEffect, useRef, useState } from "react";
-import { useArt } from "../art.tsx";
+import { useSize } from "@mods/ui";
+import { useRef, useState } from "react";
+import { useArt } from "../parts/art.tsx";
 import { linkSide, mapView, type View } from "../logic/map-view.ts";
 import { roomMark } from "../logic/rooms.ts";
 import { Purse } from "../parts/pieces.tsx";
@@ -27,16 +28,8 @@ export function MapScreen({ run, map, here }: { run: Run; map: LevelMap | undefi
 
 function Rooms({ map, here }: { map: LevelMap; here: Here | undefined }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [box, setBox] = useState<{ width: number; height: number }>();
+  const box = useSize(ref);
   const [mode, setMode] = useState<"near" | "all">("near");
-  useLayoutEffect(() => {
-    const el = ref.current!;
-    const measure = () => setBox({ width: el.clientWidth, height: el.clientHeight });
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
   const near = box && mapView(map.rooms, here, box, "near");
   const view = box && mode === "all" ? mapView(map.rooms, here, box, "all") : near;
   return (

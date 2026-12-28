@@ -1,4 +1,4 @@
-import { useArt } from "../art.tsx";
+import { useArt } from "./art.tsx";
 
 /** The biome's loading screen behind everything, dimmed so text stays readable. The picture fills only part of its file: 636 x 180 of 1024 x 256. */
 export function Backdrop({ id, shade }: { id: string | undefined; shade: string }) {

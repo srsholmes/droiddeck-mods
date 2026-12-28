@@ -1,6 +1,5 @@
-import { fraction } from "@mods/ui";
+import { clock, fraction } from "@mods/ui";
 import type { DoorGroup, DoorPlan } from "../logic/doors.ts";
-import { clock } from "../logic/time.ts";
 import { Sprite } from "../parts/pieces.tsx";
 import type { Run } from "./run.tsx";
 

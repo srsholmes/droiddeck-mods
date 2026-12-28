@@ -1,4 +1,4 @@
-import { useArt } from "../art.tsx";
+import { useArt } from "./art.tsx";
 
 /** A picture from the game at a whole-number-ish size, or nothing without art. */
 export function Sprite({ name, width }: { name: string; width: number }) {

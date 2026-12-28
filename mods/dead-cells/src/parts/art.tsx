@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { useGameFile, useTopic } from "./companion.ts";
+import { useGameFile, useTopic } from "../companion.ts";
 
 export interface Art {
   /** Cut out of ui.png. Undefined without art. */

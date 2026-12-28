@@ -56,7 +56,7 @@ function Health({ run }: { run: Run }) {
           {run.life} / {run.maxLife}
         </p>
       </div>
-      {run.flask && (
+      {!!run.flask?.max && (
         <p className="outlined flex-none text-xl tabular-nums">
           <span className="copper text-base">Flask </span>
           {run.flask.left}/{run.flask.max}

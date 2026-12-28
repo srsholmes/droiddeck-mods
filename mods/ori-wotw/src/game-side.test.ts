@@ -6,6 +6,7 @@ import { checkBuilt, checkVersion } from "@mods/cli/testing";
 import { parseLine } from "@mods/kit";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { decodeRows, readPack } from "./art/pack.ts";
+import { ofThisSave } from "./logic/save.ts";
 import { gaveUp } from "./logic/words.ts";
 import { protocol } from "./protocol.ts";
 
@@ -64,14 +65,15 @@ describe("reader.c speaks the protocol", () => {
     expect(stages).toEqual([4]);
     expect(missing).toEqual([]);
     expect(rejected).toEqual([]);
-    expect(last.place).toEqual({ doing: "play", area: 1, x: 4, y: -3 });
+    expect(last.place).toEqual({ doing: "play", save: 0, area: 1, x: 4, y: -3 });
     expect(last.outline.rooms).toEqual([
       [0, 0, 100, 0, 100, -56, 0, -50],
       [100, 0, 200, 0, 200, -50, 100, -56],
       [0, 0, 100, 0, 100, -56],
     ]);
-    expect(last.rooms).toEqual({ area: 1, seen: "210" }); // found by the rooms' own numbers, not by their order
+    expect(last.rooms).toEqual({ save: 0, area: 1, seen: "210" }); // found by the rooms' own numbers, not by their order
     expect(last.ori).toEqual({
+      save: 0,
       light: 1250,
       ore: 6,
       keys: 2,
@@ -107,8 +109,8 @@ describe("reader.c speaks the protocol", () => {
 
   test("before and between", () => {
     expect(play("menu")).toMatchObject({ stages: [3], last: { place: { doing: "menu" } } });
-    expect(play("loading").last).toEqual({ place: { doing: "loading" } });
-    expect(play("scene").last).toEqual({ place: { doing: "scene" } });
+    expect(play("loading").last).toEqual({ place: { doing: "loading", save: 0 } });
+    expect(play("scene").last).toEqual({ place: { doing: "scene", save: 0 } });
   });
 
   test("walking into another area never mixes the two", () => {
@@ -116,13 +118,28 @@ describe("reader.c speaks the protocol", () => {
     expect(last.place.area).toBe(4);
     expect(last.icons).toMatchObject({ area: 4 });
     expect(last.icons.list).toHaveLength(5);
-    expect(last.rooms).toEqual({ area: 4, seen: "000" });
+    expect(last.rooms).toEqual({ save: 0, area: 4, seen: "000" });
     for (const m of messages.filter((m) => m.topic === "icons")) expect(m.data.list).toHaveLength(m.data.area === 4 ? 5 : 30);
+  });
+
+  test("after the title screen nothing of the save before counts, and all of it is sent again", () => {
+    const { messages, last } = play("othersave");
+    const title = messages.findIndex((m) => m.data.doing === "menu");
+    const at = messages[title]!.data;
+    const [old, fresh] = [messages.slice(0, title), messages.slice(title)];
+    for (const topic of ["rooms", "icons", "ori", "quests"]) {
+      const before = old.filter((m) => m.topic === topic);
+      const after = fresh.filter((m) => m.topic === topic);
+      expect(before.map((m) => ofThisSave(m.data, at)).filter(Boolean)).toEqual([]);
+      expect(after.length).toBeGreaterThan(0);
+      for (const m of after) expect(ofThisSave(m.data, last.place)).toBe(m.data);
+    }
+    expect(last.rooms).toMatchObject({ area: 1, seen: "000" });
   });
 
   test("values out of range are left out and named for the log", () => {
     const { last, rejected } = play("odd");
-    expect(last.place).toEqual({ doing: "play" });
+    expect(last.place).toEqual({ doing: "play", save: 0 });
     expect(last.ori).not.toHaveProperty("ore");
     expect(last.ori).not.toHaveProperty("buttons"); // one that cannot be right: "nothing on it" would be a guess
     expect(last.ori.shards).toEqual([
@@ -135,7 +152,7 @@ describe("reader.c speaks the protocol", () => {
   test("names this version does not have cost only their own detail, and unreadable secrets count as secret", () => {
     const { last, missing } = play("renamed");
     expect(missing).toEqual(["icons: IsSecret", "ori: m_ore", "place: m_prevPosition", "quests: QuestsController"]);
-    expect(last.place).toEqual({ doing: "play", area: 1 });
+    expect(last.place).toEqual({ doing: "play", save: 0, area: 1 });
     expect(last.ori).not.toHaveProperty("ore");
     expect(last.icons.list.every((i: number[]) => i[3]! & 2)).toBe(true);
   });

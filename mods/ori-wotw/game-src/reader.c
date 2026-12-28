@@ -294,6 +294,7 @@ static const char *const words[] = {"menu", "loading", "scene", "play"};
 static int doing;
 static void *area_now;    // RuntimeGameWorldArea. Compared; followed only in the same tick
 static int32_t area_id;   // its number, 0: unknown
+static int save;          // goes up each time the title screen is reached: another save may follow
 
 static void *player(void) { return PTR(PTR(alive(STATIC(Player, "Instance")), "PlayerUberState"), "m_state"); }
 
@@ -309,6 +310,10 @@ int reader_stage(void) {
     if (!machine) return 2;
     int32_t state = INT(machine, AUTO("CurrentState"));
     if (state == NONE) reject("place: no state of the game under the name known here");
+    static int at_title;
+    int title = state == 1 || state == 2;
+    if (title && !at_title) save++;
+    at_title = title;
     void *controller = alive(STATIC(Controller, "Instance"));
     doing = !sane("place: state of the game", state, 0, 7) ? LOADING
             : BYTE(controller, "m_isLoadingGame") || state == 0 ? LOADING
@@ -338,7 +343,7 @@ static int tenth(float value) { return (int)lroundf(value * 10); }
 static int on_map(float x, float y) { return isfinite(x) && isfinite(y) && fabsf(x) < 30000 && fabsf(y) < 30000; }
 
 static enum result read_place(struct text *out) {
-    put(out, "\"doing\":\"%s\"", words[doing]);
+    put(out, "\"doing\":\"%s\",\"save\":%d", words[doing], save);
     if (doing != PLAYING) return READ_OK;
     if (area_id) put(out, ",\"area\":%d", area_id);
     void *sein = alive(STATIC(Characters, "m_sein"));
@@ -420,7 +425,7 @@ static enum result read_rooms(struct text *out) {
         keys[at] = id;
         values[at] = state;
     }
-    put(out, "\"area\":%d,\"seen\":\"", area_id);
+    put(out, "\"save\":%d,\"area\":%d,\"seen\":\"", save, area_id);
     for (int i = 0; i < room_count; i++) {
         uint32_t at = (uint32_t)room_ids[i] * 2654435761u >> 21;
         while (keys[at] != -1 && keys[at] != room_ids[i]) at = (at + 1) & 2047;
@@ -446,7 +451,7 @@ static enum result read_icons(int first, struct text *out) {
     if (first) {
         next = readable = unreadable = 0;
         of = area_id;
-        put(out, "\"area\":%d,\"list\":[", area_id);
+        put(out, "\"save\":%d,\"area\":%d,\"list\":[", save, area_id);
     } else if (of != area_id) return READ_LATER;
     void *world = alive(STATIC(World, "Instance"));
     struct items icons = list_of(PTR(area_now, "Icons"));
@@ -502,6 +507,7 @@ static void put_number(struct text *out, const char *name, const char *what, int
 static enum result read_ori(struct text *out) {
     void *state = player(), *bag = PTR(state, "Inventory"), *shards = PTR(state, "Shards");
     if (!bag) return READ_LATER;
+    put(out, "\"save\":%d", save);
     put_number(out, "light", "ori: Spirit Light", INT(bag, "m_experience"), 10000000);
     put_number(out, "ore", "ori: ore", INT(bag, "m_ore"), 1000);
     put_number(out, "keys", "ori: keystones", INT(bag, "m_keystones"), 100);
@@ -554,7 +560,7 @@ static enum result read_quests(int first, struct text *out) {
     if (!table) return READ_LATER;
     if (first) {
         next = sent = 0;
-        put(out, "\"list\":[");
+        put(out, "\"save\":%d,\"list\":[", save);
     }
     struct items running = table_of(table), all = list_of(PTR(controller, "Quests"));
     void *followed = PTR(controller, "m_activeQuest");

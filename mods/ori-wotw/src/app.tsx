@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useArt } from "./art/use-art.ts";
 import { useLink, useTopic } from "./companion.ts";
 import { areas } from "./data/areas.ts";
+import { ofThisSave } from "./logic/save.ts";
 import { gaveUp, pauseWord } from "./logic/words.ts";
 import { Nav, type Page } from "./parts/nav.tsx";
 import { Scene } from "./parts/scene.tsx";
@@ -22,8 +23,10 @@ export function App() {
   const hello = useTopic("hello");
   const place = useTopic("place");
   const outline = useTopic("outline");
-  const rooms = useTopic("rooms");
-  const [allIcons, anyOri, anyQuests] = [useTopic("icons"), useTopic("ori"), useTopic("quests")];
+  const rooms = ofThisSave(useTopic("rooms"), place);
+  const allIcons = ofThisSave(useTopic("icons"), place);
+  const anyOri = ofThisSave(useTopic("ori"), place);
+  const anyQuests = ofThisSave(useTopic("quests"), place);
   const icons = gaveUp(hello, "icons") ? undefined : allIcons;
   const ori = gaveUp(hello, "ori") ? undefined : anyOri;
   const quests = gaveUp(hello, "quests") ? undefined : anyQuests;
@@ -35,7 +38,8 @@ export function App() {
   const [last, setLast] = useState<typeof place>();
   if (place?.area !== undefined && place !== last) setLast(place);
   else if (!place && last) setLast(undefined); // a new start of the game
-  const here = place?.area !== undefined ? place : (last ?? (place && outline ? { ...place, area: outline.area } : undefined));
+  const before = ofThisSave(last, place) ?? (place && outline && rooms ? { ...place, area: outline.area } : undefined);
+  const here = place?.area !== undefined ? place : before;
 
   const setup = <SetupScreen link={link} hello={hello} pictures={pictures} />;
   // The topics of the last game stay after it has closed, so the link decides first.
@@ -49,6 +53,7 @@ export function App() {
 
   const quiet = link === "stale";
   const pause = place && pauseWord(place);
+  const away = place?.doing === "play" ? undefined : pause; // what Ori carries is still read outside every area
   const unchecked = hello && !hello.game ? UNCHECKED : undefined;
   const painting = here.area in areas && !pictures?.maps.includes(here.area) && !pictures?.failed.includes(here.area);
   return (
@@ -66,14 +71,22 @@ export function App() {
           dim={quiet || pause !== undefined}
         />
       )}
-      <div className={quiet ? "opacity-40" : ""}>
+      <div className={quiet || away ? "opacity-40" : ""}>
         {page === "ori" && <OriScreen art={art} ori={ori} onSetup={() => setPage("setup")} />}
         {page === "quests" && <QuestsScreen art={art} list={quests?.list} />}
       </div>
       {page === "setup" && setup}
       {(page === "ori" || page === "quests") && (
         <div className="page pointer-events-none grid place-items-center">
-          <SilenceNote link={link} className="shade name" />
+          {quiet ? (
+            <SilenceNote link={link} className="shade name" />
+          ) : (
+            away && (
+              <p data-over className="shade name">
+                {away}
+              </p>
+            )
+          )}
         </div>
       )}
       <Nav art={art} page={page} onChange={setPage} />

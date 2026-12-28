@@ -87,7 +87,7 @@ const icons = (all = false) => {
   return { t: "icons", area: AREA, list };
 };
 const [x, y] = cells[spot]!.middle.map(Math.round) as [number, number];
-const hello = { t: "hello", exporter: "0.1.1", stage: 4, off: [], game: "Steam build 5845748", stamp: "5fb441a5", slowUs: 210, slowWhat: "outline" };
+const hello = { t: "hello", exporter: "0.1.2", stage: 4, off: [], game: "Steam build 5845748", stamp: "5fb441a5", slowUs: 210, slowWhat: "outline" };
 const place = { t: "place", doing: "play", area: AREA, x, y };
 const ori = {
   t: "ori",
@@ -115,10 +115,13 @@ const quests = {
 const pictures = { t: "pictures", art: false, maps: [], failed: [AREA] };
 
 type Line = Record<string, unknown>;
+/** The same message from the save that is played after the title screen was reached for the `save`th time. */
+const of = (save: number, line: Line): Line => ({ ...line, save });
+const firstSave = [place, outline, seen(170), icons(), ori, quests].map((l) => (l === outline ? l : of(1, l)));
 const tap = (text: string): Line => ({ tap: text });
 const all: Line[] = [hello, place, outline, seen(170), icons(), ori, quests];
 const fixtures: Record<string, Line[]> = {
-  "start-1-no-window-yet": [{ t: "hello", exporter: "0.1.1", stage: 1, off: [] }],
+  "start-1-no-window-yet": [{ t: "hello", exporter: "0.1.2", stage: 1, off: [] }],
   "start-2-title-screen": [
     { ...hello, stage: 3 },
     { t: "place", doing: "menu" },
@@ -127,13 +130,16 @@ const fixtures: Record<string, Line[]> = {
     { ...hello, stage: 3 },
     { t: "place", doing: "loading" },
   ],
-  "start-switched-off": [{ t: "hello", exporter: "0.1.1", stage: 1, off: [], brake: true }],
+  "start-switched-off": [{ t: "hello", exporter: "0.1.2", stage: 1, off: [], brake: true }],
   "map-first-seconds": [hello, place],
   "map-painting-comes": all,
   "map-without-pictures": [...all, pictures],
   "map-few-rooms": [hello, place, outline, seen(60), icons(), pictures],
   "map-nothing-left": [hello, place, outline, seen(900), icons(true), pictures],
   "map-cut-scene": [...all, pictures, { t: "place", doing: "scene" }],
+  "map-other-save": [hello, ...firstSave, pictures, { t: "place", save: 2, doing: "menu" }, of(2, place)],
+  "map-other-save-read": [hello, ...firstSave, pictures, { t: "place", save: 2, doing: "menu" }, of(2, place), of(2, seen(60)), of(2, icons())],
+  "start-2-back-at-the-title": [hello, ...firstSave, pictures, tap("Quests"), { t: "place", save: 2, doing: "menu" }],
   "map-position-unknown": [hello, { t: "place", doing: "play", area: AREA }, outline, seen(170), icons(), pictures],
   "map-icons-unknown": [{ ...hello, off: ["icons: IsCollectedState"] }, place, outline, seen(170), pictures],
   "map-area-unknown": [hello, { t: "place", doing: "play" }],
@@ -149,8 +155,11 @@ const fixtures: Record<string, Line[]> = {
   ],
   ori: [...all, pictures, tap("Ori")],
   "ori-unknown": [hello, place, outline, seen(170), pictures, tap("Ori")],
+  "ori-other-save": [hello, ...firstSave, pictures, tap("Ori"), { t: "place", save: 2, doing: "menu" }, of(2, place)],
+  "ori-cut-scene": [...all, pictures, tap("Ori"), { t: "place", doing: "scene" }],
   quests: [...all, pictures, tap("Quests")],
-  "map-unknown-version": [{ t: "hello", exporter: "0.1.1", stage: 4, off: ["ori: m_ore"], stamp: "60112233" }, ...all.slice(1), pictures],
+  "quests-loading": [...all, pictures, tap("Quests"), { t: "place", doing: "loading" }],
+  "map-unknown-version": [{ t: "hello", exporter: "0.1.2", stage: 4, off: ["ori: m_ore"], stamp: "60112233" }, ...all.slice(1), pictures],
   "ori-empty": [...all.slice(0, 5), { t: "ori", light: 0, buttons: [1002, 0, 0], slots: 3, shards: [] }, { t: "quests", list: [] }, pictures, tap("Ori")],
   "quests-none": [hello, place, outline, seen(170), icons(), { t: "quests", list: [] }, pictures, tap("Quests")],
   "ori-eight-slots": [

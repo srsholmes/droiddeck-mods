@@ -1,6 +1,7 @@
 // A made-up game in memory, with the classes and field names of the real one, so that reader.c runs on a Mac or Linux.
 // Prints one line per finished reading: <topic> <result> <missing name> <body>, then what was rejected.
 //   harness <situation>: play, menu, loading, scene, moved (into another area), revealed (all icons bought),
+//                        othersave (back to the title, then a save with less),
 //                        odd (values out of range), renamed (names this version lacks),
 //                        nostore, nogain, onestate (one name lacks: m_groupMap, m_gained, one icon's m_id)
 #include <stdio.h>
@@ -193,7 +194,7 @@ static void *say(const char *s) {
     return m;
 }
 
-static void *world;
+static void *world, *machine, *map_info;
 static void quest(struct table *running, void **written, int number, int kind, int offset, int uber, void *chained, void *name, void *words) {
     void *r = make(&RuntimeQuest), *q = make(&Quest);
     set(r, 0x10, guid(number)), num(r, 0x18, kind), num(r, 0x1C, offset), set(r, 0x28, state(uber)), set(r, 0x30, chained);
@@ -204,7 +205,8 @@ static void quest(struct table *running, void **written, int number, int kind, i
 }
 
 static void build(void) {
-    void *machine = make(&GameStateMachine), *controller = make(&GameController);
+    machine = make(&GameStateMachine);
+    void *controller = make(&GameController);
     GameStateMachine.statics[0] = machine;
     GameController.statics[0] = controller;
     num(machine, 0x18, is("menu") ? 2 : is("scene") ? 5 : is("odd") ? 3 : 3);
@@ -255,6 +257,7 @@ static void build(void) {
     e = entry(&rooms, 3), num(e, 8, 3), e[12] = 1;
     e = entry(&rooms, 7), num(e, 8, 7), e[12] = 2;
     set(info, 0x18, areas.object);
+    map_info = info;
 
     void *sein = make(&Sein), *behaviour = make(&PlatformBehaviour), *movement = make(&Movement);
     Characters.statics[0] = sein;
@@ -348,6 +351,13 @@ int main(int argc, char **argv) {
         set(world, 0x48, area(4, 5));
     }
     run(12);
+    if (is("othersave")) {
+        num(machine, 0x18, 2);
+        run(2);
+        num(machine, 0x18, 3);
+        set(map_info, 0x18, table(24).object);
+        run(12);
+    }
     for (const char *odd; (odd = reader_rejected());) printf("rejected 1 - %s\n", odd);
     return 0;
 }

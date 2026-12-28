@@ -4,6 +4,12 @@ import { defineProtocol, v } from "@mods/kit";
 const area = v.pipe(v.number(), v.integer());
 
 /**
+ * How often the title screen has been reached. What came with another number than `place` has now is about the save
+ * before this one: src/logic/save.ts. Missing: a game part before 0.1.2.
+ */
+const save = v.optional(v.pipe(v.number(), v.integer()));
+
+/**
  * Everything the game sends, and the only definition of it: the page's types, the fixture checks and game-src/reader.c
  * all follow this file. A field that is missing is unknown; the game part never sends 0 or "" for that.
  */
@@ -32,6 +38,7 @@ export const protocol = defineProtocol({
     place: v.object({
       /** play: walking about. scene: cut scene or prologue. menu: title, race menu. loading: anything in between. */
       doing: v.picklist(["play", "scene", "menu", "loading"]),
+      save,
       /** The game's number for the area, see src/data/areas.ts. Missing: not in an area, or unknown. */
       area: v.optional(area),
       x: v.optional(v.number()),
@@ -45,12 +52,14 @@ export const protocol = defineProtocol({
     }),
     /** Which rooms the game's own map has uncovered. */
     rooms: v.object({
+      save,
       area,
       /** One digit per room, in the order of the outline: 0 hidden, 1 discovered, 2 visited. */
       seen: v.pipe(v.string(), v.regex(/^[012]*$/)),
     }),
     /** Every icon the game's map has for this area, also those the player has not found: src/logic/icons.ts decides. */
     icons: v.object({
+      save,
       area,
       /**
        * [kind, x, y, flags]. Kinds: src/data/kinds.ts. Flags, added up: 1 taken or opened, 2 secret,
@@ -60,6 +69,7 @@ export const protocol = defineProtocol({
     }),
     /** What Ori carries. */
     ori: v.object({
+      save,
       light: v.optional(v.number()),
       ore: v.optional(v.number()),
       keys: v.optional(v.number()),
@@ -72,6 +82,7 @@ export const protocol = defineProtocol({
     }),
     /** Quests under way. */
     quests: v.object({
+      save,
       list: v.array(
         v.object({
           /** The game's own English words. */

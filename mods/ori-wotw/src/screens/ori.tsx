@@ -37,8 +37,9 @@ export function OriScreen({ art, ori, onSetup }: { art: Art; ori: TopicData<type
             </div>
           ))}
         </div>
-        <button type="button" aria-label="Setup" onClick={onSetup} className="-my-1 grid min-h-touch min-w-touch place-items-center opacity-70">
-          <Drawn glyph="setup" className="h-6 w-6" />
+        <button type="button" onClick={onSetup} className="-my-1 grid min-h-touch min-w-touch place-items-center opacity-70">
+          <Drawn glyph="setup" mark="" className="h-6 w-6" />
+          <span className="spoken">Setup</span>
         </button>
       </div>
 
@@ -50,7 +51,10 @@ export function OriScreen({ art, ori, onSetup }: { art: Art; ori: TopicData<type
             <figure key={button} className="flex w-1/3 flex-col items-center gap-2 text-center">
               <span className={`medal h-[100px] w-[100px] ${id ? "" : "medal-empty"}`}>
                 {ability && <Icon art={art} texture={ability.texture} glyph="light" letter={ability.name} className="h-[82px] w-[82px] text-[24px]" />}
-                <b className="absolute -bottom-0.5 -right-0.5 grid h-7 w-7 place-items-center rounded-full bg-ground text-[17px] font-extrabold ring-1 ring-ink/50">
+                <b
+                  data-over
+                  className="absolute -bottom-0.5 -right-0.5 grid h-7 w-7 place-items-center rounded-full bg-ground text-[17px] font-extrabold ring-1 ring-ink/50"
+                >
                   {button}
                 </b>
               </span>

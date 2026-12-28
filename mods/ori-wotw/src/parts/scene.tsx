@@ -7,10 +7,12 @@ export function Scene({ art, area, soft, children }: { art: Art; area?: number |
   const place = area === undefined ? undefined : areas[area];
   const painting = place && art.url(place.painting);
   return (
-    <div className="scene" data-clip style={{ "--light": place?.light ?? "#4f8fd0" } as React.CSSProperties}>
-      {painting && <div className={soft ? "far far-soft" : "far"} style={{ backgroundImage: `url(${painting})` }} />}
-      <div className="dusk" />
-      <div className="motes" />
+    <div className="scene" style={{ "--light": place?.light ?? "#4f8fd0" } as React.CSSProperties}>
+      <div className="absolute inset-0 overflow-hidden" data-clip>
+        {painting && <div className={soft ? "far far-soft" : "far"} style={{ backgroundImage: `url(${painting})` }} />}
+        <div className="dusk" />
+        <div className="motes" />
+      </div>
       {children}
     </div>
   );

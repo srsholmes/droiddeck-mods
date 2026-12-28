@@ -87,7 +87,7 @@ const icons = (all = false) => {
   return { t: "icons", area: AREA, list };
 };
 const [x, y] = cells[spot]!.middle.map(Math.round) as [number, number];
-const hello = { t: "hello", exporter: "0.1.0", stage: 4, off: [], game: "Steam build 5845748", stamp: "5fb441a5", slowUs: 210, slowWhat: "outline" };
+const hello = { t: "hello", exporter: "0.1.1", stage: 4, off: [], game: "Steam build 5845748", stamp: "5fb441a5", slowUs: 210, slowWhat: "outline" };
 const place = { t: "place", doing: "play", area: AREA, x, y };
 const ori = {
   t: "ori",
@@ -115,9 +115,10 @@ const quests = {
 const pictures = { t: "pictures", art: false, maps: [], failed: [AREA] };
 
 type Line = Record<string, unknown>;
+const tap = (text: string): Line => ({ tap: text });
 const all: Line[] = [hello, place, outline, seen(170), icons(), ori, quests];
 const fixtures: Record<string, Line[]> = {
-  "start-1-no-window-yet": [{ t: "hello", exporter: "0.1.0", stage: 1, off: [] }],
+  "start-1-no-window-yet": [{ t: "hello", exporter: "0.1.1", stage: 1, off: [] }],
   "start-2-title-screen": [
     { ...hello, stage: 3 },
     { t: "place", doing: "menu" },
@@ -126,7 +127,7 @@ const fixtures: Record<string, Line[]> = {
     { ...hello, stage: 3 },
     { t: "place", doing: "loading" },
   ],
-  "start-switched-off": [{ t: "hello", exporter: "0.1.0", stage: 1, off: [], brake: true }],
+  "start-switched-off": [{ t: "hello", exporter: "0.1.1", stage: 1, off: [], brake: true }],
   "map-first-seconds": [hello, place],
   "map-painting-comes": all,
   "map-without-pictures": [...all, pictures],
@@ -137,9 +138,21 @@ const fixtures: Record<string, Line[]> = {
   "map-icons-unknown": [{ ...hello, off: ["icons: IsCollectedState"] }, place, outline, seen(170), pictures],
   "map-area-unknown": [hello, { t: "place", doing: "play" }],
   "map-new-area-old-rooms": [...all, pictures, { t: "place", doing: "play", area: 9, x: 400, y: -4400 }],
-  "map-unknown-version": [{ t: "hello", exporter: "0.1.0", stage: 4, off: ["ori: m_ore"], stamp: "60112233" }, ...all.slice(1), pictures],
-  // For scripts/render.ts, which can press the other pages.
-  "ori-empty": [...all.slice(0, 5), { t: "ori", light: 0, buttons: [1002, 0, 0], slots: 3, shards: [] }, { t: "quests", list: [] }, pictures],
+  "map-of-the-area-before": [...all, pictures, { t: "place", doing: "play" }],
+  "map-icons-kept-failing": [...all, pictures, { ...hello, off: ["icons: it kept failing"] }],
+  "map-unpainted-area": [hello, { ...place, area: 10 }, { ...outline, area: 10 }, { ...seen(170), area: 10 }, { ...icons(), area: 10 }],
+  setup: [...all, pictures, tap("Ori"), tap("Setup")],
+  "setup-something-missing": [
+    { ...hello, stage: 3, off: ["quests: QuestsController", "icons: it kept failing"], stamp: "60112233" },
+    { t: "place", doing: "menu" },
+    tap("Setup"),
+  ],
+  ori: [...all, pictures, tap("Ori")],
+  "ori-unknown": [hello, place, outline, seen(170), pictures, tap("Ori")],
+  quests: [...all, pictures, tap("Quests")],
+  "map-unknown-version": [{ t: "hello", exporter: "0.1.1", stage: 4, off: ["ori: m_ore"], stamp: "60112233" }, ...all.slice(1), pictures],
+  "ori-empty": [...all.slice(0, 5), { t: "ori", light: 0, buttons: [1002, 0, 0], slots: 3, shards: [] }, { t: "quests", list: [] }, pictures, tap("Ori")],
+  "quests-none": [hello, place, outline, seen(170), icons(), { t: "quests", list: [] }, pictures, tap("Quests")],
   "ori-eight-slots": [
     ...all.slice(0, 5),
     {
@@ -160,8 +173,12 @@ const fixtures: Record<string, Line[]> = {
     },
     quests,
     pictures,
+    tap("Ori"),
   ],
 };
 for (const [name, lines] of Object.entries(fixtures))
-  writeFileSync(join(out, `${name}.jsonl`), lines.map((l, i) => JSON.stringify({ t: l.t, v: 1, session: "made-up", seq: i + 1, ...l })).join("\n") + "\n");
+  writeFileSync(
+    join(out, `${name}.jsonl`),
+    lines.map((l, i) => JSON.stringify("tap" in l ? l : { t: l.t, v: 1, session: "made-up", seq: i + 1, ...l })).join("\n") + "\n",
+  );
 console.log(Object.keys(fixtures).length, "fixtures,", cells.length, "rooms");

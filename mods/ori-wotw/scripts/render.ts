@@ -30,7 +30,7 @@ const TAPS: Record<string, [string, string[]][]> = {
     ["-quests", [QUESTS]],
   ],
   "ori-eight-slots": [["-shard", [ORI, '[aria-label="Resilience"]']]],
-  "map-unknown-version": [["-setup", [ORI, '[aria-label="Setup"]']]],
+  "map-unknown-version": [["-setup", [ORI, "button:has-text('Setup')"]]],
   "start-2-title-screen": [["-setup", ["text=Setup"]]],
 };
 const folders = [join(dir, "fixtures"), join(dir, "game-files/fixtures")].filter(existsSync);

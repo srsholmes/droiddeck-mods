@@ -1,7 +1,8 @@
+import { useSize } from "@mods/ui";
 import { type PointerEvent, type RefObject, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { type Art, useAreaMap } from "../art/use-art.ts";
 import { areas } from "../data/areas.ts";
-import { type Camera, drag, fit, glide, hold, type Size, toScreen, WALKING, zoom } from "../logic/camera.ts";
+import { type Camera, drag, fit, glide, hold, toScreen, WALKING, zoom } from "../logic/camera.ts";
 import { boxAround, type Shape } from "../logic/geometry.ts";
 import type { shown } from "../logic/icons.ts";
 import { Icon } from "./icon.tsx";
@@ -34,7 +35,7 @@ export function MapView({ art, area, rooms, seen, ori, icons, chosen, dim, contr
   const iconSheet = useRef<HTMLCanvasElement>(null);
   const marker = useRef<HTMLDivElement>(null);
   const camera = useRef<Camera>(undefined);
-  const [size, setSize] = useState<Size>();
+  const size = useSize(root);
   /** Where the player has moved the map to; undefined while it follows Ori. */
   const [own, setOwn] = useState<Camera>();
   const painting = useAreaMap(area);
@@ -44,11 +45,6 @@ export function MapView({ art, area, rooms, seen, ori, icons, chosen, dim, contr
   }, [painting, area, rooms, seen]);
   const uncovered = useMemo(() => boxAround(rooms.filter((_, i) => seen[i] !== "0")), [rooms, seen]);
 
-  useEffect(() => {
-    const watch = new ResizeObserver(([entry]) => entry && setSize({ width: entry.contentRect.width, height: entry.contentRect.height }));
-    watch.observe(root.current!);
-    return () => watch.disconnect();
-  }, []);
   useEffect(() => setOwn(undefined), [area, chosen]);
   useEffect(() => onFollow(!own), [own, onFollow]);
   useImperativeHandle(controls, () => ({ follow: () => setOwn(undefined) }), []);
@@ -136,7 +132,7 @@ export function MapView({ art, area, rooms, seen, ori, icons, chosen, dim, contr
       <canvas ref={iconSheet} className="absolute inset-0 h-full w-full" />
       {ori && (
         <div ref={marker} className="marker">
-          <Icon art={art} texture="worldMapPlayerMarker" glyph="ori" className="relative h-[44px] w-[44px]" />
+          <Icon art={art} texture="worldMapPlayerMarker" glyph="ori" loose className="relative h-[44px] w-[44px]" />
         </div>
       )}
     </div>

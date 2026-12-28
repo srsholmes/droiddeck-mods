@@ -1,3 +1,5 @@
+import { unpack } from "@mods/art";
+
 /** Reads the picture files the game part makes. Their layout: game-src/pictures.h. */
 export interface Picture {
   name: string;
@@ -28,58 +30,10 @@ export function readPack(file: ArrayBuffer): Map<string, Picture> {
   return pictures;
 }
 
-/** Decodes `rows` pixel rows from the top one `y`, both multiples of 4, to RGBA. */
-export function decodeRows(p: Picture, y: number, rows: number): Uint8ClampedArray<ArrayBuffer> {
-  const { width, height, data } = p;
-  const out = new Uint8ClampedArray(width * rows * 4);
-  const block = p.format === 10 ? 8 : 16;
-  const across = Math.ceil(width / 4);
-  const alpha = new Uint8Array(8).fill(255);
-  const colour = new Uint8Array(16);
-  for (let row = 0; row < rows; row += 4) {
-    const line = (height - y - row - 4) / 4; // the file starts at the bottom
-    for (let column = 0; column < across; column++) {
-      let at = (line * across + column) * block;
-      let low = 0;
-      let high = 0;
-      if (block === 16) {
-        const a = data[at]!;
-        const b = data[at + 1]!;
-        alpha[0] = a;
-        alpha[1] = b;
-        for (let i = 2; i < 8; i++) alpha[i] = a > b ? ((8 - i) * a + (i - 1) * b) / 7 : i < 6 ? ((6 - i) * a + (i - 1) * b) / 5 : i === 6 ? 0 : 255;
-        low = data[at + 2]! | (data[at + 3]! << 8) | (data[at + 4]! << 16);
-        high = data[at + 5]! | (data[at + 6]! << 8) | (data[at + 7]! << 16);
-        at += 8;
-      }
-      const c0 = data[at]! | (data[at + 1]! << 8);
-      const c1 = data[at + 2]! | (data[at + 3]! << 8);
-      const four = block === 16 || c0 > c1;
-      for (let i = 0; i < 2; i++) {
-        const c = i ? c1 : c0;
-        colour[i * 4] = ((c >> 11) * 255 + 15) / 31;
-        colour[i * 4 + 1] = (((c >> 5) & 63) * 255 + 31) / 63;
-        colour[i * 4 + 2] = ((c & 31) * 255 + 15) / 31;
-        colour[i * 4 + 3] = 255;
-      }
-      for (let i = 0; i < 4; i++) {
-        const a = colour[i]!;
-        const b = colour[i + 4]!;
-        colour[8 + i] = four ? (2 * a + b) / 3 : (a + b) / 2;
-        colour[12 + i] = four ? (a + 2 * b) / 3 : 0;
-      }
-      if (four) colour[11] = colour[15] = 255;
-      const picks = data[at + 4]! | (data[at + 5]! << 8) | (data[at + 6]! << 16) | (data[at + 7]! << 24);
-      for (let i = 0; i < 16; i++) {
-        const x = column * 4 + (i & 3);
-        const to = ((row + 3 - (i >> 2)) * width + x) * 4;
-        const c = ((picks >>> (i * 2)) & 3) * 4;
-        out[to] = colour[c]!;
-        out[to + 1] = colour[c + 1]!;
-        out[to + 2] = colour[c + 2]!;
-        out[to + 3] = block === 16 ? alpha[((i < 8 ? low : high) >> ((i & 7) * 3)) & 7]! : colour[c + 3]!;
-      }
-    }
-  }
+/** RGBA of `rows` pixel rows from the top one `y`, both multiples of 4. The file has the lowest row first. */
+export function decodeRows({ width, height, format, data }: Picture, y: number, rows: number): Uint8ClampedArray<ArrayBuffer> {
+  const stored = unpack({ format: format === 10 ? "bc1" : "bc3", data, width, height }, { x: 0, y: height - y - rows, width, height: rows });
+  const out = new Uint8ClampedArray(stored.length);
+  for (let row = 0; row < rows; row++) out.set(stored.subarray(row * width * 4, (row + 1) * width * 4), (rows - 1 - row) * width * 4);
   return out;
 }

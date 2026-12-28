@@ -14,8 +14,9 @@ export function Nav({ art, page, onChange }: { art: Art; page: Page; onChange(pa
   return (
     <nav className="nav">
       {items.map((i) => (
-        <button key={i.page} type="button" aria-label={i.name} aria-pressed={page === i.page} onClick={() => onChange(i.page)} className="emblem">
+        <button key={i.page} type="button" aria-pressed={page === i.page} onClick={() => onChange(i.page)} className="emblem">
           <Icon art={art} texture={i.texture} glyph={i.glyph} className="h-[32px] w-[32px]" />
+          <span className="spoken">{i.name}</span>
         </button>
       ))}
     </nav>

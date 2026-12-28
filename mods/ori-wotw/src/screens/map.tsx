@@ -1,5 +1,5 @@
 import type { TopicData } from "@mods/kit";
-import { useMemo, useRef, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import type { Art } from "../art/use-art.ts";
 import { areas } from "../data/areas.ts";
 import { pickups } from "../data/kinds.ts";
@@ -20,7 +20,7 @@ interface Props {
   /** The painting is on its way. */
   painting: boolean;
   /** One line of news over the map: a pause, silence, an unknown version. */
-  note: string | undefined;
+  note: ReactNode;
   dim: boolean;
 }
 
@@ -62,7 +62,7 @@ export function MapScreen({ art, area, place, outline, rooms, icons, painting, n
       <header className="pointer-events-none absolute left-4 right-[72px] top-3">
         <h1 className="name shade">{areas[area]?.name ?? "Unknown area"}</h1>
         {(note ?? (painting ? "The painting is being prepared" : undefined)) && (
-          <p className="shade mt-1 text-[16px] text-muted">{note ?? "The painting is being prepared"}</p>
+          <div className="shade mt-1 text-[16px] text-muted">{note ?? "The painting is being prepared"}</div>
         )}
       </header>
       {!drawn && (

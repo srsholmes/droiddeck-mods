@@ -28,10 +28,10 @@ export const glyphs: Record<Glyph | "ori" | "setup" | "back" | "eye", { d: strin
   eye: { d: "M1 12C5 5.500 19 5.500 23 12 19 18.500 5 18.500 1 12ZM12 8A4 4 0 1 0 12 16 4 4 0 1 0 12 8Z", colour: "#ffcf6b" },
 };
 
-export function Drawn({ glyph, className = "" }: { glyph: keyof typeof glyphs; className?: string }) {
+export function Drawn({ glyph, mark, className = "" }: { glyph: keyof typeof glyphs; mark?: string | undefined; className?: string }) {
   const { d, colour } = glyphs[glyph];
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={`lit ${className}`}>
+    <svg data-icon={mark} viewBox="0 0 24 24" aria-hidden="true" className={`lit ${className}`}>
       <path d={d} fill={colour} fillRule="evenodd" />
     </svg>
   );

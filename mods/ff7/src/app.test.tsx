@@ -1,0 +1,180 @@
+// @vitest-environment happy-dom
+// The whole page, fed line by line as DroidDeck does.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { BridgeStatus, DroidDeckBridge } from "@mods/kit";
+import { act } from "react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { App } from "./app.tsx";
+import { mount } from "./companion.ts";
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+beforeEach(() => {
+  vi.useFakeTimers();
+  // happy-dom lays nothing out, so give every element the panel's size
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(538);
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(function (this: HTMLElement) {
+    return this.tagName === "MAIN" ? 405 : 48;
+  });
+  // Node's own localStorage hides the one of happy-dom
+  const kept = new Map<string, string>();
+  vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) });
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+type Fields = Record<string, unknown>;
+function open() {
+  let onMessage = (_: string) => {};
+  let onStatus = (_: BridgeStatus) => {};
+  const bridge: Partial<DroidDeckBridge> = { onMessage: (fn) => (onMessage = fn), onStatus: (fn) => (onStatus = fn), gameFileUrl: (p) => `/game/${p}` };
+  window.droiddeck = bridge as DroidDeckBridge;
+  document.body.innerHTML = '<div id="app"></div>';
+  act(() => mount(<App />));
+  let seq = 0;
+  const say = (t: string, fields: Fields = {}, session = "one") => act(() => onMessage(JSON.stringify({ t, v: 1, session, seq: ++seq, ...fields })));
+  return {
+    say,
+    status: (s: BridgeStatus) => act(() => onStatus(s)),
+    wait: (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms)),
+    text: () => document.body.textContent!,
+    tab: () => document.querySelector("[aria-current=page]")?.textContent,
+    tap: (label: string) => act(() => [...document.querySelectorAll("button")].find((b) => b.textContent!.includes(label))!.click()),
+  };
+}
+const HELLO = { helper: "0.1.2", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
+const window_ = [[0, 0, 128], [0, 0, 80], [0, 0, 128], [0, 0, 32]]; // prettier-ignore
+const cloud = { slot: 0, id: 0, name: "Cloud", level: 9, hp: 301, maxHp: 357, mp: 54, maxMp: 62, limit: 0, weapon: 0, armour: 0, materia: [] };
+const party = (more: Fields = {}) => ({ moment: 100, gil: 5, place: "Platform", window: window_, members: [cloud], ...more });
+const enemy = (slot: number, type: number, hp: number) => ({ slot, type, hp, maxHp: 100 });
+const kind = (type: number, name: string, weak: number) => ({ type, name, level: 5, elements: [[weak, 2]], loot: [] });
+const fight = (...enemies: object[]) => ({
+  party: [{ slot: 0, hp: 300, maxHp: 357, mp: 54, atb: 0 }],
+  enemies,
+  types: [kind(0, "Guard", 0), kind(1, "Hound", 1)],
+});
+
+/** A page with a game under way on a field. */
+function playing() {
+  const page = open();
+  page.status("connected");
+  page.say("hello", HELLO);
+  page.say("mode", { mode: "field", inGame: true });
+  page.say("party", party());
+  return page;
+}
+
+test("from nothing to a game: waiting, connected, ready, playing", () => {
+  const page = open();
+  expect(page.text()).toContain("Waiting for the game");
+  page.status("port_busy");
+  expect(page.text()).toContain("The link is taken");
+  page.status("connected");
+  expect(page.text()).toContain("Waiting for the game"); // no hello yet
+  page.say("hello", HELLO);
+  page.say("mode", { mode: "title", inGame: false });
+  expect(page.text()).toContain("Load a save or start a new game");
+  page.say("mode", { mode: "field", inGame: true });
+  page.say("party", party());
+  expect(page.text()).toContain("Platform");
+});
+
+test("another build of the game gets an explanation and nothing else", () => {
+  const page = open();
+  page.status("connected");
+  page.say("hello", { ...HELLO, supported: false, checks: 3 });
+  expect(page.text()).toContain("not supported yet");
+  expect(page.text()).toContain("3 of 10 checks");
+  expect(page.tab()).toBeUndefined();
+});
+
+test("a fight takes the page over and gives it back; a tapped page holds until the game moves on", () => {
+  const page = playing();
+  expect(page.tab()).toBe("Map");
+  page.say("mode", { mode: "battle", inGame: true });
+  expect(page.tab()).toBe("Fight");
+  expect(page.text()).toContain("No fight now"); // the swirl: nobody to show yet
+  page.say("battle", fight(enemy(4, 0, 50)));
+  expect(page.text()).toContain("Guard");
+  page.tap("Status");
+  page.say("battle", fight(enemy(4, 0, 40)));
+  expect(page.tab()).toBe("Status");
+  page.say("battle", { party: [], enemies: [], types: [] });
+  page.say("mode", { mode: "field", inGame: true });
+  expect(page.tab()).toBe("Map");
+  expect(page.text()).not.toContain("Guard");
+  page.say("mode", { mode: "battle", inGame: true });
+  expect(page.tab()).toBe("Fight"); // what was tapped in the last fight does not count for this one
+});
+
+test("a tapped enemy stays in front until it falls, and one that is down is not offered", () => {
+  const page = playing();
+  page.say("mode", { mode: "battle", inGame: true });
+  page.say("battle", fight(enemy(4, 0, 100), enemy(5, 1, 90)));
+  const front = () => document.querySelector("h1")!.textContent;
+  expect(front()).toBe("Guard");
+  page.tap("Hound");
+  expect(front()).toBe("Hound");
+  expect(page.text()).toContain("Ice"); // its weak point, not the other's
+  page.say("battle", fight(enemy(4, 0, 100), enemy(5, 1, 0)));
+  expect(front()).toBe("Guard");
+  expect(page.text()).not.toContain("Hound");
+});
+
+test("a menu leaves the map as it was", () => {
+  const page = playing();
+  page.say("mode", { mode: "menu", inGame: true });
+  expect(page.tab()).toBe("Map");
+  expect(page.text()).toContain("Platform");
+});
+
+test("says so when the game goes quiet, and recovers with the next heartbeat", async () => {
+  const page = playing();
+  await page.wait(9000);
+  expect(page.text()).toContain("No signal for 0:0");
+  expect(page.text()).toContain("Platform");
+  page.say("beat");
+  expect(page.text()).not.toContain("No signal");
+  page.status("waiting"); // the game closed
+  expect(page.text()).toContain("Waiting for the game");
+});
+
+test("a game started again shows nothing of the last one", () => {
+  const page = playing();
+  page.say("hello", HELLO, "two");
+  expect(page.text()).toContain("Load a save");
+  expect(page.text()).not.toContain("Platform");
+});
+
+test("an exit has its name once you have been there, and loses it in a new game", async () => {
+  const lines = readFileSync(join(import.meta.dirname, "../fixtures/field-things-left.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as Fields & { t: string }); // prettier-ignore
+  const scene = lines.filter((l) => l.t.startsWith("scene"));
+  const page = playing();
+  const go = async (id: number, rev: number, place: string, moment: number) => {
+    page.say("field", { id, rev, you: [10, -80, 0] });
+    page.say("party", party({ place, moment }));
+    for (const { t, ...s } of scene) page.say(t, { ...s, id, rev, session: "one" });
+    await page.wait(3100);
+    page.say("beat");
+  };
+  await go(150, 1, "Quiet Valley", 100);
+  expect(page.text()).toContain("Exit");
+  await go(200, 2, "2F,Store", 100); // the hut's door leads here
+  await go(150, 3, "Quiet Valley", 120);
+  expect(page.text()).toContain("2F, Store");
+  await go(150, 4, "Quiet Valley", 0);
+  expect(page.text()).not.toContain("2F, Store");
+  expect(page.text()).toContain("Exit");
+});
+
+test("Status names a file that could not be read", async () => {
+  vi.stubGlobal("fetch", async () => new Response("", { status: 404 }));
+  const page = playing();
+  page.say("hello", { ...HELLO, files: { names: "ff7/kernel2.bin" } });
+  await page.wait(10);
+  page.tap("Status");
+  expect(page.text()).toContain("ff7/kernel2.bin was not found");
+});

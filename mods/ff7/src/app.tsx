@@ -106,9 +106,10 @@ export function App() {
 
 /** The game picks the tab; a tapped one holds until the game moves on to something else. */
 function useTab(moment: TabKey, mode: string | undefined): [TabKey, (tab: TabKey) => void] {
-  const [chosen, setChosen] = useState<{ tab: TabKey; during: string | undefined }>();
-  const tab = chosen && chosen.during === mode ? chosen.tab : moment;
-  return [tab, (next) => setChosen({ tab: next, during: mode })];
+  const [chosen, setChosen] = useState<{ tab?: TabKey; during: string | undefined }>({ during: mode });
+  // forgotten for good, or it would be back in the next fight
+  if (chosen.during !== mode) setChosen({ during: mode });
+  return [(chosen.during === mode && chosen.tab) || moment, (next) => setChosen({ tab: next, during: mode })];
 }
 
 /** The player's own window colours. All black means the game has not set them yet. */

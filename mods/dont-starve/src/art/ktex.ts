@@ -1,3 +1,5 @@
+import { unpack } from "@mods/art";
+
 /**
  * The game's textures: "KTEX", a header word, one record per size, then DXT blocks.
  * Rows are stored bottom first and colours are already multiplied by their transparency; `readRegion` undoes both.
@@ -27,66 +29,16 @@ export function openTexture(file: Uint8Array): Texture {
 
 /** Pixels of one rectangle, top row first, ready for ImageData. Only the blocks it touches are decoded. */
 export function readRegion({ width, height, blockSize, data }: Texture, x: number, y: number, w: number, h: number) {
+  const stored = unpack({ format: blockSize === 8 ? "bc1" : "bc3", data, width, height }, { x, y: height - y - h, width: w, height: h });
   const out = new Uint8ClampedArray(w * h * 4);
-  const across = Math.ceil(width / 4);
-  const top = height - y - h; // the same rectangle in stored rows
-  const colours = new Uint8Array(12);
-  const alphas = new Uint8Array(8);
-  for (let by = top >> 2; by <= (top + h - 1) >> 2; by++) {
-    for (let bx = x >> 2; bx <= (x + w - 1) >> 2; bx++) {
-      const at = (by * across + bx) * blockSize;
-      const colour = blockSize === 16 ? at + 8 : at;
-      if (blockSize === 16) readAlphas(data, at, alphas);
-      const cut = readColours(data, colour, colours, blockSize === 8);
-      for (let row = 0; row < 4; row++) {
-        const oy = height - 1 - (by * 4 + row) - y;
-        if (oy < 0 || oy >= h) continue;
-        const bits = data[colour + 4 + row]!;
-        for (let col = 0; col < 4; col++) {
-          const ox = bx * 4 + col - x;
-          if (ox < 0 || ox >= w) continue;
-          const pick = (bits >> (col * 2)) & 3;
-          let alpha = 255;
-          if (blockSize === 16) {
-            const n = (row * 4 + col) * 3;
-            const byte = at + 2 + (n >> 3);
-            alpha = alphas[((data[byte]! | ((n >> 3 < 5 ? data[byte + 1]! : 0) << 8)) >> (n & 7)) & 7]!;
-          } else if (cut && pick === 3) alpha = 0;
-          if (!alpha) continue;
-          const o = (oy * w + ox) * 4;
-          for (let c = 0; c < 3; c++) out[o + c] = (colours[pick * 3 + c]! * 255) / alpha;
-          out[o + 3] = alpha;
-        }
-      }
+  for (let row = 0; row < h; row++) {
+    let from = (h - 1 - row) * w * 4;
+    for (let to = row * w * 4; to < (row + 1) * w * 4; to += 4, from += 4) {
+      const alpha = stored[from + 3]!;
+      if (!alpha) continue;
+      for (let c = 0; c < 3; c++) out[to + c] = (stored[from + c]! * 255) / alpha;
+      out[to + 3] = alpha;
     }
   }
   return out;
-}
-
-function readAlphas(data: Uint8Array, at: number, out: Uint8Array) {
-  const a = (out[0] = data[at]!);
-  const b = (out[1] = data[at + 1]!);
-  const steps = a > b ? 7 : 5;
-  for (let i = 1; i < steps; i++) out[i + 1] = ((steps - i) * a + i * b) / steps;
-  if (steps === 5) {
-    out[6] = 0;
-    out[7] = 255;
-  }
-}
-
-/** Fills the four colours of a block. True when the fourth means "transparent" (DXT1 only). */
-function readColours(data: Uint8Array, at: number, out: Uint8Array, dxt1: boolean): boolean {
-  const first = data[at]! | (data[at + 1]! << 8);
-  const second = data[at + 2]! | (data[at + 3]! << 8);
-  [first, second].forEach((c, i) => {
-    out[i * 3] = (((c >> 11) & 31) * 255) / 31;
-    out[i * 3 + 1] = (((c >> 5) & 63) * 255) / 63;
-    out[i * 3 + 2] = ((c & 31) * 255) / 31;
-  });
-  const cut = dxt1 && first <= second;
-  for (let c = 0; c < 3; c++) {
-    out[6 + c] = cut ? (out[c]! + out[3 + c]!) / 2 : (2 * out[c]! + out[3 + c]!) / 3;
-    out[9 + c] = cut ? 0 : (out[c]! + 2 * out[3 + c]!) / 3;
-  }
-  return cut;
 }

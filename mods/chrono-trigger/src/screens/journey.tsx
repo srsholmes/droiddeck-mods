@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Tables } from "../art/tables.ts";
 import { ERAS } from "../data/story.ts";
-import { closing, here, heroNames, leftBehind, next, places, sideStories } from "../logic/places.ts";
+import { atPlace, closing, here, heroNames, leftBehind, next, places, sideStories } from "../logic/places.ts";
 import { Window } from "../parts/art.tsx";
 import { Painting } from "../parts/painting.tsx";
 import { useSettings } from "../parts/settings.ts";
@@ -11,7 +11,7 @@ const many = (n: number) => `${n} ${n === 1 ? "chest" : "chests"}`;
 /** Where you are, what is still shut here, and what the story is about to take away. */
 export function JourneyScreen({
   save,
-  room,
+  room: loaded,
   tables,
   names,
 }: {
@@ -21,6 +21,7 @@ export function JourneyScreen({
   names: ReadonlyMap<number, string>;
 }) {
   const { ahead } = useSettings();
+  const room = atPlace(loaded);
   const [asked, ask] = useState(false);
   const { story = 0, flags = "" } = save ?? {};
   const now = tables && save && room !== undefined ? here(tables, room, flags) : undefined;

@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define EXPORTER "0.1.0"
+#define EXPORTER "0.1.1"
 #ifndef SETTLE_MS
 #define SETTLE_MS 10000u     /* the game's start is left alone */
 #endif

@@ -154,7 +154,7 @@ function Do({
     const all = foe.elements.every((v) => v >= 0x80);
     return (
       <Window look="brass" className="px-3 py-1.5 text-[22px] leading-[26px]">
-        {all ? "Hit it, or wait." : "No tech to pay for. Hit it."}
+        {all ? "Hit it, or wait." : "No tech ready. Hit it."}
       </Window>
     );
   }

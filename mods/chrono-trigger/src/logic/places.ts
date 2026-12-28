@@ -24,6 +24,9 @@ export const heroNames = (text: string, names: ReadonlyMap<number, string>) =>
 const same = (a: Room, b: Room) => a.name === b.name && a.bank === b.bank;
 const left = (room: Room, flags: string) => room.chests.filter((n) => !opened(flags, n)).length;
 
+/** Room 0 is what the game has loaded while you name Crono, before there is a place to be in. */
+export const atPlace = (room: number | undefined) => room || undefined;
+
 export function here(tables: Tables, room: number, flags: string) {
   const now = tables.rooms[room];
   if (!now) return undefined;

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Tables, Tech } from "../art/tables.ts";
 import { CLOSING, NEXT, OPEN_WORLD } from "../data/story.ts";
-import { closing, flag, here, heroNames, leftBehind, next, opened, places, sideStories } from "./places.ts";
+import { atPlace, closing, flag, here, heroNames, leftBehind, next, opened, places, sideStories } from "./places.ts";
 import { nextTech, together } from "./techs.ts";
 import { AFTER_BATTLE_MS, firstView, nextView, type View, type ViewEvent } from "./view.ts";
 
@@ -30,6 +30,9 @@ test("a place is all rooms of one name in one era", () => {
   expect(here(tables, 0, flags([0]))).toEqual({ name: "Cave", era: "600", inRoom: 1, inPlace: 2, chests: 3 });
   expect(here(tables, 3, flags([]))).toMatchObject({ inRoom: 1, inPlace: 1 });
   expect(here(tables, 99, flags([]))).toBeUndefined();
+});
+test("before a new game has a place, none is named", () => {
+  expect([atPlace(undefined), atPlace(0), atPlace(2)]).toEqual([undefined, undefined, 2]);
 });
 test("left behind: begun, not finished, not here, and still there", () => {
   const all = places(tables, flags([0, 40]));

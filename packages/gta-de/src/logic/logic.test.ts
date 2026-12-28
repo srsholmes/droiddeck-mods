@@ -103,4 +103,11 @@ test("what works, and why the rest does not", () => {
   expect(of(undefined, undefined, undefined, { player: false, status: false, blips: false, collect: false }).Markers).toBe("wait");
   // the helper gave the markers up: it takes them back with an empty list and names the radar
   expect(of(hello, { at: "playing" }, undefined, { ...seen, blips: true }).Markers).toBe("can't be read in this version");
+  // counters still arrive when the pickups themselves can't be read
+  const some = of({ ...hello, missing: ["pickups", "rampages", "hour"] }, { at: "playing" }, undefined, { ...seen, blips: true, collect: true });
+  expect(some).toMatchObject({
+    Markers: "yes",
+    Collectibles: "some can't be read in this version: pickups",
+    "Other values": "not found in this version: rampages, hour",
+  });
 });

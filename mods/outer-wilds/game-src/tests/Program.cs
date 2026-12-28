@@ -20,11 +20,17 @@ var entries = new List<RawEntry>
     new() { Id = "LAMP", Name = "Lamp", Body = "ROCK", Parent = "CAVE", State = Known.Visited, Color = "#8899AA", X = 40, Y = -260, Facts = { Told("It still burns.", 6, null, false), Told("The cave spoke of a lamp.", 7, "CAVE") } },
 };
 entries[0].Facts.Add(Told("The tower points back at the camp.", 8, "TOWER"));
+entries.Add(new() { Id = "BUOY", Name = "Buoy", Body = "NOPAGE", State = Known.Visited, Color = "#8899AA", X = 10, Y = 300, Facts = { Told("It bobs.", 2, null, false) } });
 var bodies = new[] { new RawBody { Id = "HOME", Name = "Home", Pic = "body:HOME" }, new RawBody { Id = "MOON", Name = "Secret moon", Pic = "body:MOON" }, new RawBody { Id = "ROCK", Name = "Little Rock" } };
 var log = Rules.Filter(entries, bodies, "There is more to explore here.");
 var text = JsonSerializer.Serialize(log, new JsonSerializerOptions { IncludeFields = true });
 Check("nothing hidden comes out: " + text, !text.Contains("ecret") && !text.Contains("CAVE") && !text.Contains("MOON"));
-Same("cards", string.Join(" ", log.entries.Select(e => e.id)), "CAMP TOWER WELL LAMP");
+Same("cards", string.Join(" ", log.entries.Select(e => e.id)), "CAMP TOWER WELL LAMP BUOY");
+Check("a place the game puts on no planet page: nobody says where it is", !text.Contains("NOPAGE"));
+Same("planets, in the order of the page", string.Join(" ", Rules.Listed(new[] { "ROCK", "MOON", "HOME", "HOME" }, entries)), "ROCK HOME");
+Same("without the page the cards have to do", string.Join(" ", Rules.Listed(Array.Empty<string>(), entries)), "HOME ROCK NOPAGE");
+Same("a failure on the page: no inner names", Rules.ForThePage("sky, try 1 of 3: System.MissingMethodException: Method not found: bool Player.InSecretPlace()"), "sky, try 1 of 3: System.MissingMethodException");
+Check("nor from what follows", !Rules.ForThePage("no live map: System.NullReferenceException: x\n at Secret.Place()").Contains("Secret"));
 Entry Card(string id) => log.entries.Single(e => e.id == id);
 Same("the big one", Card("CAMP").size, 2.0);
 Same("next to a big one", Card("TOWER").size, .8);
@@ -103,7 +109,11 @@ try
     void Put(Shelf to, string pic) => to.Add(pic, f => f.Write(new byte[] { 9, 9 }, 0, 2));
     Put(shelf, "photo:CAMP:a");
     Put(shelf, "photo:CAMP:a");
-    Same("one picture, one file", shelf.State().pics.Count, 1);
+    var all = new[] { "photo:CAMP:a", "body:HOME", "photo:BAD", "photo:LATE" };
+    Same("one picture, one file", shelf.State(all).pics.Count, 1);
+    Same("nothing of another profile", shelf.State(new[] { "body:HOME" }).pics.Count, 0);
+    try { shelf.Add("photo:HALF", f => { f.WriteByte(1); throw new IOException("full"); }); } catch (IOException) { }
+    Check("half a file does not stay behind", Directory.GetFiles(folder, "*.new").Length == 0);
     try { shelf.Add("photo:BAD", _ => throw new IOException("full")); } catch (IOException) { }
     Check("a failed one is not listed and its place is free again", !shelf.Has("photo:BAD") && !shelf.Full);
     Put(shelf, "body:HOME");
@@ -111,7 +121,7 @@ try
     Put(shelf, "photo:LATE");
     Check("no new files: DroidDeck would not remove them", !shelf.Has("photo:LATE") && Directory.GetFiles(folder, "*.png").Length == 2);
     var again = new Shelf(folder, "1 game", said.Add);
-    Check("kept for the next start", again.Has("body:HOME") && again.State().stamp == shelf.State().stamp);
+    Check("kept for the next start", again.Has("body:HOME") && again.State(all).stamp == shelf.State(all).stamp);
     Check("another game version starts over", !new Shelf(folder, "2 game", said.Add).Has("body:HOME"));
 }
 finally { Directory.Delete(folder, true); }
@@ -126,13 +136,32 @@ worked = false; part.Run(); part.Run(); part.Run(); part.Run();
 Same("gives up", part.State, "off");
 Same("and says so once", said.Count(s => s.Contains("is off")), 1);
 
+// A long read in pieces.
+var ran = new List<int>();
+IEnumerable<string> Pieces(int bad) { for (var i = 0; i < 6; i++) { if (i == bad) throw new InvalidOperationException("piece"); ran.Add(i); yield return "piece " + i; } }
+var frames = 1;
+var slices = new Slices(0, () => Pieces(-1));
+while (!slices.Step()) frames++;
+Same("one piece per frame when there is no time", frames, 7);
+Same("every piece once, in order", string.Join("", ran), "012345");
+Check("says which was the longest", slices.Longest.StartsWith("piece "));
+Check("all in one frame when there is", new Slices(10000, () => Pieces(-1)).Step());
+slices.Step(); slices.Reset(); ran.Clear(); slices.Step();
+Same("starts over after a reset", ran[0], 0);
+var broken = new Slices(0, () => Pieces(2));
+said.Clear();
+var brokenPart = new Part("broken", () => broken.Step(), said.Add);
+for (var i = 0; i < 40; i++) brokenPart.Run();
+Same("a piece that always fails ends it, though the ones before it work", brokenPart.State, "off");
+Same("with one line per try", said.Count, 5);
+
 // What the plugin sends, over a real socket. `bun run check` holds these lines against src/protocol.ts.
 var listener = new TcpListener(IPAddress.Loopback, 0);
 listener.Start();
 Environment.SetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN", "secret");
 var topics = new[] { "hello", "status", "art", "log", "suit", "ship", "sky", "clock" };
 var link = new CompanionLink(((IPEndPoint)listener.LocalEndpoint).Port, 1, topics);
-link.Publish("hello", new Hello { mod = "0.1.0", game = "1.1.16.1372", unity = "2019.4.39f1", language = "ENGLISH" });
+link.Publish("hello", new Hello { mod = "0.1.2", game = "1.1.16.1372", unity = "2019.4.39f1", language = "ENGLISH" });
 link.Publish("status", new Status { stage = "playing", parts = topics.Skip(3).Append("pictures").ToDictionary(t => t, _ => "ok"), slowest = { ["log"] = 1, ["ship"] = 2 } });
 link.Publish("art", new Art { stamp = "1" });
 link.Publish("log", log);

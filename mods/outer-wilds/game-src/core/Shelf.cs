@@ -37,7 +37,12 @@ public sealed class Shelf
     string Index => Path.Combine(folder, "index.json");
     public bool Has(string pic) { lock (gate) return kept.pics.ContainsKey(pic); }
     public bool Full { get { lock (gate) return free.Count == 0; } }
-    public Art State() { lock (gate) return new Art { stamp = kept.stamp, pics = new(kept.pics) }; }
+
+    /// <summary>The pictures the page may know of. The folder can hold those of another profile, and their names tell what that player found.</summary>
+    public Art State(ICollection<string> may)
+    {
+        lock (gate) return new Art { stamp = kept.stamp, pics = kept.pics.Where(p => may.Contains(p.Key)).ToDictionary(p => p.Key, p => p.Value) };
+    }
 
     /// <summary>On a background thread. Written beside its place first, so nobody reads half a picture.</summary>
     public void Add(string pic, Action<Stream> write)
@@ -69,8 +74,11 @@ public sealed class Shelf
     void Swap(string name, Action<Stream> write)
     {
         string to = Path.Combine(folder, name), beside = to + ".new";
-        using (var file = new FileStream(beside, FileMode.Create, FileAccess.Write)) write(file);
-        File.Copy(beside, to, true);
-        File.Delete(beside);
+        try
+        {
+            using (var file = new FileStream(beside, FileMode.Create, FileAccess.Write)) write(file);
+            File.Copy(beside, to, true);
+        }
+        finally { File.Delete(beside); } // DroidDeck does not know it, so it would stay behind
     }
 }

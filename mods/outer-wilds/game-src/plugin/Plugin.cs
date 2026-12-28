@@ -13,7 +13,7 @@ namespace OuterWildsCompanion;
 [BepInPlugin("droiddeck.outerwilds", "DroidDeck companion", Version)]
 public sealed class Plugin : BaseUnityPlugin
 {
-    public const string Version = "0.1.1";
+    public const string Version = "0.1.2";
 
     void Awake()
     {
@@ -34,10 +34,10 @@ public sealed class Plugin : BaseUnityPlugin
 sealed class Watcher : MonoBehaviour
 {
     const int Port = 27481, ProtocolVersion = 1;
-    const float StageEvery = .25f, PicturesAfter = 8f, PictureEvery = .2f;
+    const float StageEvery = .25f, SkyEvery = 2f, PicturesAfter = 8f, PictureEvery = .2f;
     static readonly string[] Topics = { "hello", "status", "art", "log", "suit", "ship", "sky", "clock" };
 
-    sealed class Turn { public Part Part = null!; public float Every, Next; public double Slowest; }
+    sealed class Turn { public Part Part = null!; public float Every, Next; public double Slowest; public Func<string>? Longest; }
 
     static Watcher? alive;
     static CompanionLink link = null!;
@@ -49,11 +49,12 @@ sealed class Watcher : MonoBehaviour
     static readonly LogReader reader = new(() => planets ??= Safe(GameReader.Planets));
     static List<GameReader.Planet>? planets;
     static HashSet<string> onMap = new();
+    static readonly Slices sky = new(1.5, () => GameReader.Sky(onMap, whole => Post("sky", whole)));
     static ArtCopier? copier;
     static volatile string stage = "title", lastError = "";
     static volatile bool logRead, stopped;
     static string folder = "";
-    static float nextStage, playingSince;
+    static float nextStage, nextSky, playingSince;
     static int from;
 
     public static void Start(string companionFolder, ModLog companionLog)
@@ -62,6 +63,7 @@ sealed class Watcher : MonoBehaviour
         log.Line("2/3 waiting for DroidDeck, secret " + (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN")) ? "MISSING: was the game started from DroidDeck?" : "found"));
         GameReader.Say = Once;
         link = new CompanionLink(Port, ProtocolVersion, log.Line, Topics);
+        Application.quitting += link.Close;
         Post("hello", new Hello { mod = Plugin.Version, game = Application.version, unity = Application.unityVersion });
         Add("log", 0, () =>
         {
@@ -70,17 +72,17 @@ sealed class Watcher : MonoBehaviour
             foreach (var planet in planets ?? new()) if (planet.Secret) onMap.Remove(planet.Id);
             if (planets == null || planets.Count == 0) onMap.Clear(); // not sure what is secret: show none
             Post("log", whole);
-        });
+        }, () => reader.Longest);
         Add("suit", .5f, () => Post("suit", GameReader.Suit()));
         Add("ship", 1, () => Post("ship", GameReader.Ship()));
-        Add("sky", 2, () => Post("sky", logRead ? GameReader.Sky(onMap) : null));
+        Add("sky", 0, Sky, () => sky.Longest);
         Add("clock", 1, () => Post("clock", GameReader.Clock()));
-        Add("pictures", PictureEvery, Pictures);
+        Add("pictures", PictureEvery, Pictures, () => copier?.Doing ?? "");
         new Thread(Work) { IsBackground = true, Name = "Companion work", Priority = System.Threading.ThreadPriority.BelowNormal }.Start();
         Revive();
     }
 
-    static void Add(string name, float every, Action read) => turns.Add(new Turn { Every = every, Part = new Part(name, read, Failed) });
+    static void Add(string name, float every, Action read, Func<string>? longest = null) => turns.Add(new Turn { Every = every, Longest = longest, Part = new Part(name, read, Failed) });
 
     /// <summary>Makes the hidden object that gets a turn every frame, again if the game cleared it away.</summary>
     public static void Revive()
@@ -91,10 +93,10 @@ sealed class Watcher : MonoBehaviour
         alive = home.AddComponent<Watcher>();
     }
 
-    static List<GameReader.Planet> Safe(Func<List<GameReader.Planet>> read)
+    static List<GameReader.Planet>? Safe(Func<List<GameReader.Planet>?> read)
     {
         try { return read(); }
-        catch (Exception e) { Failed("no planet pictures and no live map: " + e.Message); return new(); }
+        catch (Exception e) { Failed("no planet pictures and no live map: " + e); return new(); }
     }
 
     /// <summary>One clear line per thing left out, not one per read.</summary>
@@ -102,7 +104,7 @@ sealed class Watcher : MonoBehaviour
 
     static void Failed(string text)
     {
-        lastError = text.Length > 300 ? text.Substring(0, 300) : text;
+        lastError = Rules.ForThePage(text);
         log.Line(text);
     }
 
@@ -148,7 +150,7 @@ sealed class Watcher : MonoBehaviour
             var took = watch.Elapsed.TotalMilliseconds;
             if (took > turn.Slowest)
             {
-                if (took > 5 && took > turn.Slowest * 1.5) log.Line($"slowest so far, {turn.Part.Name}: {took:0.0} ms");
+                if (took > 5 && took > turn.Slowest * 1.5) log.Line($"slowest so far, {turn.Part.Name}: {took:0.0} ms{(turn.Longest?.Invoke() is { Length: > 0 } piece ? ", longest piece: " + piece : "")}");
                 turn.Slowest = took;
             }
             return;
@@ -159,18 +161,34 @@ sealed class Watcher : MonoBehaviour
     {
         logRead = false;
         reader.Reset();
+        sky.Reset();
+        nextSky = 0;
         planets = null;
-        if (next == "title") Post("log", new LogReader.Copied()); // another profile may come next: nothing of this one stays
+        onMap = new();
+        if (next == "title")
+        {
+            // Another profile may come next: nothing of this one stays, or it would show what the other has not found.
+            Post("log", new LogReader.Copied());
+            Post("sky", new Sky());
+            Post("art", new Art());
+            copier?.Forget();
+        }
         if (next == "playing") playingSince = now;
         stage = next;
         wake.Set();
+    }
+
+    static void Sky()
+    {
+        var now = Time.realtimeSinceStartup;
+        if (logRead && now >= nextSky && sky.Step()) nextSky = now + SkyEvery;
     }
 
     static void Pictures()
     {
         copier ??= new ArtCopier(Path.Combine(folder, "art"), Application.version, Once);
         copier.Step(reader.Sprites);
-        Post("art", copier.News());
+        Post("art", copier.News(reader.Shown));
         if (copier.Off) turns.Single(t => t.Part.Name == "pictures").Part.Off("see the lines above");
     }
 
@@ -178,7 +196,7 @@ sealed class Watcher : MonoBehaviour
     static void Work()
     {
         // Compiled here, in the background, so that the first reads cost the game's thread nothing extra.
-        foreach (var type in new[] { typeof(GameReader), typeof(LogReader), typeof(HiddenPlaces), typeof(ArtCopier) })
+        foreach (var type in new[] { typeof(GameReader), typeof(LogReader), typeof(HiddenPlaces), typeof(ArtCopier), typeof(Slices), typeof(Rules) }.SelectMany(t => t.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic).Prepend(t)))
             foreach (var method in type.GetMethods(BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
                 try { RuntimeHelpers.PrepareMethod(method.MethodHandle); } catch (Exception) { } // its own part will say so
         var done = false;

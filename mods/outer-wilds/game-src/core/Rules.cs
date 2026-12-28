@@ -34,6 +34,8 @@ public static class Rules
     {
         var log = new Log { moreText = moreText };
         var known = all.Where(e => e.State != Known.Hidden).ToDictionary(e => e.Id);
+        var page = bodies.ToList();
+        var listed = new HashSet<string>(page.Select(b => b.Id));
         foreach (var e in all)
         {
             if (e.State == Known.Hidden) continue;
@@ -49,7 +51,7 @@ public static class Rules
                 y = e.Y,
                 size = parent != null ? parent.Curiosity ? .8 : .6 : e.Curiosity ? 2 : 1,
                 color = e.Color,
-                body = e.Body.Length > 0 ? e.Body : null,
+                body = listed.Contains(e.Body) ? e.Body : null, // on no page of the game: nobody says where it is
                 parent = parent?.Id,
                 pic = visited ? e.Pic : null, // a place heard of has no photo in the game either
                 unread = e.Unread,
@@ -59,13 +61,24 @@ public static class Rules
             });
         }
         log.links = Links(known);
-        foreach (var b in bodies)
+        foreach (var b in page)
         {
             var here = known.Values.Where(e => e.Body == b.Id).ToList();
             if (here.Count == 0) continue;
             log.bodies.Add(new Body { id = b.Id, name = b.Name, pic = b.Pic, unread = here.Any(e => e.Unread), state = here.Any(e => e.State == Known.Visited) ? "visited" : "heard" });
         }
         return log;
+    }
+
+    /// <summary>
+    /// The planets with a card the log shows, in the order of the game's planet page. One that is not on that page is left out:
+    /// the game never names it there. When the page could not be read, the cards have to do.
+    /// </summary>
+    public static List<string> Listed(IEnumerable<string> page, IEnumerable<RawEntry> entries)
+    {
+        var known = entries.Where(e => e.State != Known.Hidden && e.Body.Length > 0).Select(e => e.Body).Distinct().ToList();
+        var order = page.Distinct().ToList();
+        return order.Count == 0 ? known : order.Where(known.Contains).ToList();
     }
 
     /// <summary>An arrow from the source of a rumour to what it tells about. Of two opposite ones the older stays, as in the game.</summary>
@@ -99,6 +112,15 @@ public static class Rules
         if (double.IsNaN(x) || double.IsInfinity(x) || double.IsNaN(y) || double.IsInfinity(y)) { say($"left out where {what} is: not a number"); return null; }
         if (x * x + y * y > edge * edge) return null;
         return (Math.Round(x), Math.Round(y));
+    }
+
+    /// <summary>What the page may say about a failure: the part and the kind of error. The rest can hold the game's inner names, which give places away.</summary>
+    public static string ForThePage(string text)
+    {
+        const string kind = "Exception";
+        var end = text.IndexOf(kind, StringComparison.Ordinal);
+        if (end >= 0) return text.Substring(0, end + kind.Length);
+        return text.Length > 120 ? text.Substring(0, 120) : text;
     }
 
     /// <summary>Mixes one more number into a fingerprint.</summary>

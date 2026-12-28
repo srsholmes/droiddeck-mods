@@ -17,42 +17,65 @@ sealed class ArtCopier
     /// <summary>Drawings from the game's own screens that everybody sees: the sun, the suit and the ship.</summary>
     static readonly Dictionary<string, string> Everyday = new() { ["UI_Sun_d"] = "ui:sun", ["HUD_HealthOutline_d"] = "ui:suit", ["HUD_ShipIcon_d"] = "ui:ship" };
 
-    readonly Shelf shelf;
+    const double Budget = 1.5;
+    Shelf shelf = null!; // there once `ready`
     readonly Action<string> say;
     readonly Dictionary<string, Texture> everyday = new();
     readonly HashSet<string> skipped = new();
     bool? topFirst;
     volatile bool busy, news = true, off;
-    bool searched, tested;
+    volatile bool ready;
+    bool tested, searched;
+    Texture2D? marker;
+    Texture2D[]? loaded;
+    int looked;
+    HashSet<string>? told;
 
     public ArtCopier(string folder, string gameVersion, Action<string> say)
     {
         this.say = say;
-        shelf = new Shelf(folder, $"{Format} {gameVersion}", say);
+        // Reads files and compiles the JSON reader: nothing for the game's thread.
+        Task.Run(() =>
+        {
+            try { shelf = new Shelf(folder, $"{Format} {gameVersion}", say); ready = true; }
+            catch (Exception e) { Stop(e.GetType().Name + " while opening the folder"); }
+        });
     }
+
+    /// <summary>What the last turn did, for the log.</summary>
+    public string Doing { get; private set; } = "";
 
     public bool Off => off;
 
-    /// <summary>The list for the page, when it changed.</summary>
-    public Art? News()
+    /// <summary>The list for the page, when it changed: only pictures of what this player's log shows, and the everyday ones.</summary>
+    /// <param name="shown">Null while the log was not read to the end.</param>
+    public Art? News(HashSet<string>? shown)
     {
-        if (!news) return null;
-        news = false;
-        return shelf.State();
+        if (!ready || shown == null || !news && ReferenceEquals(shown, told)) return null;
+        (news, told) = (false, shown);
+        return shelf.State(new HashSet<string>(shown.Concat(Everyday.Values)));
     }
+
+    /// <summary>The page's list was emptied.</summary>
+    public void Forget() => told = null;
 
     /// <summary>One frame's work, at most one picture.</summary>
     public void Step(IReadOnlyDictionary<string, Sprite> wanted)
     {
-        if (busy || off) return;
+        Doing = "waiting";
+        if (busy || off || !ready) return;
         if (!tested)
         {
+            if (!SystemInfo.supportsAsyncGPUReadback) { tested = true; Stop("this graphics layer cannot hand pictures back"); return; }
+            if (marker == null) { Doing = "making the test picture"; marker = Marker(); return; }
+            Doing = "sending the test picture";
             tested = true;
-            if (!SystemInfo.supportsAsyncGPUReadback) { Stop("this graphics layer cannot hand pictures back"); return; }
-            Test();
+            Test(marker);
+            marker = null;
             return;
         }
-        if (!searched) { searched = true; FindEveryday(); return; }
+        if (!searched) { FindEveryday(); return; }
+        Doing = "copying a picture";
         foreach (var pair in everyday)
             if (pair.Value != null && Free(pair.Key)) { Copy(pair.Key, pair.Value, new Rect(0, 0, pair.Value.width, pair.Value.height)); return; }
         foreach (var pair in wanted)
@@ -69,21 +92,36 @@ sealed class ArtCopier
 
     void Stop(string why) { off = true; say("pictures are off: " + why); }
 
-    /// <summary>One look through the loaded textures, by name. Only when something is still missing.</summary>
+    /// <summary>One look through the loaded textures, by name, over several turns. Only when something is still missing.</summary>
     void FindEveryday()
     {
-        if (Everyday.Values.All(shelf.Has)) return;
-        foreach (var texture in Resources.FindObjectsOfTypeAll<Texture2D>())
-            if (Everyday.TryGetValue(texture.name, out var pic)) everyday[pic] = texture;
+        if (loaded == null)
+        {
+            Doing = "listing the loaded pictures";
+            if (Everyday.Values.All(shelf.Has)) searched = true;
+            else loaded = Resources.FindObjectsOfTypeAll<Texture2D>(); // cannot be cut into pieces; its time is in the log
+            return;
+        }
+        Doing = "looking through the loaded pictures";
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        for (; looked < loaded.Length && watch.Elapsed.TotalMilliseconds < Budget; looked++)
+            if (loaded[looked] is { } texture && texture != null && Everyday.TryGetValue(texture.name, out var pic)) everyday[pic] = texture;
+        if (looked < loaded.Length && everyday.Count < Everyday.Count) return;
+        (searched, loaded) = (true, null);
+    }
+
+    static Texture2D Marker()
+    {
+        var marker = new Texture2D(Pixels.Marker, Pixels.Marker, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+        marker.LoadRawTextureData(Pixels.MarkerPicture());
+        marker.Apply();
+        return marker;
     }
 
     /// <summary>A picture we know, sent the same way first: it tells which way up this computer hands them back.</summary>
-    void Test()
+    void Test(Texture2D marker)
     {
         const int n = Pixels.Marker;
-        var marker = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-        marker.LoadRawTextureData(Pixels.MarkerPicture());
-        marker.Apply();
         Fetch(marker, new Rect(0, 0, n, n), n, n, raw =>
         {
             topFirst = Pixels.TopFirst(raw);

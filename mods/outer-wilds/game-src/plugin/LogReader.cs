@@ -5,32 +5,41 @@ namespace OuterWildsCompanion;
 #nullable enable
 
 /// <summary>
-/// Reads the ship log a few cards per frame. First a cheap look whether anything changed, spread over many frames; only then the texts.
+/// Reads the ship log in small pieces. First a cheap look whether anything changed; only then the texts.
 /// A hidden card gives nothing but the fact that it is hidden.
 /// </summary>
 sealed class LogReader
 {
-    const int LooksPerFrame = 12, ReadsPerFrame = 3;
     const float Rest = 1f;
+    const double Budget = 1.5;
 
     public sealed class Copied { public List<RawEntry> Entries = new(); public List<RawBody> Bodies = new(); public string? MoreText; }
 
-    readonly Func<List<GameReader.Planet>> planets;
+    readonly Func<List<GameReader.Planet>?> planets;
     readonly Dictionary<string, Sprite> sprites = new();
+    readonly Slices slices;
     ShipLogManager? manager;
-    Copied? copy;
-    int at, print, done;
+    Copied? whole;
+    int done;
     float next;
 
-    public LogReader(Func<List<GameReader.Planet>> planets) { this.planets = planets; }
+    public LogReader(Func<List<GameReader.Planet>?> planets)
+    {
+        this.planets = planets;
+        slices = new Slices(Budget, () => Read(manager!));
+    }
 
     /// <summary>Pictures of what the log shows now, by the name the page knows them under.</summary>
     public IReadOnlyDictionary<string, Sprite> Sprites => sprites;
+    /// <summary>The names of those pictures, once the log was read to the end. A new set after every change.</summary>
+    public HashSet<string>? Shown { get; private set; }
+    public string Longest => slices.Longest;
 
     /// <summary>Forget everything: another profile may be opened, or the next loop starts.</summary>
     public void Reset()
     {
-        (manager, copy, at, print, done, next) = (null, null, 0, 0, 0, 0);
+        (manager, whole, Shown, done, next) = (null, null, null, 0, 0);
+        slices.Reset();
         sprites.Clear();
     }
 
@@ -40,24 +49,58 @@ sealed class LogReader
         var here = Locator.GetShipLogManager();
         if (here == null || now < next) return null;
         if (!ReferenceEquals(here, manager)) { Reset(); manager = here; }
-        var all = here.GetEntryList();
-        if (copy == null)
+        if (!slices.Step()) return null;
+        next = now + Rest;
+        if (whole is not { } copy) return null;
+        whole = null;
+        Shown = new HashSet<string>(sprites.Keys);
+        return copy;
+    }
+
+    IEnumerable<string> Read(ShipLogManager log)
+    {
+        whole = null;
+        var all = log.GetEntryList();
+        var print = 0;
+        for (var n = 0; n < all.Count; n++) { print = Look(all[n], print); yield return "a look at a card"; }
+        var seen = Rules.Mix(print, (int)TextTranslation.Get().GetLanguage()) | 1; // never 0: that means nothing was read yet
+        if (seen == done) yield break;
+
+        var copy = new Copied();
+        for (var n = 0; n < all.Count; n++)
         {
-            for (var n = 0; n < LooksPerFrame && at < all.Count; n++) print = Look(all[at++], print);
-            if (at < all.Count) return null;
-            var seen = Rules.Mix(print, (int)TextTranslation.Get().GetLanguage()) | 1; // never 0: that means nothing was read yet
-            (at, print) = (0, 0);
-            if (seen == done) { next = now + Rest; return null; }
-            (done, copy) = (seen, new Copied());
-            return null;
+            var e = all[n];
+            var raw = new RawEntry { Id = e.GetID() };
+            copy.Entries.Add(raw);
+            var state = e.GetState();
+            if (state is ShipLogEntry.State.Hidden or ShipLogEntry.State.None) continue;
+            // From here on it is known. Should it become visited between two pieces, the next look sees that and reads it again.
+            raw.State = state == ShipLogEntry.State.Explored ? Known.Visited : Known.Heard;
+            raw.Name = e.GetName(false);
+            yield return "a name";
+            Describe(raw, log, e);
+            yield return "a card";
+            raw.Color = "#" + ColorUtility.ToHtmlStringRGB(Locator.GetUIStyleManager().GetCuriosityColor(e.GetCuriosityName()));
+            yield return "a colour";
+            Add(raw, e.GetRumorFacts(), true);
+            yield return "rumours";
+            Add(raw, e.GetExploreFacts(), false);
+            yield return "notes";
+            if (raw.State != Known.Visited) continue;
+            AddPhoto(raw, e);
+            yield return "a photo";
         }
-        for (var n = 0; n < ReadsPerFrame && at < all.Count; n++) copy.Entries.Add(Read(here, all[at++]));
-        if (at < all.Count) return null;
         copy.MoreText = UITextLibrary.GetString(UITextType.ShipLogMoreThere);
-        AddBodies(copy);
-        var whole = copy;
-        (copy, at, next) = (null, 0, now + Rest);
-        return whole;
+        yield return "a sentence";
+        var found = planets();
+        var page = found ?? new();
+        yield return "the planet page";
+        foreach (var id in Rules.Listed(page.Select(p => p.Id), copy.Entries))
+        {
+            AddBody(copy, id, page.Find(p => p.Id == id)?.Sprite);
+            yield return "a planet";
+        }
+        (done, whole) = (found == null ? 0 : seen, copy); // without a ship there was no planet page: look again
     }
 
     static int Look(ShipLogEntry e, int print)
@@ -71,34 +114,15 @@ sealed class LogReader
         return Rules.Mix(print, (e.HasUnreadFacts() ? 1 : 0) + (e.HasMoreToExplore() ? 2 : 0));
     }
 
-    RawEntry Read(ShipLogManager log, ShipLogEntry e)
+    static void Describe(RawEntry raw, ShipLogManager log, ShipLogEntry e)
     {
-        var id = e.GetID();
-        var state = e.GetState();
-        if (state is ShipLogEntry.State.Hidden or ShipLogEntry.State.None) return new RawEntry { Id = id };
-        var place = log.GetEntryCardPosition(id);
-        var raw = new RawEntry
-        {
-            Id = id,
-            State = state == ShipLogEntry.State.Explored ? Known.Visited : Known.Heard,
-            Name = e.GetName(false),
-            Body = e.GetAstroObjectID() ?? "",
-            Parent = e.GetParentID() ?? "",
-            Curiosity = e.IsCuriosity(),
-            Unread = e.HasUnreadFacts(),
-            More = e.HasMoreToExplore(),
-            Color = "#" + ColorUtility.ToHtmlStringRGB(Locator.GetUIStyleManager().GetCuriosityColor(e.GetCuriosityName())),
-            X = Math.Round(place.x),
-            Y = Math.Round(place.y),
-        };
-        Add(raw, e.GetRumorFacts(), true);
-        Add(raw, e.GetExploreFacts(), false);
-        if (raw.State == Known.Visited && e.GetSprite() is { } photo && photo != null)
-        {
-            raw.Pic = "photo:" + id + ":" + photo.name; // the game can change a photo later
-            sprites[raw.Pic] = photo;
-        }
-        return raw;
+        var place = log.GetEntryCardPosition(raw.Id);
+        (raw.X, raw.Y) = (Math.Round(place.x), Math.Round(place.y));
+        raw.Body = e.GetAstroObjectID() ?? "";
+        raw.Parent = e.GetParentID() ?? "";
+        raw.Curiosity = e.IsCuriosity();
+        raw.Unread = e.HasUnreadFacts();
+        raw.More = e.HasMoreToExplore();
     }
 
     static void Add(RawEntry raw, List<ShipLogFact> facts, bool rumour)
@@ -107,18 +131,19 @@ sealed class LogReader
             if (f.IsRevealed()) raw.Facts.Add(new RawFact { Revealed = true, Rumour = rumour, Text = f.GetText(), Order = f.GetRevealOrder(), Source = f.HasSource() ? f.GetSourceID() : null });
     }
 
-    void AddBodies(Copied to)
+    void AddPhoto(RawEntry raw, ShipLogEntry e)
     {
-        var known = new HashSet<string>(to.Entries.Where(e => e.State != Known.Hidden).Select(e => e.Body));
-        known.Remove("");
-        var pictures = planets().GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.First().Sprite);
-        foreach (var id in pictures.Keys.Concat(known).Distinct()) // the page's own order first
-        {
-            if (!known.Contains(id)) continue;
-            var name = GameReader.BodyName(id);
-            var body = new RawBody { Id = id, Name = string.IsNullOrEmpty(name) ? "?" : name };
-            if (pictures.TryGetValue(id, out var sprite) && sprite != null) sprites[body.Pic = "body:" + id] = sprite;
-            to.Bodies.Add(body);
-        }
+        var photo = e.GetSprite();
+        if (photo == null) return;
+        raw.Pic = "photo:" + raw.Id + ":" + photo.name; // the game can change a photo later
+        sprites[raw.Pic] = photo;
+    }
+
+    void AddBody(Copied to, string id, Sprite? sprite)
+    {
+        var name = GameReader.BodyName(id);
+        var body = new RawBody { Id = id, Name = string.IsNullOrEmpty(name) ? "?" : name };
+        if (sprite != null) sprites[body.Pic = "body:" + id] = sprite;
+        to.Bodies.Add(body);
     }
 }

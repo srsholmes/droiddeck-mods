@@ -17,7 +17,7 @@ done
 csc -target:library -langversion:latest -nullable:enable -warnaserror -nowarn:CS8632 \
   "$@" "-r:$B/BepInEx.dll" "-out:$OUT" core/*.cs plugin/*.cs ../../../game-link/csharp/*.cs
 
-"$DOTNET" run -v q --project tests "-p:Managed=$(cd "$M" && pwd)" -- "$PWD/../fixtures/from-the-mod.jsonl"
+"$DOTNET" run -v q --project tests "-p:Managed=$(cd "$M" && pwd)" -- "$PWD/../fixtures/two-planets-known.jsonl"
 
 # src/built.test.ts compares this list, so a DLL that does not match its source cannot be merged.
 (cd ../../.. && shasum -a 256 game-link/csharp/*.cs mods/outer-wilds/game-src/core/*.cs mods/outer-wilds/game-src/plugin/*.cs \

@@ -85,25 +85,53 @@ static class GameReader
 
     public static Clock Clock() => new() { seconds = TimeLoop.IsTimeFlowing() && TimeLoop.GetSecondsElapsed() is >= 0 and < 100000 and var s ? Math.Floor(s) : null };
 
+    /// <summary>
+    /// In pieces, see Slices. The world moves around the player, so everything is measured from the sun, and anew in every piece:
+    /// the next one may be in another frame.
+    /// </summary>
     /// <param name="shown">Ids of the planets that may be on the live map now.</param>
-    public static Sky? Sky(ICollection<string> shown)
+    /// <param name="done">Gets the whole. Not called where there is no sun.</param>
+    public static IEnumerable<string> Sky(ICollection<string> shown, Action<Sky> done)
     {
-        var sun = Locator.GetSunTransform();
-        if (sun == null) return null;
-        var middle = sun.position; // the world moves around the player, so everything is measured from the sun
         var sky = new Sky();
         foreach (var id in shown)
         {
-            var found = Locator.GetAstroObject(AstroObject.StringIDToAstroObjectName(id));
-            if (found == null || At(id, found.transform, middle) is not { } at) continue;
-            string? of = null;
-            var around = found.GetPrimaryBody();
-            if (around != null) of = shown.FirstOrDefault(other => other != id && AstroObject.StringIDToAstroObjectName(other) == around.GetAstroObjectName());
-            sky.bodies.Add(new Place { id = id, x = at.X, y = at.Y, of = of });
+            if (AddPlanet(sky, id, shown)) yield return "a planet";
+            else yield break;
         }
-        if (!HiddenPlaces.Player() && Locator.GetPlayerTransform() is { } player && player != null && At("the player", player, middle) is { } me) sky.me = new Spot { x = me.X, y = me.Y };
-        if (!HiddenPlaces.Ship() && Locator.GetShipTransform() is { } ship && ship != null && At("the ship", ship, middle) is { } it) sky.ship = new Spot { x = it.X, y = it.Y };
-        return sky;
+        AddMe(sky);
+        yield return "the player";
+        AddShip(sky);
+        yield return "the ship";
+        if (Locator.GetSunTransform() != null) done(sky);
+    }
+
+    static bool AddPlanet(Sky sky, string id, ICollection<string> shown)
+    {
+        var sun = Locator.GetSunTransform();
+        if (sun == null) return false;
+        var found = Locator.GetAstroObject(AstroObject.StringIDToAstroObjectName(id));
+        // Not active: it is gone, and the game's map takes its marker away too.
+        if (found == null || !found.gameObject.activeInHierarchy || At(id, found.transform, sun.position) is not { } at) return true;
+        string? of = null;
+        var around = found.GetPrimaryBody();
+        if (around != null)
+            foreach (var other in shown)
+                if (other != id && AstroObject.StringIDToAstroObjectName(other) == around.GetAstroObjectName()) { of = other; break; }
+        sky.bodies.Add(new Place { id = id, x = at.X, y = at.Y, of = of });
+        return true;
+    }
+
+    static void AddMe(Sky sky)
+    {
+        var (sun, player) = (Locator.GetSunTransform(), Locator.GetPlayerTransform());
+        if (sun != null && player != null && !HiddenPlaces.Player() && At("the player", player, sun.position) is { } at) sky.me = new Spot { x = at.X, y = at.Y };
+    }
+
+    static void AddShip(Sky sky)
+    {
+        var (sun, ship) = (Locator.GetSunTransform(), Locator.GetShipTransform());
+        if (sun != null && ship != null && !HiddenPlaces.Ship() && At("the ship", ship, sun.position) is { } at) sky.ship = new Spot { x = at.X, y = at.Y };
     }
 
     static (double X, double Y)? At(string what, Transform thing, Vector3 middle)
@@ -115,11 +143,11 @@ static class GameReader
     /// <summary>One planet of the log's planet page: its picture, and whether the game keeps it off the page until it is found.</summary>
     public sealed class Planet { public string Id = ""; public bool Secret; public Sprite? Sprite; }
 
-    /// <summary>The planet page inside the ship's computer. Private in the game, so by name. Once per scene.</summary>
-    public static List<Planet> Planets()
+    /// <summary>The planet page inside the ship's computer. Private in the game, so by name. Once per scene. Null: no ship yet, ask again.</summary>
+    public static List<Planet>? Planets()
     {
         var ship = Locator.GetShipTransform();
-        if (ship == null) return new();
+        if (ship == null) return null;
         var computer = ship.GetComponentInChildren<ShipLogController>(true);
         if (computer == null) throw new MissingMemberException("ShipLogController is not in the ship");
         var page = Private(computer, "_mapMode") ?? throw new MissingFieldException("ShipLogController", "_mapMode");
@@ -131,7 +159,7 @@ static class GameReader
                 var picture = Private(planet, "_imageObj") as GameObject;
                 var image = picture != null ? picture.GetComponent<Image>() : null;
                 // Without a clear answer it counts as a secret.
-                found.Add(new Planet { Id = id, Secret = Private(planet, "_invisibleWhenHidden") is not false, Sprite = image != null ? image.sprite : null });
+                found.Add(new Planet { Id = id, Secret = HiddenPlaces.Planet(id) || Private(planet, "_invisibleWhenHidden") is not false, Sprite = image != null ? image.sprite : null });
             }
         return found;
     }

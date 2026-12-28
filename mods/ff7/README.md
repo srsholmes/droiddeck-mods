@@ -39,7 +39,11 @@ It only reads. It never writes to the game or its saves.
 
 To update, do steps 2 and 3 again.
 
-What to check the first time, and what the log means: [docs/device-test.md](docs/device-test.md).
+## If something fails
+
+Open an issue with a picture of the waiting or Setup screen and `ff7/workingdir/ff7-companion.log`. If the log has only its first line, the game did not load `msacm32.dll`.
+
+That the companion has no picture in DroidDeck's list is expected: Steam keeps the picture of this game somewhere else.
 
 ## Undo
 
@@ -47,7 +51,7 @@ Close the game and set **Bottom-screen companion** to **Off**. `msacm32.dll` and
 
 ## Working on it
 
-`bun run check` tests it and `bun run pack` makes the package. After a change in `game-src/`, run `game-src/build.sh` first (needs mingw-w64). How it works, and why: [docs/plan.md](docs/plan.md).
+`bun run check` tests it and `bun run pack` makes the package. After a change in `game-src/`, run `game-src/build.sh` first (needs mingw-w64).
 
 ## Licence
 

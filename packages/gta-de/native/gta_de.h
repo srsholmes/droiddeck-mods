@@ -6,7 +6,9 @@
 #include <string.h>
 #include "helper.h"
 
-#define HELPER_VERSION "0.1.0"
+#ifndef HELPER_VERSION // build.sh passes the version in the mod's companion.json
+#define HELPER_VERSION "0.0.0"
+#endif
 #define NO (-1)
 
 /* ---- where the game keeps its globals: found by the code that uses them */

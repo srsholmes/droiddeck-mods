@@ -70,8 +70,8 @@ export function FightScreen({ boss }: { boss: Boss }) {
       <main className="absolute inset-y-0 left-0 right-16 flex flex-col px-3 pb-3 pt-2">
         <h2>{fight.name}</h2>
         <HealthBar boss={fight.boss} />
-        {fight.others.map((b) => (
-          <div key={b.id} className="pt-1">
+        {fight.others.map((b, i) => (
+          <div key={`${b.id} ${i}`} className="pt-1">
             <h4>{b.short ?? b.name}</h4>
             <HealthBar boss={b} />
           </div>

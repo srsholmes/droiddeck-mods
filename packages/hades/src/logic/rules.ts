@@ -102,23 +102,27 @@ export class Build {
     const p = this.progress(goal);
     if (!p || this.held.has(goal) || !this.isKnown(goal) || !this.godsOf(goal).every((g) => this.canMeet(g))) return false;
     if (p.met) return this.run.eligible[goal] !== false;
-    return this.canFill(
-      p.needs.filter((n) => n.have === undefined).map((n) => n.options.filter((id) => this.isOpen(id))),
-      [],
-      this.godsOf(goal),
-    );
+    return this.fill(p, goal) !== undefined;
+  }
+
+  /** What to pick up for the places of a goal that are still empty, all in one run. Of several ways, the one with the most `liked` boons first. */
+  fill(p: Progress, goal: string, liked: (id: string) => number = () => 0): string[] | undefined {
+    const places = p.needs.filter((n) => n.have === undefined).map((n) => n.options.filter((id) => this.isOpen(id)).sort((a, b) => liked(b) - liked(a)));
+    return this.fillPlaces(places, [], this.godsOf(goal));
   }
 
   /** One boon for each place, with no boon or slot used twice and no more new gods than the run allows. */
-  private canFill(places: string[][], taken: string[], gods: string[]): boolean {
-    if (new Set(gods.filter((g) => this.isLimited(g) && !this.runGods.has(g))).size > this.godsLeft) return false;
+  private fillPlaces(places: string[][], taken: string[], gods: string[]): string[] | undefined {
+    if (new Set(gods.filter((g) => this.isLimited(g) && !this.runGods.has(g))).size > this.godsLeft) return undefined;
     const [place, ...rest] = places;
-    if (!place) return true;
+    if (!place) return taken;
     const slot = (id: string) => this.rules.traits[id]?.slot;
-    return place.some(
-      (id) =>
-        !taken.some((t) => t === id || (slot(t) !== undefined && slot(t) === slot(id))) && this.canFill(rest, [...taken, id], [...gods, ...this.godsOf(id)]),
-    );
+    for (const id of place) {
+      if (taken.some((t) => t === id || (slot(t) !== undefined && slot(t) === slot(id)))) continue;
+      const all = this.fillPlaces(rest, [...taken, id], [...gods, ...this.godsOf(id)]);
+      if (all) return all;
+    }
+    return undefined;
   }
 }
 

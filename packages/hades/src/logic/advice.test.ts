@@ -231,6 +231,34 @@ test("goals: all empty places must fit in the same run", () => {
   expect(possible(["B"]).isPossible("Two")).toBe(false); // the slot is taken, so only one of the two is left
 });
 
+test("goal: the picks for its empty places never share a slot", () => {
+  const traits = {
+    Strike: { god: "Zeus", slot: "Melee" },
+    Flourish: { god: "Zeus", slot: "Secondary" },
+    Ice: { god: "Demeter", slot: "Melee" },
+    Frost: { god: "Demeter", slot: "Ranged" },
+    Root: { gods: ["Zeus", "Demeter"], kind: "duo" },
+    Pair: { god: "Zeus", kind: "legendary" },
+  };
+  const req = {
+    Root: {
+      OneFromEachSet: [
+        ["Strike", "Flourish"],
+        ["Ice", "Frost"],
+      ],
+    },
+    Pair: { TwoOf: ["Strike", "Ice", "Frost"] },
+  };
+  const steps = (pin: string, gods: string[] = [], combos: (typeof many)["combos"] = []) =>
+    chooseGoal({ combos }, new Build({ gods: {}, traits, req }, run([], { pins: [pin], gods })))!.steps.map((s) => [s.id, s.status]);
+  expect(steps("Root")).toEqual([
+    ["Strike", "next"],
+    ["Frost", "later"],
+  ]);
+  expect(steps("Root", [], [{ ...combos[0]!, goal: "Root", get: ["Flourish", "Ice"] }])[0]![0]).toBe("Strike"); // a pin is not the guide's combo
+  expect(steps("Pair").map(([id]) => id)).toEqual(["Strike", "Frost"]);
+});
+
 test("no best pick on a tie, neither for offers nor for doors", () => {
   const tie = judgeOffer(game, build([]), undefined, offer([{ id: "ZeusAttack" }, { id: "ZeusCast" }]));
   expect(tie.map((v) => v.best)).toEqual([false, false]);

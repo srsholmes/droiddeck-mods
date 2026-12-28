@@ -102,7 +102,7 @@ const option = v.object({
 });
 
 const bossState = v.object({
-  /** The game's enemy id: "Harpy" is Megaera. */
+  /** The game's enemy id: "Harpy" is Megaera. In a fight with one bar for a whole group, the first of them. */
   id,
   /** As on the game's health bar. */
   name: text,
@@ -148,6 +148,7 @@ export const protocol = defineProtocol({
     context: v.object({
       /** "house" is between runs: the House of Hades, or the Crossroads. */
       where: v.picklist(["menu", "house", "run"]),
+      /** Hades only: Hades II cannot tell, and falls silent instead. */
       paused: v.optional(v.boolean(), false),
       /** The game's name of the open menu, "TraitTrayScreen" for its boon list. */
       screen: text,
@@ -207,7 +208,7 @@ export const protocol = defineProtocol({
       options: list(option),
       rerolls: number,
     }),
-    /** At most four times a second, most important first. Empty when the fight is over. */
+    /** At most twice a second, most important first. Empty when the fight is over. */
     boss: v.object({ list: list(bossState) }),
   },
 });

@@ -2,7 +2,7 @@
 
 Which door, which boon, what you are building towards, and what the next boss does, on the bottom screen while you play. It only reads the game.
 
-**Status: 0.1.4, tested on a Mac only.** 0.1.2 was tested on the Thor. What changed since is new there: one bar for group fights, the texts of Chaos curses, names after a language change, and how the game's pictures are unpacked.
+**Status: 0.1.5, tested on a Mac only.** 0.1.2 was tested on the Thor. What changed since is new there: one bar for group fights, the texts of Chaos curses, names after a language change, how the game's pictures are unpacked, doors under the Chaos curse that hides rewards, and no "Next boss" once it is beaten.
 
 ## Screenshots
 

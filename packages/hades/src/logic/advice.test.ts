@@ -92,6 +92,33 @@ test("goal: among equally near ones the one with more in hand, then a guide's, t
   expect(goal(["Sun"])).toBe("Amber");
 });
 
+/** Both games have Legendary boons that one other boon of their god opens. The lists are the games' own, shortened. */
+const oneBoonLegendaries = {
+  "Hades II": { id: "TimeStopLastStandBoon", god: "Hermes", opens: ["HermesWeaponBoon", "SorcerySpeedBoon"] },
+  Hades: { id: "ZeusChargedBoltTrait", god: "Zeus", opens: ["ZeusBonusBounceTrait", "ZeusBoltAoETrait"] },
+};
+test.each(Object.entries(oneBoonLegendaries))("goal: a Legendary that one boon opens never takes over the combo (%s)", (_, { id, god, opens }) => {
+  const from = many.build([]).rules;
+  const rules = {
+    gods: { ...from.gods, [god]: { met: true } },
+    traits: { ...from.traits, ...Object.fromEntries(opens.map((o) => [o, { god }])), [id]: { name: "Easy", god, kind: "legendary" } },
+    req: { ...from.req, [id]: { OneOf: opens } },
+  };
+  const at = (held: string[], more: Partial<Run> = {}) => new Build(rules, run(held, { weapon: "Staff", ...more }));
+  const goal = (held: string[], more?: Partial<Run>) => chooseGoal(many, at(held, more));
+  const [taken] = opens as [string];
+  expect(goal([taken, "Sun"], { gods: ["Apollo", "Hera"] })).toMatchObject({ id: "Gold", from: "nearest", missing: 1, gods: ["Hera"] });
+  expect(goal([taken, "W1", "W2"])).toMatchObject({ id: "Wide", from: "guide" });
+  expect(goal([taken])).toMatchObject({ id: "Wide", from: "guide" });
+  expect(goal([taken], { weapon: "Other" })).toBeUndefined();
+  expect(goal([taken, "Sun"], { pins: [id] })).toMatchObject({ id, from: "pin", met: true });
+  // It stays in the list, and the door that finishes the combo is the best one.
+  const b = at([taken, "Sun"], { gods: ["Apollo", "Hera"] });
+  expect(buildList(b, chooseGoal(many, b)).met).toEqual([id]);
+  const doors = judgeDoors(b, chooseGoal(many, b), { exits: [exit({ god }), exit({ id: "2", god: "Hera" })] });
+  expect(doors.map((d) => d.best)).toEqual([false, true]);
+});
+
 test("goal: says why in plain words", () => {
   const why = (held: string[], more?: Partial<Run>) => {
     const b = many.build(held, more);

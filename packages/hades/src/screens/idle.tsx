@@ -40,6 +40,12 @@ export function checks({ link, hello, rules, context, run, problem }: Known, art
   ];
 }
 
+/** Between runs with nothing wrong and nothing awaited, the list has done its work. On an untested build of the game it stays, to say so. */
+export function nothingToSay({ link, hello, context }: Known, list: Check[]): boolean {
+  const otherBuild = hello?.build !== undefined && hello.tested !== undefined && hello.build !== hello.tested;
+  return context?.where === "house" && hello?.state === "ok" && !otherBuild && link === "connected" && list.every((c) => c.done);
+}
+
 export function useArtLine(): string {
   const { status } = useArt();
   if (status.state === "ready") return "Game art ready";
@@ -58,8 +64,7 @@ export function IdleScreen({ game, known }: { game: Game; known: Known }) {
   });
   const { title, text } = headline(game, known, words);
   const list = checks(known, art);
-  // When nothing is wrong and nothing is awaited, the list has done its work.
-  const fine = known.context?.where === "house" && known.hello?.state === "ok" && known.link === "connected" && list.every((c) => c.done);
+  const fine = nothingToSay(known, list);
   return (
     <>
       <Backdrop view="idle" />

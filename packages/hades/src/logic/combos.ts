@@ -68,6 +68,11 @@ function describe(build: Build, id: string, from: Goal["from"], combo?: Combo): 
 }
 
 const holdsPart = (p: Progress): boolean => p.met || p.needs.some((n) => n.have !== undefined);
+/**
+ * A boon that asks for only one other is nothing to work towards. Both games have such Legendary boons, and some ask for
+ * nearly any boon of their god (Paid Dues of Hermes): once one is held they would always be the nearest.
+ */
+const isCombo = (p: Progress): boolean => p.needs.length > 1;
 
 /**
  * The player's own pin wins. After that the boons in hand decide: the nearest Duo or Legendary boon with a piece already
@@ -76,7 +81,7 @@ const holdsPart = (p: Progress): boolean => p.met || p.needs.some((n) => n.have 
  */
 export function chooseGoal(game: Pick<Game, "combos">, build: Build, previous?: string): Goal | undefined {
   for (const pin of build.run.pins) if (build.isPossible(pin)) return describe(build, pin, "pin");
-  const started = reachable(build).filter((r) => holdsPart(r.progress));
+  const started = reachable(build).filter((r) => isCombo(r.progress) && holdsPart(r.progress));
   const least = started[0]?.progress.missing ?? Infinity;
   const combo = guideFor(game, build);
   if (combo && build.isPossible(combo.goal)) {

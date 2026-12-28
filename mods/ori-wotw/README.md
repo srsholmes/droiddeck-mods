@@ -6,7 +6,9 @@ Bottom-screen companion for the Steam version of the game (1057090).
 
 ## Screenshots
 
-Still to be taken on the Thor, for `docs/screenshots/`: `map.png` (the painted map with Ori), `ori.png` (buttons and shards) and `quests.png`.
+<img src="docs/screenshots/map.jpg" alt="The painted map with Ori on it" width="400">
+<img src="docs/screenshots/left.jpg" alt="Life cells still to find in Inkwater Marsh" width="400">
+<img src="docs/screenshots/ori.jpg" alt="Abilities on the buttons, and shards worn" width="400">
 
 ## What it shows
 

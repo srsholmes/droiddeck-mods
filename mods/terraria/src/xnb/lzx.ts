@@ -103,7 +103,7 @@ function readLengths(bits: Bits, lengths: Uint8Array, from: number, to: number) 
   const pre = new Tree(PRE_SYMBOLS);
   for (let i = 0; i < PRE_SYMBOLS; i++) pre.lengths[i] = bits.read(4);
   pre.build();
-  for (let i = from; i < to; ) {
+  for (let i = from; i < to;) {
     const code = pre.next(bits);
     let run = 1;
     let value = 0;

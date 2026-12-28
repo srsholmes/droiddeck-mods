@@ -4,6 +4,12 @@ A DroidDeck bottom-screen companion for the Steam version (app 377840) with [Mem
 
 **Status: 0.1.6, not run on the Thor yet.** 0.1.1 ran on the Thor with Memoria v2026.10.31, Moguri, the 2K videos and the HD chocographs, at 60 fps: title, field, party, world map and an ordinary fight. 0.1.2 made reading shorter there (16.5 ms at most, 1.9 ms on average) but copying pictures stuttered for 30 seconds. Since 0.1.3 they are copied in 14 short steps on the title screen, once. In 0.1.4 the best move follows the turn: tried in ordinary fights with all four people; reading takes 2.3 ms on average there and 21 ms at most. 0.1.6 fixes bugs found by reading the code and uses the words all our companions share. Boss fights have not been tried on the Thor.
 
+## Screenshots
+
+<img src="docs/screenshots/fight.jpg" alt="A fight: the enemy is weak to Ice, and the best move for Vivi" width="400">
+<img src="docs/screenshots/party.jpg" alt="What each piece of gear still teaches Vivi" width="400">
+<img src="docs/screenshots/now.jpg" alt="Who has nearly learned something" width="400">
+
 ## What it shows
 
 - **In a fight:** the enemy, its weaknesses, which ailments work, the best thing left to steal with its odds for one try, the Trance gauges, and the best move. While somebody's command menu is open that is what this person can do best: steal, a spell, or a plain Attack when nothing beats it. Attack is worked out by the weapon's own rule, and does half from the back row. Otherwise it is the cheapest attack of the whole party that does the job.
@@ -20,9 +26,19 @@ It only reads the game. Saves and the game's own files are never changed.
 ## Install
 
 1. Back up your save and `Memoria.ini`: [docs/device-test.md](docs/device-test.md), step 1.
-2. Import `ff9-<version>.ddcompanion` in DroidDeck and turn it on for Final Fantasy IX.
-3. Start the game. Memoria's launcher finds the companion and switches it on by itself.
-4. Press Play. On the first start the pictures are copied from your own game, about 14 short stops of the game, 1.5 seconds apart on the title screen. Staying there for half a minute gets them all; otherwise the rest follows in loading screens, fades and menus. Later starts copy nothing.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- ff9
+   ```
+
+   No terminal? Download [ff9.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/ff9.ddcompanion) on the handheld.
+
+3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Final Fantasy IX.
+4. Start the game. Memoria's launcher finds the companion and switches it on by itself.
+5. Press Play. On the first start the pictures are copied from your own game, about 14 short stops of the game, 1.5 seconds apart on the title screen. Staying there for half a minute gets them all; otherwise the rest follows in loading screens, fades and menus. Later starts copy nothing.
+
+To update, do steps 2 and 3 again.
 
 If the page says **Turn it on once**, the companion is switched off in Memoria: tick **DroidDeck Companion** in the launcher's **Mod Manager**.
 

@@ -2,7 +2,7 @@
   "format": 1,
   "id": "half-life-2",
   "name": "Half-Life 2",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "srsholmes",
   "description": "All your ammo at a glance, your health, and how many lambda caches the chapter still hides. No mod in the game.",
   "games": [{ "steam": 220 }],

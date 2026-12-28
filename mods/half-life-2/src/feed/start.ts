@@ -50,6 +50,12 @@ export class Lines {
   }
 }
 
+/**
+ * How long to rest after a look at the log that took this long. A slow one means a long file read whole, so then look less often,
+ * but the page calls the game quiet after 6 silent seconds: this rest and the next look together stay under 5.
+ */
+const rest = (took: number) => Math.max(700, Math.min(took * 10, 5000 - took));
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -111,8 +117,7 @@ export function startFeed(bridge: DroidDeckBridge) {
       } catch (error) {
         console.warn("[half-life-2] log", error);
       }
-      // A slow answer means a long file read whole. Then ask less often.
-      await sleep(Math.min(10_000, Math.max(700, (performance.now() - started) * 10)));
+      await sleep(rest(performance.now() - started));
     }
   };
 

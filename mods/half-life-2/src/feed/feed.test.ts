@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "vitest";
-import { parseLine } from "@mods/kit";
+import { afterEach, expect, test, vi } from "vitest";
+import { parseLine, type DroidDeckBridge } from "@mods/kit";
 import { protocol } from "../protocol.ts";
 import { ConsoleReader, type Reading } from "./console.ts";
 import { cachesIn } from "./gamestate.ts";
-import { Lines } from "./start.ts";
+import { LOG, Lines, startFeed } from "./start.ts";
 import { Tail, type Fetch } from "./tail.ts";
 
 const DUMP = `ddc_begin 1 
@@ -163,5 +163,63 @@ test("the loop in the game always waits, and starting it again stops the old one
     const arm = cfg(`ddc_arm${i}.cfg`);
     for (const j of [0, 1, 2]) expect(arm).toContain(`alias ddc_next${j} "${i === j ? `ddc_loop${i}` : ""}"`);
     expect(arm).toContain(`exec ddc_arm${(i + 1) % 3}.cfg`);
+  }
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+/** The feed against a log that `write` changes. Every look at it takes `took` ms and gets the whole file, as on Android. */
+function feed(took: number) {
+  vi.useFakeTimers();
+  const log: { text?: string } = {};
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (url !== LOG) return new Response("", { status: 404 });
+    await new Promise((r) => setTimeout(r, took));
+    return log.text === undefined ? new Response("", { status: 404 }) : new Response(log.text);
+  });
+  const bridge = { gameFileUrl: (p: string) => p } as unknown as DroidDeckBridge;
+  startFeed(bridge);
+  const lines: { t: string; session: string; at: number; health?: number }[] = [];
+  const status: string[] = [];
+  bridge.onMessage((line) => lines.push({ ...JSON.parse(line), at: Date.now() }));
+  bridge.onStatus((s) => status.push(s));
+  return { log, lines, status };
+}
+
+test("yesterday's log is no game, a fresh one starts a session, and a lost one ends it", async () => {
+  const { log, lines, status } = feed(5);
+  log.text = "an old line\n".repeat(20) + DUMP;
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(lines).toEqual([]);
+  log.text = DUMP;
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(status).toEqual(["waiting", "connected"]);
+  expect(lines[0]!.t).toBe("hello");
+  expect(lines.find((l) => l.t === "vitals")?.health).toBe(78);
+  log.text = undefined;
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(status.at(-1)).toBe("waiting");
+  log.text = DUMP;
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(status.at(-1)).toBe("connected");
+  expect(new Set(lines.map((l) => l.session)).size).toBe(2);
+});
+
+test("a log that is slow to read never makes a running game look quiet", async () => {
+  for (const took of [100, 600, 1500]) {
+    const { log, lines } = feed(took);
+    log.text = "an old line\n".repeat(20);
+    await vi.advanceTimersByTimeAsync(10_000);
+    log.text = DUMP;
+    for (let s = 0; s < 60; s++) {
+      await vi.advanceTimersByTimeAsync(1000);
+      log.text += DUMP;
+    }
+    const gaps = lines.slice(1).map((l, i) => l.at - lines[i]!.at);
+    expect(lines.length).toBeGreaterThan(10);
+    expect(Math.max(...gaps)).toBeLessThan(6000);
   }
 });

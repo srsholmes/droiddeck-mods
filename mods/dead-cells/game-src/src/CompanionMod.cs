@@ -28,8 +28,8 @@ public sealed class CompanionMod(ModInfo info) : ModBase(info), IOnFrameUpdate, 
     public override void Initialize()
     {
         var game = FolderInfo.GameRoot.FullPath;
-        log = new ModLog(Path.Combine(game, "coremod", "dead-cells-companion.log"));
-        log.Write($"companion {Info.Version}, loader {GameInfo.DCCMVersion}, {(Environment.GetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN") == null ? "NOT started by DroidDeck (no token)" : "started by DroidDeck")}");
+        log = new ModLog(Path.Combine(game, "coremod", "dead-cells-companion.log"), maxLines: 300);
+        log.Line($"companion {Info.Version}, loader {GameInfo.DCCMVersion}, {(Environment.GetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN") == null ? "NOT started by DroidDeck (no token)" : "started by DroidDeck")}");
         reader = new GameReader(log);
         new Thread(() => Work(game)) { IsBackground = true, Name = "DeadCellsCompanion", Priority = ThreadPriority.BelowNormal }.Start();
         stopped = false;
@@ -55,28 +55,28 @@ public sealed class CompanionMod(ModInfo info) : ModBase(info), IOnFrameUpdate, 
         }
         catch (Exception e)
         {
-            log.Write($"{job} failed: {e}");
+            log.Line($"{job} failed: {e}");
             if (!pace.Failed(job, now)) return;
             stopped = true;
             problem = $"Reading the game failed: {e.GetType().Name}: {e.Message}";
             samples.TryAdd(new Snapshot(null, [], null, [], null, 0, 0));
-            log.Write("stopped after three failures in a row; the game carries on");
+            log.Line("stopped after three failures in a row; the game carries on");
         }
         finally
         {
             var ms = (clock.Elapsed - now).TotalMilliseconds;
-            if (reads > 5 && ms > worstMs + 1) log.Write($"slowest sample so far {worstMs = ms:0.0} ms (sample {reads})");
+            if (reads > 5 && ms > worstMs + 1) log.Line($"slowest sample so far {worstMs = ms:0.0} ms (sample {reads})");
         }
     }
 
-    void IOnGameExit.OnGameExit() => log.Write($"game closed after {reads} samples");
+    void IOnGameExit.OnGameExit() => log.Line($"game closed after {reads} samples");
 
     void Work(string game)
     {
         CompanionLink? link = null;
         try
         {
-            link = new CompanionLink(Port, Protocol, "hello", "status", "art", "run", "gear", "map", "here", "doors");
+            link = new CompanionLink(Port, Protocol, log.Line, "hello", "status", "art", "run", "gear", "map", "here", "doors");
             link.Publish("hello", new { exporter = Info.Version, loader = GameInfo.DCCMVersion.ToString() });
             link.Publish("status", new { stage = "starting" });
             Catalog? catalog = null;
@@ -87,18 +87,18 @@ public sealed class CompanionMod(ModInfo info) : ModBase(info), IOnFrameUpdate, 
                 var timer = Stopwatch.StartNew();
                 using var pak = new Pak(Path.Combine(game, "res.pak"));
                 catalog = Catalog.From(pak);
-                log.Write($"database: {catalog.Items.Count} items, {catalog.Levels.Count} levels, {timer.ElapsedMilliseconds} ms");
+                log.Line($"database: {catalog.Items.Count} items, {catalog.Levels.Count} levels, {timer.ElapsedMilliseconds} ms");
                 var sprites = GameArt.Sprites(pak.Read("atlas/ui.atlas"));
                 var written = GameArt.Copy(pak, data);
                 backdrops = GameArt.BackdropIds(pak);
                 link.Publish("art", new { ready = true, dir = "coremod/data/DeadCellsCompanion", sprites });
-                log.Write($"art ready: {written} files copied, {sprites.Count} sprites, {timer.ElapsedMilliseconds} ms");
+                log.Line($"art ready: {written} files copied, {sprites.Count} sprites, {timer.ElapsedMilliseconds} ms");
             }
             catch (Exception e)
             {
                 artProblem = $"{e.GetType().Name}: {e.Message}";
                 link.Publish("art", new { ready = false, problem = artProblem });
-                log.Write($"no art or names from res.pak: {e}");
+                log.Line($"no art or names from res.pak: {e}");
             }
 
             string? lastStage = null;
@@ -109,11 +109,11 @@ public sealed class CompanionMod(ModInfo info) : ModBase(info), IOnFrameUpdate, 
                 {
                     versionSent = true;
                     link.Publish("hello", new { exporter = Info.Version, loader = GameInfo.DCCMVersion.ToString(), game = version, tested = version == TestedGame });
-                    log.Write($"game version {version}{(version == TestedGame ? "" : $" (made for {TestedGame})")}");
+                    log.Line($"game version {version}{(version == TestedGame ? "" : $" (made for {TestedGame})")}");
                 }
                 var stage = problem != null ? "stopped" : s.Run == null ? "menu" : "run";
                 link.Publish("status", new { stage, problem, missing = missing.Length > 0 ? missing : null });
-                if (stage != lastStage) log.Write($"stage: {lastStage = stage}");
+                if (stage != lastStage) log.Line($"stage: {lastStage = stage}");
                 link.Publish("run", Messages.Run(s, catalog, backdrops));
                 if (s.Run == null) continue;
                 link.Publish("gear", Messages.Gear(s, catalog));
@@ -125,7 +125,7 @@ public sealed class CompanionMod(ModInfo info) : ModBase(info), IOnFrameUpdate, 
         catch (Exception e)
         {
             stopped = true;
-            log.Write($"sending stopped, the game carries on: {e}");
+            log.Line($"sending stopped, the game carries on: {e}");
             // The link's own thread keeps beating, so without this the page would show the last run as live.
             link?.Publish("status", new { stage = "stopped", problem = $"Sending failed: {e.GetType().Name}: {e.Message}" });
         }

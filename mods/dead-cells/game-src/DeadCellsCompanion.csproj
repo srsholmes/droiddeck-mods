@@ -15,7 +15,7 @@
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="src/*.cs;core/*.cs;../../../game-link/csharp/CompanionLink.cs" />
+    <Compile Include="src/*.cs;core/*.cs;../../../game-link/csharp/*.cs" />
     <Reference Include="$(LoaderDlls)/GameProxy.dll;$(LoaderDlls)/ModCore.dll;$(LoaderDlls)/ModCore.Common.dll;$(LoaderDlls)/HaxeProxy.dll;$(LoaderDlls)/HashlinkSharp.dll;$(LoaderDlls)/Newtonsoft.Json.dll;$(LoaderDlls)/Serilog.dll" Private="false" />
   </ItemGroup>
 </Project>

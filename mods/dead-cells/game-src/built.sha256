@@ -1,0 +1,16 @@
+5caa389ddcb3e0825e7606eb92164b4a80694376822e247333770cf66b0164c1  game-link/csharp/CompanionLink.cs
+9ec24ccc0dbaac927845036bc654ebe7d626d7f4dcc234030f382f9818c04dbf  game-link/csharp/ModLog.cs
+edefaedb8b48598b93d328a88c403a03f43f6645bdd516127274c497a9e2e6b4  game-link/csharp/Part.cs
+92e72dadd1afb73a0617dbc53405aedea9afe8f84453df68e4107d8e8a225656  mods/dead-cells/game-src/src/CompanionMod.cs
+724d84cf09b2d677ad3483da62f03822c7d8f73faa26187f2b64a13f37651797  mods/dead-cells/game-src/src/GameReader.cs
+a7c6faab8b1f42d43cfa509a049b0bcf97c4d5bd4a960f6833538bf903bcd4db  mods/dead-cells/game-src/core/Catalog.cs
+044a186f2b6812f8ad3a83e262be924c5a3c276122845c647c9d30bd7b7728c3  mods/dead-cells/game-src/core/Doors.cs
+75f7ab7de5a7ff534392f37d0ea2a83c6d5c71ac5cddddfee7efd8267085e3be  mods/dead-cells/game-src/core/GameArt.cs
+8aad066bf8a82aa231f9255067fa6a21dc937b60768efd4aedd2de224bbc7902  mods/dead-cells/game-src/core/Messages.cs
+679a133640a3370cb4dcb33eac66112f11ff423693d684e6d9b64cb82880fbca  mods/dead-cells/game-src/core/Pak.cs
+99ffb23aafa8a6a8ec4540945aca132bef2c578d5e10c7afb2f0e6b2b3901df4  mods/dead-cells/game-src/core/SampleClock.cs
+93d9a39580bdd6d4f7b020e93c5fc75fa7a2f5bf5be73367b82b9c0f437e69b2  mods/dead-cells/game-src/core/Snapshot.cs
+4ae47f99eb5a036b811fd19837cd238fef45f4ca63ae7d8a1e2913173dfbe2d8  mods/dead-cells/game-src/DeadCellsCompanion.csproj
+6fa3d1446755b360a7eed4a7ce80e02ae3d321f1121f53ae0ee23c4aa6566e09  mods/dead-cells/game-src/modinfo.json
+afaf899f35ff3208964636ea4c4793ac4fae1fe66d4fb7ec966f190746fac9b4  mods/dead-cells/game/coremod/mods/DeadCellsCompanion/DeadCellsCompanion.dll
+6fa3d1446755b360a7eed4a7ce80e02ae3d321f1121f53ae0ee23c4aa6566e09  mods/dead-cells/game/coremod/mods/DeadCellsCompanion/modinfo.json

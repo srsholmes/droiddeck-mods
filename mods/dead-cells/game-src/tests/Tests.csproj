@@ -8,7 +8,7 @@
     <BaseIntermediateOutputPath>obj/</BaseIntermediateOutputPath>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Program.cs;../core/*.cs;../../../../game-link/csharp/CompanionLink.cs" />
+    <Compile Include="Program.cs;../core/*.cs;../../../../game-link/csharp/*.cs" />
     <Reference Include="$(LoaderDlls)/Newtonsoft.Json.dll" />
   </ItemGroup>
 </Project>

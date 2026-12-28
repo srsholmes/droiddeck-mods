@@ -1,3 +1,4 @@
+using CompanionKit;
 using dc.level;
 using dc.tool;
 using dc.tool.mainSkills.blackboards;
@@ -86,7 +87,7 @@ public sealed class GameReader(ModLog log)
         layoutRooms = rooms.length; // the game's own count: an entry that is not a room is skipped in the copy
         explored.TryAdd(key, []);
         failures.Clear(); // a new level gets a fresh try at the values that failed in the last one
-        log.Write($"level {layout.Id}: {copy.Count} rooms, {copy.Values.Sum(r => r.Links.Length)} openings, exits {string.Join(",", copy.Values.Select(r => r.ExitLevel).OfType<string>())}");
+        log.Line($"level {layout.Id}: {copy.Count} rooms, {copy.Values.Sum(r => r.Links.Length)} openings, exits {string.Join(",", copy.Values.Select(r => r.ExitLevel).OfType<string>())}");
     }
 
     // Reflection, because the enum's base type is not visible to a plain net11.0 build.
@@ -115,7 +116,7 @@ public sealed class GameReader(ModLog log)
         catch (Exception e)
         {
             failures[name] = failed + 1;
-            log.Write($"cannot read {name}: {e.GetType().Name}: {e.Message}");
+            log.Line($"cannot read {name}: {e.GetType().Name}: {e.Message}");
             return null;
         }
     }

@@ -9,7 +9,7 @@ A small plugin for [DCCM](https://github.com/dead-cells-core-modding/core) 35.17
 
 ## Build
 
-Needs the .NET 11 SDK (set `DOTNET` if it is somewhere else) and `LOADER_DLLS`: one folder with, copied from a game that was started once with DCCM,
+Needs the .NET 11 SDK (set `DOTNET` if it is not on the PATH) and `LOADER_DLLS`: one folder with, copied from a game that was started once with DCCM,
 
 - `GameProxy.dll`, which the loader makes from the game itself on its first start (it is in `coremod/cache`). It is made from the game, so never commit it.
 - `ModCore.dll`, `ModCore.Common.dll`, `HaxeProxy.dll`, `HashlinkSharp.dll`, `Newtonsoft.Json.dll` and `Serilog.dll` from `coremod/core/host`.

@@ -25,6 +25,7 @@ export function BerriesScreen({
   const journal = useTopic("journal");
   const list = sections(chapter, found, seen, whole);
   const total = count(chapter, found);
+  const none = totalKnown(journal, chapter) && total.total === 0;
   const missing = found && total.found < total.total;
   return (
     <div className="flex h-full flex-col gap-1 p-2 pb-[62px]">
@@ -43,7 +44,7 @@ export function BerriesScreen({
         </div>
       </div>
       <Paper className="flex min-h-0 flex-1 flex-col px-5 pb-1.5 pt-2">
-        {!hints ? (
+        {!hints && !none ? (
           <Mine list={found && mine(chapter, found, seen)} found={total.found} total={totalKnown(journal, chapter) ? total.total : undefined} />
         ) : list.length === 0 ? (
           <div className="grid flex-1 content-center justify-items-center gap-3 text-center">

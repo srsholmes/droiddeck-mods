@@ -17,7 +17,7 @@ import {
   type Fight,
   type Party,
 } from "../logic/battle.ts";
-import { Painting, Pic, useArt, usePicture } from "../parts/art.tsx";
+import { Painting, Pic, useTables, usePicture } from "../parts/art.tsx";
 import { Bar, Panel, Tag } from "../parts/bar.tsx";
 import { ELEMENT_NAMES, Orbs } from "../parts/orb.tsx";
 import { useSettings } from "../parts/settings.ts";
@@ -36,7 +36,7 @@ export function BattleScreen({ battle: sent, party, room, fight }: Props) {
   const battle = { ...sent, turns: turnsLeft(sent, fight) };
   const [tapped, tap] = useState<number>();
   const { weakness } = useSettings();
-  const { tables } = useArt();
+  const tables = useTables();
   const enemy = pickTarget(battle, tapped);
   const fiend = enemy && findFiend(tables, enemy.name, enemy.maxHp);
   const over = !enemy && fight.met.length > 0;
@@ -189,7 +189,7 @@ function Turns({ battle, fight, target, onTap }: { battle: Battle; fight: Fight;
 }
 
 function TurnPicture({ turn, who, letter }: { turn: Battle["turns"][number]; who: { name?: string; maxHp: number } | undefined; letter: string | undefined }) {
-  const { tables } = useArt();
+  const tables = useTables();
   const fiend = turn.side === "enemy" && who ? findFiend(tables, who.name, who.maxHp) : undefined;
   const src = usePicture(turnPicture(turn, who?.name, fiend?.id));
   if (src) {

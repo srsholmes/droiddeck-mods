@@ -4,7 +4,7 @@ import { Pic } from "./art.tsx";
 const TABS: { key: Tab; label: string; icon: number }[] = [
   { key: "battle", label: "Battle", icon: 29 },
   { key: "map", label: "Map", icon: 44 },
-  { key: "link", label: "Link", icon: 31 },
+  { key: "setup", label: "Setup", icon: 31 },
   { key: "settings", label: "Settings", icon: 14 },
 ];
 

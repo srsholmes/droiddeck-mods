@@ -19,7 +19,7 @@ test("a tapped tab holds until the next battle or area", () => {
   expect(after(field(1), tap, field(2))).toBe("map");
   expect(after(field(1), tap, fight(1))).toBe("battle");
   expect(after(field(1), fight(1), { type: "tap", tab: "map" }, field(1), { type: "won" })).toBe("map");
-  expect(after({ type: "tap", tab: "link" }, field(1))).toBe("link");
+  expect(after({ type: "tap", tab: "setup" }, field(1))).toBe("setup");
 });
 
 test("a battle that can't be read is neither live nor over", () => {

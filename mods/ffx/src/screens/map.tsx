@@ -1,5 +1,6 @@
 import type { TopicData } from "@mods/kit";
-import { memo, useCallback, useMemo, useState, type ReactNode } from "react";
+import { useSize, type Size } from "@mods/ui";
+import { memo, useMemo, useRef, useState, type ReactNode } from "react";
 import { painting } from "../data/places.ts";
 import type { Party } from "../logic/battle.ts";
 import {
@@ -21,7 +22,7 @@ import {
 } from "../logic/map.ts";
 import { nextPrimer, placeName, primersHere } from "../logic/place.ts";
 import { listTreasures, type Treasure } from "../logic/treasure.ts";
-import { Painting, Pic, useArt, usePicture } from "../parts/art.tsx";
+import { Painting, Pic, useTables, usePicture } from "../parts/art.tsx";
 import { Bar, Panel, Tag } from "../parts/bar.tsx";
 import { useSettings } from "../parts/settings.ts";
 import type { protocol } from "../protocol.ts";
@@ -42,7 +43,7 @@ interface Props {
 }
 
 export function MapScreen({ room, area, map, here, seen, chests, party, broken }: Props) {
-  const { tables } = useArt();
+  const tables = useTables();
   const { ahead } = useSettings();
   const { title, part } = placeName(room, area);
   const mesh = map?.ready && map.room === room ? map : undefined;
@@ -95,16 +96,9 @@ function Area({
   paint: string | undefined;
   note: string | undefined;
 }) {
-  const [size, setSize] = useState<{ w: number; h: number }>();
+  const box = useRef<HTMLDivElement>(null);
+  const size = useSize(box);
   const [whole, setWhole] = useState(false);
-  const measure = useCallback((el: HTMLElement | null) => {
-    if (!el) return;
-    const read = () => setSize({ w: el.clientWidth, h: el.clientHeight });
-    read();
-    const watch = new ResizeObserver(read);
-    watch.observe(el);
-    return () => watch.disconnect();
-  }, []);
   const s = useMemo(() => shape(mesh), [mesh]);
   const turn = useMemo(() => turned(mesh.angle), [mesh]);
   const at = (m: { x: number; z: number }) => turn(m.x, m.z);
@@ -121,13 +115,13 @@ function Area({
       .map((w) => route(s, w.ways, youAt, w.goal))
       .filter((l) => l.length)
       .sort((a, b) => length(a) - length(b))[0];
-  const f = size && frame(s, size.w - TAB, size.h, 14, youAt, whole);
+  const f = size && frame(s, size.width - TAB, size.height, 14, youAt, whole);
   const tap = f && (!f.whole || whole);
-  const corner = note && f && size && freeCorner(s, f, size.w, size.h, { w: note.length * 8 + 14, h: 28 });
+  const corner = note && f && size && freeCorner(s, f, size.width, size.height, { w: note.length * 8 + 14, h: 28 });
   const put = (p: Point): Point => (f ? [p[0] * f.scale + f.x, p[1] * f.scale + f.y] : p);
   const clear = useMemo(() => fog && strips(fog, turn), [fog, turn]);
   return (
-    <div ref={measure} data-clip className="relative min-h-0 flex-1 overflow-hidden" onClick={() => setWhole(!whole)}>
+    <div ref={box} data-clip className="relative min-h-0 flex-1 overflow-hidden" onClick={() => setWhole(!whole)}>
       {f && size && (
         <>
           <Paths s={s} f={f} clear={clear} paint={paint} />
@@ -143,7 +137,7 @@ function Area({
           {goals.map((g, i) => (
             <Goal key={i} p={put(g)} from={way && ways[i]?.goal === way.at(-1) ? comingFrom(way, g, 40 / f.scale) : undefined} to={g} size={size} />
           ))}
-          {youAt && <You p={kept(put(youAt), size.w - TAB, size.h, markerRoom(facing))} turn={facing} />}
+          {youAt && <You p={kept(put(youAt), size.width - TAB, size.height, markerRoom(facing))} turn={facing} />}
           {tap && <p className="say absolute bottom-1 right-2 text-[16px] text-muted">{whole ? "Tap for closer" : "Tap for all of it"}</p>}
           {note && <p className={`say pointer-events-none absolute text-[16px] text-muted ${CORNER[(!tap && corner) || "bottom left"]}`}>{note}</p>}
         </>
@@ -331,11 +325,11 @@ function Chest({ icon, className = "" }: { icon: number | undefined; className?:
   );
 }
 
-function Place({ mark, size, put }: { mark: Mark; size: { w: number; h: number }; put: (x: number, z: number) => Point }) {
+function Place({ mark, size, put }: { mark: Mark; size: Size; put: (x: number, z: number) => Point }) {
   if (mark.kind === "save") {
     const p = put(mark.x, mark.z);
     /* no half words at the edge */
-    const room = p[0] > 24 && p[0] < size.w - 24 && p[1] < size.h - 38;
+    const room = p[0] > 24 && p[0] < size.width - 24 && p[1] < size.height - 38;
     return (
       <Spot p={p} size={26}>
         <div className="h-full w-full rounded-full border border-white/80 bg-[radial-gradient(circle_at_38%_28%,#fff_0_8%,#57c7ff_40%,#1137a8)] shadow-[0_0_14px_#58c8ff]" />
@@ -353,12 +347,12 @@ function Place({ mark, size, put }: { mark: Mark; size: { w: number; h: number }
 }
 
 /** The game's gold pointer beside the goal, or at the edge when the goal is out of sight. */
-function Goal({ p, from, to, size }: { p: Point; from: Point | undefined; to: Point; size: { w: number; h: number } }) {
-  const inside = p[0] >= 0 && p[1] >= 0 && p[0] <= size.w && p[1] <= size.h;
-  const angle = from ? Math.atan2(to[1] - from[1], to[0] - from[0]) : Math.atan2(p[1] - size.h / 2, p[0] - size.w / 2);
+function Goal({ p, from, to, size }: { p: Point; from: Point | undefined; to: Point; size: Size }) {
+  const inside = p[0] >= 0 && p[1] >= 0 && p[0] <= size.width && p[1] <= size.height;
+  const angle = from ? Math.atan2(to[1] - from[1], to[0] - from[0]) : Math.atan2(p[1] - size.height / 2, p[0] - size.width / 2);
   const src = usePicture("pointer");
   return (
-    <Spot p={kept(p, size.w - TAB, size.h, [26, 24, 26, 24])} size={46} className="drop-shadow-[0_3px_4px_#000]">
+    <Spot p={kept(p, size.width - TAB, size.height, [26, 24, 26, 24])} size={46} className="drop-shadow-[0_3px_4px_#000]">
       {src ? (
         <img src={src} alt="" style={{ transform: `rotate(${angle}rad)`, opacity: inside ? 1 : 0.9 }} />
       ) : (

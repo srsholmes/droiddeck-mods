@@ -10,6 +10,7 @@
     "pack": "companion pack"
   },
   "dependencies": {
+    "@mods/art": "workspace:*",
     "@mods/kit": "workspace:*",
     "@mods/ui": "workspace:*",
     "react": "^19.0.0"

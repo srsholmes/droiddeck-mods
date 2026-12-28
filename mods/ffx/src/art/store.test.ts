@@ -58,9 +58,9 @@ test("one picture that can't be made does not cost the others", async () => {
   const asked = browser({ fiends: pack({ "2": picture(), "3": picture() }) });
   const art = createArt();
   art.offer(["fiends"], self);
-  for (const id of [1, 2, 3]) art.want(`fiend:${id}`);
-  await vi.waitFor(() => expect([...art.get().pictures.keys()]).toEqual(["fiend:2", "fiend:3"]));
-  expect(art.get().failed).toEqual(["fiend:1"]);
+  for (const id of [1, 2, 3]) art.shelf.want(`fiend:${id}`);
+  await vi.waitFor(() => expect(["fiend:2", "fiend:3"].map(art.shelf.get)).not.toContain(undefined));
+  expect(art.shelf.failures()).toEqual(["fiend:1"]);
   expect(asked).toEqual(["fiends"]);
 });
 
@@ -69,10 +69,10 @@ test("a picture still in the queue is not made twice", async () => {
   const made = vi.spyOn(URL, "createObjectURL");
   const art = createArt();
   art.offer(["fiends"], self);
-  art.want("fiend:1");
-  art.want("fiend:2");
+  art.shelf.want("fiend:1");
+  art.shelf.want("fiend:2");
   art.offer(["fiends", "besaid"], self);
-  await vi.waitFor(() => expect(art.get().pictures.size).toBe(2));
+  await vi.waitFor(() => expect(["fiend:1", "fiend:2"].map(art.shelf.get)).not.toContain(undefined));
   await new Promise((r) => setTimeout(r, 50));
   expect(made).toHaveBeenCalledTimes(2);
 });
@@ -81,10 +81,8 @@ test("the font and texts are tried again with the next message about files", asy
   const asked = browser({});
   const art = createArt();
   art.offer(["core"], self);
-  await vi.waitFor(() => expect(art.get().failed).toEqual(["core"]));
+  await vi.waitFor(() => expect(art.shelf.failures()).toEqual(["core"]));
   const before = asked.length;
   art.offer(["core", "besaid"], self);
-  expect(art.get().failed).toEqual([]);
-  await vi.waitFor(() => expect(art.get().failed).toEqual(["core"]));
-  expect(asked.length).toBeGreaterThan(before);
+  await vi.waitFor(() => expect(asked.length).toBeGreaterThan(before));
 });

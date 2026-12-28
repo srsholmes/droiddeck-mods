@@ -1,3 +1,4 @@
+import { createShelf } from "@mods/art";
 import { readPack } from "../logic/pack.ts";
 import { buildFont } from "./font.ts";
 import { readTexture, type Pixels } from "./phyre.ts";
@@ -10,34 +11,15 @@ import { readTables, type Tables } from "./tables.ts";
  */
 type Pack = Map<string, () => Promise<Uint8Array>>;
 
-export interface ArtState {
-  /** Finished pictures: "face:0", "icon:29", "place:woods", "fiend:12" ... to an address for CSS. */
-  pictures: ReadonlyMap<string, string>;
-  tables?: Tables;
-  /** Pictures that could not be made; "core" is the font, the texts and the small pictures. Tried again when more files are ready. */
-  failed: readonly string[];
-  loaded: boolean;
-}
-
 export const FONT = "Spira Menu";
 const breathe = () => new Promise((r) => setTimeout(r));
 
 export function createArt() {
-  let state: ArtState = { pictures: new Map(), failed: [], loaded: false };
+  let tables: Tables | undefined;
+  let loaded = false;
   let ready: readonly string[] = [];
   let address = (name: string) => name;
-  const listeners = new Set<() => void>();
   const packs = new Map<string, Promise<Pack>>();
-  const wanted = new Set<string>();
-  const queued = new Set<string>();
-  /* one thing at a time, so the page stays quick */
-  let queue = Promise.resolve();
-
-  const set = (next: Partial<ArtState>) => {
-    state = { ...state, ...next };
-    for (const fn of listeners) fn();
-  };
-  const show = (more: [string, string][]) => set({ pictures: new Map([...state.pictures, ...more]) });
 
   function pack(name: string): Promise<Pack> {
     let p = packs.get(name);
@@ -51,23 +33,13 @@ export function createArt() {
     }
     return p;
   }
-  function later(name: string, work: () => Promise<void>) {
-    if (queued.has(name)) return;
-    queued.add(name);
-    queue = queue
-      .then(work)
-      .catch((e: unknown) => {
-        console.warn(`[art] ${name}: ${String(e)}`);
-        set({ failed: [...state.failed, name] });
-      })
-      .finally(() => queued.delete(name));
-  }
   const piece = async (name: string, key: string) => {
     const get = (await pack(name)).get(key);
     if (!get) throw new Error(`no ${key}`);
     return get();
   };
 
+  /** The font, the texts and the small pictures every screen uses. */
   async function core() {
     const load = (key: string) => piece("core", key);
     const [monsters, item, key, treasure, find] = await Promise.all([
@@ -77,7 +49,7 @@ export function createArt() {
       load("treasure"),
       load("find"),
     ]);
-    set({ tables: readTables({ monsters, item, key, treasure, find }) });
+    tables = readTables({ monsters, item, key, treasure, find });
     const font = buildFont([readTexture(await load("font0")), readTexture(await load("font1"))], await load("widths"));
     document.fonts.add(await new FontFace(FONT, font).load());
     for (const [sheet, crops] of Object.entries(SPRITES)) {
@@ -85,42 +57,45 @@ export function createArt() {
       const canvas = paint(readTexture(await load(sheet)));
       const made: [string, string][] = [];
       for (const [name, [x, y, w, h]] of Object.entries(crops)) made.push([name, await crop(canvas, x, y, w, h)]);
-      show(made);
+      for (const [name, picture] of made) shelf.put(name, picture);
     }
     const water = paint(readTexture(await load("water"), true));
-    show([["place:water", await crop(water, 0, 0, water.width, water.height, "image/jpeg")]]);
-    set({ loaded: true });
+    shelf.put("place:water", await crop(water, 0, 0, water.width, water.height, "image/jpeg"));
+    loaded = true;
   }
 
-  function start(name: string) {
-    const [kind, id] = name.split(":") as [string, string];
-    const file = kind === "fiend" ? "fiends" : kind === "place" && id !== "water" ? id : undefined;
-    if (!file || !ready.includes(file) || state.failed.includes(name) || state.pictures.has(name)) return;
-    later(name, async () => {
+  /** The cache file a picture is made from; undefined for those that come with core. */
+  const fileOf = (name: string) => {
+    const [kind, id] = name.split(":");
+    return name === "core" ? name : kind === "fiend" ? "fiends" : kind === "place" && id !== "water" ? id : undefined;
+  };
+  /** Addresses for CSS: "face:0", "icon:29", "place:woods", "fiend:12" ..., and "core" for the first load, which is no picture. */
+  const shelf = createShelf<string>({
+    ready(name) {
+      const file = fileOf(name);
+      return file !== undefined && ready.includes(file);
+    },
+    async make(name) {
+      if (name === "core") return void (await core());
+      const [kind, id] = name.split(":") as [string, string];
+      const file = fileOf(name)!;
       const canvas = paint(readTexture(await piece(file, id), kind === "place"));
-      show([[name, await crop(canvas, 0, 0, canvas.width, canvas.height, kind === "place" ? "image/jpeg" : "image/png")]]);
+      const picture = await crop(canvas, 0, 0, canvas.width, canvas.height, kind === "place" ? "image/jpeg" : "image/png");
       if (kind === "place") packs.delete(file); /* the finished picture is enough */
-    });
-  }
+      return picture;
+    },
+  });
 
   return {
-    get: () => state,
-    subscribe(fn: () => void) {
-      listeners.add(fn);
-      return () => void listeners.delete(fn);
-    },
-    /** The files that may be read now. */
+    shelf,
+    tables: () => tables,
+    /** Everything of the first load is there. */
+    loaded: () => loaded,
+    /** The files that may be read now. What failed is tried again. */
     offer(files: readonly string[], addressOf: (name: string) => string) {
       [ready, address] = [files, addressOf];
-      if (state.failed.length) set({ failed: [] });
-      if (files.includes("core") && !state.loaded) later("core", core);
-      wanted.forEach(start);
-    },
-    /** Asks for a picture that is made only when a screen needs it. */
-    want(name: string) {
-      if (wanted.has(name)) return;
-      wanted.add(name);
-      start(name);
+      shelf.want("core");
+      shelf.again();
     },
   };
 }

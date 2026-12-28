@@ -1,10 +1,19 @@
+import { usePiece } from "@mods/art/react";
 import { useEffect, useSyncExternalStore, type CSSProperties } from "react";
 import { createArt } from "../art/store.ts";
 import { useGameFile, useTopic } from "../companion.ts";
 
 const art = createArt();
+const { shelf } = art;
 
-export const useArt = () => useSyncExternalStore(art.subscribe, art.get);
+/** The game's own texts, once they are there. */
+export const useTables = () => useSyncExternalStore(shelf.subscribe, art.tables);
+/** How far the pictures got. */
+export function useArtState(): "waiting" | "ok" | "failed" {
+  const failed = useSyncExternalStore(shelf.subscribe, shelf.failures);
+  const loaded = useSyncExternalStore(shelf.subscribe, art.loaded);
+  return failed.length ? "failed" : loaded ? "ok" : "waiting";
+}
 
 /** Hands the finished cache files to the loader. Render once. */
 export function ArtLoader() {
@@ -17,13 +26,7 @@ export function ArtLoader() {
 }
 
 /** The address of one of the game's pictures, once there is one. */
-export function usePicture(name: string | undefined): string | undefined {
-  const picture = useSyncExternalStore(art.subscribe, () => (name ? art.get().pictures.get(name) : undefined));
-  useEffect(() => {
-    if (name) art.want(name);
-  }, [name]);
-  return picture;
-}
+export const usePicture = (name: string | undefined): string | undefined => usePiece(shelf, name);
 
 /** A picture, or nothing at all while it is missing. */
 export function Pic({ name, className, style }: { name: string | undefined; className?: string; style?: CSSProperties }) {

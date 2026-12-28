@@ -1,5 +1,5 @@
 import type { LinkState, TopicData } from "@mods/kit";
-import { Painting, useArt } from "../parts/art.tsx";
+import { Painting, useArtState } from "../parts/art.tsx";
 import { Bar, Panel } from "../parts/bar.tsx";
 import type { protocol } from "../protocol.ts";
 
@@ -15,9 +15,9 @@ const STEPS = [
 const MARK = { waiting: ["…", "Not yet", "text-muted"], ok: ["✓", "Works", "text-[#8df0b8]"], failed: ["!", "Failed", "text-danger"] } as const;
 
 /** How far the first test got, in the order it happens. The same lines are in FFXDS/FFXDS.log. */
-export function LinkScreen({ link, steps, art, hello }: { link: LinkState; steps: Data<"steps">; art: Data<"art">; hello: Data<"hello"> }) {
-  const { failed, loaded } = useArt();
-  const pictures = failed.length ? "failed" : loaded ? "ok" : art?.state === "failed" ? "failed" : "waiting";
+export function SetupScreen({ link, steps, art, hello }: { link: LinkState; steps: Data<"steps">; art: Data<"art">; hello: Data<"hello"> }) {
+  const made = useArtState();
+  const pictures = made === "waiting" && art?.state === "failed" ? "failed" : made;
   const connected = link === "connected" ? "ok" : link === "stale" ? "failed" : "waiting";
   const rows = [
     ["The game sends to this screen", connected] as const,
@@ -28,7 +28,7 @@ export function LinkScreen({ link, steps, art, hello }: { link: LinkState; steps
     <main className="absolute inset-0 flex flex-col gap-2 p-2">
       <Painting place="farplane" shade="#070d2499" />
       <Bar look="dark" dark={300} className="h-[46px] shrink-0">
-        <h1 className="say px-3 text-[26px]">Link check</h1>
+        <h1 className="say px-3 text-[26px]">Setup</h1>
       </Bar>
       <Panel n={5} className="scroll min-h-0 flex-1 px-3 py-1">
         <ul>

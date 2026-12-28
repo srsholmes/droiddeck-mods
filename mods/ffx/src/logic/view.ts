@@ -1,5 +1,5 @@
 /** Which tab is open. The game chooses; a tapped tab holds until the next battle or area. */
-export type Tab = "battle" | "map" | "link" | "settings";
+export type Tab = "battle" | "map" | "setup" | "settings";
 
 export interface View {
   auto: "battle" | "map";

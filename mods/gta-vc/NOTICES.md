@@ -1,6 +1,10 @@
 # Notices
 
-This companion is MIT licensed, see `LICENSE`. No code, font or picture of others is in it.
+This companion is MIT licensed, see `LICENSE`. It uses work by others; their licences are in `licenses/`, which is part of the package too. No font or picture of others is in it.
+
+| From                                                                                              | Licence | What                          | Where                         |
+| ------------------------------------------------------------------------------------------------- | ------- | ----------------------------- | ----------------------------- |
+| [BaileyPillon/spira-companion-releases](https://github.com/BaileyPillon/spira-companion-releases) | MIT     | How to find and open the game | `game-link/native/plat_win.c` |
 
 Facts only, no code:
 

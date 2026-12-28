@@ -9,6 +9,7 @@ Bottom-screen companions for PC games running in [DroidDeck](https://github.com/
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
 | `mods/gta-sa` | Grand Theft Auto: San Andreas - The Definitive Edition | the whole map with your target, status and guns, what is left to collect | 0.1.0, 30 fps |
+| `mods/gta-vc` | Grand Theft Auto: Vice City - The Definitive Edition | the whole city with your target, status and guns, packages and jumps left | 0.1.0, 29.5 fps |
 <!-- prettier-ignore-end -->
 
 Each has `docs/device-test.md` with how to install, check and undo it.

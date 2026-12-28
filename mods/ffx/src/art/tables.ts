@@ -96,8 +96,16 @@ export function readTables(files: TableFiles): Tables {
   };
 }
 
-/** The row for an enemy met in battle. Names repeat, so health decides; without a match nothing is said about it. */
+/**
+ * The row for an enemy met in battle. Names repeat, so health decides; without a match nothing is said about it.
+ * Some rows share both (two kinds of Warrior Monk): when their advice differs, none is given rather than the wrong one.
+ */
 export function findFiend(tables: Tables | undefined, name: string | undefined, maxHp: number): Fiend | undefined {
   const same = tables?.fiends.filter((f) => name && f.name === name) ?? [];
-  return same.find((f) => f.maxHp === maxHp) ?? (same.length === 1 ? same[0] : undefined);
+  const alike = same.filter((f) => f.maxHp === maxHp);
+  const first = alike[0] ?? (same.length === 1 ? same[0] : undefined);
+  const told = new Set(alike.flatMap((f) => f.advice ?? []));
+  if (!first || !told.size) return first;
+  const { advice: _, ...rest } = first;
+  return told.size === 1 ? { ...rest, advice: [...told][0]! } : rest;
 }

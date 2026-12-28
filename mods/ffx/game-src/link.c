@@ -25,7 +25,12 @@ typedef int SOCKET;
 static SOCKET sock = INVALID_SOCKET;
 static char token[256];
 static int port;
-static uint32_t next_try, wait_ms = 1000;
+static uint32_t next_try, wait_ms = 1000, up_at;
+/* DroidDeck takes the connection first and closes it when it does not like the token. Only a link that
+ * lasted counts as a good one; short ones are tried ever less often and soon no longer logged. */
+#define LASTED_MS 5000u
+#define SHORT_LOGGED 5
+static int short_ones;
 
 void link_setup(const char *t, int p) {
     snprintf(token, sizeof token, "%s", t ? t : "");
@@ -43,8 +48,13 @@ static void drop(void) {
     if (sock == INVALID_SOCKET) return;
     CLOSE(sock);
     sock = INVALID_SOCKET;
-    next_try = plat_ms() + wait_ms;
-    plat_log("link: closed");
+    uint32_t now = plat_ms();
+    if (now - up_at >= LASTED_MS) short_ones = 0, wait_ms = 1000;
+    else short_ones++;
+    next_try = now + wait_ms;
+    if (short_ones && wait_ms < 16000) wait_ms *= 2;
+    if (short_ones <= SHORT_LOGGED) plat_log("link: closed, nothing is read until it is back");
+    if (short_ones == SHORT_LOGGED) plat_log("link: it keeps being closed at once; is the companion turned on for this game? Trying on");
 }
 
 static int all(const char *s, size_t n) {
@@ -83,6 +93,7 @@ static int dial(void) {
         sock = INVALID_SOCKET;
         return 0;
     }
+    up_at = plat_ms();
     return token[0] ? link_line(token, strlen(token)) : 1;
 }
 
@@ -95,8 +106,7 @@ int link_poll(void) {
             if (wait_ms < 4000) wait_ms *= 2;
             return 0;
         }
-        wait_ms = 1000;
-        plat_log("link: connected to DroidDeck");
+        if (short_ones < SHORT_LOGGED) plat_log("link: connected to DroidDeck");
         return 2;
     }
     /* nothing is expected from the page; only a closed link matters */

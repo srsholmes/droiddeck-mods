@@ -28,4 +28,10 @@ export function nextView(view: View, event: ViewEvent): View {
   return { ...rest, ...(held && !started && !moved && { held }), auto: started ? "battle" : view.auto, fighting, ...(room !== undefined && { room }) };
 }
 
+/** "unreadable": a battle is on, but nothing true can be said about it. */
+export function battleState(at: string | undefined, active: boolean, step: string | undefined): "none" | "live" | "unreadable" {
+  if (at === "battle" && step === "failed") return "unreadable";
+  return active ? "live" : "none";
+}
+
 export const openTab = (view: View): Tab => view.held ?? view.auto;

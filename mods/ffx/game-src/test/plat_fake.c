@@ -34,6 +34,9 @@ int plat_quit(void) { return getppid() == 1; }
 uint32_t plat_find(const char *exe) { return !strcmp(exe, "FFX.exe") && !access(mem_file, F_OK) ? 7 : 0; }
 int plat_open(uint32_t pid, const char *exe, uint32_t *base) { (void)pid, (void)exe; *base = 0x00E00000; return load(); }
 int plat_read(uint32_t va, void *out, uint32_t n) {
+    static int slow = -1; /* ms every read takes */
+    if (slow < 0) slow = getenv("FFX_SLOW_MS") ? atoi(getenv("FFX_SLOW_MS")) : 0;
+    if (slow) plat_sleep((uint32_t)slow);
     if (!load()) return 0;
     for (size_t i = 0; i + 8 <= mem_n;) {
         uint32_t h[2];

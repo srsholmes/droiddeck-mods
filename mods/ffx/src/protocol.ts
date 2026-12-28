@@ -62,7 +62,7 @@ export const protocol = defineProtocol({
       build: step,
       /** The party, bag and names were read. */
       save: step,
-      /** A battle was read twice the same way. */
+      /** A battle was read twice the same way. "failed" lasts until it can be read again or the battle ends; topic battle then says active false. */
       battle: step,
       /** An area's paths were read. */
       map: step,
@@ -70,7 +70,7 @@ export const protocol = defineProtocol({
       calls: v.optional(count),
       kb: v.optional(count),
       slowest: v.optional(count),
-      /** Why the last failed step failed, in plain words. */
+      /** Why the failed steps failed, or why the reading stopped, in plain words. */
       note: v.optional(v.string()),
     }),
     /** Where the game is. "starting": FFX.exe is up and is left alone for 10 seconds. "stopped": reading was given up; steps.note says why. */
@@ -116,6 +116,8 @@ export const protocol = defineProtocol({
     ]),
     /** What stands on the map now, at most twice a second. */
     here: v.object({
+      /** The room it is about, here and in seen and chests: the page drops what belongs to another. */
+      room: count,
       marks: v.array(
         v.object({
           /** "goal": where the story goes next, as the game marks it. "exit": a way out, with its line. "other": the game marks it, meaning unknown. */
@@ -129,9 +131,10 @@ export const protocol = defineProtocol({
       ),
     }),
     /** 64 x 64 squares of 40 units, a bit each (lowest first), set when you have been near. */
-    seen: v.object({ bits: v.pipe(v.string(), v.regex(/^[0-9a-f]{1024}$/)) }),
+    seen: v.object({ room: count, bits: v.pipe(v.string(), v.regex(/^[0-9a-f]{1024}$/)) }),
     /** The area's treasures that can be tracked. About 115 in the game can't, so this is never "all of them". */
     chests: v.object({
+      room: count,
       list: v.array(
         v.object({
           /** "person": somebody who has something for you. */

@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define EXPORTER "0.1.0"
+#define EXPORTER "0.1.1"
 #ifndef SETTLE_MS
 #define SETTLE_MS 10000u     /* the game's start is left alone */
 #endif
@@ -26,7 +26,13 @@
 #define WIN_CALLS 100u
 #define WIN_BYTES 500000u
 #define CHUNK 65536u
-#define SLOW_MS 120u         /* a tick whose reads take this long is a bad sign */
+/* A read may hold up the game while it lasts, so what counts is the share of the time spent in reads:
+ * over a tenth for two windows in a row, or over half of one, and the reading stops for good. */
+#define SLOW_WINDOW_MS 5000u
+#define SLOW_PERCENT 10u
+#define FROZEN_PERCENT 50u
+#define BATTLE_AGAIN_MS 3000u /* after a battle could not be read: the pause before each new try */
+#define BATTLE_OLD_MS 3000u  /* a battle not confirmed for this long is no longer shown */
 
 /* ------------------------------------------------------------------ text */
 void put(Buf *b, const char *fmt, ...) {
@@ -78,7 +84,8 @@ static const char *words(const uint8_t *s, size_t max) {
 
 /* ------------------------------------------------------------------ reading */
 static uint32_t base;                       /* where FFX.exe is */
-static uint32_t win_at, win_calls, win_bytes, tick_ms, total_calls, total_bytes, worst_ms, stat_at;
+static uint32_t win_at, win_calls, win_bytes, total_calls, total_bytes, total_ms, worst_ms, stat_at;
+static uint32_t slow_at, slow_ms;            /* the window the reads are timed in, and how long they took in it */
 static int ok(uint32_t va) { return va >= 0x10000u; }
 static uint32_t at(uint32_t address) { return base + (address - IMAGE_BASE); }
 
@@ -96,7 +103,7 @@ static int rd(uint32_t va, void *out, uint32_t n) {
         win_calls++, win_bytes += k, total_calls++, total_bytes += k;
         int good = plat_read(va, o, k);
         uint32_t took = plat_ms() - now;
-        tick_ms += took;
+        total_ms += took, slow_ms += took;
         if (took > worst_ms) worst_ms = took;
         if (!good) return 0;
         va += k, o += k, n -= k;
@@ -151,13 +158,18 @@ enum { ATTACHED, BUILD, SAVE, FIGHT, MESH, NSTEPS };
 static const char *const STEP[NSTEPS] = { "attached", "build", "save", "battle", "map" };
 static int step[NSTEPS];                    /* 0 waiting, 1 ok, 2 failed */
 static uint32_t rate_calls, rate_kb, rate_ms;
-static char note[120];
+static char why_not[NSTEPS][80], why_stopped[80];
 
 static void steps(void) {
     static const char *const word[] = { "waiting", "ok", "failed" };
     Buf b = begin();
     for (int i = 0; i < NSTEPS; i++) put(&b, "%s\"%s\":\"%s\"", i ? "," : "", STEP[i], word[step[i]]);
     if (rate_calls) put(&b, ",\"calls\":%u,\"kb\":%u,\"slowest\":%u", rate_calls, rate_kb, rate_ms);
+    char note[sizeof why_not + sizeof why_stopped] = "";
+    size_t n = 0;
+    if (why_stopped[0]) snprintf(note, sizeof note, "%s", why_stopped);
+    else for (int i = 0; i < NSTEPS; i++)
+        if (step[i] == 2 && why_not[i][0]) n += (size_t)snprintf(note + n, sizeof note - n, "%s%s", n ? "; " : "", why_not[i]);
     if (note[0]) put(&b, ",\"note\":"), put_text(&b, note);
     set(STEPS, &b);
 }
@@ -165,7 +177,7 @@ static void step_to(int s, int v, const char *why) {
     if (step[s] == v) return;
     step[s] = v;
     plat_log("step %s: %s%s%s", STEP[s], v == 1 ? "ok" : v == 2 ? "FAILED" : "waiting", why ? ", " : "", why ? why : "");
-    snprintf(note, sizeof note, "%s", v == 2 && why ? why : "");
+    snprintf(why_not[s], sizeof why_not[s], "%s", v == 2 && why ? why : "");
     steps();
 }
 static void rates(void) {
@@ -175,10 +187,10 @@ static void rates(void) {
     if (step[ATTACHED] == 1 && (c || k)) {
         static int lines;
         rate_calls = c, rate_kb = k, rate_ms = worst_ms;
-        if (lines++ < 60) plat_log("reads: %u calls and %u KB a second, slowest %u ms", c, k, worst_ms);
+        if (lines++ < 60) plat_log("reads: %u calls and %u KB a second, slowest %u ms, %u.%u%% of the time", c, k, worst_ms, total_ms * 100 / span, total_ms * 1000 / span % 10);
         steps();
     }
-    total_calls = total_bytes = worst_ms = 0, stat_at = now;
+    total_calls = total_bytes = total_ms = worst_ms = 0, stat_at = now;
 }
 
 /* ------------------------------------------------------------------ the state that is copied */
@@ -241,7 +253,8 @@ static void party(void) {
 }
 
 /* ------------------------------------------------------------------ battle */
-static int battle_fails, fights_logged;
+static int battle_fails, foe_lines;
+static uint32_t battle_again, battle_good, foes_logged;
 static uint32_t battle_sig[2 + 32 + 1];
 
 static void elements(Buf *b, const char *key, uint32_t bits) {
@@ -316,11 +329,11 @@ static int battle(void) {
         put(&b, ",\"scanned\":%s", r[0x616] & 1 ? "true" : "false");
         statuses(&b, r);
         put(&b, "}");
-        /* the first fights in full, so one test run shows whether the numbers are right */
-        if (fights_logged < 12) {
+        /* each enemy once a fight, so one test run shows whether the numbers are right */
+        if (!(foes_logged >> i & 1) && foe_lines < 60) {
             plat_log("battle: enemy %d \"%s\" %u/%u absorb %x null %x resist %x weak %x head %08x %08x %08x %08x", i, name, g32(r + 0x5D0),
                      g32(r + 0x594), r[0x5DA], r[0x5DB], r[0x5DC], r[0x5DD], g32(r), g32(r + 4), g32(r + 8), g32(r + 12));
-            fights_logged++;
+            foes_logged |= 1u << i, foe_lines++;
         }
     }
     put(&b, "],\"sensor\":%s,\"preview\":%s,\"turns\":[", sensor ? "true" : "false", *B(TURN_PREVIEW) ? "true" : "false");
@@ -339,6 +352,32 @@ static int battle(void) {
     return 1;
 }
 
+static void no_battle(void) {
+    Buf b = begin();
+    put(&b, "\"active\":false");
+    set(BATTLE, &b);
+}
+/* One look at a battle. What is shown is never older than BATTLE_OLD_MS: it is confirmed or taken back. */
+static void fight_look(void) {
+    uint32_t now = plat_ms();
+    if (step[FIGHT] == 2 && (int32_t)(now - battle_again) < 0) return;
+    int r = battle();
+    if (r > 0) { battle_fails = 0, battle_good = now, step_to(FIGHT, 1, NULL); return; }
+    if (r < 0) {
+        battle_again = now + BATTLE_AGAIN_MS;
+        if (++battle_fails >= 3) no_battle(), step_to(FIGHT, 2, "the battle could not be read");
+        return;
+    }
+    battle_fails = 0; /* readable, only not settled */
+    if (now - battle_good >= BATTLE_OLD_MS) no_battle();
+}
+static void fight_over(void) {
+    if (step[FIGHT] == 2) step_to(FIGHT, 0, NULL);
+    battle_fails = 0, foes_logged = 0;
+    memset(battle_sig, 0, sizeof battle_sig);
+    no_battle();
+}
+
 /* ------------------------------------------------------------------ the area's map */
 #define MAX_TRI 8000u
 #define MAX_MARK 40
@@ -350,7 +389,8 @@ static uint8_t *ev;                         /* the area's script: a copy */
 static uint32_t ev_n, ev_va;
 static struct { uint32_t flags; uint16_t who; } marks[MAX_MARK];
 static int nmarks;
-static uint32_t map_id[5], map_seen[5], fog_va;
+/* room, event, guide, model, mesh, and what is in the event and the mesh: the next area may load at the same places */
+static uint32_t map_id[7], map_seen[7], fog_va;
 static int map_state, map_fails;            /* 0 to be read, 1 read, 2 given up here, 3 the game has no map here */
 static uint32_t map_try;
 
@@ -534,7 +574,7 @@ static void here(void) {
     Buf b = begin();
     int n = 0, you = 0;
     uint32_t leader = ctrl[2] & 0x80 ? g16(ctrl + 0x0A) : 0xFFFF;
-    put(&b, "\"marks\":[");
+    put(&b, "\"room\":%u,\"marks\":[", room);
     for (int i = 0; i < nmarks; i++) {
         Stand s;
         if (!stand(marks[i].who, &s)) { faults++; continue; }
@@ -560,7 +600,7 @@ static void here(void) {
 static void chests(void) {
     Buf b = begin();
     int n = 0;
-    put(&b, "\"list\":[");
+    put(&b, "\"room\":%u,\"list\":[", room);
     for (int i = 0; i < ntreasure; i++) {
         Treasure *t = &treasure[i];
         Stand s;
@@ -603,8 +643,18 @@ static void area_load(uint32_t event, uint32_t model) {
     step_to(MESH, 2, "the map of this area could not be read");
 }
 
+/* A number for the words an area's script and mesh are told apart by; the game does not change them while you are there. */
+static uint32_t mark_of(uint32_t va, const uint8_t *at_, int n) {
+    uint8_t h[0x38];
+    uint32_t sum = 2166136261u;
+    if (!ok(va) || !rd(va, h, sizeof h)) return 0;
+    for (int i = 0; i < n; i++) sum = (sum ^ g32(h + at_[i])) * 16777619u;
+    return sum | 1;
+}
+
 static int field(int each_second) {
-    uint32_t sys, guide = 0, now[5] = { room }, model = 0;
+    static const uint8_t in_event[] = { 0x00, 0x10, 0x2C, 0x30, 0x34 }, in_mesh[] = { 0x08, 0x10, 0x2C };
+    uint32_t sys, guide = 0, now[7] = { room }, model = 0;
     uint8_t g[0x74], h[8];
     if (!rd(at(ATEL_CTRL), ctrl, sizeof ctrl) || !rd32(at(YN_MAP_SYSTEM), &sys)) return 0;
     now[1] = ctrl[0] & 1 ? g32(ctrl + 0x48) : 0;
@@ -614,14 +664,16 @@ static int field(int each_second) {
     }
     now[2] = guide, now[3] = model;
     if (ok(model) && !rd32(model + 0x14, &now[4])) now[4] = 0;
+    now[5] = mark_of(now[1], in_event, sizeof in_event), now[6] = mark_of(now[4], in_mesh, sizeof in_mesh);
     if (memcmp(now, map_seen, sizeof now)) { memcpy(map_seen, now, sizeof now); return 1; } /* still changing */
     if (memcmp(now, map_id, sizeof now)) {
         memcpy(map_id, now, sizeof now);
         map_state = 0, map_fails = 0, ntreasure = nmarks = 0, map_try = plat_ms();
         no_map();
+        if (step[MESH] == 2) step_to(MESH, 0, NULL); /* that was another area */
         if (!ok(now[1]) || !ok(now[4])) { map_state = 3; plat_log("map: the game has none in room %u \"%s\"", room, area); }
     }
-    if (map_state == 0 && (int32_t)(plat_ms() - map_try) >= 0) area_load(now[1], model);
+    if (map_state == 0 && (int32_t)(plat_ms() - map_try) >= 0) area_load(now[1], model), each_second = 1; /* a new map comes with its chests */
     if (map_state != 1) return 1;
     here();
     if (each_second) {
@@ -629,7 +681,7 @@ static int field(int each_second) {
         uint8_t fog[512];
         if (fog_va && rd(fog_va, fog, sizeof fog)) {
             Buf b = begin();
-            put(&b, "\"bits\":\"");
+            put(&b, "\"room\":%u,\"bits\":\"", room);
             for (int i = 0; i < 512; i++) put(&b, "%02x", fog[i]);
             put(&b, "\"");
             set(SEEN, &b);
@@ -639,15 +691,26 @@ static int field(int each_second) {
 }
 
 /* ------------------------------------------------------------------ one look at the game */
-static int fails, slow, stopped;
+static int fails, slow, stopped;            /* slow: windows in a row with too much reading */
 
 static void stop(const char *why) {
     stopped = 1;
     plat_log("stopped reading: %s", why);
     for (int i = PARTY; i < NTOPICS; i++) forget(i);
-    snprintf(note, sizeof note, "%s", why);
+    snprintf(why_stopped, sizeof why_stopped, "%s", why);
     steps();
     scene("stopped");
+}
+
+static void slow_from_now(void) { slow_at = plat_ms(), slow_ms = 0; }
+static void too_slow(void) {
+    uint32_t span = plat_ms() - slow_at;
+    if (stopped || span < SLOW_WINDOW_MS) return;
+    uint32_t share = slow_ms * 100 / span;
+    slow = share >= SLOW_PERCENT ? slow + 1 : 0;
+    if (slow) plat_log("reads: %u%% of the last %u ms went into reading", share, span);
+    slow_from_now();
+    if (slow >= 2 || share >= FROZEN_PERCENT) stop("reading the game is too slow on this setup");
 }
 
 /* how long until the next look */
@@ -656,7 +719,6 @@ static uint32_t tick(void) {
     uint8_t s[MENU_OPEN + 4 - SCENE];
     uint32_t now = plat_ms();
     int each_second = now - second >= 1000;
-    tick_ms = 0;
     if (!rd(at(BLK_LO), blk, BLK_N) || !rd(at(SCENE), s, sizeof s)) {
         if (++fails >= 3 && plat_alive()) step_to(SAVE, 2, "the game's memory could not be read"), stop("the game's memory could not be read");
         return FIELD_MS;
@@ -674,20 +736,12 @@ static uint32_t tick(void) {
     if (each_second) area_name(), party();
     int fight = *B(BATTLE_MAIN) != 0;
     if (fight) {
-        int r = step[FIGHT] == 2 ? 0 : battle();
-        if (r < 0 && ++battle_fails >= 3) step_to(FIGHT, 2, "the battle could not be read");
-        if (r > 0) battle_fails = 0, step_to(FIGHT, 1, NULL);
+        fight_look();
     } else {
-        if (step[FIGHT] == 2 && battle_fails) battle_fails = 0, step[FIGHT] = 0, steps(); /* the next battle gets a new chance */
-        memset(battle_sig, 0, sizeof battle_sig);
-        Buf b = begin();
-        put(&b, "\"active\":false");
-        set(BATTLE, &b);
+        fight_over();
         field(each_second);
     }
     scene(fight ? "battle" : s[MENU_OPEN - SCENE] == 1 ? "menu" : "field");
-    slow = tick_ms > SLOW_MS ? slow + 1 : 0;
-    if (slow == 6) stop("reading the game is too slow on this setup");
     return fight ? BATTLE_MS : FIELD_MS;
 }
 
@@ -697,8 +751,8 @@ static void new_session(void) {
     snprintf(session, sizeof session, "%x-%d", plat_ms(), ++n);
     for (int i = PLACE; i < NTOPICS; i++) if (i != ART) forget(i);
     for (int i = 0; i < NTOPICS; i++) topic[i].dirty = topic[i].body != NULL, topic[i].sent = 0; /* the page starts from nothing */
-    memset(step, 0, sizeof step), memset(map_id, 0, sizeof map_id), memset(battle_sig, 0, sizeof battle_sig);
-    fails = slow = stopped = battle_fails = 0, note[0] = 0, rate_calls = 0, area[0] = 0, room = 0;
+    memset(step, 0, sizeof step), memset(why_not, 0, sizeof why_not), slow_from_now(), memset(map_id, 0, sizeof map_id), memset(battle_sig, 0, sizeof battle_sig);
+    fails = slow = stopped = battle_fails = 0, why_stopped[0] = 0, foes_logged = 0, rate_calls = 0, area[0] = 0, room = 0;
     steps();
 }
 
@@ -724,11 +778,11 @@ void game_run(void) {
         int link = link_poll();
         uint32_t now = plat_ms();
         if (!link) { /* nobody is looking: the game is left alone */
-            if (was) plat_log("reading paused until the page is back");
             was = 0;
             plat_sleep(250);
             continue;
         }
+        if (!was) slow_from_now();
         was = 1;
         if (live && !plat_alive()) plat_log("game: closed"), plat_close(), live = 0, pid = 0, new_session();
         if (!live && (int32_t)(now - look) >= 0) {
@@ -757,7 +811,7 @@ void game_run(void) {
                 }
             }
         }
-        if (live && !stopped && (int32_t)(now - next) >= 0) next = now + tick();
+        if (live && !stopped && (int32_t)(now - next) >= 0) next = now + tick(), too_slow();
         if (live && !strcmp(where, "field")) art_start();
         b = begin(), art_body(&b), set(ART, &b);
         rates();

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { firstView, nextView, openTab, type ViewEvent } from "./view.ts";
+import { battleState, firstView, nextView, openTab, type ViewEvent } from "./view.ts";
 
 const after = (...events: ViewEvent[]) => openTab(events.reduce(nextView, firstView));
 const field = (room: number): ViewEvent => ({ type: "game", fighting: false, room });
@@ -20,4 +20,12 @@ test("a tapped tab holds until the next battle or area", () => {
   expect(after(field(1), tap, fight(1))).toBe("battle");
   expect(after(field(1), fight(1), { type: "tap", tab: "map" }, field(1), { type: "won" })).toBe("map");
   expect(after({ type: "tap", tab: "link" }, field(1))).toBe("link");
+});
+
+test("a battle that can't be read is neither live nor over", () => {
+  expect(battleState("battle", true, "ok")).toBe("live");
+  expect(battleState("battle", false, "failed")).toBe("unreadable");
+  expect(battleState("battle", true, "failed")).toBe("unreadable");
+  expect(battleState("battle", false, "waiting")).toBe("none");
+  expect(battleState("field", false, "failed")).toBe("none");
 });

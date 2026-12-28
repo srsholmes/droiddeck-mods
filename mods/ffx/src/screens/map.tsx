@@ -29,10 +29,14 @@ export function MapScreen({ room, area, map, here, seen, chests, party, broken }
   const { tables } = useArt();
   const { title, part } = placeName(room, area);
   const mesh = map?.ready && map.room === room ? map : undefined;
-  const fog = useMemo(() => (mesh?.fog ? explored(mesh.fog, seen?.bits ?? "") : undefined), [mesh, seen]);
+  /* what was told about another room is not true here */
+  const bits = seen?.room === room ? seen.bits : "";
+  const marks = here?.room === room ? here.marks : [];
+  const found = mesh && chests?.room === room ? chests.list : undefined;
+  const fog = useMemo(() => (mesh?.fog ? explored(mesh.fog, bits) : undefined), [mesh, bits]);
   const shown = (p: { x: number; z: number }) => !fog || fog.seen(p.x, p.z);
-  const treasures = listTreasures(chests?.list ?? [], tables, shown);
-  const goal = mesh && here?.marks.some((m) => m.kind === "goal");
+  const treasures = listTreasures(found ?? [], tables, shown);
+  const goal = mesh && marks.some((m) => m.kind === "goal");
   return (
     <main className="absolute inset-0 flex flex-col">
       <Painting
@@ -46,11 +50,11 @@ export function MapScreen({ room, area, map, here, seen, chests, party, broken }
         {part && <span className="say ml-auto shrink-0 pl-2 pr-5 text-[17px] portrait:hidden">{part}</span>}
       </Bar>
       {mesh ? (
-        <Area key={room} mesh={mesh} marks={here?.marks ?? []} fog={fog} treasures={treasures} paint={painting(room)} />
+        <Area key={room} mesh={mesh} marks={marks} fog={fog} treasures={treasures} paint={painting(room)} />
       ) : (
         <p className="say relative flex-1 p-5 text-[22px] text-muted">{broken ? "The map of this area could not be read." : "No map to show here."}</p>
       )}
-      <Found treasures={treasures} all={chests?.list.length} party={party} room={room} />
+      <Found treasures={treasures} all={found?.length} party={party} room={room} />
     </main>
   );
 }

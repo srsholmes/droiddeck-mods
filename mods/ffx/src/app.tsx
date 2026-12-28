@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
-import { AFTER_BATTLE_MS, firstView, nextView, openTab, type Tab } from "./logic/view.ts";
+import { AFTER_BATTLE_MS, battleState, firstView, nextView, openTab, type Tab } from "./logic/view.ts";
 import { ArtLoader, Painting } from "./parts/art.tsx";
 import { Rail } from "./parts/rail.tsx";
 import { BattleScreen } from "./screens/battle.tsx";
@@ -32,16 +32,17 @@ export function App() {
 
   const playing = scene && "room" in scene ? scene : undefined;
   const room = playing?.room;
-  const fighting = battle?.active === true;
+  const fight = battleState(scene?.at, battle?.active === true, steps?.battle);
+  const fighting = fight !== "none";
   useEffect(() => send({ type: "game", fighting, ...(room !== undefined && { room }) }), [fighting, room]);
   useEffect(() => {
     if (fighting || view.auto !== "battle") return;
     const timer = setTimeout(() => send({ type: "won" }), AFTER_BATTLE_MS);
     return () => clearTimeout(timer);
   }, [fighting, view.auto]);
-  /* the last battle stays for a moment after the win */
+  /* the last battle stays for a moment after the win, but never once it could not be read */
   const [last, keep] = useState(battle);
-  if (battle?.active && battle !== last) keep(battle);
+  if (fight === "unreadable" ? last : battle?.active && battle !== last) keep(fight === "unreadable" ? undefined : battle);
 
   const tab = openTab(view);
   const tap = (to: Tab) => send({ type: "tap", tab: to });
@@ -73,7 +74,7 @@ export function App() {
           last?.active && (fighting || view.auto === "battle") ? (
             <BattleScreen battle={last} party={party} room={room} />
           ) : (
-            <NoBattle broken={steps?.battle === "failed"} />
+            <NoBattle broken={fight === "unreadable"} />
           )
         ) : (
           <MapScreen room={room!} area={playing?.area} map={map} here={here} seen={seen} chests={chests} party={party} broken={steps?.map === "failed"} />
@@ -90,7 +91,7 @@ function NoBattle({ broken }: { broken: boolean }) {
     <main className="absolute inset-0 flex flex-col justify-end p-6">
       <Painting place="gagazet" shade="linear-gradient(#070d2400 35%,#070d24d8 82%)" />
       <h1 className="say relative text-[30px] leading-[36px]">{broken ? "The battle could not be read" : "No battle now"}</h1>
-      <p className="say relative mt-1 text-muted">{broken ? "The next one gets a new try." : "This opens by itself when one starts."}</p>
+      <p className="say relative mt-1 text-muted">{broken ? "Trying again every few seconds." : "This opens by itself when one starts."}</p>
     </main>
   );
 }

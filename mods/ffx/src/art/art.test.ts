@@ -98,6 +98,21 @@ const tables = readTables({
         ],
         bytes: [hp(7)],
       },
+      ...["Has a rifle.", "Has a torch."].map((s) => ({
+        texts: [
+          [0, "Guard"],
+          [12, s],
+        ] as [number, string][],
+        bytes: [hp(300)],
+      })),
+      ...["-", "Flies.", "Flies."].map((s) => ({
+        texts: [
+          [0, "Bird"],
+          [4, "-"],
+          [12, s],
+        ] as [number, string][],
+        bytes: [hp(60)],
+      })),
     ]),
   ],
   treasure: rows([0, 5, 0, 0], [2, 1, 0, 0x20], [2, 3, 0, 0x20], [5, 1, 1, 0], [10, 1, 0, 0xa0], [0, 0, 0, 0]),
@@ -124,6 +139,11 @@ test("a fiend is known by name and health, and an empty text is none", () => {
   expect(findFiend(tables, "Moth", 8)).toMatchObject({ id: 2 });
   expect(findFiend(tables, "Moth", 8)?.advice).toBeUndefined();
   expect(findFiend(undefined, "Moth", 7)).toBeUndefined();
+});
+
+test("rows with the same name and health that disagree give no advice; one that is only silent does not count", () => {
+  expect(findFiend(tables, "Guard", 300)).toEqual({ id: 3, name: "Guard", maxHp: 300 });
+  expect(findFiend(tables, "Bird", 60)).toEqual({ id: 5, name: "Bird", maxHp: 60, advice: "Flies." });
 });
 
 test("the font has every letter, and a traced one keeps its hole", () => {

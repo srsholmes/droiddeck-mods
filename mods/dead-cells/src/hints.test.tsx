@@ -15,12 +15,14 @@ beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(300);
 });
 afterEach(() => {
-  act(() => change({ hints: false }));
+  act(() => change({ hints: true }));
   vi.restoreAllMocks();
 });
 
 const FIXTURES = join(import.meta.dirname, "../fixtures");
-const names = readdirSync(FIXTURES).map((f) => f.replace(".jsonl", ""));
+const names = readdirSync(FIXTURES)
+  .filter((f) => !f.startsWith("nohints-"))
+  .map((f) => f.replace(".jsonl", ""));
 
 /** Everything a situation sends, without its taps. The text leaves out the switch, which has to say what it adds. */
 function play(name: string) {
@@ -50,7 +52,8 @@ function play(name: string) {
 const dashed = () => document.querySelectorAll("line[stroke-dasharray]").length;
 const bridges = () => document.querySelectorAll("line").length - dashed();
 
-test.each(names)("%s: no hint until asked for", (name) => {
+test.each(names)("%s: no hint with hints off", (name) => {
+  act(() => change({ hints: false }));
   const { read, tabs, tap } = play(name);
   for (const tab of [undefined, ...tabs()]) {
     if (tab) tap(tab);
@@ -61,12 +64,8 @@ test.each(names)("%s: no hint until asked for", (name) => {
   }
 });
 
-test("with hints on: the doors, the next one on Run, and the ways not taken", () => {
+test("as installed: the doors, the next one on Run, and the ways not taken", () => {
   const { read, tabs, tap } = play("run");
-  tap("Map");
-  expect(bridges()).toBeGreaterThan(0);
-  tap("Setup");
-  tap("Hints: off");
   expect(tabs()).toEqual(["Run", "Map", "Doors", "Setup"]);
   tap("Map");
   expect(dashed()).toBeGreaterThan(0);
@@ -76,10 +75,19 @@ test("with hints on: the doors, the next one on Run, and the ways not taken", ()
   expect(read()).toContain("left to reach it");
 });
 
+test("the switch in Setup turns hints off, and the map keeps the ways between rooms", () => {
+  const { tabs, tap } = play("run");
+  tap("Setup");
+  tap("Hints: on");
+  expect(tabs()).toEqual(["Run", "Map", "Setup"]);
+  tap("Map");
+  expect(bridges()).toBeGreaterThan(0);
+  expect(dashed()).toBe(0);
+});
+
 test("hints that go off between runs with Doors open: the next run opens on Run", () => {
   const { read, tap } = play("run");
   const lit = () => document.querySelector("nav [aria-current]")?.textContent;
-  act(() => change({ hints: true }));
   tap("Doors");
   expect(lit()).toBe("Doors");
   act(() => change({ hints: false }));

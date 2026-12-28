@@ -1,12 +1,12 @@
 # Dead Cells
 
-Your run and a map that fills in as you explore, on the bottom screen. With hints on, also the timed doors you can still make.
+Your run and a map that fills in as you explore, on the bottom screen. It also shows the timed doors you can still make; a switch turns these hints off.
 
 **Status: 0.1.3 ran on the Thor on 28 December 2026** with game version 35, at 60 fps. 0.1.6 has only been checked on a Mac, not on the Thor: it has new code for the link, keeps side areas apart from the main map, keeps the door list while you are in one, and closes doors at the second the game does. The **Hints** switch has not run on the Thor either. Not tried yet: a boss, death, curse, mutations, and sessions longer than a few minutes.
 
 ## Screenshots
 
-Taken with **Hints** on.
+Taken with **Hints** on, as installed.
 
 <img src="docs/screenshots/both-screens.jpg" alt="Dead Cells on both screens: the game above, the run with its gear below" width="480">
 
@@ -19,7 +19,7 @@ Taken with **Hints** on.
 - **Map**: rooms appear as you enter them. What was in one is marked once you leave it.
 - **Setup**: how far the connection got, and the switch for hints.
 
-**Hints** are off until you turn them on in Setup. They add:
+**Hints** are on. Turn them off in Setup to see only your run and the rooms you have been in. They add:
 
 - **Map**: dashed ends where you have not been, and where the exits lead.
 - **Run**: the time left for the next timed door.

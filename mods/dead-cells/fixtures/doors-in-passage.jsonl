@@ -6,6 +6,4 @@
 {"t":"map","v":1,"session":"a","seq":6,"level":"1:PrisonCourtyard:7","rooms":[{"id":0,"x":0,"y":40,"w":34,"h":18,"type":"Entrance","links":[[33,12,0]]}]}
 {"t":"here","v":1,"session":"a","seq":7,"x":4,"y":52,"room":0}
 {"t":"doors","v":1,"session":"a","seq":8,"doors":[{"name":"Ramparts","at":481,"when":"here"},{"name":"Stilt Village, Slumbering Sanctuary","at":901,"when":"later"},{"name":"Graveyard","at":1171,"when":"later"}]}
-{"tap":"Setup"}
-{"tap":"Hints: off"}
 {"tap":"Doors"}

@@ -7,4 +7,5 @@
 {"t":"here","v":1,"session":"a","seq":7,"x":98,"y":52,"room":3}
 {"t":"doors","v":1,"session":"a","seq":8,"doors":[{"name":"Ossuary","at":481,"when":"next"},{"name":"Ramparts","at":481,"when":"next"},{"name":"Stilt Village, Slumbering Sanctuary","at":901,"when":"later"},{"name":"Graveyard","at":1171,"when":"later"}]}
 {"tap":"Setup"}
-{"tap":"Hints: off"}
+{"tap":"Hints: on"}
+{"tap":"Run"}

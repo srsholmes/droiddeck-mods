@@ -6,6 +6,4 @@
 {"t":"map","v":1,"session":"a","seq":6,"level":"1:PrisonCourtyard:7","rooms":[{"id":0,"x":0,"y":40,"w":34,"h":18,"type":"Entrance","links":[[33,12,0]]}]}
 {"t":"here","v":1,"session":"a","seq":7,"x":4,"y":52,"room":0}
 {"t":"doors","v":1,"session":"a","seq":8,"doors":[]}
-{"tap":"Setup"}
-{"tap":"Hints: off"}
 {"tap":"Doors"}

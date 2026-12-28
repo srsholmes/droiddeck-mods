@@ -20,6 +20,8 @@ export function howLong(seconds: number): string {
 /** What comes next and when. Under the ground there is no dawn to wait for, so nothing is promised. */
 export function nextUp(time: Time): { label: string; seconds: number } | undefined {
   if (time.left === undefined || (time.place && time.place !== "surface")) return undefined;
+  // With all 16 parts the same, the count runs out and the same phase starts again.
+  if ({ day: time.daySegs, dusk: time.duskSegs, night: time.nightSegs }[time.phase ?? "day"] === 16) return undefined;
   if (time.phase === "day") return time.duskSegs === 0 ? { label: "Night in", seconds: time.left } : { label: "Dusk in", seconds: time.left };
   if (time.phase === "dusk") return time.nightSegs === 0 ? undefined : { label: "Night in", seconds: time.left };
   if (time.phase === "night") return { label: "Dawn in", seconds: time.left };

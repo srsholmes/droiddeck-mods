@@ -43,6 +43,12 @@ describe("clock", () => {
     expect(untilNight(day)).toBe(320);
     expect(untilNight({ ...dusk, phase: "night" })).toBeUndefined();
   });
+  test("no countdown in a world with one phase", () => {
+    expect(nextUp({ ...day, daySegs: 16, duskSegs: 0, nightSegs: 0 })).toBeUndefined();
+    expect(nextUp({ ...dusk, daySegs: 0, duskSegs: 16, nightSegs: 0 })).toBeUndefined();
+    expect(nextUp({ ...dusk, phase: "night", daySegs: 0, duskSegs: 0, nightSegs: 16 })).toBeUndefined();
+    expect(nextUp({ ...dusk, phase: "night" })).toEqual({ label: "Dawn in", seconds: 70 });
+  });
   test("16 parts or nothing", () => {
     expect(segments(dusk)).toHaveLength(16);
     expect(segments({ ...dusk, nightSegs: undefined })).toBeUndefined();

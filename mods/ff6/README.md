@@ -2,7 +2,7 @@
 
 A bottom-screen companion for FINAL FANTASY VI Pixel Remaster (Steam 1173820).
 
-**Status: 0.1.3. Version 0.1.1 ran on the Thor on 28 December 2026**: the map follows the party, a fight shows HP, weaknesses and what can be stolen, and the map comes back after a win; 59.6 frames a second with it on. 0.1.2 and 0.1.3 have not run there yet. Not tried in the game: opening a chest, stealing, espers, bosses, long sessions. What to check: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.3. Version 0.1.1 ran on the Thor on 28 December 2026**: the map follows the party, a fight shows HP, weaknesses and what can be stolen, and the map comes back after a win; 59.6 frames a second with it on. 0.1.2 and 0.1.3 have not run there yet. Not tried in the game: opening a chest, stealing, espers, bosses, long sessions.
 
 ## Screenshots
 
@@ -24,7 +24,7 @@ It only reads. It changes nothing in the game, the save or the settings, and sen
 
 ## Install
 
-1. Back up your save: [docs/device-test.md](docs/device-test.md), step 1.
+1. Back up your save: copy `steamapps/compatdata/1173820/pfx/drive_c/users/steamuser/Documents/My Games/FINAL FANTASY VI PR/Steam` somewhere safe. This path has not been checked on the Thor.
 2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
    ```sh
@@ -39,6 +39,10 @@ It only reads. It changes nothing in the game, the save or the settings, and sen
 To update, do steps 2 and 3 again.
 
 It puts `version.dll` and `ff6-companion.log` in the game's folder and sets `WINEDLLOVERRIDES=version=n,b`.
+
+## If something fails
+
+Open an issue with a picture of the page and `ff6-companion.log` from the game's folder. Copy the log before the next start, which empties it. An empty log means the game did not load `version.dll`.
 
 ## Undo
 
@@ -64,4 +68,4 @@ The check runs without the game: `scripts/stand-in.ts` first writes made-up game
 For the real look, put your game's bundles (or links to them) in `game-files/FINAL FANTASY VI_Data/StreamingAssets/aa/StandaloneWindows64/` and run
 `bun scripts/render.ts <output folder>`. The made-up files lie beside them without harm. Those pictures contain the game's art: do not commit them.
 
-Licences: [NOTICES.md](NOTICES.md). Plan: [docs/plan.md](docs/plan.md).
+Licences: [NOTICES.md](NOTICES.md).

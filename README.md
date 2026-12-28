@@ -8,6 +8,7 @@ Bottom-screen companions for PC games running in [DroidDeck](https://github.com/
 <!-- prettier-ignore-start -->
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
+| `mods/ffx` | Final Fantasy X | turn order, weaknesses and who can hit them, a map with the way to go and the chests | 0.1.1 to 0.1.3, the first areas |
 <!-- prettier-ignore-end -->
 
 Each has `docs/device-test.md` with how to install, check and undo it.

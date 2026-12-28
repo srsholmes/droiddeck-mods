@@ -43,9 +43,9 @@ const page = () => document.body.textContent!;
 const ADVICE = /Dark in|No light|torch still|needs \d|Eat |days? left|min left|days? of food|crock pot|Prepare|Low health|Find 1|All is well|rotten/;
 
 test.each(["day", "dusk-no-light", "in-trouble", "night", "winter-freezing", "second-year", "caves", "food-day", "food-one-more"])(
-  "%s: by default nothing says what to do or what comes",
+  "%s: with hints off nothing says what to do or what comes",
   async (fixture) => {
-    await open(fixture);
+    await open(fixture, { hints: false });
     expect(page()).toContain("Setup"); // the page is there
     expect(page()).not.toMatch(ADVICE);
     await press("Food");
@@ -54,8 +54,8 @@ test.each(["day", "dusk-no-light", "in-trouble", "night", "winter-freezing", "se
   },
 );
 
-test("with hints on the advice, the season and the dishes are there", async () => {
-  await open("dusk-no-light", { hints: true });
+test("as installed the advice, the season and the dishes are there", async () => {
+  await open("dusk-no-light");
   expect(page()).toContain("Dark in");
   expect(page()).toContain("Prepare");
   await press("Food");
@@ -64,7 +64,7 @@ test("with hints on the advice, the season and the dishes are there", async () =
 });
 
 test("turning hints off closes the packing list", async () => {
-  await open("day", { hints: true });
+  await open("day");
   await press("Summer");
   expect(page()).toContain("A new season in");
   await press("Setup");

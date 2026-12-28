@@ -1,6 +1,6 @@
 # Don't Starve
 
-Your meters, the clock, your food and what you can make, always open on the second screen. With Hints on it also says what to deal with next and what to cook.
+Your meters, the clock, your food and what you can make, always open on the second screen. It also says what to deal with next and what to cook; a switch turns these hints off.
 
 **Status: 0.1.0 ran on the Thor on 28 December 2026, on the first day of a new world, at the same 60 fps as without it; 0.1.3 and the Hints switch have not yet.** New in 0.1.3: meters that round as the game's do, no warning of the dark under a full moon, and the days left in the first season of worlds that end in one season. Night, later seasons, the crock pot, spoiled food and long worlds are not tested yet.
 
@@ -18,7 +18,7 @@ Your meters, the clock, your food and what you can make, always open on the seco
 - **Craft**: what you can make this moment, and exactly what the rest is short of.
 - **Setup** (the gear): the Hints switch, versions and the log.
 
-**Hints** are off until you turn them on in Setup, and the choice is kept. They add:
+**Hints** are on. Turn them off in Setup to see only what the game itself shows; the choice is kept. They add:
 
 - on Now, the one thing to deal with next. Before dark: do you carry a light, or what does a torch still need
 - how long you last on your hunger, the days left in the season, and the moon and warmth at all times

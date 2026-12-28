@@ -11,7 +11,7 @@ namespace HollowKnightCompanion;
 [BepInPlugin("droiddeck.hollowknight", "DroidDeck companion", Version)]
 public sealed class Plugin : BaseUnityPlugin
 {
-    public const string Version = "0.1.2";
+    public const string Version = "0.1.3";
     static ModLog? log;
 
     void Awake()
@@ -43,6 +43,7 @@ sealed class Watcher : MonoBehaviour
     static Part pictures = null!;
     static ArtCopier? copier;
     static readonly FirstReads first = new(WaitForAll);
+    static readonly List<OnChange> kept = new();
     static float nextRead, playingSince = -1;
     static double slowest, slowestArt;
     static int turn;
@@ -57,11 +58,11 @@ sealed class Watcher : MonoBehaviour
         Application.quitting += link.Close;
         parts = new[]
         {
-            Make("knight", GameReader.KnightFields, () => Send("knight", GameReader.Knight(gm))),
-            Make("here", GameReader.HereFields, () => Send("here", GameReader.Here(gm))),
-            Make("map", GameReader.MapFields, () => Send("map", GameReader.MapState(gm))),
-            Make("charms", GameReader.CharmFields, () => Send("charms", GameReader.Charms(gm))),
-            Make("finds", GameReader.FindsFields, () => Send("finds", GameReader.Finds(gm))),
+            Make("knight", GameReader.KnightFields, () => GameReader.Knight(gm)),
+            Make("here", GameReader.HereFields, () => GameReader.Here(gm)),
+            Make("map", GameReader.MapFields, () => GameReader.MapState(gm), GameReader.MapStamp),
+            Make("charms", GameReader.CharmFields, () => GameReader.Charms(gm), GameReader.CharmsStamp),
+            Make("finds", GameReader.FindsFields, () => GameReader.Finds(gm), GameReader.FindsStamp),
         };
         pictures = new Part("pictures", CopyPictures, Failed);
         link.Publish("hello", new Hello { mod = Plugin.Version, game = GameVersion(), unity = Application.unityVersion });
@@ -84,19 +85,34 @@ sealed class Watcher : MonoBehaviour
         catch (Exception) { return "unknown"; }
     }
 
-    static Part Make(string name, string[] needs, Action read)
+    /// <param name="more">For a big topic, which is only read when something changed: what it is made of besides the fields it needs.</param>
+    static Part Make(string name, string[] needs, Func<object?> read, Action<GameManager, Stamp>? more = null)
     {
-        var part = new Part(name, read, Failed);
+        Action work = () => Send(name, read());
+        if (more != null)
+        {
+            var changes = new OnChange();
+            kept.Add(changes);
+            work = () =>
+            {
+                var stamp = new Stamp();
+                Fields.AddTo(stamp, gm.playerData, needs);
+                more(gm, stamp);
+                changes.Run(stamp.Value, () => Send(name, read()));
+            };
+        }
+        var part = new Part(name, work, Failed);
         if (Fields.Missing(needs) is { } missing) part.Off(missing);
         return part;
     }
 
     /// <summary>Null: nothing to read at this moment, as between two rooms.</summary>
-    static void Send(string topic, object? state)
+    static bool Send(string topic, object? state)
     {
-        if (state == null) return;
+        if (state == null) return false;
         link.Publish(topic, state);
         first.Got(topic);
+        return true;
     }
 
     static void Failed(string text)
@@ -132,6 +148,7 @@ sealed class Watcher : MonoBehaviour
         {
             playingSince = now;
             first.Begin(now, parts.Select(p => p.Name));
+            foreach (var changes in kept) changes.Forget();
             copier?.LookAgain();
         }
         if (now >= nextRead)

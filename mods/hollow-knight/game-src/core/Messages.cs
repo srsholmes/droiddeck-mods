@@ -71,6 +71,7 @@ public sealed class Charm
     public int id, cost;
     public string name = "", text = "", pic = "";
     public bool broken;
+    public bool? half;
 }
 
 public sealed class Charms

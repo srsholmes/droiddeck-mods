@@ -59,6 +59,16 @@ public static class Pixels
         return rgba;
     }
 
+    /// <summary>
+    /// Where a corner of a sprite's own mesh goes on a sheet. The game packs its atlas tightly and turns some pictures over in it, so
+    /// only the mesh tells which pixels belong to a sprite and which way up they are.
+    /// </summary>
+    /// <param name="x">The corner in the sprite's units, from its pivot.</param>
+    /// <param name="pivotX">The pivot in pixels, from the picture's lower left.</param>
+    /// <param name="left">The picture's lower left on the sheet.</param>
+    public static (float X, float Y) Corner(float x, float y, float perUnit, float pivotX, float pivotY, int left, int bottom) =>
+        (left + pivotX + x * perUnit, bottom + pivotY + y * perUnit);
+
     /// <summary>One picture cut out and tinted into a new sheet of the same width, whose rows run from the top down.</summary>
     /// <param name="turned">The picture's rows already run from the top down.</param>
     public static void Copy(byte[] from, byte[] to, int size, int x, int y, int w, int h, bool turned, float r, float g, float b, float a)

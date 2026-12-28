@@ -31,6 +31,34 @@ static class Fields
     public static UnityEngine.Vector3 Point(this PlayerData data, string name) => (UnityEngine.Vector3)Get(data, name)!;
     public static List<UnityEngine.Vector3> Points(this PlayerData data, string name) => Get(data, name) as List<UnityEngine.Vector3> ?? new();
 
+    /// <summary>Adds all these fields to a stamp, lists with everything in them.</summary>
+    public static void AddTo(Stamp stamp, PlayerData data, string[] names)
+    {
+        foreach (var name in names)
+        {
+            switch (Get(data, name))
+            {
+                case null: stamp.Add(0); break;
+                case bool v: stamp.Add(v); break;
+                case int v: stamp.Add(v); break;
+                case float v: stamp.Add(v); break;
+                case string v: stamp.Add(v); break;
+                case UnityEngine.Vector3 v: Add(stamp, v); break;
+                case List<string> list: stamp.Add(list.Count); foreach (var v in list) stamp.Add(v); break;
+                case List<int> list: stamp.Add(list.Count); foreach (var v in list) stamp.Add(v); break;
+                case List<UnityEngine.Vector3> list: stamp.Add(list.Count); foreach (var v in list) Add(stamp, v); break;
+                case BossSequenceDoor.Completion v: stamp.Add(v.completed); break;
+                case var v: throw new NotSupportedException($"{name} is a {v.GetType().Name}");
+            }
+        }
+    }
+
+    static void Add(Stamp stamp, UnityEngine.Vector3 v)
+    {
+        stamp.Add(v.x);
+        stamp.Add(v.y);
+    }
+
     /// <summary>A private number of the game's map: the size of the room it uses for the compass.</summary>
     public static float Private(GameMap map, string name) =>
         (float)(typeof(GameMap).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance) ?? throw new MissingFieldException("GameMap", name)).GetValue(map);

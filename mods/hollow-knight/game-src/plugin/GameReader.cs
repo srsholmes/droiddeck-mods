@@ -144,7 +144,7 @@ sealed class GameReader
                 if (picture == null || picture.sprite == null) continue;
                 var rough = child.GetComponent<RoughMapRoom>();
                 var known = all || mapped.Contains(child.name);
-                if (!Rules.RoomShown(true, rough != null, known, quill || all)) continue;
+                if (!Rules.RoomShown(true, rough != null, child.gameObject.activeSelf, known, quill || all)) continue;
                 var full = rough == null || known;
                 var sprite = full && rough != null && rough.fullSprite != null ? rough.fullSprite : picture.sprite;
                 var size = sprite.bounds.size;
@@ -185,6 +185,27 @@ sealed class GameReader
         return state;
     }
 
+    // What the three big topics are made of besides their fields of PlayerData.
+    public static void MapStamp(GameManager gm, Stamp stamp)
+    {
+        var map = Map(gm);
+        stamp.Add(map == null ? 0 : map.GetInstanceID());
+        stamp.Add((int)Language.CurrentLanguage());
+        stamp.Add(GrubsInTower(gm));
+    }
+
+    public static void CharmsStamp(GameManager gm, Stamp stamp)
+    {
+        stamp.Add(CharmIconList.Instance != null);
+        stamp.Add((int)Language.CurrentLanguage());
+    }
+
+    public static void FindsStamp(GameManager gm, Stamp stamp)
+    {
+        stamp.Add(GrubsInTower(gm));
+        stamp.Add(Items(gm).Count(i => i.Id is "Heart Piece" or "Vessel Fragment"));
+    }
+
     public static string RoomKey(string room, string zone, bool full) => (full ? "room:" : "rough:") + zone + "/" + room;
 
     /// <summary>One room in the City holds three grubs; the game keeps them apart in its scene data.</summary>
@@ -206,14 +227,15 @@ sealed class GameReader
             var broken = fragile && d.Flag("brokenCharm_" + id);
             var strong = fragile && d.Flag(id == 23 ? "fragileHealth_unbreakable" : id == 24 ? "fragileGreed_unbreakable" : "fragileStrength_unbreakable");
             var keys = Rules.CharmKeys(id, broken, strong, royal, grimm);
-            charms.owned.Add(new Charm { id = id, cost = d.Number("charmCost_" + id), broken = broken, name = Words("CHARM_NAME_" + id, keys), text = Words("CHARM_DESC_" + id, keys), pic = CharmKey(id) });
+            charms.owned.Add(new Charm { id = id, cost = d.Number("charmCost_" + id), broken = broken, name = Words("CHARM_NAME_" + id, keys), text = Words("CHARM_DESC_" + id, keys), pic = CharmKey(id, royal), half = Rules.IsHalf(id, royal) ? true : null });
         }
         return charms;
     }
 
     /// <summary>The picture the game shows for a charm now, under the name the art sheets use.</summary>
-    static string CharmKey(int id)
+    static string CharmKey(int id, int royal)
     {
+        if (id == 36) return "charm:" + Rules.RoyalPicture(royal);
         var sprite = CharmIconList.Instance == null ? null : CharmIconList.Instance.GetSprite(id);
         return sprite == null ? "" : "charm:" + sprite.name;
     }
@@ -292,6 +314,7 @@ sealed class GameReader
         ["select_game_HUD_0001_health"] = "ui:mask", ["select_game_HUD_0002_health_frame"] = "ui:mask_empty", ["HP_UI_040004"] = "ui:mask_large", ["Inventory_soul_vessel_full"] = "ui:vessel",
         ["InventoryCoin"] = "ui:geo", ["Map_Knight_Pin_Compass"] = "ui:knight", ["Shade_Pin"] = "ui:shade", ["pin_grub_location"] = "pin:grub", ["Dream_Gate_Pin_0000_3"] = "pin:dream_gate",
         ["charm_UI__0000_charm_cost_02_lit"] = "ui:notch", ["charm_UI__0001_charm_cost_02_unlit"] = "ui:notch_empty", ["Charm_Notch"] = "ui:notch_large", ["Shop_Menu_top0008"] = "ui:fleur",
+        ["charm_white_left"] = "charm:charm_white_left", ["charm_white_right"] = "charm:charm_white_right", ["charm_white_full"] = "charm:charm_white_full", ["charm_black"] = "charm:charm_black",
         ["Map_pin_selector0001"] = "ui:star", ["soul_orb_glow0000"] = "ui:soul", ["inv_item__0009_ore"] = "ui:ore", ["achievement_fleur0005"] = "ui:fleur_side",
     };
 }

@@ -13,7 +13,7 @@ namespace HollowKnightCompanion;
 sealed class ArtCopier
 {
     const int Size = 2048, PerFrame = 8, MaxSheets = 10, PlaceholderBytes = 200;
-    const string Format = "1"; // raise when the sheets are made differently
+    const string Format = "2"; // raise when the sheets are made differently
 
     sealed class Index { public string key = ""; public Art art = new(); }
     sealed class Item { public string Key = ""; public Sprite Sprite = null!; public Color Tint; public int X, Y, W, H; public bool Drawn; }
@@ -27,6 +27,7 @@ sealed class ArtCopier
     Job? job;
     int next, busy;
     RenderTexture? sheet;
+    Material? paint;
     bool planned, saved, again;
 
     public ArtCopier(string folder, string gameVersion, Action<string> log)
@@ -114,36 +115,57 @@ sealed class ArtCopier
         var marker = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
         marker.LoadRawTextureData(Pixels.MarkerPicture());
         marker.Apply();
-        Put(marker, 0, 0, n, n, 0, 0);
+        Put(marker, new[] { new Vector2(0, 0), new Vector2(0, n), new Vector2(n, n), new Vector2(n, 0) },
+            new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) }, new ushort[] { 0, 1, 2, 0, 2, 3 });
         UnityEngine.Object.Destroy(marker);
     }
 
     void Draw(Item item)
     {
         if (item.Sprite == null || item.Sprite.texture == null) return;
-        // The picture without its empty edges, back where it belongs inside its full size.
-        Rect part = item.Sprite.textureRect;
-        Vector2 offset = item.Sprite.textureRectOffset;
-        int x = Mathf.RoundToInt(offset.x), y = Mathf.RoundToInt(offset.y);
-        Put(item.Sprite.texture, Mathf.RoundToInt(part.x), Mathf.RoundToInt(part.y), Mathf.Min(Mathf.RoundToInt(part.width), item.W - x), Mathf.Min(Mathf.RoundToInt(part.height), item.H - y), item.X + x, item.Y + y);
+        var sprite = item.Sprite;
+        Vector2[] places = sprite.vertices, uv = sprite.uv;
+        var pivot = sprite.pivot;
+        for (var i = 0; i < places.Length; i++)
+        {
+            var (x, y) = Pixels.Corner(places[i].x, places[i].y, sprite.pixelsPerUnit, pivot.x, pivot.y, item.X, item.Y);
+            places[i] = new Vector2(x, y);
+        }
+        Put(sprite.texture, places, uv, sprite.triangles);
         item.Drawn = true;
     }
 
-    /// <summary>Through a plain copy first: the game's textures are compressed, and a sheet can only take its own format.</summary>
-    void Put(Texture from, int x, int y, int w, int h, int toX, int toY)
+    /// <summary>Draws triangles of a texture on the sheet, pixel for pixel and without blending.</summary>
+    /// <param name="places">Corners in pixels of the sheet.</param>
+    void Put(Texture from, Vector2[] places, Vector2[] uv, ushort[] triangles)
     {
-        if (w <= 0 || h <= 0) return;
-        var plain = RenderTexture.GetTemporary(from.width, from.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        if (paint == null)
+        {
+            var shader = Shader.Find("Hidden/BlitCopy"); // the one behind Graphics.Blit, always part of the game
+            if (shader == null) throw new InvalidOperationException("no shader to copy pictures with");
+            paint = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+        }
         var before = RenderTexture.active;
+        GL.PushMatrix();
         try
         {
-            Graphics.Blit(from, plain);
-            Graphics.CopyTexture(plain, 0, 0, x, y, w, h, sheet, 0, 0, toX, toY);
+            RenderTexture.active = sheet;
+            GL.LoadPixelMatrix(0, Size, 0, Size);
+            paint.mainTexture = from;
+            if (!paint.SetPass(0)) throw new InvalidOperationException("the shader to copy pictures with does not work");
+            GL.Begin(GL.TRIANGLES);
+            foreach (var corner in triangles)
+            {
+                GL.TexCoord2(uv[corner].x, uv[corner].y);
+                GL.Vertex3(places[corner].x, places[corner].y, 0);
+            }
+            GL.End();
         }
         finally
         {
+            GL.PopMatrix();
             RenderTexture.active = before;
-            RenderTexture.ReleaseTemporary(plain);
+            paint.mainTexture = null; // or it would keep the game's texture in memory
         }
     }
 

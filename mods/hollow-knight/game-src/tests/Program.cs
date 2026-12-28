@@ -29,11 +29,13 @@ Same("middle of a room", Rules.OnMap(2, 1, 50, 0, 100), 2.0);
 Same("left end", Rules.OnMap(2, 1, 0, 0, 100), 1.5);
 Same("never outside the room", Rules.OnMap(2, 1, 500, 0, 100), 2.5);
 Same("a room without a size", Rules.OnMap(2, 1, 5, 0, 0), null);
-Check("no map bought", !Rules.RoomShown(false, true, true, true));
-Check("on the bought drawing", Rules.RoomShown(true, true, false, false));
-Check("found, no Quill", !Rules.RoomShown(true, false, true, false));
-Check("found, with Quill", Rules.RoomShown(true, false, true, true));
-Check("not found", !Rules.RoomShown(true, false, false, true));
+Check("no map bought", !Rules.RoomShown(false, true, true, true, true));
+Check("on the bought drawing", Rules.RoomShown(true, true, true, false, false));
+Check("on the bought drawing, but the game hides it", !Rules.RoomShown(true, true, false, false, true));
+Check("the same room once it is found", Rules.RoomShown(true, true, false, true, true));
+Check("found, no Quill", !Rules.RoomShown(true, false, false, true, false));
+Check("found, with Quill", Rules.RoomShown(true, false, false, true, true));
+Check("not found", !Rules.RoomShown(true, false, false, false, true));
 Same("the Hive is on Kingdom's Edge's map", Rules.MapArea("HIVE"), "OUTSKIRTS");
 Same("dreams have no map", Rules.MapArea("DREAM_WORLD"), null);
 foreach (var area in Rules.Areas) Same("every area maps to itself", Rules.MapArea(area.Zone), area.Zone);
@@ -52,6 +54,38 @@ Same("markup in long text", Rules.Plain("Gathers Geo.<br><br>Good <i>early</i> o
 Same("Void Heart", Rules.CharmKeys(36, false, false, 4, 0)[0], "_C");
 Same("a broken charm", Rules.CharmKeys(24, true, false, 0, 0)[0], "_BRK");
 
+// White Fragment, Kingsoul, Void Heart.
+Same("pictures of charm 36", string.Join(" ", Enumerable.Range(1, 4).Select(Rules.RoyalPicture)), "charm_white_left charm_white_right charm_white_full charm_black");
+Check("a half cannot be worn", Rules.IsHalf(36, 1) && Rules.IsHalf(36, 2));
+Check("a whole one can, and so can the others", !Rules.IsHalf(36, 3) && !Rules.IsHalf(36, 4) && !Rules.IsHalf(35, 0));
+
+// A big topic is only read when something it is made of changed.
+ulong Of(params object?[] all)
+{
+    var stamp = new Stamp();
+    foreach (var v in all) { if (v is int i) stamp.Add(i); else if (v is bool b) stamp.Add(b); else if (v is float f) stamp.Add(f); else stamp.Add((string?)v); }
+    return stamp.Value;
+}
+Same("the same", Of("Town", 3, true, .5f), Of("Town", 3, true, .5f));
+Check("each kind counts", new[] { Of("Town", 3, true, .5f), Of("Towm", 3, true, .5f), Of("Town", 4, true, .5f), Of("Town", 3, false, .5f), Of("Town", 3, true, .6f) }.Distinct().Count() == 5);
+Check("where a name ends counts", Of("ab", "c") != Of("a", "bc") && Of("", null) != Of(null, ""));
+var reads = 0;
+var ready = false;
+var changes = new OnChange();
+bool Read() { reads++; return ready; }
+changes.Run(1, Read); changes.Run(1, Read);
+Same("nothing there yet: it tries again", reads, 2);
+ready = true;
+changes.Run(1, Read); changes.Run(1, Read); changes.Run(1, Read);
+Same("read once while nothing changes", reads, 3);
+changes.Run(2, Read); changes.Run(2, Read);
+Same("read again after a change", reads, 4);
+changes.Forget(); changes.Run(2, Read);
+Same("read again for another save", reads, 5);
+try { changes.Run(3, () => throw new InvalidOperationException()); } catch (InvalidOperationException) { }
+changes.Run(3, Read);
+Same("read again after a failure", reads, 6);
+
 // Sheets.
 var packer = new SheetPacker(256);
 var placed = new List<(int X, int Y, int W, int H)>();
@@ -59,6 +93,39 @@ for (var i = 0; i < 60; i++) if (packer.TryPlace(20 + i % 7 * 5, 40 - i / 4, out
 Check("some fit, some do not", placed.Count is > 20 and < 60);
 Check("nothing overlaps", !placed.Any(a => placed.Any(b => a != b && a.X < b.X + b.W && b.X < a.X + a.W && a.Y < b.Y + b.H && b.Y < a.Y + a.H)));
 Check("all inside, clear of the test picture", placed.All(a => a.X + a.W <= 256 && a.Y + a.H <= packer.UsedHeight && a.Y > SheetPacker.Marker));
+
+// The game's atlas: this sprite lies in it turned by 180 degrees, with a piece of another one in the empty corner of its rectangle.
+// Drawn by its own mesh it comes out upright and alone.
+{
+    const int n = 32, w = 8, h = 6;
+    static byte Shade(int px, int py) => (byte)(100 + py * 10 + px);
+    var atlas = new byte[n * n]; // one channel is enough
+    for (var py = 0; py < h; py++) for (var px = 0; px < w; px++) atlas[(20 - 1 - py) * n + 18 - 1 - px] = py < 3 || px < 4 ? Shade(px, py) : (byte)255;
+    // An L: all of the lower half, the left of the upper half. Corners from the pivot in the middle, 2 pixels to a unit.
+    var shape = new (float X, float Y)[] { (0, 0), (8, 0), (8, 3), (0, 3), (4, 3), (4, 6), (0, 6) };
+    var corners = shape.Select(c => Pixels.Corner((c.X - 4) / 2, (c.Y - 3) / 2, 2, 4, 3, 5, 9)).ToArray();
+    var uv = shape.Select(c => (X: 18 - c.X, Y: 20 - c.Y)).ToArray();
+    var drawn = new byte[n * n];
+    foreach (var t in new[] { new[] { 0, 1, 2 }, new[] { 0, 2, 3 }, new[] { 3, 4, 5 }, new[] { 3, 5, 6 } })
+    {
+        var (a, b, c) = (corners[t[0]], corners[t[1]], corners[t[2]]);
+        var area = (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
+        for (var py = 0; py < n; py++) for (var px = 0; px < n; px++)
+        {
+            float x = px + .5f, y = py + .5f, wa = ((b.X - x) * (c.Y - y) - (b.Y - y) * (c.X - x)) / area, wb = ((c.X - x) * (a.Y - y) - (c.Y - y) * (a.X - x)) / area, wc = 1 - wa - wb;
+            if (wa < -1e-5 || wb < -1e-5 || wc < -1e-5) continue;
+            drawn[py * n + px] = atlas[(int)(wa * uv[t[0]].Y + wb * uv[t[1]].Y + wc * uv[t[2]].Y) * n + (int)(wa * uv[t[0]].X + wb * uv[t[1]].X + wc * uv[t[2]].X)];
+        }
+    }
+    var wrong = 0;
+    for (var py = 0; py < n; py++) for (var px = 0; px < n; px++)
+    {
+        int x = px - 5, y = py - 9;
+        var own = x is >= 0 and < w && y is >= 0 and < h && (y < 3 || x < 4);
+        if (drawn[py * n + px] != (own ? Shade(x, y) : 0)) wrong++;
+    }
+    Same("a turned sprite, upright and alone", wrong, 0);
+}
 
 // Orientation: a picture whose lower row is white and upper row blue must come out upright however the sheet comes back.
 foreach (var sheet in new[] { false, true })
@@ -117,7 +184,7 @@ listener.Start();
 Environment.SetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN", "secret");
 var topics = new[] { "hello", "status", "art", "knight", "here", "map", "charms", "finds" };
 var link = new CompanionLink(((IPEndPoint)listener.LocalEndpoint).Port, 1, topics);
-link.Publish("hello", new Hello { mod = "0.1.1", game = "1.5.12620", unity = "6000.0.61f1" });
+link.Publish("hello", new Hello { mod = "0.1.3", game = "1.5.12620", unity = "6000.0.61f1" });
 link.Publish("status", new Status { stage = "playing", slowestMs = 2, slowestArtMs = 4, parts = topics.Skip(2).Append("pictures").ToDictionary(t => t, _ => "ok") });
 link.Publish("art", new Art { stamp = "1", done = false });
 link.Publish("knight", new Knight { health = 4, maxHealth = 6, blue = 1, soul = 66, soulMax = 99, reserve = 0, reserveMax = 33, geo = 512, shade = new Shade { geo = 90, area = "Greenpath", x = -8.2, y = 5.1 } });

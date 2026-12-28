@@ -43,8 +43,11 @@ public static class Rules
         return Math.Round(roomCentre - roomSize / 2 + part * roomSize, 2);
     }
 
-    /// <summary>A room is on the map when it is part of the bought drawing, or drawn in with the Quill.</summary>
-    public static bool RoomShown(bool areaOwned, bool onRoughMap, bool mapped, bool quill) => areaOwned && (onRoughMap || (mapped && quill));
+    /// <summary>
+    /// A room is on the map when it is part of the bought drawing, or drawn in with the Quill. Two rooms (Mines_20, Ruins1_31) have a
+    /// rough drawing the game keeps switched off until they are mapped.
+    /// </summary>
+    public static bool RoomShown(bool areaOwned, bool onRoughMap, bool switchedOn, bool mapped, bool quill) => areaOwned && ((onRoughMap && switchedOn) || (mapped && quill));
 
     /// <summary>A pin's kind from its name in the map: "pin_stag_station (7)" is stag_station.</summary>
     public static string? PinKind(string name)
@@ -151,6 +154,12 @@ public static class Rules
         if (id == 40) return grimmLevel >= 5 ? new[] { "_N", "" } : new[] { "" };
         return new[] { "" };
     }
+
+    /// <summary>Charm 36 is one of two halves until both are joined. The game does not let a half be worn.</summary>
+    public static bool IsHalf(int id, int royalState) => id == 36 && royalState < 3;
+
+    /// <summary>The game's picture for charm 36: the Queen's half, the King's half, Kingsoul, Void Heart. Its list of charm pictures has a wrong one.</summary>
+    public static string RoyalPicture(int royalState) => royalState switch { <= 1 => "charm_white_left", 2 => "charm_white_right", 3 => "charm_white_full", _ => "charm_black" };
 
     /// <summary>The game's text without its markup.</summary>
     public static string Plain(string text) =>

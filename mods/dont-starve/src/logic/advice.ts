@@ -83,7 +83,7 @@ export function nextThing(me: Me, time: Time, items: readonly Item[], recipes: r
   }
   const first = spoilingFirst(items).find(goodToEat);
   if (first && first.rots! < 480)
-    return { tone: "warn", title: `Eat the ${called(first)}`, text: `${first.n} of them, rotten in ${howLong(first.rots!)}.`, item: first };
+    return { tone: "warn", title: `Eat the ${called(first)}`, text: `${first.first} of them, rotten in ${howLong(first.rots!)}.`, item: first };
   if (hunger !== undefined && hunger <= 0.4) {
     const food = bestFor(items, "hunger");
     if (food) return { tone: "warn", title: "Time to eat", text: `${called(food)}: +${food.hunger} hunger.`, item: food };

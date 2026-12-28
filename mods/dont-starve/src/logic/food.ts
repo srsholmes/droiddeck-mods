@@ -20,14 +20,16 @@ export function daysOfFood(items: readonly Item[], hungerPerDay: number | undefi
   return days;
 }
 
-/** Food that is going off, soonest first. One entry per kind: the stack that goes first, with how many of the kind you carry. */
-export function spoilingFirst(items: readonly Item[]): Item[] {
-  const byId = new Map<string, Item>();
+/** Food that is going off, soonest first. One entry per kind: the stack that goes first, with how many of the kind you carry (`n`) and how many go first (`first`). */
+export function spoilingFirst(items: readonly Item[]): (Item & { first: number })[] {
+  const byId = new Map<string, Item & { first: number }>();
   for (const i of items) {
     if (i.rots === undefined || i.hunger === undefined) continue;
     const seen = byId.get(i.id);
-    if (!seen) byId.set(i.id, i);
-    else byId.set(i.id, { ...(i.rots < seen.rots! ? i : seen), n: i.n + seen.n });
+    const own = { ...i, first: i.n };
+    if (!seen) byId.set(i.id, own);
+    else if (i.rots === seen.rots) byId.set(i.id, { ...seen, n: i.n + seen.n, first: i.n + seen.first });
+    else byId.set(i.id, { ...(i.rots < seen.rots! ? own : seen), n: i.n + seen.n });
   }
   return [...byId.values()].sort((a, b) => a.rots! - b.rots!);
 }

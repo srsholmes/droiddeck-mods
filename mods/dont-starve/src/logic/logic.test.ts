@@ -93,9 +93,9 @@ describe("food", () => {
       item("berries", { rots: 100, hunger: 9, n: 2 }),
       item("rocks"),
     ]);
-    expect(list.map((i) => [i.id, i.n, i.rots])).toEqual([
-      ["berries", 5, 100],
-      ["carrot", 1, 900],
+    expect(list.map((i) => [i.id, i.n, i.rots, i.first])).toEqual([
+      ["berries", 5, 100, 2],
+      ["carrot", 1, 900, 1],
     ]);
   });
   test("the game's borders", () => expect([0.5, 0.49, 0.2].map(freshness)).toEqual(["fresh", "stale", "spoiled"]));

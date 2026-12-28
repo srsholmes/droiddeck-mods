@@ -113,6 +113,8 @@ export const protocol = defineProtocol({
       build: v.string(),
       /** The game's own files with names and portraits are where the page looks for them (src/archive/store.ts). */
       archives: v.optional(v.literal(true)),
+      /** Which of the two files the game does not have, instead of `archives`: the English texts, the portraits. */
+      missing: v.optional(v.array(v.picklist(["names", "portraits"]))),
     }),
     /** How far the first test got; drawn on the Setup page and written to FFTDS.log too. */
     steps: v.object({

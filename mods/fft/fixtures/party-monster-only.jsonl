@@ -1,4 +1,4 @@
-{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0","build":"1.5.2"}
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0","build":"1.5.2","missing":["names","portraits"]}
 {"t":"scene","v":1,"session":"a","seq":2,"at":"world"}
 {"t":"steps","v":1,"session":"a","seq":3,"attached":"ok","build":"ok","party":"ok","battle":"ok","calls":9,"kb":88,"slowest":2}
 {"t":"party","v":1,"session":"a","seq":4,"members":[{"place":5,"who":130,"job":94,"gender":"monster","sign":3,"level":10,"brave":70,"faith":62}]}

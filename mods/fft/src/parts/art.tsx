@@ -1,6 +1,6 @@
 import { createContext, use, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { open } from "../archive/source.ts";
-import { createArchives, type Archives, type Names } from "../archive/store.ts";
+import { createArchives, type Archives, type Missing, type Names } from "../archive/store.ts";
 import type { Picture } from "../archive/tex.ts";
 import { faceOf } from "../logic/faces.ts";
 import type { Member, Unit } from "../protocol.ts";
@@ -16,12 +16,12 @@ async function paint(p: Picture): Promise<string> {
   return URL.createObjectURL(blob);
 }
 
-/** Gives the page the names and portraits of the player's own game, read from when `ready` first holds. */
-export function Art({ ready, children }: { ready: boolean; children: ReactNode }) {
+/** Gives the page the names and portraits of the player's own game. Each time `ready` begins, what is not there yet is tried. */
+export function Art({ ready, missing, children }: { ready: boolean; missing: readonly Missing[] | undefined; children: ReactNode }) {
   const [archives] = useState(() => createArchives({ open: (path) => open(window.droiddeck.gameFileUrl(path)), paint }));
   useEffect(() => {
-    if (ready) archives.start();
-  }, [ready, archives]);
+    if (ready) archives.start(missing);
+  }, [ready, missing, archives]);
   return <Context value={archives}>{children}</Context>;
 }
 

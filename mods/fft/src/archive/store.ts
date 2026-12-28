@@ -14,6 +14,8 @@ export interface Names {
   people?: Record<string, string>;
 }
 type Step = "waiting" | "ok" | "failed";
+/** What the helper found the game not to have. */
+export type Missing = "names" | "portraits";
 export interface Archives {
   names: Names;
   /** Finished portraits: "052_08" to an address. */
@@ -55,10 +57,21 @@ export function createArchives(tools: Tools) {
   const wanted = new Set<string>();
   const packed = new Map<string, Uint8Array>();
   let started = false;
+  /* a part that failed is tried again at the next start, but never twice at once */
+  const trying = new Set<Missing>();
   let pictures: { source: Source; files: Map<string, Entry> } | undefined;
   /* one thing at a time, so the page stays quick and the game's own reading is not disturbed much */
   let queue = Promise.resolve();
 
+  const whys: Partial<Record<keyof Archives["steps"], string>> = {};
+  const settle = (step: keyof Archives["steps"], to: Step, why?: string) => {
+    if (why) whys[step] = why;
+    else delete whys[step];
+    const { why: _, ...rest } = state;
+    state = rest;
+    const said = whys.names ?? whys.faces;
+    set({ steps: { ...state.steps, [step]: to }, ...(said && { why: said }) });
+  };
   const set = (next: Partial<Archives>) => {
     state = { ...state, ...next };
     for (const fn of listeners) fn();
@@ -67,7 +80,7 @@ export function createArchives(tools: Tools) {
     queue = queue.then(work).catch((e: unknown) => {
       const why = `${what} could not be read: ${e instanceof Error ? e.message : String(e)}`;
       console.warn(`[archives] ${why}`);
-      set({ why, ...(step === "names" || !state.faces.size ? { steps: { ...state.steps, [step]: "failed" } } : {}) });
+      settle(step, step === "names" || !state.faces.size ? "failed" : state.steps[step], why);
     });
   };
 
@@ -92,8 +105,9 @@ export function createArchives(tools: Tools) {
   async function faceIndex() {
     const source = await tools.open(PICTURES);
     const found = await index(source, (p) => FACE.test(p));
-    pictures = { source, files: new Map([...found].filter(([, e]) => e.length <= MAX_FACE).map(([p, e]) => [FACE.exec(p)![1]!, e])) };
-    if (!pictures.files.size) throw new Error("it has no portraits");
+    const files = new Map([...found].filter(([, e]) => e.length <= MAX_FACE).map(([p, e]) => [FACE.exec(p)![1]!, e]));
+    if (!files.size) throw new Error("it has no portraits");
+    pictures = { source, files };
   }
 
   async function draw(face: string) {
@@ -124,12 +138,23 @@ export function createArchives(tools: Tools) {
       return () => void listeners.delete(fn);
     },
     /** Call once the game is far enough that its files may be read too. */
-    start() {
-      if (started) return;
+    start(missing: readonly Missing[] = []) {
       started = true;
-      later("names", "Names", names);
-      later("faces", "Portraits", faceIndex);
-      wanted.forEach(drawLater);
+      const attempt = (part: Missing, step: keyof Archives["steps"], what: string, work: () => Promise<void>) => {
+        if (trying.has(part)) return;
+        if (missing.includes(part)) {
+          settle(step, "failed", `${what} could not be read: the game's file is not there`);
+          return;
+        }
+        trying.add(part);
+        settle(step, "waiting");
+        later(step, what, () => work().finally(() => trying.delete(part)));
+      };
+      if (state.steps.names !== "ok") attempt("names", "names", "English names", names);
+      if (!pictures) {
+        attempt("portraits", "faces", "Portraits", faceIndex);
+        wanted.forEach(drawLater);
+      }
     },
     /** Asks for a portrait; it is made only once. */
     want(face: string) {

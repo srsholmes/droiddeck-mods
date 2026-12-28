@@ -22,8 +22,10 @@ const STATES = {
 /** The archives are read only once a save is loaded: until then the game itself is busy with its files. */
 export function App() {
   const scene = useTopic("scene")?.at;
+  const hello = useTopic("hello");
+  const told = hello?.archives === true || hello?.missing !== undefined;
   return (
-    <Art ready={useTopic("hello")?.archives === true && (scene === "world" || scene === "battle")}>
+    <Art ready={told && (scene === "world" || scene === "battle")} missing={hello?.missing}>
       <Screen />
     </Art>
   );

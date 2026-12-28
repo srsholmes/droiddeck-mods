@@ -253,6 +253,38 @@ for (const cuts of [true, false])
     expect(archives.get().steps.faces).toBe("ok");
     expect(archives.get().why).toContain("Portraits could not be read");
   });
+test("what failed is tried again at the next start, and what is there is not read twice", async () => {
+  let broken = true;
+  const opened: string[] = [];
+  const archives = createArchives({
+    open: (path) => {
+      opened.push(path);
+      if (broken && path.includes("0008")) return Promise.reject(new Error("the link was lost"));
+      return open(path, server(true, path.includes("0004") ? TEXTS : PICTURES).fetch);
+    },
+    paint: async () => "picture",
+  });
+  archives.want("052_08");
+  archives.start();
+  await archives.settled();
+  expect(archives.get()).toMatchObject({ steps: { names: "ok", faces: "failed" }, why: "Portraits could not be read: the link was lost" });
+  broken = false;
+  archives.start();
+  archives.start();
+  await archives.settled();
+  expect(archives.get().steps).toEqual({ names: "ok", faces: "ok" });
+  expect(archives.get().why).toBeUndefined();
+  expect([...archives.get().faces.keys()]).toEqual(["052_08"]);
+  expect(opened.map((p) => p.slice(-11))).toEqual(["0004.en.pac", "ed/0008.pac", "ed/0008.pac"]);
+});
+test("a file the game does not have does not keep the other one from being read", async () => {
+  const archives = createArchives({ open: (path) => open(path, server(true, PICTURES).fetch), paint: async () => "picture" });
+  archives.want("052_08");
+  archives.start(["names"]);
+  await archives.settled();
+  expect(archives.get().steps).toEqual({ names: "failed", faces: "ok" });
+  expect(archives.get().why).toBe("English names could not be read: the game's file is not there");
+});
 test("without the files the page only says so", async () => {
   const archives = createArchives({ open: (path) => open(path, async () => new Response(null, { status: 404 })), paint: async () => "" });
   archives.want("001_08");

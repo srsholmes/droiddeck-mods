@@ -42,7 +42,8 @@ static void f_close(File f) { fclose(f); }
 #define VERSION 1u
 #define PIECE_MAX (4u << 20)
 
-/* ------------------------------------------------------------------ gzip (RFC 1951 and 1952) */
+/* ------------------------------------------------------------------ gzip (RFC 1951 and 1952)
+ * take() to inflate() follow the unpacker in src/png.c of BelthasarProject (MIT), see NOTICES.md. */
 typedef struct { const uint8_t *p, *end; uint32_t bits; int n, bad; } In;
 static uint32_t take(In *s, int n) {
     while (s->n < n) {

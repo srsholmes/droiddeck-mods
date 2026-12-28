@@ -2,6 +2,7 @@
 # Builds game/CTDS/CTDS.exe, 32-bit as the game is. Needs mingw-w64 (brew install mingw-w64).
 set -e
 cd "$(dirname "$0")"
-i686-w64-mingw32-gcc -std=gnu11 -O2 -Wall -Wextra -Werror -Wno-format-truncation -D_WIN32_WINNT=0x0601 -mwindows -static \
-  plat_win.c game.c link.c arc.c -o ../game/CTDS/CTDS.exe -lws2_32 -s -Wl,--no-insert-timestamp -Wl,--dynamicbase -Wl,--nxcompat
-ls -l ../game/CTDS/CTDS.exe
+../../../game-link/native/build.sh 32 ../game/CTDS/CTDS.exe game.c arc.c
+# ties the exe to its source; src/game-side.test.ts checks it
+cd ../../..
+shasum -a 256 game-link/native/*.[ch] mods/chrono-trigger/game-src/*.[ch] mods/chrono-trigger/game/CTDS/CTDS.exe > mods/chrono-trigger/game-src/built.sha256

@@ -1,4 +1,5 @@
 /** A made-up Chrono Trigger in memory, laid out as game-src/addr.h says. No data from the game. */
+import { memoryFile } from "@mods/cli/testing";
 
 const EXE = 0x00400000; // where plat_fake.c says the two modules are
 const DLL = 0x10000000;
@@ -122,13 +123,6 @@ export class Memory {
     });
   }
   file(): Buffer {
-    return Buffer.concat(
-      [...this.regions].map(([address, bytes]) => {
-        const head = Buffer.alloc(8);
-        head.writeUInt32LE(address);
-        head.writeUInt32LE(bytes.length, 4);
-        return Buffer.concat([head, bytes]);
-      }),
-    );
+    return memoryFile(this.regions);
   }
 }

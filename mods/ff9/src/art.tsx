@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useGameFile, useTopic } from "./companion.ts";
+import { whenReal } from "./logic/picture.ts";
 import { FOLDER } from "./logic/setup.ts";
 import type { Art } from "./protocol.ts";
 
@@ -15,7 +16,7 @@ function remembered(): Art {
   }
 }
 
-const Pictures = createContext<{ art: Art; base: string }>({ art: none, base: "" });
+const Pictures = createContext<{ art: Art; base: string; live: boolean }>({ art: none, base: "", live: false });
 
 export function ArtProvider({ children }: { children: ReactNode }) {
   const live = useTopic("art");
@@ -28,13 +29,19 @@ export function ArtProvider({ children }: { children: ReactNode }) {
       // Private mode or a full disk: the waiting screen stays plain next time.
     }
   }, [live]);
-  return <Pictures value={{ art: live ?? remembered(), base }}>{children}</Pictures>;
+  return <Pictures value={{ art: live ?? remembered(), base, live: live !== undefined }}>{children}</Pictures>;
 }
 
-/** Address of a picture, or undefined until the game has copied it. */
+/**
+ * Address of a picture, or undefined until the game has copied it. A remembered one is looked at first:
+ * installing the companion again puts the empty files back.
+ */
 export function usePicture(file: string): string | undefined {
-  const { art, base } = useContext(Pictures);
-  return art.ready.includes(file) ? base + file + (art.stamp ? `?v=${art.stamp}` : "") : undefined;
+  const { art, base, live } = useContext(Pictures);
+  const [real, setReal] = useState<string>();
+  const address = art.ready.includes(file) ? base + file + (art.stamp ? `?v=${art.stamp}` : "") : undefined;
+  useEffect(() => (live || !address ? undefined : whenReal(address, () => setReal(address))), [live, address]);
+  return live || real === address ? address : undefined;
 }
 
 /** One small picture out of a sheet, as a background that fills its box. */

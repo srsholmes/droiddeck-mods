@@ -10,6 +10,7 @@ import { MoreScreen } from "./screens/more.tsx";
 import { NowScreen } from "./screens/now.tsx";
 import { TitleScreen } from "./screens/title.tsx";
 import { WaitingScreen } from "./screens/waiting.tsx";
+import { useGone } from "./use-gone.ts";
 import { useFound } from "./use-found.ts";
 
 type Tab = "now" | "party" | "more";
@@ -26,6 +27,7 @@ export function App() {
 function Screens() {
   const link = useLink();
   const heard = useTopic("hello") !== undefined;
+  const gone = useGone(link === "waiting");
   const found = useFound(link === "waiting");
   const [tab, setTab] = useState<Tab>("now");
   const battle = useHeldFight();
@@ -39,7 +41,7 @@ function Screens() {
   }, [fighting]);
 
   if (link === "port_busy") return <Notice title="Another app is using this companion's port" text="Close other companion apps, then restart the game." />;
-  if (!heard) return <WaitingScreen found={found} />;
+  if (!heard || gone) return <WaitingScreen found={found} />;
 
   const lost = link !== "connected";
   return (

@@ -175,8 +175,8 @@ export const protocol = defineProtocol({
       v.object({ active: v.literal(false) }),
       v.object({
         active: v.literal(true),
-        /** The game's name of the fight, "BSC_BU_E015". */
-        scene: v.string(),
+        /** The game's name of the fight, "BSC_BU_E015". Missing when the game does not say. */
+        scene: v.optional(v.string()),
         /** False in boss fights and other forced ones. */
         canFlee: v.boolean(),
         /** Memoria's StealingAlwaysWorks cheat: 0 off, 1 or 2 the rarest item always comes first. 2 also skips the first roll. */

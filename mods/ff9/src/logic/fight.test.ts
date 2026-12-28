@@ -107,6 +107,23 @@ test("a known good move beats one whose damage is not known", () => {
   expect(pick([{ ...knight, weaponPower: undefined, moves: [plain] }, mage], serpion)).toBe("Blizzara");
 });
 
+test("a halved element counts for half: Steiner with the Ice Brand still has his Attack", () => {
+  const robbed = { ...serpion, weak: [], halves: ["Ice" as const], steals: [] };
+  const brand = { name: "Attack", elements: ["Ice" as const], power: 0, mp: 0, weapon: true as const };
+  const steiner = { ...knight, moves: [brand] };
+  expect(damage(steiner, brand, robbed)).toBe((40 * (46 - 10)) / 2);
+  expect(plan(battle({ party: [steiner] }), robbed, [], steiner.id)).toMatchObject({ hero: "move", move: { move: brand } });
+  expect(bestMove(battle({}), { ...robbed, absorbs: ["Ice"] }, [], steiner)).toBeUndefined();
+  // Nothing known about the damage: the one that is not halved, though weaker.
+  const strong = { name: "Blizzaga", elements: ["Ice" as const], power: 72, mp: 6 };
+  const weaker = { name: "Fire", elements: ["Fire" as const], power: 14, mp: 6 };
+  expect(bestMove(battle({}), { ...robbed, weak: ["Ice", "Fire"] }, [], person({ moves: [strong, weaker] }))?.move.name).toBe("Fire");
+});
+
+test("a fight without a name has no tip", () => {
+  expect(tipFor(undefined)).toBeUndefined();
+});
+
 test("keeps the last enemies while the game hides them all", () => {
   const seen = battle({ enemies: [serpion] });
   const empty = battle({ enemies: [], party: [dagger] });

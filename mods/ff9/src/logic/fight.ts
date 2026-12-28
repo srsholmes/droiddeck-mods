@@ -29,9 +29,13 @@ const WEAKNESS = 1.5;
 const SHORT_SUMMON = 2 / 3;
 /** A short weapon from the back row. */
 const FAR = 0.5;
+/** An element the enemy takes half from. */
+const HALVED = 0.5;
 
 /** Whether the enemy is weak to it. */
 export const hitsWeakness = (move: Move, enemy: Enemy): boolean => move.elements.some((e) => enemy.weak.includes(e));
+
+const isHalved = (move: Move, enemy: Enemy): boolean => move.elements.some((e) => enemy.halves.includes(e));
 
 /**
  * The least this move does to an enemy, by Memoria's rules (BattleCalculator.cs):
@@ -47,22 +51,24 @@ export function damage(who: Fighter, move: Move, enemy: Enemy): number | undefin
     Math.max(1, attack) *
     Math.max(1, power - defence) *
     (hitsWeakness(move, enemy) ? WEAKNESS : 1) *
+    (isHalved(move, enemy) ? HALVED : 1) *
     (move.kind === "summon" ? SHORT_SUMMON : 1) *
     (move.weapon && who.far ? FAR : 1)
   );
 }
 
 const VIVI = 1;
-const UNKNOWN = Number.MAX_SAFE_INTEGER;
+/** More turns than any fight. */
+const UNKNOWN = 1e9;
 
 /**
  * The attack to use against a weakness: the fewest turns to beat the enemy, then the weakness, then the cheapest.
  * In ordinary fights a summon has to save more than one turn, or a spell goes first. Moves whose damage
- * is not known come last, strongest first.
+ * is not known come last, strongest first, and after those the ones the enemy takes half from.
  * With "only", the best that person can do in their turn, with or without a weakness: a plain Attack counts too.
  */
 export function bestMove(battle: Battle, enemy: Enemy, avoid: readonly Element[] = [], only?: Fighter): BestMove | undefined {
-  const bad = new Set<Element>([...avoid, ...enemy.absorbs, ...enemy.immune, ...enemy.halves]);
+  const bad = new Set<Element>([...avoid, ...enemy.absorbs, ...enemy.immune]);
   const vivi = battle.party.some((f) => f.id === VIVI && canAct(f));
   const options: (BestMove & { turns: number })[] = [];
   for (const who of only ? [only] : battle.party) {
@@ -73,14 +79,14 @@ export function bestMove(battle: Battle, enemy: Enemy, avoid: readonly Element[]
       if (move.kind === "sword" && !vivi) continue;
       const hit = damage(who, move, enemy);
       const wait = move.kind === "summon" && !isBoss(battle, enemy) ? 1 : 0;
-      options.push({ who, move, turns: hit === undefined ? UNKNOWN : Math.ceil(enemy.hp / hit) + wait });
+      options.push({ who, move, turns: hit === undefined ? UNKNOWN + Number(isHalved(move, enemy)) : Math.ceil(enemy.hp / hit) + wait });
     }
   }
   const late = (o: BestMove) => Number(o.move.kind === "summon") * 2 + Number(o.who.ready === false);
   // Free is best; what costs MP should at least use the weakness.
   const off = (o: BestMove) => Number(o.move.mp > 0 && !hitsWeakness(o.move, enemy));
   options.sort(
-    (a, b) => a.turns - b.turns || late(a) - late(b) || off(a) - off(b) || (a.turns === UNKNOWN ? b.move.power - a.move.power : 0) || a.move.mp - b.move.mp,
+    (a, b) => a.turns - b.turns || late(a) - late(b) || off(a) - off(b) || (a.turns >= UNKNOWN ? b.move.power - a.move.power : 0) || a.move.mp - b.move.mp,
   );
   const [best] = options;
   return best && { who: best.who, move: best.move };

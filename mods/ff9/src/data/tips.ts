@@ -29,4 +29,4 @@ export const TIPS: Record<string, Tip> = {
 };
 
 /** "BSC_BU_E015" and "BU_E015" are the same fight. */
-export const tipFor = (scene: string): Tip | undefined => TIPS[scene.replace(/^BSC_/, "")];
+export const tipFor = (scene: string | undefined): Tip | undefined => (scene === undefined ? undefined : TIPS[scene.replace(/^BSC_/, "")]);

@@ -5,3 +5,5 @@ export { Meter } from "./meter.tsx";
 export { Notice } from "./notice.tsx";
 export { Tabs, type Tab } from "./tabs.tsx";
 export { fraction } from "./fraction.ts";
+export { useDrag } from "./use-drag.ts";
+export { useSize, type Size } from "./use-size.ts";

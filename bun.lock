@@ -24,6 +24,19 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/gta-vc": {
+      "name": "@mods/gta-vc",
+      "dependencies": {
+        "@mods/gta-de": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "packages/cli": {
       "name": "@mods/cli",
       "version": "0.1.0",
@@ -107,6 +120,8 @@
     "@mods/gta-de": ["@mods/gta-de@workspace:packages/gta-de"],
 
     "@mods/gta-sa": ["@mods/gta-sa@workspace:mods/gta-sa"],
+
+    "@mods/gta-vc": ["@mods/gta-vc@workspace:mods/gta-vc"],
 
     "@mods/kit": ["@mods/kit@workspace:packages/kit"],
 

@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "gta-vc",
+  "name": "Grand Theft Auto: Vice City - The Definitive Edition",
+  "version": "0.1.0",
+  "author": "srsholmes",
+  "description": "The whole map of Vice City, always open, with your place, the game's own markers and the distance to your waypoint; health, money, wanted level and guns; and how many hidden packages, rampages and stunt jumps are left.",
+  "games": [{ "steam": 1546990 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27477", "framing": "lines", "token": true },
+  "install": {
+    "files": [{ "from": "game/GTAVCDS", "to": "GTAVCDS" }],
+    "exe": { "replace": "PlayGTAViceCity.exe", "with": "GTAVCDS/GTAVCDS.exe" }
+  },
+  "permissions": ["game-files:read"]
+}

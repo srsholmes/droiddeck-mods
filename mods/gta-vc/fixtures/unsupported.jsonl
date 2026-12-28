@@ -1,0 +1,3 @@
+{"t":"hello","v":1,"session":"a","seq":1,"game":"gta-vc","helper":"0.1.0","missing":[]}
+{"t":"stage","v":1,"session":"a","seq":2,"at":"unsupported","why":"the running game is not the program in the game's folder"}
+{"t":"files","v":1,"session":"a","seq":3,"map":"ready","art":"ready","stamp":1}

@@ -1,0 +1,60 @@
+@import "@mods/ui/base.css";
+
+/* A street map of 1986 in evening light: paper, dark plum ink, hot pink. */
+:root {
+  --ground: 253 236 203;
+  --panel: 244 214 170;
+  --ink: 32 18 34;
+  --muted: 110 72 80;
+  --accent: 246 92 178;
+  --danger: 214 60 52;
+  /* the game's own fonts once they are read; until then what the device has */
+  --font-display: "GTA Title", "Dancing Script", "Brush Script MT", cursive;
+  --font-body: "GTA Number", "Futura", "Roboto", system-ui, sans-serif;
+}
+
+@layer components {
+  /* White letters with a dark edge and a thin gold rim, as in the game's logo. Drawn behind the letter: in
+     Chromium 109 -webkit-text-stroke would eat into it. */
+  .edged {
+    --e: 0.055em;
+    --d: 0.039em;
+    --g: 0.08em;
+    --h: 0.057em;
+    font-weight: 700;
+    text-shadow:
+      var(--e) 0 0 rgb(var(--ink)),
+      calc(-1 * var(--e)) 0 0 rgb(var(--ink)),
+      0 var(--e) 0 rgb(var(--ink)),
+      0 calc(-1 * var(--e)) 0 rgb(var(--ink)),
+      var(--d) var(--d) 0 rgb(var(--ink)),
+      calc(-1 * var(--d)) var(--d) 0 rgb(var(--ink)),
+      var(--d) calc(-1 * var(--d)) 0 rgb(var(--ink)),
+      calc(-1 * var(--d)) calc(-1 * var(--d)) 0 rgb(var(--ink)),
+      var(--g) 0 0 #e9b949,
+      calc(-1 * var(--g)) 0 0 #e9b949,
+      0 var(--g) 0 #e9b949,
+      0 calc(-1 * var(--g)) 0 #e9b949,
+      var(--h) var(--h) 0 #e9b949,
+      calc(-1 * var(--h)) var(--h) 0 #e9b949,
+      var(--h) calc(-1 * var(--h)) 0 #e9b949,
+      calc(-1 * var(--h)) calc(-1 * var(--h)) 0 #e9b949,
+      0.02em 0.14em 0.1em rgb(var(--ink) / 0.45);
+  }
+  .script {
+    --e: 0.04em;
+    --d: 0.028em;
+    font-family: var(--font-display);
+    color: rgb(255 126 196);
+    text-shadow:
+      var(--e) 0 0 rgb(var(--ink)),
+      calc(-1 * var(--e)) 0 0 rgb(var(--ink)),
+      0 var(--e) 0 rgb(var(--ink)),
+      0 calc(-1 * var(--e)) 0 rgb(var(--ink)),
+      var(--d) var(--d) 0 rgb(var(--ink)),
+      calc(-1 * var(--d)) var(--d) 0 rgb(var(--ink)),
+      var(--d) calc(-1 * var(--d)) 0 rgb(var(--ink)),
+      calc(-1 * var(--d)) calc(-1 * var(--d)) 0 rgb(var(--ink)),
+      0.03em 0.09em 0.08em rgb(var(--ink) / 0.5);
+  }
+}

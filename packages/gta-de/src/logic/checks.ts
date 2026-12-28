@@ -7,7 +7,7 @@ export interface Check {
   note?: string;
 }
 
-/** What works, for the Setup screen. seen: which topics have arrived in this game. */
+/** What works, for the Setup screen. seen: what has arrived in this game; for collect, at least one group. */
 export function checks(
   hello: Hello | undefined,
   stage: Stage | undefined,
@@ -17,7 +17,7 @@ export function checks(
   const playing = stage?.at === "playing";
   const topic = (name: string, there: boolean, needs: string[]): Check => {
     if (there) return { name, state: "yes" };
-    if (hello?.build && needs.some((n) => hello.missing.includes(n))) return { name, state: "no", note: "not found in this version" };
+    if (hello?.build && needs.some((n) => hello.missing.includes(n))) return { name, state: "no", note: "can't be read in this version" };
     return playing ? { name, state: "no", note: "nothing came" } : { name, state: "wait" };
   };
   const file = (name: string, state?: Files["map"], why?: string): Check =>
@@ -25,7 +25,7 @@ export function checks(
   return [
     topic("Your place", seen.player, ["players"]),
     topic("Status", seen.status, ["players"]),
-    topic("Markers", seen.blips, ["radar"]),
+    topic("Markers", seen.blips && !hello?.missing.includes("radar"), ["radar"]), // given up: the list is empty, and radar is named
     topic("Collectibles", seen.collect, ["pickups", "tags"]),
     file("The game's map", files?.map, files?.mapWhy),
     file("The game's pictures", files?.art, files?.artWhy),

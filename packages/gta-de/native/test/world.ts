@@ -36,23 +36,33 @@ export function readTable(file: string): Table {
   return { file, exePath: text("exe_path")!, pak: text("pak"), place, at };
 }
 
-/** A program file with every code pattern once, or as often as `times` says. */
+/** A program file with every code pattern once, or as often as `times` says for a field in it. */
 export function program(t: Table, times: Record<string, number> = {}): Buffer {
   const text = Buffer.alloc(0x20000, 0xcc);
   let p = 0x100;
-  // a place whose code is part of another's is written there: two values can hang on the same code
+  // As in a real program: fields that share their code get it once, and code that is part of another's lies in there.
+  const codes = new Map<string, string[]>();
+  for (const [field, { code }] of Object.entries(t.place)) codes.set(code, [...(codes.get(code) ?? []), field]);
   const put: { code: string; at: number }[] = [];
-  for (const [field, { code, disp, end, at }] of Object.entries(t.place).sort(([, a], [, b]) => b.code.length - a.code.length)) {
-    const within = field in times ? undefined : put.find((w) => w.code.includes(code));
-    if (within) {
-      const q = within.at + within.code.slice(0, within.code.indexOf(code)).length / 3;
+  const point = (fields: string[], q: number) => {
+    for (const f of fields) {
+      const { disp, end, at } = t.place[f]!;
       text.writeInt32LE(at - (0x1000 + q + end), q + disp);
+    }
+  };
+  for (const [code, fields] of [...codes].sort(([a], [b]) => b.length - a.length)) {
+    const asked = fields.map((f) => times[f]).find((n) => n !== undefined);
+    const within = asked === undefined ? put.find((w) => w.code.includes(code)) : undefined;
+    if (within) {
+      point(fields, within.at + within.code.indexOf(code) / 3);
       continue;
     }
-    for (let n = times[field] ?? 1; n--; p += 0x101) {
-      const bytes = code.split(" ").map((b) => (b.startsWith("?") ? 0x11 : parseInt(b, 16)));
-      text.set(bytes, p);
-      text.writeInt32LE(at - (0x1000 + p + end), p + disp);
+    for (let n = asked ?? 1; n--; p += 0x101) {
+      text.set(
+        code.split(" ").map((b) => (b.startsWith("?") ? 0x11 : parseInt(b, 16))),
+        p,
+      );
+      point(fields, p);
       put.push({ code, at: p });
     }
   }
@@ -98,7 +108,8 @@ export class World {
     this.part(BASE + 0x80, 0x80).set(head.subarray(0x80));
     const { at } = t;
     this.global("F_PLAYERS", at.player_size! * 2 || 8);
-    for (const f of ["F_FOCUS", "F_ON_MISSION", "F_TAG_COUNT", "F_HOUR", "F_MINUTE", "F_DAY"]) this.global(f, 4);
+    for (const f of ["F_FOCUS", "F_ON_MISSION", "F_TAG_COUNT"]) this.global(f, 4);
+    for (const f of ["F_HOUR", "F_MINUTE", "F_DAY"]) this.global(f, 1); // single bytes, and they can be neighbours
     this.global("F_SCRIPT", 0x4000);
     this.global("F_RADAR", at.blip_count! * at.blip_size!);
     this.global("F_PICKUPS", at.pickup_count! * at.pickup_size!);
@@ -190,9 +201,9 @@ export class World {
     return this;
   }
   clock(h: number, m: number, day: number): this {
-    this.global("F_HOUR")[0] = h;
-    this.global("F_MINUTE")[0] = m;
-    this.global("F_DAY")[0] = day;
+    this.global("F_HOUR", 1)[0] = h;
+    this.global("F_MINUTE", 1)[0] = m;
+    this.global("F_DAY", 1)[0] = day;
     return this;
   }
   mission(on: boolean): this {
@@ -266,6 +277,11 @@ export class World {
     this.parts.delete(BASE + this.t.place[field]!.at);
     return this;
   }
+  /** The same for the wall a tag is on. */
+  loseTag(i: number): this {
+    this.parts.delete(0x33000000 + i * 0x100);
+    return this;
+  }
   /** For the fake platform: address, size, bytes, one after the other. */
   file(): Buffer {
     return Buffer.concat(
@@ -335,6 +351,7 @@ export function build(t: Table): string {
       "-D_GNU_SOURCE",
       "-O1",
       "-Wall",
+      "-Wextra", // as build.sh, so that a table it would refuse fails here
       "-Werror",
       "-Wno-format-truncation",
       "-fsanitize=address,undefined",

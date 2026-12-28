@@ -18,5 +18,5 @@ export function nearestLeft(groups: readonly Group[], me: Spot, kinds: ReadonlyS
     .slice(0, most);
 }
 
-/** How many are left: what is in the world, else what the game's counter leaves. Undefined when neither is known. */
-export const left = (g: Group): number | undefined => g.left ?? (g.found === undefined ? undefined : g.total - g.found);
+/** How many are left. The game's own count is right; what lies in the world is second best. Undefined when neither is known. */
+export const left = (g: Group): number | undefined => (g.found === undefined ? g.left : Math.max(0, g.total - g.found));

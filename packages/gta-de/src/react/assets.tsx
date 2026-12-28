@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { pixels, readArt, readMap, type MapFile, type Picture as Raw } from "../files.ts";
+import { retry } from "../logic/retry.ts";
 import type { Files } from "../protocol.ts";
 
 /** What the helper made from the player's own files. Everything is undefined until it is there, and may stay so. */
@@ -77,17 +78,11 @@ function useLoad(path: string, ready: boolean, stamp: number | undefined, use: (
   useEffect(() => {
     if (!ready) return;
     let gone = false;
-    window.droiddeck.readGameFile(path).then(
-      (b) => {
-        if (gone) return;
-        try {
-          latest.current(b);
-        } catch (e) {
-          console.warn(`[companion] ${path}: ${e}`);
-        }
-      },
-      (e) => console.warn(`[companion] ${path}: ${e}`),
-    );
+    const load = async () => {
+      const bytes = await window.droiddeck.readGameFile(path);
+      if (!gone) latest.current(bytes);
+    };
+    retry(load, [1000, 4000, 15000], () => gone).catch((e) => console.warn(`[companion] ${path}: ${e}`));
     return () => void (gone = true);
   }, [path, ready, stamp]);
 }

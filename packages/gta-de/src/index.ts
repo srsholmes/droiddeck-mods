@@ -6,4 +6,3 @@ export * from "./logic/hunt.ts";
 export * from "./logic/road.ts";
 export * from "./logic/target.ts";
 export * from "./logic/words.ts";
-export { lastOutside, type Memory } from "./logic/outside.ts";

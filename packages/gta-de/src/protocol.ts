@@ -11,7 +11,7 @@ export const topics = {
     helper: v.string(),
     /** Version of the game's program, such as "1.0.113.21181". Missing until it was looked through. */
     build: v.optional(v.string()),
-    /** Places that were not found in this build; what depends on them is missing from the other messages. */
+    /** Places that were not found in this build or could not be read; what depends on them is missing from the other messages. */
     missing: v.array(v.string()),
   }),
   /** How far it got. Sent on every change. */

@@ -114,12 +114,15 @@ static void files(void) {
     if (MAP.stamp) put(&b, ",\"stamp\":%u", MAP.stamp);
     set(FILES, &b);
 }
+/* Blips and collectibles: three failures in a row and it is no longer read; what the page has is taken back. */
+static int part_fails[NTOPICS];
+static int given_up_on(int f) { return (f == F_RADAR && part_fails[BLIPS] >= 3) || ((f == F_PICKUPS || f == F_TAGS) && part_fails[COLLECT] >= 3); }
 static void hello(void) {
     Buf b = begin();
     put(&b, "\"game\":\"%s\",\"helper\":\"" HELPER_VERSION "\"", GAME.id);
     if (found.version[0]) put(&b, ",\"build\":\"%d.%d.%d.%d\"", found.version[0], found.version[1], found.version[2], found.version[3]);
     put(&b, ",\"missing\":[");
-    for (int i = 0, n = 0; found.ok && i < F_COUNT; i++) if (GAME.place[i].code && !has(i)) put(&b, "%s\"%s\"", n++ ? "," : "", FIELD_NAME[i]);
+    for (int i = 0, n = 0; found.ok && i < F_COUNT; i++) if (GAME.place[i].code && (!has(i) || given_up_on(i))) put(&b, "%s\"%s\"", n++ ? "," : "", FIELD_NAME[i]);
     put(&b, "]");
     set(HELLO, &b);
 }
@@ -288,7 +291,7 @@ static int tag_left(int count, const uint8_t *tags, Buf *b, int *items) { /* how
         if (where[i].of != e) {
             if (!ask) { known = 0; continue; }
             ask--;
-            if (!rd(e, raw, sizeof raw) || !spot(raw, sizeof raw, &s)) continue;
+            if (!rd(e, raw, sizeof raw) || !spot(raw, sizeof raw, &s)) { known = 0; continue; }
             where[i].of = e, where[i].at[0] = (int16_t)s.x, where[i].at[1] = (int16_t)s.y, where[i].at[2] = (int16_t)s.z;
         }
         if (tags[i * L->tag_size + 8] > L->tag_done) continue;
@@ -382,12 +385,12 @@ static void rates(void) { /* what the reading costs; to the page and, now and th
     if (sum_calls) {
         rate_calls = sum_calls * 1000 / span, rate_kb = sum_bytes / 1024 * 1000 / span, rate_worst = worst_ms;
         if (lines++ < 60) plat_log("reads: %u a second, %u KB a second, %u ms of %u, slowest %u ms", rate_calls, rate_kb, sum_ms, span, worst_ms);
-        stage(stage_is, stage_why[0] ? stage_why : NULL);
+        char at[sizeof stage_is], why[sizeof stage_why]; /* stage() writes to the two it is given here */
+        memcpy(at, stage_is, sizeof at), memcpy(why, stage_why, sizeof why);
+        stage(at, why[0] ? why : NULL);
     }
     sum_calls = sum_bytes = sum_ms = worst_ms = 0, stat_at = plat_ms();
 }
-/* Blips and collectibles: three failures in a row and it is no longer read; what the page has is taken back. */
-static int part_fails[NTOPICS];
 static void part(int t, int (*look)(void), const char *empty) {
     if (part_fails[t] >= 3) return;
     if (look()) { part_fails[t] = 0; return; }
@@ -396,6 +399,7 @@ static void part(int t, int (*look)(void), const char *empty) {
     Buf b = begin();
     put(&b, "%s", empty);
     set(t, &b);
+    hello(); /* names what is gone, so an empty list does not pass for an empty map */
 }
 static void tick(void) {
     uint32_t now = plat_ms();
@@ -427,8 +431,8 @@ static void new_session(void) {
     static int n;
     snprintf(session, sizeof session, "%x-%d", plat_ms(), ++n);
     for (int t = PLAYER; t < NTOPICS; t++) forget(t);
+    memset(part_fails, 0, sizeof part_fails), hello();
     for (int t = 0; t < NTOPICS; t++) topic[t].dirty = topic[t].body != NULL, topic[t].sent = 0; /* the page starts from nothing */
-    memset(part_fails, 0, sizeof part_fails);
     fails = slow = stopped = seen_player = 0, stage_why[0] = 0, rate_calls = 0, slow_from_now();
 }
 /* The running game must be the file that was looked through: 1 yes, 0 another one, -1 can't be read */
@@ -444,7 +448,7 @@ void reader_run(int again) {
     int live = 0, tries = 0, was = 0, given_up = 0;
     scratch = malloc(MAX_LINE), out_line = malloc(MAX_LINE);
     if (!scratch || !out_line) return;
-    new_session(), hello(), files(), stage("launcher", NULL);
+    new_session(), files(), stage("launcher", NULL);
     if (link_token_missing()) plat_log("link: DroidDeck gave no token; is the companion turned on for this game?");
     if (link_poll()) flush(1);
     find_all(&found), hello();

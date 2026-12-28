@@ -14,7 +14,7 @@
     "mods/hades2": {
       "name": "@mods/hades2",
       "dependencies": {
-        "@mods/hades": "workspace:*",
+        "@mods/hades-shared": "workspace:*",
         "@mods/kit": "workspace:*",
         "@mods/ui": "workspace:*",
         "react": "^19.0.0",
@@ -50,10 +50,12 @@
       },
     },
     "packages/hades": {
-      "name": "@mods/hades",
+      "name": "@mods/hades-shared",
       "version": "0.1.0",
       "dependencies": {
+        "@mods/art": "workspace:*",
         "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
         "react": "^19.0.0",
       },
       "devDependencies": {
@@ -118,7 +120,7 @@
 
     "@mods/cli": ["@mods/cli@workspace:packages/cli"],
 
-    "@mods/hades": ["@mods/hades@workspace:packages/hades"],
+    "@mods/hades-shared": ["@mods/hades-shared@workspace:packages/hades"],
 
     "@mods/hades2": ["@mods/hades2@workspace:mods/hades2"],
 

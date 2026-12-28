@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useOtherVersion } from "@mods/kit/react";
+import { useSecondsIn } from "@mods/ui";
 import { companion } from "./companion.ts";
 import type { Game } from "./game.ts";
 import { chooseGoal } from "./logic/combos.ts";
 import { Build } from "./logic/rules.ts";
-import { OLD_AFTER_S, silence, silentFor, since, type Silence, type Since } from "./logic/silence.ts";
+import { OLD_AFTER_S, silence, type Silence } from "./logic/silence.ts";
 import { ViewPicker, type Moment, type View } from "./logic/view.ts";
+import { QuietNote } from "./parts/quiet-note.tsx";
 import { Rail } from "./parts/rail.tsx";
 import type { Rules, Run } from "./protocol.ts";
 import { FightScreen, NextBossScreen } from "./screens/boss.tsx";
@@ -26,10 +29,11 @@ export function App({ game }: { game: Game }) {
   const problem = useLastError();
   const moment: Moment = { context: useTopic("context"), run: useTopic("run"), doors: useTopic("doors"), offer: useTopic("offer"), boss: useTopic("boss") };
   const { view, picker, tapped } = useView(moment);
-  const quiet = useSilence(link);
+  const quiet = useQuiet(link);
   const rules = useMemo<Rules>(() => ({ traits: boons?.traits ?? {}, req: boons?.req ?? {}, gods: gods?.gods ?? {} }), [boons, gods]);
 
-  const running = moment.run?.active && hello?.state === "ok" && view !== "idle" && link !== "port_busy";
+  const otherVersion = useOtherVersion();
+  const running = moment.run?.active && hello?.state === "ok" && view !== "idle" && link !== "port_busy" && !otherVersion;
   return (
     <div data-game={game.id} className="painted absolute inset-0 overflow-hidden">
       {running ? (
@@ -47,7 +51,7 @@ export function App({ game }: { game: Game }) {
               quiet.looked();
             }}
           />
-          <SilenceNote silence={quiet.silence} />
+          <QuietNote silence={quiet.silence} />
         </>
       ) : (
         <IdleScreen game={game} known={{ link, hello, rules: boons && rules, context: moment.context, run: moment.run, problem }} />
@@ -99,35 +103,8 @@ function useView(moment: Moment) {
 }
 
 /** Never lets old numbers pass for live ones. `looked` starts the time again, so that a paused player can still read a page. */
-function useSilence(link: ReturnType<typeof useLink>): { silence: Silence; dim: boolean; looked: () => void } {
-  const [began, setBegan] = useState<Since>();
+function useQuiet(link: ReturnType<typeof useLink>): { silence: Silence; dim: boolean; looked: () => void } {
   const [touched, setTouched] = useState(0);
-  const [, tick] = useReducer((n: number) => n + 1, 0);
-  const silent = link !== "connected";
-  useEffect(() => {
-    setBegan(since(link, Date.now()));
-    if (!silent) return;
-    const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
-  }, [silent, link]);
-  const now = Date.now();
-  const what = silence(link, silentFor(link, began, now));
-  return { silence: what, dim: what.kind === "old" && now - touched > OLD_AFTER_S * 1000, looked: () => setTouched(Date.now()) };
-}
-
-function SilenceNote({ silence }: { silence: Silence }) {
-  if (silence.kind === "live" || silence.kind === "brief") return null;
-  if (silence.kind === "old")
-    return (
-      <div className="border-rim absolute bottom-0 left-0 right-16 z-30 border-t-2 bg-black/90 px-3 py-1.5">
-        <h3 className="!text-[23px] !leading-7">{silence.title}</h3>
-        <p className="text-[19px] font-bold leading-[22px] text-muted">{silence.text}</p>
-      </div>
-    );
-  return (
-    <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/70 text-center">
-      <h2>{silence.title}</h2>
-      <p className="text-xl font-bold">{silence.text}</p>
-    </div>
-  );
+  const what = silence(link, useSecondsIn(link));
+  return { silence: what, dim: what.kind === "old" && Date.now() - touched > OLD_AFTER_S * 1000, looked: () => setTouched(Date.now()) };
 }

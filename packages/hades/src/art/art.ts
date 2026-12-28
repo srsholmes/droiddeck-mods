@@ -127,11 +127,13 @@ export class Art {
     progress?.(have, wanted.length);
     this.changed();
     const saved: Promise<void>[] = [];
+    const began = performance.now();
     await decode({ manifest, wanted }, (await this.fetch(path)).body!, (name, picture) => {
       this.show(name, picture);
       saved.push(cache.put(stamp + name, picture));
       progress?.(++have, wanted.length);
     });
+    console.info(`[art] ${path}: ${have} pictures in ${((performance.now() - began) / 1000).toFixed(1)} s`);
     try {
       await Promise.all(saved);
       await cache.put(`${stamp}done`, new Blob(["1"]));

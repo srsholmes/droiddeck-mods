@@ -30,4 +30,4 @@ rom = {
 }
 function os.getenv(k) return k == "DROIDDECK_COMPANION_TOKEN" and "test-token" or nil end
 function frames(seconds) for _ = 1, math.floor(seconds * 60) do CLOCK = CLOCK + 1 / 60; for _, f in ipairs(FRAMES) do f() end end end
-_PLUGIN = { plugins_mod_folder_path = "/nowhere/Ship/ReturnOfModding/plugins/HadesDS-Companion" }
+_PLUGIN = _PLUGIN or { plugins_mod_folder_path = "/nowhere/Ship/ReturnOfModding/plugins/HadesDS-Companion" }

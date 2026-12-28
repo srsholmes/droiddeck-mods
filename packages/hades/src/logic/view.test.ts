@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { run } from "./sample.ts";
-import { SETTLE_MS, ViewPicker, type Moment } from "./view.ts";
+import { SETTLE_MS, ViewPicker, wantedView, type Moment } from "./view.ts";
 
 const base: Moment = { run: run([], { room: "A" }) };
 const doors = { exits: [{ id: "1", hidden: false, elite: false, also: [] }] };
@@ -40,4 +40,15 @@ test("tapping the held tab again goes back to automatic", () => {
 
 test("a door that leads to the boss shows the boss", () => {
   expect(new ViewPicker().update({ ...base, doors: { exits: [{ ...doors.exits[0]!, kind: "boss" }] } }, 0)).toBe("nextBoss");
+});
+
+test("doors that say nothing leave the run on the page", () => {
+  const door = (e: object) => ({ id: "1", hidden: false, elite: false, also: [], ...e });
+  const view = (...exits: ReturnType<typeof door>[]) => wantedView({ ...base, doors: { exits } });
+  expect(view(door({ kind: "city" }), door({ kind: "side" }))).toBe("run");
+  expect(view(door({ hidden: true }), door({ hidden: true }))).toBe("run");
+  expect(view(door({ kind: "exit" }))).toBe("run");
+  expect(view(door({ kind: "city" }), door({ kind: "side", reward: "MaxHealthDrop" }))).toBe("doors");
+  expect(view(door({ kind: "shop" }))).toBe("doors");
+  expect(view(door({ kind: "boss" }))).toBe("nextBoss");
 });

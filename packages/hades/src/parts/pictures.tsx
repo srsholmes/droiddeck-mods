@@ -4,6 +4,9 @@ import { rarityColour, tint } from "./gods.ts";
 
 const css = (url: string | undefined) => (url ? `url("${url}")` : undefined);
 
+/** How strongly the game's scene shows: much text, little scene. */
+const SCENE = { idle: 0.9, run: 0.75, boss: 0.6, offer: 0.45, build: 0.45 };
+
 /** The painted ground of a screen: our light, the game's scene on it when it is there, and a dark side for the text. */
 export function Backdrop({ view, biome, god }: { view: "run" | "build" | "boss" | "offer" | "idle"; biome?: string; god?: string }) {
   const art = useArt();
@@ -12,7 +15,7 @@ export function Backdrop({ view, biome, god }: { view: "run" | "build" | "boss" 
   return (
     <div data-clip className="absolute inset-0 overflow-hidden">
       <div className="absolute inset-0" style={{ background: `radial-gradient(circle at 80% 32%, ${light} 0, ${dark} 52%, rgb(var(--ground)) 100%)` }} />
-      {scene && <div className="absolute inset-0 bg-cover bg-top" style={{ backgroundImage: css(scene), opacity: god ? 0.45 : 0.9 }} />}
+      {scene && <div className="absolute inset-0 bg-cover bg-top" style={{ backgroundImage: css(scene), opacity: SCENE[god ? "offer" : view] }} />}
       <div
         className="absolute inset-0"
         style={{ background: "linear-gradient(90deg, rgb(var(--ground) / 0.8) 0, rgb(var(--ground) / 0.45) 50%, transparent 80%)" }}
@@ -72,7 +75,7 @@ export function BoonIcon({
   const frame = art.sprite(art.plan.frame(rarity));
   const inner = size * art.plan.iconShare;
   return (
-    <span className={`relative inline-flex shrink-0 items-center justify-center ${className}`} style={{ width: size, height: size }}>
+    <span data-icon className={`relative inline-flex shrink-0 items-center justify-center ${className}`} style={{ width: size, height: size }}>
       {picture ? (
         <>
           <img alt="" src={picture} className="absolute object-contain" style={{ width: inner, height: inner }} />
@@ -95,11 +98,16 @@ export function BoonIcon({
   );
 }
 
-/** A plain picture of the game, or what we draw instead. */
+/** A plain picture of the game, or what we draw instead. It keeps its place while there is no picture, so nothing jumps later. */
 export function Sprite({ name, size, instead = null, className = "" }: { name: string | undefined; size: number; instead?: ReactNode; className?: string }) {
   const url = useArt().sprite(name);
-  if (!url) return <>{instead}</>;
-  return <img alt="" src={url} className={`inline-block shrink-0 object-contain ${className}`} style={{ width: size, height: size }} />;
+  if (!url)
+    return name || instead ? (
+      <span data-icon className={`inline-flex shrink-0 items-center justify-center ${className}`} style={{ width: size, height: size }}>
+        {instead}
+      </span>
+    ) : null;
+  return <img alt="" data-icon src={url} className={`inline-block shrink-0 object-contain ${className}`} style={{ width: size, height: size }} />;
 }
 
 /** The god's symbol, or a ring with the initial. */
@@ -109,7 +117,7 @@ export function Symbol({ god, size }: { god: string; size: number }) {
   // The game's file has a wide soft glow around the mark, so it is drawn larger than its place.
   if (url)
     return (
-      <span className="relative inline-block shrink-0" style={{ width: size, height: size }}>
+      <span data-icon className="relative inline-block shrink-0" style={{ width: size, height: size }}>
         <img
           alt=""
           src={url}
@@ -120,6 +128,7 @@ export function Symbol({ god, size }: { god: string; size: number }) {
     );
   return (
     <span
+      data-icon
       className="inline-flex shrink-0 items-center justify-center rounded-full"
       style={{
         width: size,

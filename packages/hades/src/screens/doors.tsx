@@ -1,7 +1,10 @@
-import { judgeDoors, type DoorVerdict } from "../logic/doors.ts";
+import { useLayoutEffect, useRef, useState } from "react";
+import { judgeDoors, mostUsefulFirst, type DoorVerdict } from "../logic/doors.ts";
+import { layout } from "../logic/places.ts";
 import { tint } from "../parts/gods.ts";
 import { Backdrop, Figure, Sprite, Symbol } from "../parts/pictures.tsx";
 import type { Doors, Exit } from "../protocol.ts";
+import type { Art } from "../art/art.ts";
 import { useArt } from "../art/react.ts";
 import { useRunView } from "./context.ts";
 
@@ -9,6 +12,7 @@ import { useRunView } from "./context.ts";
 export function DoorsScreen({ doors }: { doors: Doors }) {
   const { build, goal } = useRunView();
   const verdicts = judgeDoors(build, goal, doors);
+  if (doors.exits.length > 4) return <ManyDoors doors={doors} verdicts={verdicts} />;
   const many = doors.exits.length > 2;
   const grid = doors.exits.length > 3; // too narrow side by side
   return (
@@ -18,6 +22,147 @@ export function DoorsScreen({ doors }: { doors: Doors }) {
         {doors.exits.map((exit, i) => (
           <Panel key={exit.id} exit={exit} verdict={verdicts[i]!} first={i === 0} last={i === doors.exits.length - 1} small={many} grid={grid} />
         ))}
+      </main>
+    </>
+  );
+}
+
+const rewardPicture = (art: Art, r: Partial<Exit>) => (r.kind === "story" ? art.plan.rewards.Story : art.plan.rewards[r.reward ?? ""]);
+
+interface Door {
+  exit: Exit;
+  verdict: DoorVerdict;
+}
+
+/** The reward as a small picture: the god's symbol, the reward, or a letter when there is no picture. */
+function Reward({ door: { exit, verdict }, size }: { door: Door; size: number }) {
+  const art = useArt();
+  if (verdict.god) return <Symbol god={verdict.god} size={Math.round(size * 0.72)} />;
+  const letter = <b className="font-display text-[22px] font-medium leading-none">{exit.hidden ? "?" : verdict.title[0]}</b>;
+  return <Sprite name={rewardPicture(art, exit)} size={size} instead={letter} />;
+}
+
+const tough = (exit: Exit): string | undefined =>
+  exit.hidden ? undefined : exit.kind === "miniboss" ? "Tough fight" : exit.elite ? "Harder fight" : undefined;
+
+/** Ten doors at once, as in the city of Ephyra: a small map of the place, or a list when the places are not known. */
+function ManyDoors({ doors, verdicts }: { doors: Doors; verdicts: DoorVerdict[] }) {
+  const all = doors.exits.map((exit, i): Door => ({ exit, verdict: verdicts[i]! }));
+  const placed = layout(doors.exits, undefined, { width: 100, height: 100, margin: 1, gap: 0 }) !== undefined;
+  return placed ? <DoorMap doors={all} me={doors.me} /> : <DoorList doors={all} />;
+}
+
+const MARK = 46;
+const NAMED = 3;
+
+/** Every reward where its door is, and the most useful few by name below. */
+function DoorMap({ doors, me }: { doors: Door[]; me: Doors["me"] }) {
+  const { build } = useRunView();
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 458, height: 230 });
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const read = () => setSize({ width: el.clientWidth, height: el.clientHeight });
+    read();
+    addEventListener("resize", read);
+    return () => removeEventListener("resize", read);
+  }, []);
+  const at = layout(
+    doors.map((d) => d.exit),
+    me,
+    { ...size, margin: MARK / 2 + 3, gap: MARK + 5 },
+  );
+  const named = mostUsefulFirst(doors).slice(0, NAMED);
+  return (
+    <>
+      <Backdrop view="build" biome={build.run.biome} />
+      <main className="absolute inset-y-0 left-0 right-16 flex flex-col px-2 pb-1.5 pt-1">
+        <div ref={box} className="relative min-h-0 flex-1">
+          {at?.me && (
+            <span className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{ left: at.me.x, top: at.me.y }}>
+              <i className="h-3.5 w-3.5 rounded-full border-2 border-black bg-white" />
+              {at.doors.every((d) => Math.hypot(d.x - at.me!.x, d.y - at.me!.y) > MARK) && <b className="text-[17px] leading-[17px]">You</b>}
+            </span>
+          )}
+          {doors.map((door, i) => {
+            const rank = named.indexOf(door);
+            const p = at?.doors[i];
+            return (
+              p && (
+                <span
+                  key={door.exit.id}
+                  aria-label={door.verdict.title}
+                  className={`absolute flex items-center justify-center rounded-full bg-black/75 ${rank >= 0 ? "border-[3px] border-accent" : "border border-rim"}`}
+                  style={{ width: MARK, height: MARK, left: p.x - MARK / 2, top: p.y - MARK / 2 }}
+                >
+                  <span data-clip className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
+                    <Reward door={door} size={34} />
+                  </span>
+                  {rank >= 0 && <Rank n={rank + 1} className="absolute -left-1.5 -top-1.5" />}
+                </span>
+              )
+            );
+          })}
+        </div>
+        <ol className="shrink-0 space-y-0.5">
+          {named.map(({ exit, verdict }, i) => (
+            <li key={exit.id} className="flex min-h-[38px] items-center gap-2 rounded-md bg-black/70 px-2 py-0.5">
+              <Rank n={i + 1} />
+              <p className="min-w-0 text-[19px] font-bold leading-[21px]">
+                <b className="mr-2 text-[23px] font-extrabold">{verdict.title}</b>
+                <span className={verdict.tone === "good" ? "text-good" : ""}>{verdict.text}</span>
+                {tough(exit) && tough(exit) !== verdict.text && <span className="text-bad"> {tough(exit)}</span>}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </main>
+    </>
+  );
+}
+
+const Rank = ({ n, className = "" }: { n: number; className?: string }) => (
+  <b
+    data-over
+    className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-accent text-[17px] font-extrabold leading-none text-ground [text-shadow:none] ${className}`}
+  >
+    {n}
+  </b>
+);
+
+/** Small rows in two columns, the most useful at the top. */
+function DoorList({ doors: unsorted }: { doors: Door[] }) {
+  const { build } = useRunView();
+  const doors = mostUsefulFirst(unsorted);
+  return (
+    <>
+      <Backdrop view="build" biome={build.run.biome} />
+      <main className="scrolls absolute inset-y-0 left-0 right-16 flex flex-col px-2 pb-1">
+        <h4 className="px-1 py-0.5">{doors.length} doors, most useful first</h4>
+        <ul className="grid flex-1 auto-rows-[minmax(70px,1fr)] grid-cols-2 gap-1">
+          {doors.map((door) => {
+            const { exit, verdict } = door;
+            const colours = tint(verdict.god);
+            return (
+              <li
+                key={exit.id}
+                className={`flex min-w-0 items-center gap-1.5 overflow-hidden rounded-md border px-1.5 ${verdict.best ? "border-accent" : "border-rim"}`}
+                style={{
+                  background: `linear-gradient(90deg, ${colours ? `${colours[0]}99, ${colours[1]}e6 60%` : "rgb(var(--panel) / 0.9), rgb(var(--ground) / 0.9) 60%"})`,
+                }}
+              >
+                <span className="flex w-11 shrink-0 justify-center">
+                  <Reward door={door} size={44} />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="!text-[21px] !leading-[22px]">{verdict.title}</h3>
+                  {verdict.text && <p className={`text-[17px] font-bold leading-[18px] ${verdict.tone === "good" ? "text-good" : ""}`}>{verdict.text}</p>}
+                  {tough(exit) && tough(exit) !== verdict.text && <p className="text-[17px] font-bold leading-[18px] text-bad">{tough(exit)}</p>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </main>
     </>
   );
@@ -40,7 +185,8 @@ function Panel({
 }) {
   const art = useArt();
   const colours = tint(verdict.god);
-  const reward = exit.kind === "story" ? art.plan.rewards.Story : art.plan.rewards[exit.reward ?? ""];
+  const several = exit.also.length > 0;
+  const size = grid ? 72 : small ? 104 : 150;
   return (
     <section
       className={`relative min-h-0 min-w-0 ${grid ? "border-rim border-b-2 border-r-2" : `flex-1 portrait:pr-16 ${last ? "landscape:grow-[1.36] landscape:pr-16" : ""} ${first ? "" : "border-rim landscape:border-l-2 portrait:border-t-2"}`}`}
@@ -54,12 +200,20 @@ function Panel({
       />
       <div className="relative flex h-full flex-col items-center justify-end px-1 pb-3 text-center">
         {verdict.best && <em className="tag mb-1 bg-accent text-[17px] not-italic leading-[22px] text-ground">Best pick</em>}
-        {verdict.god ? <Symbol god={verdict.god} size={50} /> : <Sprite name={reward} size={grid ? 72 : small ? 104 : 150} className="mb-2 portrait:hidden" />}
+        {several ? (
+          <div className="mb-2 flex items-center gap-1">
+            {[exit, ...exit.also].map((r, i) => (r.god ? <Symbol key={i} god={r.god} size={44} /> : <Sprite key={i} name={rewardPicture(art, r)} size={44} />))}
+          </div>
+        ) : verdict.god ? (
+          <Symbol god={verdict.god} size={50} />
+        ) : (
+          <Sprite name={rewardPicture(art, exit)} size={size} className="mb-2 portrait:hidden" />
+        )}
         <h2 className={grid ? "!text-[26px] !leading-8" : small ? "!text-[22px] !leading-7 portrait:!text-[26px]" : "!text-[34px] !leading-10"}>
           {verdict.title}
         </h2>
         <p className={`text-[21px] font-extrabold leading-6 ${verdict.tone === "good" ? "text-good" : ""}`}>{verdict.text}</p>
-        {exit.elite && <p className="text-lg font-bold leading-6 text-bad">Harder fight</p>}
+        {exit.elite && exit.kind !== "miniboss" && <p className="text-lg font-bold leading-6 text-bad">Harder fight</p>}
       </div>
     </section>
   );

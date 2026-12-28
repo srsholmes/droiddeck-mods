@@ -21,14 +21,14 @@ export function OfferScreen({ offer }: { offer: Offer }) {
           {offer.god && <Symbol god={offer.god} size={36} />}
           <h2 className="whitespace-nowrap portrait:!text-[27px]">{offer.name ?? HEADERS[offer.kind ?? ""] ?? "Choose one"}</h2>
           {offer.rerolls !== undefined && offer.rerolls > 0 && (
-            <span className="ml-auto text-lg font-bold">
+            <span className="tag ml-auto bg-black/70 text-lg font-bold">
               {offer.rerolls} {offer.rerolls === 1 ? "reroll" : "rerolls"}
             </span>
           )}
         </header>
         <div className="flex min-h-0 flex-1 flex-col gap-1">
           {offer.options.map((option, i) => (
-            <Row key={option.id} option={option} god={offer.god} verdict={verdicts[i]!} />
+            <Row key={option.id} small={offer.options.length > 3} option={option} god={offer.god} verdict={verdicts[i]!} />
           ))}
         </div>
       </main>
@@ -36,7 +36,7 @@ export function OfferScreen({ offer }: { offer: Offer }) {
   );
 }
 
-function Row({ option, god, verdict }: { option: Option; god?: string; verdict: ReturnType<typeof judgeOffer>[number] }) {
+function Row({ option, god, small, verdict }: { option: Option; god?: string; small: boolean; verdict: ReturnType<typeof judgeOffer>[number] }) {
   const { game, build } = useRunView();
   const art = useArt();
   const trait = build.rules.traits[option.id];
@@ -48,9 +48,9 @@ function Row({ option, god, verdict }: { option: Option; god?: string; verdict: 
       className={`slab flex max-h-[114px] min-h-0 flex-1 items-center gap-2 pl-1 ${verdict.best ? "best" : ""} ${option.blocked ? "opacity-60" : ""}`}
       style={slab}
     >
-      <BoonIcon icon={option.icon ?? trait?.icon} god={god ?? build.godsOf(option.id)[0]} name={option.name} rarity={rarity} size={102} />
+      <BoonIcon icon={option.icon ?? trait?.icon} god={god ?? build.godsOf(option.id)[0]} name={option.name} rarity={rarity} size={small ? 80 : 102} />
       <div className="min-w-0 flex-1">
-        <h3>
+        <h3 className={small ? "!text-[21px] !leading-6" : ""}>
           {option.name ?? build.name(option.id)}
           {verdict.best && <em className="tag ml-2 bg-accent align-[4px] text-[17px] not-italic leading-[22px] text-ground">Best pick</em>}
         </h3>
@@ -65,7 +65,7 @@ function Row({ option, god, verdict }: { option: Option; god?: string; verdict: 
             </span>
           )}
         </p>
-        <p className={`text-[22px] font-extrabold leading-6 ${TONES[verdict.tone]}`}>{verdict.text}</p>
+        <p className={`font-extrabold ${small ? "text-[19px] leading-[21px]" : "text-[22px] leading-6"} ${TONES[verdict.tone]}`}>{verdict.text}</p>
       </div>
     </article>
   );

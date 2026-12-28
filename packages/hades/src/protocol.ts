@@ -67,12 +67,18 @@ const exit = v.object({
   ...reward.entries,
   /** The door shows a question mark: no reward, god, name or icon is sent. */
   hidden: v.optional(v.boolean(), false),
-  /** boss, miniboss, shop, story, rest, challenge, chaos. */
+  /**
+   * boss, miniboss, shop, story, rest, challenge, chaos, or a way without a reward: exit (on), back (to the room before),
+   * city (back to the middle of Ephyra), side (a side room).
+   */
   kind: text,
   /** A skull beside the reward. */
   elite: v.optional(v.boolean(), false),
   /** More rewards on the same door: two gods, or the cages of the Mourning Fields. */
   also: list(reward),
+  /** Where the door is in the room, in the game's own units: x to the right, y down the screen. Missing when unknown. */
+  x: number,
+  y: number,
 });
 
 const option = v.object({
@@ -174,7 +180,7 @@ export const protocol = defineProtocol({
       keepsake: text,
       /** Visible boons, hammers and keepsakes in the order gained. */
       traits: list(held),
-      /** Gods met in this run, Hermes and Chaos included. */
+      /** Gods met in this run, Hermes and Chaos included. A god stays met when the boon is gone. */
       gods: list(id),
       /** How many gods a run may have, when it is not 4. */
       maxGods: number,
@@ -182,12 +188,12 @@ export const protocol = defineProtocol({
       pins: list(id),
       /** The game's own answer for Duo and Legendary boons whose requirements are met. */
       eligible: v.optional(v.record(v.string(), v.boolean()), {}),
-      /** Only when the game has already chosen the boss. */
+      /** The boss at the end of this region, only when the game has chosen it and the player has met it before. */
       nextBoss: text,
       rerolls: number,
     }),
-    /** Open exits, left to right. Only what the player can see on the door. */
-    doors: v.object({ exits: list(exit) }),
+    /** Open exits, left to right. Only what the player can see on the door. `me`: where the player stands, sent in places with many doors. */
+    doors: v.object({ exits: list(exit), me: v.optional(v.object({ x: v.number(), y: v.number() })) }),
     offer: v.object({
       open: v.boolean(),
       source: text,

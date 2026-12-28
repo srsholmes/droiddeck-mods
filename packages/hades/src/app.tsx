@@ -3,6 +3,7 @@ import { companion } from "./companion.ts";
 import type { Game } from "./game.ts";
 import { chooseGoal } from "./logic/combos.ts";
 import { Build } from "./logic/rules.ts";
+import { OLD_AFTER_S, silence, type Silence } from "./logic/silence.ts";
 import { ViewPicker, type Moment, type View } from "./logic/view.ts";
 import { Rail } from "./parts/rail.tsx";
 import type { Rules, Run } from "./protocol.ts";
@@ -25,6 +26,7 @@ export function App({ game }: { game: Game }) {
   const problem = useLastError();
   const moment: Moment = { context: useTopic("context"), run: useTopic("run"), doors: useTopic("doors"), offer: useTopic("offer"), boss: useTopic("boss") };
   const { view, picker, tapped } = useView(moment);
+  const quiet = useSilence(link);
   const rules = useMemo<Rules>(() => ({ traits: boons?.traits ?? {}, req: boons?.req ?? {}, gods: gods?.gods ?? {} }), [boons, gods]);
 
   const running = moment.run?.active && hello?.state === "ok" && view !== "idle" && link !== "port_busy";
@@ -32,16 +34,20 @@ export function App({ game }: { game: Game }) {
     <div data-game={game.id} className="painted absolute inset-0 overflow-hidden">
       {running ? (
         <>
-          <Playing game={game} rules={rules} run={moment.run!} view={view} moment={moment} />
+          <div className={`absolute inset-0 ${quiet.dim ? "old" : ""}`}>
+            <Playing game={game} rules={rules} run={moment.run!} view={view} moment={moment} />
+          </div>
           <Rail
             active={picker.tab(moment)}
             held={picker.isHeld}
+            paused={quiet.silence.kind === "brief" || quiet.silence.kind === "old"}
             onTap={(tab) => {
               picker.tap(tab);
               tapped();
+              quiet.looked();
             }}
           />
-          <Silence link={link} />
+          <SilenceNote silence={quiet.silence} />
         </>
       ) : (
         <IdleScreen game={game} known={{ link, hello, rules: boons && rules, context: moment.context, run: moment.run, problem }} />
@@ -92,26 +98,38 @@ function useView(moment: Moment) {
   return { view, picker, tapped };
 }
 
-/** Never lets old numbers pass for live ones. */
-function Silence({ link }: { link: ReturnType<typeof useLink> }) {
-  const since = useRef(0);
+const STALE_AFTER_S = 6; // the kit calls the link stale this long after the last message
+
+/** Never lets old numbers pass for live ones. `looked` starts the time again, so that a paused player can still read a page. */
+function useSilence(link: ReturnType<typeof useLink>): { silence: Silence; dim: boolean; looked: () => void } {
+  const [since, setSince] = useState(0);
+  const [touched, setTouched] = useState(0);
   const [, tick] = useReducer((n: number) => n + 1, 0);
   const silent = link !== "connected";
   useEffect(() => {
     if (!silent) return;
-    since.current = Date.now();
+    setSince(Date.now() - (link === "stale" ? STALE_AFTER_S * 1000 : 0));
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, [silent]);
-  if (!silent) return null;
-  if (link === "stale") return <p className="absolute left-0 top-0 z-30 bg-black/80 px-3 py-1 text-lg font-bold">Paused or loading</p>;
-  const seconds = Math.max(0, Math.floor((Date.now() - (since.current || Date.now())) / 1000));
+  }, [silent, link]);
+  const now = Date.now();
+  const what = silence(link, since ? Math.max(0, (now - since) / 1000) : 0);
+  return { silence: what, dim: what.kind === "old" && now - touched > OLD_AFTER_S * 1000, looked: () => setTouched(Date.now()) };
+}
+
+function SilenceNote({ silence }: { silence: Silence }) {
+  if (silence.kind === "live" || silence.kind === "brief") return null;
+  if (silence.kind === "old")
+    return (
+      <div className="border-rim absolute bottom-0 left-0 right-16 z-30 border-t-2 bg-black/90 px-3 py-1.5">
+        <h3 className="!text-[23px] !leading-7">{silence.title}</h3>
+        <p className="text-[19px] font-bold leading-[22px] text-muted">{silence.text}</p>
+      </div>
+    );
   return (
     <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/70 text-center">
-      <h2>
-        No signal for {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
-      </h2>
-      <p className="text-xl font-bold">It reconnects by itself</p>
+      <h2>{silence.title}</h2>
+      <p className="text-xl font-bold">{silence.text}</p>
     </div>
   );
 }

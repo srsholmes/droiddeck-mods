@@ -80,6 +80,10 @@
 .fade-edges {
   -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent);
 }
+.fade-below {
+  -webkit-mask-image: linear-gradient(#000 26%, transparent 42%), linear-gradient(90deg, transparent 52%, #000 70%);
+  -webkit-mask-composite: source-in;
+}
 .fade-corner {
   -webkit-mask-image: linear-gradient(#000 40%, transparent 58%), linear-gradient(90deg, transparent 50%, #000 70%);
   -webkit-mask-composite: source-in;
@@ -141,6 +145,16 @@
     background: linear-gradient(180deg, #ffe39a, #b9771e);
     clip-path: polygon(264px 0, 268px 0, 210px 100%, 206px 100%);
   }
+}
+
+/* The tabs keep their own dark ground, whatever the picture behind them. */
+.rail {
+  background: linear-gradient(90deg, transparent, rgb(var(--ground) / 0.8) 24%, rgb(var(--ground) / 0.92) 60%);
+  pointer-events: none;
+}
+/* What was true a while ago. */
+.old {
+  filter: brightness(0.5) saturate(0.35);
 }
 
 /* The lit tab: a red diamond in Hades, a green moon in Hades II. */

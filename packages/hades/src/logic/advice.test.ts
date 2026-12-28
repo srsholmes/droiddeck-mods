@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
 import { fightView, nextBoss } from "./bosses.ts";
-import { buildList, chooseGoal } from "./combos.ts";
-import { judgeDoors } from "./doors.ts";
+import { buildList, chooseGoal, reason } from "./combos.ts";
+import { judgeDoors, mostUsefulFirst } from "./doors.ts";
 import { judgeOffer } from "./offer.ts";
-import { progress, reachable } from "./rules.ts";
-import { build, game, run } from "./sample.ts";
-import type { BossState, Exit, Offer, Option } from "../protocol.ts";
+import { Build, progress, reachable } from "./rules.ts";
+import { build, combos, game, run } from "./sample.ts";
+import type { BossState, Exit, Offer, Option, Run } from "../protocol.ts";
 
 const held = (...ids: string[]) => new Set(ids);
 
@@ -41,10 +41,73 @@ test("goal: the pin first, then the guide for the weapon, then the nearest", () 
   expect(chooseGoal(game, build([]))).toBeUndefined();
 });
 
-test("the choice stays put while two goals are equally near", () => {
-  const b = build(["ZeusAttack"]);
-  expect(chooseGoal(game, b)?.id).toBe("Dawn");
-  expect(chooseGoal(game, b, "Storm")?.id).toBe("Storm");
+/** A guide combo that needs three boons, two Duos that need two, and one that needs four. */
+const many = {
+  combos: [{ ...combos[0]!, goal: "Wide", get: ["W1", "W2", "W3"] }],
+  build: (held: string[], more: Partial<Run> = {}) =>
+    new Build(
+      {
+        gods: Object.fromEntries(["Poseidon", "Zeus", "Apollo", "Hera", "Demeter"].map((g) => [g, { met: true }])),
+        traits: {
+          W1: { god: "Poseidon" },
+          W2: { god: "Poseidon" },
+          W3: { god: "Poseidon" },
+          Sun: { name: "Sun", god: "Apollo" },
+          Sun2: { god: "Apollo" },
+          Queen: { name: "Queen", god: "Hera" },
+          Bolt: { god: "Zeus" },
+          Ice: { god: "Demeter" },
+          Wide: { god: "Poseidon", kind: "legendary" },
+          Gold: { name: "Gold", gods: ["Apollo", "Hera"], kind: "duo" },
+          Amber: { name: "Amber", gods: ["Apollo", "Zeus"], kind: "duo" },
+          Full: { gods: ["Apollo", "Demeter"], kind: "duo" },
+        },
+        req: {
+          Wide: { OneFromEachSet: [["W1"], ["W2"], ["W3"]] },
+          Gold: { OneFromEachSet: [["Sun"], ["Queen"]] },
+          Amber: { OneFromEachSet: [["Sun"], ["Bolt"]] },
+          Full: { OneFromEachSet: [["Sun"], ["Sun2"], ["Ice"]] },
+        },
+      },
+      run(held, { weapon: "Staff", ...more }),
+    ),
+};
+
+test("goal: the boons in hand beat a guide that is far away", () => {
+  const goal = (held: string[], more?: Partial<Run>) => chooseGoal(many, many.build(held, more))!;
+  // A Poseidon combo with nothing of it held, while other combos are one boon away.
+  expect(goal(["Sun"])).toMatchObject({ id: "Amber", from: "nearest", missing: 1 });
+  expect(goal([])).toMatchObject({ id: "Wide", from: "guide" }); // the start of a run
+  expect(goal(["Sun", "W1"])).toMatchObject({ id: "Wide", from: "guide", missing: 2 }); // one further, and begun
+  expect(goal(["W1"])).toMatchObject({ id: "Wide", from: "guide" }); // nothing else is nearer
+});
+
+test("goal: among equally near ones the one with more in hand, then a guide's, then gods already met, then the last one", () => {
+  const goal = (held: string[], more?: Partial<Run>, previous?: string, combos = many.combos) =>
+    chooseGoal({ combos }, many.build(held, { weapon: "Other", ...more }), previous)!.id;
+  expect(goal(["Sun", "Sun2"])).toBe("Full");
+  expect(goal(["Sun"], {}, undefined, [{ ...combos[0]!, goal: "Gold" }])).toBe("Gold");
+  expect(goal(["Sun"], { gods: ["Apollo", "Hera"] })).toBe("Gold");
+  expect(goal(["Sun"], {}, "Gold")).toBe("Gold");
+  expect(goal(["Sun"])).toBe("Amber");
+});
+
+test("goal: says why in plain words", () => {
+  const why = (held: string[], more?: Partial<Run>) => {
+    const b = many.build(held, more);
+    return reason(b, chooseGoal(many, b)!);
+  };
+  expect(why([])).toEqual({ title: "A good start for this weapon" });
+  expect(why([], { pins: ["Gold"] })).toEqual({ title: "You pinned this" });
+  expect(why(["Sun"], { gods: ["Apollo", "Hera"] })).toEqual({ title: "Closest to your boons", text: "You have Sun, needs one from Hera" });
+  expect(why(["Sun", "Queen"])).toEqual({ title: "Closest to your boons", text: "You have Sun and Queen, that is all it needs" });
+  // Beach Ball asks for the same boon twice, in two of its lists.
+  const twice = new Build(
+    { gods: {}, traits: { A: { name: "A" }, B: { name: "B" }, X: { kind: "duo" } }, req: { X: { OneFromEachSet: [["A"], ["B"], ["A"]] } } },
+    run(["A", "B"]),
+  );
+  expect(chooseGoal({ combos: [] }, twice)!.steps.map((s) => s.id)).toEqual(["A", "B"]);
+  expect(why(["W1"]).title).toBe("Suits this weapon and your boons");
 });
 
 test("unmet gods are never named", () => {
@@ -109,8 +172,8 @@ test("doors: one door is no choice, and a reward we do not know keeps the game's
   ]);
 });
 
-test("next boss: only when there is no doubt", () => {
-  expect(nextBoss(game, run([], { biome: "F" }))?.id).toBe("Witch");
+test("next boss: only the one the game names, so an unmet boss is never given away", () => {
+  expect(nextBoss(game, run([], { biome: "F" }))).toBeUndefined();
   expect(nextBoss(game, run([], { biome: "G" }))).toBeUndefined();
   expect(nextBoss(game, run([], { biome: "G", nextBoss: "Right" }))?.id).toBe("Right");
 });
@@ -122,4 +185,83 @@ test("fight: tips follow the health marks, and disappear when the marks are not 
   expect(fightView(game, { list: [boss({ frac: 0.5 })] })).toMatchObject({ moves: [], next: undefined });
   expect(fightView(game, { list: [boss({ marks: [0.7, 0.3] })] })).toMatchObject({ moves: [], next: { at: 70, text: undefined } });
   expect(fightView(game, { list: [] })).toBeUndefined();
+});
+
+test("goals: all empty places must fit in the same run", () => {
+  const met = Object.fromEntries(["Zeus", "Poseidon", "Apollo", "Hera"].map((g) => [g, { met: true }]));
+  const possible = (held: string[], more: Partial<Run> = {}) =>
+    new Build(
+      {
+        gods: met,
+        traits: {
+          A: { god: "Zeus", slot: "Melee" },
+          B: { god: "Poseidon", slot: "Melee" },
+          C: { god: "Poseidon", slot: "Rush" },
+          D: { god: "Zeus" },
+          Same: { gods: ["Zeus", "Poseidon"], kind: "duo" },
+          Free: { gods: ["Zeus", "Poseidon"], kind: "duo" },
+          Two: { god: "Zeus", kind: "legendary" },
+        },
+        req: { Same: { OneFromEachSet: [["A"], ["B"]] }, Free: { OneFromEachSet: [["A"], ["B", "C"]] }, Two: { TwoOf: ["A", "D"] } },
+      },
+      run(held, more),
+    );
+  expect(possible([]).isPossible("Same")).toBe(false); // both want the same slot
+  expect(possible([]).isPossible("Free")).toBe(true);
+  expect(possible([], { maxGods: 1 }).isPossible("Free")).toBe(false); // two new gods, room for one
+  expect(possible([], { maxGods: 2, gods: ["Hera"] }).isPossible("Free")).toBe(false);
+  expect(possible([], { maxGods: 2, gods: ["Zeus"] }).isPossible("Free")).toBe(true);
+  expect(possible([]).isPossible("Two")).toBe(true);
+  expect(possible(["B"]).isPossible("Two")).toBe(false); // the slot is taken, so only one of the two is left
+});
+
+test("no best pick on a tie, neither for offers nor for doors", () => {
+  const tie = judgeOffer(game, build([]), undefined, offer([{ id: "ZeusAttack" }, { id: "ZeusCast" }]));
+  expect(tie.map((v) => v.best)).toEqual([false, false]);
+  expect(judgeOffer(game, build([]), undefined, offer([{ id: "ZeusAttack", rarity: "Rare" }, { id: "ZeusCast" }])).map((v) => v.best)).toEqual([true, false]);
+  const b = build([], { weapon: "Staff" });
+  const doors = judgeDoors(b, chooseGoal(game, b), { exits: [exit({ god: "Zeus" }), exit({ id: "2", god: "Poseidon" })] });
+  expect(doors.map((d) => [d.text, d.best])).toEqual([
+    ["Toward Storm", false],
+    ["Toward Storm", false],
+  ]);
+});
+
+test("doors: every reward of a door is named, and a remark is never about only one of them", () => {
+  const verdicts = judgeDoors(build([]), undefined, {
+    exits: [
+      exit({ reward: "MaxHealthDrop", also: [{ reward: "WeaponUpgrade" }] }),
+      exit({
+        id: "2",
+        reward: "WeaponUpgrade",
+        also: [
+          { reward: "Boon", god: "Zeus" },
+          { reward: "NewThing", name: "Shiny" },
+        ],
+      }),
+      exit({ id: "3", reward: "WeaponUpgrade" }),
+      exit({ id: "4", kind: "exit" }),
+      exit({ id: "5", kind: "miniboss", reward: "MaxHealthDrop" }),
+    ],
+  });
+  expect(verdicts.map((d) => [d.title, d.text])).toEqual([
+    ["Max health and Hammer", undefined],
+    ["Hammer, Zeus and Shiny", undefined],
+    ["Hammer", "Changes your weapon"],
+    ["Way on", undefined],
+    ["Max health", "Tough fight"],
+  ]);
+  expect(verdicts[1]!.god).toBe("Zeus");
+});
+
+test("many doors: the useful ones first, then other gods, otherwise as they were", () => {
+  const b = build(["WaveCast"], { weapon: "Staff" });
+  const exits = [
+    exit({ id: "gold", reward: "RoomMoneyDrop" }),
+    exit({ id: "hidden", hidden: true }),
+    exit({ id: "hera", god: "Hera" }),
+    exit({ id: "zeus", god: "Zeus" }),
+  ];
+  const sorted = mostUsefulFirst(judgeDoors(b, chooseGoal(game, b), { exits }).map((verdict) => ({ verdict })));
+  expect(sorted.map((d) => d.verdict.id)).toEqual(["zeus", "hera", "gold", "hidden"]);
 });

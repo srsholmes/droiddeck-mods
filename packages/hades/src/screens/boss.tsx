@@ -4,7 +4,10 @@ import type { Boss, BossState } from "../protocol.ts";
 import { useRunView } from "./context.ts";
 
 const number = (n: number) => n.toLocaleString("en-US");
-const percents = (marks: number[]) => marks.map((m) => `${Math.round(m * 100)}%`).join(", ");
+const percents = (marks: number[]) => {
+  const all = marks.map((m) => `${Math.round(m * 100)}%`);
+  return all.length > 1 ? `${all.slice(0, -1).join(", ")} and ${all.at(-1)}` : all[0];
+};
 
 /** Before the fight: what the boss does and when it changes. */
 export function NextBossScreen() {
@@ -47,7 +50,7 @@ export function NextBossScreen() {
                 The fight changes at <span className="text-good">{percents(guide.marks)}</span>
               </p>
             )}
-            <p className="max-w-[300px] text-lg font-bold leading-6 text-muted">No tips written for this one yet</p>
+            <p className="max-w-[300px] text-lg font-bold leading-6 text-muted">No tips for this boss yet</p>
           </div>
         )}
       </main>
@@ -80,7 +83,9 @@ export function FightScreen({ boss }: { boss: Boss }) {
               <dd className="text-[31px] font-extrabold leading-9">{m.advice}</dd>
             </div>
           ))}
-          {!fight.moves.length && <dd className="pt-2 text-[64px] font-extrabold leading-[72px]">{Math.ceil(fight.boss.frac * 100)}%</dd>}
+          {!fight.moves.length && !fight.others.length && (
+            <dd className="pt-2 text-[64px] font-extrabold leading-[72px]">{Math.ceil(fight.boss.frac * 100)}%</dd>
+          )}
         </dl>
         {fight.next && (
           <p className="text-2xl font-bold leading-8">
@@ -100,9 +105,14 @@ function HealthBar({ boss }: { boss: BossState }) {
         <i key={m} className="absolute inset-y-0 w-[3px] bg-[#ffe9b8] shadow-[0_0_4px_#000]" style={{ left: `${m * 100}%` }} />
       ))}
       <b className="absolute inset-y-0 left-3 flex items-center whitespace-nowrap text-2xl font-extrabold leading-none">
-        {boss.immune ? "Cannot be hurt" : boss.hp !== undefined ? number(boss.hp) : `${Math.ceil(boss.frac * 100)}%`}
-        {boss.phases !== undefined && boss.phases > 1 && boss.phase !== undefined && <small className="ml-2 text-lg">Bar {boss.phase}</small>}
+        {boss.immune ? "Cannot be hurt" : boss.hp !== undefined && number(boss.hp)}
+        {boss.phases !== undefined && boss.phases > 1 && boss.phase !== undefined && (
+          <small className="ml-2 rounded bg-black/70 px-1.5 text-lg leading-6">
+            Bar {boss.phase} of {boss.phases}
+          </small>
+        )}
       </b>
+      <b className="absolute inset-y-0 right-4 flex items-center text-2xl font-extrabold leading-none">{Math.ceil(boss.frac * 100)}%</b>
     </div>
   );
 }

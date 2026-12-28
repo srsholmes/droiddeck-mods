@@ -1,4 +1,5 @@
 // Chooses the screen by itself, and respects a tapped tab until something new happens.
+import { isChoice } from "./doors.ts";
 import type { Boss, Context, Doors, Offer, Run } from "../protocol.ts";
 
 /** The latest of each topic that decides which screen fits. */
@@ -24,7 +25,8 @@ export function wantedView(s: Moment): View {
   if (s.boss?.list.length) return "fight";
   if (s.context?.paused || s.context?.screen === BOON_LIST_SCREEN) return "build";
   const exits = s.doors?.exits ?? [];
-  if (exits.length) return exits.every((e) => e.kind === "boss") ? "nextBoss" : "doors";
+  if (exits.length && exits.every((e) => e.kind === "boss")) return "nextBoss";
+  if (exits.some(isChoice)) return "doors";
   return "run";
 }
 

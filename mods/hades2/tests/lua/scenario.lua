@@ -14,7 +14,7 @@ CurrentRun = {
 		Elements = {}, SlottedTraits = {}, TraitDictionary = {},
 		Traits = { trait("BaseStaffAspect", "Common"), trait("PoseidonCastBoon", "Rare", 2), trait("ApolloSprintBoon", "Common") } },
 	CurrentRoom = { Name = "F_Combat05", RoomSetName = "F", Encounter = {} }, RunDepthCache = 6, BiomeDepthCache = 5, SpellCharge = 0, NumRerolls = 2, EnteredBiomes = 1,
-	BannedTraits = {}, PickedTraits = {}, LootTypeHistory = {}, UseRecord = {}, TextLinesRecord = {},
+	BannedTraits = {}, PickedTraits = {}, LootTypeHistory = { PoseidonUpgrade = 1, ApolloUpgrade = 1 }, UseRecord = {}, TextLinesRecord = {},
 }
 for _, t in ipairs(CurrentRun.Hero.Traits) do CurrentRun.Hero.TraitDictionary[t.Name] = { t } end
 frames(3)

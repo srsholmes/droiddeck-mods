@@ -16,6 +16,7 @@ test("the list shows which link of the chain is missing", () => {
 test("one sentence for every state without a run", () => {
   const title = (k: Parameters<typeof headline>[1]) => headline(game, k).title;
   expect(title({ link: "waiting" })).toBe("Waiting for Hades II");
+  expect(title({ link: "connected" })).toBe("The mod does not answer");
   expect(title({ link: "port_busy", hello })).toBe("Another app is in the way");
   expect(title({ link: "connected", hello: { ...hello, state: "stopped" } })).toBe("Live data stopped");
   expect(title({ link: "connected", hello, context: { where: "house", paused: false } })).toBe("Back at the Crossroads");

@@ -1,7 +1,7 @@
 -- Hades II companion for DroidDeck: sends what is happening in the run to the page on the bottom screen.
 -- It only reads the game's tables. Messages: packages/hades/src/protocol.ts in the companion's repository. MIT licence.
 
-local VERSION = "0.1.0"
+local VERSION = "0.1.1"
 local TESTED_BUILD = "25481925" -- Steam build the field names were read from
 local HOST, PORT = "127.0.0.1", tonumber(os.getenv("DROIDDECK_COMPANION_PORT") or "") or 27452
 local TOKEN = os.getenv("DROIDDECK_COMPANION_TOKEN")
@@ -17,14 +17,27 @@ end
 local shipDir = type(_PLUGIN) == "table" and type(_PLUGIN.plugins_mod_folder_path) == "string"
 	and _PLUGIN.plugins_mod_folder_path:match("^(.*)[\\/]ReturnOfModding[\\/]") or nil
 local logPath = shipDir and shipDir .. "/ReturnOfModding/HadesDS-log.txt"
-local logLines, started = 0, os.time()
+local started, logLines, waiting, urgent = os.time(), 0, {}, false
+-- Writing a file can hold the game up, so lines wait here until flushLog finds a quiet moment. A warning does not wait.
 local function log(text, warn)
-	pcall(warn and rom.log.warning or rom.log.info, "DroidDeck companion: " .. text)
-	if not logPath or logLines >= 200 then return end
-	local ok, file = pcall(io.open, logPath, logLines == 0 and "w" or "a")
-	if not ok or not file then logPath = nil; return end
+	if logLines >= 200 then return end
 	logLines = logLines + 1
-	file:write(string.format("%5ds  %s\n", os.time() - started, text))
+	waiting[#waiting + 1] = { string.format("%5ds  %s\n", os.time() - started, text), warn }
+	urgent = urgent or warn or false
+end
+local logMode = "w"
+local function flushLog()
+	local lines = {}
+	for i, l in ipairs(waiting) do
+		pcall(l[2] and rom.log.warning or rom.log.info, "DroidDeck companion:" .. l[1]:sub(1, -2))
+		lines[i] = l[1]
+	end
+	waiting, urgent = {}, false
+	if not logPath then return end
+	local ok, file = pcall(io.open, logPath, logMode)
+	if not ok or not file then logPath = nil; return end
+	logMode = "a"
+	file:write(table.concat(lines))
 	file:close()
 end
 
@@ -39,6 +52,7 @@ local function installedBuild()
 end
 local gameBuild = installedBuild()
 log("version " .. VERSION .. " loaded, game build " .. (gameBuild or "unknown") .. ", tested with " .. TESTED_BUILD .. ", port " .. PORT)
+flushLog()
 
 local socket = rom.socket or require("socket")
 local now = socket.gettime
@@ -277,67 +291,85 @@ local function godsPart()
 	return gods
 end
 
+-- The work is cut into steps of one god, a few requirements or a few boons, one step per frame. Tables are only walked for
+-- their keys here; what is in them is read step by step.
+local function keysOf(t) local out = {} for k in pairs(t) do out[#out + 1] = k end return out end
+
 local function startRules()
 	local g = G()
 	local info = g.ScreenData and g.ScreenData.BoonInfo
 	if not info or not info.TraitDictionary or not g.TraitRequirements or not g.LootData or not next(g.TraitRequirements) then return false end
-	local want = {}
-	for loot, traits in pairs(info.TraitDictionary) do
-		local data, god = g.LootData[loot], godKey(loot)
-		if god and data and (data.GodLoot or loot == "HermesUpgrade" or loot == "TrialUpgrade") and not data.DebugOnly then
-			godLoots[loot] = god
-			for id in pairs(traits) do
-				want[id] = true
-				traitGods[id] = traitGods[id] or {}
-				traitGods[id][god] = true
-			end
-		end
-	end
-	-- Boons given by someone met on the way (Artemis) are named after them, unless a god already has them.
-	for loot, traits in pairs(info.TraitDictionary) do
-		local who = type(loot) == "string" and loot:match("^NPC_(%u%l+)")
-		if who then for id in pairs(traits) do if not traitGods[id] then traitGods[id] = { [who] = true } end end end
-	end
-	local req = {}
-	for id, r in pairs(g.TraitRequirements) do
-		local clean_ = requirement(r)
-		if clean_ and (want[id] or traitGods[id]) then
-			req[id] = clean_
-			want[id] = true
-			for _, k in ipairs({ "OneOf", "TwoOf" }) do for _, x in ipairs(clean_[k] or {}) do want[x] = true end end
-			for _, set in ipairs(clean_.OneFromEachSet or {}) do for _, x in ipairs(set) do want[x] = true end end
-		end
-	end
-	local ids = {}
-	for id in pairs(want) do if g.TraitData and g.TraitData[id] then ids[#ids + 1] = id end end
-	sort(ids)
-	rulesWork = { ids = ids, at = 1, req = req, traits = {}, reqs = {} }
+	rulesWork = { step = "gods", at = 1, loots = keysOf(info.TraitDictionary), needs = keysOf(g.TraitRequirements), dictionary = info.TraitDictionary,
+		want = {}, req = {}, ids = {}, traits = {}, reqs = {} }
 	return true
 end
 
+local STEPS = {}
+function STEPS.gods(w, loot)
+	if not loot then w.step, w.at = "others", 1; return end
+	local data, god = G().LootData[loot], godKey(loot)
+	if god and data and (data.GodLoot or loot == "HermesUpgrade" or loot == "TrialUpgrade") and not data.DebugOnly then
+		godLoots[loot] = god
+		for id in pairs(w.dictionary[loot]) do
+			w.want[id] = true
+			traitGods[id] = traitGods[id] or {}
+			traitGods[id][god] = true
+		end
+	end
+end
+-- Boons given by someone met on the way (Artemis) are named after them, unless a god already has them.
+function STEPS.others(w, loot)
+	if not loot then w.step, w.at = "needs", 1; return end
+	local who = type(loot) == "string" and loot:match("^NPC_(%u%l+)")
+	if who then for id in pairs(w.dictionary[loot]) do if not traitGods[id] then traitGods[id] = { [who] = true } end end end
+end
+function STEPS.needs(w, id)
+	if not id then w.step, w.at = "ids", 1; return end
+	local want = w.want
+	local r = requirement(G().TraitRequirements[id])
+	if r and (want[id] or traitGods[id]) then
+		w.req[id] = r
+		want[id] = true
+		for _, k in ipairs({ "OneOf", "TwoOf" }) do for _, x in ipairs(r[k] or {}) do want[x] = true end end
+		for _, set in ipairs(r.OneFromEachSet or {}) do for _, x in ipairs(set) do want[x] = true end end
+	end
+end
+function STEPS.ids(w)
+	local traits = G().TraitData
+	for id in pairs(w.want) do if traits[id] then w.ids[#w.ids + 1] = id end end
+	sort(w.ids)
+	w.step, w.at = "boons", 1
+end
+function STEPS.boons(w, id)
+	if not id then w.step = "send"; return end
+	local info = traitInfo(id)
+	if not info then return end
+	known[id] = info
+	w.traits[#w.traits + 1] = quote(id) .. ":" .. encode(info)
+	if w.req[id] then w.reqs[#w.reqs + 1] = quote(id) .. ":" .. encode(w.req[id]) end
+end
+function STEPS.send(w)
+	-- The pieces are text already, so the one long line costs no more than joining them.
+	seq = seq + 1
+	latest.rules = '{"t":"rules","v":1,"session":"' .. session .. '","seq":' .. seq
+		.. ',"traits":{' .. concat(w.traits, ",") .. '},"req":{' .. concat(w.reqs, ",") .. "}}\n"
+	dirty.rules = true
+	rulesReady, rulesWork = true, nil
+	log("read " .. #w.traits .. " boons and " .. #w.reqs .. " requirements, " .. #latest.rules .. " bytes")
+	publish("gods", { gods = godsPart() })
+end
+local LISTS = { gods = "loots", others = "loots", needs = "needs", boons = "ids" }
+local PER_FRAME = { gods = 1, others = 4, needs = 8, boons = 6 }
+
 local function buildRules()
-	if not rulesWork and not startRules() then return end
+	if not rulesWork then startRules(); return end
 	local w = rulesWork
-	for _ = 1, 12 do
-		local id = w.ids[w.at]
-		if not id then
-			-- The pieces are text already, so the one long line costs no more than joining them.
-			seq = seq + 1
-			latest.rules = '{"t":"rules","v":1,"session":"' .. session .. '","seq":' .. seq
-				.. ',"traits":{' .. concat(w.traits, ",") .. '},"req":{' .. concat(w.reqs, ",") .. "}}\n"
-			dirty.rules = true
-			rulesReady, rulesWork = true, nil
-			log("read " .. #w.traits .. " boons and " .. #w.reqs .. " requirements, " .. #latest.rules .. " bytes")
-			publish("gods", { gods = godsPart() })
-			return
-		end
-		w.at = w.at + 1
-		local info = traitInfo(id)
-		if info then
-			known[id] = info
-			w.traits[#w.traits + 1] = quote(id) .. ":" .. encode(info)
-			if w.req[id] then w.reqs[#w.reqs + 1] = quote(id) .. ":" .. encode(w.req[id]) end
-		end
+	local step = w.step
+	for _ = 1, PER_FRAME[step] or 1 do
+		local item = LISTS[step] and w[LISTS[step]][w.at]
+		w.at = w.at + 1 -- before the work, so that one bad entry is skipped and not tried for ever
+		STEPS[step](w, item)
+		if w.step ~= step or rulesReady then return end
 	end
 end
 
@@ -374,23 +406,42 @@ local function held(t)
 	return h
 end
 
-local eligibleFor, eligible
+local ELIGIBLE_AGAIN = 5 -- seconds: some answers depend on more than the boons held
+local eligibleFor, eligible, eligibleAt = nil, nil, 0
 local sawRun = false
 local function readEligible(run, signature)
-	if eligibleFor == signature then return eligible end
+	local room, t = run.CurrentRoom, now()
+	signature = signature .. "|" .. tostring(room.Name) .. "|" .. tostring(room.ChosenRewardType)
+	if eligibleFor == signature and t - eligibleAt < ELIGIBLE_AGAIN then return eligible end
 	local g = G()
+	-- In a Trial of the Gods the game offers no Duo at all. That ends with the room, so it says nothing about the build.
+	local trial = room.ChosenRewardType == "Devotion"
 	local out
 	for id, info in pairs(known) do
 		if (info.kind == "duo" or info.kind == "legendary") and g.TraitRequirements[id] then
 			local ok, met = pcall(g.HasTraitRequirements, id)
 			if ok and met then
 				local ok2, yes = pcall(g.IsTraitEligible, g.TraitData[id])
+				if trial and not yes and not (run.BannedTraits and run.BannedTraits[id]) then ok2 = false end
 				if ok2 then out = out or {}; out[id] = yes and true or false end
 			end
 		end
 	end
-	eligibleFor, eligible = signature, out
+	eligibleFor, eligible, eligibleAt = signature, out, t
 	return out
+end
+
+-- The gods that count towards the run's limit, the way the game's GetInteractedGodsThisRun does it: a god stays met when the
+-- boon is gone, and some trials start with one. Hermes, Chaos and Selene are added; they never use up a place.
+local ALSO_MET = { HermesUpgrade = true, TrialUpgrade = true, SpellDrop = true }
+local function godsMet(run)
+	local data, gods = G().LootData or {}, L()
+	for loot in pairs(run.LootTypeHistory or {}) do
+		local god = (ALSO_MET[loot] or data[loot] and data[loot].GodLoot) and godKey(loot)
+		if god then gods[#gods + 1] = god end
+	end
+	sort(gods)
+	return gods
 end
 
 local function hexCharge(run, spell)
@@ -404,11 +455,19 @@ local function hexCharge(run, spell)
 	return math.max(0, math.min(1, (run.SpellCharge or 0) / cost))
 end
 
+-- The boss at the end of each region (room set). Only one the player has stood before is named, so nobody is given away.
+local BOSSES = { F = "Hecate", G = "Scylla", H = "InfestedCerberus", I = "Chronos", N = "Polyphemus", O = "Eris", P = "Prometheus", Q = "TyphonHead" }
+local function nextBoss(biome)
+	local entered = G().GameState and G().GameState.RoomsEntered
+	if not entered or not BOSSES[biome] then return nil end
+	return (entered[biome .. "_Boss01"] or entered[biome .. "_Boss02"]) and BOSSES[biome] or nil
+end
+
 local function readRun()
 	local g, run = G(), inRun()
 	if not run then publish("run", { active = false }); return end
 	local hero, room = run.Hero, run.CurrentRoom
-	local traits, gods, seen, sig = L(), L(), {}, {}
+	local traits, seen, sig = L(), {}, {}
 	local spell, aspect, keepsake
 	for _, t in ipairs(hero.Traits or {}) do
 		local id = t.Name
@@ -418,8 +477,6 @@ local function readRun()
 				seen[id] = true
 				traits[#traits + 1] = held(t)
 				sig[#sig + 1] = id
-				local god = traitGods[id] and known[id] and known[id].god
-				if god and not seen["god " .. god] then seen["god " .. god] = true; gods[#gods + 1] = god end
 			end
 		end
 	end
@@ -431,7 +488,7 @@ local function readRun()
 	for _, p in ipairs(g.GameState and g.GameState.StoreItemPins or {}) do if p.StoreName == "TraitData" then pins[#pins + 1] = p.Name end end
 	local biome = type(room.RoomSetName) == "string" and room.RoomSetName or nil
 	if biome and biome:match("^%u_") then biome = biome:sub(1, 1) end
-	local lives = count(hero.LastStands)
+	local lives, hex = count(hero.LastStands), hexCharge(run, spell)
 	if not sawRun then
 		sawRun = true
 		log("first run data: " .. tostring(room.Name) .. ", " .. #traits .. " boons and items")
@@ -441,15 +498,16 @@ local function readRun()
 		hp = whole(hero.Health), maxHp = whole(hero.MaxHealth),
 		armor = (hero.HealthBuffer or 0) > 0 and whole(hero.HealthBuffer) or nil,
 		mana = whole(hero.Mana), maxMana = whole(hero.MaxMana),
-		hex = hexCharge(run, spell) and floor(hexCharge(run, spell) * 50 + 0.5) / 50 or nil,
+		hex = hex and floor(hex * 50 + 0.5) / 50 or nil,
 		lives = lives, maxLives = whole(hero.MaxLastStands),
 		gold = whole(g.GameState and g.GameState.Resources and g.GameState.Resources.Money),
 		biome = biome, biomeName = biome and name("Biome" .. biome) or nil,
+		nextBoss = biome and nextBoss(biome) or nil,
 		depth = whole(run.RunDepthCache), room = room.Name,
 		weapon = weapon, weaponName = name(weapon),
 		aspect = aspect and aspect.Name or nil, aspectName = aspect and name(aspect.Name) or nil,
 		keepsake = keepsake and keepsake.Name or nil,
-		traits = traits, gods = gods, pins = pins,
+		traits = traits, gods = godsMet(run), maxGods = whole(run.MaxGodsPerRun), pins = pins,
 		eligible = rulesReady and readEligible(run, concat(sig, ",") .. (run.IsDreamRun and "d" or "")) or nil,
 		rerolls = whole(run.NumRerolls),
 	})
@@ -473,11 +531,24 @@ local function readExit(id, door, hideAll)
 	local exit = { id = id }
 	local where = type(room.Name) == "string" and room.Name or ""
 	if where:match("_MiniBoss") then exit.kind = "miniboss" elseif where:match("_Boss%d") then exit.kind = "boss" end
-	local kind = room.ChosenRewardType
-	if door.HideRewardPreview or room.HideRewardPreview or hideAll then
+	local kind, override = room.ChosenRewardType, room.RewardPreviewOverride
+	local arrow = door.DefaultRewardPreviewOverride -- drawn on ways out that lead on, instead of a reward
+	local here = g.RoomData and g.RoomData[g.CurrentRun.CurrentRoom.Name]
+	-- In Ephyra the way back and the side rooms are plain doors: no preview, but no question mark either.
+	local way = (where == "N_Hub" or door.ReturnToPreviousRoomName == "N_Hub") and "city" or door.ReturnToPreviousRoom and "back" or where:match("^N_Sub") and "side" or nil
+	if way == "city" or way == "back" then
+		exit.kind = way
+	elseif way and (door.HideRewardPreview or room.HideRewardPreview) then
+		exit.kind = way
+	elseif door.HideRewardPreview or room.HideRewardPreview or hideAll then
 		exit.hidden, exit.kind = true, nil
-	elseif room.RewardPreviewOverride or room.NextRoomSet then
+	elseif arrow and (here and here.UseDefaultRewardPreview or kind == nil and not override and not room.NextRoomSet and not room.CageRewards) then
+		exit.kind = exit.kind or "exit"
+	elseif override == "ShopPreview" then
+		exit.kind = "shop"
+	elseif override or room.NextRoomSet then
 		exit.name = type(room.NextRoomSet) == "table" and type(room.NextRoomSet[1]) == "string" and name("Biome" .. room.NextRoomSet[1]) or nil
+		if not exit.kind and (not override or tostring(override):match("^Exit")) then exit.kind = "exit" end
 	elseif type(room.CageRewards) == "table" and #room.CageRewards > 0 then
 		local also = L()
 		for i, c in ipairs(room.CageRewards) do
@@ -486,7 +557,7 @@ local function readExit(id, door, hideAll)
 		end
 		if #also > 0 then exit.also = also end
 	elseif kind == nil or kind == "Story" then
-		exit.kind = "story"
+		exit.kind = exit.kind or "story"
 	elseif kind == "Shop" then
 		exit.reward, exit.kind = "Shop", "shop"
 	else
@@ -497,6 +568,7 @@ local function readExit(id, door, hideAll)
 	return exit
 end
 
+local STEP = 100 -- the game's units; about the width of a person
 local function readDoors()
 	local g, run = G(), inRun()
 	local exits = L()
@@ -504,15 +576,27 @@ local function readDoors()
 		local list = {}
 		local hideAll = g.HasHeroTraitValue and g.HasHeroTraitValue("HiddenRoomReward")
 		for id, door in pairs(g.MapState.OfferedExitDoors or {}) do
-			if door.Room then
+			if door.Room and (not door.SkipUnlock or door.RewardPreviewIconIds) then -- a door locked by a fight shows its reward only later
 				local ok, at = pcall(g.GetLocation, { Id = door.ObjectId or id })
-				list[#list + 1] = { id = tonumber(id) or 0, x = ok and type(at) == "table" and tonumber(at.X) or 0, door = door }
+				local x, y = ok and type(at) == "table" and whole(at.X) or nil, ok and type(at) == "table" and whole(at.Y) or nil
+				list[#list + 1] = { id = tonumber(id) or 0, x = x or 0, at = x and y and { x = x, y = y } or nil, door = door }
 			end
 		end
 		sort(list, function(a, b) if a.x ~= b.x then return a.x < b.x end return a.id < b.id end)
-		for _, e in ipairs(list) do exits[#exits + 1] = readExit(e.id, e.door, hideAll) end
+		for _, e in ipairs(list) do
+			local exit = readExit(e.id, e.door, hideAll)
+			if e.at then exit.x, exit.y = e.at.x, e.at.y end
+			exits[#exits + 1] = exit
+		end
 	end
-	publish("doors", { exits = exits })
+	-- With many doors the page draws a map. In whole steps, so that a small move is not a new message.
+	local me
+	if #exits > 4 then
+		local ok, at = pcall(g.GetLocation, { Id = run.Hero.ObjectId })
+		local function step(v) return floor(v / STEP + 0.5) * STEP end
+		if ok and type(at) == "table" and type(at.X) == "number" and type(at.Y) == "number" then me = { x = step(at.X), y = step(at.Y) } end
+	end
+	publish("doors", { exits = exits, me = me })
 end
 
 local KINDS = { WeaponUpgrade = "hammer", StackUpgrade = "pom", TrialUpgrade = "chaos" }
@@ -605,7 +689,7 @@ local JOBS = {
 	{ name = "run", every = 0.5, run = readRun },
 	{ name = "gods", every = 5, run = refreshGods },
 }
-local turn, lastBeat, worst, total, frames, costAt = 0, 0, 0, 0, 0, now()
+local turn, lastBeat = 0, 0
 
 local function stop(reason)
 	state, stateReason = "stopped", tostring(reason):sub(1, 200)
@@ -613,12 +697,31 @@ local function stop(reason)
 	if conn then push(hello()) end
 end
 
+-- What the plugin costs. The slowest part of the slowest frame is named, so that one line in the log says where to look.
+local SLOW = 0.002
+local cost, part, partTime, startUp = nil, nil, 0, true
+local function newCost(t) cost = { since = t, frames = 0, total = 0, worst = 0, slow = 0 } end
+local function timed(what, from)
+	local t = now()
+	if t - from > partTime then part, partTime = what, t - from end
+	return t
+end
+local function reportCost(t)
+	if startUp and not rulesReady or not startUp and t - cost.since < 300 then return end
+	log(string.format("cost per frame %s: %.3f ms on average, %.2f ms at most (%s %.2f ms, %d s after the start, Lua memory %+d KB), %d of %d frames over %d ms",
+		startUp and "during start-up" or "over 5 minutes", cost.total / cost.frames * 1000, cost.worst * 1000, cost.part or "nothing",
+		(cost.partTime or 0) * 1000, cost.at or 0, cost.memory or 0, cost.slow, cost.frames, SLOW * 1000))
+	startUp = false
+	newCost(t)
+end
+
 local function step(t)
-	if not conn then connect(t); return end
+	if not conn then connect(t); timed("connecting", t); return end
 	if t - lastBeat >= 2 then
 		lastBeat = t
-		if peerClosed() then drop(1); return end
+		if peerClosed() then drop(1); timed("connection check", t); return end
 		if queueAt + 40 > #queue then push(line("beat", {})) end
+		t = timed("connection check", t)
 	end
 	if state == "ok" and G().TraitData then
 		for _ = 1, #JOBS do
@@ -626,34 +729,54 @@ local function step(t)
 			local job = JOBS[turn]
 			if t >= (job.at or 0) and (not job.when or job.when()) then
 				job.at = t + job.every
+				local what = rulesWork and job.name == "rules" and "rules, " .. rulesWork.step or job.name
 				local ok, err = pcall(job.run)
 				if ok then job.failed = 0 else
 					job.failed = (job.failed or 0) + 1
 					log(job.name .. " failed: " .. tostring(err), true)
 					if job.failed >= 3 then stop(job.name .. ": " .. tostring(err)) end
 				end
+				t = timed(what, t)
 				break
 			end
 		end
 	end
-	if conn then pump() end
+	if conn then pump(); timed("sending", t) end
+end
+
+-- Lines wait for a moment when a short stall does no harm: outside a run, or in a room that is cleared.
+local function quiet()
+	local run = inRun()
+	return not run or run.CurrentRoom.ExitsUnlocked
 end
 
 local broken = 0
+local memory = collectgarbage and function() return collectgarbage("count") end or function() return 0 end
 rom.gui.add_always_draw_imgui(function()
 	if broken >= 3 then return end
 	local t = now()
+	if not cost then newCost(t) end
+	local before = memory()
+	part, partTime = nil, 0
 	local ok, err = pcall(step, t)
 	if ok then broken = 0 else
 		broken = broken + 1
 		log("failed: " .. tostring(err), true)
 		pcall(drop, 5)
 	end
-	local spent = now() - t
-	frames, total = frames + 1, total + spent
-	if spent > worst then worst = spent end
-	if t - costAt >= 300 then
-		log(string.format("cost per frame over 5 minutes: %.3f ms on average, %.2f ms at most", total / frames * 1000, worst * 1000))
-		costAt, worst, total, frames = t, 0, 0, 0
+	if #waiting > 0 then
+		local calm, yes = pcall(quiet)
+		if urgent or calm and yes then
+			local from = now()
+			pcall(flushLog)
+			timed("writing the log", from)
+		end
 	end
+	local spent = now() - t
+	cost.frames, cost.total = cost.frames + 1, cost.total + spent
+	if spent > SLOW then cost.slow = cost.slow + 1 end
+	if spent > cost.worst then
+		cost.worst, cost.part, cost.partTime, cost.at, cost.memory = spent, part, partTime, os.time() - started, floor(memory() - before)
+	end
+	reportCost(t)
 end)

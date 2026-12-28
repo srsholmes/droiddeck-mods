@@ -45,7 +45,7 @@ function open() {
     tap: (label: string) => act(() => [...document.querySelectorAll("button")].find((b) => b.textContent!.includes(label))!.click()),
   };
 }
-const HELLO = { helper: "0.1.2", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
+const HELLO = { helper: "0.1.3", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
 const window_ = [[0, 0, 128], [0, 0, 80], [0, 0, 128], [0, 0, 32]]; // prettier-ignore
 const cloud = { slot: 0, id: 0, name: "Cloud", level: 9, hp: 301, maxHp: 357, mp: 54, maxMp: 62, limit: 0, weapon: 0, armour: 0, materia: [] };
 const party = (more: Fields = {}) => ({ moment: 100, gil: 5, place: "Platform", window: window_, members: [cloud], ...more });

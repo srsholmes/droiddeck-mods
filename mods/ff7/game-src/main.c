@@ -10,7 +10,7 @@
 #include "ff7_102_us.h"
 #include "reader.h"
 
-#define HELPER_VERSION "0.1.2"
+#define HELPER_VERSION "0.1.3"
 #define PORT 27463
 #define SAMPLE_MS 500
 #define BEAT_MS 2000

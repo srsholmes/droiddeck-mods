@@ -2,7 +2,7 @@
 
 A second screen for FINAL FANTASY VII on the AYN Thor, in DroidDeck.
 
-**Status: 0.1.2. Runs on the Thor since 28 December 2026:** version 0.1.1 started through 7th Heaven and showed the map and Status there. Fights and longer play are not tested on it yet.
+**Status: 0.1.3. Runs on the Thor since 28 December 2026:** version 0.1.1 started through 7th Heaven and showed the map and Status there. Fights and longer play are not tested on it yet.
 
 ## What it shows
 
@@ -20,7 +20,7 @@ It only reads. It never writes to the game or its saves.
 ## Install
 
 1. Copy `ff7/workingdir/save` somewhere safe.
-2. Put `ff7-ds-0.1.2.ddcompanion` in `Download/DroidDeck/Companions` and import it under **All companions**.
+2. Put `ff7-ds-0.1.3.ddcompanion` in `Download/DroidDeck/Companions` and import it under **All companions**.
 3. Choose it in the game's settings, **Bottom-screen companion**. Leave the launch option as it is, and start the game.
 
 What to check the first time, and what the log means: [docs/device-test.md](docs/device-test.md).

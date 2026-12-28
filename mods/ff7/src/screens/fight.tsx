@@ -188,7 +188,7 @@ function Member({ member, now }: { member: Party["members"][number]; now?: Battl
           {hp}
           <span className="text-[15px] text-muted">/{max}</span>
         </span>
-        {limit && hp > 0 && <b className="text-base text-[#ff9fd8]"> Limit</b>}
+        {limit && hp > 0 && <b className="text-base leading-none text-[#ff9fd8]"> Limit</b>}
       </p>
       <div className="gauge mt-1">
         <i style={{ width: `${hp > 0 ? fraction(now?.atb ?? 0, 255) * 100 : 0}%`, background: bar }} />

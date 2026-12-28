@@ -136,11 +136,8 @@ def main():
         env = {k: v for k, v in os.environ.items() if not k.startswith("DROIDDECK_")} | {"WINEPREFIX": str(tmp / "prefix"), "WINEDEBUG": "-all"}
         subprocess.run(["x86_64-w64-mingw32-gcc", "-Wall", "-Werror", "-static", "-o", tmp / "fake.exe", HERE / "fake_game.c"], check=True)
         subprocess.run(["wineboot", "-i"], env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        try:
-            linked(tmp / "one", mod, env, server)
-            without_droiddeck(tmp / "two", mod, env)
-        finally:
-            subprocess.run(["wineserver", "-k"], env=env)
+        linked(tmp / "one", mod, env, server)
+        without_droiddeck(tmp / "two", mod, env)
     print("launcher: ok under Wine")
 
 

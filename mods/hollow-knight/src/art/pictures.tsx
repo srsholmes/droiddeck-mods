@@ -1,19 +1,15 @@
+import { readStored, writeStored } from "@mods/kit";
 import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { useGameFile, useTopic } from "./companion.ts";
-import type { Art } from "./protocol.ts";
+import { useGameFile, useTopic } from "../companion.ts";
+import type { Art } from "../protocol.ts";
 
 const FOLDER = "BepInEx/plugins/DroidDeckHollowKnight";
 const REMEMBER = "hollow-knight.art";
 const none: Art = { stamp: "", done: false, sheets: [], pics: {} };
 
 /** The list from the last game, so the waiting screen has its painting before the game speaks. */
-function remembered(): Art {
-  try {
-    return (JSON.parse(localStorage.getItem(REMEMBER) ?? "null") as Art | null) ?? none;
-  } catch {
-    return none;
-  }
-}
+const remembered = () => readStored(REMEMBER, (v) => (isArt(v) ? v : undefined)) ?? none;
+const isArt = (v: unknown): v is Art => typeof v === "object" && v !== null && Array.isArray((v as Art).sheets) && typeof (v as Art).pics === "object";
 
 export interface Picture {
   image: HTMLImageElement;
@@ -36,12 +32,7 @@ export function ArtProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState<Record<string, HTMLImageElement>>({});
 
   useEffect(() => {
-    if (!live?.done || live.sheets.length === 0) return;
-    try {
-      localStorage.setItem(REMEMBER, JSON.stringify(live));
-    } catch {
-      // Private mode or a full disk: the waiting screen stays plain next time.
-    }
+    if (live?.done && live.sheets.length > 0) writeStored(REMEMBER, live);
   }, [live]);
 
   const urls = art.sheets.map((s) => (s.file ? `${base}${s.file}?v=${art.stamp}` : "")).join("|");

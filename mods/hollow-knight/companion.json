@@ -2,7 +2,7 @@
   "format": 1,
   "id": "hollow-knight",
   "name": "Hollow Knight",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "Simon Holmes",
   "description": "Your map, always open and following you, with masks, soul and Geo. Plus your charms and what is left to find.",
   "games": [{ "steam": 367520 }],

@@ -1,4 +1,4 @@
-/** Drawn by us, in white ink. The game's own pictures go through art.tsx. */
+/** Drawn by us, in white ink. The game's own pictures go through art/pictures.tsx. */
 
 export function Fleur({ className = "w-32" }: { className?: string }) {
   return (

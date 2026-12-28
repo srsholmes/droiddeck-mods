@@ -8,6 +8,7 @@ Bottom-screen companions for PC games running in [DroidDeck](https://github.com/
 <!-- prettier-ignore-start -->
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
+| `mods/hollow-knight` | Hollow Knight | a map that follows you, charms, what is left to find | yes (0.1.0), same frame rate |
 <!-- prettier-ignore-end -->
 
 Each has `docs/device-test.md` with how to install, check and undo it.

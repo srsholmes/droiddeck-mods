@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { useTopic } from "../companion.ts";
 import { AREAS } from "../data/areas.ts";
-import { Hud } from "../hud.tsx";
+import { Hud } from "../parts/hud.tsx";
 import { advice } from "../logic/advice.ts";
 import { spots } from "../logic/finds.ts";
-import { Fleur } from "../ornaments.tsx";
+import { Fleur } from "../parts/ornaments.tsx";
 import type { Here, MapState } from "../protocol.ts";
-import { useSettings } from "../settings.tsx";
+import { useSettings } from "../settings.ts";
 import { MapView } from "./map-view.tsx";
 
 export function MapScreen() {
@@ -16,7 +16,7 @@ export function MapScreen() {
   const finds = useTopic("finds");
   const charms = useTopic("charms");
   const status = useTopic("status");
-  const [settings] = useSettings();
+  const settings = useSettings();
   const [whole, setWhole] = useState(false);
 
   const seen = here?.x !== undefined && here.y !== undefined && (here.compass || !settings.compassOnly);
@@ -56,7 +56,7 @@ export function MapScreen() {
 
 /** Why there is no map, or not all of it. instead: nothing useful to draw. */
 function noMap(here: Here | undefined, map: MapState | undefined, off: boolean): { text: string; instead: boolean } | undefined {
-  if (off) return { text: "The map could not be read in this version of the game. See More.", instead: true };
+  if (off) return { text: "The map could not be read in this version of the game. See Setup.", instead: true };
   if (!map) return { text: "Reading the map…", instead: true };
   if (here && !here.mappable) return { text: "This place is on no map.", instead: true };
   if (!map.hasMap) return { text: "You have no map yet. Follow the humming and the loose paper.", instead: true };

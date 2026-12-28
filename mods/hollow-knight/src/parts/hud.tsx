@@ -1,6 +1,6 @@
-import { Pic } from "./art.tsx";
+import { Pic } from "../art/pictures.tsx";
 import { Geo, Mask, Vessel } from "./ornaments.tsx";
-import type { Knight } from "./protocol.ts";
+import type { Knight } from "../protocol.ts";
 
 const VESSEL = 33;
 

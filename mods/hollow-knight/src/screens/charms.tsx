@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Pic } from "../art.tsx";
+import { Pic } from "../art/pictures.tsx";
 import { wearing } from "../logic/advice.ts";
-import { Fleur, Notch } from "../ornaments.tsx";
+import { Fleur, Notch } from "../parts/ornaments.tsx";
 import type { Charms } from "../protocol.ts";
 
 type Charm = Charms["owned"][number];

@@ -11,7 +11,7 @@ namespace HollowKnightCompanion;
 [BepInPlugin("droiddeck.hollowknight", "DroidDeck companion", Version)]
 public sealed class Plugin : BaseUnityPlugin
 {
-    public const string Version = "0.1.1";
+    public const string Version = "0.1.2";
     static ModLog? log;
 
     void Awake()
@@ -53,7 +53,8 @@ sealed class Watcher : MonoBehaviour
     {
         (folder, log) = (companionFolder, companionLog);
         log.Line("2/3 waiting for DroidDeck, secret " + (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN")) ? "MISSING: was the game started from DroidDeck?" : "found"));
-        link = new CompanionLink(Port, ProtocolVersion, Topics);
+        link = new CompanionLink(Port, ProtocolVersion, log.Line, Topics);
+        Application.quitting += link.Close;
         parts = new[]
         {
             Make("knight", GameReader.KnightFields, () => Send("knight", GameReader.Knight(gm))),

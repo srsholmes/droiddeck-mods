@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { usePictures, type Picture } from "../art.tsx";
+import { useDrag, useSize } from "@mods/ui";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { usePictures, type Picture } from "../art/pictures.tsx";
 import type { Kind } from "../logic/finds.ts";
 import { dragged, edge, glide, inView, kept, labelSpot, resting, scales, spread, toScreen, whole as fitted, type View } from "../logic/map.ts";
 import type { MapState } from "../protocol.ts";
-import { useSize } from "../use-size.ts";
 
 interface Props {
   map: MapState;
@@ -22,7 +22,9 @@ const MARK: Record<Kind, string> = { grub: "#9be28a", shard: "#f3f6ff", vessel: 
 /** The kingdom, drawn on a canvas: it follows the player until a finger moves it. */
 export function MapView({ map, zone, me, shade, spots, onWhole }: Props) {
   const find = usePictures();
-  const [box, size] = useSize<HTMLDivElement>();
+  const box = useRef<HTMLDivElement>(null);
+  const measured = useSize(box);
+  const size = useMemo(() => ({ w: measured?.width ?? 0, h: measured?.height ?? 0 }), [measured]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [step, setStep] = useState(0);
   const [free, setFree] = useState(false);
@@ -36,7 +38,6 @@ export function MapView({ map, zone, me, shade, spots, onWhole }: Props) {
     return () => onWhole(false);
   }, [far]);
   const view = useRef<View>({ ...home, scale });
-  const finger = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
   const draw = useRef(() => {});
 
   draw.current = () => {
@@ -67,35 +68,17 @@ export function MapView({ map, zone, me, shade, spots, onWhole }: Props) {
     return () => cancelAnimationFrame(frame);
   }, [home.x, home.y, free, scale, size, map, zone, shade, spots, find, me]);
 
-  const down = (e: PointerEvent<HTMLCanvasElement>) => {
-    if (finger.current) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    finger.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
-  };
-  const move = (e: PointerEvent<HTMLCanvasElement>) => {
-    const f = finger.current;
-    if (!f || f.id !== e.pointerId) return;
-    const [dx, dy] = [e.clientX - f.x, e.clientY - f.y];
-    if (!f.moved && Math.hypot(dx, dy) < 8) return;
-    finger.current = { ...f, x: e.clientX, y: e.clientY, moved: true };
-    view.current = kept(dragged({ ...view.current, scale }, dx, dy), map.rooms);
-    if (free) requestAnimationFrame(() => draw.current());
-    else setFree(true);
-  };
-  const up = () => void (finger.current = null);
+  const drag = useDrag({
+    onMove: (dx, dy) => {
+      view.current = kept(dragged({ ...view.current, scale }, dx, dy), map.rooms);
+      if (free) requestAnimationFrame(() => draw.current());
+      else setFree(true);
+    },
+  });
 
   return (
     <div ref={box} data-clip className="absolute inset-0">
-      <canvas
-        ref={canvas}
-        role="img"
-        aria-label="Map"
-        className="fade-map h-full w-full touch-none"
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-      />
+      <canvas ref={canvas} role="img" aria-label="Map" className="fade-map h-full w-full touch-none" {...drag} />
       <div className="absolute bottom-9 right-2 flex flex-col gap-2">
         {free && (
           <RoundButton label="Back to me" onClick={() => setFree(false)}>

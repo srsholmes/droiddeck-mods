@@ -1,14 +1,15 @@
-import type { CSSProperties, ReactNode } from "react";
-import { Cover } from "./art.tsx";
-import { GLOW } from "./data/areas.ts";
+import { useSize } from "@mods/ui";
+import { useRef, type CSSProperties, type ReactNode } from "react";
+import { Cover } from "../art/pictures.tsx";
+import { GLOW } from "../data/areas.ts";
 import { Bench, Cave, Fleur } from "./ornaments.tsx";
-import { useSize } from "./use-size.ts";
 
 const STRIP = 116;
 
 /** The cave behind every screen, lit in the area's colour, with the game's own painting of the area once it is there. */
 export function Backdrop({ zone, strong = false, children }: { zone: string | undefined; strong?: boolean; children: ReactNode }) {
-  const [ref, size] = useSize<HTMLDivElement>();
+  const ref = useRef<HTMLDivElement>(null);
+  const { width, height } = useSize(ref) ?? { width: 0, height: 0 };
   const glow = GLOW[zone ?? ""] ?? GLOW.CROSSROADS!;
   const picture = `area:${zone ?? "TOWN"}`;
   const light = strong ? 0.5 : 0.36;
@@ -22,10 +23,10 @@ export function Backdrop({ zone, strong = false, children }: { zone: string | un
           }}
         />
         {/* The game's paintings are wide strips: soft and large behind everything, sharp along the top. */}
-        <Cover name={picture} w={size.w} h={size.h} style={{ opacity: strong ? 0.8 : 0.22 }} />
+        <Cover name={picture} w={width} h={height} style={{ opacity: strong ? 0.8 : 0.22 }} />
         {!strong && (
           <div className="absolute inset-x-0 top-0" style={{ height: STRIP }}>
-            <Cover name={picture} w={size.w} h={STRIP} style={{ opacity: 0.85, WebkitMaskImage: "linear-gradient(#000 45%, transparent)" }} />
+            <Cover name={picture} w={width} h={STRIP} style={{ opacity: 0.85, WebkitMaskImage: "linear-gradient(#000 45%, transparent)" }} />
           </div>
         )}
         <Cave />
@@ -42,21 +43,41 @@ export function Quiet({ title, text, children }: { title: string; text: string; 
     <section className="flex h-full flex-col items-start justify-center gap-3 p-8 portrait:justify-start portrait:pt-20">
       <h1 className="max-w-[15ch] font-display text-4xl leading-tight">{title}</h1>
       <Fleur className="w-44" />
-      <p className="max-w-[30ch] text-xl text-muted">{text}</p>
+      <p className="max-w-[30ch] text-xl text-muted [overflow-wrap:anywhere]">{text}</p>
       {children}
     </section>
   );
 }
 
-export type TabKey = "map" | "charms" | "finds" | "more";
+export type TabKey = "map" | "charms" | "finds" | "setup";
 const TABS: { key: TabKey; label: string }[] = [
   { key: "map", label: "Map" },
   { key: "charms", label: "Charms" },
   { key: "finds", label: "Left to find" },
-  { key: "more", label: "More" },
+  { key: "setup", label: "Setup" },
 ];
 
-export function Nav({ active, onChange }: { active: TabKey; onChange: (key: TabKey) => void }) {
+interface FrameProps {
+  zone: string | undefined;
+  strong: boolean;
+  tab: TabKey;
+  onTab: (key: TabKey) => void;
+  children: ReactNode;
+}
+
+/** A screen in front of the cave, with the tabs below it. */
+export function Frame({ zone, strong, tab, onTab, children }: FrameProps) {
+  return (
+    <Backdrop zone={zone} strong={strong}>
+      <div className="flex h-full flex-col">
+        <main className="min-h-0 flex-1">{children}</main>
+        <Nav active={tab} onChange={onTab} />
+      </div>
+    </Backdrop>
+  );
+}
+
+function Nav({ active, onChange }: { active: TabKey; onChange: (key: TabKey) => void }) {
   return (
     <nav className="flex shrink-0 px-2 pb-1">
       {TABS.map((tab) => {

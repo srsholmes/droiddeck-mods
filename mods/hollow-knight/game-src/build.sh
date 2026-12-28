@@ -6,9 +6,7 @@ set -eu
 cd "$(dirname "$0")"
 M=${HK_MANAGED:?set HK_MANAGED to the game\'s Managed folder}
 B=${BEPINEX:?set BEPINEX to the core folder of BepInEx}
-DOTNET=${DOTNET:-dotnet}
-export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
-CSC=$(ls "$(dirname "$("$DOTNET" --list-runtimes | sed -n 's/^Microsoft.NETCore.App .*\[\(.*\)\]/\1/p' | head -1)")"/../sdk/*/Roslyn/bincore/csc.dll | tail -1)
+. ../../../game-link/csharp-build/csc.sh
 OUT=../game/BepInEx/plugins/DroidDeckHollowKnight/DroidDeckHollowKnight.dll
 
 set --
@@ -16,11 +14,11 @@ for name in mscorlib netstandard System System.Core System.Net.Http System.IO.Co
   UnityEngine UnityEngine.CoreModule UnityEngine.AnimationModule UnityEngine.AudioModule UnityEngine.UI UnityEngine.UIModule UnityEngine.Physics2DModule UnityEngine.PhysicsModule UnityEngine.ParticleSystemModule; do
   set -- "$@" "-r:$M/$name.dll"
 done
-"$DOTNET" "$CSC" -nologo -noconfig -nostdlib -target:library -optimize -deterministic -debug- -langversion:latest -nullable:enable -warnaserror -nowarn:CS8632 "-pathmap:$PWD=/" \
-  "$@" "-r:$B/BepInEx.dll" "-out:$OUT" core/*.cs plugin/*.cs ../../../game-link/csharp/CompanionLink.cs
+csc -target:library -langversion:latest -nullable:enable -warnaserror -nowarn:CS8632 \
+  "$@" "-r:$B/BepInEx.dll" "-out:$OUT" core/*.cs plugin/*.cs ../../../game-link/csharp/*.cs
 
-"$DOTNET" run -v q --project tests "-p:Managed=$(cd "$M" && pwd)" -- "$PWD/../fixtures/from-the-mod.jsonl"
+"$DOTNET" run -v q --project tests "-p:Managed=$(cd "$M" && pwd)" -- "$PWD/../fixtures/one-room-mapped.jsonl"
 
 # src/built.test.ts compares this list, so a DLL that does not match its source cannot be merged.
-(cd ../../.. && shasum -a 256 game-link/csharp/CompanionLink.cs mods/hollow-knight/game-src/core/*.cs mods/hollow-knight/game-src/plugin/*.cs \
+(cd ../../.. && shasum -a 256 game-link/csharp/*.cs mods/hollow-knight/game-src/core/*.cs mods/hollow-knight/game-src/plugin/*.cs \
   "mods/hollow-knight/game-src/$OUT") >built.sha256

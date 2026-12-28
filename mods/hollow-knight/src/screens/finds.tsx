@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { Pic } from "../art.tsx";
+import { Pic } from "../art/pictures.tsx";
 import { AREAS } from "../data/areas.ts";
 import { GRUBS, SHARDS, VESSELS } from "../data/things.ts";
 import { elsewhere, fromPeople, leftByArea, type Kind, type Missing } from "../logic/finds.ts";
-import { Mask, Vessel } from "../ornaments.tsx";
+import { Mask, Vessel } from "../parts/ornaments.tsx";
 import type { Finds, MapState } from "../protocol.ts";
-import { useSettings } from "../settings.tsx";
+import { change, useSettings } from "../settings.ts";
 
 const NAMES: Record<Kind, [string, string]> = {
   grub: ["grub", "grubs"],
@@ -15,7 +15,7 @@ const NAMES: Record<Kind, [string, string]> = {
 const COLOR: Record<Kind, string> = { grub: "#9be28a", shard: "#f3f6ff", vessel: "#8fd0ff" };
 
 export function FindsScreen({ finds, map, zone }: { finds: Finds; map: MapState | undefined; zone: string | undefined }) {
-  const [{ hints }, change] = useSettings();
+  const { hints } = useSettings();
   const areas = leftByArea(finds, zone);
   const people = fromPeople(finds);
   const far = elsewhere(finds);

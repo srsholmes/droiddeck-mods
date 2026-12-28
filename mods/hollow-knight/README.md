@@ -1,30 +1,48 @@
-# Hollow Knight companion
+# Hollow Knight
 
 A DroidDeck bottom-screen companion for the Steam version (app 367520). Not for Silksong.
 
-**Status: 0.1.0 first ran on the Thor on 2026-12-28; 0.1.1 has not yet.** The mod loads, and the map, position, masks, soul, Geo and shade matched the game, at the same frame rate as without it. Picking up Geo, real charms, a bench save and long sessions are not tested yet.
+**Status: 0.1.0 ran on the Thor on 2026-12-28; 0.1.2 has not yet.** The mod loads, and the map, position, masks, soul, Geo and shade matched the game, at the same frame rate as without it. Picking up Geo, real charms, a bench save and long sessions are not tested yet.
 
 ## What it shows
 
 - **Map:** always open and following you, in the game's own drawings. Only what your own map shows. Masks, soul and Geo above it, your shade marked.
 - **Charms:** what you wear, your notches, what each charm you own does and whether it fits.
 - **Left to find:** completion, grubs, mask shards and vessel fragments per area you have been to. Places are named only after **Show me where**.
-- **More:** the switches (hints; follow only with Wayward Compass, the game's own rule) and how the connection is doing.
+- **Setup:** the switches (hints; follow only with Wayward Compass, the game's own rule) and how the connection is doing.
 
 It only reads. Saves, achievements and the game's own files are never changed.
 
+## Screenshots
+
+Pictures from the Thor to add: `docs/screenshots/map.png`, `docs/screenshots/charms.png`, `docs/screenshots/left-to-find.png`.
+
+## Needs
+
+- DroidDeck on a handheld with two screens, such as the AYN Thor.
+- The Steam version of the game. Built against 1.5.12620; on another version a part that cannot be read turns itself off and the rest goes on.
+
 ## Install
 
-1. Back up your saves: [docs/device-test.md](docs/device-test.md), step 1.
-2. Import `hollow-knight-<version>.ddcompanion` in DroidDeck and turn it on for Hollow Knight.
-3. Start the game. DroidDeck adds [BepInEx](https://github.com/BepInEx/BepInEx) 5.4.23.6, the mod loader. The first start takes longer.
-4. Load a save. The pictures are copied from your own game in the first moments of play.
+1. Back up your save: [docs/device-test.md](docs/device-test.md), step 1, says where it is.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- hollow-knight
+   ```
+
+   No terminal? Download [hollow-knight.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/hollow-knight.ddcompanion) on the handheld.
+
+3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Hollow Knight.
+4. Start the game and load a save. DroidDeck adds [BepInEx](https://github.com/BepInEx/BepInEx) 5.4.23.6, the mod loader, so the first start takes longer. The pictures are copied from your own game in the first moments of play.
+
+To update, do steps 2 and 3 again.
 
 ## Undo
 
 Turn the companion off in DroidDeck. That removes the mod and BepInEx. BepInEx may leave `BepInEx/config`, `BepInEx/cache` and `LogOutput.log`; they do nothing and can be deleted.
 
-## Build
+## Working on it
 
 `bun run check` and `bun run pack` here build the page and the package. After changing C# code, run `game-src/build.sh`; it needs a .NET SDK, BepInEx and your own copy of the game's `Managed` folder. A test fails if the DLL does not match its source.
 

@@ -1,7 +1,7 @@
 import { useLink, useTopic } from "../companion.ts";
-import { usePictures } from "../art.tsx";
-import { useSettings } from "../settings.tsx";
-import { Fleur } from "../ornaments.tsx";
+import { usePictures } from "../art/pictures.tsx";
+import { change, useSettings } from "../settings.ts";
+import { Fleur } from "../parts/ornaments.tsx";
 
 const PARTS: Record<string, string> = {
   knight: "Masks and Geo",
@@ -14,8 +14,8 @@ const PARTS: Record<string, string> = {
 const STATE = { ok: "working", waiting: "waiting", off: "off" } as const;
 
 /** Two switches, and how far the connection got: one look tells what broke. */
-export function MoreScreen() {
-  const [settings, change] = useSettings();
+export function SetupScreen() {
+  const settings = useSettings();
   const hello = useTopic("hello");
   const status = useTopic("status");
   const art = useTopic("art");
@@ -38,7 +38,7 @@ export function MoreScreen() {
       <Fleur className="mx-auto my-2 w-44" />
       <h2 className="font-display text-xl">Connection</h2>
       <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[17px]">
-        <Fact name="Game">{hello?.game ? `${hello.game}, ${link === "stale" ? "gone quiet" : "talking"}` : "nothing heard yet"}</Fact>
+        <Fact name="Game">{hello?.game ? `${hello.game}, ${link === "stale" ? "no signal" : "talking"}` : "nothing heard yet"}</Fact>
         <Fact name="Mod">{hello?.mod ?? "unknown"}</Fact>
         {Object.entries(PARTS).map(([key, name]) => {
           const state = status?.parts[key];

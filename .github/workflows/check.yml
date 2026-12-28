@@ -49,6 +49,25 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  hades-game-side:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: python3 -m venv "$RUNNER_TEMP/lua" && "$RUNNER_TEMP/lua/bin/pip" install lupa==2.9
+      # The thread checker cannot start with the runner's wider address randomisation.
+      - run: sudo sysctl -w vm.mmap_rnd_bits=28
+      - run: '"$RUNNER_TEMP/lua/bin/python" mods/hades/tests/run.py'
+  hades-launcher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends wine wine64 gcc-mingw-w64-x86-64
+      - run: python3 mods/hades/tests/launcher_test.py mods/hades
   hades2-plugin:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -62,7 +81,7 @@ jobs:
 
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [tests, companions, hades2-plugin]
+    needs: [tests, companions, hades-game-side, hades-launcher, hades2-plugin]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions: { contents: write }

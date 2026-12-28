@@ -11,7 +11,6 @@ const EXCEPTIONS: Record<string, { id?: string; holder?: string }> = {
 const AUTHOR = "Simon Holmes";
 
 const README = ["What it shows", "Needs", "Install", "Undo", "Working on it"];
-const DEVICE_TEST = ["1. Back up the save", "2. Install", "3. Check, in this order", "4. If something fails", "5. Turn it off"];
 /** Texts every package gets from the build, see page-libraries.txt. */
 const FROM_THE_BUILD = ["react-MIT.txt", "valibot-MIT.txt"];
 
@@ -49,7 +48,9 @@ export async function checkStandards(dir: string): Promise<string[]> {
     else if (!new RegExp(`Copyright \\(c\\) \\d{4} ${holder}\\s*$`, "m").test(licence)) problems.push(`LICENSE: no line "Copyright (c) <year> ${holder}"`);
   }
   await need("NOTICES.md", "it names others' work, and whose game this is");
-  await need("docs/plan.md", "what the companion does and why it is built this way");
+  const docs = existsSync(join(mod, "docs")) ? await readdir(join(mod, "docs")) : [];
+  for (const file of docs.filter((f) => f !== "screenshots" && !f.startsWith(".")))
+    problems.push(`docs/${file}: only docs/screenshots belongs here. Put plans, reviews and test lists in the pull request`);
   const licences = existsSync(join(mod, "licenses")) ? await readdir(join(mod, "licenses")) : [];
   for (const file of licences) {
     if (file === "NOTICES.md") problems.push("licenses/NOTICES.md: move it to the mod's root; the build ships that one");
@@ -65,8 +66,6 @@ export async function checkStandards(dir: string): Promise<string[]> {
     if (!/\*\*Status:/.test(readme.split(/^## /m)[0]!)) problems.push('README.md: no "**Status:" line before the first heading, saying what ran on the Thor');
     problems.push(...headings("README.md", readme, README));
   }
-  const test = await need("docs/device-test.md", "copy the headings from template/docs/device-test.md");
-  if (test !== undefined) problems.push(...headings("docs/device-test.md", test, DEVICE_TEST));
 
   for (const file of (await readdir(join(mod, "src"), { recursive: true })).filter((f) => SOURCE.test(f) && !TEST.test(f)).sort())
     problems.push(...sourceProblems(`src/${file}`, (await read(`src/${file}`)) ?? "", folder));

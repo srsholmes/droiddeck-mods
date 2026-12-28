@@ -1,8 +1,18 @@
+import { join } from "node:path";
+import { checkPort, checkVersion } from "@mods/cli/testing";
 import { expect, test } from "vitest";
 import { judgeDoors } from "../../../packages/hades/src/logic/doors.ts";
 import { Build } from "../../../packages/hades/src/logic/rules.ts";
 import rewards from "../tests/rewards.json";
 import { game } from "./game.ts";
+
+const mod = join(import.meta.dirname, "..");
+
+test("version and port are the same on both sides", () => {
+  checkVersion(mod, { file: "game/plugin/main.lua", pattern: /^local VERSION = "([^"]+)"/m });
+  checkVersion(mod, { file: "game/plugin/manifest.json", pattern: /"version_number": "([^"]+)"/ });
+  checkPort(mod, { file: "game/plugin/main.lua", pattern: /or (\d{5})\n/ });
+});
 
 const { art } = game;
 /** These always come with a god, whose symbol and name the page shows. */

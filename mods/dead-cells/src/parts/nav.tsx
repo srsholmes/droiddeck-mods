@@ -1,10 +1,9 @@
-export const TABS = ["Run", "Map", "Doors"] as const;
-export type Tab = (typeof TABS)[number];
+export type Tab = "Run" | "Map" | "Doors" | "Setup";
 
-export function Nav({ active, onChange }: { active: Tab; onChange: (tab: Tab) => void }) {
+export function Nav({ tabs, active, onChange }: { tabs: readonly Tab[]; active: Tab; onChange: (tab: Tab) => void }) {
   return (
     <nav className="flex w-16 flex-none flex-col bg-gradient-to-r from-transparent to-[#06040c] to-40%">
-      {TABS.map((tab) => (
+      {tabs.map((tab) => (
         <button
           key={tab}
           type="button"

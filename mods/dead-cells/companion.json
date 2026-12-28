@@ -4,7 +4,7 @@
   "name": "Dead Cells",
   "version": "0.1.6",
   "author": "Simon Holmes",
-  "description": "Your run at a glance: health, gear, stats, the timed doors ahead and a live map of the rooms you have explored. Steam achievements are off while it is on.",
+  "description": "Your run at a glance: health, gear, stats and a live map of the rooms you have explored. With Hints on, also the timed doors ahead. Steam achievements are off while it is on.",
   "games": [{ "steam": 588650 }],
   "page": "page/index.html",
   "link": { "listen": "tcp://127.0.0.1:27471", "framing": "lines", "token": true },

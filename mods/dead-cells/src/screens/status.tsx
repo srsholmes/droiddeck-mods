@@ -1,12 +1,13 @@
 import type { TopicData } from "@mods/kit";
+import { HintsSwitch } from "../parts/hints-switch.tsx";
 import type { protocol } from "../protocol.ts";
 
 type Topic<K extends keyof (typeof protocol)["topics"]> = TopicData<typeof protocol, K> | undefined;
 
 const STAGES = { starting: "Dead Cells is loading", menu: "Start or continue a run", run: "Reading your run…", stopped: "The companion has stopped" };
 
-/** Between runs, and the first thing to look at when something is wrong: how far each step got. */
-export function StatusScreen({ hello, status, art }: { hello: Topic<"hello">; status: Topic<"status">; art: Topic<"art"> }) {
+/** Between runs and as Setup during one, the first thing to look at when something is wrong: how far each step got. */
+export function StatusScreen({ setup, hello, status, art }: { setup?: boolean; hello: Topic<"hello">; status: Topic<"status">; art: Topic<"art"> }) {
   const stage = status?.stage ?? "starting";
   const steps: [string, string, boolean | undefined][] = [
     ["Mod", hello ? `connected, ${hello.exporter}` : "waiting", hello ? true : undefined],
@@ -24,8 +25,8 @@ export function StatusScreen({ hello, status, art }: { hello: Topic<"hello">; st
   ];
   if (status?.missing?.length) steps.push(["Without", `${status.missing.join(", ")}. This version of the game does not hand it out`, false]);
   return (
-    <main className="flex h-full flex-col justify-center gap-4 overflow-y-auto p-6">
-      <h1 className="outlined font-display text-4xl">{STAGES[stage]}</h1>
+    <main className="flex h-full min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-5">
+      <h1 className="outlined mt-auto font-display text-4xl">{setup ? "Setup" : STAGES[stage]}</h1>
       <ul className="space-y-1.5">
         {steps.map(([name, text, ok]) => (
           <li key={name} className="outlined flex gap-3 text-xl leading-6">
@@ -39,6 +40,9 @@ export function StatusScreen({ hello, status, art }: { hello: Topic<"hello">; st
       ) : (
         <p className="outlined text-lg text-muted">Steam achievements are off while this companion is on.</p>
       )}
+      <div className="mb-auto">
+        <HintsSwitch />
+      </div>
     </main>
   );
 }

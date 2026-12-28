@@ -9,11 +9,13 @@ import { DoorsScreen } from "./screens/doors.tsx";
 import { MapScreen } from "./screens/map.tsx";
 import { RunScreen } from "./screens/run.tsx";
 import { StatusScreen } from "./screens/status.tsx";
+import { useSettings } from "./settings.ts";
 
 /** Shades over the backdrop, one mood per tab, as in the mock-ups. */
 const SHADE: Record<Tab, string> = {
   Run: "linear-gradient(90deg,#12060ce8,#12060cb8 60%,#12060ce0)",
   Map: "linear-gradient(180deg,#0a0820d0,#0a082080 30%,#0a082080 72%,#0a0820e8)",
+  Setup: "linear-gradient(90deg,#0c0a08e8,#0c0a08a0)",
   Doors: "linear-gradient(90deg,#1c0a0ae0,#1c0a0aa0 48%,#1c0a0a60),linear-gradient(0deg,#1c0a0a 10%,transparent 60%)",
 };
 
@@ -44,6 +46,7 @@ function Companion() {
   const map = useTopic("map");
   const here = useTopic("here");
   const doors = useTopic("doors");
+  const { hints } = useSettings();
 
   if (!run?.active || status?.stage === "stopped") {
     return (
@@ -53,14 +56,16 @@ function Companion() {
       </div>
     );
   }
-  const plan = doors && planDoors(doors.doors, run.time);
+  // Every timed door is a hint: nothing tells whether the player has seen it.
+  const plan = hints && doors ? planDoors(doors.doors, run.time) : undefined;
   return (
     <div className="relative isolate flex h-full">
       <Backdrop id={run.backdrop} shade={SHADE[tab]} />
       {tab === "Run" && <RunScreen run={run} items={gear?.items} plan={plan} />}
-      {tab === "Map" && <MapScreen run={run} map={map} here={here} />}
+      {tab === "Map" && <MapScreen run={run} map={map} here={here} unexplored={hints} />}
       {tab === "Doors" && <DoorsScreen run={run} plan={plan} artFailed={art?.ready === false} />}
-      <Nav active={tab} onChange={setTab} />
+      {tab === "Setup" && <StatusScreen setup hello={hello} status={status} art={art} />}
+      <Nav tabs={hints ? ["Run", "Map", "Doors", "Setup"] : ["Run", "Map", "Setup"]} active={tab} onChange={setTab} />
     </div>
   );
 }

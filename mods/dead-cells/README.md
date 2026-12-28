@@ -1,10 +1,12 @@
 # Dead Cells
 
-Your run, a map that fills in as you explore, and the timed doors you can still make, on the bottom screen.
+Your run and a map that fills in as you explore, on the bottom screen. With hints on, also the timed doors you can still make.
 
-**Status: 0.1.3 ran on the Thor on 28 December 2026** with game version 35, at 60 fps. 0.1.6 has only been checked on a Mac, not on the Thor: it has new code for the link, keeps side areas apart from the main map, keeps the door list while you are in one, and closes doors at the second the game does. Not tried yet: a boss, death, curse, mutations, and sessions longer than a few minutes.
+**Status: 0.1.3 ran on the Thor on 28 December 2026** with game version 35, at 60 fps. 0.1.6 has only been checked on a Mac, not on the Thor: it has new code for the link, keeps side areas apart from the main map, keeps the door list while you are in one, and closes doors at the second the game does. The **Hints** switch has not run on the Thor either. Not tried yet: a boss, death, curse, mutations, and sessions longer than a few minutes.
 
 ## Screenshots
+
+Taken with **Hints** on.
 
 <img src="docs/screenshots/both-screens.jpg" alt="Dead Cells on both screens: the game above, the run with its gear below" width="480">
 
@@ -14,7 +16,13 @@ Your run, a map that fills in as you explore, and the timed doors you can still 
 ## What it shows
 
 - **Run**: health, stats, gear, gold, cells, flask and time.
-- **Map**: rooms appear as you enter them, with dashed ends where you have not been.
+- **Map**: rooms appear as you enter them.
+- **Setup**: how far the connection got, and the switch for hints.
+
+**Hints** are off until you turn them on in Setup. They add:
+
+- **Map**: dashed ends where you have not been.
+- **Run**: the time left for the next timed door.
 - **Doors**: how long each timed door still stays open. It names doors you have not found yet, because by then it can be too late.
 
 It only reads the game. It never changes a run or a save.

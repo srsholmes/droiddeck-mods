@@ -12,12 +12,17 @@ type LevelMap = TopicData<typeof protocol, "map">;
 type Room = LevelMap["rooms"][number];
 type Here = TopicData<typeof protocol, "here">;
 
-export function MapScreen({ run, map, here }: { run: Run; map: LevelMap | undefined; here: Here | undefined }) {
+/** `unexplored`: also mark the openings that lead to rooms the player has not been in. */
+export function MapScreen({ run, map, here, unexplored }: { run: Run; map: LevelMap | undefined; here: Here | undefined; unexplored: boolean }) {
   const exits = [...new Set(map?.rooms.map((r) => r.to).filter((to) => to !== undefined))];
   return (
     <main className="flex h-full min-w-0 flex-1 flex-col py-2 pl-3">
       <h1 className="outlined flex-none font-display text-3xl leading-9 portrait:text-2xl">{run.biome ?? "This level"}</h1>
-      {map?.rooms.length ? <Rooms map={map} here={here} /> : <p className="flex flex-1 items-center text-xl">Rooms appear here as you explore.</p>}
+      {map?.rooms.length ? (
+        <Rooms map={map} here={here} unexplored={unexplored} />
+      ) : (
+        <p className="flex flex-1 items-center text-xl">Rooms appear here as you explore.</p>
+      )}
       <footer className="flex flex-none items-center justify-between gap-3 pr-2">
         <p className="outlined min-w-0 truncate text-lg">{exits.length > 0 && `Exits: ${exits.join(", ")}`}</p>
         <Purse cells={run.cells} gold={run.gold} />
@@ -26,7 +31,7 @@ export function MapScreen({ run, map, here }: { run: Run; map: LevelMap | undefi
   );
 }
 
-function Rooms({ map, here }: { map: LevelMap; here: Here | undefined }) {
+function Rooms({ map, here, unexplored }: { map: LevelMap; here: Here | undefined; unexplored: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const box = useSize(ref);
   const [mode, setMode] = useState<"near" | "all">("near");
@@ -37,7 +42,7 @@ function Rooms({ map, here }: { map: LevelMap; here: Here | undefined }) {
       {view && box && (
         <svg width={box.width} height={box.height} className="absolute inset-0">
           {map.rooms.map((room) => (
-            <Openings key={room.id} room={room} view={view} />
+            <Openings key={room.id} room={room} view={view} unexplored={unexplored} />
           ))}
           {map.rooms.map((room) => (
             <RoomBox key={room.id} room={room} view={view} here={room.id === here?.room ? here : undefined} />
@@ -72,10 +77,11 @@ function rect(room: Room, view: View) {
 }
 
 /** Under the rooms: a bridge to an explored neighbour, a dashed stub towards an unexplored one. */
-function Openings({ room, view }: { room: Room; view: View }) {
+function Openings({ room, view, unexplored }: { room: Room; view: View; unexplored: boolean }) {
   const box = rect(room, view);
   const clamp = (value: number, from: number, size: number) => Math.min(from + size - 5, Math.max(from + 5, value));
   return room.links.map(([lx, ly, known], i) => {
+    if (!known && !unexplored) return null;
     const side = linkSide(room, lx, ly);
     const x = side === "left" ? box.x : side === "right" ? box.x + box.width : clamp(view.left + (room.x + lx + 0.5) * view.scale, box.x, box.width);
     const y = side === "up" ? box.y : side === "down" ? box.y + box.height : clamp(view.top + (room.y + ly + 0.5) * view.scale, box.y, box.height);

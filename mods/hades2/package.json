@@ -10,7 +10,7 @@
     "pack": "companion pack"
   },
   "dependencies": {
-    "@mods/hades": "workspace:*",
+    "@mods/hades-shared": "workspace:*",
     "@mods/kit": "workspace:*",
     "@mods/ui": "workspace:*",
     "react": "^19.0.0"

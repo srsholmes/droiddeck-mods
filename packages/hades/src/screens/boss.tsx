@@ -1,13 +1,15 @@
 import { fightView, guideRows, nextBoss } from "../logic/bosses.ts";
+import { words } from "../logic/words.ts";
 import { Backdrop, Figure } from "../parts/pictures.tsx";
 import type { Boss, BossState } from "../protocol.ts";
 import { useRunView } from "./context.ts";
 
 const number = (n: number) => n.toLocaleString("en-US");
-const percents = (marks: number[]) => {
-  const all = marks.map((m) => `${Math.round(m * 100)}%`);
-  return all.length > 1 ? `${all.slice(0, -1).join(", ")} and ${all.at(-1)}` : all[0];
-};
+const percents = (marks: number[]) =>
+  words(
+    marks.map((m) => `${Math.round(m * 100)}%`),
+    "and",
+  );
 
 /** Before the fight: what the boss does and when it changes. */
 export function NextBossScreen() {

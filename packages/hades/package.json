@@ -1,5 +1,5 @@
 {
-  "name": "@mods/hades",
+  "name": "@mods/hades-shared",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,9 @@
     "./painted.css": "./src/painted.css"
   },
   "dependencies": {
+    "@mods/art": "workspace:*",
     "@mods/kit": "workspace:*",
+    "@mods/ui": "workspace:*",
     "react": "^19.0.0"
   },
   "devDependencies": {

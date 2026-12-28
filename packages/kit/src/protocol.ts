@@ -31,7 +31,7 @@ export function defineProtocol<const T extends Schemas, const C extends Schemas 
 
 const envelope = v.object({ t: v.string(), v: v.number(), session: v.string(), seq: v.number() });
 
-export type Parsed = { ok: true; env: Envelope; data: unknown } | { ok: false; error: string; topic?: string };
+export type Parsed = { ok: true; env: Envelope; data: unknown } | { ok: false; error: string; topic?: string; otherVersion?: true };
 
 /** Checks one line from the game. "beat" needs only the envelope. */
 export function parseLine(protocol: Protocol, line: string): Parsed {
@@ -44,7 +44,7 @@ export function parseLine(protocol: Protocol, line: string): Parsed {
   const env = v.safeParse(envelope, raw);
   if (!env.success) return { ok: false, error: `bad envelope: ${describe(env.issues)}` };
   if (env.output.v !== protocol.version)
-    return { ok: false, error: `${env.output.t}: version ${env.output.v}, page expects ${protocol.version}`, topic: env.output.t };
+    return { ok: false, error: `${env.output.t}: version ${env.output.v}, page expects ${protocol.version}`, topic: env.output.t, otherVersion: true };
   if (env.output.t === "beat") return { ok: true, env: env.output, data: null };
   const schema = Object.hasOwn(protocol.topics, env.output.t) ? protocol.topics[env.output.t] : undefined;
   if (!schema) return { ok: false, error: `unknown topic "${env.output.t}"`, topic: env.output.t };

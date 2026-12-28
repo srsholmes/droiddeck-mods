@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import { hash, stampOf } from "./art.ts";
 import { layout, pick } from "./extract.ts";
 import { iconFile, readNames } from "./names.ts";
-import { lz4, readManifest, readPackage, type Sprite } from "./pkg.ts";
+import { readManifest, readPackage, type Sprite } from "./pkg.ts";
 import { whenReady } from "./worker.ts";
 
 // A tiny package built here: one 2x2 plain atlas with one sprite, packed as LZ4 literals.
@@ -46,12 +46,6 @@ test("a file that is not a package, or is cut short, is an error and not a pictu
   const wanted = new Map([["Atlas", readManifest(manifest)[0]!.subs]]);
   await expect(readPackage(reader(new Uint8Array(20), 20), wanted, () => {})).rejects.toThrow("LZ4");
   await expect(readPackage(reader(file.subarray(0, file.length - 9), 50), wanted, () => {})).rejects.toThrow("cut short");
-});
-
-test("lz4 repeats what it has already written", () => {
-  const out = new Uint8Array(9);
-  expect(lz4(Uint8Array.from([0x32, 97, 98, 99, 3, 0]), 6, out)).toBe(9);
-  expect(new TextDecoder().decode(out)).toBe("abcabcabc");
 });
 
 const sprite = (s: Partial<Sprite>): Sprite => ({ name: "a", x: 0, y: 0, w: 50, h: 50, left: 10, top: 20, ow: 100, oh: 100, sx: 1, sy: 1, mip: false, ...s });

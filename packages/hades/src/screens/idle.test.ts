@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import type { Hello } from "../protocol.ts";
+import { linkWords } from "@mods/ui";
 import { checks, headline } from "./idle.tsx";
 
 const game = { name: "Hades II", home: "the Crossroads" };
@@ -14,10 +15,12 @@ test("the list shows which link of the chain is missing", () => {
 });
 
 test("one sentence for every state without a run", () => {
-  const title = (k: Parameters<typeof headline>[1]) => headline(game, k).title;
+  const title = (k: Parameters<typeof headline>[1], otherVersion = false) => headline(game, k, linkWords(k.link, game.name, { otherVersion })).title;
   expect(title({ link: "waiting" })).toBe("Waiting for Hades II");
   expect(title({ link: "connected" })).toBe("The mod does not answer");
-  expect(title({ link: "port_busy", hello })).toBe("Another app is in the way");
+  expect(title({ link: "port_busy", hello })).toBe("Another companion is in the way");
+  expect(title({ link: "connected" }, true)).toBe("The companion was updated");
+  expect(title({ link: "connected", hello: { ...hello, state: "unsupported" } })).toBe("This game version isn't supported yet");
   expect(title({ link: "connected", hello: { ...hello, state: "stopped" } })).toBe("Live data stopped");
   expect(title({ link: "connected", hello, context: { where: "house", paused: false } })).toBe("Back at the Crossroads");
 });

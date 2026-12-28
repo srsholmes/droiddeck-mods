@@ -1,4 +1,4 @@
-import type { Game } from "@mods/hades";
+import type { Game } from "@mods/hades-shared";
 import { art } from "./art.ts";
 import { bosses } from "./data/bosses.ts";
 import combos from "./data/combos.json";

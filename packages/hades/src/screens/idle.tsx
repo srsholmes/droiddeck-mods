@@ -1,4 +1,5 @@
 import type { LinkState } from "@mods/kit";
+import { UNSUPPORTED, useLinkWords, type LinkWords } from "@mods/ui";
 import { useEffect, useState } from "react";
 import { Backdrop } from "../parts/pictures.tsx";
 import { useArt } from "../art/react.ts";
@@ -50,8 +51,12 @@ export function useArtLine(): string {
 /** Waiting, between runs, stopped: one sentence, and the state of the chain. */
 export function IdleScreen({ game, known }: { game: Game; known: Known }) {
   const art = useArtLine();
-  const { title, text } = headline(game, known);
   const { line: log, absent } = useModLog(game, known.hello === undefined);
+  const words = useLinkWords(known.link, game.name, {
+    start: "Start the game and load your save. The first start takes a few minutes.",
+    log: absent ? undefined : game.log, // without one there is nothing to look into, and the next line says so
+  });
+  const { title, text } = headline(game, known, words);
   const list = checks(known, art);
   // When nothing is wrong and nothing is awaited, the list has done its work.
   const fine = known.context?.where === "house" && known.hello?.state === "ok" && known.link === "connected" && list.every((c) => c.done);
@@ -76,13 +81,12 @@ export function IdleScreen({ game, known }: { game: Game; known: Known }) {
   );
 }
 
-export function headline(game: Pick<Game, "name" | "home">, { link, hello, context }: Known): { title: string; text: string } {
-  if (link === "port_busy") return { title: "Another app is in the way", text: `Close other companion apps, then restart ${game.name}` };
+export function headline(game: Pick<Game, "name" | "home">, { link, hello, context }: Known, words?: LinkWords): { title: string; text: string } {
+  if (words && words.kind !== "quiet") return words;
   if (hello?.state === "stopped") return { title: "Live data stopped", text: "Restart the game to try again. The game itself is fine" };
-  if (hello?.state === "unsupported") return { title: "This game version is not supported yet", text: "The game itself is fine" };
-  if (!hello && (link === "connected" || link === "stale"))
+  if (hello?.state === "unsupported") return UNSUPPORTED;
+  if (!hello)
     return { title: "The mod does not answer", text: "After a game update: turn the companion off, verify the game's files in Steam, turn it on again" };
-  if (!hello) return { title: `Waiting for ${game.name}`, text: "Start the game and load your save. The first start takes a few minutes" };
   if (context?.where === "house") return { title: `Back at ${game.home}`, text: "Your next run will show up here" };
   return { title: game.name, text: "Load your save and start a run" };
 }

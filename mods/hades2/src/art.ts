@@ -1,4 +1,4 @@
-import type { ArtPlan } from "@mods/hades";
+import type { ArtPlan } from "@mods/hades-shared";
 
 const PACKAGES = "Content/Packages/1080p";
 const GUI = String.raw`GUI\Screens`;

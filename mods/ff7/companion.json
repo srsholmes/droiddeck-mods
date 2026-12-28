@@ -4,7 +4,7 @@
   "name": "FINAL FANTASY VII",
   "version": "0.1.7",
   "author": "Simon Holmes",
-  "description": "The painted scene you stand in, with exits and things left to take, and what to use in a fight. Only for the game started through 7th Heaven.",
+  "description": "The painted scene you stand in with the exits you know, and your party in a fight. Hints, off by default, add things left to take, all exits, weaknesses and the best spell. Only for the game started through 7th Heaven.",
   "games": [{ "steam": 3837340 }],
   "page": "page/index.html",
   "link": { "listen": "tcp://127.0.0.1:27463", "framing": "lines", "token": true },

@@ -53,7 +53,16 @@ function Screen() {
     <div className="scene relative h-full">
       <div className={`h-full bg-[#060e114d] ${silent ? "[&_main]:opacity-40" : ""}`}>
         {battling ? (
-          <BattleScreen fight={fight} rail={rail} />
+          <div className="flex h-full flex-col">
+            <div className="min-h-0 flex-1">
+              <BattleScreen fight={fight} rail={rail} />
+            </div>
+            {!silent && (fight.quiet ?? 0) >= 90 && (
+              <p className="shrink-0 bg-[#0d1d21e6] py-1 text-center text-[16px] font-bold text-[#eadfbd]">
+                Nothing has moved for a while. This battle may be over
+              </p>
+            )}
+          </div>
         ) : (
           <div className="flex h-full portrait:flex-col">
             <div className="min-h-0 min-w-0 flex-1">
@@ -69,16 +78,7 @@ function Screen() {
           </div>
         )}
       </div>
-      {silent ? (
-        <Silence />
-      ) : (
-        battling &&
-        (fight.quiet ?? 0) >= 90 && (
-          <p className="absolute inset-x-0 bottom-0 z-20 bg-[#0d1d21e6] py-1 text-center text-[16px] font-bold text-[#eadfbd]">
-            Nothing has moved for a while. This battle may be over
-          </p>
-        )
-      )}
+      {silent && <Silence />}
     </div>
   );
 }

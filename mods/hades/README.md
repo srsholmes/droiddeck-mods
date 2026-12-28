@@ -39,7 +39,9 @@ DroidDeck with bottom-screen companions, and Hades from Steam (app 1145360), Win
 
 To update, do steps 2 and 3 again.
 
-First time: follow [docs/device-test.md](docs/device-test.md).
+## If something fails
+
+The waiting screen shows which step is missing. Open an issue with a picture of it and `HadesDS.log` from the game's folder. Without that file, Steam started the game without our launcher.
 
 ## Undo
 
@@ -76,4 +78,4 @@ python3 mods/hades/tests/launcher_test.py mods/hades          # the built HadesD
 
 The version is in `companion.json`, `Exporter.lua` and `launcher.c`; the install test checks that they and the built program agree. `bun run check` and `bun run pack` here build the page and the package.
 
-Licences: [NOTICES.md](NOTICES.md). Plan: [docs/plan.md](docs/plan.md).
+Licences: [NOTICES.md](NOTICES.md).

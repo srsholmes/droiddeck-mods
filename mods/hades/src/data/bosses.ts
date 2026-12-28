@@ -1,6 +1,6 @@
 import { untested, type BossGuide } from "@mods/hades-shared";
 
-/** The text follows docs/bosses.md, where each tip has its source. */
+/** Health and phases come from the game's scripts; the tips are our reading of them. */
 export const bosses: readonly BossGuide[] = [
   {
     id: "Harpy",

@@ -6,7 +6,8 @@ A second screen for FINAL FANTASY VII on the AYN Thor, in DroidDeck.
 
 ## Screenshots
 
-<img src="docs/screenshots/map.jpg" alt="Wall Market with Cloud, the exits and what is left to take" width="400">
+<img src="docs/screenshots/both-screens.jpg" alt="FINAL FANTASY VII on both screens: Wall Market above, its map with the exits below" width="480">
+
 <img src="docs/screenshots/fight.jpg" alt="A fight: the enemy, a tip, what to steal, and the party" width="400">
 
 ## What it shows

@@ -1,7 +1,8 @@
 // A made-up game in memory, with the classes and field names of the real one, so that reader.c runs on a Mac or Linux.
 // Prints one line per finished reading: <topic> <result> <missing name> <body>, then what was rejected.
 //   harness <situation>: play, menu, loading, scene, moved (into another area), revealed (all icons bought),
-//                        odd (values out of range), renamed (names this version lacks)
+//                        odd (values out of range), renamed (names this version lacks),
+//                        nostore, nogain, onestate (one name lacks: m_groupMap, m_gained, one icon's m_id)
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -49,6 +50,7 @@ CLASS(Sein, "x", UNITY, {"PlatformBehaviour", 0x20});
 CLASS(PlatformBehaviour, "x", UNITY, {"PlatformMovement", 0x28});
 CLASS(Movement, "x", UNITY, {"m_prevPosition", 0x90});
 CLASS(BoolState, "x", UNITY, {"m_id", 0x18}, {"Group", 0x28}, {"DefaultValue", 0x30});
+CLASS(OddState, "x", UNITY, {"Group", 0x28});
 CLASS(StateGroup, "x", UNITY, {"m_id", 0x18});
 CLASS(UberID, "x", {"m_id", 0x10});
 CLASS(ValueStore, "x", {"m_groupMap", 0x18});
@@ -171,6 +173,7 @@ static void *area(int number, int icons) {
     all[2] = icon(28, 5, -1, -1, 3);                          // well without a state
     all[3] = icon(17, 15, -1, 102, 4), set(all[3], 0x40, a);  // Spirit Light behind a condition
     all[4] = icon(24, 16, -1, 103, 5);                        // shard, bought on the map; not in the store
+    if (is("onestate")) set(*(void **)((char *)all[0] + 0x38), 0, &OddState); // of a kind we do not know
     for (int i = 5; i < icons; i++) all[i] = icon(0, (float)i, -4, 101, 100 + i);
     set(runtime, 0x18, list(icons, all, 8));
     return runtime;
@@ -239,7 +242,7 @@ static void build(void) {
     set(player, 0x30, descriptor), set(descriptor, 0x30, all);
     set(all, 0x18, bag), set(all, 0x20, shards), set(all, 0x38, info);
     void *slot[3];
-    for (int i = 0; i < 3; i++) slot[i] = make(&InventoryItem), num(slot[i], 0x10, (int[]){1002, 2010, 0}[i]);
+    for (int i = 0; i < 3; i++) slot[i] = make(&InventoryItem), num(slot[i], 0x10, (int[]){1002, is("odd") ? 123456 : 2010, 0}[i]);
     set(bag, 0x20, OBJECTS(slot[0], slot[1], slot[2]));
     num(bag, 0x30, 1250), num(bag, 0x34, is("odd") ? -7 : 6), num(bag, 0x38, 2);
     num(shards, 0x20, 4);
@@ -293,6 +296,7 @@ static void *class_named(void *i, const char *space, const char *name) {
 }
 static void *field_named(void *klass, const char *name) {
     if (is("renamed") && (!strcmp(name, "m_ore") || !strcmp(name, "IsSecret") || !strcmp(name, "m_prevPosition"))) return NULL;
+    if ((is("nostore") && !strcmp(name, "m_groupMap")) || (is("nogain") && !strcmp(name, "m_gained"))) return NULL;
     struct klass *k = klass;
     for (int i = 0; i < 16 && k->fields[i].name; i++)
         if (!strcmp(k->fields[i].name, name)) return &k->fields[i];

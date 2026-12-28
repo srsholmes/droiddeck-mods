@@ -2,7 +2,7 @@
   "format": 1,
   "id": "ori-wotw",
   "name": "Ori and the Will of the Wisps",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Simon Holmes",
   "description": "The game's own painted map, always open, with Ori on it and what is left to find nearby. Also your buttons, shards and quests.",
   "games": [{ "steam": 1057090 }],

@@ -204,6 +204,14 @@ static void *static_object(struct holder *h, const char *name, struct slot *slot
         static_object(&(holder), (name), &slot_);   \
     })
 
+// For values that say nothing on their own when a name is missing, because "no" is an answer too: whether every name
+// asked for since `before = missing, missing = NULL` was there.
+static int all_there(const char *before) {
+    if (missing) return 0;
+    missing = before;
+    return 1;
+}
+
 // Unity objects outlive their destruction as an empty shell without its native half.
 static void *alive(void *object) { return object && PTR(object, "m_CachedPtr") ? object : NULL; }
 
@@ -434,9 +442,9 @@ static int same_guid(void *a, void *b) {
 enum { TAKEN = 1, SECRET = 2, REVEALED = 4, HAS_STATE = 8, HAS_CONDITION = 16 };
 static enum result read_icons(int first, struct text *out) {
     static struct cached places[ICON_MAX], all_place;
-    static int next, of, everything;
+    static int next, of, everything, readable, unreadable;
     if (first) {
-        next = 0;
+        next = readable = unreadable = 0;
         of = area_id;
         put(out, "\"area\":%d,\"list\":[", area_id);
     } else if (of != area_id) return READ_LATER;
@@ -449,7 +457,9 @@ static enum result read_icons(int first, struct text *out) {
     }
     if (first) {
         void *state = PTR(world, "AllMapIconsRevealed");
-        everything = state && is_set(state, &all_place);
+        const char *before = missing;
+        missing = NULL;
+        everything = state && is_set(state, &all_place) && all_there(before);
     }
     struct items revealed = set_of(PTR(world, "m_revealedIcons"));
     for (int end = next + ICONS_PER_SLICE; next < end && next < icons.count; next++) {
@@ -459,7 +469,14 @@ static enum result read_icons(int first, struct text *out) {
         if (!at || !on_map(at[0], at[1]) || !sane("icons: kind", kind, 0, 255)) continue;
         void *state = PTR(icon, "IsCollectedState"), *guid = PTR(icon, "Guid");
         int flags = 0;
-        if (state) flags |= HAS_STATE | (is_set(state, &places[next]) ? TAKEN : 0);
+        if (state) {
+            const char *before = missing;
+            missing = NULL;
+            int taken = is_set(state, &places[next]);
+            // Not readable counts as neither found nor still to be found, and stays hidden.
+            if (all_there(before)) flags |= HAS_STATE | (taken ? TAKEN : 0), readable++;
+            else flags |= HAS_CONDITION, unreadable++;
+        }
         // Not readable counts as secret: rather too little on the page than something the player has not found.
         char *secret = MEMBER(icon, "IsSecret"), *condition = MEMBER(icon, "Condition");
         if (!secret || *secret) flags |= SECRET;
@@ -473,6 +490,7 @@ static enum result read_icons(int first, struct text *out) {
         put(out, "%s[%d,%d,%d,%d]", out->s[out->n - 1] == '[' ? "" : ",", kind, (int)lroundf(at[0]), (int)lroundf(at[1]), flags);
     }
     if (next < icons.count) return READ_MORE;
+    if (unreadable && !readable) return READ_LATER; // the page would say that nothing is left
     put(out, "]");
     return READ_OK;
 }
@@ -489,18 +507,21 @@ static enum result read_ori(struct text *out) {
     put_number(out, "keys", "ori: keystones", INT(bag, "m_keystones"), 100);
     if (PTR(bag, "m_bindings")) {
         struct items bindings = list_of(PTR(bag, "m_bindings"));
-        put(out, "%s\"buttons\":[", out->n ? "," : "");
-        for (int i = 0; i < 3; i++) { // X, Y, B
-            int32_t type = i < bindings.count ? INT(object_at(bindings, i), "m_type") : NONE;
-            put(out, "%s%d", i ? "," : "", sane("ori: ability on a button", type, 0, 9999) ? type : 0);
+        int32_t on[3] = {0}; // X, Y, B. 0 is the game's own number for nothing
+        int known = 1;
+        for (int i = 0; i < 3 && i < bindings.count; i++) {
+            void *binding = object_at(bindings, i);
+            if (binding) known &= sane("ori: ability on a button", on[i] = INT(binding, "m_type"), 0, 9999);
         }
-        put(out, "]");
+        if (known) put(out, "%s\"buttons\":[%d,%d,%d]", out->n ? "," : "", on[0], on[1], on[2]);
     }
     if (!shards) return READ_OK;
     put_number(out, "slots", "ori: shard slots", INT(shards, "m_shardSlotCount"), 20);
     struct items list = list_of(PTR(shards, "m_shardsList"));
     struct { int32_t at, type, level; } worn[20];
     int count = 0;
+    const char *before = missing;
+    missing = NULL;
     for (int i = 0; i < list.count && i < 100 && count < 20; i++) {
         void *shard = object_at(list, i);
         int32_t at = INT(shard, "m_index"), type = BYTE(shard, "m_type"), level = INT(shard, "m_level");
@@ -510,6 +531,7 @@ static enum result read_ori(struct text *out) {
         for (; to && worn[to - 1].at > at; to--) worn[to] = worn[to - 1];
         worn[to].at = at, worn[to].type = type, worn[to].level = level + 1;
     }
+    if (!all_there(before)) return READ_OK; // "none worn" would be a guess
     put(out, "%s\"shards\":[", out->n ? "," : "");
     for (int i = 0; i < count; i++) put(out, "%s[%d,%d]", i ? "," : "", worn[i].type, worn[i].level);
     put(out, "]");
@@ -536,6 +558,8 @@ static enum result read_quests(int first, struct text *out) {
     }
     struct items running = table_of(table), all = list_of(PTR(controller, "Quests"));
     void *followed = PTR(controller, "m_activeQuest");
+    // Without the store no quest looks under way, and an empty list would say there is none.
+    if (!PTR(STATIC(States, "m_currentStateValueStore"), "m_groupMap")) return READ_LATER;
     for (int end = next + QUESTS_PER_SLICE; next < end && next < running.count; next++) {
         char *entry = running.data + next * ENTRY;
         void *quest = used(entry) ? *(void **)VALUE(entry) : NULL;

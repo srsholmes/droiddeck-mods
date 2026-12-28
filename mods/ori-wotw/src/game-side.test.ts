@@ -1,23 +1,37 @@
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { checkBuilt, checkVersion } from "@mods/cli/testing";
 import { parseLine } from "@mods/kit";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { decodeRows, readPack } from "./art/pack.ts";
+import { gaveUp } from "./logic/words.ts";
 import { protocol } from "./protocol.ts";
 
 /** Runs the real reader.c and pictures.c against the made-up game in game-src/test/. */
 const source = join(import.meta.dirname, "../game-src");
 let dir: string;
 const compile = (out: string, ...files: string[]) =>
-  execFileSync("cc", ["-std=gnu11", "-D_GNU_SOURCE", "-O1", "-w", "-o", join(dir, out), ...files.map((f) => join(source, f)), "-lm"]);
+  execFileSync("cc", [
+    "-std=gnu11",
+    "-D_GNU_SOURCE",
+    "-O1",
+    "-w",
+    "-I",
+    join(source, "test/windows"),
+    "-o",
+    join(dir, out),
+    ...files.map((f) => join(source, f)),
+    "-lm",
+    "-lpthread",
+  ]);
 
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), "ori-wotw-"));
   compile("harness", "test/harness.c", "reader.c");
   compile("pictures", "test/pictures.c", "pictures.c");
+  compile("main-harness", "test/main-harness.c");
 }, 60_000);
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -110,11 +124,12 @@ describe("reader.c speaks the protocol", () => {
     const { last, rejected } = play("odd");
     expect(last.place).toEqual({ doing: "play" });
     expect(last.ori).not.toHaveProperty("ore");
+    expect(last.ori).not.toHaveProperty("buttons"); // one that cannot be right: "nothing on it" would be a guess
     expect(last.ori.shards).toEqual([
       [8, 2],
       [39, 1],
     ]);
-    expect(rejected.sort()).toEqual(["ori: a shard's level", "ori: ore", "place: area", "place: position"]);
+    expect(rejected.sort()).toEqual(["ori: a shard's level", "ori: ability on a button", "ori: ore", "place: area", "place: position"]);
   });
 
   test("names this version does not have cost only their own detail, and unreadable secrets count as secret", () => {
@@ -123,6 +138,26 @@ describe("reader.c speaks the protocol", () => {
     expect(last.place).toEqual({ doing: "play", area: 1 });
     expect(last.ori).not.toHaveProperty("ore");
     expect(last.icons.list.every((i: number[]) => i[3]! & 2)).toBe(true);
+  });
+
+  test("without the game's store nothing is called still to be found, and no quest list is called empty", () => {
+    const { last, missing } = play("nostore");
+    expect(last).not.toHaveProperty("icons");
+    expect(last).not.toHaveProperty("quests");
+    expect(missing).toEqual(["icons: m_groupMap", "quests: m_groupMap"]);
+    expect(last.place.area).toBe(1);
+  });
+
+  test("one icon with a state of another kind is neither found nor missing; the others stay", () => {
+    const { list } = play("onestate").last.icons;
+    expect(list[0]).toEqual([33, 3, -2, 16]);
+    expect(list[1]).toEqual([29, 12, -3, 8 + 2]);
+  });
+
+  test("shards that cannot be told apart are not called none", () => {
+    const { last } = play("nogain");
+    expect(last.ori).not.toHaveProperty("shards");
+    expect(last.ori).toMatchObject({ light: 1250, slots: 4 });
   });
 });
 
@@ -178,13 +213,40 @@ describe("pictures.c", () => {
   });
 });
 
-test("game/version.dll was built from these sources and has the package's version", () => {
-  const hash = createHash("sha256");
-  for (const file of ["main.c", "reader.c", "reader.h", "pictures.c", "pictures.h", "picture-list.h", "version.def"])
-    hash.update(readFileSync(join(source, file)));
-  const dll = readFileSync(join(source, "../game/version.dll"));
-  const { version } = JSON.parse(readFileSync(join(source, "../companion.json"), "utf8"));
-  expect(dll.includes(hash.digest("hex"))).toBe(true);
-  expect(dll.includes(`ori-wotw-companion ${version}`)).toBe(true);
-  expect(existsSync(join(source, "../game/ori-wotw-companion.log"))).toBe(true);
+/** main.c with a reader that crashes from the 5th look on: the newest message of each topic, and how it ended. */
+function crash(what: string) {
+  const out: Record<string, any> = {};
+  let end = { rounds: 0, beats: true };
+  for (const line of execFileSync(join(dir, "main-harness"), [what, "4"], { encoding: "utf8" }).trimEnd().split("\n")) {
+    if (line.startsWith('{"rounds"')) {
+      end = JSON.parse(line);
+      continue;
+    }
+    const parsed = parseLine(protocol, line);
+    if (!parsed.ok) throw new Error(`${line}: ${parsed.error}`);
+    out[JSON.parse(line).t] = (parsed as { data: unknown }).data;
+  }
+  return { ...out, end } as Record<string, any>;
+}
+
+describe("main.c when reading keeps failing", () => {
+  test("nothing breaks: everything goes on, also a topic that comes in pieces", () => {
+    const now = crash("nothing");
+    expect(now).toMatchObject({ hello: { off: [] }, place: { x: 59 }, icons: { list: [] }, end: { rounds: 60, beats: true } });
+  });
+
+  test("one topic: the page is told in the words it looks for, the rest goes on", () => {
+    const now = crash("icons");
+    expect(gaveUp(now.hello, "icons")).toBe(true);
+    expect(now).toMatchObject({ place: { x: 59 }, end: { beats: true } });
+  });
+
+  test("where Ori is, or all of it: nothing more is sent, so the page says how old it is", () => {
+    for (const what of ["place", "stage"]) expect(crash(what).end).toEqual({ rounds: 8, beats: false });
+  });
 });
+
+const mod = join(import.meta.dirname, "..");
+test("game/version.dll was built from these sources: run game-src/build.sh after changing them", () =>
+  checkBuilt(mod, { folders: ["game-src"], only: /game-src\/[^/]+\.(c|h|def)$/ }));
+test("the version is the same on both sides", () => checkVersion(mod, { file: "game-src/main.c", pattern: /#define VERSION "([^"]+)"/ }));

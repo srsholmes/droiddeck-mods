@@ -73,6 +73,10 @@ const REWARDS: Record<string, { title?: string; text?: string } | undefined> = {
   GiftDropRunProgress: { text: "A gift for a friend, and a boon level" },
   SuperGiftDrop: { text: "A gift for a close friend" },
 };
+/** The number on the door, without what it counts to. */
+const COUNTDOWN: Record<string, { title: string; text: string } | undefined> = Object.fromEntries(
+  [0, 1, 2, 3, 4, 5, 6].map((n) => [`ClockworkCountdown${n}`, { title: "Clock", text: String(n) }]),
+);
 /** For a door that shows no reward. */
 const ABOUT_KIND: Record<string, string | undefined> = {
   story: "They may have something for you",
@@ -111,13 +115,20 @@ function godScore(build: Build, goal: Goal | undefined, god: string): { score: n
   return { score: 0, tone: "plain" };
 }
 
-function judge(build: Build, goal: Goal | undefined, exit: Exit): DoorVerdict {
+function judge(build: Build, goal: Goal | undefined, exit: Exit, hints: boolean): DoorVerdict {
   const plain = { id: exit.id, tone: "plain" as Tone, best: false, score: 0 };
   if (exit.hidden) return { ...plain, title: "Unknown" };
   const kind = exit.kind ? KINDS[exit.kind] : undefined;
   const rewards = [exit, ...exit.also].filter((r) => r.god ?? r.reward ?? r.name);
   const titles = rewards.map((r) => (r.god ? build.godName(r.god) : ((r.reward ? REWARDS[r.reward]?.title : undefined) ?? r.name ?? "Reward")));
   const title = titles.length ? words([...new Set(titles)], "and") : (kind ?? "Reward");
+  if (!hints)
+    return {
+      ...plain,
+      god: rewards.find((r) => r.god)?.god,
+      title: COUNTDOWN[exit.reward ?? ""]?.title ?? title,
+      text: COUNTDOWN[exit.reward ?? ""]?.text ?? (kind !== title ? kind : undefined),
+    };
   const judged = rewards.flatMap((r) => (r.god ? [{ god: r.god, ...godScore(build, goal, r.god) }] : [])).sort((a, b) => b.score - a.score);
   const top = judged[0];
   // With several rewards on one door, a word about one of them would seem to be about all.
@@ -138,9 +149,9 @@ const WAYS = new Set(["exit", "back", "city", "side"]);
 /** Whether a door says anything to choose by. A question mark and a plain way on do not. */
 export const isChoice = (e: Exit): boolean => !e.hidden && !(WAYS.has(e.kind ?? "") && (e.god ?? e.reward ?? e.name) === undefined && e.also.length === 0);
 
-/** One verdict per door, in the order they were sent. */
-export function judgeDoors(build: Build, goal: Goal | undefined, doors: Doors): DoorVerdict[] {
-  const all = doors.exits.map((e) => judge(build, goal, e));
+/** One verdict per door, in the order they were sent. Without `hints` only what is on the door: no reason, no rank, no pick. */
+export function judgeDoors(build: Build, goal: Goal | undefined, doors: Doors, hints = true): DoorVerdict[] {
+  const all = doors.exits.map((e) => judge(build, goal, e, hints));
   const top = Math.max(0, ...all.map((d) => d.score));
   // Marked only when it moves the combo on, and only when no other door does as much.
   const winner = all.length > 1 && top >= 60 && all.filter((d) => d.score === top).length === 1 ? all.findIndex((d) => d.score === top) : -1;

@@ -1,6 +1,7 @@
 import type { LinkState } from "@mods/kit";
 import { UNSUPPORTED, useLinkWords, type LinkWords } from "@mods/ui";
 import { useEffect, useState } from "react";
+import { HintsSwitch } from "../parts/hints-switch.tsx";
 import { Backdrop } from "../parts/pictures.tsx";
 import { useArt } from "../art/react.ts";
 import type { Game } from "../game.ts";
@@ -72,19 +73,26 @@ export function IdleScreen({ game, known }: { game: Game; known: Known }) {
         <h1 className="!text-[36px] !leading-[44px]">{title}</h1>
         <p className="pb-4 text-[22px] font-bold leading-7">{text}</p>
         {absent && <p className="text-[19px] font-bold leading-6">The mod has left no log, so it has not started. {game.noLog}</p>}
-        <ul className={`mt-auto space-y-1 ${fine ? "hidden" : ""}`}>
-          {list.map((c) => (
-            <li key={c.text} className={`flex gap-2 break-words text-lg font-bold leading-6 ${c.done ? "text-ink" : "text-muted"}`}>
-              <span className={`w-5 shrink-0 text-center ${c.done ? "text-good" : ""}`}>{c.done ? "✓" : "…"}</span>
-              <span className="min-w-0">{c.text}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-auto space-y-3">
+          {!fine && <CheckList list={list} />}
+          {known.hello && <HintsSwitch />}
+        </div>
         {log && <p className="break-words pt-2 text-base font-medium leading-5 text-muted">Last line of the mod's log: {log}</p>}
       </main>
     </>
   );
 }
+
+export const CheckList = ({ list }: { list: Check[] }) => (
+  <ul className="space-y-1">
+    {list.map((c) => (
+      <li key={c.text} className={`flex gap-2 break-words text-lg font-bold leading-6 ${c.done ? "text-ink" : "text-muted"}`}>
+        <span className={`w-5 shrink-0 text-center ${c.done ? "text-good" : ""}`}>{c.done ? "✓" : "…"}</span>
+        <span className="min-w-0">{c.text}</span>
+      </li>
+    ))}
+  </ul>
+);
 
 export function headline(game: Pick<Game, "name" | "home">, { link, hello, context }: Known, words?: LinkWords): { title: string; text: string } {
   if (words && words.kind !== "quiet") return words;

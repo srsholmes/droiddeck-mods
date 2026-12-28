@@ -336,3 +336,24 @@ test("many doors: the useful ones first, then other gods, otherwise as they were
   const sorted = mostUsefulFirst(judgeDoors(b, chooseGoal(game, b), { exits }).map((verdict) => ({ verdict })));
   expect(sorted.map((d) => d.verdict.id)).toEqual(["zeus", "hera", "gold", "hidden"]);
 });
+
+test("without hints a door says what is on it and an offer what the game says of it", () => {
+  const b = build(["ZeusAttack"], { weapon: "Staff" });
+  const goal = chooseGoal(game, b);
+  const door = (e: Partial<Exit>): Exit => ({ id: "1", hidden: false, elite: false, also: [], ...e });
+  const exits = [door({ god: "Poseidon", reward: "Boon" }), door({ reward: "MaxHealthDrop", kind: "miniboss" }), door({ reward: "ClockworkCountdown2" })];
+  expect(judgeDoors(b, goal, { exits })[0]).toMatchObject({ best: true, tone: "good" });
+  expect(judgeDoors(b, goal, { exits }, false).map((d) => [d.title, d.text, d.best])).toEqual([
+    ["Poseidon", undefined, false],
+    ["Max health", "Tough fight", false],
+    ["Clock", "2", false],
+  ]);
+  const option = (o: Partial<Option>): Option => ({ id: "WaveCast", blocked: false, ...o });
+  const says = (kind: string, ...options: Option[]) => judgeOffer(game, b, goal, { open: true, kind, options }, false).map((v) => [v.text, v.best]);
+  expect(says("boon", option({}), option({ id: "WaveAttack", replaces: "ZeusAttack" }))).toEqual([
+    ["", false],
+    ["Replaces Zeus Attack", false],
+  ]);
+  expect(says("pom", option({ oldLevel: 1, level: 2 }))).toEqual([["Level 1 to 2", false]]);
+  expect(says("chaos", option({ curseText: "No gold" }))).toEqual([["First: No gold", false]]);
+});

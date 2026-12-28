@@ -52,3 +52,17 @@ test("doors that say nothing leave the run on the page", () => {
   expect(view(door({ kind: "shop" }))).toBe("doors");
   expect(view(door({ kind: "boss" }))).toBe("nextBoss");
 });
+
+test("without hints a boss is not announced, only shown while it is fought; the switch answers at once", () => {
+  const p = new ViewPicker();
+  const boss = { ...base, doors: { exits: [{ ...doors.exits[0]!, kind: "boss" }] } };
+  expect(p.update(boss, 0, false)).toBe("run");
+  p.tap("setup");
+  expect(p.update(boss, 1, false)).toBe("setup");
+  p.update(boss, 2, true);
+  p.tap("now");
+  expect(p.update(boss, 3, true)).toBe("nextBoss");
+  const fight = { ...base, boss: { list: [{ id: "x", frac: 1, marks: [], immune: false }] } };
+  expect(p.update(fight, 4, false)).toBe("fight");
+  expect(p.tab(fight)).toBe("now");
+});

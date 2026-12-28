@@ -7,9 +7,9 @@ import { useArt } from "../art/react.ts";
 import { Boon } from "./boon.tsx";
 import { useRunView } from "./context.ts";
 
-/** Between fights and doors: what to look for, what fills each slot, and how you are doing. */
+/** Between fights and doors: what to look for, what fills each slot, and how you are doing. Without hints the weapon stands where the goal would. */
 export function RunScreen() {
-  const { game, build, goal } = useRunView();
+  const { game, build, goal, hints } = useRunView();
   const run = build.run;
   const gods = goal ? goal.gods.map((g) => build.godName(g)) : [];
   const slots = goal && !goal.met ? goal.slots.map((s) => slotName(game, s)).filter((s): s is string => s !== undefined) : [];
@@ -17,7 +17,7 @@ export function RunScreen() {
     <>
       <Backdrop view="run" biome={run.biome} />
       <Figure
-        who={goal?.gods.find((g) => build.run.gods.includes(g)) ?? goal?.gods[0]}
+        who={hints ? (goal?.gods.find((g) => run.gods.includes(g)) ?? goal?.gods[0]) : run.gods.at(-1)}
         x={80}
         y={24}
         height={104}
@@ -37,7 +37,7 @@ export function RunScreen() {
         ) : (
           <section className="py-4">
             <h2>{run.weaponName ?? "A new run"}</h2>
-            <p className="text-[22px] font-extrabold leading-7">Take a boon to see what it opens</p>
+            <p className="text-[22px] font-extrabold leading-7">{hints ? "Take a boon to see what it opens" : run.aspectName}</p>
           </section>
         )}
         <Slots />
@@ -47,7 +47,7 @@ export function RunScreen() {
   );
 }
 
-function Slots() {
+export function Slots() {
   const { game, build } = useRunView();
   const art = useArt();
   return (
@@ -79,7 +79,7 @@ function Slots() {
 /** What stands beside the Death Defiance icon: "x3", nothing for the last one, and undefined, so no icon either, when none is left. */
 export const besideLife = (lives: number | undefined): string | undefined => (lives ? (lives > 1 ? `x${lives}` : "") : undefined);
 
-function Vitals({ run }: { run: Run }) {
+export function Vitals({ run }: { run: Run }) {
   const art = useArt();
   const lives = besideLife(run.lives);
   return (

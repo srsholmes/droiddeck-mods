@@ -26,8 +26,6 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 | `mods/dead-cells` | Dead Cells | run and gear, a map that fills in, timed doors | yes, 60 fps (0.1.3) |
 <!-- prettier-ignore-end -->
 
-Each has `docs/device-test.md` with how to install, check and undo it.
-
 ## Working here
 
 **Stack:** Bun workspaces, TypeScript, React 19, Tailwind 3, vitest. (Tailwind 4 needs Chromium 111 or newer; DroidDeck pages must run on 109.)

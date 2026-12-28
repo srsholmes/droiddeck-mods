@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { parseLine } from "@mods/kit";
 import { archive } from "../game-src/test/archive.ts";
-import { Memory } from "../game-src/test/memory.ts";
+import { GAME, Memory } from "../game-src/test/memory.ts";
 import { readPack } from "./logic/pack.ts";
 import { protocol } from "./protocol.ts";
 
@@ -22,7 +22,7 @@ beforeAll(() => {
 afterAll(() => rmSync(shared, { recursive: true, force: true }));
 
 /** A helper of its own for every test, so they run side by side. */
-async function start(onTestFinished: (fn: () => void) => void, { slowMs = 0, refuse = false } = {}) {
+async function start(onTestFinished: (fn: () => void) => void, { slowMs = 0, refuse = false, token = "secret" } = {}) {
   const work = mkdtempSync(join(shared, "game-"));
   const memory = join(work, "memory");
   let socket: Socket | undefined;
@@ -63,7 +63,7 @@ async function start(onTestFinished: (fn: () => void) => void, { slowMs = 0, ref
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   const port = (server.address() as { port: number }).port;
   const child = spawn(helper, [memory, work, join(work, "cache"), String(port)], {
-    env: { DROIDDECK_COMPANION_TOKEN: "secret", FFX_SLOW_MS: String(slowMs) },
+    env: { DROIDDECK_COMPANION_TOKEN: token, FFX_SLOW_MS: String(slowMs) },
     stdio: ["ignore", "ignore", "pipe"],
   });
   child.stderr.on("data", (d) => (log += d));
@@ -104,12 +104,15 @@ test.concurrent(
 );
 
 test.concurrent(
-  "does not read a version it does not know",
+  "does not read a version it does not know, also when only its size differs",
   async ({ onTestFinished }) => {
     const { newest, run } = await start(onTestFinished);
-    run(new Memory(0x12345678));
+    const m = new Memory({ ...GAME, size: GAME.size + 0x1000 });
+    m.field(241, "Macalania Woods", PARTY);
+    run(m);
     await until(() => expect(newest("scene")).toEqual({ at: "unsupported" }));
     expect(newest("steps")).toMatchObject({ attached: "ok", build: "failed", save: "waiting", battle: "waiting", map: "waiting" });
+    for (const topic of ["party", "map", "battle"]) expect(newest(topic)).toBeUndefined();
   },
   10_000,
 );
@@ -471,4 +474,116 @@ test.concurrent(
     expect(newest("scene").area).toBe("Ship");
   },
   15_000,
+);
+
+test.concurrent(
+  "a fight from its first blow to the way on: the fallen have no health, then the map is back",
+  async ({ onTestFinished }) => {
+    const { newest, run, log } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    m.map(false);
+    run(m);
+    await until(() => expect(newest("map")).toMatchObject({ ready: true }));
+    const tidus = [{ slot: 0, hp: 400, maxHp: 520 }];
+    m.battle(tidus, [...imp(100), { slot: 1, name: "Condor", hp: 95, maxHp: 95 }], [0, 20, 21]);
+    run(m);
+    await until(() => expect(newest("battle")?.enemies).toHaveLength(2));
+    m.battle(tidus, [...imp(0), { slot: 1, name: "Condor", hp: 95, maxHp: 95 }], [21, 0]);
+    run(m);
+    await until(() => expect(newest("battle").enemies.map((e: { hp: number }) => e.hp)).toEqual([0, 95]));
+    expect(newest("battle").turns).toEqual([
+      { side: "enemy", slot: 1 },
+      { side: "party", slot: 0 },
+    ]);
+    m.battleOver();
+    run(m);
+    await until(() => expect(newest("scene").at).toBe("field"));
+    await until(() => expect(newest("battle")).toEqual({ active: false })); // a topic goes out twice a second at most
+    expect(newest("map")).toMatchObject({ ready: true, room: 241 });
+    m.battle(tidus, imp(70), [0, 20]); // the next fight is not taken for this one
+    run(m);
+    await until(() => expect(newest("battle")).toMatchObject({ active: true, enemies: [{ name: "Imp", hp: 70 }] }));
+    expect(log().match(/enemy 0/g)).toHaveLength(2);
+  },
+  20_000,
+);
+
+test.concurrent(
+  "an aeon takes the place of the three, and they come back after it",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    const three = [0, 5, 1].map((slot) => ({ slot, hp: 300, maxHp: 400 }));
+    m.battle(three, imp(100), [1, 0, 5, 20]);
+    run(m);
+    await until(() => expect(newest("battle")?.party.map((p: { slot: number }) => p.slot)).toEqual([0, 1, 5]));
+    m.battle([{ slot: 9, name: "Ifrit", hp: 3000, maxHp: 3400, mp: 55 }], imp(100), [9, 20, 9]);
+    run(m);
+    await until(() => expect(newest("battle").party).toEqual([{ slot: 9, name: "Ifrit", hp: 3000, maxHp: 3400, mp: 55, status: [] }]));
+    expect(newest("battle").turns[0]).toEqual({ side: "party", slot: 9 });
+    expect(newest("party").members.map((p: { slot: number }) => p.slot)).toEqual([0, 5]); // who could cast is not the aeon's
+    m.battle(three, imp(60), [0, 20]);
+    run(m);
+    await until(() => expect(newest("battle").party).toHaveLength(3));
+  },
+  20_000,
+);
+
+test.concurrent(
+  "a full party of seven, three in front, against eight; someone swapped in; at most twelve turns",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    const names = ["Tidus", "Yuna", "Auron", "Kimahri", "Wakka", "Lulu", "Rikku"];
+    const order = [0, 5, 2, 1, 4, 3, 6];
+    m.field(
+      241,
+      "Macalania Woods",
+      order.map((slot) => ({ slot, name: names[slot]!, hp: 100 + slot, mp: 10 })),
+    );
+    const front = (...slots: number[]) => slots.map((slot) => ({ slot, hp: 100 + slot, maxHp: 500 }));
+    const eight = Array.from({ length: 8 }, (_, slot) => ({ slot, name: "Imp", hp: 10 + slot, maxHp: 100 }));
+    const turns = [0, 5, 2, 20, 21, 22, 23, 24, 25, 26, 27, 0, 5, 2, 20];
+    m.battle(front(0, 5, 2), eight, turns);
+    run(m);
+    await until(() => expect(newest("battle")?.enemies.map((e: { hp: number }) => e.hp)).toEqual([10, 11, 12, 13, 14, 15, 16, 17]));
+    expect(newest("battle").turns).toHaveLength(12);
+    const members = newest("party").members as { slot: number; name: string; front: boolean }[];
+    expect(members.map((p) => p.name)).toEqual(order.map((slot) => names[slot]));
+    expect(members.filter((p) => p.front).map((p) => p.slot)).toEqual([0, 5, 2]);
+    m.battle(front(0, 4, 2), eight, [4, 0, 2, 20]);
+    run(m);
+    await until(() => expect(newest("battle").party.map((p: { name: string }) => p.name)).toEqual(["Tidus", "Auron", "Wakka"]));
+  },
+  20_000,
+);
+
+test.concurrent(
+  "a fight that ended while the link was down is not shown as going on",
+  async ({ onTestFinished }) => {
+    const { newest, run, lines, hangUp } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    m.battle([{ slot: 0, hp: 400, maxHp: 520 }], imp(100), [0, 20]);
+    run(m);
+    await until(() => expect(newest("battle")?.active).toBe(true));
+    lines.length = 0;
+    hangUp();
+    m.battleOver();
+    run(m);
+    await until(() => expect(newest("scene")?.at).toBe("field"));
+    await until(() => expect(newest("battle")).toEqual({ active: false })); // a topic goes out twice a second at most
+  },
+  15_000,
+);
+
+test.concurrent(
+  "without a token the log says why DroidDeck will not listen",
+  async ({ onTestFinished }) => {
+    const { log } = await start(onTestFinished, { token: "" });
+    await until(() => expect(log()).toMatch(/gave no token/));
+  },
+  10_000,
 );

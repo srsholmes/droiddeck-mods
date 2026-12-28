@@ -3,7 +3,7 @@
 const BASE = 0x00e00000; // where plat_fake.c says FFX.exe is
 const at = (address: number) => BASE + address - 0x00400000;
 const SAVE = 0x0112ca90;
-const GAME = { stamp: 0x6aa2219c, size: 0x0237d000 };
+export const GAME = { stamp: 0x6aa2219c, size: 0x0237d000 };
 
 export interface Actor {
   slot: number;
@@ -22,13 +22,13 @@ export interface Actor {
 export class Memory {
   private regions = new Map<number, Buffer>();
 
-  constructor(stamp = GAME.stamp) {
+  constructor({ stamp, size } = GAME) {
     const exe = this.region(BASE, 0x400);
     exe.write("MZ");
     exe.writeUInt32LE(0x80, 0x3c);
     exe.writeUInt32LE(0x4550, 0x80);
     exe.writeUInt32LE(stamp, 0x88);
-    exe.writeUInt32LE(GAME.size, 0x80 + 0x50);
+    exe.writeUInt32LE(size, 0x80 + 0x50);
     this.region(at(0x0112a8e0), 0x9ba0).fill(0xff, 0x120, 0x1a0); // the big block; an empty turn list
     this.region(at(0x00ccb990), 0x44);
     this.region(at(0x01325ba0), 0x4c);
@@ -82,6 +82,12 @@ export class Memory {
     });
   }
 
+  /** The fight is over: its flag goes, the records stay as the game leaves them. */
+  battleOver() {
+    this.game(0x0112a8e0).writeUInt8(0);
+    this.game(0x0112aa00).fill(0xff, 0, 128);
+  }
+
   battle(party: Actor[], enemies: Actor[], turns: number[], aim?: number) {
     this.game(0x0112a8e0).writeUInt8(1);
     this.game(0x011334d4).writeUInt32LE(0x21000000);
@@ -98,8 +104,12 @@ export class Memory {
     };
     const p = this.region(0x21000000, 18 * 0xf90);
     const e = this.region(0x22000000, 8 * 0xf90);
-    for (const a of party) put(p.subarray(a.slot * 0xf90), a);
+    for (const a of party) {
+      put(p.subarray(a.slot * 0xf90), a);
+      if (a.name) text(this.game(0x01132ddc + a.slot * 0x14), a.name);
+    }
     for (const a of enemies) put(e.subarray(a.slot * 0xf90), a);
+    this.game(0x0112aa00).fill(0xff, 0, 128);
     turns.forEach((who, i) => {
       this.game(0x0112aa00).writeUInt8(who, i * 4);
       this.game(0x0112aa00).writeUInt16LE(i * 3, i * 4 + 2);

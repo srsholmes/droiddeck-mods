@@ -2,7 +2,7 @@
 
 Your explored map, always open on the bottom screen, with your bag, what you can craft here, and what to prepare for next.
 
-It runs on the Thor (tested 28 December 2026 with a new character on a large world). Crafting with real materials, underground, bosses, multiplayer and long sessions are not tested yet. Follow [docs/device-test.md](docs/device-test.md) the first time.
+Version 0.1.0 runs on the Thor (tested 28 December 2026 with a new character on a large world); 0.1.1 has only been checked on a Mac. Crafting with real materials, underground, bosses, multiplayer and long sessions are not tested yet. Follow [docs/device-test.md](docs/device-test.md) the first time.
 
 | Screen   | Shows                                                                                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------- |

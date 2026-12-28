@@ -2,16 +2,30 @@ import { left, metres, nearestLeft, type Group, type Player } from "@mods/gta-de
 import { Toggle } from "@mods/gta-de/react";
 import { KINDS } from "../data/hunt.ts";
 
+interface Props {
+  groups: Group[];
+  /** What can't be read: hello.missing. */
+  missing: string[];
+  me?: Player;
+  show: boolean;
+  onShow: (on: boolean) => void;
+}
+
 /** What is still out there: counts always, places only when asked. */
-export function HuntScreen({ groups, me, show, onShow }: { groups: Group[]; me?: Player; show: boolean; onShow: (on: boolean) => void }) {
+export function HuntScreen({ groups, missing, me, show, onShow }: Props) {
   const known = groups.filter((g) => KINDS[g.kind] && left(g) !== undefined);
   const near = show && me ? nearestLeft(known, me, new Set(Object.keys(KINDS)), 12) : [];
+  const never = missing.includes("pickups") && (missing.includes("tags") || missing.includes("tag-count"));
   const first = known.find((g) => left(g)! > 0) ?? known[0];
   return (
     <main className="relative flex h-full flex-col gap-1.5 bg-[linear-gradient(100deg,rgb(var(--panel)),rgb(var(--ground))_60%)] p-3">
       <Bricks />
       <h1 className="font-display text-[34px] leading-none">Still out there</h1>
-      {!known.length && <p className="my-auto text-lg">Nothing to count yet. It appears once your save is loaded.</p>}
+      {!known.length && (
+        <p className="my-auto text-lg">
+          {never ? "What is left can't be read from this game. Setup says why." : "Nothing to count yet. It appears once your save is loaded."}
+        </p>
+      )}
       {show ? (
         <>
           <p className="flex flex-wrap gap-x-4 text-lg font-bold leading-snug">
@@ -23,6 +37,7 @@ export function HuntScreen({ groups, me, show, onShow }: { groups: Group[]; me?:
             ))}
           </p>
           <ol className="min-h-0 flex-1 overflow-y-auto border-y-[3px] border-ink" aria-label="Nearest first">
+            {!me && known.length > 0 && <li className="py-3 text-lg">Step out and the nearest are listed here.</li>}
             {near.map((f, i) => (
               <li
                 key={`${f.kind}${f.x},${f.y}`}

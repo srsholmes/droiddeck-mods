@@ -4,7 +4,7 @@
  * program, not yet in the running game; docs/plan.md says which. */
 #include "gta_de.h"
 
-static const char *const WATCH[] = { "PlayGTASanAndreas.exe", "Rockstar-Games-Launcher.exe", "Launcher.exe", "LauncherPatcher.exe", "RockstarService.exe",
+static const char *const WATCH[] = { "PlayGTASanAndreas.exe", "Rockstar-Games-Launcher.exe", "Launcher.exe", "LauncherPatcher.exe", "-RockstarService.exe",
                                      "RockstarErrorHandler.exe", "SocialClubHelper.exe", "SanAndreas.exe", NULL };
 
 static const Collect COLLECT[] = {

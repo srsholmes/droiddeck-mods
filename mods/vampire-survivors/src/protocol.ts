@@ -40,8 +40,11 @@ export const protocol = defineProtocol({
       name: v.optional(v.string()),
       /** Seconds survived, whole. */
       time: v.optional(count),
-      /** The minute the stage is in. Follows `time`, except in modes that change the clock. */
+      /** The minute the stage is in. Follows `time`, except in modes that change the clock; 0 in the first minute of each round of an endless run. */
       minute: v.optional(count),
+      /** Endless mode only: after how many minutes the stage's plan starts again, and how often it has. */
+      cycle: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
+      cycles: v.optional(count),
       level: v.optional(count),
       gold: v.optional(count),
       kills: v.optional(count),
@@ -79,7 +82,7 @@ export const protocol = defineProtocol({
       primed: v.optional(v.array(id)),
       /** Banished or sealed: will not be offered in this run. */
       banished: v.optional(v.array(id)),
-      /** What this run's level-ups can still offer. Missing until the first one. */
+      /** Everything this run's level-ups could offer so far. Missing until the first one. */
       offered: v.optional(v.array(id)),
       /** In the player's collection, so no secret any more. */
       collected: v.optional(v.array(id)),
@@ -124,6 +127,8 @@ export const protocol = defineProtocol({
           bosses: v.optional(count),
           /** Its boss drops a chest: true when that chest can evolve a weapon. Missing: no chest. */
           evolves: v.optional(v.boolean()),
+          /** Per cent: how likely the boss carries that chest, before luck. From 100 on it is certain. */
+          chance: v.optional(count),
           /** The game's words for what else happens: "BAT_SWARM", "FLOWER_WALL". */
           events: v.optional(v.array(v.string())),
         }),

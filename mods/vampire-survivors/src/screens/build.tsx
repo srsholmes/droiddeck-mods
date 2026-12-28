@@ -10,8 +10,9 @@ function chestLine(ahead: Ahead | undefined): string {
   if (!ahead) return "Open a boss's chest that can evolve";
   const { next } = ahead;
   if (!next) return "No more chests planned that can do it";
-  if (next.now) return "This minute's boss drops a chest for it";
-  return `Chest for it at ${clock(next.at * 60)}${next.inSeconds === undefined ? "" : `, in ${countdown(next.inSeconds)}`}`;
+  const sure = next.sure === undefined ? "" : `; for sure at ${clock(next.sure * 60)}`;
+  if (next.now) return `This minute's boss ${next.maybe ? "may drop" : "drops"} a chest for it${sure}`;
+  return `${next.maybe ? "Maybe a chest" : "Chest"} for it at ${clock(next.at * 60)}${next.inSeconds === undefined ? "" : `, in ${countdown(next.inSeconds)}`}${sure}`;
 }
 
 function Parts({ g, r, open, box }: { g: Gear; r: Recipe; open: boolean; box: number }) {

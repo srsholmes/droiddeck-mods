@@ -56,7 +56,18 @@ describe("reader.c speaks the protocol", () => {
     expect(first.stage).toBe(4);
     expect(first.gaps).toEqual({});
     expect(rejected).toEqual([]);
-    expect(first.topics.run).toEqual({ on: true, stage: 11, name: "Mad Forest", minute: 10, time: 612, level: 34, gold: 1234, kills: 5678 });
+    expect(first.topics.run).toEqual({
+      cycle: 30,
+      cycles: 2,
+      on: true,
+      stage: 11,
+      name: "Mad Forest",
+      minute: 10,
+      time: 612,
+      level: 34,
+      gold: 1234,
+      kills: 5678,
+    });
     // The destroyed knife is gone, though its shell is still in the list.
     expect(first.topics.build).toEqual({
       weapons: [
@@ -92,9 +103,9 @@ describe("reader.c speaks the protocol", () => {
       stage: 11,
       minutes: [
         { at: 0 },
-        { at: 3, bosses: 1, evolves: false, events: ["BAT_SWARM"] },
+        { at: 3, bosses: 1, evolves: false, chance: 100, events: ["BAT_SWARM"] },
         { at: 8, bosses: 1 },
-        { at: 10, bosses: 2, evolves: true, events: ["FLOWER_WALL"] },
+        { at: 10, bosses: 2, evolves: true, chance: 30, events: ["FLOWER_WALL"] },
       ],
     });
   });
@@ -108,6 +119,18 @@ describe("reader.c speaks the protocol", () => {
         { kind: "item", name: "Coin Bag" },
       ],
     });
+  });
+
+  test("a run that is not endless has no rounds", () => {
+    const { run } = play("levelup").first.topics;
+    expect(run.minute).toBe(10);
+    expect(run).not.toHaveProperty("cycle");
+    expect(run).not.toHaveProperty("cycles");
+  });
+
+  test("what a reroll takes off the game's list stays offered until the next run", () => {
+    const { rounds } = play("reroll");
+    expect(rounds.map((r) => r.topics.pool?.offered)).toEqual([[9, 40, 41], [9, 40, 41], undefined, [9, 41]]);
   });
 
   test("before the first run", () => {
@@ -140,12 +163,14 @@ describe("reader.c speaks the protocol", () => {
     expect(first.gaps).toEqual({
       run: "_level",
       build: "_maxWeaponBonus",
+      offer: "m_visibility",
       pool: "LevelUpFactory",
       items: "<hidden>k__BackingField",
       chests: "<eventType>k__BackingField",
     });
     expect(first.topics.run).not.toHaveProperty("level");
     expect(first.topics.build).not.toHaveProperty("weaponSlots");
+    expect(first.topics.offer).toEqual({ open: false }); // so the build, the clock and the chests go on
     expect(first.topics.pool).toEqual({ collected: [3, 100] });
     expect(first.topics.items.list.every((i: { hidden?: true }) => i.hidden)).toBe(true); // rather too little than a secret told
     expect(rejected).toEqual([]);

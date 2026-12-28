@@ -20,7 +20,7 @@ export interface Gear {
   free: { weapon?: number; passive?: number };
   primed?: Set<number>;
   banished: Set<number>;
-  /** What level-ups can still bring; undefined before the first one. */
+  /** What level-ups could bring so far; undefined before the first one. */
   offered?: Set<number>;
   collected?: Set<number>;
 }

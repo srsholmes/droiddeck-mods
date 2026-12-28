@@ -228,6 +228,11 @@ static void *config(int *in_adventure) {
 // What the big tables were last read for. Compared, never followed.
 static void *run_now, *items_for, *chests_for;
 static int32_t stage_now, chests_stage;
+// Everything the level-ups of this run could offer so far. A reroll takes its cards off the game's list for a while.
+#define OFFERED_MAX 4000
+static int32_t offered_ids[OFFERED_MAX];
+static int offered_count;
+static void *offered_for;
 
 // ---- topics
 
@@ -241,6 +246,7 @@ int reader_stage(void) {
     if (missing) reject("the game's main object: this version calls it something else");
     if (gm.state != 1) return 2;
     run_now = hero() ? game : NULL;
+    if (!run_now) offered_for = NULL; // the next run may lie at the same place in memory
     stage_now = run_now ? INT(alive(PTR(game, "_stage")), "_stageType") : 0;
     return run_now ? 4 : 3;
 }
@@ -288,6 +294,16 @@ static struct list stage_rows(int32_t type) {
     return (struct list){0};
 }
 
+// Endless mode: the game goes through the stage's minutes again after this many. Numbers that may be unset: is it set?, number.
+static void put_rounds(struct text *out, void *mods) {
+    int in_adventure;
+    char *limit = MEMBER(mods, AUTO("TimeLimit")), *done = MEMBER(mods, AUTO("EndCycles"));
+    if (!BOOL(config(&in_adventure), AUTO("SelectedReapers")) || !limit || !*limit || !done || !*done) return;
+    float seconds = *(float *)(limit + 4), cycles = *(float *)(done + 4);
+    if (seconds >= 60 && seconds < 6000000 && cycles >= 0 && cycles < 100000) put(out, ",\"cycle\":%d,\"cycles\":%d", (int)seconds / 60, (int)cycles);
+    else reject("run: rounds of an endless run");
+}
+
 static enum result read_run(struct text *out) {
     static struct text last; // what a run that is over ended with
     void *game = core(), *player = hero();
@@ -305,6 +321,7 @@ static enum result read_run(struct text *out) {
         struct list rows = stage_rows(type);
         if (rows.count) put_quoted(&last, "name", "run: name of the stage", PTR(object_at(rows, 0), AUTO("stageName")));
         put_number(&last, "minute", "run: minute", INT(stage, "_currentMinute"), 100000);
+        put_rounds(&last, PTR(stage, AUTO("StageMods")));
     }
     float seconds = FLOAT(game, AUTO("SurvivedSeconds"));
     if (isfinite(seconds) && seconds >= 0 && seconds < 6000000) put(&last, ",\"time\":%d", (int)seconds);
@@ -358,7 +375,7 @@ static enum result read_offer(struct text *out) {
     void *page = alive(PTR(core(), AUTO("LevelUpPage")));
     void *view = PTR(page, "View");
     int32_t *visibility = (int32_t *)MEMBER(view, "m_visibility");
-    if (missing) return READ_LATER;
+    // Also when this version calls them something else: the build, the clock and the chests do without the cards.
     if (!visibility || *visibility == 1) {
         put(out, "\"open\":false");
         return READ_OK;
@@ -417,13 +434,28 @@ static void put_ring(struct text *out, const char *name, const char *what, void 
     put(out, "]");
 }
 
+static struct list offered_so_far(struct list now) {
+    static uint8_t known[WEAPON_MAX / 8 + 1];
+    if (offered_for != run_now) {
+        while (offered_count) known[offered_ids[--offered_count] / 8] = 0;
+        offered_for = run_now;
+    }
+    for (int i = 0; i < now.count && offered_count < OFFERED_MAX; i++) {
+        int32_t id = int_at(now, i * 2); // pairs of item and weight
+        if (!weapon("pool: offered", id) || known[id / 8] >> id % 8 & 1) continue;
+        known[id / 8] |= (uint8_t)(1 << id % 8);
+        offered_ids[offered_count++] = id;
+    }
+    return (struct list){(char *)offered_ids, offered_count};
+}
+
 static enum result read_pool(struct text *out) {
     if (!hero()) return READ_LATER;
     put_ring(out, "primed", "pool: results a chest may give", STATIC(factory, "_specialWeapons"));
     put_ring(out, "banished", "pool: banished", STATIC(factory, "_banishedWeapons"));
-    // Pairs of item and weight. The game fills it at the first level-up, so empty says nothing.
-    struct list offered = list_of(STATIC(factory, "_weightedStore"));
-    if (offered.count) put_ids(out, "offered", "pool: offered", offered, 2);
+    // The game fills it at the first level-up, so empty says nothing.
+    struct list offered = offered_so_far(list_of(STATIC(factory, "_weightedStore")));
+    if (offered.count) put_ids(out, "offered", "pool: offered", offered, 1);
     int in_adventure;
     void *collected = PTR(config(&in_adventure), AUTO("CollectedWeapons"));
     if (collected) put_ids(out, "collected", "pool: collected", list_of(collected), 1);
@@ -505,6 +537,10 @@ static enum result read_chests(struct text *out) {
             int evolves = 0;
             for (int j = 0; j < prizes.count && j < 100; j++) evolves |= *(uint8_t *)(prizes.data + j * 8) && int_at(prizes, j * 2 + 1) == PRIZE_EVOLUTION;
             put(out, ",\"evolves\":%s", evolves ? "true" : "false");
+            // Chances for five, three and one item. The last one decides whether there is a chest at all.
+            struct list chances = list_of(PTR(chest, AUTO("chances")));
+            float chance = chances.count > 2 ? ((float *)chances.data)[2] : -1;
+            if (chance >= 0 && chance < 1000000) put(out, ",\"chance\":%d", (int)chance);
         }
         struct list events = list_of(PTR(row, AUTO("events")));
         const char *inner = "";

@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version of Vampire Survivors (1794680).
 
-**Status: 0.1.2. Version 0.1.1 ran on the Thor on 28 December 2026** in a short run of Mad Forest: clock, level, kills, weapons, chest times and four level-ups matched the game, at 59.9 frames a second. 0.1.2 has not run there yet. Not tried in the game: evolving a weapon, opening a chest, and late runs with hundreds of enemies.
+**Status: 0.1.3. Version 0.1.1 ran on the Thor on 28 December 2026** in a short run of Mad Forest: clock, level, kills, weapons, chest times and four level-ups matched the game, at 59.9 frames a second. 0.1.3 has not run there yet: it adds the rounds of an Endless run, says which chests may not drop, remembers what a reroll took away, and goes on without the cards when a game update renames them. Not tried in the game: evolving a weapon, opening a chest, Endless, and late runs with hundreds of enemies.
 
 ## Screenshots
 
@@ -23,7 +23,7 @@ It only reads. It changes nothing in the game, your save or your achievements.
 ## Needs
 
 - DroidDeck on a handheld with two screens, such as the AYN Thor.
-- The Steam version of the game. Made for build 27500607. The game part finds everything by name, so most updates should not matter; the page says when nobody has checked your version, and what it could not find.
+- The Steam version of the game. Made for build 27500607. The game part finds everything by name, so most updates should not matter; the page says when nobody has checked your version, and the log names what it could not find.
 - No mod loader. Another mod that also needs `version.dll` cannot be used together with this one.
 
 ## Install

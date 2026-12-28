@@ -1,6 +1,6 @@
 // A made-up game in memory, laid out like the real one (field positions from the game's own metadata), so that
 // reader.c runs on a Mac or Linux. Prints one line per topic: <topic> <result> <gap> <body>, then what was rejected.
-//   harness <situation>: run, levelup, menu, over, loading, odd (values out of range), renamed (fields this version lacks)
+//   harness <situation>: run, levelup, menu, over, loading, reroll (then a new run), odd (values out of range), renamed (fields this version lacks)
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,16 +26,17 @@ static struct klass Factory = {"LevelUpFactory", {{"_specialWeapons", 0x10}, {"_
 static struct klass Manager = {"GameManager", {UNITY, {"_playerOptions", 0x90}, {"_stage", 0xB8}, {"_dataManager", 0x108}, {"_mainCharacters", 0x340}, {AUTO("LevelUpPage"), 0x3E8}, {AUTO("SurvivedSeconds"), 0x4C8}}, 0};
 static struct klass Hero = {"CharacterController", {UNITY, {"_weaponsManager", 0xC0}, {"_accessoriesManager", 0xC8}, {"_level", 0x264}, {"_maxWeaponCount", 0x2F4}, {"_maxAccessoryCount", 0x2F8}, {"_maxWeaponBonus", 0x2FC}, {"_maxAccessoryBonus", 0x300}}, 0};
 static struct klass Equipped = {"EquipmentManager", {UNITY, {AUTO("ActiveEquipment"), 0x28}}, 0}, Equipment = {"Equipment", {UNITY, {"_equipmentType", 0x48}, {AUTO("Level"), 0x4C}}, 0};
-static struct klass Stage = {"Stage", {UNITY, {"_stageType", 0x40}, {"_currentMinute", 0x44}}, 0};
+static struct klass Stage = {"Stage", {UNITY, {"_stageType", 0x40}, {"_currentMinute", 0x44}, {AUTO("StageMods"), 0x2A8}}, 0};
+static struct klass Mods = {"StageModifiers", {{AUTO("TimeLimit"), 0x10}, {AUTO("EndCycles"), 0x60}}, 0};
 static struct klass Data = {"DataManager", {{"_stageData", 0x30}, {"_weaponData", 0x38}, {"_adventureStageData", 0x148}}, 0};
 static struct klass Options = {"PlayerOptions", {{"_mainGameConfig", 0x50}, {"_hostGameConfig", 0x58}, {"_onlineClientWithRunDataConfig", 0x68}, {"_currentAdventureSaveData", 0x80}}, 0};
-static struct klass Save = {"PlayerOptionsData", {{AUTO("RunCoins"), 0x98}, {AUTO("RunEnemies"), 0xA4}, {AUTO("CollectedWeapons"), 0x198}, {AUTO("SelectedAdventureType"), 0x360}}, 0};
+static struct klass Save = {"PlayerOptionsData", {{AUTO("SelectedReapers"), 0x62}, {AUTO("RunCoins"), 0x98}, {AUTO("RunEnemies"), 0xA4}, {AUTO("CollectedWeapons"), 0x198}, {AUTO("SelectedAdventureType"), 0x360}}, 0};
 static struct klass Page = {"LevelUpPage", {UNITY, {"View", 0x70}, {"_spawnedItems", 0x238}}, 0}, View = {"UIView", {UNITY, {"m_visibility", 0xF4}}, 0};
 static struct klass Card = {"LevelUpItemUI", {UNITY, {"_data", 0xF0}, {"_type", 0x100}, {"_wlBreak", 0x118}, {"_itemData", 0x128}, {"_isLimitBreak", 0x138}}, 0};
 static struct klass Limit = {"WeightedLimitBreak", {{"WeaponType", 0x14}}, 0}, Item = {"ItemData", {{AUTO("name"), 0x10}}, 0};
 static struct klass Weapon = {"WeaponData", {{AUTO("hidden"), 0x10}, {AUTO("alwaysHidden"), 0x11}, {AUTO("name"), 0x20}, {AUTO("texture"), 0x38}, {AUTO("frameName"), 0x40}, {AUTO("isEvolution"), 0x60}, {AUTO("isSpecialOnly"), 0x61}, {AUTO("evolvesFrom"), 0x68}, {AUTO("requires"), 0x70}, {AUTO("requiresMax"), 0x78}, {AUTO("rarity"), 0x9C}, {AUTO("addEvolvedWeapon"), 0xE4}, {AUTO("isPowerUp"), 0x101}, {AUTO("hasUniqueRequirements"), 0x119}}, 0};
 static struct klass Minute = {"StageData", {{AUTO("stageName"), 0x20}, {AUTO("minute"), 0xDC}, {AUTO("bosses"), 0x178}, {AUTO("treasure"), 0x180}, {AUTO("events"), 0x198}}, 0};
-static struct klass Treasure = {"Treasure", {{AUTO("prizeTypes"), 0x20}}, 0}, Event = {"Event", {{AUTO("eventType"), 0x10}}, 0};
+static struct klass Treasure = {"Treasure", {{AUTO("chances"), 0x10}, {AUTO("prizeTypes"), 0x20}}, 0}, Event = {"Event", {{AUTO("eventType"), 0x10}}, 0};
 static struct klass List = {"List`1", {{"_items", 0x10}, {"_size", 0x18}}, 0}, Table = {"Dictionary`2", {{"_entries", 0x18}, {"_count", 0x20}}, 0};
 static struct klass Ring = {"LinkedList`1", {{"head", 0x10}, {"count", 0x18}}, 0}, Node = {"LinkedListNode`1", {{"next", 0x18}, {"item", 0x28}}, 0};
 static struct klass Array = {"Array", {{0}}, 0}, Text = {"String", {{0}}, 0};
@@ -120,12 +121,13 @@ static void *held(int type, int level) {
     num(e, 0x4C, level);
     return e;
 }
-static void *minute(int at, void *bosses, void *prizes, const char *event) {
+static void *minute(int at, void *bosses, void *prizes, float chance, const char *event) {
     void *m = make(&Minute);
     num(m, 0xDC, at);
     set(m, 0x178, bosses);
     if (prizes) {
         void *t = make(&Treasure);
+        set(t, 0x10, list(3, (float[]){3, 10, chance}, 4));
         set(t, 0x20, prizes);
         set(m, 0x180, t);
     }
@@ -161,6 +163,11 @@ static void build(void) {
     set(passives, 0x28, OBJECTS(held(HEART, 2)));
     num(stage, 0x40, 11);
     num(stage, 0x44, 10);
+    void *mods = make(&Mods);
+    set(stage, 0x2A8, mods);
+    yes(mods, 0x10), *(float *)((char *)mods + 0x14) = 1800;
+    yes(mods, 0x60), *(float *)((char *)mods + 0x64) = 2;
+    if (is("run")) yes(save, 0x62);
     set(options, 0x50, save);
     set(options, 0x80, make(&Save)); // there, but no adventure is chosen in it
     *(float *)((char *)save + 0x98) = 1234.5f;
@@ -184,10 +191,10 @@ static void build(void) {
     set(corridor, 0x68, NUMBERS(KNIFE)), set(corridor, 0x78, NUMBERS(SILVER));
     set(data, 0x38, is("loading") ? NULL : all.object);
 
-    void *first = minute(0, OBJECTS(NULL), NULL, NULL);
+    void *first = minute(0, OBJECTS(NULL), NULL, 0, NULL);
     set(first, 0x20, text("Mad Forest"));
-    entry(&stages, 1, 4, OBJECTS(minute(0, NULL, NULL, NULL)));
-    entry(&stages, 1, 11, OBJECTS(first, minute(3, PAIRS({1, 50}), PAIRS({1, 4}, {1, 5}), "BAT_SWARM"), minute(8, PAIRS({1, 51}), NULL, NULL), minute(10, PAIRS({1, 52}, {1, 0}), PAIRS({0, 0}, {1, 6}), "FLOWER_WALL")));
+    entry(&stages, 1, 4, OBJECTS(minute(0, NULL, NULL, 0, NULL)));
+    entry(&stages, 1, 11, OBJECTS(first, minute(3, PAIRS({1, 50}), PAIRS({1, 4}, {1, 5}), 100, "BAT_SWARM"), minute(8, PAIRS({1, 51}), NULL, 0, NULL), minute(10, PAIRS({1, 52}, {1, 0}), PAIRS({0, 0}, {1, 6}), 30, "FLOWER_WALL")));
     set(data, 0x30, stages.object);
 
     set(Factory.statics, 0x10, ring(1, (int[]){TEAR}));
@@ -225,7 +232,7 @@ static void *class_named(void *i, const char *space, const char *name) {
     return !strcmp(name, "GM") ? &GM : !strcmp(name, "LevelUpFactory") && !is("renamed") ? &Factory : NULL;
 }
 static void *field_named(void *klass, const char *name) {
-    if (is("renamed") && (!strcmp(name, "_level") || !strcmp(name, "_maxWeaponBonus") || !strcmp(name, AUTO("hidden")) || !strcmp(name, AUTO("eventType")))) return NULL;
+    if (is("renamed") && (!strcmp(name, "_level") || !strcmp(name, "m_visibility") || !strcmp(name, "_maxWeaponBonus") || !strcmp(name, AUTO("hidden")) || !strcmp(name, AUTO("eventType")))) return NULL;
     struct klass *k = klass;
     for (int i = 0; i < 20 && k->fields[i].name; i++)
         if (!strcmp(k->fields[i].name, name)) return &k->fields[i];
@@ -257,6 +264,15 @@ int main(int argc, char **argv) {
     if (is("over")) { // back in the menu: Unity has destroyed the game object, the shell is still referenced
         set(*(void **)GM.statics, 0x10, NULL);
         show(2);
+    }
+    if (is("reroll")) {
+        void *game = *(void **)GM.statics;
+        set(Factory.statics, 0x20, PAIRS({AXE, 100}, {CANDLE, 100}));
+        show(2);
+        set(game, 0x10, NULL);
+        show(4);
+        set(game, 0x10, game);
+        show(6);
     }
     if (is("run")) show(3); // the big tables are not read again
     for (const char *odd; (odd = reader_rejected());) printf("rejected 1 - %s\n", odd);

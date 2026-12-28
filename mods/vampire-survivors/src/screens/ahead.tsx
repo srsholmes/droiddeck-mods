@@ -19,9 +19,12 @@ export function AheadScreen({ run, ahead }: { run: Run; ahead?: Ahead }) {
               : !next
                 ? "No more chests planned that can evolve a weapon"
                 : next.now
-                  ? "The boss of this minute drops a chest that can evolve"
-                  : `Chest at ${clock(next.at * 60)} can evolve a weapon`}
+                  ? `The boss of this minute ${next.maybe ? "may drop" : "drops"} a chest that can evolve`
+                  : next.maybe
+                    ? `A chest that can evolve a weapon may drop at ${clock(next.at * 60)}`
+                    : `Chest at ${clock(next.at * 60)} can evolve a weapon`}
           </span>
+          {next?.sure !== undefined && <span className="block text-[15px] leading-tight text-muted">For sure at {clock(next.sure * 60)}</span>}
         </span>
       </section>
       <ol className="window scroll min-h-0 flex-1 overflow-y-auto px-2">
@@ -33,7 +36,10 @@ export function AheadScreen({ run, ahead }: { run: Run; ahead?: Ahead }) {
             <b className="w-[52px] shrink-0 text-right">{clock(m.at * 60)}</b>
             <span className="w-8 shrink-0">{m.evolves !== undefined && <Chest box={30} dim={!m.evolves} />}</span>
             <span className="leading-tight">
-              {[m.evolves === undefined ? "" : m.evolves ? "chest, can evolve" : "chest, no evolution", ...m.events.map((e) => e.toLowerCase())]
+              {[
+                m.evolves === undefined ? "" : `${m.maybe ? "maybe a chest" : "chest"}, ${m.evolves ? "can evolve" : "no evolution"}`,
+                ...m.events.map((e) => e.toLowerCase()),
+              ]
                 .filter(Boolean)
                 .join("; ")}
             </span>

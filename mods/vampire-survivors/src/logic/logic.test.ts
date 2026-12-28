@@ -85,9 +85,6 @@ describe("evolutions, by the game's rule", () => {
     expect(find(ring, TWIN)?.state).toBe("open");
   });
 
-  test("unknown slots are not full slots", () => {
-    const g = gear(items, { weapons: [[WHIP, 8]], passives: [[CANDLE, 1]] });
-    expect(find(g, TEAR)?.state).toBe("open");
   test("rings from the stage and results that take their weapon's place need no free slot", () => {
     const ring = at([[SWORD, 8]], [[CANDLE, 1]], {}, 1);
     expect(find(ring, TWIN)?.state).toBe("open");
@@ -107,6 +104,9 @@ describe("evolutions, by the game's rule", () => {
     expect(todo(full, find(full, FINAL)!)).toBe("No free slot for a new evolution");
   });
 
+  test("unknown slots are not full slots", () => {
+    const g = gear(items, { weapons: [[WHIP, 8]], passives: [[CANDLE, 1]] });
+    expect(find(g, TEAR)?.state).toBe("open");
   });
 });
 
@@ -170,6 +170,47 @@ describe("what comes", () => {
     expect(ahead({ ...run, minute: 2 }, chests)?.next).toEqual({ at: 10, now: false, inSeconds: undefined });
   });
 
+  test("Endless: the plan starts again, on the clock of the whole run", () => {
+    const plan = {
+      stage: 0,
+      minutes: [
+        { at: 0 },
+        { at: 1, bosses: 1, evolves: true, chance: 30 },
+        { at: 10, bosses: 1, evolves: true, chance: 100 },
+        { at: 29, bosses: 1, evolves: true, chance: 100 },
+        { at: 30, events: ["CYCLE_COMPLETE"] },
+        { at: 31, bosses: 1, evolves: true, chance: 100 },
+      ],
+    };
+    const endless = { on: true, stage: 0, cycle: 30 };
+    const times = (r: Parameters<typeof ahead>[0]) => ahead(r, plan)?.coming.map((m) => m.at);
+    expect(times({ ...endless, cycles: 0, time: 1700, minute: 28 })).toEqual([29, 31, 40]);
+    // The game's own minute is 0 for the first minute of a round.
+    const again = { ...endless, cycles: 1, time: 1810, minute: 0 };
+    expect(times(again)).toEqual([31, 40, 59]);
+    expect(ahead(again, plan)?.next).toEqual({ at: 31, now: false, inSeconds: 50, maybe: true, sure: 40 });
+    expect(ahead({ ...again, time: 1870, minute: 31 }, plan)?.next).toMatchObject({ at: 31, now: true });
+    expect(times({ ...endless, cycles: 2, time: 3700, minute: 61 })).toEqual([61, 70, 89]);
+    expect(ahead({ ...again, time: undefined }, plan)).toBeUndefined();
+    // Not endless: the run ends with the plan.
+    expect(times({ on: true, stage: 0, time: 1700, minute: 28 })).toEqual([29, 31]);
+  });
+
+  test("a chest that may not drop is not promised, and the next certain one is named", () => {
+    const plan = {
+      stage: 0,
+      minutes: [
+        { at: 12, bosses: 1, evolves: true, chance: 50 },
+        { at: 13, bosses: 1, evolves: false, chance: 100 },
+        { at: 14, bosses: 1, evolves: true, chance: 100 },
+      ],
+    };
+    const next = (time: number, p = plan) => ahead({ on: true, stage: 0, time, minute: Math.floor(time / 60) }, p)?.next;
+    expect(next(725)).toEqual({ at: 12, now: true, maybe: true, sure: 14 });
+    expect(next(800)).toEqual({ at: 14, now: false, inSeconds: 40 });
+    expect(next(725, { ...plan, minutes: plan.minutes.slice(0, 2) })).toEqual({ at: 12, now: true, maybe: true });
+  });
+
   test("knows nothing without the stage's plan, or with another stage's", () => {
     expect(ahead(run, undefined)).toBeUndefined();
     expect(ahead({ ...run, stage: 4 }, chests)).toBeUndefined();
@@ -189,6 +230,6 @@ test("the steps light up one by one", () => {
 });
 
 test("the game's list of results is not believed once the game part has given up on it", () => {
-  const hello = { mod: "0.1.2", stage: 4, off: ["pool: it kept failing"] };
+  const hello = { mod: "0.1.3", stage: 4, off: ["pool: it kept failing"] };
   expect([gaveUp(hello, "pool"), gaveUp({ ...hello, off: ["pool: LevelUpFactory"] }, "pool"), gaveUp(undefined, "pool")]).toEqual([true, false, false]);
 });

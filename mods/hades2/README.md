@@ -2,7 +2,7 @@
 
 Which door, which boon, what you are building towards, and what the next boss does, on the bottom screen while you play. It only reads the game.
 
-**Status: 0.1.4, tested on a Mac only.** 0.1.2 was tested on the Thor. What changed since is new there: one bar for group fights, the texts of Chaos curses, names after a language change, and how the game's pictures are unpacked. What to check first: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.4, tested on a Mac only.** 0.1.2 was tested on the Thor. What changed since is new there: one bar for group fights, the texts of Chaos curses, names after a language change, and how the game's pictures are unpacked.
 
 ## Screenshots
 
@@ -39,6 +39,10 @@ DroidDeck with bottom-screen companions, and Hades II from Steam (app 1145350), 
 
 To update, do steps 2 and 3 again.
 
+## If something fails
+
+The waiting screen shows which step is missing. Open an issue with a picture of it and `Ship/ReturnOfModding/HadesDS-log.txt` from the game's folder. With no step ticked and no such file, the loader did not start: if another mod brought its own `Ship/d3d12.dll`, remove that file and set the companion to **Off** and on again.
+
 ## Undo
 
 Close the game, then Hades II's settings, **Bottom-screen companion**, **Off**. `Ship/d3d12.dll` must be gone then. The folder `Ship/ReturnOfModding` may stay behind with the loader's own notes; it does nothing without that file and can be deleted.
@@ -62,4 +66,4 @@ Test it against your own copy of the game's scripts (a folder with `Scripts/` an
 uv run --with lupa python mods/hades2/tests/real_game.py <folder> --out session.jsonl
 ```
 
-Licences: [NOTICES.md](NOTICES.md). Plan: [docs/plan.md](docs/plan.md).
+Licences: [NOTICES.md](NOTICES.md).

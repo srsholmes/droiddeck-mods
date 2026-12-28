@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the enhanced version on Steam (1004640).
 
-**Status: 0.1.1, first run on the Thor on 2026-12-28.** The start, portraits, turn order, health, conditions and jobs matched the game in the first story battle, at 60 frames a second. Random battles, winning and long sessions are not tested yet. What to check first: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.1, first run on the Thor on 2026-12-28.** The start, portraits, turn order, health, conditions and jobs matched the game in the first story battle, at 60 frames a second. A won battle goes back to the Party page. Random battles and long sessions are not tested yet. What to check first: [docs/device-test.md](docs/device-test.md).
 
 ## What it shows
 

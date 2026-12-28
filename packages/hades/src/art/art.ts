@@ -133,7 +133,7 @@ export class Art {
       saved.push(cache.put(stamp + name, picture));
       progress?.(++have, wanted.length);
     });
-    console.info(`[art] ${path}: ${have} pictures in ${((performance.now() - began) / 1000).toFixed(1)} s`);
+    console.info(`[art] ${path}: ${saved.length} pictures in ${((performance.now() - began) / 1000).toFixed(1)} s`);
     try {
       await Promise.all(saved);
       await cache.put(`${stamp}done`, new Blob(["1"]));

@@ -1,4 +1,4 @@
-#include "gta_de.h"
+#include "link.h"
 #include <stdio.h>
 #include <string.h>
 #ifdef _WIN32

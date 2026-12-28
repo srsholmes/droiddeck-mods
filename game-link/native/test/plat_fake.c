@@ -1,8 +1,12 @@
 /* The helper without Windows: the "game" is a file of memory pieces (u64 address, u32 size, bytes).
- * plat_fake <memory file> <game folder> <own folder> <port>. The game runs while the memory file exists.
- * GTADE_UNPACK names a library with `int kraken(in, n, out, size)`, only for private tests with the real files. */
-#include "../gta_de.h"
-#include <dlfcn.h>
+ *   helper <memory file> <game folder> <the helper's own folder> <port>
+ * The game runs while the memory file exists; the test replaces it whole. Settings, from the environment:
+ *   SLOW_MS   how long every read takes
+ *   MODULES   where modules are, "FFX.exe=e00000,other.dll=10000000"; the game itself is at FAKE_BASE if not named
+ *   ALSO      other programs that run, "FFX-2.exe,Launcher.exe"
+ *   AGAIN     set: an earlier reader stopped by itself */
+#include "../helper.h"
+#include <pthread.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,6 +14,8 @@
 #include <sys/stat.h>
 #include <sys/time.h>
 #include <unistd.h>
+
+#define FAKE_BASE (helper()->top > TOP_32 ? 0x7FF612340000ull : 0x400000ull)
 
 static const char *mem_file, *game_dir, *own_dir;
 static uint8_t *mem;
@@ -19,7 +25,7 @@ static struct stat mem_was;
 static int load(void) {
     struct stat s;
     if (stat(mem_file, &s)) return 0;
-    if (mem && s.st_ino == mem_was.st_ino) return 1; /* the test replaces the file whole */
+    if (mem && s.st_ino == mem_was.st_ino) return 1;
     FILE *f = fopen(mem_file, "rb");
     if (!f) return 0;
     free(mem);
@@ -29,15 +35,29 @@ static int load(void) {
     mem_was = s;
     return 1;
 }
+/* The entry of a comma list that is `name`, up to its '=' if it has one. */
+static const char *entry(const char *list, const char *name) {
+    size_t n = strlen(name);
+    for (const char *p = list; p && *p; p = strchr(p, ',') ? strchr(p, ',') + 1 : NULL)
+        if (!strncmp(p, name, n) && (!p[n] || p[n] == ',' || p[n] == '=')) return p + n;
+    return NULL;
+}
+
 uint32_t plat_ms(void) { struct timeval t; gettimeofday(&t, NULL); return (uint32_t)(t.tv_sec * 1000ull + (unsigned)t.tv_usec / 1000); }
 void plat_sleep(uint32_t ms) { usleep(ms * 1000); }
 int plat_quit(void) { return getppid() == 1; }
-uint32_t plat_find(const char *exe) { return !strcmp(exe, GAME.exe) && !access(mem_file, F_OK) ? 7 : 0; }
-int plat_open(uint32_t pid, const char *exe, uint64_t *base) { (void)pid, (void)exe; *base = 0x7FF612340000ull; return load(); }
+uint32_t plat_find(const char *exe) {
+    if (!strcmp(exe, helper()->game)) return access(mem_file, F_OK) ? 0 : 7;
+    return entry(getenv("ALSO"), exe) ? 8 : 0;
+}
+uint64_t plat_module(uint32_t pid, const char *name) {
+    (void)pid;
+    const char *at = entry(getenv("MODULES"), name);
+    return at && *at == '=' ? strtoull(at + 1, NULL, 16) : !strcmp(name, helper()->game) ? FAKE_BASE : 0;
+}
+int plat_open(uint32_t pid) { (void)pid; return load(); }
 int plat_read(uint64_t va, void *out, uint32_t n) {
-    static int slow = -1; /* ms every read takes */
-    if (slow < 0) slow = getenv("GTADE_SLOW_MS") ? atoi(getenv("GTADE_SLOW_MS")) : 0;
-    if (slow) plat_sleep((uint32_t)slow);
+    if (getenv("SLOW_MS")) plat_sleep((uint32_t)atoi(getenv("SLOW_MS")));
     if (!load()) return 0;
     for (size_t i = 0; i + 12 <= mem_n;) {
         uint64_t at;
@@ -50,6 +70,9 @@ int plat_read(uint64_t va, void *out, uint32_t n) {
 }
 int plat_alive(void) { return !access(mem_file, F_OK); }
 void plat_close(void) {}
+static void *run(void *fn) { ((void (*)(void))fn)(); return NULL; }
+int plat_thread(void (*fn)(void)) { pthread_t t; return !pthread_create(&t, NULL, run, (void *)fn); }
+
 static FILE *in(const char *dir, const char *name, const char *how) {
     char p[2000];
     snprintf(p, sizeof p, "%s/%s", dir, name);
@@ -71,17 +94,19 @@ int plat_save(const char *name, const uint8_t *data, size_t n) {
     if (f) fclose(f);
     return good;
 }
-int plat_unpack(const uint8_t *p, int n, uint8_t *out, int size) {
-    static int (*go)(const uint8_t *, int, uint8_t *, int);
-    if (!go && getenv("GTADE_UNPACK")) { void *l = dlopen(getenv("GTADE_UNPACK"), RTLD_NOW), *f = l ? dlsym(l, "kraken") : NULL; memcpy(&go, &f, sizeof go); }
-    return go && go(p, n, out, size) == size;
+void plat_log(const char *fmt, ...) {
+    char s[900]; /* one write for a line, also with two threads */
+    va_list a;
+    va_start(a, fmt);
+    vsnprintf(s, sizeof s, fmt, a);
+    va_end(a);
+    fprintf(stderr, "%s\n", s);
 }
-void plat_log(const char *fmt, ...) { va_list a; va_start(a, fmt); vfprintf(stderr, fmt, a); va_end(a); fputc('\n', stderr); }
 
 int main(int n, char **a) {
     if (n < 5) return 2;
     mem_file = a[1], game_dir = a[2], own_dir = a[3];
     link_setup(getenv("DROIDDECK_COMPANION_TOKEN"), atoi(a[4]));
-    reader_run(getenv("GTADE_AGAIN") != NULL);
+    helper_read(game_dir, own_dir, getenv("AGAIN") != NULL);
     return 0;
 }

@@ -7,6 +7,7 @@ import { checkFixtures } from "./fixtures.ts";
 import { dev } from "./dev.ts";
 import { pack } from "./pack.ts";
 import { shots } from "./shots.ts";
+import { checkStandards } from "./standards.ts";
 
 const [command = "", dirArg = "."] = process.argv.slice(2);
 const dir = resolve(dirArg);
@@ -33,6 +34,7 @@ switch (command) {
     report("companion.json", await checkManifest(dir));
     report("fixtures match the protocol", await checkFixtures(dir));
     if (!process.exitCode) report("page in Chromium 109, every fixture", await shots(dir));
+    report("standards, see AGENTS.md", await checkStandards(dir));
     break;
   }
   case "pack":

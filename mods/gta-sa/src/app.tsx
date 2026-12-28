@@ -1,17 +1,16 @@
 import { checks, road } from "@mods/gta-de";
 import { AssetsProvider, useLastOutside, useSwitch } from "@mods/gta-de/react";
+import { useOtherVersion } from "@mods/kit/react";
 import { useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
-import { preview } from "./logic/preview.ts";
-import { Rail, type TabKey } from "./parts.tsx";
+import { worded } from "./logic/words.ts";
+import { Rail, type TabKey } from "./parts/rail.tsx";
 import { HuntScreen } from "./screens/hunt.tsx";
 import { MapScreen } from "./screens/map.tsx";
 import { SetupScreen, WaitScreen } from "./screens/setup.tsx";
 import { StatusScreen } from "./screens/status.tsx";
 
 const FONTS = { "GTA Title": "Beckett.ufont", "GTA Bank": "BankGothicMdBT.ufont" };
-
-const START = preview(location.search);
 
 /** Picks the screen. */
 export function App() {
@@ -23,10 +22,9 @@ export function App() {
   const status = useTopic("status");
   const blips = useTopic("blips");
   const collect = useTopic("collect");
-  const [tab, setTab] = useState<TabKey>(START.tab ?? "map");
-  const [asked, setShow] = useSwitch("gta-sa.show-places");
-  const show = asked || !!START.places;
-  const way = road(link, stage, "San Andreas");
+  const [tab, setTab] = useState<TabKey>("map");
+  const [show, setShow] = useSwitch("gta-sa.show-places");
+  const way = worded(road(link, stage, "San Andreas"), link, stage, useOtherVersion());
   const me = useLastOutside(player, link, stage);
   const groups = collect?.groups ?? [];
 

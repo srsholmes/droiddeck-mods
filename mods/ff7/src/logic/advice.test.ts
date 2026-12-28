@@ -68,7 +68,16 @@ test("never advises what heals it, and says when it does not know", () => {
   expect(tipFor(enemy([[ICE, 2]]), [member(0, [[0, 49, 0]])], [], tables)).toEqual({ kind: "nobody", elements: ["Ice"] });
   expect(tipFor(enemy([[ICE, 2]]), [], [], undefined)).toEqual({ kind: "unknown", elements: ["Ice"] });
   expect(tipFor(enemy([[ICE, 2]]), [], [], tables)).toEqual({ kind: "unknown", elements: ["Ice"] });
-  expect(leanings(enemy([[FIRE, 6], [ICE, 4], [LIGHTNING, 5], [15, 2]]))).toEqual({ weak: [], half: ["Ice"], none: ["Lightning"], heals: ["Fire"] }); // prettier-ignore
+  expect(leanings(enemy([[FIRE, 6], [ICE, 4], [LIGHTNING, 5], [15, 2]]))).toEqual({ weak: [], half: ["Ice"], none: ["Lightning"], heals: ["Fire"], hurtByHealing: false }); // prettier-ignore
+});
+
+test("healing hurts what absorbs it, and is never a weak point", () => {
+  const HEALING = 9;
+  const nothing = { weak: [], half: [], none: [], heals: [], hurtByHealing: false };
+  expect(leanings(enemy([[HEALING, 6]]))).toEqual({ ...nothing, hurtByHealing: true });
+  // 7 fills its HP whatever the hit was
+  for (const rate of [2, 4, 5, 7]) expect(leanings(enemy([[HEALING, rate]]))).toEqual(nothing);
+  expect(tipFor(enemy([[HEALING, 2]]), [member(0, [[0, 57, 0]])], [], tables)).toEqual({ kind: "no weakness" });
 });
 
 test("the toughest standing enemy, or the tapped one while it stands", () => {

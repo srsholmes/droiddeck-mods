@@ -24,6 +24,7 @@ const ELEMENTS = [
   "Shooting",
   "Shouting",
 ];
+const HEALING = 9;
 /** Elements a spell or summon can have. */
 const MAGIC_ELEMENTS = 9;
 
@@ -32,11 +33,14 @@ export interface Leanings {
   half: string[];
   none: string[];
   heals: string[];
+  /** Cure and potions harm it, as they do the undead. */
+  hurtByHealing: boolean;
 }
 
 export function leanings(type: EnemyType): Leanings {
-  const pick = (...rates: number[]) => type.elements.filter(([e, r]) => rates.includes(r) && ELEMENTS[e]).map(([e]) => ELEMENTS[e]!);
-  return { weak: pick(0, 2), half: pick(4), none: pick(5), heals: pick(6, 7) };
+  // Healing is not an attack, so it is not in the lists. Absorbing (6) turns any hit around (0x5DB593): this one then hurts.
+  const pick = (...rates: number[]) => type.elements.filter(([e, r]) => rates.includes(r) && e !== HEALING && ELEMENTS[e]).map(([e]) => ELEMENTS[e]!);
+  return { weak: pick(0, 2), half: pick(4), none: pick(5), heals: pick(6, 7), hurtByHealing: type.elements.some(([e, r]) => e === HEALING && r === 6) };
 }
 
 export type Tip =

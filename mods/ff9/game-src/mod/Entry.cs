@@ -16,7 +16,7 @@ namespace FF9Companion
     public static class Entry
     {
         const int Port = 27462, ProtocolVersion = 1, MaxFailuresInARow = 3;
-        const string ModVersion = "0.1.5";
+        const string ModVersion = "0.1.6";
         const float ReadEvery = 0.5f, PartyEveryInFights = 1f, ArtEvery = 0.05f, TurnEvery = 0.1f, SettleSeconds = 5f;
         const double BudgetMs = 3;
 

@@ -47,7 +47,7 @@ export type Tip =
   | { kind: "spell"; attack: number; element: string; member: number; mp: number }
   | { kind: "nobody"; elements: string[] }
   | { kind: "no weakness" }
-  /** The game's tables or the party did not arrive, so we know the weakness but not who can use it. */
+  /** We know the weakness but not who can use it: the game's tables or the party did not arrive, or it is weak to a kind of weapon. */
   | { kind: "unknown"; elements: string[] };
 
 /** What to use on this enemy: the strongest spell on its weak point that someone standing can pay for. */
@@ -74,7 +74,8 @@ export function tipFor(type: EnemyType, party: Party["members"], live: Battle["p
       }
     }
   }
-  return best?.tip ?? { kind: "nobody", elements };
+  const castable = type.elements.some(([e, r]) => e < MAGIC_ELEMENTS && (r === 0 || r === 2));
+  return best?.tip ?? { kind: castable ? "nobody" : "unknown", elements };
 }
 
 /** "Fire", "Fire and Ice", "Fire, Ice and Wind". */

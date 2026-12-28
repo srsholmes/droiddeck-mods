@@ -71,6 +71,14 @@ test("never advises what heals it, and says when it does not know", () => {
   expect(leanings(enemy([[FIRE, 6], [ICE, 4], [LIGHTNING, 5], [15, 2]]))).toEqual({ weak: [], half: ["Ice"], none: ["Lightning"], heals: ["Fire"], hurtByHealing: false }); // prettier-ignore
 });
 
+test("a kind of weapon is not something to cast", () => {
+  const SHOOTING = 13;
+  const fire = [member(0, [[0, 49, 0]])];
+  expect(tipFor(enemy([[SHOOTING, 2]]), fire, [], tables)).toEqual({ kind: "unknown", elements: ["Shooting"] });
+  expect(tipFor(enemy([[SHOOTING, 2], [ICE, 2]]), fire, [], tables)).toMatchObject({ kind: "nobody" }); // prettier-ignore
+  expect(tipFor(enemy([[SHOOTING, 2], [FIRE, 2]]), fire, [], tables)).toMatchObject({ kind: "spell", attack: 27 }); // prettier-ignore
+});
+
 test("healing hurts what absorbs it, and is never a weak point", () => {
   const HEALING = 9;
   const nothing = { weak: [], half: [], none: [], heals: [], hurtByHealing: false };

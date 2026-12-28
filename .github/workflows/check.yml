@@ -17,3 +17,13 @@ jobs:
       - run: bun run check
         env:
           CHROMIUM_109: ${{ runner.temp }}/c109/chrome-linux/chrome
+  hades2-plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: python3 -m venv "$RUNNER_TEMP/lua" && "$RUNNER_TEMP/lua/bin/pip" install lupa==2.9
+      - run: '"$RUNNER_TEMP/lua/bin/python" mods/hades2/tests/plugin_test.py'

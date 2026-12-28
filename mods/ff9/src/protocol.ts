@@ -106,6 +106,8 @@ const fighter = v.object({
   reversedPower: v.optional(count),
   /** The Healing Rod or the Healer ability: Attack gives HP to all but the undead. */
   healing: v.optional(v.boolean()),
+  /** The Blood Sword: Attack takes HP for its owner, and gives HP to the undead. */
+  drains: v.optional(v.boolean()),
   /** What Attack multiplies the weapon's power with: depends on the kind of weapon. */
   blow: v.optional(count),
   /** In the back row with a short weapon: Attack does half. */

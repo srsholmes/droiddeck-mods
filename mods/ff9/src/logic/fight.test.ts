@@ -268,6 +268,12 @@ test("an Attack that heals is only for the undead", () => {
   expect(pick([{ ...healer, moves: [cold] }], serpion)).toBeUndefined();
 });
 
+test("an Attack that takes HP gives it to the undead", () => {
+  const vampire = { ...dagger, moves: [], strength: 20, weaponPower: 23, drains: true };
+  expect(alone(vampire, serpion).move?.move.name).toBe("Attack");
+  expect(alone(vampire, { ...serpion, undead: true })).toMatchObject({ hero: null, move: undefined });
+});
+
 test("Earth magic misses what flies, also one that is weak to it", () => {
   const fenrir = { ...shiva, name: "Fenrir", elements: ["Earth" as const], power: 42 };
   const eiko = { ...dagger, moves: [fenrir] };

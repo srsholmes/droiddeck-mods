@@ -5,7 +5,7 @@ import { focus, groups, isBoss, plan, type BestMove } from "../logic/fight.ts";
 import { odds, stealLands, type Loot } from "../logic/steal.ts";
 import { Backdrop, Bar, Glove, ItemIcon, Mark, Portrait, Stone } from "../parts/index.tsx";
 import type { Battle, Element, Enemy, Fighter } from "../protocol.ts";
-import { useSettings } from "../settings.ts";
+import { change, useSettings } from "../settings.ts";
 
 const COLOURS: Record<Element, string> = {
   Fire: "#ffb08a",
@@ -20,7 +20,7 @@ const COLOURS: Record<Element, string> = {
 
 export function BattleScreen({ battle, turn }: { battle: Battle; turn?: number | undefined }) {
   const [held, setHeld] = useState<number | null>(null);
-  const { advice, story } = useSettings();
+  const { advice, story, bestMove: guided } = useSettings();
   const enemy = focus(battle, held);
   const card = useCell("cards.png", enemy?.card === undefined ? undefined : `card_${String(enemy.card).padStart(2, "0")}`);
   const lead = battle.party.find((f) => f.thief) ?? battle.party[0];
@@ -33,7 +33,8 @@ export function BattleScreen({ battle, turn }: { battle: Battle; turn?: number |
     );
 
   const tip = tipFor(battle.scene);
-  const { now, thief, loot, move, hero } = plan(battle, enemy, tip?.avoid, turn);
+  const { now, thief, loot, move, ...planned } = plan(battle, enemy, tip?.avoid, turn);
+  const hero = guided ? planned.hero : null;
   const [best, ...others] = loot;
   const lands = thief ? stealLands(thief, enemy.level, battle.alwaysSteal) : 0;
   const waiting = !thief && battle.party.find((f) => f.thief && f.up);
@@ -135,6 +136,7 @@ function Header({ enemy, count, boss, card, children }: HeaderProps) {
         )
       )}
       <div className={`shade min-w-0 flex-1 ${children ? "portrait:basis-full" : ""}`}>
+        {!children && <BestMoveSwitch className="float-right ml-2" />}
         <h1 className={`font-display leading-none ${enemy.name.length > 13 ? "text-[27px]" : enemy.name.length > 9 ? "text-[34px]" : "text-[44px]"}`}>
           {enemy.name}
         </h1>
@@ -166,8 +168,30 @@ function Header({ enemy, count, boss, card, children }: HeaderProps) {
           )}
         </p>
       </div>
-      {children}
+      {children && (
+        <div className="flex shrink-0 flex-col items-end gap-1.5 portrait:w-full portrait:flex-row-reverse portrait:items-center portrait:justify-between">
+          <BestMoveSwitch />
+          {children}
+        </div>
+      )}
     </header>
+  );
+}
+
+/** The same switch as on Setup, at hand in a fight. */
+function BestMoveSwitch({ className = "" }: { className?: string }) {
+  const { bestMove } = useSettings();
+  return (
+    <button
+      type="button"
+      aria-pressed={bestMove}
+      onClick={() => change({ bestMove: !bestMove })}
+      className={`pick h-12 shrink-0 px-2.5 text-[16px] leading-[17px] ${className}`}
+    >
+      Best move
+      <br />
+      {bestMove ? "on" : "off"}
+    </button>
   );
 }
 

@@ -26,6 +26,9 @@ export function SetupScreen() {
   return (
     <main className="relative isolate flex h-full flex-col gap-1.5 overflow-y-auto p-2">
       <Backdrop who={0} dim={0.5} />
+      <Choice label="Best move" on={settings.bestMove} pick={(bestMove) => change({ bestMove })} yes="Show it" no="Up to me">
+        In a fight: what to do now. The button next to the enemy does the same.
+      </Choice>
       <Choice label="Advice" on={settings.advice === "all"} pick={(all) => change({ advice: all ? "all" : "facts" })} yes="With tips" no="Game facts">
         Tips are marked "Guide tip". Facts are from your game.
       </Choice>
@@ -61,7 +64,7 @@ function Choice(props: { label: string; on: boolean; pick: (yes: boolean) => voi
     <Stone className="shrink-0">
       <div className="px-5 py-2">
         <div className="flex items-center gap-2">
-          <h2 className="w-[86px] font-display text-[23px]">{props.label}</h2>
+          <h2 className="w-[104px] font-display text-[23px]">{props.label}</h2>
           {button(true)}
           {button(false)}
         </div>

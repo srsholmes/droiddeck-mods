@@ -40,8 +40,8 @@ const isHalved = (move: Move, enemy: Enemy): boolean => move.elements.some((e) =
 /** Magic of the ground against something in the air. A weapon's element does not count for this. */
 const misses = (move: Move, enemy: Enemy): boolean => !move.weapon && !!enemy.flies && move.elements.includes("Earth");
 
-/** An Attack that gives HP instead. */
-const heals = (who: Fighter, move: Move, enemy: Enemy): boolean => !!move.weapon && !!who.healing && !enemy.undead;
+/** An Attack that gives HP instead: a healing weapon to the living, the Blood Sword to the undead. */
+const heals = (who: Fighter, move: Move, enemy: Enemy): boolean => !!move.weapon && !!(enemy.undead ? who.drains && !who.healing : who.healing);
 
 /**
  * The least this move does to an enemy, by Memoria's rules (BattleCalculator.cs):

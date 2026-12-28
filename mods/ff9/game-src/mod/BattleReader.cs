@@ -306,6 +306,7 @@ namespace FF9Companion
             if (rule == 1 || rule == 6 || rule == 7) json.Add("blow", strength);
             else if (rule == 5) json.Add("blow", strength / 2); // anything up to their strength
             else if (rule >= 2 && rule <= 4) json.Add("blow", (strength + Number(unit, rule == 2 ? "Will" : rule == 3 ? "Dexterity" : "Magic")) / 2);
+            json.Add("drains", rule == 6); // BloodSwordWeaponScript
             bool far = false;
             if (!Game.Bool(Game.Get(unit, "HasLongRangeWeapon")))
                 foreach (object enemy in enemies) far |= Math.Abs(Number(enemy, "Row") - Number(unit, "Row")) > 1;

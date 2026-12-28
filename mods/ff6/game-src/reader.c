@@ -193,6 +193,7 @@ const char *reader_missing(void) { return missing; }
 static struct list corps(void) { return list_of(PTR(instance(&users), AUTO("corpsList"))); }
 
 int reader_stage(void) {
+    if (!il.thread_current()) return 2; // the engine has not started on this thread yet
     void *user = instance(&users);
     if (!user) return 2;
     if (INT(user, AUTO("CurrentMapId")) <= 0) return 3;

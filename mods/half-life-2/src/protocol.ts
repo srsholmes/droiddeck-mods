@@ -37,7 +37,7 @@ export const protocol = defineProtocol({
       type: v.optional(v.picklist(AMMO)),
       /** What its second trigger uses. */
       altType: v.optional(v.picklist(AMMO)),
-      /** Being reloaded right now. */
+      /** Was being reloaded when the game was asked. Too short to show: it is over before the next reading. */
       reloading: v.optional(v.boolean()),
       /** Reserve of each type, magazine not included. A type that was not printed is missing. */
       stock: v.partial(v.object(v.entriesFromList(AMMO, count))),

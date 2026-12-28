@@ -30,7 +30,7 @@ export function SuitScreen({ vitals, ammo, seen }: { vitals: Vitals; ammo: AmmoS
         </Panel>
         {ammo.type && (
           <Panel wide>
-            {ammo.clip !== undefined && <Value label={ammo.reloading ? "Reloading" : "In the gun"} value={ammo.clip} big red={ammo.clip === 0} />}
+            {ammo.clip !== undefined && <Value label="In the gun" value={ammo.clip} big red={ammo.clip === 0} />}
             {reserve !== undefined && (
               <Value label={ammo.clip === undefined ? "Left" : "Reserve"} value={reserve} big={ammo.clip === undefined} red={reserve === 0} />
             )}

@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
 import { chapterOf } from "../data/chapters.ts";
 import { ChapterScreen } from "./chapter.tsx";
+import { SuitScreen } from "./suit.tsx";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -23,4 +24,11 @@ test("a wrong tick on the only cache of a chapter can be undone, also after the 
   act(() => undo!.click());
   expect(undone).toEqual(["KLEINERSLAB"]);
   expect(buttons(show(<ChapterScreen {...props} />))).toEqual([]);
+});
+
+test("a reload is not shown: it is over before the next reading", () => {
+  const ammo = { type: "SMG1", clip: 12, reloading: true, stock: { SMG1: 90 } } as const;
+  const text = show(<SuitScreen vitals={{ health: 80 }} ammo={ammo} seen={new Set()} />).textContent;
+  expect(text).toContain("In the gun");
+  expect(text).not.toContain("Reloading");
 });

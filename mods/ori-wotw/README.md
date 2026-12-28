@@ -31,7 +31,7 @@ It only reads. It changes nothing in the game, your save or your achievements. I
 
 ## Install
 
-1. Back up your save: [docs/device-test.md](docs/device-test.md), step 1.
+1. Back up your save: copy `steamapps/compatdata/1057090/pfx/drive_c/users/steamuser/AppData/Local/Ori and the Will of The Wisps` somewhere safe. This path has not been checked on the Thor; if it is not there, search for `*.uberstate`.
 2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
    ```sh
@@ -44,6 +44,10 @@ It only reads. It changes nothing in the game, your save or your achievements. I
 4. Start the game and load a save. The first pictures follow within a minute; until then the rooms are drawn as plain shapes.
 
 To update, do steps 2 and 3 again.
+
+## If something fails
+
+Open an issue with `ori-wotw-companion.log` from the game's folder. Copy it before the next start, which empties it. If the game does not start at all, delete `version.dll` from its folder by hand.
 
 ## Undo
 
@@ -62,4 +66,4 @@ mkdir -p game-files/ori-wotw-companion
 bun scripts/render.ts <folder for the pictures>
 ```
 
-The game part is built by `game-src/build.sh` and needs llvm-mingw. `src/game-side.test.ts` runs its reading code against a made-up game, its `main.c` against made-up failures, and notices a forgotten build. How it works and why: [docs/plan.md](docs/plan.md).
+The game part is built by `game-src/build.sh` and needs llvm-mingw. `src/game-side.test.ts` runs its reading code against a made-up game, its `main.c` against made-up failures, and notices a forgotten build.

@@ -25,6 +25,12 @@ export function viewOf(panel: Size, painting: Size, you: { x: number; y: number 
   return { scale, x: along(panel.width, half.x, you?.x ?? 0, free / 2), y: along(panel.height, half.y, you?.y ?? 0, panel.height / 2) };
 }
 
+/** An exit often lies just past the edge of the picture. One up to a tile away is marked on the edge, so it stays in sight. */
+export function onEdge<T extends { x: number; y: number }>(spot: T, picture: Size): T {
+  const pull = (v: number, size: number) => (Math.abs(v) > size / 2 + 16 ? v : clamp(v, 5 - size / 2, size / 2 - 5));
+  return { ...spot, x: pull(spot.x, picture.width), y: pull(spot.y, picture.height) };
+}
+
 export interface Box {
   x: number;
   y: number;

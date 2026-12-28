@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { stretchAt } from "../data/missables.ts";
 import type { Names } from "../logic/archive.ts";
-import { labelWidth, LABEL_HEIGHT, placeLabels, viewOf, type Placed } from "../logic/layout.ts";
+import { labelWidth, LABEL_HEIGHT, onEdge, placeLabels, viewOf, type Placed } from "../logic/layout.ts";
 import { markersFor, type Field, type Marker } from "../logic/markers.ts";
 import { PaintingCanvas } from "../parts/canvas.tsx";
 import { Face } from "../parts/face.tsx";
@@ -52,7 +52,7 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
   const titleRoom = panel.width - RAIL_WIDTH - 20;
   const pin = you && on(you);
   const spots = markers
-    .map((m) => ({ ...on(m), text: m.text, rank: RANK[m.kind], kind: m.kind }))
+    .map((m) => ({ ...on(painting && m.kind === "door" ? onEdge(m, painting) : m), text: m.text, rank: RANK[m.kind], kind: m.kind }))
     .filter((s) => s.x > 6 && s.x < panel.width - RAIL_WIDTH + 30 && s.y > 6 && s.y < room + 6);
   const placed = placeLabels(spots, { x: 6, y: 6, width: panel.width - RAIL_WIDTH - 6, height: room }, [
     { x: 0, y: 0, width: Math.min(titleWidth, titleRoom) + 24, height: 54 * Math.ceil(titleWidth / titleRoom) },

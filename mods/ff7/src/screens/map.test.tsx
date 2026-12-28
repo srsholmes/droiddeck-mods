@@ -11,7 +11,7 @@ afterEach(() => vi.restoreAllMocks());
 const scene = (rev: number, width: number): LoadedScene => ({
   id: 100 + rev,
   rev,
-  painting: { width, height: 352, pixels: new Uint8ClampedArray(width * 352 * 4) },
+  painting: { width, height: 352, pixels: new Uint8ClampedArray(width * 352 * 4), x: 0, y: 0 },
   project: ([x, y]) => ({ x, y: -y }),
   plan: { things: [], doors: [{ to: 200, at: [0, 0, 0] }], saves: [] },
   floor: [],

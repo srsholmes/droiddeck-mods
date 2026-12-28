@@ -19,6 +19,9 @@ export interface Painting {
   height: number;
   /** Red, green, blue, alpha. */
   pixels: Uint8ClampedArray<ArrayBuffer>;
+  /** Where its middle lies, seen from the middle the game counts from. Not 0 when one side was cut more than the other. */
+  x: number;
+  y: number;
 }
 
 const TILE = 52;
@@ -77,7 +80,48 @@ function readPages(b: Bytes): (Page | undefined)[] {
   return pages;
 }
 
-/** Paints the scene from the game's own pieces (original art, 320x240 scale). Throws when the file is broken. */
+/**
+ * Leaves out the filler around the art. A widescreen mod (Cosmos Limit Break) adds tiles on both sides, with the picture
+ * in files of its own and only one flat colour here. Filler is a flat tile that sticks out of the painting's own size,
+ * and an outer row or column that is all one flat colour.
+ */
+function withoutFiller(b: Bytes, pages: (Page | undefined)[], tiles: Tile[], width: number, height: number): Tile[] {
+  /** The one colour of a tile, or nothing when there is a picture on it. */
+  const flat = (t: Tile): string | undefined => {
+    const page = pages[t.page];
+    if (!page || t.sx > 240 || t.sy > 240) return undefined;
+    const at = (i: number) => (page.depth === 2 ? b.u16(page.at + 2 * i) : b.u8(page.at + i));
+    const start = t.sy * 256 + t.sx;
+    const first = at(start);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (at(start + y * 256 + x) !== first) return undefined;
+    return `${page.depth} ${t.palette} ${first}`;
+  };
+  const left = -(width >> 1);
+  const top = -(height >> 1);
+  const sticksOut = (t: Tile) => t.x < left || t.y < top || t.x + 16 > left + width || t.y + 16 > top + height;
+  const visible = (t: Tile) => t.x + 16 > left && t.y + 16 > top && t.x < left + width && t.y < top + height;
+  const kept = tiles.filter((t) => visible(t) && !(sticksOut(t) && flat(t)));
+  const front = kept.filter((t) => t.layer);
+  let back = kept.filter((t) => !t.layer);
+  for (let before = -1; before !== back.length;) {
+    before = back.length;
+    for (const [axis, outer] of [
+      ["x", Math.min],
+      ["x", Math.max],
+      ["y", Math.min],
+      ["y", Math.max],
+    ] as const) {
+      const edge = back.reduce((v, t) => outer(v, t[axis]), back[0]?.[axis] ?? 0);
+      const line = back.filter((t) => t[axis] === edge);
+      const colour = line[0] && flat(line[0]);
+      if (!colour || line.some((t) => flat(t) !== colour) || front.some((t) => Math.abs(t[axis] - edge) < 16)) continue;
+      back = back.filter((t) => t[axis] !== edge);
+    }
+  }
+  return back.length ? [...back, ...front] : kept; // a scene of one colour all over stays
+}
+
+/** Paints the scene from the game's own pieces (original art, 320x240 scale), cut to what is painted. Throws when the file is broken. */
 export function paint(scene: Scene): Painting {
   const b = scene.sections.get(8);
   const colours = scene.sections.get(3);
@@ -88,7 +132,7 @@ export function paint(scene: Scene): Painting {
   const flags = b.indexOf("PALETTE") + 7;
   const paletteCount = (colours.length - 12) >> 9;
   const pixels = new Uint8ClampedArray(width * height * 4);
-  for (const t of tiles) {
+  for (const t of withoutFiller(b, pages, tiles, width, height)) {
     const page = pages[t.page];
     if (!page || t.sx > 240 || t.sy > 240) continue;
     const clear0 = t.layer > 0 && (t.palette >= 20 || b.u8(flags + t.palette) === 1);
@@ -119,9 +163,42 @@ export function paint(scene: Scene): Painting {
       }
     }
   }
+  const area = paintedArea(pixels, width, height);
   fillSpecks(pixels, width, height);
   for (let i = 3; i < pixels.length; i += 4) pixels[i] = 255;
-  return { width, height, pixels };
+  return cut(pixels, width, height, area);
+}
+
+interface Area {
+  left: number;
+  top: number;
+  /** First column and row that are not in it any more. */
+  right: number;
+  bottom: number;
+}
+
+function paintedArea(pixels: Uint8ClampedArray, width: number, height: number): Area {
+  const area = { left: width, top: height, right: 0, bottom: 0 };
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      if (!pixels[(y * width + x) * 4 + 3]) continue;
+      area.left = Math.min(area.left, x);
+      area.right = Math.max(area.right, x + 1);
+      area.top = Math.min(area.top, y);
+      area.bottom = y + 1;
+    }
+  return area.bottom ? area : { left: 0, top: 0, right: width, bottom: height };
+}
+
+function cut(pixels: Uint8ClampedArray<ArrayBuffer>, width: number, height: number, { left, top, right, bottom }: Area): Painting {
+  const w = right - left;
+  const h = bottom - top;
+  const out = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    const from = ((top + y) * width + left) * 4;
+    out.set(pixels.subarray(from, from + w * 4), y * w * 4);
+  }
+  return { width: w, height: h, pixels: out, x: left + w / 2 - (width >> 1), y: top + h / 2 - (height >> 1) };
 }
 
 /** The back layer has pinholes that the game covers with moving parts. Small ones take the colour around them; real black stays. */

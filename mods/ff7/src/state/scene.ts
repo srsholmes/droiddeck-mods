@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useTopic } from "../companion.ts";
-import { readCamera, type Project } from "../logic/camera.ts";
+import { fromMiddleOf, readCamera, type Project } from "../logic/camera.ts";
 import { paint, type Painting } from "../logic/painting.ts";
 import { joinScene } from "../logic/scene.ts";
 import { readFloor, readPlan, type FieldPlan } from "../logic/script.ts";
@@ -31,9 +31,12 @@ export function useScene(): LoadedScene | undefined {
   return useMemo(() => {
     const scene = attempt(() => joinScene(a, b), undefined);
     if (!scene) return undefined;
+    let project = attempt(() => readCamera(scene.sections.get(1)), undefined);
     let painting: Painting | string;
     try {
-      painting = paint(scene);
+      const picture = paint(scene);
+      painting = picture;
+      project &&= fromMiddleOf(picture, project);
     } catch (e) {
       painting = e instanceof Error ? e.message : "the painting could not be read";
     }
@@ -41,7 +44,7 @@ export function useScene(): LoadedScene | undefined {
       id: scene.id,
       rev: scene.rev,
       painting,
-      project: attempt(() => readCamera(scene.sections.get(1)), undefined),
+      project,
       plan: attempt(() => readPlan(scene), { things: [], doors: [], saves: [] }),
       floor: attempt(() => readFloor(scene.sections.get(4)), []),
     };

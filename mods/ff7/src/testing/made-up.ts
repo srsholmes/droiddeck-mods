@@ -52,7 +52,13 @@ function valley(x: number, y: number): [number, number, number] {
   return [0.35 + 0.6 * t + sun * 0.4, 0.16 + 0.34 * t + sun * 0.4, 0.42 - 0.1 * t + sun * 0.1];
 }
 
-function paintingSections(width: number): { palette: number[]; painting: number[] } {
+/** What a widescreen mod adds around the painting: columns of one flat colour, and a declared size that is larger. */
+export interface Filler {
+  columns: number;
+  declared: number;
+}
+
+function paintingSections(width: number, filler: Filler = { columns: 0, declared: 0 }): { palette: number[]; painting: number[] } {
   const cols = width / 16;
   const rows = HEIGHT / 16;
   const palette = new Map<number, number>();
@@ -80,6 +86,14 @@ function paintingSections(width: number): { palette: number[]; painting: number[
       }
       where.push(tiles.get(key)!);
     }
+  const places = where.map((n, i) => ({ n, x: (i % cols) * 16 - width / 2, y: Math.floor(i / cols) * 16 - HEIGHT / 2 }));
+  if (filler.columns) {
+    const flat = tiles.size;
+    const page = (pages[flat >> 8] ??= new Uint8Array(65536));
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) page[(((flat & 255) >> 4) * 16 + y) * 256 + (flat & 15) * 16 + x] = 1;
+    for (let c = 0; c < filler.columns; c++)
+      for (let y = 0; y < rows; y++) for (const x of [-width / 2 - 16 * (c + 1), width / 2 + 16 * c]) places.push({ n: flat, x, y: y * 16 - HEIGHT / 2 });
+  }
   const colours = new Writer()
     .u32(12 + 512)
     .u16(0, 480, 256, 1)
@@ -91,10 +105,10 @@ function paintingSections(width: number): { palette: number[]; painting: number[
     .text("PALETTE")
     .text("", 24)
     .text("BACK")
-    .u16(width, HEIGHT, cols * rows, 1)
+    .u16(width + filler.declared, HEIGHT + filler.declared, places.length, 1)
     .u16(0, 0);
-  where.forEach((n, i) => {
-    w.pair((i % cols) * 16 - width / 2, Math.floor(i / cols) * 16 - HEIGHT / 2);
+  places.forEach(({ n, x, y }) => {
+    w.pair(x, y);
     w.u32(0)
       .u16((n & 15) * 16, ((n & 255) >> 4) * 16, 0, 0, 16, 16, 0, 0)
       .u8(0, 0, 0, 0)
@@ -182,8 +196,8 @@ function doors(): number[] {
 }
 
 /** Section number to bytes, for the six sections the game side sends. `width`: of the painting, a multiple of 32; it keeps the middle. */
-export function madeUpField(width = WIDTH): Map<number, Uint8Array> {
-  const { palette, painting } = paintingSections(width);
+export function madeUpField(width = WIDTH, filler?: Filler): Map<number, Uint8Array> {
+  const { palette, painting } = paintingSections(width, filler);
   const s: [number, number[]][] = [
     [0, scripts()],
     [1, camera()],

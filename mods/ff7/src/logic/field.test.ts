@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { CHEST_BIT, FLOOR_BIT, madeUpField, madeUpFile } from "../testing/made-up.ts";
 import { Bytes, fromBase64, unpackLzs } from "./bytes.ts";
-import { readCamera } from "./camera.ts";
+import { fromMiddleOf, readCamera } from "./camera.ts";
 import { markersFor, type Field } from "./markers.ts";
 import { paint } from "./painting.ts";
 import { joinScene, type Scene } from "./scene.ts";
@@ -54,6 +54,33 @@ test("paints the whole scene, and says why when it cannot", () => {
   expect(g).toBeGreaterThan(b!);
   const broken = new Map(scene.sections).set(8, new Bytes(new Uint8Array(50)));
   expect(() => paint({ ...scene, sections: broken })).toThrow("no painting");
+});
+
+test.each([
+  ["sticks out of the declared size", { columns: 4, declared: 16 }],
+  ["fits in the declared size", { columns: 1, declared: 32 }],
+  ["is not there, only a margin nobody painted", { columns: 0, declared: 16 }],
+])("the picture is only what is painted when a mod's flat filler %s", (_, filler) => {
+  const plain = paint(scene);
+  const framed = paint({ ...scene, sections: new Map([...madeUpField(480, filler)].map(([n, b]) => [n, new Bytes(b)])) });
+  expect([framed.width, framed.height, framed.x, framed.y]).toEqual([480, 352, 0, 0]);
+  expect(Buffer.from(framed.pixels.buffer).equals(Buffer.from(plain.pixels.buffer))).toBe(true);
+});
+
+test("spots stay on the same piece of art when one side of the picture is cut", () => {
+  // without its left four columns: 64 pixels fewer, so the middle moves 32 to the right
+  const b = Uint8Array.from(madeUpField().get(8)!);
+  const first = Buffer.from(b).indexOf("BACK") + 16;
+  for (let i = 0; i < 22 * 30; i++) if (i % 30 < 4) b.set([0x10, 0x27], first + 52 * i); // far away
+  const cut = paint({ ...scene, sections: new Map(scene.sections).set(8, new Bytes(b)) });
+  expect([cut.width, cut.height, cut.x, cut.y]).toEqual([416, 352, 32, 0]);
+  const whole = paint(scene);
+  const under = (p: typeof cut, at: { x: number; y: number }) => [
+    ...p.pixels.subarray(((at.y + p.height / 2) * p.width + at.x + p.width / 2) * 4).subarray(0, 3),
+  ];
+  const chest = [95, -30, 0] as const;
+  expect(fromMiddleOf(cut, project)(chest)).toEqual({ x: 63, y: 30 });
+  expect(under(cut, fromMiddleOf(cut, project)(chest)!)).toEqual(under(whole, project(chest)!));
 });
 
 test("cut-off files end in nothing or an error, never in a hang", () => {

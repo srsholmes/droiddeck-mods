@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { placeLabels, viewOf } from "./layout.ts";
+import { onEdge, placeLabels, viewOf } from "./layout.ts";
 import { progress } from "./progress.ts";
 
 const panel = { width: 538, height: 405 };
@@ -13,6 +13,13 @@ test("a scene fills the panel, and a tall one follows you without leaving its ed
   expect(top.y - (1200 * top.scale) / 2).toBeCloseTo(0);
   const low = viewOf(panel, tall, { x: 0, y: 600 });
   expect(low.y + (1200 * low.scale) / 2).toBeCloseTo(405);
+});
+
+test("an exit just past the picture is marked on its edge, one far away is not moved", () => {
+  const picture = { width: 320, height: 240 };
+  expect(onEdge({ x: -168, y: 20 }, picture)).toEqual({ x: -155, y: 20 });
+  expect(onEdge({ x: 10, y: 130 }, picture)).toEqual({ x: 10, y: 115 });
+  expect(onEdge({ x: 200, y: 0 }, picture)).toEqual({ x: 200, y: 0 });
 });
 
 test("whoever stands at the bottom of a scene is above the window there", () => {
@@ -42,7 +49,7 @@ test("a spot in a corner with no room keeps its dot", () => {
 });
 
 test("shows the step that broke", () => {
-  const hello = { helper: "0.1.3", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
+  const hello = { helper: "0.1.4", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
   const states = (s: Parameters<typeof progress>[0]) => progress(s).map((p) => p.state).join(" "); // prettier-ignore
   expect(states({ link: "waiting", hasParty: false })).toBe("done now later later later later");
   expect(states({ link: "port_busy", hasParty: false })).toBe("done failed later later later later");

@@ -19,3 +19,11 @@ export function readCamera(b: Bytes | undefined): Project | undefined {
     return z > 0 ? { x: (x * zoom) / z, y: (y * zoom) / z } : undefined;
   };
 }
+
+/** The same spots, seen from the middle of the picture as it was cut. */
+export function fromMiddleOf(picture: { x: number; y: number }, project: Project): Project {
+  return (p) => {
+    const at = project(p);
+    return at && { x: at.x - picture.x, y: at.y - picture.y };
+  };
+}

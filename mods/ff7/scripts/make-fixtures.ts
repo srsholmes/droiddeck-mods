@@ -14,8 +14,10 @@ const scene = (rev: number, id: number, data = all, parts = sections): object[] 
   ];
 };
 const slim = [...madeUpField(224)];
+/** As a widescreen mod leaves it: flat columns on both sides, and a margin nobody painted. */
+const framed = [...madeUpField(320, { columns: 4, declared: 16 })];
 const tables = madeUpTables();
-const hello = { t: "hello", helper: "0.1.3", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
+const hello = { t: "hello", helper: "0.1.4", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
 const kernel = { t: "kernel", attacks: b64(tables.attacks), materia: b64(tables.materia) };
 const window = [[0, 88, 176], [0, 0, 80], [0, 0, 128], [0, 0, 32]]; // prettier-ignore
 const cloud = { slot: 0, id: 0, name: "Cloud", level: 9, hp: 301, maxHp: 357, mp: 54, maxMp: 62, limit: 120, weapon: 0, armour: 0, materia: [[0, 51, 300], [8, 57, 0]] }; // prettier-ignore
@@ -49,6 +51,10 @@ const fixtures: Record<string, object[]> = {
     party([cloud, barret, tifa], { place: "Narrow Pass" }),
     { ...at(2, [40, -85, 0]), id: 151 },
     ...scene(2, 151, Buffer.concat(slim.map(([, b]) => b)), slim.map(([n, b]) => [n, b.length])),
+  ], // prettier-ignore
+  "field-widescreen-mod": [
+    hello, mode("field"), kernel, party([cloud, barret, tifa]), vars(),
+    ...scene(1, 150, Buffer.concat(framed.map(([, b]) => b)), framed.map(([n, b]) => [n, b.length])), at(1, [10, -80, 0]), none,
   ], // prettier-ignore
   "field-standing-at-the-bottom": [
     hello, mode("field"), kernel, party([cloud, barret, tifa], { moment: 300 }), vars(), ...scene(1, 150), at(1, [30, -170, 0]), none,

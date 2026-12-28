@@ -1,0 +1,14 @@
+# Notices
+
+This companion is MIT licensed, see `LICENSE`. It uses work by others. Their licences are in `licenses/`, which is part of the package too.
+
+| From                                                                                              | Licence | What                                                                   | Where                                      |
+| ------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------- | ------------------------------------------ |
+| [Pseudoarc/ctrando](https://github.com/Pseudoarc/ctrando)                                         | MIT     | What the game's story flags and element numbers mean                   | `src/data/story.ts`, `src/logic/advice.ts` |
+| [BaileyPillon/spira-companion-releases](https://github.com/BaileyPillon/spira-companion-releases) | MIT     | How to find and open the game, by way of our Final Fantasy X companion | `game-src/plat_win.c`                      |
+| Cinzel                                                                                            | OFL 1.1 | Font                                                                   | `src/fonts/`                               |
+| Alegreya Sans                                                                                     | OFL 1.1 | Font                                                                   | `src/fonts/`                               |
+
+Facts about the game were compared with foresight (GPL-3.0), CTNx (GPL-3.0) and CTViewer (MIT). No code of theirs is in here.
+
+Chrono Trigger, its pictures and texts belong to Square Enix. None of its pictures are in this repository or the package. `CTDS.exe` copies what the page shows from the player's own installed game into `CTDS/cache/` on the player's own device, and turning the companion off deletes it. This is a fan project without any tie to Square Enix.

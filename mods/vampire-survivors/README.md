@@ -6,7 +6,8 @@ Bottom-screen companion for the Steam version of Vampire Survivors (1794680).
 
 ## Screenshots
 
-Still to be taken on the Thor, for `docs/screenshots/`: `build.png` (a weapon that is ready, with its next chest), `level-up.png` (one card marked) and `ahead.png` (the countdown).
+<img src="docs/screenshots/level-up.jpg" alt="Level-up choices, with what each needs to evolve" width="400">
+<img src="docs/screenshots/build.jpg" alt="The build: which weapons can evolve and what they need" width="400">
 
 ## What it shows
 

@@ -7,7 +7,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { hasBullets, WEAPONS } from "../data/weapons.ts";
 import { findMarker, marker, targetName } from "./markers.ts";
-import { preview } from "./preview.ts";
 import { START, step, ZOOMS } from "./zoom.ts";
 
 const blip = (icon: number, kind = 4): Blip => ({ id: 1, x: 1, y: 2, z: 3, icon, kind, colour: 0 });
@@ -34,12 +33,6 @@ test("every picture the page names is one the helper takes along", () => {
   for (const kind of Object.keys(KINDS)) expect(c).toContain(`.kind = "${kind}"`);
   for (const id of WAYPOINT) expect(ICONS[id]!.art).toBe("waypoint");
   expect(Object.keys(readTable(file).place)).toHaveLength(14);
-});
-
-test("a fixture's name opens its screen, and nothing else does", () => {
-  expect(preview("?fixture=hunt-places")).toEqual({ tab: "hunt", places: true });
-  expect(preview("?fixture=map-places")).toEqual({ tab: undefined, places: true });
-  expect(preview("")).toEqual({ tab: undefined, places: undefined });
 });
 
 test("only guns, throwables, sprays and the camera have bullets to show", () => {

@@ -4,3 +4,4 @@
 {"t":"player","v":1,"session":"a","seq":4,"x":2212.4,"y":-1733.1,"z":13.5,"heading":38}
 {"t":"status","v":1,"session":"a","seq":5,"health":86,"armour":0,"money":350,"wanted":0,"clock":{"h":21,"m":40,"day":6},"mission":false,"slot":0,"weapons":[{"slot":0,"type":0,"clip":1,"total":1}]}
 {"t":"blips","v":1,"session":"a","seq":6,"list":[]}
+{"tap": "Status"}

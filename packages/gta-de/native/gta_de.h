@@ -41,6 +41,7 @@ typedef struct {
     int matrix_pos, matrix_forward;
     int entity_pos, entity_forward, entity_heading, entity_area; /* heading in radians; area u8, 0 is outside */
     int ped_health, ped_armour;                /* floats */
+    int ped_max_health;                        /* float, for games that keep it here and not in the player's record; 0: not known */
     int ped_vehicle, ped_in_vehicle;           /* pointer; u32 tested with the mask */
     uint32_t in_vehicle_mask;
     int ped_weapons, weapon_count, weapon_size, weapon_type, weapon_clip, weapon_total, ped_slot; /* i32s; slot i8 */

@@ -2,7 +2,7 @@
 
 Bottom-screen companion for Final Fantasy X, in the Steam version of FINAL FANTASY X/X-2 HD Remaster (359870).
 
-**Status: 0.1.6. Runs on the Thor since 28 December 2026**, tried there up to 0.1.3 (0.1.4 to 0.1.6 are not), with UnX: the launcher, several maps, the chest list and a few battles. Reading took 0.2 to 0.7% of the time, the slowest read 13 ms. Only the start of the game has been played with it, so later areas and bosses are untried. What to check: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.6. Runs on the Thor since 28 December 2026**, tried there up to 0.1.3 (0.1.4 to 0.1.6 are not), with UnX: the launcher, several maps, the chest list and a few battles. Reading took 0.2 to 0.7% of the time, the slowest read 13 ms. Only the start of the game has been played with it, so later areas and bosses are untried.
 
 ## Screenshots
 
@@ -27,7 +27,7 @@ Final Fantasy X-2 is left alone.
 
 ## Install
 
-1. **Back up your save**, see [docs/device-test.md](docs/device-test.md).
+1. **Back up your save**: copy `steamapps/compatdata/359870/pfx/drive_c/users/steamuser/Documents/SQUARE ENIX/FINAL FANTASY X&X-2 HD Remaster` somewhere safe. If it is not there, search for `ffx_000`.
 2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
    ```sh
@@ -43,10 +43,14 @@ To update, do steps 2 and 3 again.
 
 `FFXDS.exe` starts that launcher, then reads the running game from outside. It can't write to the game or your saves. Pictures, font and texts are copied from your own game into `FFXDS/cache/`; none are in the package.
 
+## If something fails
+
+Open an issue with a picture of the Setup screen and `FFXDS/FFXDS.log` from the game's folder. Copy the log before the next start, which empties it.
+
 ## Undo
 
 Close the game and turn the companion off in DroidDeck. The launcher swap is undone and the `FFXDS` folder is deleted. If the folder is still in the game's folder, delete it by hand; no game file is in it.
 
 ## Working on it
 
-`bun run check` here, and `game-src/build.sh` after a change to `game-src/` (needs mingw-w64). Plan: [docs/plan.md](docs/plan.md). Sources and licences: [NOTICES.md](NOTICES.md).
+`bun run check` here, and `game-src/build.sh` after a change to `game-src/` (needs mingw-w64). Sources and licences: [NOTICES.md](NOTICES.md).

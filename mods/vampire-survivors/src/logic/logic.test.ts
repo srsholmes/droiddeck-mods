@@ -6,6 +6,7 @@ import { recipes, todo } from "./recipes.ts";
 import { gaveUp, hint, steps } from "./steps.ts";
 
 const [WHIP, AXE, SWORD, HEART, CANDLE, RING, TEAR, SPIRAL, TWIN, SECRET, ODD, FINAL] = [1, 2, 3, 10, 11, 12, 20, 21, 22, 23, 24, 25] as const;
+const [BRACELET, PAIR] = [4, 26] as const;
 const list: Item[] = [
   { id: WHIP, name: "Whip", levels: 8, into: TEAR },
   { id: AXE, name: "Axe", levels: 8, into: SPIRAL },
@@ -19,6 +20,8 @@ const list: Item[] = [
   { id: SECRET, name: "Secret", levels: 1, evolved: true, hidden: true, from: [WHIP] },
   { id: ODD, name: "Odd", levels: 1, evolved: true, special: true, from: [WHIP] },
   { id: FINAL, name: "Final", levels: 1, evolved: true, from: [AXE, TEAR] },
+  { id: BRACELET, name: "Bracelet", levels: 6, into: PAIR },
+  { id: PAIR, name: "Pair", levels: 6, evolved: true, from: [BRACELET], req: [BRACELET], max: [BRACELET] },
 ];
 const items = new Map(list.map((i) => [i.id, i]));
 const at = (weapons: Build["weapons"], passives: Build["passives"], pool: Pool = {}, slots = 6) =>
@@ -127,6 +130,12 @@ describe("level-up", () => {
 
   test("the missing partner beats one more level", () => {
     expect(choices(g, [card(AXE), card(CANDLE)]).map((c) => c.best)).toEqual([false, true]);
+  });
+
+  test("a new weapon that evolves without a partner", () => {
+    expect(choices(g, [card(BRACELET)])[0]).toMatchObject({ best: false, leads: "A new evolution: needs only its own last level" });
+    const known = at([], [], { collected: [PAIR] });
+    expect(choices(known, [card(BRACELET)])[0]!.leads).toBe("Pair: needs only its own last level");
   });
 
   test("marks nothing when nothing clearly helps, and nothing twice", () => {

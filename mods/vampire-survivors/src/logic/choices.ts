@@ -38,6 +38,7 @@ function weigh(g: Gear, id: number): { leads?: string; score: number } {
     if (r.steps && now.every(met)) option = { leads: `Makes ${name} ready`, score: 100 };
     else if (level === undefined && !missing.length && others.length)
       option = { leads: `Goes with your ${called(g, others[0]!.id)}: ${name}`, score: 60 + Math.max(...others.map((p) => p.level ?? 0)) };
+    else if (level === undefined && !others.length) option = { leads: `${name}: needs only its own last level`, score: 0 };
     else if (level === undefined) option = { leads: `For ${name} it needs ${missing.map((p) => called(g, p.id)).join(" and ")}`, score: 0 };
     else if (!met(mine))
       option = missing.length

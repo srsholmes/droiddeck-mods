@@ -48,7 +48,7 @@ function Screens() {
           <SetupScreen />
         ) : tab === "now" && fighting ? (
           <BattleScreen battle={battle} turn={turn} />
-        ) : !party || status?.screen === "title" ? (
+        ) : !party || status?.party === "off" || status?.screen === "title" ? (
           <TitleScreen {...(status && { status })} />
         ) : tab === "party" ? (
           <AbilitiesScreen members={party.members} />

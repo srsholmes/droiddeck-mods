@@ -37,17 +37,17 @@ test("waiting, connected, quiet, and closed: never an old screen as if it were n
   expect(page.text()).toContain("Waiting for Final Fantasy IX");
   page.status("connected");
   expect(page.text()).toContain("Waiting for Final Fantasy IX"); // no hello yet
-  page.say("hello", { mod: "0.1.6" });
+  page.say("hello", { mod: "0.1.7" });
   expect(page.text()).toContain("Load your game to begin.");
   page.tap("Setup");
-  expect(page.text()).toContain("Version0.1.6");
+  expect(page.text()).toContain("Version0.1.7");
   await page.wait(9000);
   expect(page.text()).toContain("No signal for 0:0");
   page.say("beat");
   expect(page.text()).not.toContain("No signal");
   page.status("waiting"); // the game closed
   expect(page.text()).toContain("Waiting for Final Fantasy IX");
-  expect(page.text()).not.toContain("Version0.1.6");
+  expect(page.text()).not.toContain("Version0.1.7");
 });
 
 test("the port is taken, or page and DLL are of different versions", () => {
@@ -57,4 +57,18 @@ test("the port is taken, or page and DLL are of different versions", () => {
   page.status("connected");
   page.say("hello", { mod: "9.0.0" }, 2);
   expect(page.text()).toContain("The companion was updated");
+});
+
+test("reading the party stopped for good: the old one is not shown as if it were live", () => {
+  const page = open();
+  const status = { screen: "field", party: "ok", battle: "ok", art: "ok", slowestMs: 1 };
+  page.status("connected");
+  page.say("hello", { mod: "0.1.7" });
+  page.say("status", status);
+  page.say("party", { members: [{ id: 1, name: "Vivi", face: "face01", level: 9, learns: true, gear: [], spares: [] }] });
+  page.tap("Party");
+  expect(page.text()).toContain("Vivi");
+  page.say("status", { ...status, party: "off", error: "party: broken" });
+  expect(page.text()).not.toContain("Vivi");
+  expect(page.text()).toContain("Party unknown");
 });

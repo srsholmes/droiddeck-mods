@@ -147,6 +147,8 @@ export class World {
     area?: number;
     health?: number;
     armour?: number;
+    /** Where the person holds it. In the player's record: record(). */
+    maxHealth?: number;
     money?: number;
     wanted?: number;
     car?: { at: Vec; heading?: number; health: number };
@@ -160,6 +162,7 @@ export class World {
     if (l.entity_area! >= 0) e[l.entity_area!] = p.area ?? 0;
     if (l.ped_health! >= 0) e.writeFloatLE(p.health ?? 100, l.ped_health!);
     if (l.ped_armour! >= 0) e.writeFloatLE(p.armour ?? 0, l.ped_armour!);
+    if (l.ped_max_health) e.writeFloatLE(p.maxHealth ?? 0, l.ped_max_health);
     if (l.player_money! >= 0) info.writeInt32LE(p.money ?? 0, l.player_money!);
     if (l.player_wanted! >= 0) {
       info.writeBigUInt64LE(0x31000000n, l.player_wanted!);

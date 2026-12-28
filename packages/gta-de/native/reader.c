@@ -114,12 +114,15 @@ static void files(void) {
     if (MAP.stamp) put(&b, ",\"stamp\":%u", MAP.stamp);
     set(FILES, &b);
 }
+/* Blips and collectibles: three failures in a row and it is no longer read; what the page has is taken back. */
+static int part_fails[NTOPICS];
+static int given_up_on(int f) { return (f == F_RADAR && part_fails[BLIPS] >= 3) || ((f == F_PICKUPS || f == F_TAGS) && part_fails[COLLECT] >= 3); }
 static void hello(void) {
     Buf b = begin();
     put(&b, "\"game\":\"%s\",\"helper\":\"" HELPER_VERSION "\"", GAME.id);
     if (found.version[0]) put(&b, ",\"build\":\"%d.%d.%d.%d\"", found.version[0], found.version[1], found.version[2], found.version[3]);
     put(&b, ",\"missing\":[");
-    for (int i = 0, n = 0; found.ok && i < F_COUNT; i++) if (GAME.place[i].code && !has(i)) put(&b, "%s\"%s\"", n++ ? "," : "", FIELD_NAME[i]);
+    for (int i = 0, n = 0; found.ok && i < F_COUNT; i++) if (GAME.place[i].code && (!has(i) || given_up_on(i))) put(&b, "%s\"%s\"", n++ ? "," : "", FIELD_NAME[i]);
     put(&b, "]");
     set(HELLO, &b);
 }
@@ -149,7 +152,7 @@ static int degrees(float r) { int d = (int)lroundf(r * 57.29578f) % 360; return 
 #define PED_MAX 0xC00
 static uint8_t ped[PED_MAX];
 static uint32_t ped_need(void) {
-    int far[] = { L->ped_health + 4, L->ped_armour + 4, L->ped_vehicle + 8, L->ped_in_vehicle + 4, L->ped_slot + 1, L->entity_pos + 12, L->ped_weapons + L->weapon_count * L->weapon_size, 0x60 }, n = 0;
+    int far[] = { L->ped_health + 4, L->ped_armour + 4, L->ped_vehicle + 8, L->ped_in_vehicle + 4, L->ped_slot + 1, L->ped_wanted + 8, L->entity_pos + 12, L->ped_weapons + L->weapon_count * L->weapon_size, 0x60 }, n = 0;
     for (size_t i = 0; i < sizeof far / sizeof *far; i++) if (far[i] > n) n = far[i];
     return n > PED_MAX ? PED_MAX : (uint32_t)n;
 }
@@ -189,6 +192,8 @@ static int player(void) {
         if (rd(car, e, sizeof e) && spot(e, sizeof e, &c)) s.x = c.x, s.y = c.y, s.z = c.z, s.heading = c.heading, s.turned = c.turned;
         if (L->vehicle_health >= 0 && rd(car + (uint32_t)L->vehicle_health, e, 4)) car_health = gf(e);
     }
+    uint8_t area[4];
+    if (has(F_AREA) && rd(global(F_AREA), area, 4)) s.area = g32(area) ? 1 : 0;
     Buf b = begin();
     put(&b, "\"x\":%.1f,\"y\":%.1f,\"z\":%.1f", s.x, s.y, s.z);
     if (s.turned) put(&b, ",\"heading\":%d", degrees(s.heading));
@@ -208,8 +213,8 @@ static int player(void) {
     if (L->player_max_health > 0 && info[L->player_max_health]) put(&b, "%s\"maxHealth\":%u", NEXT, info[L->player_max_health]);
     if (L->player_max_armour > 0 && info[L->player_max_armour]) put(&b, "%s\"maxArmour\":%u", NEXT, info[L->player_max_armour]);
     if (L->player_money >= 0) put(&b, "%s\"money\":%d", NEXT, (int32_t)g32(info + L->player_money));
-    if (L->player_wanted >= 0) {
-        uint64_t p = g64(info + L->player_wanted);
+    if (L->player_wanted >= 0 || L->ped_wanted) {
+        uint64_t p = L->ped_wanted ? g64(ped + L->ped_wanted) : g64(info + L->player_wanted);
         if (rd(p + (uint32_t)L->wanted_stars, w, (uint32_t)L->wanted_stars_size)) {
             uint32_t stars = L->wanted_stars_size == 1 ? w[0] : g32(w);
             if (stars <= 6) put(&b, "%s\"wanted\":%u", NEXT, stars);
@@ -260,8 +265,9 @@ static int blips(void) {
     for (int i = 0; i < L->blip_count; i++) {
         const uint8_t *p = all + i * L->blip_size;
         uint32_t kind = p[L->blip_kind], display = kind & 3, type = kind >> 2 & 15;
-        int way = (kind & L->blip_waypoint) != 0;
-        if (!(p[L->blip_flags] & L->blip_used) || !(display & 2)) continue; /* 2 and 3: shown on the map */
+        int way = (kind & L->blip_waypoint) != 0, used = (p[L->blip_flags] & L->blip_used) != 0;
+        if (L->blip_type) type = g32(p + L->blip_type), display = p[L->blip_display], way = p[L->blip_mark] == 1, used = p[L->blip_in_use] == 1 && type >= 1 && type <= 15;
+        if (!used || !(display & 2)) continue; /* 2 and 3: shown on the map */
         Spot s = { .x = gf(p + L->blip_pos), .y = gf(p + L->blip_pos + 4), .z = gf(p + L->blip_pos + 8) };
         if (type >= 1 && type <= 3 && !way && (!follow || (follow--, !followed((int)type, g32(p + L->blip_entity), &s)))) continue;
         if (!sane(s.x, s.y, s.z) || s.area > 0) continue;
@@ -285,7 +291,7 @@ static int tag_left(int count, const uint8_t *tags, Buf *b, int *items) { /* how
         if (where[i].of != e) {
             if (!ask) { known = 0; continue; }
             ask--;
-            if (!rd(e, raw, sizeof raw) || !spot(raw, sizeof raw, &s)) continue;
+            if (!rd(e, raw, sizeof raw) || !spot(raw, sizeof raw, &s)) { known = 0; continue; }
             where[i].of = e, where[i].at[0] = (int16_t)s.x, where[i].at[1] = (int16_t)s.y, where[i].at[2] = (int16_t)s.z;
         }
         if (tags[i * L->tag_size + 8] > L->tag_done) continue;
@@ -293,6 +299,11 @@ static int tag_left(int count, const uint8_t *tags, Buf *b, int *items) { /* how
         put(b, "%s[%d,%d,%d]", (*items)++ ? "," : "", where[i].at[0], where[i].at[1], where[i].at[2]);
     }
     return known ? left : -1;
+}
+/* An i32 of its own; -1: not known */
+static int own_number(int field) {
+    uint8_t v[4];
+    return field && has(field) && rd(global(field), v, 4) ? (int)g32(v) : -1;
 }
 static int collect(void) {
     static uint8_t picks[700 * 0x28], tags[128 * 0x10];
@@ -311,21 +322,33 @@ static int collect(void) {
     for (int g = 0; g < GAME.ncollect && g < MAX_GROUPS; g++) {
         const Collect *c = &GAME.collect[g];
         size_t was = b.n;
-        int items = 0, left = -1, got = -1;
-        put(&b, "%s{\"kind\":\"%s\",\"total\":%d,\"items\":[", n ? "," : "", c->kind, c->total);
+        int items = 0, left = -1, got = -1, total = c->total, model = c->model;
+        if (c->model_at) model = own_number(c->model_at), model = model > 0 ? model & 0xFFFF : -2; /* -2: matches none */
+        int own_total = c->total_in_player > 0 && c->total_in_player + 4 <= L->player_size ? (int)g32(info + c->total_in_player) : own_number(c->total_at);
+        if (own_total > 0 && own_total < 1000) total = own_total;
+        put(&b, "%s{\"kind\":\"%s\",\"total\":%d,\"items\":[", n ? "," : "", c->kind, total);
         if (c->tags && ntags) left = tag_left(ntags, tags, &b, &items);
-        else if ((c->model != NO || c->type != NO) && have_picks) {
+        else if ((model != NO || c->type != NO) && model != -2 && have_picks) {
             left = 0;
             for (int i = 0; i < L->pickup_count; i++) {
                 const uint8_t *p = picks + i * L->pickup_size, *at = p + L->pickup_pos;
-                if (!p[L->pickup_type] || (c->type != NO && p[L->pickup_type] != c->type) || (c->model != NO && (int)g16(p + L->pickup_model) != c->model) || p[L->pickup_flags] & 1) continue;
+                if (!p[L->pickup_type] || (c->type != NO && p[L->pickup_type] != c->type) || (model != NO && (int)g16(p + L->pickup_model) != model) || p[L->pickup_flags] & 1) continue;
+                if (L->pickup_spot) {
+                    float x = gf(p + L->pickup_spot), y = gf(p + L->pickup_spot + 4), z = gf(p + L->pickup_spot + 8);
+                    if (!sane(x, y, z)) continue;
+                    left++;
+                    put(&b, "%s[%.0f,%.0f,%.0f]", items++ ? "," : "", x, y, z);
+                    continue;
+                }
                 left++;
                 put(&b, "%s[%d,%d,%d]", items++ ? "," : "", (int16_t)g16(at) / 8, (int16_t)g16(at + 2) / 8, (int16_t)g16(at + 4) / 8);
             }
         }
         int32_t counter = c->counter_old && found.version[2] <= GAME.split_build ? c->counter_old : c->counter;
-        if (counter && has(F_SCRIPT) && rd(global(F_SCRIPT) + (uint32_t)counter, v, 4) && g32(v) <= (uint32_t)c->total) got = (int)g32(v);
-        if (c->in_player > 0 && c->in_player + 4 <= L->player_size && g32(info + c->in_player) <= (uint32_t)c->total) got = (int)g32(info + c->in_player);
+        if (counter && has(F_SCRIPT) && rd(global(F_SCRIPT) + (uint32_t)counter, v, 4) && g32(v) <= (uint32_t)total) got = (int)g32(v);
+        if (c->in_player > 0 && c->in_player + 4 <= L->player_size && g32(info + c->in_player) <= (uint32_t)total) got = (int)g32(info + c->in_player);
+        int own = own_number(c->counter_at);
+        if (own >= 0 && own <= total) got = own;
         if (left < 0 && got < 0) { b.n = was; continue; }
         put(&b, "]");
         if (left >= 0) put(&b, ",\"left\":%d", left);
@@ -362,12 +385,12 @@ static void rates(void) { /* what the reading costs; to the page and, now and th
     if (sum_calls) {
         rate_calls = sum_calls * 1000 / span, rate_kb = sum_bytes / 1024 * 1000 / span, rate_worst = worst_ms;
         if (lines++ < 60) plat_log("reads: %u a second, %u KB a second, %u ms of %u, slowest %u ms", rate_calls, rate_kb, sum_ms, span, worst_ms);
-        stage(stage_is, stage_why[0] ? stage_why : NULL);
+        char at[sizeof stage_is], why[sizeof stage_why]; /* stage() writes to the two it is given here */
+        memcpy(at, stage_is, sizeof at), memcpy(why, stage_why, sizeof why);
+        stage(at, why[0] ? why : NULL);
     }
     sum_calls = sum_bytes = sum_ms = worst_ms = 0, stat_at = plat_ms();
 }
-/* Blips and collectibles: three failures in a row and it is no longer read; what the page has is taken back. */
-static int part_fails[NTOPICS];
 static void part(int t, int (*look)(void), const char *empty) {
     if (part_fails[t] >= 3) return;
     if (look()) { part_fails[t] = 0; return; }
@@ -376,6 +399,7 @@ static void part(int t, int (*look)(void), const char *empty) {
     Buf b = begin();
     put(&b, "%s", empty);
     set(t, &b);
+    hello(); /* names what is gone, so an empty list does not pass for an empty map */
 }
 static void tick(void) {
     uint32_t now = plat_ms();
@@ -407,8 +431,8 @@ static void new_session(void) {
     static int n;
     snprintf(session, sizeof session, "%x-%d", plat_ms(), ++n);
     for (int t = PLAYER; t < NTOPICS; t++) forget(t);
+    memset(part_fails, 0, sizeof part_fails), hello();
     for (int t = 0; t < NTOPICS; t++) topic[t].dirty = topic[t].body != NULL, topic[t].sent = 0; /* the page starts from nothing */
-    memset(part_fails, 0, sizeof part_fails);
     fails = slow = stopped = seen_player = 0, stage_why[0] = 0, rate_calls = 0, slow_from_now();
 }
 /* The running game must be the file that was looked through: 1 yes, 0 another one, -1 can't be read */
@@ -424,7 +448,7 @@ void reader_run(int again) {
     int live = 0, tries = 0, was = 0, given_up = 0;
     scratch = malloc(MAX_LINE), out_line = malloc(MAX_LINE);
     if (!scratch || !out_line) return;
-    new_session(), hello(), files(), stage("launcher", NULL);
+    new_session(), files(), stage("launcher", NULL);
     if (link_token_missing()) plat_log("link: DroidDeck gave no token; is the companion turned on for this game?");
     if (link_poll()) flush(1);
     find_all(&found), hello();

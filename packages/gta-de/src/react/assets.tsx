@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { pixels, readArt, readMap, type MapFile, type Picture as Raw } from "../files.ts";
+import { retry } from "../logic/retry.ts";
 import type { Files } from "../protocol.ts";
 
 /** What the helper made from the player's own files. Everything is undefined until it is there, and may stay so. */
@@ -7,8 +8,10 @@ export interface Assets {
   map?: MapFile;
   /** A picture, unpacked the first time it is asked for. */
   picture(name: string): HTMLCanvasElement | undefined;
+  /** A text file, such as the list of districts. */
+  text(name: string): string | undefined;
 }
-const none: Assets = { picture: () => undefined };
+const none: Assets = { picture: () => undefined, text: () => undefined };
 const Context = createContext<Assets>(none);
 export const useAssets = () => useContext(Context);
 
@@ -47,6 +50,10 @@ export function AssetsProvider({
     const made = new Map<string, HTMLCanvasElement>();
     return {
       map,
+      text(name) {
+        const raw = art?.get(name);
+        return raw?.kind === "raw" ? new TextDecoder().decode(raw.data) : undefined;
+      },
       picture(name) {
         const raw = art?.get(name);
         if (!raw || raw.kind === "raw") return undefined;
@@ -71,17 +78,11 @@ function useLoad(path: string, ready: boolean, stamp: number | undefined, use: (
   useEffect(() => {
     if (!ready) return;
     let gone = false;
-    window.droiddeck.readGameFile(path).then(
-      (b) => {
-        if (gone) return;
-        try {
-          latest.current(b);
-        } catch (e) {
-          console.warn(`[companion] ${path}: ${e}`);
-        }
-      },
-      (e) => console.warn(`[companion] ${path}: ${e}`),
-    );
+    const load = async () => {
+      const bytes = await window.droiddeck.readGameFile(path);
+      if (!gone) latest.current(bytes);
+    };
+    retry(load, [1000, 4000, 15000], () => gone).catch((e) => console.warn(`[companion] ${path}: ${e}`));
     return () => void (gone = true);
   }, [path, ready, stamp]);
 }

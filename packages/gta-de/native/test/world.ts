@@ -36,16 +36,36 @@ export function readTable(file: string): Table {
   return { file, exePath: text("exe_path")!, pak: text("pak"), place, at };
 }
 
-/** A program file with every code pattern once, or as often as `times` says. */
+/** A program file with every code pattern once, or as often as `times` says for a field in it. */
 export function program(t: Table, times: Record<string, number> = {}): Buffer {
   const text = Buffer.alloc(0x20000, 0xcc);
   let p = 0x100;
-  for (const [field, { code, disp, end, at }] of Object.entries(t.place))
-    for (let n = times[field] ?? 1; n--; p += 0x101) {
-      const bytes = code.split(" ").map((b) => (b.startsWith("?") ? 0x11 : parseInt(b, 16)));
-      text.set(bytes, p);
-      text.writeInt32LE(at - (0x1000 + p + end), p + disp);
+  // As in a real program: fields that share their code get it once, and code that is part of another's lies in there.
+  const codes = new Map<string, string[]>();
+  for (const [field, { code }] of Object.entries(t.place)) codes.set(code, [...(codes.get(code) ?? []), field]);
+  const put: { code: string; at: number }[] = [];
+  const point = (fields: string[], q: number) => {
+    for (const f of fields) {
+      const { disp, end, at } = t.place[f]!;
+      text.writeInt32LE(at - (0x1000 + q + end), q + disp);
     }
+  };
+  for (const [code, fields] of [...codes].sort(([a], [b]) => b.length - a.length)) {
+    const asked = fields.map((f) => times[f]).find((n) => n !== undefined);
+    const within = asked === undefined ? put.find((w) => w.code.includes(code)) : undefined;
+    if (within) {
+      point(fields, within.at + within.code.indexOf(code) / 3);
+      continue;
+    }
+    for (let n = asked ?? 1; n--; p += 0x101) {
+      text.set(
+        code.split(" ").map((b) => (b.startsWith("?") ? 0x11 : parseInt(b, 16))),
+        p,
+      );
+      point(fields, p);
+      put.push({ code, at: p });
+    }
+  }
   const head = Buffer.alloc(0x400);
   head.write("MZ");
   head.writeUInt32LE(0x80, 0x3c);
@@ -88,7 +108,8 @@ export class World {
     this.part(BASE + 0x80, 0x80).set(head.subarray(0x80));
     const { at } = t;
     this.global("F_PLAYERS", at.player_size! * 2 || 8);
-    for (const f of ["F_FOCUS", "F_ON_MISSION", "F_TAG_COUNT", "F_HOUR", "F_MINUTE", "F_DAY"]) this.global(f, 4);
+    for (const f of ["F_FOCUS", "F_ON_MISSION", "F_TAG_COUNT"]) this.global(f, 4);
+    for (const f of ["F_HOUR", "F_MINUTE", "F_DAY"]) this.global(f, 1); // single bytes, and they can be neighbours
     this.global("F_SCRIPT", 0x4000);
     this.global("F_RADAR", at.blip_count! * at.blip_size!);
     this.global("F_PICKUPS", at.pickup_count! * at.pickup_size!);
@@ -144,6 +165,10 @@ export class World {
       info.writeBigUInt64LE(0x31000000n, l.player_wanted!);
       this.part(0x31000000 + l.wanted_stars!, 4).writeUInt8(p.wanted ?? 0, 0);
     }
+    if (l.ped_wanted) {
+      e.writeBigUInt64LE(0x31000000n, l.ped_wanted);
+      this.part(0x31000000 + l.wanted_stars!, 4).writeUInt8(p.wanted ?? 0, 0);
+    }
     if (l.ped_in_vehicle! >= 0) {
       this.car = p.car ? 0x32000000 : 0;
       e.writeUInt32LE(p.car ? l.in_vehicle_mask! : 0, l.ped_in_vehicle!);
@@ -170,10 +195,15 @@ export class World {
     this.global("F_PLAYERS").writeIntLE(value, offset, bytes);
     return this;
   }
+  /** A number the program keeps by itself, such as F_JUMPS. */
+  number(field: string, value: number): this {
+    this.global(field, 4).writeInt32LE(value, 0);
+    return this;
+  }
   clock(h: number, m: number, day: number): this {
-    this.global("F_HOUR")[0] = h;
-    this.global("F_MINUTE")[0] = m;
-    this.global("F_DAY")[0] = day;
+    this.global("F_HOUR", 1)[0] = h;
+    this.global("F_MINUTE", 1)[0] = m;
+    this.global("F_DAY", 1)[0] = day;
     return this;
   }
   mission(on: boolean): this {
@@ -193,6 +223,13 @@ export class World {
     r.writeUInt32LE(b.handle ?? 0, at + l.blip_entity!);
     (b.at ?? [0, 0, 0]).forEach((v, k) => r.writeFloatLE(v, at + l.blip_pos! + 4 * k));
     r[at + l.blip_icon!] = b.icon ?? 0;
+    if (l.blip_type) {
+      r.writeInt32LE(b.type ?? 4, at + l.blip_type);
+      r[at + l.blip_display!] = b.display ?? 2;
+      r[at + l.blip_in_use!] = 1;
+      r[at + l.blip_mark!] = b.waypoint ? 1 : 0;
+      return this;
+    }
     r[at + l.blip_flags!]! |= l.blip_used!;
     r[at + l.blip_kind!] = (b.display ?? 2) | ((b.type ?? 4) << 2) | (b.waypoint ? l.blip_waypoint! : 0);
     return this;
@@ -218,7 +255,8 @@ export class World {
     const l = this.t.at;
     const p = this.global("F_PICKUPS");
     const o = i * l.pickup_size!;
-    at.forEach((v, k) => p.writeInt16LE(v * 8, o + l.pickup_pos! + 2 * k));
+    if (l.pickup_spot) at.forEach((v, k) => p.writeFloatLE(v, o + l.pickup_spot! + 4 * k));
+    else at.forEach((v, k) => p.writeInt16LE(v * 8, o + l.pickup_pos! + 2 * k));
     p.writeUInt16LE(model, o + l.pickup_model!);
     p[o + l.pickup_type!] = type;
     p[o + l.pickup_flags!] = flags;
@@ -237,6 +275,11 @@ export class World {
   /** Makes a part of the memory unreadable. */
   lose(field: string): this {
     this.parts.delete(BASE + this.t.place[field]!.at);
+    return this;
+  }
+  /** The same for the wall a tag is on. */
+  loseTag(i: number): this {
+    this.parts.delete(0x33000000 + i * 0x100);
     return this;
   }
   /** For the fake platform: address, size, bytes, one after the other. */
@@ -308,6 +351,7 @@ export function build(t: Table): string {
       "-D_GNU_SOURCE",
       "-O1",
       "-Wall",
+      "-Wextra", // as build.sh, so that a table it would refuse fails here
       "-Werror",
       "-Wno-format-truncation",
       "-fsanitize=address,undefined",

@@ -47,7 +47,7 @@ function lightAdvice(time: Time, items: readonly Item[], recipes: readonly Recip
 }
 
 /** The one thing to deal with next. The order is our advice; the numbers are the game's. */
-export function nextThing(me: Me, time: Time, items: readonly Item[], recipes: readonly Recipe[]): Advice {
+export function nextThing(me: Me, time: Time, items: readonly Item[], recipes: readonly Recipe[], dlc = false): Advice {
   if (me.dead) return { tone: "danger", title: "You are dead", text: `You made it to day ${time.day ?? "?"}.` };
   const light = lightAdvice(time, items, recipes);
   if (light?.tone === "danger" && time.phase === "night") return light;
@@ -88,7 +88,7 @@ export function nextThing(me: Me, time: Time, items: readonly Item[], recipes: r
     const food = bestFor(items, "hunger");
     if (food) return { tone: "warn", title: "Time to eat", text: `${called(food)}: +${food.hunger} hunger.`, item: food };
   }
-  const season = seasonView(time);
+  const season = seasonView(time, dlc);
   if (season?.left !== undefined && season.left <= 5 && season.next) {
     const name = season.nextSeen ? season.next[0]!.toUpperCase() + season.next.slice(1) : "A new season";
     return { tone: "warn", title: `${name} in ${season.left} ${season.left === 1 ? "day" : "days"}`, text: "Tap the season below to prepare." };

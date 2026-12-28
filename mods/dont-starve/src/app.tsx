@@ -49,7 +49,7 @@ function World({ hello, me, time, page, setPage }: WorldProps) {
   const pot = useTopic("dishes");
   const [told, setTold] = useState(false);
 
-  const season = seasonView(time);
+  const season = seasonView(time, hello.dlc);
   const onSeason = page === "season" && season?.next;
   const seen = !!season?.nextSeen || told;
   const danger = !!me.dead || lowHealth(me);
@@ -70,7 +70,7 @@ function World({ hello, me, time, page, setPage }: WorldProps) {
           ) : page === "craft" ? (
             <CraftScreen items={items} recipes={recipes} />
           ) : (
-            <NowScreen me={me} time={time} items={items} recipes={recipes} onSeason={() => setPage("season")} />
+            <NowScreen me={me} time={time} items={items} recipes={recipes} dlc={!!hello.dlc} onSeason={() => setPage("season")} />
           )}
         </div>
         <SilenceNote link={link} className="mx-2 bg-danger px-2 py-1 text-center text-[15px]" />

@@ -14,11 +14,14 @@ export interface SeasonView {
   nextSeen: boolean;
 }
 
-/** The base game has two seasons that take turns. Anything else is shown by name and nothing is promised. */
-export function seasonView(time: Time): SeasonView | undefined {
+/**
+ * The base game has two seasons that take turns. An expansion puts others in between (winter, then spring).
+ * There, and for any other season, the name is shown and nothing is promised.
+ */
+export function seasonView(time: Time, dlc = false): SeasonView | undefined {
   if (!time.season || (time.place && time.place !== "surface")) return undefined;
   const now = time.season[0]!.toUpperCase() + time.season.slice(1);
-  if (time.seasonLeft === undefined || time.seasonFixed || !isKnown(time.season)) return { now, nextSeen: false };
+  if (time.seasonLeft === undefined || time.seasonFixed || dlc || !isKnown(time.season)) return { now, nextSeen: false };
   const lived = (time.day ?? 1) - 1 - (time.seasonDay ?? 0);
   return { now, left: Math.max(1, Math.ceil(time.seasonLeft)), next: time.season === "summer" ? "winter" : "summer", nextSeen: lived >= 1 };
 }

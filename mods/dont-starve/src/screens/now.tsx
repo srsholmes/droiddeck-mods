@@ -16,15 +16,17 @@ export function NowScreen({
   time,
   items,
   recipes,
+  dlc,
   onSeason,
 }: {
   me: Me;
   time: Time;
   items: readonly Item[];
   recipes: readonly Recipe[];
+  dlc: boolean;
   onSeason: () => void;
 }) {
-  const advice = nextThing(me, time, items, recipes);
+  const advice = nextThing(me, time, items, recipes, dlc);
   const next = nextUp(time);
   const starving = me.hunger !== undefined && me.hungerPerDay ? (me.hunger / me.hungerPerDay) * 480 : undefined;
   const low = (value: number | undefined, max: number | undefined, share: number) => value !== undefined && !!max && value / max <= share;
@@ -68,15 +70,15 @@ export function NowScreen({
               low={low(me.sanity, me.maxSanity, 0.25)}
             />
           </section>
-          <Around me={me} time={time} onSeason={onSeason} />
+          <Around me={me} time={time} dlc={dlc} onSeason={onSeason} />
         </div>
       </div>
     </main>
   );
 }
 
-function Around({ me, time, onSeason }: { me: Me; time: Time; onSeason: () => void }) {
-  const season = seasonView(time);
+function Around({ me, time, dlc, onSeason }: { me: Me; time: Time; dlc: boolean; onSeason: () => void }) {
+  const season = seasonView(time, dlc);
   const moon = moonName(time.moon);
   const disc = usePicture("moon_phases", time.moon ?? "new");
   const surface = !time.place || time.place === "surface";

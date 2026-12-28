@@ -66,6 +66,10 @@ describe("season", () => {
     expect(seasonView({ ...day, season: "autumn" })).toEqual({ now: "Autumn", nextSeen: false });
     expect(seasonView({ ...day, place: "caves" })).toBeUndefined();
   });
+  test("an expansion has other seasons in between, so none is promised", () => {
+    expect(seasonView({ ...day, season: "winter" }, true)).toEqual({ now: "Winter", nextSeen: false });
+    expect(seasonView(day, true)).toEqual({ now: "Summer", nextSeen: false });
+  });
   test("packing list counts what you wear and picks the hat you have", () => {
     const list = winterList([item("winterhat", { where: "worn" }), item("log", { n: 12 })], [], 75);
     expect(list.map((p) => [p.id, p.have, p.want])).toEqual([

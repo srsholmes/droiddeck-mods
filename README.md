@@ -26,8 +26,6 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 | `mods/hades2` | Hades II | what each door and boon does for your build, the next boss | yes, 0.1.2 |
 <!-- prettier-ignore-end -->
 
-Each has `docs/device-test.md` with how to install, check and undo it.
-
 ## Working here
 
 **Stack:** Bun workspaces, TypeScript, React 19, Tailwind 3, vitest. (Tailwind 4 needs Chromium 111 or newer; DroidDeck pages must run on 109.)

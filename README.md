@@ -23,7 +23,7 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 <!-- prettier-ignore-start -->
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
-| `mods/celeste` | Celeste | the map as you explored it, strawberries left, your journal | yes, 59.9 fps (0.1.0) |
+| `mods/celeste` | Celeste | the map as you explored it, strawberries found, your journal; with Hints on the ones left | yes, 59.9 fps (0.1.0) |
 <!-- prettier-ignore-end -->
 
 ## Working here

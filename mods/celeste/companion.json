@@ -4,7 +4,7 @@
   "name": "Celeste",
   "version": "0.1.2",
   "author": "Simon Holmes",
-  "description": "The chapter map as you explored it, painted from your own game. Strawberries left, deaths in this room, and your journal at a glance.",
+  "description": "The chapter map as you explored it, painted from your own game. The strawberries you found, deaths in this room, and your journal at a glance. With Hints on also the strawberries left.",
   "games": [
     {
       "steam": 504230

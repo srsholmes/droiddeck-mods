@@ -6,7 +6,8 @@ Bottom-screen companion for the Steam version (1547000).
 
 ## Screenshots
 
-<img src="docs/screenshots/map.jpg" alt="The map of San Andreas with you on it" width="400">
+<img src="docs/screenshots/both-screens.jpg" alt="Grand Theft Auto: San Andreas - The Definitive Edition on both screens: Grove Street above, the map below" width="480">
+
 <img src="docs/screenshots/status.jpg" alt="Money, health, armour and weapon" width="400">
 <img src="docs/screenshots/hunt.jpg" alt="Tags, snapshots, horseshoes and oysters left" width="400">
 

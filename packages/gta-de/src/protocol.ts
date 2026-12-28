@@ -50,7 +50,7 @@ export const topics = {
   status: v.object({
     health: v.optional(v.number()),
     armour: v.optional(v.number()),
-    /** Can be missing where the game counts it in another way (San Andreas). */
+    /** Missing where the game table does not know it. */
     maxHealth: v.optional(v.number()),
     maxArmour: v.optional(v.number()),
     /** Dollars; can be negative. */

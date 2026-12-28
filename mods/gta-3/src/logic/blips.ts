@@ -1,6 +1,5 @@
-import type { Blip } from "@mods/gta-de";
+import { type Blip, distance, type Spot } from "@mods/gta-de";
 import { ICONS } from "../data/icons.ts";
-import { metres, type Spot } from "./geo.ts";
 
 const CONTACT = 5;
 export const isShop = (b: Blip) => !b.waypoint && !!ICONS[b.icon]?.shop;
@@ -12,7 +11,7 @@ export const shown = (list: readonly Blip[], mission: boolean) => list.filter((b
 export function pickTarget(list: readonly Blip[], me: Spot, tapped?: number): Blip | undefined {
   const chosen = list.find((b) => b.waypoint) ?? list.find((b) => b.id === tapped);
   if (chosen) return chosen;
-  return list.filter((b) => !isShop(b)).sort((a, b) => metres(me, a) - metres(me, b))[0];
+  return list.filter((b) => !isShop(b)).sort((a, b) => distance(me, a) - distance(me, b))[0];
 }
 
 export function nameOf(b: Blip, mission: boolean): string {

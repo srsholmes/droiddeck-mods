@@ -12,7 +12,16 @@ test.concurrent("everything the page shows comes through", async ({ expect, onTe
   const g = await startGame(table, onTestFinished);
   g.run(
     new World(table)
-      .player({ at: [1, 1, 1], health: 84.4, armour: 50, money: 48250, wanted: 2, slot: 3, weapons: [[3, 3, 27, 210]], car: { at: [1198, -431, 24], heading: 90, health: 782 } })
+      .player({
+        at: [1, 1, 1],
+        health: 84.4,
+        armour: 50,
+        money: 48250,
+        wanted: 2,
+        slot: 3,
+        weapons: [[3, 3, 27, 210]],
+        car: { at: [1198, -431, 24], heading: 90, health: 782 },
+      })
       .clock(22, 47, 0)
       .mission(false)
       .record(0x100, 37)

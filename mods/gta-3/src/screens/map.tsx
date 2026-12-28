@@ -1,7 +1,7 @@
-import type { Blip, Files, Group, Player, Status } from "@mods/gta-de";
+import { bearing, type Blip, distance, type Files, type Group, metres, type Player, type Spot, type Status } from "@mods/gta-de";
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { isShop, nameOf, pickTarget, shown } from "../logic/blips.ts";
-import { atEdge, bearing, distanceText, metres, type Spot } from "../logic/geo.ts";
+import { atEdge } from "../logic/geo.ts";
 import { useCity } from "../parts/art.tsx";
 import { CityMap, Grid } from "../parts/city.tsx";
 import { Arrow, Marker, Stars } from "../parts/marks.tsx";
@@ -45,7 +45,7 @@ export function MapScreen({ player, status, blips = NONE, files, hunted, stale }
   const [me, setMe] = useState(player);
   if (!player.inside && player !== me) setMe(player);
   const [before, setBefore] = useState({ me, far: false });
-  if (before.me !== me) setBefore({ me, far: metres(before.me, me) > 150 });
+  if (before.me !== me) setBefore({ me, far: distance(before.me, me) > 150 });
 
   const level = zoom ?? (player.vehicle ? 2 : 1);
   const { w, h } = size ?? { w: 1, h: 1 };
@@ -164,7 +164,7 @@ export function MapScreen({ player, status, blips = NONE, files, hunted, stale }
           <div className="flex items-center gap-2">
             <Arrow colour={colour} size={44} turn={bearing(me, target)} />
             <div className="whitespace-nowrap">
-              <p className="inked text-[40px] leading-[46px]">{distanceText(metres(me, target))}</p>
+              <p className="inked text-[40px] leading-[46px]">{metres(distance(me, target))}</p>
               <p className="inked-s -mt-0.5 text-lg leading-6" style={{ color: target.waypoint ? "#ff9fcb" : "#ffd27a" }}>
                 {nameOf(target, mission)}
               </p>

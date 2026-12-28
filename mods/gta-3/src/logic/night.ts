@@ -50,8 +50,7 @@ export function lamps(list: readonly Tile[], apart: number): [number, number][] 
       const [cx, cy] = [Math.floor(at[0] / apart), Math.floor(at[1] / apart)];
       let free = true;
       for (let a = -1; a <= 1 && free; a++)
-        for (let b = -1; b <= 1 && free; b++)
-          free = !cells.get(`${cx + a},${cy + b}`)?.some((o) => Math.hypot(o[0] - at[0], o[1] - at[1]) < apart);
+        for (let b = -1; b <= 1 && free; b++) free = !cells.get(`${cx + a},${cy + b}`)?.some((o) => Math.hypot(o[0] - at[0], o[1] - at[1]) < apart);
       if (!free) continue;
       cells.set(`${cx},${cy}`, [...(cells.get(`${cx},${cy}`) ?? []), at]);
       out.push(at);

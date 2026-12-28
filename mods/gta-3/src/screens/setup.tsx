@@ -1,7 +1,6 @@
-import type { Files, Group, Hello, Stage, Status } from "@mods/gta-de";
+import { Picture } from "@mods/gta-de/react";
+import { dollars, type Files, type Group, type Hello, type Stage, type Status, time } from "@mods/gta-de";
 import type { ReactNode } from "react";
-import { clock, money } from "../logic/status.ts";
-import { Pic } from "../parts/art.tsx";
 
 /** The version of the game the places were worked out with. */
 const KNOWN = "1.0.113.21181";
@@ -22,25 +21,33 @@ export function SetupScreen({ hello, stage, files, status, groups, switches }: P
   };
   const body = [status?.health, status?.armour].filter((n) => n !== undefined);
   const rows: [string, string | undefined, string][] = [
-    ["Money", status?.money === undefined ? undefined : money(status.money), "top right in the game"],
+    ["Money", status?.money === undefined ? undefined : dollars(status.money), "top right in the game"],
     ["Health, armour", body.length ? body.join(", ") : undefined, "beside the money"],
-    ["Clock", status?.clock && clock(status.clock), "top right in the game"],
+    ["Clock", status?.clock && time(status.clock), "top right in the game"],
     ["Packages", count("packages"), "pause menu, stats"],
     ["Rampages", count("rampages"), "pause menu, stats"],
   ];
   const good = "text-ink";
   const bad = "text-accent";
   const facts: { text: ReactNode; ok: boolean }[] = [];
-  if (hello?.build) facts.push({ text: hello.build === KNOWN ? `Game ${hello.build}` : `Game ${hello.build}, made for ${KNOWN}: check the numbers`, ok: hello.build === KNOWN });
-  if (hello) facts.push({ text: hello.missing.length ? `Not found in this game: ${hello.missing.join(", ")}` : "Everything was found", ok: !hello.missing.length });
+  if (hello?.build)
+    facts.push({
+      text: hello.build === KNOWN ? `Game ${hello.build}` : `Game ${hello.build}, made for ${KNOWN}: check the numbers`,
+      ok: hello.build === KNOWN,
+    });
+  if (hello)
+    facts.push({ text: hello.missing.length ? `Not found in this game: ${hello.missing.join(", ")}` : "Everything was found", ok: !hello.missing.length });
   if (stage?.at === "stopped" || stage?.at === "unsupported") facts.push({ text: `Reading stopped: ${stage.why ?? "no reason given"}`, ok: false });
-  for (const [name, state, why] of [["Map", files?.map, files?.mapWhy], ["Pictures", files?.art, files?.artWhy]] as const)
+  for (const [name, state, why] of [
+    ["Map", files?.map, files?.mapWhy],
+    ["Pictures", files?.art, files?.artWhy],
+  ] as const)
     if (state) facts.push({ text: `${name}: ${state === "waiting" ? "being made" : state}${why ? `, ${why}` : ""}`, ok: state === "ready" });
   if (stage?.slowest !== undefined) facts.push({ text: `Slowest read ${stage.slowest} ms`, ok: stage.slowest < 5 });
 
   return (
     <div className="relative min-h-0 flex-1 overflow-y-auto">
-      <Pic name="T_UI_PauseMenu_bg_BC" className="fixed inset-0 h-full w-full object-cover brightness-[0.55]" />
+      <Picture name="T_UI_PauseMenu_bg_BC" fit="cover" className="fixed inset-0 h-full w-full brightness-[0.55]" />
       <div className="relative px-4 pb-6 pt-3">
         <h1 className="text-2xl leading-8">Does it match the game?</h1>
         <table className="w-full">
@@ -56,7 +63,14 @@ export function SetupScreen({ hello, stage, files, status, groups, switches }: P
         </table>
         <div className="mt-3 space-y-2">
           {switches.map((s) => (
-            <button key={s.label} type="button" role="switch" aria-checked={s.on} onClick={s.flip} className="flex h-12 w-full items-center justify-between bg-ground px-3 text-left text-base">
+            <button
+              key={s.label}
+              type="button"
+              role="switch"
+              aria-checked={s.on}
+              onClick={s.flip}
+              className="flex h-12 w-full items-center justify-between bg-ground px-3 text-left text-base"
+            >
               {s.label}
               <span className={`flex h-[30px] w-16 shrink-0 -skew-x-12 p-[3px] ${s.on ? "justify-end bg-accent" : "bg-[#2a3b49]"}`}>
                 <span className={`h-full w-7 ${s.on ? "bg-ground" : "bg-muted"}`} />

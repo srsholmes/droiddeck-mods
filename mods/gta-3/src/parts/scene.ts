@@ -111,7 +111,17 @@ export function paint(canvas: HTMLCanvasElement, city: City, f: Frame, dpr: numb
       windows(g, near[i]!, (x, y) => [w / 2 + (x - f.x) * px, h / 2 - (y - f.y) * px], 1.7 * dpr);
     } else if (what === "road" || what === "bridge") {
       const s = flat(i, "#05090d");
-      for (const [dx, dy] of [[1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4], [1, 1], [-1, 1], [1, -1], [-1, -1]] as const) put(s, dx, dy);
+      for (const [dx, dy] of [
+        [1.4, 0],
+        [-1.4, 0],
+        [0, 1.4],
+        [0, -1.4],
+        [1, 1],
+        [-1, 1],
+        [1, -1],
+        [-1, -1],
+      ] as const)
+        put(s, dx, dy);
       recolour(s, colour);
       put(s);
     } else put(flat(i, colour));

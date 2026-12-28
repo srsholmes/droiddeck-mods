@@ -7,7 +7,11 @@ const run = (colour: number, level: number, corners: number[]) => ({ colour, lev
 const map: MapFile = {
   colours: names.map((name) => ({ name, css: "", rgb: [0, 0, 0] })),
   pieces: [
-    { points: new Int16Array([0, 0, 300, 0, 0, 300, 3000, 0]), box: [0, 0, 3000, 300], runs: [run(0, -900, [0, 1, 2]), run(1, -100, [0, 1, 2]), run(-1, 0, [0, 1, 2]), run(0, -5, [1, 3, 2])] },
+    {
+      points: new Int16Array([0, 0, 300, 0, 0, 300, 3000, 0]),
+      box: [0, 0, 3000, 300],
+      runs: [run(0, -900, [0, 1, 2]), run(1, -100, [0, 1, 2]), run(-1, 0, [0, 1, 2]), run(0, -5, [1, 3, 2])],
+    },
     { points: new Int16Array([0, 0, 9, 0, 0, 9]), box: [0, 0, 9, 9], runs: [run(2, 0, [0, 1, 2])] },
   ],
 };

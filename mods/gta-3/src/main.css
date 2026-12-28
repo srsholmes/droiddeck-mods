@@ -18,15 +18,27 @@
   .inked {
     --i: rgb(var(--ground));
     text-shadow:
-      2.5px 0 0 var(--i), -2.5px 0 0 var(--i), 0 2.5px 0 var(--i), 0 -2.5px 0 var(--i),
-      2px 2px 0 var(--i), -2px 2px 0 var(--i), 2px -2px 0 var(--i), -2px -2px 0 var(--i),
+      2.5px 0 0 var(--i),
+      -2.5px 0 0 var(--i),
+      0 2.5px 0 var(--i),
+      0 -2.5px 0 var(--i),
+      2px 2px 0 var(--i),
+      -2px 2px 0 var(--i),
+      2px -2px 0 var(--i),
+      -2px -2px 0 var(--i),
       4px 5px 0 rgb(0 0 0 / 0.6);
   }
   .inked-s {
     --i: rgb(var(--ground));
     text-shadow:
-      1.5px 0 0 var(--i), -1.5px 0 0 var(--i), 0 1.5px 0 var(--i), 0 -1.5px 0 var(--i),
-      1.2px 1.2px 0 var(--i), -1.2px 1.2px 0 var(--i), 1.2px -1.2px 0 var(--i), -1.2px -1.2px 0 var(--i);
+      1.5px 0 0 var(--i),
+      -1.5px 0 0 var(--i),
+      0 1.5px 0 var(--i),
+      0 -1.5px 0 var(--i),
+      1.2px 1.2px 0 var(--i),
+      -1.2px 1.2px 0 var(--i),
+      1.2px -1.2px 0 var(--i),
+      -1.2px -1.2px 0 var(--i);
   }
   .cut {
     clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);

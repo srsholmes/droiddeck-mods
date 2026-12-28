@@ -22,9 +22,6 @@ export function held(s: Status): Held | undefined {
   return { name, file, ammo: `${w.clip} | ${w.total - w.clip}` };
 }
 
-export const money = (n: number) => `${n < 0 ? "-" : ""}$${Math.abs(n).toLocaleString("en-US")}`;
-export const clock = ({ h, m }: { h: number; m: number }) => `${`${h}`.padStart(2, "0")}:${`${m}`.padStart(2, "0")}`;
-
 /** How many are left. The game's own count is right; the pickups lying in the world are only a second best. */
 export function left(g: Group): number | undefined {
   return g.found !== undefined ? Math.max(0, g.total - g.found) : g.left;

@@ -1,9 +1,9 @@
+import { useSwitch } from "@mods/gta-de/react";
 import { useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
 import { waiting } from "./logic/stage.ts";
 import { ArtProvider } from "./parts/art.tsx";
 import { Bar, type Tab } from "./parts/bar.tsx";
-import { useSwitch } from "./parts/settings.ts";
 import { LeftScreen } from "./screens/left.tsx";
 import { MapScreen } from "./screens/map.tsx";
 import { SetupScreen } from "./screens/setup.tsx";
@@ -11,7 +11,7 @@ import { WaitingScreen } from "./screens/waiting.tsx";
 
 export function App() {
   return (
-    <ArtProvider>
+    <ArtProvider files={useTopic("files")}>
       <Screens />
     </ArtProvider>
   );
@@ -38,8 +38,8 @@ function Screens() {
         <SetupScreen
           {...{ hello, stage, files, status, groups }}
           switches={[
-            { label: "Hidden packages on the map", on: packages, flip: flipPackages },
-            { label: "Rampages on the map", on: rampages, flip: flipRampages },
+            { label: "Hidden packages on the map", on: packages, flip: () => flipPackages(!packages) },
+            { label: "Rampages on the map", on: rampages, flip: () => flipRampages(!rampages) },
           ]}
         />
       );

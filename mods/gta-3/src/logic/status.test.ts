@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { carPercent, clock, held, left, money } from "./status.ts";
+import { carPercent, held, left } from "./status.ts";
 
 test("a car is empty when it starts to burn", () => {
   expect([1000, 625, 250, 100, 1400].map(carPercent)).toEqual([100, 50, 0, 0, 100]);
@@ -12,10 +12,6 @@ test("the weapon in the hand", () => {
   expect(held({ slot: 5, weapons: [uzi] })).toBeUndefined();
   expect(held({ slot: 3, weapons: [{ slot: 3, type: 44, clip: 1, total: 1 }] })).toBeUndefined();
   expect(held({ weapons: [uzi] })).toBeUndefined();
-});
-test("money and time", () => {
-  expect([money(48250), money(-20)]).toEqual(["$48,250", "-$20"]);
-  expect(clock({ h: 2, m: 5 })).toBe("02:05");
 });
 test("left: the game's count first, then what lies in the world", () => {
   const g = { kind: "rampages", total: 20, items: [] };

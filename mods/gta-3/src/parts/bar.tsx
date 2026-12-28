@@ -1,7 +1,7 @@
-import type { Player, Status } from "@mods/gta-de";
+import { Picture } from "@mods/gta-de/react";
+import { dollars, type Player, type Status, time } from "@mods/gta-de";
 import type { ReactNode } from "react";
-import { carPercent, clock, held, money } from "../logic/status.ts";
-import { Pic } from "./art.tsx";
+import { carPercent, held } from "../logic/status.ts";
 
 export type Tab = "map" | "left" | "setup";
 const TABS: { key: Tab; label: string }[] = [
@@ -31,17 +31,22 @@ function Vitals({ status, player }: { status: Status; player: Player | undefined
   const parts: ReactNode[] = [];
   if (status.health !== undefined)
     parts.push(<Meter key="h" label="Health" value={`${status.health}`} percent={(100 * status.health) / (status.maxHealth || 100)} colour="#d8452f" />);
-  if (status.armour) parts.push(<Meter key="a" label="Armour" value={`${status.armour}`} percent={(100 * status.armour) / (status.maxArmour || 100)} colour="#c9d6de" />);
+  if (status.armour)
+    parts.push(<Meter key="a" label="Armour" value={`${status.armour}`} percent={(100 * status.armour) / (status.maxArmour || 100)} colour="#c9d6de" />);
   if (car !== undefined)
     parts.push(<Meter key="c" label={car < 250 ? "On fire" : "Car"} value={`${carPercent(car)}%`} percent={carPercent(car)} colour="#f2a81d" />);
   if (gun)
     parts.push(
       <div key="g" className="flex items-center gap-1.5">
-        <Pic name={`T_${gun.file}_BC`} className="-my-2 h-12 w-12" fallback={<span className="text-base text-muted">{gun.name}</span>} />
+        <Picture name={`T_${gun.file}_BC`} className="-my-2 h-12 w-12" instead={<span className="text-base text-muted">{gun.name}</span>} />
         {gun.ammo && <span className="whitespace-nowrap text-xl tabular-nums">{gun.ammo}</span>}
       </div>,
     );
-  return <div className="flex h-11 flex-wrap portrait:h-auto portrait:gap-y-2 portrait:pb-1 items-center justify-between gap-x-3 overflow-hidden px-3" data-clip>{parts}</div>;
+  return (
+    <div className="flex h-11 flex-wrap portrait:h-auto portrait:gap-y-2 portrait:pb-1 items-center justify-between gap-x-3 overflow-hidden px-3" data-clip>
+      {parts}
+    </div>
+  );
 }
 
 /** The slab of ink at the bottom of every screen. */
@@ -68,8 +73,8 @@ export function Bar({ tab, onTab, status, player, vitals }: { tab: Tab; onTab: (
             </button>
           ))}
           <div className="ml-auto pr-1 text-right leading-5 tabular-nums">
-            {status?.money !== undefined && <p className="text-lg leading-6 text-accent">{money(status.money)}</p>}
-            {status?.clock && <p className="text-base leading-5">{clock(status.clock)}</p>}
+            {status?.money !== undefined && <p className="text-lg leading-6 text-accent">{dollars(status.money)}</p>}
+            {status?.clock && <p className="text-base leading-5">{time(status.clock)}</p>}
           </div>
         </nav>
       </div>

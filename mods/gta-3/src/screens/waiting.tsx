@@ -1,13 +1,17 @@
+import { Picture } from "@mods/gta-de/react";
 import { STEPS, type Waiting } from "../logic/stage.ts";
-import { Pic } from "../parts/art.tsx";
 import { NightSky } from "../parts/night-sky.tsx";
 
 export function WaitingScreen({ title, text, done, trouble }: Waiting) {
   return (
     <div className="relative min-h-0 flex-1 overflow-hidden" data-clip>
-      <Pic name="T_GTA-3-LOADING-4_BC" fallback={<NightSky />} className="absolute inset-0 h-full w-full object-cover object-[80%_30%]" />
+      <Picture name="T_GTA-3-LOADING-4_BC" instead={<NightSky />} className="absolute inset-0 h-full w-full" fit="cover" at="80% 30%" />
       <div className="rain absolute inset-0" />
-      <Pic name="T_UI_Logo_GTA3_BC" className="absolute left-1 top-0 w-36 portrait:w-52" fallback={<p className="inked absolute left-5 top-4 text-4xl">GTA III</p>} />
+      <Picture
+        name="T_UI_Logo_GTA3_BC"
+        className="absolute left-1 top-0 w-36 portrait:w-52"
+        instead={<p className="inked absolute left-5 top-4 text-4xl">GTA III</p>}
+      />
       <div className="absolute bottom-0 left-0 w-[25.5rem] max-w-full pb-3 pl-5 pr-14 pt-7">
         <div className="absolute inset-0 -translate-y-1.5 translate-x-1.5 bg-black/50 [clip-path:polygon(0_10%,100%_0,92%_100%,0_100%)]" />
         <div className="absolute inset-0 bg-ground [clip-path:polygon(0_10%,100%_0,92%_100%,0_100%)]" />

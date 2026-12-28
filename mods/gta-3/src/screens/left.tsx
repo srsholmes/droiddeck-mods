@@ -1,6 +1,6 @@
+import { Picture } from "@mods/gta-de/react";
 import type { Group } from "@mods/gta-de";
 import { left } from "../logic/status.ts";
-import { Pic } from "../parts/art.tsx";
 import { NightSky } from "../parts/night-sky.tsx";
 
 const ROWS = [
@@ -14,7 +14,7 @@ export function LeftScreen({ groups }: { groups?: Group[] }) {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-2 pb-2 pt-3" data-clip>
       <NightSky />
-      <Pic name="T_UI_PauseMenu_bg_BC" className="absolute inset-0 h-full w-full object-cover" />
+      <Picture name="T_UI_PauseMenu_bg_BC" fit="cover" className="absolute inset-0 h-full w-full" />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent to-ground/80" />
       {ROWS.map((r) => (
         <Row key={r.kind} {...r} group={groups?.find((g) => g.kind === r.kind)} />
@@ -30,9 +30,12 @@ function Row({ name, picture, from, to, group }: (typeof ROWS)[number] & { group
   return (
     <section className="relative min-h-0 flex-1">
       <div className="absolute inset-0 translate-x-1 translate-y-1.5 bg-black/60 [clip-path:polygon(0_9%,100%_0,98.5%_96%,1%_100%)]" />
-      <div className="absolute inset-0 [clip-path:polygon(0_9%,100%_0,98.5%_96%,1%_100%)]" style={{ background: `linear-gradient(90deg, ${from}, ${to} 75%)` }} />
+      <div
+        className="absolute inset-0 [clip-path:polygon(0_9%,100%_0,98.5%_96%,1%_100%)]"
+        style={{ background: `linear-gradient(90deg, ${from}, ${to} 75%)` }}
+      />
       <div className="relative flex h-full items-center gap-4 pl-3 pr-5 portrait:gap-3 portrait:pr-4">
-        <Pic name={picture} className="h-[84%] max-h-28 portrait:max-h-20 w-auto shrink-0 border-[3px] border-ground" />
+        <Picture name={picture} className="h-[84%] max-h-28 portrait:max-h-20 w-auto shrink-0 border-[3px] border-ground" />
         <div className="min-w-0 flex-1">
           <h2 className="inked whitespace-nowrap text-[22px] portrait:text-lg leading-7">{name}</h2>
           {group && found !== undefined ? (

@@ -1,6 +1,6 @@
+import { Picture } from "@mods/gta-de/react";
 import type { Blip } from "@mods/gta-de";
 import { COLOURS, ICONS } from "../data/icons.ts";
-import { Pic } from "./art.tsx";
 
 const INK = "#05080c";
 /** A marker of the game: its own picture, else a shape for each kind, so colour is never the only difference. */
@@ -23,7 +23,7 @@ export function Marker({ blip }: { blip: Blip }) {
         )}
       </svg>
     );
-  return icon ? <Pic name={`T_radar_${icon.file}_BC`} className="h-full w-full" fallback={shape} /> : shape;
+  return icon ? <Picture name={`T_radar_${icon.file}_BC`} className="h-full w-full" instead={shape} /> : shape;
 }
 
 export function Arrow({ colour, size = 44, turn = 0 }: { colour: string; size?: number; turn?: number }) {

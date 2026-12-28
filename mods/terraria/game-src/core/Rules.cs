@@ -1,0 +1,21 @@
+namespace TerrariaCompanion;
+
+#nullable enable
+
+/// <summary>Small rules of the game, from plain values so they can be tested without it.</summary>
+public static class Rules
+{
+    /// <summary>The game's clock. Day starts at 4:30 with time 0 and lasts 54,000 ticks; night starts at 19:30.</summary>
+    public static int Minutes(bool day, double time) => (int)(((day ? time : time + 54000) / 60 + 4 * 60 + 30) % (24 * 60));
+
+    /// <summary>On a server: only what the best watch shows. Null without one.</summary>
+    public static int? ByWatch(int minutes, int watch) => watch switch
+    {
+        <= 0 => null,
+        1 => minutes / 60 * 60,
+        2 => minutes / 30 * 30,
+        _ => minutes,
+    };
+
+    public static int InvasionLeft(int left, int start) => start <= 0 ? 0 : Math.Max(0, Math.Min(100, (int)Math.Ceiling(100.0 * left / start)));
+}

@@ -3,11 +3,36 @@
   "id": "terraria",
   "name": "Terraria",
   "version": "0.1.0",
-  "author": "you",
-  "description": "What the page shows, in one sentence.",
-  "games": [{ "steam": 105600 }],
+  "author": "Simon Holmes",
+  "description": "Your explored map, always open. Your bag, ammo and what you can craft here at a glance, and what to prepare for next.",
+  "games": [
+    {
+      "steam": 105600
+    }
+  ],
   "page": "page/index.html",
-  "link": { "listen": "tcp://127.0.0.1:27474", "framing": "lines", "token": true },
-  "install": { "files": [{ "from": "game/mods/terraria-companion", "to": "mods/terraria-companion" }] },
-  "permissions": []
+  "link": {
+    "listen": "tcp://127.0.0.1:27474",
+    "framing": "lines",
+    "token": true
+  },
+  "install": {
+    "files": [
+      {
+        "from": "game/DroidDeckTerraria.exe",
+        "to": "DroidDeckTerraria.exe"
+      },
+      {
+        "from": "game/DroidDeckTerraria",
+        "to": "DroidDeckTerraria"
+      }
+    ],
+    "exe": {
+      "replace": "Terraria.exe",
+      "with": "DroidDeckTerraria.exe"
+    }
+  },
+  "permissions": [
+    "game-files:read"
+  ]
 }

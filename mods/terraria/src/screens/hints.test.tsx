@@ -53,8 +53,8 @@ async function open(fixture: string, settings?: object) {
 const page = () => document.body.textContent!;
 const HINTS = /Next boss|Suggested|\/ \d+|Suspicious Looking Eye|platform|move in|Demolitionist|Dryad|What makes a room|Not met yet/;
 
-test("by default the bosses are those met, without numbers, tips or what comes next", async () => {
-  await open("next-eye");
+test("with hints off the bosses are those met, without numbers, tips or what comes next", async () => {
+  await open("next-eye", { hints: false });
   await press("World");
   expect(page()).toContain("King Slime");
   expect(page()).toContain("Eye of Cthulhu");
@@ -63,8 +63,8 @@ test("by default the bosses are those met, without numbers, tips or what comes n
   expect(page()).not.toMatch(HINTS);
 });
 
-test("an old 'Show what is ahead' and clock stay quiet until hints are on", async () => {
-  await open("next-not-met", { ahead: true, clock: true });
+test("an old 'Show what is ahead' and clock stay quiet while hints are off", async () => {
+  await open("next-not-met", { hints: false, ahead: true, clock: true });
   await press("World");
   expect(page()).not.toMatch(HINTS);
   expect(page()).not.toContain("Eater of Worlds");
@@ -73,16 +73,29 @@ test("an old 'Show what is ahead' and clock stay quiet until hints are on", asyn
   expect(page()).toContain("2 more would move in");
 });
 
-test("by default crafting is the game's list, not what is better than yours", async () => {
-  await open("craft-usual");
+test("with hints off crafting is the game's list, not what is better than yours", async () => {
+  await open("craft-usual", { hints: false });
   await press("Bag");
   await press("Craft here");
   expect(page()).toContain("Gold Pickaxe");
   expect(page()).not.toMatch(/Better than yours|→/);
 });
 
-test("with hints on everything is there", async () => {
-  await open("craft-usual", { hints: true });
+test("as installed the hints are there, but nothing not met is named", async () => {
+  await open("next-not-met");
+  await press("Next");
+  expect(page()).toMatch(/Next boss|Not met yet/);
+  expect(page()).not.toContain("Eater of Worlds");
+  await press("Setup");
+  const pressed = [...document.querySelectorAll("button")].filter((b) => /^(Hints|Show what is ahead|Always show the time)/.test(b.textContent!.trim()));
+  expect(pressed.map((b) => b.getAttribute("aria-checked") ?? b.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
+  await press("Hints");
+  await press("World");
+  expect(page()).not.toMatch(HINTS);
+});
+
+test("as installed the next boss has numbers, and crafting says what is better", async () => {
+  await open("craft-usual");
   await press("Next");
   expect(page()).toMatch(/Next boss/);
   expect(page()).toContain("Suspicious Looking Eye");

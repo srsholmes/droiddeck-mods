@@ -1,24 +1,24 @@
 # Terraria
 
-Your explored map, always open on the bottom screen, with your bag, what you can craft here, and the bosses and people of your world.
+Your explored map, always open on the bottom screen, with your bag, what you can craft here, and the bosses and people of your world. It also says what the next boss takes and what is better than yours to craft; a switch turns these hints off.
 
 **Status: 0.1.0 ran on the Thor on 28 December 2026**, with a new character on a large world, at 57 to 59.5 fps. 0.1.3 has new code for the link, names a boss you fought and lost to, no longer marks helpful effects as harmful and keeps the map around you moving while a world is first drawn; it has only been checked on a Mac and has not run on the Thor. The Hints switch has not run there either. Not tried yet: crafting with real materials, underground, bosses, multiplayer and long sessions.
 
 ## What it shows
 
-| Screen    | Shows                                                                                                         |
-| --------- | ------------------------------------------------------------------------------------------------------------- |
-| **Map**   | what you explored, around you; drag, zoom, back to me. Townsfolk, start, bed, where you died, effects, events |
-| **Bag**   | hotbar and bag as in the game, what runs low, coins, ammo. Tap a thing for its name                           |
-| Craft     | from Bag: everything you can make at this very place, by kind                                                 |
-| **World** | the bosses you have met and which you beat, who lives here and who has no room                                |
-| **Setup** | the wrench: the hints switch, and how far the link got                                                        |
+| Screen    | Shows                                                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Map**   | what you explored, around you; drag, zoom, back to me. Townsfolk, start, bed, where you died, effects, events                                    |
+| **Bag**   | hotbar and bag as in the game, what runs low, coins, ammo. Tap a thing for its name                                                              |
+| Craft     | from Bag: everything you can make at this very place, by kind                                                                                    |
+| **Next**  | the next boss and which are done, who lives here and who needs a room. With hints off this is **World**: the bosses you have met, and the people |
+| **Setup** | the wrench: the hints switch, and how far the link got                                                                                           |
 
-**Hints** are off until you turn them on in Setup, and the choice is kept. They add:
+**Hints** are on. Turn them off in Setup to see only what the game has shown you; the choice is kept. They add:
 
 - **Next** in place of World: the next boss with your numbers against suggested ones, how to call it and a tip, and who else would move in. Numbers and tips are our opinion.
 - in Craft, what is better than yours comes first, with the difference
-- two finer switches: **Show what is ahead** names bosses and people you have not met; **Always show the time** needs no watch
+- two finer switches, both off at first: **Show what is ahead** names bosses and people you have not met; **Always show the time** needs no watch
 
 It only reads. Nothing in your world, bag or save changes, and it presses nothing for you.
 

@@ -8,7 +8,7 @@
 
 const char *const FIELD_NAME[F_COUNT] = { "players", "focus", "radar", "script", "on-mission", "pickups", "tags", "tag-count",
                                           "hour", "minute", "day", "people", "vehicles", "objects",
-                                          "rampage-model", "jumps", "jumps-total", "rampages", "rampages-total" };
+                                          "rampage-model", "jumps", "jumps-total", "rampages", "rampages-total", "area" };
 #define PIECE (1u << 20)
 #define LONGEST 48
 

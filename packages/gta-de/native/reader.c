@@ -172,6 +172,8 @@ static int player(void) {
         if (rd(car, e, sizeof e) && spot(e, sizeof e, &c)) s.x = c.x, s.y = c.y, s.z = c.z, s.heading = c.heading, s.turned = c.turned;
         if (L->vehicle_health >= 0 && rd(car + (uint32_t)L->vehicle_health, e, 4)) car_health = gf(e);
     }
+    uint8_t area[4];
+    if (has(F_AREA) && rd(global(F_AREA), area, 4)) s.area = g32(area) ? 1 : 0;
     Buf b = begin();
     put(&b, "\"x\":%.1f,\"y\":%.1f,\"z\":%.1f", s.x, s.y, s.z);
     if (s.turned) put(&b, ",\"heading\":%d", degrees(s.heading));

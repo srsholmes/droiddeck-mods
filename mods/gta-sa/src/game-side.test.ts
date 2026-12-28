@@ -1,10 +1,11 @@
 // San Andreas' own table (game-src/game.c) in the shared helper, against made-up memory laid out as the table says.
 // It shows that table and helper fit together, not that the real game looks like this.
 import { join } from "node:path";
-import { readTable, startGame, until, World } from "@mods/gta-de/testing";
+import { build, readTable, startGame, until, World } from "@mods/gta-de/testing";
 import { test } from "vitest";
 
 const table = readTable(join(import.meta.dirname, "../game-src/game.c"));
+build(table); // here, so that no test's time limit includes the compiler
 
 test.concurrent("reads a player, the guns, the clock, a mission and a waypoint", async ({ expect, onTestFinished }) => {
   const g = await startGame(table, onTestFinished);

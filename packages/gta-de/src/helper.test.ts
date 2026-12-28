@@ -1,10 +1,11 @@
 // The helper of a made-up game (native/test/table.c), built for this machine and run against made-up memory.
 import { join } from "node:path";
 import { test } from "vitest";
-import { program, readTable, startGame, until, World } from "../native/test/world.ts";
+import { build, program, readTable, startGame, until, World } from "../native/test/world.ts";
 import { readArt } from "./files.ts";
 
 const table = readTable(join(import.meta.dirname, "../native/test/table.c"));
+build(table); // here, so that no test's time limit includes the compiler
 const world = (stamp?: number) => new World(table, stamp).player({ at: [100, -200, 10], health: 87.6, armour: 40, money: -50, wanted: 2, heading: 90 });
 
 test.concurrent("sends the token, then hello, then what it knows; a new connection gets all of it again", async ({ expect, onTestFinished }) => {

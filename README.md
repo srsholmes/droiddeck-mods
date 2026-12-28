@@ -26,8 +26,6 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 | `mods/ffx` | Final Fantasy X | turn order, weaknesses and who can hit them, a map with the way to go and the chests | 0.1.1 to 0.1.3, the first areas |
 <!-- prettier-ignore-end -->
 
-Each has `docs/device-test.md` with how to install, check and undo it.
-
 ## Working here
 
 **Stack:** Bun workspaces, TypeScript, React 19, Tailwind 3, vitest. (Tailwind 4 needs Chromium 111 or newer; DroidDeck pages must run on 109.)

@@ -13,7 +13,7 @@
 -- The sampling loop, the menu tracking and the restart after a load follow ThorLive.lua from Underworld
 -- Companion, Copyright (c) 2026 gbppimentel-dev, MIT licence: see licenses/underworld-companion-MIT.txt.
 
-local VERSION = "0.1.3"
+local VERSION = "0.1.4"
 local TESTED_BUILD = "10929685" -- the Steam build whose scripts this was written against
 local PREFIX = "HADESDS:"
 local TICK = 0.1 -- seconds of screen time between looks
@@ -47,7 +47,7 @@ end
 local function num(value)
 	if type(value) ~= "number" or value ~= value or value == math.huge or value == -math.huge then return nil end
 	if value == math.floor(value) then return string.format("%.0f", value) end
-	return (string.format("%.3f", value):gsub(",", "."):gsub("0+$", "")) -- some locales write 0,5
+	return (string.format("%.3f", value):gsub(",", "."):gsub("0+$", ""):gsub("%.$", "")) -- some locales write 0,5; 0.9998 becomes 1
 end
 
 local function int(value)
@@ -138,8 +138,11 @@ local function language()
 end
 
 local function hello(state, reason)
-	sendIfNew("hello", fields("game", str("hades"), "exporter", str(VERSION), "tested", str(TESTED_BUILD), "state", str(state),
-		"reason", str(reason and reason:sub(1, 200)), "lang", str(language()), "lua", str(_VERSION)))
+	local body = fields("game", str("hades"), "exporter", str(VERSION), "tested", str(TESTED_BUILD), "state", str(state),
+		"reason", str(reason and reason:sub(1, 200)), "lang", str(language()), "lua", str(_VERSION))
+	sendIfNew("hello", body)
+	-- After any other state nothing more is sent, so this one is said twice in case the first is spoiled.
+	if state ~= "ok" then send("hello", body) end
 end
 
 -- True while this is the newest copy of the exporter and it has not given up. Loading the file again makes
@@ -365,11 +368,11 @@ local function rules()
 		rulesNext, rulesAgain = nil, 40
 		send("rules", rulesBody)
 	elseif rulesBody then
-		-- Once more after half a minute: other output of the game may have run through a piece the first time.
+		-- Once more after half a minute, then every five: other output of the game may have run through a piece of it.
 		rulesAgain = rulesAgain - 1
 		if rulesAgain == 0 then
 			send("rules", rulesBody)
-			rulesBody = nil
+			rulesAgain = 430
 		end
 	end
 	local gods = {}
@@ -457,11 +460,14 @@ end
 
 local FURIES = { A_Boss01 = { "BossHarpy1", "Harpy" }, A_Boss02 = { "BossHarpy2", "Harpy2" }, A_Boss03 = { "BossHarpy3", "Harpy3" } }
 
--- The page may only name a boss the player has met. Asphodel has just the one. Which Fury waits in Tartarus is
--- open until her door is there.
+-- The page may only name a boss the player has met. Which Fury waits in Tartarus is open until her door is there;
+-- each other region has just the one fight, that of Elysium under the name of Theseus.
+local ONLY = { Asphodel = { "BossHydra", "HydraHeadImmortal" }, Elysium = { "BossTheseusAndMinotaur", "Theseus" }, Styx = { "BossHades", "Hades" } }
+
 local function nextBoss(room)
 	local seen = GameState.EncountersOccurredCache or {}
-	if room.RoomSetName == "Asphodel" then return (seen.BossHydra or 0) > 0 and "HydraHeadImmortal" or nil end
+	local only = ONLY[room.RoomSetName]
+	if only then return (seen[only[1]] or 0) > 0 and only[2] or nil end
 	for _, door in pairs(OfferedExitDoors or {}) do
 		local fury = door.ReadyToUse and door.Room and FURIES[door.Room.Name]
 		if fury and (seen[fury[1]] or 0) > 0 then return fury[2] end
@@ -779,7 +785,7 @@ local function look(n)
 	guard("context", context)
 	guard("offer", offer)
 	if n % 2 == 0 then guard("doors", doors) end
-	if n % 3 == 0 then guard("boss", boss) end
+	if n % 5 == 2 then guard("boss", boss) end
 	if n % 5 == 0 then guard("run", run) end
 	if rulesNext or n % 7 == 1 then guard("rules", rules) end
 	if n % 17 == 0 then guard("beat", beat) end

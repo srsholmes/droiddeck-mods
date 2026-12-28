@@ -48,4 +48,5 @@ export const bosses: readonly BossGuide[] = [
   untested("HydraHeadImmortal", "Bone Hydra", "Asphodel", 6000, [0.66, 0.33]),
   untested("Theseus", "Theseus", "Elysium", 9000, [0.5]),
   untested("Minotaur", "Asterius", "Elysium", 14000, [0.5, 0.2]),
+  untested("Hades", "Hades", "Styx", 17000, [0.66, 0.33]), // the first of his two bars
 ];

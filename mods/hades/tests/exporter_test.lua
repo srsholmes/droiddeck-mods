@@ -123,7 +123,7 @@ local before = globals()
 dofile(EXPORTER)
 local lines = after(3)
 has(lines[1], 'HADESDS:{"t":"hello","v":1,"session":"')
-has(lines[1], '"seq":1,"game":"hades","exporter":"0.1.3","tested":"10929685","state":"ok"')
+has(lines[1], '"seq":1,"game":"hades","exporter":"0.1.4","tested":"10929685","state":"ok"')
 has(E.newest("context", lines), '"where":"menu","paused":false')
 has(E.newest("run", lines), '"active":false}')
 has(E.newest("doors", lines), '"exits":[]}')
@@ -174,6 +174,9 @@ for _, line in ipairs(lines) do
 end
 assert(times.beat >= 11 and times.beat <= 13, "beats: " .. times.beat)
 assert(times.rules == 1, "the boon list goes out once more after half a minute: " .. tostring(times.rules))
+local again = 0
+for _, line in ipairs(after(600)) do if line:find('"t":"rules"', 1, true) then again = again + 1 end end
+assert(again >= 1 and again <= 2, "and then every five minutes: " .. again)
 for _, topic in ipairs({ "hello", "gods", "context", "run", "doors", "offer", "boss" }) do
 	assert(times[topic] == 2, topic .. " repeated " .. tostring(times[topic]) .. " times in 24 s")
 end
@@ -317,34 +320,39 @@ table.remove(hero.Traits)
 OfferedExitDoors = {}
 has(E.newest("doors", after(0.3)), '"exits":[]')
 
--- 7. Bosses: real health, marks from the data, one health bar at a time, never more than four a second.
+-- 7. Bosses: real health, marks from the data, one health bar at a time, never more than twice a second.
 local fury = { Name = "Harpy", HealthBarTextId = "Harpy_Full", ObjectId = 1, IsBoss = true, UseBossHealthBar = true, Health = 3300, MaxHealth = 4400,
 	AIStages = { { AIData = { AIEndHealthThreshold = 0.75 } }, { AIData = { AIEndHealthThreshold = 0.5 } }, {}, { AIData = { AIEndHealthThreshold = 0 } } } }
 ActiveEnemies = { [1] = fury, [2] = { Name = "Thug", Health = 10, MaxHealth = 10 } }
-has(E.newest("boss", after(0.5)), '"list":[{"id":"Harpy","name":"Megaera, the Fury","short":"Megaera","hp":3300,"maxHp":4400,"frac":0.75,"marks":[0.75,0.5]}]')
+has(E.newest("boss", after(0.6)), '"list":[{"id":"Harpy","name":"Megaera, the Fury","short":"Megaera","hp":3300,"maxHp":4400,"frac":0.75,"marks":[0.75,0.5]}]')
 local n = 0
 for i = 1, 40 do
 	fury.Health = fury.Health - 10
 	for _, line in ipairs(after(0.1)) do if line:find('"t":"boss"', 1, true) then n = n + 1 end end
 end
-assert(n >= 8 and n <= 16, "boss lines in 4 s: " .. n)
+assert(n >= 6 and n <= 9, "boss lines in 4 s: " .. n)
+-- Almost untouched and almost dead: still numbers that JSON knows.
+for health, share in pairs({ [4398] = "1", [1] = "0", [4356] = "0.99" }) do
+	fury.Health = health
+	has(E.newest("boss", after(0.6)), '"hp":' .. health .. ',"maxHp":4400,"frac":' .. share .. ",")
+end
 local father = { Name = "Hades", ObjectId = 3, IsBoss = true, UseBossHealthBar = true, Health = -5, MaxHealth = 17000, Phases = 2, CurrentPhase = 1,
 	InvulnerableFlags = { Phase = true }, ShrineMetaUpgradeName = "S", Stage1 = { Default = {}, [4] = { AIData = { AIEndHealthThreshold = 0.1 } } }, AIStages = {
 		{ AIData = { AIEndHealthThreshold = 0.66 }, SelectPactLevelAIStage = "Stage1" }, { AIData = { AIEndHealthThreshold = 0.33 } }, { AIData = { AIEndHealthThreshold = 0 } },
 		{ AIData = { AIEndHealthThreshold = 0.5 } }, { AIData = { AIEndHealthThreshold = 0 } } } }
 ActiveEnemies = { father }
-has(E.newest("boss", after(0.5)), '"hp":0,"maxHp":17000,"frac":0,"phase":1,"phases":2,"marks":[0.66,0.33],"immune":true')
+has(E.newest("boss", after(0.6)), '"hp":0,"maxHp":17000,"frac":0,"phase":1,"phases":2,"marks":[0.66,0.33],"immune":true')
 father.CurrentPhase, father.Health, father.InvulnerableFlags = 2, 17000, {}
-local line = E.newest("boss", after(0.5))
+local line = E.newest("boss", after(0.6))
 has(line, '"frac":1,"phase":2,"phases":2,"marks":[0.5]}') lacks(line, "immune")
 GetNumMetaUpgrades = function() return 4 end
 father.CurrentPhase = 1
-has(E.newest("boss", after(0.5)), '"marks":[0.1,0.33]') -- the harder version of a stage is the one read
+has(E.newest("boss", after(0.6)), '"marks":[0.1,0.33]') -- the harder version of a stage is the one read
 father.AIStages = { { AIData = { AIEndHealthThreshold = 0.5 } }, { AIData = { AIEndHealthThreshold = 0.2, ThresholdOverrideIfInRoom = { Room = "A_Combat04", Value = 0 } } }, { AIData = { AIEndHealthThreshold = 0 } } }
 father.Phases = nil
-has(E.newest("boss", after(0.5)), '"marks":[0.5]')
+has(E.newest("boss", after(0.6)), '"marks":[0.5]')
 father.IsDead = true
-has(E.newest("boss", after(0.5)), '"list":[]')
+has(E.newest("boss", after(0.6)), '"list":[]')
 ActiveEnemies = {}
 
 -- 8. Pause is told at once, from the game's event, because the scripts may then stand still.
@@ -364,6 +372,12 @@ CurrentRun.CurrentRoom.RoomSetName = "Asphodel"
 lacks(E.newest("run", after(0.6)), "nextBoss")
 GameState.EncountersOccurredCache = { BossHydra = 1 }
 has(E.newest("run", after(0.6)), '"nextBoss":"HydraHeadImmortal"')
+for region, fight in pairs({ Elysium = { "BossTheseusAndMinotaur", "Theseus" }, Styx = { "BossHades", "Hades" } }) do
+	CurrentRun.CurrentRoom.RoomSetName = region
+	lacks(E.newest("run", after(0.6)), "nextBoss")
+	GameState.EncountersOccurredCache[fight[1]] = 1
+	has(E.newest("run", after(0.6)), '"nextBoss":"' .. fight[2] .. '"')
+end
 CurrentRun.CurrentRoom.RoomSetName = "Tartarus"
 lacks(E.newest("run", after(0.6)), "nextBoss")
 -- Which Fury it is shows when her door is open, and again only when she has been met.
@@ -545,8 +559,8 @@ assert(#after(5) == 0, "stopped means stopped")
 LootData = nil
 dofile(EXPORTER)
 lines = after(5)
-assert(#lines == 1 and E.waiting() == 0)
-has(lines[1], '"state":"unsupported","reason":"no LootData"')
+assert(#lines == 2 and E.waiting() == 0, "said twice, in case one is spoiled")
+has(lines[2], '"state":"unsupported","reason":"no LootData"')
 
 -- 15. Without the engine's own functions it stays silent instead of failing.
 thread = nil

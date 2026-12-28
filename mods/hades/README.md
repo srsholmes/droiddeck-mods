@@ -2,14 +2,14 @@
 
 Which door, which boon, what you are building towards, and what the boss does, on the bottom screen while you play. It only reads the game.
 
-**Status: 0.1.1, not yet run on the Thor.** Tested on a Mac only, partly with the real game scripts. Whether the game accepts our script, and whether its messages reach the page, is still to be seen.
+**Status: 0.1.2, tested on a Mac only.** The version before it, 0.1.1, ran on the Thor: the game accepted our script, and the boon list, boons, health, Obols, Death Defiances and doors were right. Offers and boss fights have not been checked there yet.
 
 ## What it shows
 
 - **Doors:** what each open door can do for your build.
 - **Offer:** the three choices in the game's order, each with a reason, and what it would replace.
 - **Build:** the Duo or Legendary boon to aim for and what is still missing. Also shown when you pause.
-- **Boss:** health and where the fight changes, with tips for Megaera. A boss you have not met is not named before the fight.
+- **Boss:** health and where the fight changes, with tips for Megaera. Before the fight it names a boss only if you have met it; which Fury it is shows once her door is open.
 - **Run:** what to look for next, your five slots, health, Call, Death Defiances and Obols.
 
 ## What it needs
@@ -19,7 +19,7 @@ DroidDeck with bottom-screen companions, and Hades from Steam (app 1145360), Win
 ## Install
 
 1. **Back up your saves**: DroidDeck, Hades' settings, **Game saves**, export.
-2. Copy `hades-0.1.1.ddcompanion` to `Download/DroidDeck/Companions` and import it under **All companions**.
+2. Copy `hades-0.1.2.ddcompanion` to `Download/DroidDeck/Companions` and import it under **All companions**.
 3. Choose it in Hades' settings, **Bottom-screen companion**, and start the game.
 
 First time: follow [docs/device-test.md](docs/device-test.md).
@@ -32,7 +32,7 @@ Close the game, then Hades' settings, **Bottom-screen companion**, **Off**. That
 
 **Turn the companion off before** a game update, before Steam verifies files, and before importing a new version of this package. Then turn it on again.
 
-**Updated already?** The page then says "Mod has not said hello", and turning the companion off puts the old script over the new one. So:
+**Updated already?** The page then says "The mod does not answer", and turning the companion off puts the old script over the new one. So:
 
 1. Turn the companion **off**.
 2. In Steam, **verify the game's files** and wait until it is done.

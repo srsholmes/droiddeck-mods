@@ -101,6 +101,22 @@ static void new_session_forgets(void) {
   expect(0, NULL);
 }
 
+/* The exporter says hello again every 10 s; the log wants it once, and again when it says something else. */
+static void hello_once(void) {
+  reset();
+  assert(!relay_hello_is_news(&s));
+  feed(P L("hello", "1", ",\"game\":\"hades\",\"state\":\"ok\"") "\n");
+  assert(relay_hello_is_news(&s));
+  for (int i = 0; i < 300; i++) {
+    feed(P L("hello", "20", ",\"game\":\"hades\",\"state\":\"ok\"") "\n" P L("hello", "300", ",\"game\":\"hades\",\"state\":\"ok\"") "\n");
+    assert(!relay_hello_is_news(&s));
+  }
+  feed(P L("hello", "301", ",\"game\":\"hades\",\"state\":\"stopped\"") "\n");
+  assert(relay_hello_is_news(&s) && !relay_hello_is_news(&s));
+  feed(P "{\"t\":\"hello\",\"v\":1,\"session\":\"b3\",\"seq\":1,\"game\":\"hades\",\"state\":\"stopped\"}\n");
+  assert(relay_hello_is_news(&s)); /* the scripts were loaded again */
+}
+
 static void bad_lines(void) {
   reset();
   feed("x" P L("run", "1", "") "\n");                  /* not at the start of a line */
@@ -233,6 +249,7 @@ int main(void) {
   long_messages();
   build_number();
   new_session_forgets();
+  hello_once();
   bad_lines();
   after_an_unfinished_line();
   one_byte_at_a_time();

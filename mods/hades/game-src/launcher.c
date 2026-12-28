@@ -63,12 +63,25 @@ static void note_firsts(void) {
     note(firsts[i].text, (unsigned long)slot->len);
   }
   const relay_slot *hello = &store.slot[SLOT_HELLO];
-  static uint64_t told;
-  if (hello->version && hello->version != told) {
-    told = hello->version;
+  if (relay_hello_is_news(&store)) {
     char line[160];
     snprintf(line, sizeof line, "%.*s", hello->len < 150 ? (int)hello->len : 150, hello->text);
     note(line, (unsigned long)hello->len);
+  }
+}
+
+/* Where the player is, whenever that changes: it shows whether quitting to the title screen was seen. */
+static void note_place(void) {
+  static const char *const places[] = {"menu", "house", "run"};
+  static int last = -1;
+  const relay_slot *context = &store.slot[SLOT_CONTEXT];
+  char field[24], line[40];
+  for (int i = 0; context->version && i < 3; i++) {
+    snprintf(field, sizeof field, "\"where\":\"%s\"", places[i]);
+    if (i == last || !strstr(context->text, field)) continue;
+    last = i;
+    snprintf(line, sizeof line, "the player is now in: %s", places[i]);
+    note(line, 0);
   }
 }
 
@@ -102,7 +115,7 @@ static DWORD WINAPI drain(LPVOID arg) {
     if (!count) continue; /* an empty write, not the end */
     EnterCriticalSection(&lock);
     int ours = relay_feed(&store, chunk, count, GetTickCount64());
-    if (ours) note_firsts();
+    if (ours) note_firsts(), note_place();
     LeaveCriticalSection(&lock);
     if (ours) SetEvent(news);
   }
@@ -215,7 +228,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE previous, PWSTR arguments, int sho
   log_file = CreateFileW(game, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
   slash[1] = 0;
   read_build(game);
-  note("HadesDS 0.1.1; installed game build", strtoul(store.build, NULL, 10));
+  note("HadesDS 0.1.2; installed game build", strtoul(store.build, NULL, 10));
   wcscpy(slash + 1, L"Hades.exe");
   const wchar_t *args = relay_args(GetCommandLineW());
   if (wcslen(game) + wcslen(args) + 3 > PATH_CAP) return (int)fail("the command line is too long");

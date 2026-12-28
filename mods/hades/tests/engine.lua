@@ -38,7 +38,7 @@ end
 OnMenuOpened, OnMenuCloseFinished, OnAnyLoad = register("open"), register("close"), register("load")
 function E.fire(kind, name)
 	for _, h in ipairs(E.handlers) do
-		if h.kind == kind and (h.name == "*" or h.name == name) then resume(coroutine.create(h.fn), {}) end
+		if h.kind == kind and (h.name == "*" or h.name == name) then resume(coroutine.create(h.fn), { name = name }) end
 	end
 end
 

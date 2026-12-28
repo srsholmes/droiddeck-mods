@@ -27,7 +27,7 @@ enum {
 };
 
 typedef struct {
-  char *text; /* one JSON object, no newline */
+  char *text; /* one JSON object, no newline, ends in a 0 that len does not count */
   size_t len;
   uint64_t version; /* order of arrival; 0 = empty */
 } relay_slot;
@@ -43,6 +43,7 @@ typedef struct {
   int skipping;
   char *whole; /* the pieces of a long message so far */
   size_t whole_len, whole_cap;
+  char told[160]; /* the hello last logged, without its number */
   char build[24]; /* the installed game build, added to hello; empty = unknown */
   /* what the last lines said, for the launcher's own beats */
   int quiet_ok; /* paused, on the title screen, or stopped: silence is expected */
@@ -61,6 +62,9 @@ void relay_init(relay_store *s);
 void relay_free(relay_store *s);
 /* Takes any piece of the game's output. Returns how many of our lines it completed. */
 int relay_feed(relay_store *s, const char *data, size_t n, uint64_t now_ms);
+
+/* 1 when the hello says something the log does not have yet. The exporter repeats itself every 10 s; that is no news. */
+int relay_hello_is_news(relay_store *s);
 
 /* A new connection: everything stored is owed again, in the protocol's order. */
 void relay_rewind(relay_cursor *c, uint64_t now_ms);

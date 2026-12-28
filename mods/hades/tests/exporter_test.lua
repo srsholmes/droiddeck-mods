@@ -22,7 +22,8 @@ end
 
 local NAMES = { ZeusUpgrade = "Zeus", PoseidonUpgrade = "Poséidon", TrialUpgrade = "Chaos", HermesUpgrade = "Hermes",
 	ZeusWeaponTrait = 'Lightning "Strike"\\n{#Bold}Now', SwordWeapon = "Blade", Tartarus = "Tartarus", Harpy_Full = "Megaera, the Fury", Harpy = "Megaera", Curse = "Pauper's",
-	WeaponUpgrade = "Hammer", StackUpgrade = "Pom", RoomRewardMoneyDrop = "Obol", HammerTrait = "Big Sword", SwordAspect = "Aspect of Z" }
+	WeaponUpgrade = "Hammer", StackUpgrade = "Pom", RoomRewardMoneyDrop = "Obol", GemDrop = "Gemstones", GemDropRunProgress = "Gemstones, Brilliant",
+	OddRunProgress = "Odd, Better", HammerTrait = "Big Sword", SwordAspect = "Aspect of Z" }
 
 local function trait(name, more)
 	local t = { Name = name, Icon = "Icon_" .. name }
@@ -122,7 +123,7 @@ local before = globals()
 dofile(EXPORTER)
 local lines = after(3)
 has(lines[1], 'HADESDS:{"t":"hello","v":1,"session":"')
-has(lines[1], '"seq":1,"game":"hades","exporter":"0.1.1","tested":"10929685","state":"ok"')
+has(lines[1], '"seq":1,"game":"hades","exporter":"0.1.2","tested":"10929685","state":"ok"')
 has(E.newest("context", lines), '"where":"menu","paused":false')
 has(E.newest("run", lines), '"active":false}')
 has(E.newest("doors", lines), '"exits":[]}')
@@ -256,6 +257,14 @@ door(0, { ChosenRewardType = "TrialUpgrade", ForceLootName = "ZeusUpgrade" }, { 
 local doors = E.newest("doors", after(0.3))
 has(doors, '"exits":[{"id":9,"reward":"RoomRewardMoneyDrop","name":"Obol","icon":"RoomRewardMoneyDropPreview","kind":"miniboss","elite":true},{"id":8,"reward":"Devotion","god":"Zeus","name":"Zeus","icon":"SymbolZeus","also":[{"reward":"Devotion","god":"Poseidon","name":"Poséidon","icon":"SymbolPoseidon"}]},{"id":7,"reward":"HermesUpgrade","god":"Hermes","name":"Hermes","icon":"SymbolHermes"},{"id":4,"kind":"story"},{"id":3,"reward":"Shop","icon":"ShopPreview","kind":"shop"},')
 has(doors, '"icon":"SymbolZeus","kind":"boss","elite":true},{"id":1,"kind":"rest"},{"id":0,"kind":"chaos"}]')
+-- The better kind of a reward goes by the plain name; its own would read like two rewards.
+OfferedExitDoors = {}
+door(9, { ChosenRewardType = "GemDropRunProgress" })
+door(8, { ChosenRewardType = "OddRunProgress" })
+has(E.newest("doors", after(0.3)), '"exits":[{"id":9,"reward":"GemDropRunProgress","name":"Gemstones","icon":"GemDropRunProgressPreview"},{"id":8,"reward":"OddRunProgress","name":"Odd, Better","icon":"OddRunProgressPreview"}]')
+OfferedExitDoors = {}
+door(9, { ChosenRewardType = "RoomRewardMoneyDrop", RewardPreviewIcon = "RoomElitePreview2" })
+door(8, { ChosenRewardType = "Devotion", Encounter = { LootAName = "ZeusUpgrade", LootBName = "PoseidonUpgrade" } })
 -- A curse hides the rewards, and then nothing about them may leave the game.
 table.insert(hero.Traits, TraitData.Curse)
 doors = E.newest("doors", after(0.3))
@@ -314,6 +323,13 @@ GameState.EncountersOccurredCache = { BossHydra = 1 }
 has(E.newest("run", after(0.6)), '"nextBoss":"HydraHeadImmortal"')
 CurrentRun.CurrentRoom.RoomSetName = "Tartarus"
 lacks(E.newest("run", after(0.6)), "nextBoss")
+-- Which Fury it is shows when her door is open, and again only when she has been met.
+door(9, { Name = "A_Boss02", RewardPreviewIcon = "RoomElitePreview4" })
+assert(not E.newest("run", after(0.6)), "a Fury the player has not met is named")
+GameState.EncountersOccurredCache = { BossHydra = 1, BossHarpy2 = 1 }
+has(E.newest("run", after(0.6)), '"nextBoss":"Harpy2"')
+OfferedExitDoors = {}
+lacks(E.newest("run", after(0.6)), "nextBoss")
 
 -- Another language: every name is asked for again.
 local english = GetDisplayName
@@ -332,6 +348,64 @@ lines = after(1.5)
 has(E.newest("context", lines), '"where":"house"') has(E.newest("run", lines), '"active":false}')
 E.fire("open", "MainMenuScreen")
 has(E.newest("context", take()), '"where":"menu"')
+
+-- Quitting from a run. The game keeps the run in memory and may load a map behind the title; whatever comes first,
+-- or alone, and with the loop standing still, the page must hear that the run is over.
+local function backInRun(what)
+	E.map = "A_Combat04"
+	E.fire("load", "A_Combat04")
+	local now = after(1.2)
+	has(E.newest("context", now), '"where":"run","paused":false', what)
+	has(E.newest("run", now), '"active":true', what)
+	has(E.newest("doors", now), '"id":5', what)
+	E.fire("open", "PauseScreen")
+	take()
+end
+local function runIsOver(now, what)
+	has(E.newest("context", now), '"where":"menu","paused":false', what)
+	has(E.newest("run", now), '"active":false}', what)
+	has(E.newest("doors", now), '"exits":[]', what)
+end
+local function staysOver(what)
+	for _, topic in ipairs({ "context", "run", "doors" }) do
+		local line = E.newest(topic, after(12))
+		if line then lacks(line, '"active":true') lacks(line, '"where":"run"') lacks(line, '"id":5') end
+	end
+	assert(E.waiting() == 1, what .. ": loops " .. E.waiting())
+end
+CurrentDeathAreaRoom = nil
+RoomData, DeathLoopData = { A_Combat04 = {}, A_Combat05 = {} }, { DeathArea = {} }
+GetMapName = function() return E.map end
+door(5, { ChosenRewardType = "Boon", ForceLootName = "ZeusUpgrade" })
+
+backInRun("menu, then map")
+E.fire("open", "MainMenuScreen") runIsOver(take(), "menu, then map")
+E.map = "TitleMap" E.fire("load", "TitleMap") staysOver("menu, then map")
+
+backInRun("map, then menu")
+E.map = "TitleMap" E.fire("load", "TitleMap") runIsOver(take(), "map, then menu")
+E.fire("open", "MainMenuScreen") staysOver("map, then menu")
+E.fire("open", "ProfileScreen") E.fire("close", "ProfileScreen") E.fire("close", "MainMenuScreen") staysOver("closing menus")
+
+backInRun("no map at all")
+E.fire("open", "MainMenuScreen") runIsOver(take(), "no map at all") staysOver("no map at all")
+
+backInRun("no event at all")
+E.fire("close", "PauseScreen")
+E.map = "TitleMap" runIsOver(after(1), "no event at all") staysOver("no event at all")
+
+backInRun("threads dropped")
+E.dropThreads()
+E.fire("open", "MainMenuScreen") runIsOver(take(), "threads dropped")
+
+backInRun("and playing on") -- a map or a table we know nothing about must not blank the page
+E.fire("close", "PauseScreen")
+for _, unknown in ipairs({ "", false }) do
+	E.map = unknown or nil
+	for _, line in ipairs(after(3)) do lacks(line, '"active":false') lacks(line, '"where":"menu"') end
+end
+RoomData, DeathLoopData, GetMapName, OfferedExitDoors = nil, nil, nil, {}
+after(1)
 
 -- 10. Loads, with the waiting threads kept or dropped, never leave two loops or none.
 CurrentDeathAreaRoom = nil

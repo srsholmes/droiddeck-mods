@@ -13,7 +13,7 @@
 -- The sampling loop, the menu tracking and the restart after a load follow ThorLive.lua from Underworld
 -- Companion, Copyright (c) 2026 gbppimentel-dev, MIT licence: see licenses/underworld-companion-MIT.txt.
 
-local VERSION = "0.1.1"
+local VERSION = "0.1.2"
 local TESTED_BUILD = "10929685" -- the Steam build whose scripts this was written against
 local PREFIX = "HADESDS:"
 local TICK = 0.1 -- seconds of screen time between looks
@@ -261,10 +261,18 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Where the player is
 
+-- A map without a room of the run or the house is the backdrop of the title screen. The game itself tells its
+-- maps apart this way. Unknown (no name, no tables) counts as playing, so that a doubt never blanks the page.
+local function isTitle(map)
+	return type(map) == "string" and map ~= "" and type(RoomData) == "table" and type(DeathLoopData) == "table"
+		and RoomData[map] == nil and DeathLoopData[map] == nil
+end
+
+-- After quitting to the title screen the game keeps the old run in memory, so that alone says nothing.
 local function inMenu()
 	local top = menus[#menus]
 	return not profileReady or not GameState or not CurrentRun or not CurrentRun.Hero
-		or top == "MainMenuScreen" or top == "ProfileScreen"
+		or top == "MainMenuScreen" or top == "ProfileScreen" or type(GetMapName) == "function" and isTitle(GetMapName({}))
 end
 
 local function inRun()
@@ -447,10 +455,17 @@ local function inRules(id)
 	return ruled[id]
 end
 
--- Asphodel has one boss, but the page may only name it to a player who has met it.
+local FURIES = { A_Boss01 = { "BossHarpy1", "Harpy" }, A_Boss02 = { "BossHarpy2", "Harpy2" }, A_Boss03 = { "BossHarpy3", "Harpy3" } }
+
+-- The page may only name a boss the player has met. Asphodel has just the one. Which Fury waits in Tartarus is
+-- open until her door is there.
 local function nextBoss(room)
 	local seen = GameState.EncountersOccurredCache or {}
-	return room.RoomSetName == "Asphodel" and (seen.BossHydra or 0) > 0 and "HydraHeadImmortal" or nil
+	if room.RoomSetName == "Asphodel" then return (seen.BossHydra or 0) > 0 and "HydraHeadImmortal" or nil end
+	for _, door in pairs(OfferedExitDoors or {}) do
+		local fury = door.ReadyToUse and door.Room and FURIES[door.Room.Name]
+		if fury and (seen[fury[1]] or 0) > 0 then return fury[2] end
+	end
 end
 
 local function run()
@@ -536,7 +551,8 @@ local function exit(door)
 			god, icon, name = godKey(a), LootData[a].Icon, text(a)
 			also = list({ obj("reward", str(reward), "god", str(godKey(b)), "name", str(text(b)), "icon", str(LootData[b].Icon)) })
 		else
-			icon, name = reward .. "Preview", text(reward)
+			-- "GemDropRunProgress" is a better "GemDrop". Its own name, "Gemstones, Brilliant", reads like two rewards.
+			icon, name = reward .. "Preview", text((reward:gsub("RunProgress$", ""))) or text(reward)
 		end
 		if reward == "Shop" then kind = "shop" end
 	end
@@ -733,6 +749,17 @@ local function restart()
 	thread(loop, loopSerial)
 end
 
+-- The run is over for the page as soon as the title screen opens. Told at once, because the loop may stand still there.
+local function tellMenu()
+	context()
+	if inMenu() then
+		run()
+		doors()
+		offer()
+		boss()
+	end
+end
+
 local function closeMenu(name)
 	for i = #menus, 1, -1 do
 		if menus[i] == name then table.remove(menus, i) end
@@ -752,9 +779,12 @@ local function start()
 			OnMenuOpened({ name, function()
 				guard("menu", function()
 					closeMenu(name)
-					if name ~= "PauseScreen" then profileReady = false end
+					if name ~= "PauseScreen" then
+						profileReady = false
+						closeMenu("PauseScreen") -- quitting leaves from there, and may not close it
+					end
 					menus[#menus + 1] = name
-					context() -- at once: the game may stand still while a menu is open
+					tellMenu() -- at once: the game may stand still while a menu is open
 				end)
 			end })
 		end
@@ -762,16 +792,23 @@ local function start()
 			OnMenuCloseFinished({ name, function()
 				guard("menu", function()
 					closeMenu(name)
-					context()
+					tellMenu()
 				end)
 			end })
 		end
 	end
 	if type(OnAnyLoad) == "function" then
-		OnAnyLoad({ function()
+		OnAnyLoad({ function(args)
 			guard("load", function()
-				menus, profileReady, doorX = {}, true, {}
-				names = {}
+				doorX, names = {}, {}
+				if isTitle(type(args) == "table" and args.name) then
+					-- The title screen loads a map too, before or after its menu opens. No save is loaded with it.
+					profileReady = false
+					closeMenu("PauseScreen")
+					tellMenu()
+				else
+					menus, profileReady = {}, true
+				end
 				restart()
 			end)
 		end })

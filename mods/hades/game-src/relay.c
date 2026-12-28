@@ -84,10 +84,11 @@ static int keep(relay_store *s, const char *text, size_t len, uint64_t now_ms) {
   /* The game's scripts cannot see which build they are; the launcher can. */
   if (slot == SLOT_HELLO && s->build[0]) snprintf(extra, sizeof extra, ",\"build\":\"%s\"}", s->build);
   size_t more = extra[0] ? strlen(extra) - 1 : 0;
-  char *copy = malloc(len + more);
+  char *copy = malloc(len + more + 1);
   if (!copy) return 0;
   memcpy(copy, text, len);
   if (more) memcpy(copy + len - 1, extra, more + 1);
+  copy[len + more] = 0;
 
   if (strcmp(session, s->session) != 0) { /* the scripts started afresh: nothing older is true any more */
     for (int i = 0; i < SLOT_COUNT; i++) clear_slot(&s->slot[i]);
@@ -185,6 +186,19 @@ int relay_feed(relay_store *s, const char *data, size_t n, uint64_t now_ms) {
     s->line[s->used++] = c;
   }
   return count;
+}
+
+int relay_hello_is_news(relay_store *s) {
+  const relay_slot *hello = &s->slot[SLOT_HELLO];
+  if (!hello->version) return 0;
+  const char *at = find(hello->text, head_of(hello->len), "\"game\":"); /* the first field after the number */
+  size_t skip = at ? (size_t)(at - hello->text) : 0;
+  char now[sizeof s->told];
+  /* The session is short, and a hello that differs only far in is a new session or a new state. */
+  snprintf(now, sizeof now, "%s %.*s", s->session, (int)(hello->len - skip), hello->text + skip);
+  if (strcmp(now, s->told) == 0) return 0;
+  strcpy(s->told, now);
+  return 1;
 }
 
 void relay_rewind(relay_cursor *c, uint64_t now_ms) {

@@ -18,13 +18,13 @@ export const art: ArtPlan = {
     // Chaos and the Hammer keep their icons in folders of their own.
     [/^GUI\\Screens\\(Chaos|WeaponIcons)\\/, { max: 180, pad: true }],
     [/^GUI\\Screens\\BoonIconFrames\\(common|rare|epic|heroic|legendary|duo)$/, { max: 222, pad: true }],
-    [/^GUI\\Screens\\(BoonSlot1|MainMenuUpdateImage_Nyx)$/, { max: 1100 }],
+    [/^GUI\\Screens\\(BoonSlot1|MainMenuZagStatic)$/, { max: 1100 }],
     [/^GUI\\Screens\\BoonSelectSymbols\\[A-Z][a-z]+2$/, { max: 160, pad: true }],
     [/^GUI\\HUD\\PrimaryBoons\\SlotIcon_/, { max: 150 }],
     [/^GUI\\BiomeMap\\MapFill_/, { max: 1100 }],
     [/^GUI\\HUD\\HealthBar_1upZag$/, { max: 48 }],
     [/^GUI\\Icons\\Currency$/, { max: 68 }],
-    [/^GUI\\Icons\\RoomReward\\(?!Elite|\w+_Upgraded)\w+$/, { max: 256 }],
+    [/^GUI\\Icons\\RoomReward\\(?!Elite)\w+$/, { max: 256 }],
     [
       /^Portraits\\Portraits_(Zeus|Poseidon|Athena|Aphrodite|Ares|Artemis|Dionysus|Hermes|Demeter|Megaera|Alecto|Tisiphone|Theseus|Minotaur|Hades|Chaos)_01$/,
       { max: 1100 },
@@ -48,12 +48,20 @@ export const art: ArtPlan = {
     RoomRewardMetaPointDrop: `${REWARD}\\Darkness`,
     GemDrop: `${REWARD}\\Gems`,
     LockKeyDrop: `${REWARD}\\Key_01`,
-    GiftDrop: `${REWARD}\\GiftDrop_02`,
+    GiftDrop: `${REWARD}\\GiftDrop_01`,
+    SuperGemDrop: `${REWARD}\\SuperGems_01`,
+    SuperLockKeyDrop: `${REWARD}\\Blood`,
+    SuperGiftDrop: `${REWARD}\\GiftDrop_02`,
+    // The better kinds, which the House Contractor sells.
+    RoomRewardMetaPointDropRunProgress: `${REWARD}\\Darkness_Upgraded`,
+    GemDropRunProgress: `${REWARD}\\Gems_Upgraded`,
+    LockKeyDropRunProgress: `${REWARD}\\Key_01_Upgraded`,
+    GiftDropRunProgress: `${REWARD}\\GiftDrop_01_Upgraded`,
     Shop: `${REWARD}\\Shop`,
   },
   slab: () => `${GUI}\\BoonSlot1`,
   backdrop: (view, biome) => {
-    if (view === "idle") return `${GUI}\\MainMenuUpdateImage_Nyx`;
+    if (view === "idle") return `${GUI}\\MainMenuZagStatic`;
     return view !== "offer" && view !== "build" && biome && REGIONS.has(biome) ? `GUI\\BiomeMap\\MapFill_${biome}` : undefined;
   },
   life: String.raw`GUI\HUD\HealthBar_1upZag`,

@@ -20,6 +20,7 @@ export interface ChapterArt {
 
 const ATLASES = "Content/Graphics/Atlases/";
 const LONGEST_TURN_MS = 10;
+const TRIES = 3;
 
 /** Gives the screen a turn whenever we worked for a while. */
 function resting() {
@@ -42,16 +43,22 @@ function resting() {
 export class Gallery {
   private readonly shelf = new Map<string, Picture>();
   private readonly metas = new Map<string, Promise<Map<string, Entry>>>();
-  private readonly tried = new Set<string>();
   private readonly listeners = new Set<() => void>();
   private queue: Promise<void> = Promise.resolve();
   private readonly urls = new Map<string, string>();
   chapter: ChapterArt | undefined;
   private chapterAsked = "";
   open = false;
-  problem = "";
+  /** What could not be read, by job. A later success takes it back. */
+  private readonly problems = new Map<string, string>();
   /** Grows with every arrival. */
   version = 0;
+
+  constructor(private readonly retryMs = 2000) {}
+
+  get problem(): string {
+    return [...this.problems.values()][0] ?? "";
+  }
 
   subscribe = (fn: () => void) => {
     this.listeners.add(fn);
@@ -83,16 +90,29 @@ export class Gallery {
 
   private names(atlas: string) {
     let meta = this.metas.get(atlas);
-    if (!meta) this.metas.set(atlas, (meta = window.droiddeck.readGameFile(`${ATLASES}${atlas}.meta`).then(readMeta)));
+    if (!meta) {
+      meta = window.droiddeck.readGameFile(`${ATLASES}${atlas}.meta`).then(readMeta);
+      this.metas.set(atlas, meta);
+      meta.catch(() => this.metas.delete(atlas)); // read again at the next try
+    }
     return meta;
   }
 
-  /** One job after the other: two sheets at once would take too much memory. */
-  private later(work: () => Promise<void>) {
-    this.queue = this.queue.then(work).catch((e: unknown) => {
-      this.problem = String(e);
-      console.warn(`[gallery] ${this.problem}`);
-      this.arrived();
+  /** One job after the other: two sheets at once would take too much memory. A read can fail while the game starts, so each job gets a few tries. */
+  private later(name: string, work: () => Promise<void>) {
+    this.queue = this.queue.then(async () => {
+      for (let n = 1; n <= TRIES; n++) {
+        try {
+          await work();
+          if (this.problems.delete(name)) this.arrived();
+          return;
+        } catch (e) {
+          this.problems.set(name, String(e));
+          console.warn(`[gallery] ${name}: ${String(e)}`);
+          this.arrived();
+          if (n < TRIES) await new Promise((go) => setTimeout(go, this.retryMs));
+        }
+      }
     });
     return this.queue;
   }
@@ -100,7 +120,7 @@ export class Gallery {
   /** Every picture whose name is given, or starts with a given name ending in "*". */
   want(atlas: string, wanted: readonly string[]) {
     if (!this.open) return;
-    void this.later(() => this.fetch(atlas, wanted));
+    void this.later(atlas, () => this.fetch(atlas, wanted));
   }
 
   private async fetch(atlas: string, wanted: readonly string[]) {
@@ -111,11 +131,10 @@ export class Gallery {
         ...wanted.filter((w) => !w.endsWith("*")).map((w) => w.toLowerCase()),
         ...(starts.length ? [...names.keys()].filter((n) => starts.some((s) => n.startsWith(s))) : []),
       ]),
-    ].filter((n) => names.has(n) && !this.tried.has(n));
+    ].filter((n) => names.has(n) && !this.shelf.has(n));
     if (!list.length) return;
     for (const sheet of new Set(list.map((n) => names.get(n)!.sheet))) {
       const mine = list.filter((n) => names.get(n)!.sheet === sheet);
-      for (const n of mine) this.tried.add(n);
       const entries = mine.map((n) => names.get(n)!);
       const pixels = await unpack(await window.droiddeck.readGameFile(`${ATLASES}${sheet}.data`), entries, resting());
       pixels.forEach((p, i) => {
@@ -134,7 +153,7 @@ export class Gallery {
   enter(name: string, spikes: string) {
     if (!this.open || this.chapterAsked === name) return;
     this.chapterAsked = name;
-    void this.later(async () => {
+    void this.later("chapter", async () => {
       if (this.chapterAsked !== name) return;
       const text = async (file: string) => new TextDecoder().decode(await window.droiddeck.readGameFile(`Content/Graphics/${file}.xml`));
       const [file, front, back] = await Promise.all([

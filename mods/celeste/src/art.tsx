@@ -31,9 +31,10 @@ export function GalleryProvider({ children }: { children: ReactNode }) {
   // Until the game speaks, trust what it said last time, so the waiting screen has its painting.
   const open = hello ? hello.files === true : remembered();
   gallery.open = open;
+  // Asked again when the game speaks: only what is still missing is read.
   useEffect(() => {
     if (open) gallery.want("Gui", EVERYDAY);
-  }, [gallery, open]);
+  }, [gallery, open, hello]);
   useEffect(() => {
     if (!hello) return;
     try {

@@ -6,13 +6,26 @@ import { LABELS, SKETCH, STYLE } from "../data/world.ts";
 import { findMarker, marker, targetColour, targetName } from "../logic/markers.ts";
 import { START, step, ZOOMS } from "../logic/zoom.ts";
 
+/** Kind of blip the game hides during a mission: whoever has the next one. */
+const CONTACT = 5;
 const INSET = { top: 78, right: 72, bottom: 92, left: 26 };
 
+interface Props {
+  me?: Player;
+  status?: Status;
+  blips: Blip[];
+  finds: Group[];
+  road: Road;
+  /** The player wants to be told where to go with the police behind. */
+  hints: boolean;
+}
+
 /** The whole map with you on it, and one place to go. */
-export function MapScreen({ me, status, blips, finds, road }: { me?: Player; status?: Status; blips: Blip[]; finds: Group[]; road: Road }) {
+export function MapScreen({ me, status, blips, finds, road, hints }: Props) {
   const [zoom, setZoom] = useState(START);
   const [look, setLook] = useState<{ x: number; y: number }>();
-  const goal = me && target(blips, me, status?.wanted, SPRAY);
+  const shown = status?.mission ? blips.filter((b) => b.kind !== CONTACT) : blips;
+  const goal = me && target(shown, me, status?.wanted, SPRAY, hints);
   const now = road.live ? status : undefined; // old numbers must not look live
   const wanted = now?.wanted ?? 0;
   return (
@@ -22,7 +35,7 @@ export function MapScreen({ me, status, blips, finds, road }: { me?: Player; sta
           style={STYLE}
           world={3000}
           me={me}
-          blips={blips.map(marker)}
+          blips={shown.map(marker)}
           finds={finds.flatMap((g) => g.items.map(([x, y]) => findMarker({ kind: g.kind, x, y })))}
           target={goal && { x: goal.x, y: goal.y, colour: targetColour(goal) }}
           labels={LABELS}

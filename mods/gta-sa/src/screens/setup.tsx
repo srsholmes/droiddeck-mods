@@ -1,5 +1,5 @@
 import type { Check, Hello, Road, Stage } from "@mods/gta-de";
-import { RoadLine } from "@mods/gta-de/react";
+import { RoadLine, Toggle } from "@mods/gta-de/react";
 import { Painting } from "../parts/pictures.tsx";
 
 /** Before the game is there: what it waits for, over a painting. */
@@ -20,8 +20,17 @@ export function WaitScreen({ road }: { road: Road }) {
   );
 }
 
-/** What works, what does not and why, and what the reading costs. */
-export function SetupScreen({ road, checks, hello, stage }: { road: Road; checks: Check[]; hello?: Hello; stage?: Stage }) {
+interface Props {
+  road: Road;
+  checks: Check[];
+  hello?: Hello;
+  stage?: Stage;
+  hints: boolean;
+  onHints: (on: boolean) => void;
+}
+
+/** What works, what does not and why, what the reading costs, and whether the page may give advice. */
+export function SetupScreen({ road, checks, hello, stage, hints, onHints }: Props) {
   const some = road.live && checks.some((c) => c.state === "no");
   return (
     <main className="flex h-full flex-col gap-2 overflow-y-auto bg-[linear-gradient(100deg,rgb(var(--sage)),rgb(var(--ground))_60%)] p-3">
@@ -45,6 +54,9 @@ export function SetupScreen({ road, checks, hello, stage }: { road: Road; checks
             </li>
           ))}
         </ul>
+      </div>
+      <div className="border-[3px] border-ink bg-panel px-3">
+        <Toggle on={hints} onChange={onHints} title="Hints" text="With the police after you, the map points to the nearest Pay 'n' Spray." />
       </div>
       <footer className="mt-auto text-base leading-snug text-muted">
         {stage?.calls !== undefined && (

@@ -115,6 +115,12 @@ const fixtures: Record<string, object[]> = {
     hello, mode("battle"), kernel, party([]),
     { t: "battle", party: [], enemies: [{ slot: 4, type: 0, hp: 860, maxHp: 1200 }], types: [walker] },
   ], // prettier-ignore
+  // the party's only answer is a summon, and healing hurts this one
+  "fight-undead-only-a-summon": [
+    hello, mode("battle"), kernel, party([{ ...cloud, materia: [[0, 77, 0]] }, tifa]), vars(), ...scene(1, 150), at(1, [10, -80, 0]),
+    { t: "battle", party: standing([90, 0, 255]).filter((m) => m.slot !== 1), enemies: [{ slot: 4, type: 0, hp: 700, maxHp: 900 }],
+      types: [{ type: 0, name: "Pale Miner", level: 20, elements: [[9, 6], [2, 2], [3, 5]], loot: [] }] },
+  ], // prettier-ignore
   "world-map": [hello, onWorld("world"), kernel, party([cloud, barret, tifa], { place: "Eastern Continent" }), vars(), none],
   // the last place's scene is still there, and must not show
   "world-map-menu": [

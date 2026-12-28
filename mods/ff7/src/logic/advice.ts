@@ -44,7 +44,7 @@ export function leanings(type: EnemyType): Leanings {
 }
 
 export type Tip =
-  | { kind: "spell"; attack: number; element: string; member: number; mp: number }
+  | { kind: "spell"; attack: number; element: string; member: number; mp: number; summon: boolean }
   | { kind: "nobody"; elements: string[] }
   | { kind: "no weakness" }
   /** We know the weakness but not who can use it: the game's tables or the party did not arrive, or it is weak to a kind of weapon. */
@@ -68,9 +68,10 @@ export function tipFor(type: EnemyType, party: Party["members"], live: Battle["p
         const rates = mine.map((e) => rate.get(e));
         const hit = mine.find((e) => rate.get(e) === 0 || rate.get(e) === 2);
         if (hit === undefined || rates.some((r) => r === 5 || r === 6 || r === 7)) continue;
-        // a spell first: a summon works once a fight
-        const score = (rates.includes(0) ? 10000 : 0) + (tables.materia[materia]?.kind === "summon" ? 0 : 1000) + a.power;
-        if (!best || score > best.score) best = { score, tip: { kind: "spell", attack, element: ELEMENTS[hit]!, member: member.slot, mp: a.mp } };
+        // a spell first: a summon works only as often in a fight as its materia's level
+        const summon = tables.materia[materia]?.kind === "summon";
+        const score = (rates.includes(0) ? 10000 : 0) + (summon ? 0 : 1000) + a.power;
+        if (!best || score > best.score) best = { score, tip: { kind: "spell", attack, element: ELEMENTS[hit]!, member: member.slot, mp: a.mp, summon } };
       }
     }
   }

@@ -59,8 +59,8 @@ test("Enemy Skills count, each once it is learned", () => {
 
 test("a summon only when there is no spell", () => {
   const weak = enemy([[LIGHTNING, 2]]);
-  expect(tipFor(weak, [member(0, [[0, 77, 0], [1, 51, 0]])], [], tables)).toMatchObject({ attack: 33 }); // prettier-ignore
-  expect(tipFor(weak, [member(0, [[0, 77, 0]])], [], tables)).toMatchObject({ attack: 59 });
+  expect(tipFor(weak, [member(0, [[0, 77, 0], [1, 51, 0]])], [], tables)).toMatchObject({ attack: 33, summon: false }); // prettier-ignore
+  expect(tipFor(weak, [member(0, [[0, 77, 0]])], [], tables)).toMatchObject({ attack: 59, summon: true });
 });
 
 test("never advises what heals it, and says when it does not know", () => {

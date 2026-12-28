@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "half-life-2",
+  "name": "Half-Life 2",
+  "version": "0.1.0",
+  "author": "srsholmes",
+  "description": "All your ammo at a glance, your health, and how many lambda caches the chapter still hides. No mod in the game.",
+  "games": [{ "steam": 220 }],
+  "page": "page/index.html",
+  "install": {
+    "files": [
+      { "from": "game/cfg/ddc_start.cfg", "to": "hl2_complete/cfg/ddc_start.cfg" },
+      { "from": "game/cfg/ddc_arm0.cfg", "to": "hl2_complete/cfg/ddc_arm0.cfg" },
+      { "from": "game/cfg/ddc_arm1.cfg", "to": "hl2_complete/cfg/ddc_arm1.cfg" },
+      { "from": "game/cfg/ddc_arm2.cfg", "to": "hl2_complete/cfg/ddc_arm2.cfg" },
+      { "from": "game/cfg/game.cfg", "to": "hl2_complete/cfg/game.cfg" }
+    ],
+    "args": ["-g15", "-condebug", "-conclearlog", "+exec", "ddc_start.cfg"]
+  },
+  "permissions": ["game-files:read"]
+}

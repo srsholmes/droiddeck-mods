@@ -1,0 +1,82 @@
+import { expect, test } from "vitest";
+import { camera } from "./camera.ts";
+import { doors, frameAt, readChests, readRoom, region, tile } from "./room.ts";
+
+const props = (o: Record<string, unknown>) => Object.entries(o).map(([name, value]) => ({ name, value }));
+const entities = JSON.stringify({
+  layers: [
+    {
+      type: "objectgroup",
+      objects: [
+        { x: 32, y: 48, gid: 5, properties: props({ object_type: 7, flag_id: 9, link_object_id: 3 }) },
+        { x: 32, y: 48, gid: 5, properties: props({ object_type: 7, flag_id: 10, link_object_id: 0 }) },
+        { x: 0, y: 16, gid: 5, properties: props({ object_type: 3, map_id: 77 }) },
+        { x: 0, y: 0, width: 64, height: 32, properties: props({ object_type: 27 }) },
+      ],
+    },
+  ],
+});
+const tilemap = JSON.stringify({
+  width: 4,
+  height: 4,
+  properties: props({ backdrop: "#ff102030" }),
+  tilesets: [
+    { firstgid: 1, image: "a.png", columns: 8 },
+    { firstgid: 100, image: "b.png", columns: 8 },
+  ],
+  layers: [
+    { type: "tilelayer", data: new Array(16).fill(1) },
+    { type: "tilelayer", visible: false, data: new Array(16).fill(2) },
+    { type: "tilelayer", data: [1] },
+  ],
+});
+const room = readRoom(tilemap, entities);
+
+test("reads chests with a real box, and leaves hidden items out", () => {
+  expect(readChests(entities)).toEqual([{ x: 2, y: 2, flag: 9 }]);
+});
+
+test("skips hidden and broken layers", () => {
+  expect(room.layers).toHaveLength(1);
+  expect(room.backdrop).toBe("#102030");
+  expect(room.exits).toEqual([{ x: 0, y: 0, map: 77 }]);
+});
+
+test("finds the sheet and the flips of a tile", () => {
+  expect(tile(room, 0)).toBeUndefined();
+  expect(tile(room, 109)).toMatchObject({ sheet: { image: "b.png" }, sx: 16, sy: 16, flipX: false });
+  expect(tile(room, 0x80000000 + 1)).toMatchObject({ sx: 0, flipX: true, flipY: false });
+});
+
+test("shows only the frame the party is in", () => {
+  expect(frameAt(room, 1, 1)).toEqual({ x: 0, y: 0, w: 4, h: 2 });
+  expect(frameAt(room, 1, 3)).toEqual({ x: 0, y: 0, w: 4, h: 4 });
+});
+
+test("one arrow for a wide door", () => {
+  const wide = [1, 2, 3].map((x) => ({ x, y: 0, map: 5 }));
+  expect(doors([...wide, { x: 9, y: 0, map: 5 }])).toEqual([
+    { x: 2, y: 0, map: 5 },
+    { x: 9, y: 0, map: 5 },
+  ]);
+});
+
+test("huge maps are painted in windows that contain the player", () => {
+  const big = { width: 256, height: 256 };
+  for (const at of [0, 20, 130, 255]) {
+    const r = region(big, at, at);
+    expect([r.w, r.h]).toEqual([128, 128]);
+    expect(at >= r.x && at < r.x + r.w && r.x >= 0 && r.x + r.w <= 256).toBe(true);
+  }
+  expect(region({ width: 20, height: 30 }, 5, 5)).toEqual({ x: 0, y: 0, w: 20, h: 30 });
+});
+
+test("the camera follows, stops at the edges, and centres small rooms", () => {
+  const view = { width: 1000, height: 900, top: 100, bottom: 200 };
+  const frame = { x: 0, y: 0, w: 100, h: 100 };
+  const mid = camera(view, frame, { x: 50, y: 50 }, false, 4);
+  expect(mid.x + 50.5 * 16 * 4).toBe(500);
+  expect(camera(view, frame, { x: 0, y: 0 }, false, 4)).toEqual({ scale: 4, x: 0, y: 100 });
+  expect(camera(view, { ...frame, w: 5, h: 5 }, { x: 0, y: 0 }, false, 4)).toEqual({ scale: 4, x: 340, y: 240 });
+  expect(camera(view, frame, undefined, true, 4).scale).toBeCloseTo(600 / 1600);
+});

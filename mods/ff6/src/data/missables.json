@@ -1,0 +1,401 @@
+{
+  "places": [
+    {
+      "area": 1,
+      "opens": "S1:203",
+      "soon": "S2:28",
+      "closes": "S2:41",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 9,
+      "opens": "S1:11",
+      "soon": "S2:28",
+      "closes": "S2:41",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 9,
+      "opens": "S1:68",
+      "soon": "S2:28",
+      "closes": "S2:41",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 10,
+      "opens": "S4:160",
+      "soon": "S1:46",
+      "closes": "S1:51",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 10,
+      "opens": "S1:63",
+      "soon": "S2:28",
+      "closes": "S2:41",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 13,
+      "opens": "S4:161",
+      "soon": "S2:28",
+      "closes": "S2:41",
+      "chests": [99, 100, 101, 102],
+      "hidden": []
+    },
+    {
+      "area": 14,
+      "opens": "S4:138",
+      "soon": "S2:28",
+      "closes": "S2:41",
+      "chests": [43, 44, 45, 46, 49, 50],
+      "hidden": [42, 47, 48]
+    },
+    {
+      "area": 15,
+      "opens": "S4:162",
+      "soon": "S2:28",
+      "closes": "S2:41",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 8,
+      "opens": "S1:51",
+      "soon": "S1:207",
+      "closes": "S1:226",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 17,
+      "opens": "S1:81",
+      "soon": "S1:81",
+      "closes": "S1:85",
+      "chests": [103],
+      "hidden": []
+    },
+    {
+      "area": 17,
+      "opens": "S1:85",
+      "soon": "S1:85",
+      "closes": "S1:88",
+      "chests": [104, 106, 244],
+      "hidden": []
+    },
+    {
+      "area": 20,
+      "opens": "S4:165",
+      "soon": "S2:28",
+      "closes": "S2:41",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 22,
+      "opens": "S1:108",
+      "soon": "S1:110",
+      "closes": "S1:112",
+      "chests": [],
+      "hidden": [266]
+    },
+    {
+      "area": 22,
+      "opens": "S1:108",
+      "soon": "S1:119",
+      "closes": "S1:123",
+      "chests": [107, 109, 110, 111, 245],
+      "hidden": [267]
+    },
+    {
+      "area": 2,
+      "opens": "S4:173",
+      "soon": "S2:28",
+      "closes": "S2:41",
+      "chests": [112, 113],
+      "hidden": []
+    },
+    {
+      "area": 7,
+      "opens": "S1:137",
+      "soon": "S1:137",
+      "closes": "S1:138",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 32,
+      "opens": "S4:143|S1:203",
+      "soon": "S2:28",
+      "closes": "S2:41",
+      "chests": [],
+      "hidden": [265]
+    },
+    {
+      "area": 39,
+      "opens": "S1:167",
+      "soon": "S1:167",
+      "closes": "S1:177",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 40,
+      "opens": "S3:11|S4:176",
+      "soon": "S4:177|S1:191",
+      "closes": "S1:195",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 43,
+      "opens": "S4:176",
+      "soon": "S4:177",
+      "closes": "S1:193",
+      "chests": [121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 177, 272],
+      "hidden": []
+    },
+    {
+      "area": 44,
+      "opens": "S4:177",
+      "soon": "S4:177",
+      "closes": "S1:193",
+      "chests": [131],
+      "hidden": []
+    },
+    {
+      "area": 44,
+      "opens": "S1:193",
+      "soon": "S1:193",
+      "closes": "S1:195",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 62,
+      "opens": "S4:157",
+      "soon": "S1:203",
+      "closes": "S1:207",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 62,
+      "opens": "S2:4",
+      "soon": "S2:28",
+      "closes": "S2:41|(S2:2&!S2:4)",
+      "chests": [70, 71, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82],
+      "hidden": [72]
+    },
+    {
+      "area": 63,
+      "opens": "S4:178",
+      "soon": "S1:225",
+      "closes": "S2:28",
+      "chests": [132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145],
+      "hidden": [261, 262, 263, 264]
+    },
+    {
+      "area": 41,
+      "opens": "S1:229",
+      "soon": "S1:229",
+      "closes": "S1:255",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 41,
+      "opens": "S1:227",
+      "soon": "S2:28",
+      "closes": "S2:41",
+      "chests": [83, 84, 85, 86, 87],
+      "hidden": []
+    },
+    {
+      "area": 55,
+      "opens": "S4:158",
+      "soon": "S2:28",
+      "closes": "S2:41",
+      "chests": [],
+      "hidden": [88, 89, 90, 91, 92]
+    },
+    {
+      "area": 56,
+      "opens": "S2:17",
+      "soon": "S2:17",
+      "closes": "S2:19",
+      "chests": [94, 95],
+      "hidden": []
+    },
+    {
+      "area": 60,
+      "opens": "S2:19",
+      "soon": "S2:28",
+      "closes": "S2:41",
+      "chests": [146, 147, 148, 149],
+      "hidden": []
+    },
+    {
+      "area": 58,
+      "opens": "S2:30",
+      "soon": "S2:30",
+      "closes": "S2:36",
+      "chests": [150, 151, 247],
+      "hidden": []
+    },
+    {
+      "area": 58,
+      "opens": "S2:36",
+      "soon": "S2:36",
+      "closes": "S2:41",
+      "chests": [152],
+      "hidden": []
+    },
+    {
+      "area": 49,
+      "opens": "S2:54",
+      "soon": "S2:54",
+      "closes": "S2:56",
+      "chests": [153, 154, 155, 156, 157, 158, 248, 249],
+      "hidden": []
+    },
+    {
+      "area": 51,
+      "opens": "S2:179",
+      "soon": "S2:179",
+      "closes": "S2:185",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 23,
+      "opens": "S2:185",
+      "soon": "S2:185",
+      "closes": "S2:193",
+      "chests": [198, 199, 200, 201, 202],
+      "hidden": []
+    },
+    {
+      "area": 52,
+      "opens": "S2:193",
+      "soon": "S2:193",
+      "closes": "S2:195",
+      "chests": [],
+      "hidden": []
+    },
+    {
+      "area": 19,
+      "opens": "S2:195",
+      "soon": "S2:195",
+      "closes": "S2:199",
+      "chests": [],
+      "hidden": []
+    }
+  ],
+  "events": [
+    {
+      "id": "returners-answer",
+      "area": 14,
+      "opens": "S1:46",
+      "soon": "S1:46",
+      "closes": "S1:47",
+      "done": "S1:47",
+      "how": "Say yes at once and you get a Gauntlet. Say no first, then talk to the man by the storeroom, or say no three times, and you get a Genji Glove instead."
+    },
+    {
+      "id": "mobliz-letters",
+      "area": 24,
+      "opens": "S4:141",
+      "soon": "S2:28",
+      "closes": "S2:41",
+      "done": "S3:5",
+      "how": "Talk to the wounded man in Mobliz, then pay at the post office to send his things on. Do it five times, seeing him in between. He thanks you with a Tintinnabulum."
+    },
+    {
+      "id": "factory-magicite",
+      "area": 43,
+      "opens": "S1:186|S1:188",
+      "soon": "S1:186|S1:188",
+      "closes": "S1:193",
+      "done": "S1:189&S1:190",
+      "how": "After the fight in the room with the hook and the two doors, touch both pieces of magicite on the floor: Ifrit on the left and Shiva by the right-hand door."
+    },
+    {
+      "id": "narshe-thief",
+      "area": 7,
+      "opens": "S1:203",
+      "soon": "S1:214|S2:28",
+      "closes": "S1:215|S2:97",
+      "done": "S1:216",
+      "how": "On the snowy cliff, walk up to Lone Wolf on the right, not to the moogle on the left: you get the Gold Hairpin. The moogle isn't lost for good if you do."
+    },
+    {
+      "id": "palace-guest",
+      "area": 41,
+      "opens": "S1:227",
+      "soon": "S1:227",
+      "closes": "S2:2",
+      "done": "S2:5",
+      "how": "Speak to as many of the 24 soldiers as you can in the time you get, then answer politely. 77 points earn a Tintinnabulum; 67 open the Observation Post's armory."
+    },
+    {
+      "id": "palace-perfect-guest",
+      "area": 41,
+      "opens": "S1:227",
+      "soon": "S1:227",
+      "closes": "S2:2",
+      "done": "S2:6",
+      "how": "90 points earn a Ward Bangle: speak to all 24 soldiers in time, win every fight, drink to your homelands, back your friends and ask nothing twice."
+    },
+    {
+      "id": "palace-elite",
+      "area": 41,
+      "opens": "S1:229",
+      "soon": "S1:229",
+      "closes": "S2:0|S2:1",
+      "done": "monster:195",
+      "how": "Say yes to the short break at the table, talk to the men standing in the hall and accept their test. Beat the Imperial Elites before the time runs out."
+    },
+    {
+      "id": "sky-bit",
+      "area": 3,
+      "opens": "S2:28",
+      "soon": "S2:28",
+      "closes": "S2:30",
+      "done": "monster:327",
+      "how": "Against the Air Force, destroy the Laser Gun first and leave the main body alone. It then sends out a Bit: beat that before you finish the fight."
+    },
+    {
+      "id": "last-companion",
+      "area": 58,
+      "opens": "S2:36",
+      "soon": "S2:36",
+      "closes": "S2:41",
+      "done": "S2:42",
+      "how": "At the edge, choose to wait instead of jumping, and stay there until about five seconds are left on the clock."
+    },
+    {
+      "id": "island-care",
+      "area": 65,
+      "opens": "S2:41",
+      "soon": "S2:41",
+      "closes": "S3:13|S2:50|S2:51",
+      "done": "S2:49",
+      "how": "Catch only the fast fish on the beach and take them to Cid at once, over and over, until he says he is well. The slow ones do harm."
+    },
+    {
+      "id": "weapon-shop-stone",
+      "area": 7,
+      "opens": "S2:156",
+      "soon": "",
+      "closes": "S2:161",
+      "done": "S2:161",
+      "how": "Keep the stone and it is the Ragnarok magicite, which teaches Ultima. Have it forged and it is the Ragnarok sword, which can be wagered for a better one."
+    }
+  ]
+}

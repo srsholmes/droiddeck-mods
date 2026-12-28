@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version (1547000).
 
-**Status: 0.1.0, never run on the Thor.** It was built and checked on a Mac: with the real game files, but with a made-up running game. What to check first: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.1, not yet run on the Thor.** 0.1.0 ran there on 2026-12-28: the Rockstar launcher accepted the helper; place, direction, money, clock and health were those of the game; map and pictures were read; 30 fps. Not seen there yet: missions, driving, buildings, wanted stars, waypoints and long sessions.
 
 ## What it shows
 
@@ -13,17 +13,35 @@ Bottom-screen companion for the Steam version (1547000).
 
 Map, icons, paintings and letters come from your own game's files. If they can't be read, the page draws its own simpler ones and Setup says why.
 
+## Screenshots
+
+To come, from the Thor: `docs/screenshots/map.png`, `status.png` and `hunt.png`.
+
 ## Good to know
 
 - The whole map is visible from the start, also what the story has not opened yet.
 - Hunt counts what is in the world now. Early in a story that can be fewer than the game has.
-- Only the Steam version. Another build works as far as its values are found; Setup lists what is missing.
+
+## Needs
+
+- DroidDeck on a handheld with two screens, such as the AYN Thor.
+- The Steam version of the game. Known to work: 1.0.113.21181. Another build works as far as its values are found; Setup lists what is missing.
 
 ## Install
 
-1. **Back up your save**, see [docs/device-test.md](docs/device-test.md).
-2. Close the game, add `gta-sa-0.1.0.ddcompanion` in DroidDeck and turn it on for the game.
-3. Start the game from Steam as always. The Rockstar launcher opens as before.
+1. Back up your save: `steamapps/compatdata/1547000/pfx/drive_c/users/steamuser/Documents/Rockstar Games`.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- gta-sa
+   ```
+
+   No terminal? Download [gta-sa.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/gta-sa.ddcompanion) on the handheld.
+
+3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Grand Theft Auto: San Andreas - The Definitive Edition.
+4. Start the game from Steam as always and load a save. The Rockstar launcher opens as before.
+
+To update, do steps 2 and 3 again.
 
 `GTASADS.exe` starts the game, then reads it from outside. It can't write to the game, the launcher or your saves, it loads nothing into them, and it is no mod loader. It is for the single-player game; there is no online part.
 

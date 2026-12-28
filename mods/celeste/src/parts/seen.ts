@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { load, placeOf, remember, save } from "./logic/memory.ts";
-import type { Chapter, Found } from "./protocol.ts";
+import { load, placeOf, remember, save } from "../logic/memory.ts";
+import type { Chapter, Found } from "../protocol.ts";
 
 /** Rooms of this chapter you have been in, this visit or before. `found` is of this chapter. */
 export function useSeen(chapter: Chapter | undefined, found: Found | undefined, here: string | undefined): ReadonlySet<string> {

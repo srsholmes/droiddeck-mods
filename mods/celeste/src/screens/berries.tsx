@@ -1,10 +1,10 @@
-import { Pic } from "../art.tsx";
+import { Pic } from "../parts/pics.tsx";
 import { count, sections, type Berry } from "../logic/berries.ts";
-import { Paper } from "../paper.tsx";
+import { Paper } from "../parts/paper.tsx";
 import type { Chapter, Found } from "../protocol.ts";
-import { Ribbon } from "../ribbon.tsx";
-import { useSettings } from "../settings.tsx";
-import { Shape, type ShapeName } from "../shapes.tsx";
+import { Ribbon } from "../parts/ribbon.tsx";
+import { useSettings } from "../settings.ts";
+import { Shape, type ShapeName } from "../parts/shapes.tsx";
 
 const HEARTS = ["a crystal heart", "the B-side heart", "the C-side heart"];
 
@@ -19,7 +19,7 @@ export function BerriesScreen({
   seen: ReadonlySet<string>;
   onShow: (berry: Berry) => void;
 }) {
-  const [{ whole }] = useSettings();
+  const { whole } = useSettings();
   const list = sections(chapter, found, seen, whole);
   const total = count(chapter, found);
   const missing = found && total.found < total.total;

@@ -1,8 +1,8 @@
-import { Pic } from "../art.tsx";
+import { Pic } from "../parts/pics.tsx";
 import { useTopic } from "../companion.ts";
 import { complete, rows, type Row } from "../logic/journal.ts";
-import { Note, Paper } from "../paper.tsx";
-import { Shape } from "../shapes.tsx";
+import { Note, Paper } from "../parts/paper.tsx";
+import { Shape } from "../parts/shapes.tsx";
 
 const HEARTS = ["text-[#2f7fe0]", "text-berry", "text-gold"]; // A, B and C-side, as the game colours them
 

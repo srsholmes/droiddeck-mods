@@ -5,3 +5,4 @@
 {"t":"now","v":1,"session":"preview","seq":5,"chapter":7,"side":0,"room":"d-00","x":9976,"y":-7176,"roomDeaths":2,"roomMinutes":1,"deaths":31,"minutes":14,"paused":false,"golden":false}
 {"t":"room","v":1,"session":"preview","seq":6,"n":"d-00","things":["checkpoint","jumpThru","player","refill","soundSource","spinner","strawberry","trackSpinner"]}
 {"t":"found","v":1,"session":"preview","seq":7,"chapter":7,"side":0,"slot":0,"fileMinutes":412,"berries":["a-02b:61","a-05:54","b-02:101","b-02e:112","c-06b:281","c-09:354"],"cassette":false,"heart":false,"rooms":["a-00","a-00-intro","a-01","a-02","a-02b","a-03","a-04","a-04b","a-05","a-06","b-00","b-01","b-02","b-02b","b-02c","b-02d","b-02e","b-03","b-04","b-05","b-06","b-07","b-08","b-09","c-00","c-01","c-02","c-03","c-03b","c-04","c-05","c-06","c-06b","c-06c","c-07","c-07b","c-08","c-09","d-00"],"checkpoints":["b-00","c-00","d-00"]}
+{"tap":"Berries"}

@@ -1,13 +1,13 @@
 import { useState, type ReactNode } from "react";
-import { Pic } from "../art.tsx";
+import { Pic } from "../parts/pics.tsx";
 import { useTopic } from "../companion.ts";
 import { count, type Berry } from "../logic/berries.ts";
 import { tipFor } from "../logic/tip.ts";
-import { MapView } from "../map-view.tsx";
+import { MapView } from "../parts/map-view.tsx";
 import type { Chapter, Found, Now } from "../protocol.ts";
-import { Ribbon } from "../ribbon.tsx";
-import { useSettings } from "../settings.tsx";
-import { Shape } from "../shapes.tsx";
+import { Ribbon } from "../parts/ribbon.tsx";
+import { useSettings } from "../settings.ts";
+import { Shape } from "../parts/shapes.tsx";
 
 export function MapScreen(props: {
   chapter: Chapter;
@@ -22,7 +22,7 @@ export function MapScreen(props: {
 }) {
   const { chapter, found, now, seen, lost, pin, onUnpin, calm } = props;
   const room = useTopic("room");
-  const [settings] = useSettings();
+  const settings = useSettings();
   const [far, setFar] = useState(false);
   const [open, setOpen] = useState<string>(); // the room whose tip is open
   const tip = settings.tips && now ? tipFor(room, now.room, now.roomDeaths) : undefined;

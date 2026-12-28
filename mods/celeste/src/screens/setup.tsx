@@ -1,14 +1,14 @@
-import { useGallery } from "../art.tsx";
+import { useGallery } from "../parts/pics.tsx";
 import { useTopic } from "../companion.ts";
-import { Paper } from "../paper.tsx";
-import { useSettings } from "../settings.tsx";
+import { Paper } from "../parts/paper.tsx";
+import { change, useSettings } from "../settings.ts";
 
 const PARTS: Record<string, string> = { chapter: "Chapter", found: "What you found", now: "Where you are", room: "Room for tips", journal: "Journal" };
 const STATES = { ok: "works", waiting: "waiting for the game", off: "is off" };
 
-/** Settings, and how far the connection got: one look says what to report. */
-export function MoreScreen() {
-  const [settings, change] = useSettings();
+/** Switches, and how far the connection got: one look says what to report. */
+export function SetupScreen() {
+  const settings = useSettings();
   const hello = useTopic("hello");
   const status = useTopic("status");
   const gallery = useGallery();
@@ -25,7 +25,7 @@ export function MoreScreen() {
         <div className="list h-full">
           <Switch label="Show the whole map" text="Also rooms you have not seen, and the names ahead" on={settings.whole} set={(whole) => change({ whole })} />
           <Switch label="Offer tips" text="A quiet button after 12 deaths in one room" on={settings.tips} set={(tips) => change({ tips })} />
-          <h2 className="mt-3 font-display text-[19px]">Connection</h2>
+          <h2 className="mt-3 font-display text-[19px]">Setup</h2>
           <dl className="mt-1 grid grid-cols-[150px_1fr] gap-x-3 gap-y-0.5 text-[16px]">
             <Row name="Game version" value={hello?.game ?? "unknown"} />
             <Row name="Companion" value={hello?.mod ?? "unknown"} />

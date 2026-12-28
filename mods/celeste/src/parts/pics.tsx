@@ -1,7 +1,9 @@
+import { readStored, writeStored } from "@mods/kit";
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
-import { useTopic } from "./companion.ts";
-import { Gallery } from "./game/gallery.ts";
+import { useTopic } from "../companion.ts";
+import { Gallery } from "../art/gallery.ts";
 
+/** Whether the game's folder could be read last time. */
 const REMEMBER = "celeste.files";
 /** The pictures every screen uses, taken out of the game's Gui sheet in one go. */
 const EVERYDAY = [
@@ -36,23 +38,13 @@ export function GalleryProvider({ children }: { children: ReactNode }) {
     if (open) gallery.want("Gui", EVERYDAY);
   }, [gallery, open, hello]);
   useEffect(() => {
-    if (!hello) return;
-    try {
-      localStorage.setItem(REMEMBER, hello.files ? "yes" : "no");
-    } catch {
-      // Not kept: the waiting screen is plain next time.
-    }
+    if (hello) writeStored(REMEMBER, hello.files === true);
   }, [hello]);
   return <Context value={gallery}>{children}</Context>;
 }
 
-function remembered(): boolean {
-  try {
-    return localStorage.getItem(REMEMBER) === "yes";
-  } catch {
-    return false;
-  }
-}
+// 0.1.0 stored the words yes and no.
+const remembered = () => readStored(REMEMBER, (v) => v === true || v === "yes") ?? false;
 
 /** The gallery itself; the component draws again whenever new pictures arrive. */
 export function useGallery(): Gallery {

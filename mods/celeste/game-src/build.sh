@@ -32,5 +32,5 @@ code=0
 cat "$T/stand-in/DroidDeckCeleste/companion.log"
 [ $code = 7 ] || { echo "the stand-in game ended with $code, not 7"; exit 1; }
 
-# src/built.test.ts compares this list, so a starter that does not match its source cannot be merged.
+# src/game-side.test.ts compares this list, so a starter that does not match its source cannot be merged.
 (cd ../../.. && shasum -a 256 game-link/csharp/*.cs mods/celeste/game-src/core/*.cs mods/celeste/game-src/launcher/*.cs mods/celeste/game/DroidDeckCeleste.exe) >built.sha256

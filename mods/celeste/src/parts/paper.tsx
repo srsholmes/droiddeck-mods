@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useGallery } from "./art.tsx";
+import { useGallery } from "./pics.tsx";
 
 /** The game's own paper card, with its inked edge. The lists lie on it. */
 export function Paper({ children, className = "" }: { children: ReactNode; className?: string }) {

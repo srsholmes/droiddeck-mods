@@ -1,5 +1,5 @@
-import { Pic, useTinted } from "./art.tsx";
-import type { Chapter } from "./protocol.ts";
+import { Pic, useTinted } from "./pics.tsx";
+import type { Chapter } from "../protocol.ts";
 import { Shape } from "./shapes.tsx";
 
 const SIDES = ["", "B-side", "C-side"];

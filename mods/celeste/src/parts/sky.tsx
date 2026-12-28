@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
-import { useGallery } from "./art.tsx";
-import { skyOf } from "./game/map-file.ts";
-import type { Chapter } from "./protocol.ts";
+import { useGallery } from "./pics.tsx";
+import { skyOf } from "../art/map-file.ts";
+import type { Chapter } from "../protocol.ts";
 
 /** The game's own screen: its skies are painted for this size. */
 const W = 320;

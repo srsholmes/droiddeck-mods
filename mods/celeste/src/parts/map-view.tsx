@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { useGallery } from "./art.tsx";
-import { Painter, SQUARE } from "./game/painter.ts";
-import { around, centre, fit, type Point } from "./logic/view.ts";
-import type { Berry } from "./logic/berries.ts";
-import type { Chapter, Now } from "./protocol.ts";
+import { useDrag, useSize } from "@mods/ui";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useGallery } from "./pics.tsx";
+import { Painter, SQUARE } from "../art/painter.ts";
+import { around, centre, fit, type Point } from "../logic/view.ts";
+import type { Berry } from "../logic/berries.ts";
+import type { Chapter, Now } from "../protocol.ts";
 
 const TILE = 8;
 const MOVE_MS = 450;
@@ -29,14 +30,15 @@ export interface MapViewProps {
 export function MapView({ chapter, now, seen, whole, far, pin, dim }: MapViewProps) {
   const gallery = useGallery();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
   const [drag, setDrag] = useState<Point>({ x: 0, y: 0 });
-  const from = useRef<{ x: number; y: number; drag: Point } | null>(null);
   const last = useRef<{ key: string; at: Point; scale: number } | undefined>(undefined);
   const shown = useRef<{ at: Point; scale: number } | undefined>(undefined);
   /** The one move of the map, from the last room to this one. It goes on when a message arrives halfway. */
   const glide = useRef<{ from: Point; began: number } | undefined>(undefined);
   const ratio = window.devicePixelRatio || 1;
+  const box = useSize(canvas);
+  const size = useMemo(() => ({ w: Math.round((box?.width ?? 0) * ratio), h: Math.round((box?.height ?? 0) * ratio) }), [box, ratio]);
+  const finger = useDrag({ onMove: (dx, dy) => setDrag((d) => ({ x: d.x + dx * ratio, y: d.y + dy * ratio })) });
 
   const art = gallery.chapter?.name === chapter.map ? gallery.chapter : undefined;
   const painter = useMemo(() => {
@@ -45,15 +47,6 @@ export function MapView({ chapter, now, seen, whole, far, pin, dim }: MapViewPro
     p.spikeSet = chapter.spikes ?? "default";
     return p;
   }, [art, gallery, chapter.spikes]);
-
-  useEffect(() => {
-    const el = canvas.current!;
-    const measure = () => setSize({ w: Math.round(el.clientWidth * ratio), h: Math.round(el.clientHeight * ratio) });
-    measure();
-    const watch = new ResizeObserver(measure);
-    watch.observe(el);
-    return () => watch.disconnect();
-  }, [ratio]);
 
   const focusName = pin?.room ?? now?.room;
   const mode = `${focusName}|${far}|${pin?.id ?? ""}`;
@@ -116,14 +109,6 @@ export function MapView({ chapter, now, seen, whole, far, pin, dim }: MapViewPro
     return () => cancelAnimationFrame(frame);
   }, [chapter, now, seen, whole, far, pin, size, drag, painter, mode, focusName, ratio]);
 
-  const down = (e: PointerEvent) => {
-    from.current = { x: e.clientX, y: e.clientY, drag };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-  const move = (e: PointerEvent) => {
-    const f = from.current;
-    if (f) setDrag({ x: f.drag.x + (e.clientX - f.x) * ratio, y: f.drag.y + (e.clientY - f.y) * ratio });
-  };
   return (
     <canvas
       ref={canvas}
@@ -131,10 +116,7 @@ export function MapView({ chapter, now, seen, whole, far, pin, dim }: MapViewPro
       aria-label={`Map of ${chapter.name}, ${seen.size} rooms explored`}
       className="absolute inset-0 h-full w-full touch-none transition-[filter] duration-700"
       style={{ filter: dim ? "brightness(0.78) saturate(0.9)" : undefined }}
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={() => (from.current = null)}
-      onPointerCancel={() => (from.current = null)}
+      {...finger}
     />
   );
 }

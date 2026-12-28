@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version of My Game (480).
 
-**Status: 0.1.0, never ran on the Thor.** What was tested on the Mac, and what is still unproven. What to check first: [docs/device-test.md](docs/device-test.md).
+**Status: 0.1.0, never ran on the Thor.** What was tested on the Mac, and what is still unproven.
 
 <!-- Taken on the Thor with the game running, no account names in them. "bun run companion both <top.png> <bottom.png>" makes the first; more of the bottom screen may follow:
 
@@ -27,7 +27,7 @@ It only reads. Saves, achievements and the game's own files are never changed.
 
 ## Install
 
-1. Back up your save: [docs/device-test.md](docs/device-test.md), step 1.
+1. Back up your save. Say here which folder to copy.
 2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
    ```sh
@@ -41,6 +41,10 @@ It only reads. Saves, achievements and the game's own files are never changed.
 
 To update, do steps 2 and 3 again.
 
+## If something fails
+
+Open an issue with a picture of the Setup screen and the log. Say here which file that is.
+
 ## Undo
 
 Turn the companion off in DroidDeck. That removes `mods/my-game-companion` from the game's folder. Say here what stays behind, and that it does nothing.
@@ -49,4 +53,4 @@ Turn the companion off in DroidDeck. That removes `mods/my-game-companion` from 
 
 `bun run check` and `bun run pack` here build the page and the package. How to build the game side, and what that needs.
 
-Licences: [NOTICES.md](NOTICES.md). Plan: [docs/plan.md](docs/plan.md).
+Licences: [NOTICES.md](NOTICES.md).

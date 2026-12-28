@@ -4,6 +4,12 @@ Bottom-screen companion for the Steam version (1547000).
 
 **Status: 0.1.1, not yet run on the Thor.** 0.1.0 ran there on 2026-12-28: the Rockstar launcher accepted the helper; place, direction, money, clock and health were those of the game; map and pictures were read; 30 fps. Not seen there yet: missions, driving, buildings, wanted stars, waypoints and long sessions.
 
+## Screenshots
+
+<img src="docs/screenshots/map.jpg" alt="The map of San Andreas with you on it" width="400">
+<img src="docs/screenshots/status.jpg" alt="Money, health, armour and weapon" width="400">
+<img src="docs/screenshots/hunt.jpg" alt="Tags, snapshots, horseshoes and oysters left" width="400">
+
 ## What it shows
 
 - **Map:** the whole of San Andreas with you on it, the game's own markers, and one place to go with its distance: your waypoint, or the mission's marker. With the police after you it points to the nearest Pay 'n' Spray.
@@ -12,10 +18,6 @@ Bottom-screen companion for the Steam version (1547000).
 - **Setup:** how far the start got, what works, and what the reading costs.
 
 Map, icons, paintings and letters come from your own game's files. If they can't be read, the page draws its own simpler ones and Setup says why.
-
-## Screenshots
-
-To come, from the Thor: `docs/screenshots/map.png`, `status.png` and `hunt.png`.
 
 ## Good to know
 

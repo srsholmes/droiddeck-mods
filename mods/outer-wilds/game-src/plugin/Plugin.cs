@@ -13,7 +13,7 @@ namespace OuterWildsCompanion;
 [BepInPlugin("droiddeck.outerwilds", "DroidDeck companion", Version)]
 public sealed class Plugin : BaseUnityPlugin
 {
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.1";
 
     void Awake()
     {
@@ -61,7 +61,7 @@ sealed class Watcher : MonoBehaviour
         (folder, log) = (companionFolder, companionLog);
         log.Line("2/3 waiting for DroidDeck, secret " + (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN")) ? "MISSING: was the game started from DroidDeck?" : "found"));
         GameReader.Say = Once;
-        link = new CompanionLink(Port, ProtocolVersion, Topics);
+        link = new CompanionLink(Port, ProtocolVersion, log.Line, Topics);
         Post("hello", new Hello { mod = Plugin.Version, game = Application.version, unity = Application.unityVersion });
         Add("log", 0, () =>
         {

@@ -86,7 +86,7 @@ export function SkyScreen({ sky, log, onPlanet }: { sky: Sky; log: Log; onPlanet
         {scene.me ? (
           <span className="flex items-center gap-2 font-bold text-accent">
             <i className="h-3.5 w-3.5 rounded-full border-[4px] border-accent bg-ground" />
-            {scene.together ? "You, in the ship" : "You"}
+            {scene.together ? "You, at your ship" : "You"}
           </span>
         ) : (
           <span className="text-muted">You are not on the map</span>

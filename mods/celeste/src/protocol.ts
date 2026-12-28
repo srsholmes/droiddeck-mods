@@ -114,6 +114,7 @@ export const protocol = defineProtocol({
           total: v.number(),
           cassette: v.boolean(),
           done: threeSides,
+          /** Empty when the chapter has none that count: prologue, epilogue and Farewell. */
           hearts: threeSides,
           goldens: threeSides,
         }),

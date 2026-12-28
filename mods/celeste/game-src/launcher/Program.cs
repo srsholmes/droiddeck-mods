@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Reflection;
 
 [assembly: AssemblyTitle("DroidDeck companion for Celeste")]
-[assembly: AssemblyVersion("0.1.1.0")]
+[assembly: AssemblyVersion("0.1.2.0")]
 
 namespace CelesteCompanion;
 
@@ -15,7 +15,7 @@ namespace CelesteCompanion;
 /// </summary>
 static class Program
 {
-    public const string Version = "0.1.1";
+    public const string Version = "0.1.2";
     public const string Game = "Celeste";
 
     [STAThread]

@@ -64,7 +64,7 @@ namespace Celeste
     {
         public static List<AreaData> Areas;
         public string Name, Icon, Spike = "default";
-        public bool Interlude;
+        public bool Interlude, CanFullClear;
         public Color TitleBaseColor, TitleAccentColor;
         public ModeProperties[] Mode;
         public bool HasMode(AreaMode mode) => Mode.Length > (int)mode && Mode[(int)mode] != null && Mode[(int)mode].Path != null;
@@ -162,6 +162,7 @@ namespace Celeste
             Check("a new berry is noticed", got.Last(l => l.Contains("\"t\":\"found\"")).Contains("\"2:7\""));
             Check("nothing is sent twice", got.Count(l => l.Contains("\"t\":\"chapter\"")) == 1 && got.Count(l => l.Contains("\"t\":\"found\"")) == 2);
             Check("the journal counts red berries only: " + got.Last(l => l.Contains("\"t\":\"journal\"")), Regex.IsMatch(got.Last(l => l.Contains("\"t\":\"journal\"")), "\"id\":1,[^{}]*\"berries\":0,[^{}]*\"total\":2[,}]"));
+            Check("hearts in the journal only where the game's own has them", Regex.IsMatch(got.Last(l => l.Contains("\"t\":\"journal\"")), "\"id\":1,[^{}]*\"hearts\":\\[false\\].*\"id\":2,[^{}]*\"hearts\":\\[\\].*\"id\":3,[^{}]*\"hearts\":\\[false\\]"));
             Check("no part gave up", !got.Any(l => l.Contains("\"off\"") || l.Contains("\"error\"")));
             File.WriteAllLines(args[0], got.Skip(1).Where(l => !l.Contains("\"t\":\"beat\"")).Select(l => Regex.Replace(l, "\"session\":\"[^\"]*\"", "\"session\":\"from-the-mod\"")));
 
@@ -170,6 +171,12 @@ namespace Celeste
             Run(1200);
             lock (lines) got = lines.ToArray();
             Check("found and now name their chapter", got.Last(l => l.Contains("\"t\":\"found\"")).Contains("\"chapter\":2,\"side\":0") && got.Last(l => l.Contains("\"t\":\"now\"")).Contains("\"chapter\":2,\"side\":0"));
+
+            Scene = new Level { Session = new Session { Area = new AreaKey { ID = 3 }, Level = "1", LevelFlags = { "1" } } };
+            Run(1200);
+            lock (lines) got = lines.ToArray();
+            bool Heart(int id) => got.Last(l => l.Contains("\"t\":\"chapter\"") && l.Contains("\"id\":" + id + ",")).Contains("\"hasHeart\":true");
+            Check("a real heart is announced, a fake one is not", Heart(3) && !Heart(2));
 
             // One bad read is forgiven, three in a row are the end, and the page is told.
             string Stage() { lock (lines) return Regex.Match(lines.Last(l => l.Contains("\"t\":\"status\"")), "\"stage\":\"(\\w+)\"").Groups[1].Value; }
@@ -195,17 +202,25 @@ namespace Celeste
                     room.Entities.Add(new EntityData { ID = t.Id, Name = t.Name, Level = room, Position = new Vector2 { X = 40, Y = 60 }, Values = { ["checkpointID"] = t.Section, ["order"] = t.Id, ["moon"] = t.Moon } });
                 return room;
             }
+            // The game notes a fake heart as a heart too.
+            MapData Gem(LevelData room, bool fake)
+            {
+                room.Entities.Add(new EntityData { ID = 5, Name = "blackGem", Level = room, Values = { ["fake"] = fake } });
+                return new MapData { DetectedHeartGem = true, Levels = { room } };
+            }
             var map = new MapData { DetectedHeartGem = false, Levels = { Room("1", 0, (1, "goldenBerry", 0, false), (2, "strawberry", 0, false), (3, "spring", 0, false), (4, "spring", 0, false)), Room("2", 320, (7, "strawberry", 1, false), (8, "strawberry", 0, true), (9, "cassette", 0, false)) } };
             foreach (var e in map.Levels.SelectMany(l => l.Entities)) { if (e.Name == "strawberry") map.Strawberries.Add(e); if (e.Name == "goldenBerry") map.Goldenberries.Add(e); }
             var none = new ModeProperties { Path = "0-Intro", MapData = new MapData() };
             AreaData.Areas = new List<AreaData>
             {
                 new AreaData { Name = "area_0", Icon = "areas/intro", Interlude = true, Mode = new[] { none, null, null } },
-                new AreaData { Name = "area_1", Icon = "areas/city", TitleBaseColor = new Color { R = 0x6c, G = 0x7c, B = 0x81 }, Mode = new[] { new ModeProperties { Path = "1-ForsakenCity", TotalStrawberries = 2, MapData = map, Checkpoints = new[] { new CheckpointData { Level = "2", Name = "checkpoint_1_0" } } }, null, null } },
-                new AreaData { Name = "area_2", Icon = "areas/oldsite", Mode = new[] { new ModeProperties { Path = "2-OldSite", MapData = new MapData { Levels = { Room("1", 0) } } }, null, null } },
+                new AreaData { Name = "area_1", Icon = "areas/city", CanFullClear = true, TitleBaseColor = new Color { R = 0x6c, G = 0x7c, B = 0x81 }, Mode = new[] { new ModeProperties { Path = "1-ForsakenCity", TotalStrawberries = 2, MapData = map, Checkpoints = new[] { new CheckpointData { Level = "2", Name = "checkpoint_1_0" } } }, null, null } },
+                // Like Farewell, where the only heart is a fake one, and like any chapter with a real one.
+                new AreaData { Name = "area_2", Icon = "areas/oldsite", Mode = new[] { new ModeProperties { Path = "2-OldSite", MapData = Gem(Room("1", 0), true) }, null, null } },
+                new AreaData { Name = "area_3", Icon = "areas/resort", CanFullClear = true, Mode = new[] { new ModeProperties { Path = "3-CelestialResort", MapData = Gem(Room("1", 0), false) }, null, null } },
             };
             AreaStats Stats() => new AreaStats { Modes = new[] { new AreaModeStats(), new AreaModeStats(), new AreaModeStats() } };
-            SaveData.Instance = new SaveData { FileSlot = 1, UnlockedAreas = 1, Time = 42L * 60 * 10_000_000, Areas = { Stats(), Stats(), Stats() } };
+            SaveData.Instance = new SaveData { FileSlot = 1, UnlockedAreas = 1, Time = 42L * 60 * 10_000_000, Areas = { Stats(), Stats(), Stats(), Stats() } };
             // Taken before: the golden berry and the moon berry. The game adds them to the same number as the red ones.
             var mine = SaveData.Instance.Areas[1].Modes[0];
             foreach (var id in new[] { new EntityID("1", 1), new EntityID("2", 8) }) { mine.Strawberries.Add(id); mine.TotalStrawberries++; }

@@ -133,7 +133,11 @@ test("the journal: no interludes, one lock for all that is ahead, only sides the
   expect(complete(list[1]!, 1)).toBe(true);
   expect(complete(list[1]!, 2)).toBe(false);
   expect(left(list[2]!, 3)).toEqual({ berries: 2, cassette: 1, hearts: 2 });
-  expect(left(row(10, { hearts: [true], cassette: false }), 3)).toEqual({ berries: 0, cassette: 0, hearts: 0 });
+  // Farewell: nothing to collect, so it is complete once it is climbed.
+  const farewell = row(10, { berries: 0, total: 0, hearts: [], cassette: false });
+  expect(left(farewell, 3)).toEqual({ berries: 0, cassette: 0, hearts: 0 });
+  expect(complete(farewell, 3)).toBe(true);
+  expect(complete({ ...farewell, done: [false] }, 3)).toBe(false);
 });
 
 test("only what belongs to this chapter and still works counts as live", () => {

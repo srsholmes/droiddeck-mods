@@ -46,7 +46,8 @@ static class Reader
             id = s.Area.ID, side = (int)s.Area.Mode, name = Known(Dialog.Clean(area.Name)) ?? area.Name, map = mode.Path, emblem = area.Icon,
             @base = Hex(area.TitleBaseColor), accent = Hex(area.TitleAccentColor), spikes = area.Spike,
             // The two hearts that are not placed in the map as such: Forsaken City's bird and Reflection's statue.
-            hasHeart = mode.MapData.DetectedHeartGem || (s.Area.Mode == AreaMode.Normal && s.Area.ID is 1 or 6),
+            // Farewell's only heart is a fake one that never counts, though the game's DetectedHeartGem has it.
+            hasHeart = mode.MapData.Levels.Any(l => l.Entities.Any(e => e.Name == "blackGem" && !e.Bool("fake"))) || (s.Area.Mode == AreaMode.Normal && s.Area.ID is 1 or 6),
         };
         foreach (var l in mode.MapData.Levels) c.rooms.Add(new RoomBox { n = l.Name, x = l.Bounds.X, y = l.Bounds.Y, w = l.Bounds.Width, h = l.Bounds.Height });
 
@@ -144,7 +145,7 @@ static class Reader
             {
                 var golden = area.Mode[m].MapData?.Goldenberries;
                 row.done.Add(mine.Modes[m].Completed);
-                row.hearts.Add(mine.Modes[m].HeartGem);
+                if (area.CanFullClear) row.hearts.Add(mine.Modes[m].HeartGem);
                 row.goldens.Add(golden != null && golden.Any(g => mine.Modes[m].Strawberries.Contains(new EntityID(g.Level.Name, g.ID))));
             }
             j.chapters.Add(row);

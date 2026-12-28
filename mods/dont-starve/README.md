@@ -2,7 +2,7 @@
 
 The second screen answers the four questions you keep opening menus for: what do I deal with next, what rots first, what can I cook, what can I make.
 
-**Status: 0.1.0 ran on the Thor on 28 December 2026, on the first day of a new world, at the same 60 fps as without it; 0.1.2 has not yet.** Night, later seasons, the crock pot, spoiled food and long worlds are not tested yet.
+**Status: 0.1.0 ran on the Thor on 28 December 2026, on the first day of a new world, at the same 60 fps as without it; 0.1.3 has not yet.** New in 0.1.3: meters that round as the game's do, no warning of the dark under a full moon, and the days left in the first season of worlds that end in one season. Night, later seasons, the crock pot, spoiled food and long worlds are not tested yet.
 
 ## Screenshots
 
@@ -18,7 +18,7 @@ The second screen answers the four questions you keep opening menus for: what do
 - **Craft**: what you can make this moment, and exactly what the rest is short of.
 - Tap the season for a **packing list** for the next one. A season new to this world is not named until you ask.
 
-Read only: no item, world or save is changed. For the base game (Steam 219740). With an expansion on, the crock pot helper says it knows only the base game's dishes. Don't Starve Together is a different game and is not supported.
+Read only: no item, world or save is changed. For the base game (Steam 219740). With an expansion on, the crock pot helper says it knows only the base game's dishes, and no next season is announced. Don't Starve Together is a different game and is not supported.
 
 ## Needs
 

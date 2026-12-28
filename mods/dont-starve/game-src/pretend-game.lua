@@ -201,6 +201,9 @@ local function game(o)
 	function clock:GetDuskSegs() return segs[2] end
 	function clock:GetNightSegs() return segs[3] end
 	function clock:GetMoonPhase() return t.moon or "threequarter" end
+	-- The sky, as the game has it: black at night, bluish under a full moon, black again after lightning.
+	local sky = clock:GetPhase() ~= "night" and { x = 0.59, y = 0.59, z = 0.59 } or t.moon == "full" and not t.storm and { x = 0.33, y = 0.48, z = 0.61 } or { x = 0, y = 0, z = 0 }
+	clock.currentColour, clock.lerpToColour, clock.lerptimeleft = sky, sky, 0
 	local season = { seasonmode = t.mode or "cycle" }
 	function season:GetSeason() return t.season or "summer" end
 	function season:GetDaysLeftInSeason() return t.seasonLeft or 6.2 end
@@ -361,6 +364,40 @@ local function selftest()
 	check(peer.got:find('"sanity":171') and peer.got:find('"t":"bag"'), "one failed read took others with it")
 	check(g.logged("left out hunger") and g.logged("could not read sanity"), "nothing in the log")
 	check(count(table.concat(g.log), "left out hunger") == 1, "the log repeats itself")
+
+	-- The time as sent for a pretend clock and season.
+	local function time_of(time)
+		local pretend = game({ bag = {}, time = time })
+		local reader = pretend.net:connect()
+		pretend.run(2)
+		return reader.got:match('{"t":"time"[^\n]*')
+	end
+
+	-- A full moon lights the night, until lightning turns the sky black. While the sky fades, its goal counts.
+	check(time_of({ phase = "night", moon = "full" }):find('"moonlit":true'), "a full moon gives no light")
+	check(not time_of({ phase = "night", moon = "full", storm = true }):find("moonlit"), "a storm does not darken the full moon")
+	check(not time_of({ phase = "night" }):find("moonlit") and not time_of({ phase = "dusk", moon = "full" }):find("moonlit"), "moonlit without need")
+	g = game({ bag = {}, time = { phase = "night", moon = "full" } })
+	g.G.GetClock().lerpToColour, g.G.GetClock().lerptimeleft = { x = 0, y = 0, z = 0 }, 1
+	peer = g.net:connect()
+	g.run(2)
+	check(not peer.got:find("moonlit"), "a sky that is going black counts as light")
+
+	-- Seasons stand still only once the last one has come.
+	for _, case in ipairs({ { "cycle", "winter" }, { "endlesssummer", "winter" }, { "endlesswinter", "summer" } }) do
+		local got = time_of({ mode = case[1], season = case[2], seasonLeft = 7, seasonDay = 3 })
+		check(got:find('"seasonLeft":7,"seasonDay":3') and not got:find("seasonFixed"), case[1] .. " in " .. case[2] .. " is not over")
+	end
+	for _, case in ipairs({ { "endlesssummer", "summer" }, { "endlesswinter", "winter" }, { "alwayssummer", "summer" }, { "alwayswinter", "winter" } }) do
+		local got = time_of({ mode = case[1], season = case[2] })
+		check(got:find('"seasonFixed":true') and not got:find("seasonLeft"), case[1] .. " in " .. case[2] .. " is for good")
+	end
+
+	-- The meters round up, as the game's own do.
+	g = game({ bag = {}, me = { health = 0.4, hunger = 91.3, sanity = 120.2 } })
+	peer = g.net:connect()
+	g.run(2)
+	check(peer.got:find('"health":1,') and peer.got:find('"hunger":92,') and peer.got:find('"sanity":121,'), "other numbers than on the game's meters")
 
 	-- Names with quotes and line breaks stay valid.
 	g = game(SITUATIONS.day())

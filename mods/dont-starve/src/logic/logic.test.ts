@@ -157,6 +157,24 @@ describe("advice", () => {
     expect(t(well, day, [monster], [])).toBe("All is well");
     expect(t(well, day, [monster, item("berries", { rots: 300, hunger: 9 })], [])).toBe("Eat the berries");
   });
+  test("only the stack that is about to rot is counted", () => {
+    const berries = (n: number, rots: number) => item("berries", { n, rots, hunger: 9 });
+    expect(nextThing(well, day, [berries(30, 2800), berries(1, 100)], []).text).toBe("1 of them, rotten in 2 min.");
+    expect(nextThing(well, day, [berries(4, 100), berries(3, 100)], []).text).toBe("7 of them, rotten in 2 min.");
+  });
+  test("a full moon is light enough, until a storm darkens it", () => {
+    const moon: Time = { ...dusk, moon: "full" };
+    expect(t(well, moon, [], [torch])).toBe("All is well");
+    expect(t({ ...well, health: 10 }, { ...moon, phase: "night", moonlit: true }, [], [torch])).toBe("Low health");
+    expect(t({ ...well, warmth: -3 }, { ...moon, phase: "night", moonlit: true }, [], [torch])).toBe("You are freezing");
+    expect(t(well, { ...moon, phase: "night" }, [], [torch])).toBe("Stay in the light");
+    expect(t(well, { ...moon, place: "caves" }, [], [torch])).toBe("Stay in the light");
+  });
+  test("with an expansion on, no next season is announced", () => {
+    const late: Time = { ...day, day: 50, season: "winter", seasonDay: 13, seasonLeft: 3 };
+    expect(nextThing(well, late, [], []).title).toBe("Summer in 3 days");
+    expect(nextThing(well, late, [], [], true).title).toBe("All is well");
+  });
   test("low health counts lost hearts", () => {
     expect(lowHealth({ health: 40, maxHealth: 110, fullHealth: 150 })).toBe(true);
     expect(lowHealth({ health: 60, maxHealth: 110, fullHealth: 150 })).toBe(false);

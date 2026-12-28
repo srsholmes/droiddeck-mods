@@ -71,6 +71,7 @@ export const protocol = defineProtocol({
     /** You. At most twice a second. */
     me: v.object({
       name: v.optional(v.string()),
+      /** Health, hunger and sanity are rounded up, as on the game's own meters. */
       health: v.optional(v.number()),
       maxHealth: v.optional(v.number()),
       /** The maximum without lost hearts; only sent when some are lost. */
@@ -103,6 +104,8 @@ export const protocol = defineProtocol({
       duskSegs: v.optional(v.number()),
       nightSegs: v.optional(v.number()),
       moon: v.optional(v.string()),
+      /** It is night and the sky gives light enough to be safe: a full moon that no lightning has darkened. */
+      moonlit: v.optional(v.boolean()),
       place: v.optional(v.picklist(["surface", "caves", "ruins"])),
       season: v.optional(v.string()),
       /** Days left in the season and days it has lasted. Missing when the seasons do not change. */

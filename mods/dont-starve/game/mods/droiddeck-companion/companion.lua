@@ -8,7 +8,7 @@ local G = GLOBAL
 local pcall, rawget = G.pcall, G.rawget
 local floor = math.floor
 
-local EXPORTER = "0.1.2"
+local EXPORTER = "0.1.3"
 local PROTOCOL = 1
 local HOST, PORT = "127.0.0.1", 27475
 local LOG_FILE = "../droiddeck-companion.log"
@@ -180,6 +180,11 @@ local function read_hello()
 	return o:json()
 end
 
+-- The number on the game's own meters (widgets/badge.lua): the same sum, so it rounds the same way.
+local function on_meter(value, max)
+	return math.ceil(value / max * max)
+end
+
 local function read_me()
 	local p = player()
 	if not p then return nil end
@@ -190,18 +195,18 @@ local function read_me()
 	end)
 	try("health", function()
 		local h = c.health
-		o:num("health", h.currenthealth):num("maxHealth", h:GetMaxHealth())
+		o:num("health", on_meter(h.currenthealth, h.maxhealth)):num("maxHealth", h:GetMaxHealth())
 		if h.maxhealth and h.maxhealth > h:GetMaxHealth() then o:num("fullHealth", h.maxhealth) end
 		o:yes("dead", h:IsDead())
 	end)
 	try("hunger", function()
 		local h = c.hunger
-		o:num("hunger", h.current):num("maxHunger", h.max)
+		o:num("hunger", on_meter(h.current, h.max)):num("maxHunger", h.max)
 		if h.burning then o:num("hungerPerDay", h.hungerrate * (h.burnrate or 1) * DAY, 0.1) end
 	end)
 	try("sanity", function()
 		local s = c.sanity
-		o:num("sanity", s.current):num("maxSanity", s:GetMaxSanity())
+		o:num("sanity", on_meter(s.current, s.max)):num("maxSanity", s:GetMaxSanity())
 		if s.max > s:GetMaxSanity() then o:num("fullSanity", s.max) end
 		o:num("sanityPerMinute", s:GetRate() * 60, 0.5):yes("insane", s:IsCrazy())
 	end)
@@ -225,6 +230,14 @@ local function read_time()
 		o:num("daySegs", clock:GetDaySegs()):num("duskSegs", clock:GetDuskSegs()):num("nightSegs", clock:GetNightSegs())
 		o:str("moon", clock:GetMoonPhase())
 	end)
+	-- Lightning turns the sky of a full moon night black, so look at the sky itself. While it fades, where it is going counts.
+	-- Clouds take up to a quarter of it at night, and the player needs 0.075.
+	try("the moonlight", function()
+		local clock = G.GetClock()
+		if clock:GetPhase() ~= "night" or clock:GetMoonPhase() ~= "full" or world():IsCave() then return end
+		local sky = clock.lerptimeleft > 0 and clock.lerpToColour or clock.currentColour
+		o:yes("moonlit", sky.y > 0.15)
+	end)
 	try("the place", function()
 		local w = world()
 		o:str("place", w:IsCave() and (w:IsRuins() and "ruins" or "caves") or "surface")
@@ -233,7 +246,9 @@ local function read_time()
 		local s = G.GetSeasonManager()
 		if not s then return end
 		o:str("season", s:GetSeason())
-		if s.seasonmode == "cycle" then
+		-- "endlesssummer" starts with a winter that ends, "endlesswinter" with a summer.
+		local mode, now = s.seasonmode, s:GetSeason()
+		if mode == "cycle" or (mode == "endlesssummer" and now == "winter") or (mode == "endlesswinter" and now == "summer") then
 			o:num("seasonLeft", s:GetDaysLeftInSeason(), 0.1):num("seasonDay", s:GetDaysIntoSeason(), 0.1)
 		else
 			o:yes("seasonFixed", true)

@@ -26,6 +26,8 @@ function lightAdvice(time: Time, items: readonly Item[], recipes: readonly Recip
   const under = time.place === "caves" || time.place === "ruins";
   const left = untilNight(time);
   const dark = time.phase === "night" || under;
+  // Under a full moon nothing hunts you in the dark. At night the game says so itself: lightning can end it.
+  if (!under && (dark ? time.moonlit : time.moon === "full")) return undefined;
   if (!dark && (left === undefined || left > DARK_SOON)) return undefined;
   if (light.inUse) {
     const low = light.have?.uses !== undefined && light.have.uses < 0.25;

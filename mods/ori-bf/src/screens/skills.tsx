@@ -14,6 +14,8 @@ export function SkillsScreen({ art, tree, have, ori, broken }: { art: Art; tree:
   const [open, setOpen] = useState<number>();
   if (!tree)
     return <p className="page shade grid place-items-center">{broken ? "The skill tree can't be read in this version" : "Waiting for the skill tree"}</p>;
+  // The game does not open its skill tree before that either.
+  if (ori?.level === 0) return <p className="page shade grid place-items-center">The skill tree opens at level 1</p>;
   const all = tree.lanes.flatMap((lane) => lane.skills.map((skill) => ({ skill, lane: lanes[lane.kind] })));
   const learned = have && all.filter(({ skill }) => stateOf(skill, have) === "have").length;
   const chosen = all.find(({ skill }) => skill.id === open);

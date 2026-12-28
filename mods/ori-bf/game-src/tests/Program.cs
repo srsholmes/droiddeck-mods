@@ -1,4 +1,5 @@
-// dotnet run -- [the game's oriDE_Data folder, to try the picture copier on the real files too]
+// dotnet run -- [the game's oriDE_Data folder, to try the picture copier on the real files too] [a folder to put those pictures in]
+// It writes what the plugin sent to fixtures/game-side.jsonl, where `companion check` holds it against src/protocol.ts.
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -24,6 +25,7 @@ var lines = new StreamReader(client.GetStream());
 Same("token first", lines.ReadLine(), "secret");
 // The order of topics is up to the link, so read until it has nothing more to say and keep the last of each.
 var latest = new Dictionary<string, JsonElement>();
+var sent = new Dictionary<string, JsonElement>();
 void Settle()
 {
     latest.Clear();
@@ -31,7 +33,7 @@ void Settle()
     {
         var line = JsonDocument.Parse(lines.ReadLine()!).RootElement;
         if (line.GetProperty("t").GetString() == "beat") return;
-        latest[line.GetProperty("t").GetString()!] = line;
+        latest[line.GetProperty("t").GetString()!] = sent[line.GetProperty("t").GetString()!] = line;
     }
 }
 JsonElement Next(string topic) => latest.TryGetValue(topic, out var line) ? line : throw new Exception($"no {topic}; log: {string.Join("; ", logged)}");
@@ -131,6 +133,16 @@ Check("only what Ori has: " + have, have.Contains("\"abilities\":[0,10]") && hav
 // The save is changed: old numbers must not count as read.
 again.StartOver();
 Check("start over", !again.Complete(parts));
+
+var seq = 0;
+var fixture = sent.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => s.Value).Select(line =>
+{
+    var message = System.Text.Json.Nodes.JsonNode.Parse(line.GetRawText())!;
+    (message["session"], message["seq"]) = ("game-side", ++seq);
+    return message.ToJsonString(new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+});
+File.WriteAllLines(Path.Combine(Path.GetDirectoryName(SourceOf())!, "../../fixtures/game-side.jsonl"), fixture);
+static string SourceOf([System.Runtime.CompilerServices.CallerFilePath] string path = "") => path;
 
 // Something that keeps failing turns off alone and does not hold up the rest.
 Characters.Sein.Mortality = null!;

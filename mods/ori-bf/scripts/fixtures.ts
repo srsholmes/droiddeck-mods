@@ -167,6 +167,7 @@ write("skills", ...game, { tap: "Skills" });
 write("skills-learned", ...game, { tap: "Skills" }, { tap: "Quick Sense" });
 write("skills-needs", ...game, { tap: "Skills" }, { tap: "Gentle Breath" });
 write("skills-hard-none", ...but({ ...ori, hard: true, points: 0 }, have([15], 0, [])), { tap: "Skills" }, { tap: "Amber Spark" });
+write("skills-level-0", ...but({ ...ori, level: 0, points: 0 }), { tap: "Skills" });
 write("skills-not-there-yet", ...without("tree"), { tap: "Skills" });
 write("ori", ...game, { tap: "Ori" });
 write("ori-everything", ...but(

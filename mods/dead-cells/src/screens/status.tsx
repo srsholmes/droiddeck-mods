@@ -22,13 +22,14 @@ export function StatusScreen({ hello, status, art }: { hello: Topic<"hello">; st
       stage === "stopped" ? false : stage === "run" ? true : undefined,
     ],
   ];
+  if (status?.missing?.length) steps.push(["Without", `${status.missing.join(", ")}. This version of the game does not hand it out`, false]);
   return (
     <main className="flex h-full flex-col justify-center gap-4 overflow-y-auto p-6">
       <h1 className="outlined font-display text-4xl">{STAGES[stage]}</h1>
       <ul className="space-y-1.5">
         {steps.map(([name, text, ok]) => (
           <li key={name} className="outlined flex gap-3 text-xl leading-6">
-            <span className="copper w-14 flex-none">{name}</span>
+            <span className="copper w-20 flex-none">{name}</span>
             <span className={`min-w-0 break-words ${ok === false ? "text-[#ff9a8c]" : ok ? "text-[#9fe0a8]" : "text-muted"}`}>{text}</span>
           </li>
         ))}

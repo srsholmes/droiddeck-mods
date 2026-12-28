@@ -12,14 +12,12 @@ namespace DeadCellsCompanion;
 public sealed class CompanionMod(ModInfo info) : ModBase(info), IOnFrameUpdate, IOnGameExit
 {
     const int Port = 27471, Protocol = 1, TestedGame = 35;
-    static readonly TimeSpan TrackEvery = TimeSpan.FromMilliseconds(150), ReadEvery = TimeSpan.FromMilliseconds(500);
 
     readonly BlockingCollection<Snapshot> samples = new(2);
     readonly Stopwatch clock = Stopwatch.StartNew();
     ModLog log = null!;
     GameReader reader = null!;
-    TimeSpan nextTrack, nextRead;
-    int failed;
+    readonly SampleClock pace = new();
     double worstMs;
     long reads;
     volatile string? problem, artProblem;
@@ -40,14 +38,12 @@ public sealed class CompanionMod(ModInfo info) : ModBase(info), IOnFrameUpdate, 
     void IOnFrameUpdate.OnFrameUpdate(double dt)
     {
         var now = clock.Elapsed;
-        if (stopped || now < nextTrack) return;
-        nextTrack = now + TrackEvery;
+        if (stopped || pace.Next(now) is not { } job) return;
         try
         {
-            if (now < nextRead) reader.TrackRoom();
+            if (job == SampleJob.Track) reader.TrackRoom();
             else
             {
-                nextRead = now + ReadEvery;
                 // A game object, so it is read here and not on the worker; at Initialize the game is not running yet.
                 if (gameVersion == 0) gameVersion = GameInfo.GameVersion;
                 var sample = reader.Read();
@@ -55,12 +51,12 @@ public sealed class CompanionMod(ModInfo info) : ModBase(info), IOnFrameUpdate, 
                 samples.TryAdd(sample); // a full queue means the worker is behind; the next sample carries everything again
                 reads++;
             }
-            failed = 0;
+            pace.Worked(job);
         }
         catch (Exception e)
         {
-            log.Write($"reading failed: {e}");
-            if (++failed < 3) return;
+            log.Write($"{job} failed: {e}");
+            if (!pace.Failed(job)) return;
             stopped = true;
             problem = $"Reading the game failed: {e.GetType().Name}: {e.Message}";
             samples.TryAdd(new Snapshot(null, [], null, [], null, 0, 0));
@@ -77,9 +73,10 @@ public sealed class CompanionMod(ModInfo info) : ModBase(info), IOnFrameUpdate, 
 
     void Work(string game)
     {
+        CompanionLink? link = null;
         try
         {
-            var link = new CompanionLink(Port, Protocol, "hello", "status", "art", "run", "gear", "map", "here", "doors");
+            link = new CompanionLink(Port, Protocol, "hello", "status", "art", "run", "gear", "map", "here", "doors");
             link.Publish("hello", new { exporter = Info.Version, loader = GameInfo.DCCMVersion.ToString() });
             link.Publish("status", new { stage = "starting" });
             Catalog? catalog = null;
@@ -105,10 +102,12 @@ public sealed class CompanionMod(ModInfo info) : ModBase(info), IOnFrameUpdate, 
             }
 
             string? lastStage = null;
+            var versionSent = false;
             foreach (var s in samples.GetConsumingEnumerable())
             {
-                if (lastStage == null && gameVersion is var version and > 0)
+                if (!versionSent && gameVersion is var version and > 0)
                 {
+                    versionSent = true;
                     link.Publish("hello", new { exporter = Info.Version, loader = GameInfo.DCCMVersion.ToString(), game = version, tested = version == TestedGame });
                     log.Write($"game version {version}{(version == TestedGame ? "" : $" (made for {TestedGame})")}");
                 }
@@ -127,6 +126,8 @@ public sealed class CompanionMod(ModInfo info) : ModBase(info), IOnFrameUpdate, 
         {
             stopped = true;
             log.Write($"sending stopped, the game carries on: {e}");
+            // The link's own thread keeps beating, so without this the page would show the last run as live.
+            link?.Publish("status", new { stage = "stopped", problem = $"Sending failed: {e.GetType().Name}: {e.Message}" });
         }
     }
 }

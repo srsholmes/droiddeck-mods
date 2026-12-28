@@ -55,6 +55,22 @@ try { new Pak(junk); Is("wrong archive fails", false, true); }
 catch (InvalidDataException) { Is("wrong archive fails", true, true); }
 File.Delete(junk);
 
+// The read always fails, following the room always works: it still has to stop, at the third read.
+var pace = new SampleClock();
+var (failedReads, gaveUp) = (0, false);
+for (var ms = 0; ms < 10_000 && !gaveUp; ms += 16)
+    switch (pace.Next(TimeSpan.FromMilliseconds(ms)))
+    {
+        case SampleJob.Track: pace.Worked(SampleJob.Track); break;
+        case SampleJob.Read: failedReads++; gaveUp = pace.Failed(SampleJob.Read); break;
+    }
+Is("gives up although room tracking works", (gaveUp, failedReads), (true, 3));
+pace = new SampleClock();
+pace.Failed(SampleJob.Read);
+pace.Failed(SampleJob.Read);
+pace.Worked(SampleJob.Read);
+Is("a hiccup is forgiven", pace.Failed(SampleJob.Read), false);
+
 Is("words from an id", Messages.Words("T_PrisonDepths"), "Prison Depths");
 
 // One run through the real messages and the real link.

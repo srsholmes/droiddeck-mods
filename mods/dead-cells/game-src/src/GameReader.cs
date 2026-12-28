@@ -14,6 +14,7 @@ public sealed class GameReader(ModLog log)
     readonly Dictionary<string, int> failures = [];
     LevelLayout? layout;
     LevelMap? layoutOf;
+    int layoutRooms;
 
     /// <summary>Values this game build does not hand out. The page leaves them out and says so.</summary>
     public IEnumerable<string> Missing => failures.Where(f => f.Value >= 3).Select(f => f.Key);
@@ -64,9 +65,9 @@ public sealed class GameReader(ModLog log)
     void ReadLayout(dc.pr.Game game, LevelMap map)
     {
         var rooms = map.rooms;
-        if (ReferenceEquals(map, layoutOf) && layout!.Rooms.Count == rooms.length) return;
+        if (ReferenceEquals(map, layoutOf) && layoutRooms == rooms.length) return;
         var key = $"{game.data.curRunId}:{map.id}:{map.seed}";
-        if (layout?.Key == key && layout.Rooms.Count == rooms.length)
+        if (layout?.Key == key && layoutRooms == rooms.length)
         {
             layoutOf = map;
             return;
@@ -82,7 +83,9 @@ public sealed class GameReader(ModLog log)
         }
         layout = new LevelLayout(key, map.id?.ToString(), map.wid, map.hei, copy);
         layoutOf = map;
+        layoutRooms = rooms.length; // the game's own count: an entry that is not a room is skipped in the copy
         explored.TryAdd(key, []);
+        failures.Clear(); // a new level gets a fresh try at the values that failed in the last one
         log.Write($"level {layout.Id}: {copy.Count} rooms, {copy.Values.Sum(r => r.Links.Length)} openings, exits {string.Join(",", copy.Values.Select(r => r.ExitLevel).OfType<string>())}");
     }
 
@@ -98,7 +101,7 @@ public sealed class GameReader(ModLog log)
         return id?.GetValue(kind)?.ToString() is { } name ? (type.Name, name) : null;
     }
 
-    /// <summary>A value the page can do without: after three failures in a row it is not asked for again.</summary>
+    /// <summary>A value the page can do without: after three failures in a row it is not asked for again on this level.</summary>
     T? Optional<T>(string name, Func<T> read) where T : struct
     {
         var failed = failures.GetValueOrDefault(name);

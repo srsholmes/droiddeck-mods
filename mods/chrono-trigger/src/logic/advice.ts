@@ -1,5 +1,5 @@
 import type { Tech } from "../art/tables.ts";
-import { BIG } from "../data/tips.ts";
+import { BIG, LAST, ONE_AT_A_TIME } from "../data/tips.ts";
 import type { TopicData } from "@mods/kit";
 import type { protocol } from "../protocol.ts";
 import { knows, type Known } from "./techs.ts";
@@ -55,9 +55,9 @@ export function warnings(r: Reading): string[] {
   return out;
 }
 
-/** The enemy to show: the tapped one while it stands, else a big one, else the one with the most health. */
+/** The enemy to show: the tapped one while it stands, else a big one, its parts in the order of the tips, else the one with the most health. */
 export function target(foes: readonly Foe[], tapped?: number): Foe | undefined {
-  const by = (f: Foe) => (BIG.has(f.id) ? 1e6 : 0) + f.hp;
+  const by = (f: Foe) => (BIG.has(f.id) ? 1e6 : 0) - (LAST.has(f.id) ? 5e5 : 0) + f.hp;
   return foes.find((f) => f.slot === tapped) ?? [...foes].sort((a, b) => by(b) - by(a) || a.slot - b.slot)[0];
 }
 
@@ -79,13 +79,14 @@ export interface Advice {
   nobody?: boolean;
 }
 
-/** Only techs that are learned, that everybody standing can pay for, and that heal none of the enemies they reach. */
+/** Only techs that are learned, that everybody standing can pay for, and that heal or provoke none of the enemies they reach. */
 export function advise(techs: readonly Tech[], foe: Foe, foes: readonly Foe[], friends: readonly Friend[], known: Known): Advice {
   const { weak } = read(foe);
+  const single = foes.length > 1 && foes.some((f) => ONE_AT_A_TIME.has(f.id));
   const usable = techs
     .filter((t) => t.power > 0 && t.reach !== "friends" && knows(t, known))
     .filter((t) => t.by.every(({ hero, mp }) => friends.some((f) => f.id === hero && f.hp > 0 && f.mp >= mp)))
-    .filter((t) => t.reach === "one" || foes.every((f) => harm(t, f) >= 0))
+    .filter((t) => t.reach === "one" || (!single && foes.every((f) => harm(t, f) >= 0)))
     .map((tech) => ({ tech, hits: harm(tech, foe), hitsWeak: weak.some((e) => (tech.elements >> e) & 1) }))
     .filter((t) => t.hits > 0);
   const right = usable.filter((t) => t.hitsWeak);

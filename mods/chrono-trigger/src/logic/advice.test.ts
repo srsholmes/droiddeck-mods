@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import type { Tech } from "../art/tables.ts";
+import { BIG, LAST, ONE_AT_A_TIME, PARTS } from "../data/tips.ts";
 import { advise, effect, follow, headline, label, nothingSeen, read, target, warnings, type Battle, type Foe } from "./advice.ts";
 
 const foe = (elements: Foe["elements"], more: Partial<Foe> = {}): Foe => ({ slot: 0, id: 12, hp: 100, maxHp: 100, shown: false, elements, ...more });
@@ -86,6 +87,43 @@ test("a big one first, then the most health; a tap wins while that enemy stands"
   expect(target([small, many, boss], 0)).toBe(small);
   expect(target([many, boss], 0)).toBe(boss);
   expect(target([])).toBeUndefined();
+});
+/** Every boss with parts: the parts as they stand in the fight, with the HP of the game's monster table, and the one to hit. */
+const N = [4, 4, 4, 4] as const;
+const no = [0, 0, 0, 0] as const;
+const FIGHTS: [name: string, parts: [id: number, hp: number, elements?: readonly number[]][], first: number, several: boolean][] = [
+  ["Dragon Tank", [[147, 266], [148, 208], [173, 600]], 173, true],
+  ["Guardian", [[212, 1200], [207, 200], [207, 200]], 207, true],
+  ["Zombor", [[179, 800, [4, 0x8f, 0x8f, 4]], [180, 960, [0x8f, 4, 4, 0x8f]]], 180, false],
+  ["Ozzie", [[167, 1000, [8, 8, 8, 8]], [241, 10000]], 241, true],
+  ["Azala", [[154, 2700], [188, 10500]], 154, true],
+  ["Giga Gaia", [[209, 9500], [210, 2000], [211, 2000]], 210, true],
+  ["Melphyx", [[58, 1000, [0x84, 0x84, 0, 0x84]], [181, 4800, no], [182, 5000, no]], 182, true],
+  ["Mother Brain", [[190, 5000], [183, 1], [183, 1], [183, 1]], 190, false],
+  ["Son of the Sun", [[246, 12000, no], [247, 30000, [0x84, 0x84, 0x84, 0x84]], [247, 30000, [0x84, 0x84, 0x84, 0x84]]], 247, false],
+  ["Lavos Spawn", [[215, 10000, no], [216, 4000]], 216, false],
+  ["Elder Lavos Spawn", [[110, 10000], [111, 13500, no]], 110, false],
+  ["Queen Zeal", [[176, 20000], [177, 28000, [0x40, 0x40, 0x40, 0x40]], [178, 28000, [0x40, 0x40, 0x40, 0x40]]], 176, false],
+]; // prettier-ignore
+test.each(FIGHTS)("%s: the part its tip says to hit, and nothing that hits several where that is wrong", (_, parts, first, several) => {
+  const foes = parts.map(([id, hp, elements = N], slot) => foe([...elements] as Foe["elements"], { slot, id, hp, maxHp: hp }));
+  const blow = tech(2, [[0, 1, 1]], 0, 40, "area");
+  const kinds = (f: Foe) => Object.values(advise([slash, blow], f, foes, friends, known)).map((t) => (t as Tech).id);
+  const f = target(foes)!;
+  expect([f.id, kinds(f)]).toEqual([first, [several ? 2 : 1]]);
+  // nearly beaten it is still the one, also when another part has more health now
+  const hurt = foes.map((x) => (x.id === first ? { ...x, hp: 1 } : x));
+  if (foes.some((x) => LAST.has(x.id))) expect(LAST.has(target(hurt)!.id)).toBe(false);
+  // a tap on another part still shows it
+  for (const x of foes) expect(target(foes, x.slot)).toBe(x);
+  // alone, a part is like any other enemy
+  expect(target([foes[1]!])).toBe(foes[1]);
+  expect(advise([slash, blow], f, [f], friends, known).alone?.id).toBe(2);
+});
+test("every part with an order has a tip that says so, and parts with one name are told apart", () => {
+  for (const id of [...LAST, ...ONE_AT_A_TIME]) expect(BIG.has(id)).toBe(true);
+  const pairs = [[53, 54], [55, 56], [58, 181, 182], [110, 111], [179, 180], [184, 185], [215, 216]]; // prettier-ignore
+  for (const ids of pairs) expect(new Set(ids.map((id) => PARTS[id]).filter(Boolean)).size).toBe(ids.length);
 });
 test("two of a kind get letters; without the game's texts a number", () => {
   const foes = [foe([4, 4, 4, 4]), foe([4, 4, 4, 4], { slot: 1 }), foe([4, 4, 4, 4], { slot: 2, id: 0 })];

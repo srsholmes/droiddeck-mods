@@ -1,0 +1,3 @@
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0","build":"1.5.2"}
+{"t":"scene","v":1,"session":"a","seq":2,"at":"unsupported"}
+{"t":"steps","v":1,"session":"a","seq":3,"attached":"ok","build":"failed","party":"waiting","battle":"waiting","names":"waiting","note":"This FFT_enhanced.exe is not the known one, 1.5.2"}

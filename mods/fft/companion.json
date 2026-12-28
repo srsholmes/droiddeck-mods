@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "fft",
+  "name": "FINAL FANTASY TACTICS",
+  "version": "0.1.0",
+  "author": "srsholmes",
+  "description": "In battle: every enemy against the unit that is acting, from which side to hit, and what comes next. Elsewhere: jobs and what they open.",
+  "games": [{ "steam": 1004640 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27464", "framing": "lines", "token": true },
+  "install": {
+    "files": [{ "from": "game/FFTDS", "to": "FFTDS" }],
+    "exe": { "replace": "FFT_enhanced.exe", "with": "FFTDS/FFTDS.exe" }
+  },
+  "permissions": ["game-files:read"]
+}

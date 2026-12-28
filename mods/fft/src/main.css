@@ -1,0 +1,196 @@
+@import "@mods/ui/base.css";
+
+/* Lit parchment over a dark chapel, close to the game's own menus. Everything in art/ was drawn for this companion. */
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 500;
+  src: url(./fonts/alegreya-sans-latin-500-normal.woff2);
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 700;
+  src: url(./fonts/alegreya-sans-latin-700-normal.woff2);
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 800;
+  src: url(./fonts/alegreya-sans-latin-800-normal.woff2);
+}
+@font-face {
+  font-family: "Alegreya Sans SC";
+  font-weight: 800;
+  src: url(./fonts/alegreya-sans-sc-latin-800-normal.woff2);
+}
+
+:root {
+  --ground: 13 29 33;
+  --panel: 217 205 172;
+  --ink: 58 42 26;
+  --muted: 107 74 36;
+  --accent: 224 182 96;
+  --danger: 185 72 58;
+  --font-body: "Alegreya Sans", sans-serif;
+  --font-display: "Alegreya Sans SC", "Alegreya Sans", sans-serif;
+}
+
+body {
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .scene {
+    background: url(./art/scene.webp) 20% 0 / cover;
+  }
+  /* The drawings hang 14 px over the box on every side; their torn corners keep their shape at any size. */
+  .paper {
+    border: 0 solid transparent;
+    border-image: url(./art/sheet.webp) 75 fill / 30px / 14px;
+  }
+  .paper-tall {
+    border-image-source: url(./art/sheet-tall.webp);
+  }
+  .paper-row {
+    border-image-source: url(./art/row-1.webp);
+  }
+  .paper-row-2 {
+    border-image-source: url(./art/row-2.webp);
+  }
+  .paper-on {
+    border-image-source: url(./art/row-on.webp);
+  }
+  .paper-plate {
+    border-image-source: url(./art/plate.webp);
+  }
+  .paper-button {
+    border-image-source: url(./art/button.webp);
+  }
+
+  .face {
+    @apply relative shrink-0 bg-[#22302d] bg-cover;
+    background-image: url(./art/bust.webp);
+    box-shadow: 1px 3px 5px #140a02a6;
+  }
+  .face::after {
+    content: "";
+    @apply pointer-events-none absolute inset-0;
+    box-shadow:
+      inset 1px 1px 0 #c39a62,
+      inset -1px -1px 0 #1d130a,
+      inset 0 0 0 3px #59422a,
+      inset 4px 4px 0 #1a110a,
+      inset 5px 7px 10px #080502cc,
+      inset 0 0 9px #0805028c;
+  }
+  .face-large::after {
+    box-shadow:
+      inset 1px 1px 0 #c39a62,
+      inset -1px -1px 0 #1d130a,
+      inset 0 0 0 5px #59422a,
+      inset 6px 6px 0 #1a110a,
+      inset 7px 9px 14px #080502cc,
+      inset 0 0 15px #0805028c;
+  }
+
+  .bar {
+    @apply h-[7px] w-full overflow-hidden rounded-full border border-[#2c1c0e];
+    background: #5d4a30;
+    box-shadow:
+      inset 1px 2px 2px #140a0099,
+      0 1px 0 #fff8e099;
+  }
+  .bar > i {
+    @apply block h-full;
+    background: linear-gradient(#dd8069, #b9483a 45%, #7c281f);
+  }
+  .bar-blue > i {
+    background: linear-gradient(#a9c6ec, #5f8fd0 45%, #33588f);
+  }
+
+  .strip {
+    background: linear-gradient(#081012e6, #0c181ab8);
+    box-shadow:
+      0 1px 0 #7d6238,
+      0 2px 0 #120b06,
+      0 5px 9px #0009;
+  }
+  .ticks {
+    @apply text-[24px] font-extrabold leading-[28px];
+    color: #eadfbd;
+    text-shadow: 0 2px 3px #000;
+  }
+  .flag {
+    @apply relative -ml-0.5 py-[3px] pl-1.5 pr-3.5 text-[18px] font-extrabold leading-[20px];
+    background: linear-gradient(135deg, #efe4c4, #cbb98c);
+    clip-path: polygon(0 0, 100% 0, 86% 50%, 100% 100%, 0 100%);
+  }
+  .spell {
+    @apply flex h-12 min-w-[62px] items-center justify-center px-2 text-[16px] font-bold leading-[15px];
+    background: url(./art/scroll.webp) 0 0 / 100% 100%;
+  }
+  .ribbon {
+    @apply pb-px pl-1.5 pr-2.5 text-[16px] font-extrabold leading-[18px];
+    background: linear-gradient(135deg, #5c4227, #2c1c0e);
+    color: #f0e5c6;
+    clip-path: polygon(0 0, 100% 0, 90% 50%, 100% 100%, 0 100%);
+  }
+
+  .tab {
+    @apply relative flex min-h-touch flex-1 flex-col items-center justify-center gap-1.5 pb-1.5 pl-[7px] font-display text-[16px] font-extrabold leading-[18px];
+    max-height: 112px;
+    color: #e3d7b4;
+    text-shadow: 0 2px 2px #000c;
+    background: 0 0 / 100% 100% no-repeat;
+  }
+  .tab svg {
+    filter: drop-shadow(1px 2px 0 #120904b3);
+  }
+  .tab-battle {
+    background-image: url(./art/tab-1.webp);
+  }
+  .tab-party {
+    background-image: url(./art/tab-2.webp);
+  }
+  .tab-setup {
+    background-image: url(./art/tab-3.webp);
+  }
+  .tab[aria-current] {
+    @apply pl-[3px] text-accent;
+    background-image: url(./art/tab-on.webp);
+  }
+
+  .title {
+    @apply font-display font-extrabold;
+  }
+  .say {
+    color: #eadfbd;
+    text-shadow:
+      0 2px 3px #000c,
+      0 0 8px #000a;
+  }
+  .scroll {
+    @apply overflow-y-auto overflow-x-hidden;
+    scrollbar-width: none;
+  }
+  .fades {
+    -webkit-mask: linear-gradient(transparent, #000 8px calc(100% - 14px), transparent);
+  }
+  .scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* the one movement: the sheet slides in when another unit is chosen */
+  @media (prefers-reduced-motion: no-preference) {
+    .slides {
+      animation: slide 0.18s ease-out;
+    }
+  }
+  @keyframes slide {
+    from {
+      transform: translateX(12px);
+    }
+  }
+}

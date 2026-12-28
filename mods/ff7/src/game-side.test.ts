@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { checkBuilt, checkPort, checkVersion } from "@mods/cli/testing";
 import { parseLine } from "@mods/kit";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { Bytes } from "./logic/bytes.ts";
@@ -366,4 +367,12 @@ test("the DLL is 32-bit and sends every msacm32 function to the system copy", ()
     expect.arrayContaining(["acmStreamOpen", "acmStreamClose", "acmStreamSize", "acmStreamConvert", "acmStreamPrepareHeader", "acmStreamUnprepareHeader"]),
   );
   expect(names).toHaveLength(44);
+});
+
+test("the shipped DLL was built from this source: run game-src/build.sh after changing it", () =>
+  checkBuilt(join(src, ".."), { folders: ["game-src"], only: /game-src\/[^/]+\.(c|h|def)$/ }));
+
+test("version and port are the same on both sides", () => {
+  checkVersion(join(src, ".."), { file: "game-src/main.c", pattern: /#define HELPER_VERSION "([^"]+)"/ });
+  checkPort(join(src, ".."), { file: "game-src/main.c", pattern: /#define PORT (\d+)/ });
 });

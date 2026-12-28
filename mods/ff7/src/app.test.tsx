@@ -18,7 +18,11 @@ beforeEach(() => {
   });
   // Node's own localStorage hides the one of happy-dom
   const kept = new Map<string, string>();
-  vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) });
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => kept.get(k) ?? null,
+    setItem: (k: string, v: string) => void kept.set(k, v),
+    removeItem: (k: string) => void kept.delete(k),
+  });
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -38,6 +42,7 @@ function open() {
   const say = (t: string, fields: Fields = {}, session = "one") => act(() => onMessage(JSON.stringify({ t, v: 1, session, seq: ++seq, ...fields })));
   return {
     say,
+    raw: (line: object) => act(() => onMessage(JSON.stringify(line))),
     status: (s: BridgeStatus) => act(() => onStatus(s)),
     wait: (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms)),
     text: () => document.body.textContent!,
@@ -45,7 +50,7 @@ function open() {
     tap: (label: string) => act(() => [...document.querySelectorAll("button")].find((b) => b.textContent!.includes(label))!.click()),
   };
 }
-const HELLO = { helper: "0.1.6", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
+const HELLO = { helper: "0.1.7", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
 const window_ = [[0, 0, 128], [0, 0, 80], [0, 0, 128], [0, 0, 32]]; // prettier-ignore
 const cloud = { slot: 0, id: 0, name: "Cloud", level: 9, hp: 301, maxHp: 357, mp: 54, maxMp: 62, weapon: 0, armour: 0, materia: [] };
 const party = (more: Fields = {}) => ({ moment: 100, gil: 5, place: "Platform", window: window_, members: [cloud], ...more });
@@ -69,11 +74,11 @@ function playing() {
 
 test("from nothing to a game: waiting, connected, ready, playing", () => {
   const page = open();
-  expect(page.text()).toContain("Waiting for the game");
+  expect(page.text()).toContain("Waiting for FINAL FANTASY VII");
   page.status("port_busy");
-  expect(page.text()).toContain("The link is taken");
+  expect(page.text()).toContain("Another companion is in the way");
   page.status("connected");
-  expect(page.text()).toContain("Waiting for the game"); // no hello yet
+  expect(page.text()).toContain("Waiting for FINAL FANTASY VII"); // no hello yet
   page.say("hello", HELLO);
   page.say("mode", { mode: "title", inGame: false });
   expect(page.text()).toContain("Load a save or start a new game");
@@ -86,7 +91,7 @@ test("another build of the game gets an explanation and nothing else", () => {
   const page = open();
   page.status("connected");
   page.say("hello", { ...HELLO, supported: false, checks: 3 });
-  expect(page.text()).toContain("not supported yet");
+  expect(page.text()).toContain("isn't supported yet");
   expect(page.text()).toContain("3 of 10 checks");
   expect(page.tab()).toBeUndefined();
 });
@@ -99,9 +104,9 @@ test("a fight takes the page over and gives it back; a tapped page holds until t
   expect(page.text()).toContain("No fight now"); // the swirl: nobody to show yet
   page.say("battle", fight(enemy(4, 0, 50)));
   expect(page.text()).toContain("Guard");
-  page.tap("Status");
+  page.tap("Setup");
   page.say("battle", fight(enemy(4, 0, 40)));
-  expect(page.tab()).toBe("Status");
+  expect(page.tab()).toBe("Setup");
   page.say("battle", { party: [], enemies: [], types: [] });
   page.say("mode", { mode: "field", inGame: true });
   expect(page.tab()).toBe("Map");
@@ -187,7 +192,7 @@ test("says so when the game goes quiet, and recovers with the next heartbeat", a
   page.say("beat");
   expect(page.text()).not.toContain("No signal");
   page.status("waiting"); // the game closed
-  expect(page.text()).toContain("Waiting for the game");
+  expect(page.text()).toContain("Waiting for FINAL FANTASY VII");
 });
 
 test("a game started again shows nothing of the last one", () => {
@@ -195,6 +200,23 @@ test("a game started again shows nothing of the last one", () => {
   page.say("hello", HELLO, "two");
   expect(page.text()).toContain("Load a save");
   expect(page.text()).not.toContain("Platform");
+});
+
+test("a DLL of another version of the package: says to start the game again", () => {
+  const page = open();
+  page.status("connected");
+  page.raw({ t: "hello", v: 2, session: "one", seq: 1, helper: "9.0.0" });
+  expect(page.text()).toContain("The companion was updated");
+});
+
+test("places kept by an older version still name the exits", () => {
+  localStorage.setItem("ff7-places", JSON.stringify([{ id: 200, name: "2F,Store", moment: 5 }]));
+  localStorage.setItem("ff7-last-painting", "data:image/jpeg;base64,AAAA");
+  const page = open();
+  expect(document.body.innerHTML).toContain("data:image/jpeg;base64,AAAA");
+  expect(JSON.parse(localStorage.getItem("ff7.places")!)).toEqual([{ id: 200, name: "2F, Store", moment: 5 }]);
+  expect(localStorage.getItem("ff7-places")).toBeNull();
+  page.status("connected");
 });
 
 test("an exit has its name once you have been there, and loses it in a new game", async () => {
@@ -225,7 +247,7 @@ test("a file that did not come at first is read a little later", async () => {
   const page = playing();
   page.say("hello", { ...HELLO, files: { names: "ff7/kernel2.bin" } });
   await page.wait(10);
-  page.tap("Status");
+  page.tap("Setup");
   expect(page.text()).toContain("was not found");
   await page.wait(5100);
   expect(page.text()).not.toContain("was not found");
@@ -234,11 +256,11 @@ test("a file that did not come at first is read a little later", async () => {
   expect(asked).toHaveBeenCalledTimes(2); // reading the same file again would not help
 });
 
-test("Status names a file that could not be read", async () => {
+test("Setup names a file that could not be read", async () => {
   vi.stubGlobal("fetch", async () => new Response("", { status: 404 }));
   const page = playing();
   page.say("hello", { ...HELLO, files: { names: "ff7/kernel2.bin" } });
   await page.wait(10);
-  page.tap("Status");
+  page.tap("Setup");
   expect(page.text()).toContain("ff7/kernel2.bin was not found");
 });

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { Painting } from "../logic/painting.ts";
 import type { Step } from "../logic/progress.ts";
 import { Backdrop } from "../parts/canvas.tsx";
-import { Steps } from "./status.tsx";
+import { Steps } from "./setup.tsx";
 
 /** Waiting, not supported, no save loaded: the game's name over the last place seen. */
 export function TitleScreen({ title, text, steps, painting, kept }: { title: string; text: ReactNode; steps?: Step[]; painting?: Painting; kept?: string }) {

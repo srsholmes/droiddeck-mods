@@ -8,6 +8,7 @@ Bottom-screen companions for PC games running in [DroidDeck](https://github.com/
 <!-- prettier-ignore-start -->
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
+| `mods/ff7` | FINAL FANTASY VII | the painted map with exits and things to take, fight advice | yes, 0.1.5 |
 <!-- prettier-ignore-end -->
 
 Each has `docs/device-test.md` with how to install, check and undo it.

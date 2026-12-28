@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
+import { useOtherVersion } from "@mods/kit/react";
+import { UNSUPPORTED } from "@mods/ui";
 import { useLink, useTopic } from "./companion.ts";
 import type { Party } from "./logic/advice.ts";
 import { fromBase64 } from "./logic/bytes.ts";
@@ -6,10 +8,12 @@ import { placeName } from "./logic/places.ts";
 import { progress } from "./logic/progress.ts";
 import { readTables } from "./logic/tables.ts";
 import { Rail, type TabKey } from "./parts/rail.tsx";
+import { Silence } from "./parts/silence.tsx";
 import { FightScreen } from "./screens/fight.tsx";
 import { MapScreen } from "./screens/map.tsx";
-import { StatusScreen } from "./screens/status.tsx";
+import { SetupScreen } from "./screens/setup.tsx";
 import { TitleScreen } from "./screens/title.tsx";
+import { WaitingScreen } from "./screens/waiting.tsx";
 import { WorldScreen } from "./screens/world.tsx";
 import { useFaces, useNames } from "./state/game-art.ts";
 import { useLastPainting, usePlaces } from "./state/keep.ts";
@@ -18,6 +22,7 @@ import { useScene } from "./state/scene.ts";
 /** Picks the screen. Screens themselves live in src/screens, one file each. */
 export function App() {
   const link = useLink();
+  const otherVersion = useOtherVersion();
   const hello = useTopic("hello");
   const mode = useTopic("mode");
   const kernel = useTopic("kernel");
@@ -49,20 +54,14 @@ export function App() {
     names: hello && (typeof nameFile === "string" ? nameFile : nameFile ? "ok" : hello.files?.names ? undefined : "kernel2.bin was not found"),
   });
 
-  if (link === "waiting" || link === "port_busy" || !hello) {
-    const [title, text] =
-      link === "port_busy"
-        ? ["The link is taken", "Close other companion apps, then start the game again"]
-        : ["Waiting for the game", "Start it on the top screen, with 7th Heaven"];
-    return <TitleScreen title={title} text={text} steps={steps} kept={kept} />;
-  }
+  if (link === "waiting" || link === "port_busy" || otherVersion || !hello) return <WaitingScreen link={link} steps={steps} kept={kept} />;
   if (!hello.supported) {
     return (
       <TitleScreen
-        title="This version is not supported yet"
+        title={UNSUPPORTED.title}
         text={
           <>
-            It needs the English game, started with 7th Heaven
+            {UNSUPPORTED.text} It needs the English game, started with 7th Heaven.
             <span className="mt-1 block text-[15px]">
               Found {hello.exe}, entry {hello.entry}, {hello.checks} of {hello.checksOf} checks
             </span>
@@ -79,7 +78,7 @@ export function App() {
   return (
     <div className="relative h-full" style={{ "--window": windowColours(party) } as CSSProperties}>
       {tab === "about" ? (
-        <StatusScreen steps={steps} painting={painting} />
+        <SetupScreen steps={steps} painting={painting} />
       ) : !playing ? (
         <TitleScreen title="Ready" text="Load a save or start a new game" painting={painting} kept={kept} />
       ) : tab === "fight" ? (
@@ -99,7 +98,7 @@ export function App() {
         />
       )}
       {(playing || tab === "about") && <Rail active={tab} onChange={setTab} />}
-      {link === "stale" && <Lost />}
+      {link === "stale" && <Silence />}
     </div>
   );
 }
@@ -118,24 +117,4 @@ function windowColours(party: Party | undefined): string | undefined {
   if (!c) return undefined;
   const [ul, ur, ll, lr] = c.map(([r, g, b]) => `rgb(${r} ${g} ${b})`);
   return `linear-gradient(155deg, ${ul} 0%, ${ur} 40%, ${ll} 66%, ${lr} 100%)`;
-}
-
-function Lost() {
-  const [since] = useState(() => Date.now() - 6000);
-  const [now, setNow] = useState(since + 6000);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  const s = Math.max(0, Math.round((now - since) / 1000));
-  return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/65">
-      <div className="window px-5 py-3 text-center">
-        <b className="block text-2xl">
-          No signal for {Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}
-        </b>
-        <span className="text-lg text-muted">What is behind this may be old</span>
-      </div>
-    </div>
-  );
 }

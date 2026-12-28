@@ -24,7 +24,7 @@ export function Steps({ steps }: { steps: Step[] }) {
   );
 }
 
-export function StatusScreen({ steps, painting }: { steps: Step[]; painting?: Painting }) {
+export function SetupScreen({ steps, painting }: { steps: Step[]; painting?: Painting }) {
   return (
     <main className="absolute inset-0">
       <div data-clip className="absolute inset-0 overflow-hidden">

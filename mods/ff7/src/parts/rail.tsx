@@ -2,7 +2,7 @@ export type TabKey = "map" | "fight" | "about";
 const TABS: { key: TabKey; label: string }[] = [
   { key: "map", label: "Map" },
   { key: "fight", label: "Fight" },
-  { key: "about", label: "Status" },
+  { key: "about", label: "Setup" },
 ];
 
 export const RAIL_WIDTH = 104;

@@ -49,7 +49,7 @@ test("a spot in a corner with no room keeps its dot", () => {
 });
 
 test("shows the step that broke", () => {
-  const hello = { helper: "0.1.6", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
+  const hello = { helper: "0.1.7", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
   const states = (s: Parameters<typeof progress>[0]) => progress(s).map((p) => p.state).join(" "); // prettier-ignore
   expect(states({ link: "waiting", hasParty: false })).toBe("done now later later later later");
   expect(states({ link: "port_busy", hasParty: false })).toBe("done failed later later later later");

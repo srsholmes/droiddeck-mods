@@ -13,7 +13,7 @@ export interface Picture {
 }
 const REMEMBER = "terraria.files";
 
-class Album {
+export class Album {
   private readonly shelf = new Map<string, Picture | null>();
   private readonly wanted: string[] = [];
   private readonly listeners = new Set<() => void>();
@@ -32,6 +32,14 @@ class Album {
     if (!this.open || this.shelf.has(name) || this.wanted.includes(name)) return;
     this.wanted.push(name);
     void this.work();
+  }
+
+  /** A read can fail while the game starts: what is missing gets another chance when the game speaks. */
+  retry() {
+    const again = [...this.shelf].filter(([, picture]) => picture === null).map(([name]) => name);
+    for (const name of again) this.shelf.delete(name);
+    this.missing = 0;
+    for (const name of again) this.want(name);
   }
 
   /** The large paintings take longest, so they wait until everything small is there. */
@@ -83,12 +91,13 @@ export function PicturesProvider({ children }: { children: ReactNode }) {
   album.open = open;
   useEffect(() => {
     if (!hello) return;
+    album.retry();
     try {
       localStorage.setItem(REMEMBER, hello.files ? "yes" : "no");
     } catch {
       // Not kept: the waiting screen is plain next time.
     }
-  }, [hello]);
+  }, [album, hello]);
   return (
     <Context value={album}>
       <Opened value={open}>{children}</Opened>

@@ -37,7 +37,7 @@ It only reads the game. Saves and the game's own files are never changed.
 
 3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Final Fantasy IX.
 4. Start the game. Memoria's launcher finds the companion and switches it on by itself.
-5. Press Play. On the first start the pictures are copied from your own game, about 14 short stops of the game, 1.5 seconds apart on the title screen. Staying there for half a minute gets them all; otherwise the rest follows in loading screens, fades and menus. Later starts copy nothing.
+5. Press Play. On the first start the pictures are copied from your own game, about 14 short stops of the game, 1.5 seconds apart on the title screen. Staying there for half a minute gets them all; otherwise the rest follows in loading screens, fades and menus, and while you walk about: one short stop every 20 seconds at most, which can show. Later starts copy nothing.
 
 To update, do steps 2 and 3 again.
 

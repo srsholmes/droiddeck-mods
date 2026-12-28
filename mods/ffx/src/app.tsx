@@ -74,7 +74,7 @@ export function App() {
         {tab === "settings" ? (
           <SettingsScreen />
         ) : tab === "link" ? (
-          <LinkScreen steps={steps} art={art} hello={hello} />
+          <LinkScreen link={link} steps={steps} art={art} hello={hello} />
         ) : tab === "battle" ? (
           last?.active && (fighting || view.auto === "battle") ? (
             <BattleScreen battle={last} party={party} room={room} fight={now} />

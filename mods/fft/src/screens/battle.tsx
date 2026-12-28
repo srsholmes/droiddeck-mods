@@ -1,68 +1,31 @@
 import { useState, type ReactNode } from "react";
-import { foes, matchLine, measure, WORD } from "../logic/advice.ts";
-import { called, elements, statusWords, unitName, wears } from "../logic/label.ts";
-import { lands, type Match } from "../logic/match.ts";
-import { chosen, pickOf, type Pick } from "../logic/pick.ts";
+import { board, held, type Tapped } from "../logic/board.ts";
+import { called, signName, statusWords, unitName, wears } from "../logic/label.ts";
 import { coming, has } from "../logic/turns.ts";
 import { useNames } from "../parts/art.tsx";
 import { Bar } from "../parts/bar.tsx";
 import { Face } from "../parts/face.tsx";
+import type { Names } from "../archive/store.ts";
 import type { Fight, Unit } from "../protocol.ts";
 
-const MARK: Record<Match, string> = { best: "M2 8L7 3L12 8M2 13L7 8L12 13", good: "M2 10L7 5L12 10", even: "M2 7.5H12", bad: "M2 5L7 10L12 5" };
-
+/** Both sides at a glance. A tapped unit takes the place of the other side until it is closed; nobody is picked for you. */
 export function BattleScreen({ fight, rail }: { fight: Fight; rail: ReactNode }) {
-  const names = useNames();
-  const [pick, setPick] = useState<Pick>();
-  const mine = measure(fight);
-  const list = foes(fight);
-  const unit = chosen(fight, pick);
-  const choose = (u: Unit) => setPick(pickOf(fight, u));
+  const [pick, setPick] = useState<Tapped>();
+  const unit = held(fight, pick);
+  const { yours, enemies } = board(fight);
+  const tap = (u: Unit) => setPick(u === unit ? undefined : { slot: u.slot, who: u.who });
+  const mine = unit?.side === "ally";
   return (
     <main className="flex h-full flex-col">
-      <TurnLine fight={fight} onTap={choose} />
+      <TurnLine fight={fight} onTap={tap} />
       <div className="flex min-h-0 flex-1 portrait:flex-col">
-        <div className="flex min-h-0 min-w-0 flex-1 portrait:flex-col-reverse portrait:gap-3 portrait:px-1.5">
-          {list.length > 1 && (
-            <nav
-              aria-label="Enemies"
-              className="scroll w-[182px] shrink-0 space-y-2.5 pb-3 pl-1.5 pr-3 pt-2.5 portrait:-mx-1.5 portrait:flex portrait:w-auto portrait:space-x-2.5 portrait:space-y-0 portrait:overflow-x-auto"
-            >
-              {list.map(({ unit: u, match }, i) => {
-                const on = u === unit;
-                return (
-                  <button
-                    key={`${u.slot}/${u.who}`}
-                    type="button"
-                    aria-current={on || undefined}
-                    onClick={() => choose(u)}
-                    className={`paper flex h-[60px] w-[164px] shrink-0 items-center gap-[7px] pl-[7px] pr-2 text-left ${on ? "paper-on" : i % 2 ? "paper-row-2" : "paper-row"}`}
-                  >
-                    <Face of={u} name={unitName(u, names)} size={48} />
-                    <span className="min-w-0 flex-1">
-                      <b className="block truncate font-extrabold leading-[20px]">{unitName(u, names)}</b>
-                      <Bar label="Health" value={u.hp} max={u.maxHp} />
-                      <span className="flex items-center gap-1 whitespace-nowrap text-[16px] font-bold leading-[21px]">
-                        {match ? (
-                          <>
-                            <Mark match={match} />
-                            {WORD[match]}
-                          </>
-                        ) : (
-                          `HP ${u.hp}`
-                        )}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </nav>
-          )}
-          {list.length < 2 && <span className="w-3 portrait:hidden" />}
+        <div className="flex min-h-0 min-w-0 flex-1 portrait:gap-0">
+          {(!unit || mine) && <Side title="Yours" units={yours} fight={fight} on={unit} onTap={tap} />}
+          {unit && !mine && <Side title="Enemies" units={enemies} fight={fight} on={unit} onTap={tap} />}
           {unit ? (
-            <Sheet key={`${unit.slot}/${unit.who}`} unit={unit} mine={mine} fight={fight} moved={pick !== undefined} />
+            <Sheet key={`${unit.slot}/${unit.who}`} unit={unit} onClose={() => setPick(undefined)} />
           ) : (
-            <p className="say title m-auto text-[28px]">No enemy is standing</p>
+            <Side title="Enemies" units={enemies} fight={fight} on={undefined} onTap={tap} />
           )}
         </div>
         {rail}
@@ -71,11 +34,49 @@ export function BattleScreen({ fight, rail }: { fight: Fight; rail: ReactNode })
   );
 }
 
-function Mark({ match }: { match: Match }) {
+/** What is going on with a unit: its spell on the way, then its conditions. */
+const now = (u: Unit, names?: Names) => [
+  ...(u.casting ? [`${names?.abilities?.[u.casting.ability ?? -1] ?? "Spell"} in ${u.casting.ticks}`] : []),
+  ...statusWords(u.status),
+];
+
+function Side(props: { title: string; units: Unit[]; fight: Fight; on: Unit | undefined; onTap: (u: Unit) => void }) {
+  const names = useNames();
   return (
-    <svg aria-hidden width="14" height="15" viewBox="0 0 14 15" className="shrink-0">
-      <path d={MARK[match]} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <nav aria-label={props.title} className="flex min-w-0 flex-1 flex-col portrait:basis-0">
+      <h2 className="say title shrink-0 px-3 pt-2 text-[18px] leading-[20px]">{props.title}</h2>
+      <div className="scroll fades min-h-0 flex-1 space-y-2 pb-3 pl-1.5 pr-2.5 pt-2">
+        {props.units.map((u, i) => {
+          const on = u === props.on;
+          const name = unitName(u, names);
+          const what = now(u, names).join(", ");
+          return (
+            <button
+              key={`${u.slot}/${u.who}`}
+              type="button"
+              aria-current={on || undefined}
+              onClick={() => props.onTap(u)}
+              className={`paper flex h-[62px] w-full items-center gap-2 pl-[7px] pr-2 text-left ${on ? "paper-on" : i % 2 ? "paper-row-2" : "paper-row"}`}
+            >
+              <span className={has(u, "ko") ? "opacity-50 grayscale" : ""}>
+                <Face of={u} name={name} size={48} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline gap-1.5 leading-[20px]">
+                  <b className="min-w-0 flex-1 truncate font-extrabold">{name}</b>
+                  {u.slot === props.fight.acting && <b className="text-[16px] font-extrabold text-[#7a2a22]">Now</b>}
+                </span>
+                <Bar label="Health" value={u.hp} max={u.maxHp} blue={u.side === "ally"} />
+                <span className="flex gap-1.5 whitespace-nowrap text-[16px] font-bold leading-[21px]">
+                  <span>{u.hp}</span>
+                  {what && <span className="min-w-0 truncate text-muted">{what}</span>}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
 
@@ -116,107 +117,64 @@ function TurnLine({ fight, onTap }: { fight: Fight; onTap: (u: Unit) => void }) 
   );
 }
 
-function Sheet({ unit, mine, fight, moved }: { unit: Unit; mine: Unit | undefined; fight: Fight; moved: boolean }) {
+function Sheet({ unit, onClose }: { unit: Unit; onClose: () => void }) {
   const names = useNames();
   const name = unitName(unit, names);
   const job = called({ who: 0xff, job: unit.job }, names);
-  const enemy = unit.side === "enemy";
-  const match = enemy && mine ? foes(fight).find((f) => f.unit === unit)?.match : undefined;
-  const by = enemy ? mine : undefined;
-  const [front, side, back] = (["front", "side", "back"] as const).map((from) => lands(unit, from, by)) as [number, number, number];
-  const long = name.length > 8;
   const facts = [
-    [
-      "Now",
-      [unit.casting && `${names?.abilities?.[unit.casting.ability ?? -1] ?? "Spell"} lands in ${unit.casting.ticks}`, ...statusWords(unit.status)]
-        .filter(Boolean)
-        .join(", "),
-    ],
-    ["Weak to", elements(unit.weak)],
-    ["Takes half from", elements(unit.halves)],
-    ["Unhurt by", elements(unit.cancels)],
-    ["Healed by", elements(unit.absorbs)],
+    ["Now", now(unit, names).join(", ")],
     ["Wears", wears(unit, names)],
+    ["Star sign", signName(unit.sign)],
   ].filter((f): f is [string, string] => Boolean(f[1]));
+  const numbers = [
+    ["MP", `${unit.mp}/${unit.maxMp}`],
+    ["Speed", unit.speed],
+    ["CT", Math.min(100, unit.ct)],
+  ] as const;
   return (
     <section
       aria-label={name}
-      className={`${moved ? "slides" : ""} paper my-1.5 mr-1.5 flex min-h-0 min-w-0 flex-1 flex-col px-3 pb-2 pt-2 portrait:mx-1.5 portrait:mt-2.5`}
+      className="slides paper relative my-1.5 mr-1.5 flex min-h-0 min-w-0 flex-[1.25] flex-col px-3 pb-2 pt-2 portrait:mt-2.5 portrait:basis-0"
     >
-      <div className="-ml-1 flex shrink-0 gap-3">
-        <Face of={unit} name={name} size={132} />
-        <div className="flex min-w-0 flex-1 flex-col justify-center">
-          <h1 className={`title ${long ? "text-[23px] leading-[23px]" : "text-[30px] leading-[28px]"}`}>{name}</h1>
+      <button type="button" aria-label="Close" onClick={onClose} className="absolute right-0 top-0 z-10 grid h-11 w-11 place-items-center">
+        <svg aria-hidden width="20" height="20" viewBox="0 0 20 20">
+          <path d="M4 4L16 16M16 4L4 16" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      </button>
+      <div className="flex shrink-0 gap-3">
+        <Face of={unit} name={name} size={104} />
+        <div className="min-w-0 flex-1 pt-1">
+          <h1 className="title mr-7 break-words text-[23px] leading-[23px]">{name}</h1>
           {job !== name && <p className="text-[16px] font-bold leading-[19px] text-muted">{job}</p>}
           <p className="mt-1 whitespace-nowrap font-bold leading-[25px]">
             Level <Big>{unit.level}</Big>
           </p>
-          <p className="mb-1 whitespace-nowrap font-bold leading-[25px]">
-            HP{" "}
-            <Big>
-              {unit.hp}/{unit.maxHp}
-            </Big>
-          </p>
-          <Bar label="Health" value={unit.hp} max={unit.maxHp} height={9} blue={!enemy} />
         </div>
       </div>
-      <p className="mt-2 shrink-0 leading-[20px]">
-        {match && mine ? (
-          <>
-            <b className="font-extrabold">
-              {WORD[match]} for {called(mine, names)}:
-            </b>{" "}
-            {matchLine(match)}
-          </>
-        ) : enemy ? (
-          mine ? (
-            "Its star sign is not known, so there is no match to tell"
-          ) : (
-            "None of yours is left to compare it with"
-          )
-        ) : (
-          <>
-            <b className="font-extrabold">MP {unit.mp}</b> of {unit.maxMp}, <b className="font-extrabold">speed {unit.speed}</b>, clock at{" "}
-            {Math.min(100, unit.ct)} of 100
-          </>
-        )}
+      <p className="mb-1 mt-2 whitespace-nowrap font-bold leading-[25px]">
+        HP{" "}
+        <Big>
+          {unit.hp}/{unit.maxHp}
+        </Big>
       </p>
-      <Sides front={front} side={side} back={back} enemy={enemy} />
-      <dl className="scroll fades -mt-1 min-h-0 flex-1 py-2 text-[17px] leading-[19px]">
+      <Bar label="Health" value={unit.hp} max={unit.maxHp} height={9} blue={unit.side === "ally"} />
+      <dl className="mt-2 flex shrink-0 justify-between border-b border-[#6b4a2440] pb-1.5">
+        {numbers.map(([what, value]) => (
+          <div key={what}>
+            <dt className="text-[16px] font-bold leading-[16px] text-muted">{what}</dt>
+            <dd className="text-[20px] font-extrabold leading-[22px]">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <dl className="scroll fades min-h-0 flex-1 py-2 text-[17px] leading-[20px]">
         {facts.map(([what, text]) => (
           <div key={what}>
             <dt className="inline font-extrabold">{what}:</dt> <dd className="inline">{text}</dd>
           </div>
         ))}
-        {!facts.length && <div>{has(unit, "ko") ? "Out of the fight" : "No weak element"}</div>}
       </dl>
     </section>
   );
 }
 
 const Big = ({ children }: { children: ReactNode }) => <span className="text-[24px] font-extrabold">{children}</span>;
-
-/** The unit on its tile, with the chance that a plain attack from each side is not evaded. */
-function Sides({ front, side, back, enemy }: { front: number; side: number; back: number; enemy: boolean }) {
-  const best = back > side || side > front;
-  return (
-    <div role="group" aria-label={enemy ? "Chance to land a hit" : "Chance to be hit"} className="relative mx-auto h-[78px] w-[258px] shrink-0">
-      <p className="absolute left-0 top-[30px] text-[16px] font-bold leading-[18px]">
-        Front
-        <Percent>{front}</Percent>
-      </p>
-      <span aria-hidden className="absolute left-[64px] top-[-12px] block h-[94px] w-[104px] bg-[url(./art/tile.webp)] bg-[length:100%_100%]" />
-      <div className="absolute left-[170px] top-0 text-[16px] font-bold leading-[18px]">
-        <p className="flex items-center gap-1.5">
-          Back
-          {best && <span className="ribbon">best</span>}
-        </p>
-        <Percent>{back}</Percent>
-        <p className="mt-1 flex items-baseline gap-1.5">
-          Side <Percent>{side}</Percent>
-        </p>
-      </div>
-    </div>
-  );
-}
-const Percent = ({ children }: { children: number }) => <span className="block text-[26px] font-extrabold leading-[25px]">{children}%</span>;

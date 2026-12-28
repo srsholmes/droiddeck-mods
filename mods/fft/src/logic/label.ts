@@ -1,6 +1,6 @@
-import { JOBS } from "../data/jobs.ts";
+import { FIRST_JOB, JOBS } from "../data/jobs.ts";
 import type { Names } from "../archive/store.ts";
-import type { Element, Status, Unit } from "../protocol.ts";
+import type { Member, Status, Unit } from "../protocol.ts";
 import { jobRow } from "./jobs.ts";
 
 type Someone = { who: number; name?: number | undefined; job: number };
@@ -36,10 +36,15 @@ export function called(who: Someone, names?: Names): string {
   return own ?? PEOPLE[who.who] ?? jobName(who.job, names);
 }
 
+/** A place on the job tree. The first is the character's own base job, whose number is the character's: Squire only for soldiers. */
+export const placeName = (m: Pick<Member, "who">, place: number, names?: Names) =>
+  place === 0 && m.who < GENERIC ? (names?.jobs?.[m.who] ?? "Own job") : jobName(FIRST_JOB + place, names);
+
 /** Enemies go by their job, as on the field; people of the story by their name. */
 export const unitName = (u: Unit, names?: Names) => (u.side === "enemy" && u.who >= GENERIC ? jobName(u.job, names) : called(u, names));
 
 const WORDS: Partial<Record<Status, string>> = {
+  ko: "Down",
   undead: "Undead",
   jumping: "In the air",
   defending: "Defending",
@@ -50,14 +55,13 @@ const WORDS: Partial<Record<Status, string>> = {
   confused: "Confused",
   silenced: "Silenced",
   vampire: "Vampire",
-  oil: "Oil: fire hits double",
+  oil: "Oil",
   floating: "Floating",
   reraise: "Reraise",
   invisible: "Invisible",
   berserk: "Berserk",
   chicken: "Chicken",
   toad: "Toad",
-  critical: "Nearly down",
   poison: "Poison",
   regen: "Regen",
   protect: "Protect",
@@ -75,11 +79,11 @@ const WORDS: Partial<Record<Status, string>> = {
   reflect: "Reflect",
   doom: "Doom",
 };
-/** Charging is told with its spell, and the fallen are not on the page. */
+/** Charging is told with its spell. "critical" is left to the health bar. */
 export const statusWords = (list: readonly Status[]) => list.flatMap((s) => WORDS[s] ?? []);
 
-const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
-export const elements = (list: readonly Element[]) => list.map(cap).join(", ");
+const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces", "Serpentarius"];
+export const signName = (sign: number | undefined) => (sign === undefined ? undefined : SIGNS[sign]);
 
 /** What it wears, by name. Items without a name are left out, and undefined means nothing can be said. */
 export function wears(u: Unit, names?: Names): string | undefined {

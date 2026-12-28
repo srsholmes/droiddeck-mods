@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { called, statusWords, unitName, wears } from "./label.ts";
+import { called, placeName, statusWords, unitName, wears } from "./label.ts";
 import { unit } from "./unit.fake.ts";
 
 const names = { jobs: { "76": "Ritter" }, people: { "300": "Alicia" }, items: { "19": "Mythril Knife" } };
@@ -21,4 +21,9 @@ test("only what has a name is listed", () => {
   expect(wears(unit({ wears: [19, 20] }), names)).toBe("Mythril Knife");
   expect(wears(unit({ wears: [19] }))).toBeUndefined();
   expect(statusWords(["charging", "poison"])).toEqual(["Poison"]);
+});
+test("the first place on the tree is the character's own job, Squire only for soldiers", () => {
+  const own = { jobs: { "30": "Holy Knight" } };
+  expect([placeName({ who: 30 }, 0, own), placeName({ who: 30 }, 0), placeName({ who: 0x80 }, 0, own)]).toEqual(["Holy Knight", "Own job", "Squire"]);
+  expect(placeName({ who: 30 }, 2, own)).toBe("Knight");
 });

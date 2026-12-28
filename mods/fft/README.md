@@ -2,25 +2,25 @@
 
 Bottom-screen companion for the enhanced version on Steam (1004640).
 
-**Status: 0.1.3. 0.1.1 had its first run on the Thor on 2026-12-28; what 0.1.2 and 0.1.3 changed has only been tested on a Mac.** The start, portraits, turn order, health, conditions and jobs matched the game in the first story battle, at 60 frames a second. In 0.1.1 a won battle went back to the Party page. Random battles and long sessions are not tested yet.
+**Status: 0.1.1 had its first run on the Thor on 2026-12-28; everything after it, the pages without advice included, has only been tested on a Mac.** The start, portraits, turn order, health, conditions and jobs matched the game in the first story battle, at 60 frames a second. Random battles and long sessions are not tested yet.
 
 ## Screenshots
 
 <!-- From the Thor, with the game running and no account names in them. To come:
-![A battle: every enemy against the unit whose turn it is](docs/screenshots/battle.png)
-![Party: the job tree and what opens next](docs/screenshots/party.png)
+![A battle: both sides with their health](docs/screenshots/battle.png)
+![Party: the job tree](docs/screenshots/party.png)
 ![Setup: which parts work](docs/screenshots/setup.png)
 -->
 
 ## What it shows
 
-- **Battle:** every enemy next to the unit whose turn it is: health, how the star signs match, and how often a plain attack lands from the front, the side and the back. The best match is chosen for you; tap another. The top line shows the next turns and the spells about to land.
-- **Party:** each character's job tree with levels, which job opens next and what is missing.
+- **Battle:** both sides at a glance, with health and conditions, and above them the next turns and the spells about to land. Tap a unit for its level, MP, speed, equipment and star sign.
+- **Party:** each character's job tree with levels and JP. As in the game, a closed job tells what it needs, not what it is.
 - **Setup:** which parts work, and why one doesn't.
 
 Names and portraits come from your own game's files and are read while you play. If that fails, the page shows job names and initials instead.
 
-"Best match" means the best pair of star signs, then the lowest health. It knows nothing of distance, height or your ability.
+It is a companion, not a guide: it saves you opening menus, and never says whom to attack, what to learn or what comes next.
 
 ## Needs
 
@@ -47,7 +47,6 @@ To update, do steps 2 and 3 again.
 
 ## Not in it yet
 
-- Poaching, steal chances, missable things, and the hit chance of a chosen ability.
 - The classic version of the game.
 - Names in other languages: they are always English.
 

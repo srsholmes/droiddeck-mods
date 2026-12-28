@@ -36,10 +36,7 @@ export function SetupScreen({ connected, steps, version }: { connected: boolean;
             ),
         )}
         <h2 className="title mt-3 text-[20px]">Good to know</h2>
-        <p className="mt-0.5 text-[16px] leading-[19px]">
-          Percentages are how often a plain attack is not evaded from that side, before the weapon’s own odds. “Best match” is the best pair of star signs, then
-          the lowest health. It knows nothing of distance or height.
-        </p>
+        <p className="mt-0.5 text-[16px] leading-[19px]">This page shows what is going on. What to do about it is up to you.</p>
         <p className="mt-2 text-[16px] leading-[19px]">
           The game is only read, never changed.
           {steps?.calls !== undefined && ` ${steps.calls} reads and ${steps.kb ?? 0} KB a second, slowest ${steps.slowest ?? 0} ms.`} Log: FFTDS/FFTDS.log

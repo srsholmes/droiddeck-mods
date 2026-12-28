@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { affordable, into, jobLevel, jobRow, jpTo, levels, opensNext, progress } from "../logic/jobs.ts";
-import { called, jobName } from "../logic/label.ts";
+import { jobLevel, jobRow, jpTo, levels, missing } from "../logic/jobs.ts";
+import { called, placeName } from "../logic/label.ts";
 import { BRANCHES, jobsFor, place, ROWS } from "../logic/tree.ts";
 import { useNames } from "../parts/art.tsx";
-import { Bar } from "../parts/bar.tsx";
 import { Face } from "../parts/face.tsx";
 import type { Member } from "../protocol.ts";
 
@@ -56,21 +55,16 @@ const at = (job: number) => [COLUMN[place(job)[0]]!, place(job)[1] * TALL + 28] 
 
 function Jobs({ member }: { member: Member }) {
   const names = useNames();
-  const next = opensNext(member)[0];
-  const [picked, pick] = useState<number>();
-  const shown = picked ?? next?.job;
+  const own = jobRow(member.job) ?? 0;
+  const [shown, pick] = useState(own);
   const level = levels(member)!;
   const jobs = jobsFor(member);
-  const open = (job: number) => progress(member, job)?.missing.length === 0;
-  const path = new Set(shown === undefined ? [] : (progress(member, shown)?.missing ?? []).map((m) => m.job));
-  const own = jobRow(member.job);
+  const open = (job: number) => missing(member, job)?.length === 0;
 
-  /* brings the job that is told about into view, once per character */
+  /* brings the present job into view, once per character */
   const view = useRef<HTMLDivElement>(null);
-  const first = useRef(next?.job);
-  useEffect(() => {
-    if (first.current !== undefined) view.current?.scrollTo({ top: Math.max(0, at(first.current)[1] - 150) });
-  }, []);
+  const first = useRef(own);
+  useEffect(() => view.current?.scrollTo({ top: Math.max(0, at(first.current)[1] - 150) }), []);
 
   return (
     <>
@@ -111,11 +105,9 @@ function Jobs({ member }: { member: Member }) {
                 className="absolute flex flex-col items-center"
                 style={{ left: x - CELL / 2, top: y - 24, width: CELL, height: TALL - 4 }}
               >
-                <Seal level={open(job) ? level[job]! : undefined} on={job === shown} helps={path.has(job)} />
+                <Seal level={open(job) ? level[job]! : undefined} on={job === shown} />
                 <span className="relative mt-0.5 w-full whitespace-pre-line [overflow-wrap:anywhere] text-center text-[16px] font-bold leading-[15px]">
-                  {jobName(0x4a + job, names)
-                    .replace("Arithmetician", "Arithme\u00adtician")
-                    .replace(" ", "\n")}
+                  {open(job) && placeName(member, job, names).replace("Arithmetician", "Arithme\u00adtician").replace(" ", "\n")}
                   {job === own && <i aria-label="present job" className="absolute -bottom-[4px] left-1/2 h-[3px] w-10 -translate-x-1/2 rounded bg-[#7a2a22]" />}
                 </span>
               </button>
@@ -128,11 +120,7 @@ function Jobs({ member }: { member: Member }) {
         <path d="M132 1L139 7L132 13L125 7Z" fill="#7a2a22" stroke="#3a1a10" />
       </svg>
       <div className="h-[98px] shrink-0 px-3">
-        {shown === undefined ? (
-          <h2 className="title text-[26px] leading-[28px]">Every job is open</h2>
-        ) : (
-          <Told member={member} job={shown} next={picked === undefined} />
-        )}
+        <Told member={member} job={shown} />
       </div>
     </>
   );
@@ -144,7 +132,7 @@ const arc = (i: number) => {
 };
 
 /** A bronze seal with the level and one lit piece of the ring per level, or a padlock. */
-function Seal({ level, on, helps }: { level: number | undefined; on: boolean; helps: boolean }) {
+function Seal({ level, on }: { level: number | undefined; on: boolean }) {
   return (
     <svg aria-hidden={level !== undefined} aria-label="closed" width="50" height="50" viewBox="-1 -1 50 50" className="shrink-0">
       {level === undefined ? (
@@ -170,7 +158,7 @@ function Seal({ level, on, helps }: { level: number | undefined; on: boolean; he
       ) : (
         <>
           <ellipse cx="25.500" cy="27" rx="23" ry="22" fill="#2c1808" opacity=".35" />
-          <circle cx="24" cy="24" r="24" fill={on || helps ? "#e0b660" : "#2a1b0f"} />
+          <circle cx="24" cy="24" r="24" fill={on ? "#e0b660" : "#2a1b0f"} />
           <circle cx="24" cy="24" r="21.300" fill="#2a1b0f" />
           {Array.from({ length: 8 }, (_, i) => (
             <path key={i} d={arc(i)} stroke={i < level ? "#7fa8e0" : "#5b4630"} strokeWidth="3.6" fill="none" />
@@ -186,75 +174,49 @@ function Seal({ level, on, helps }: { level: number | undefined; on: boolean; he
   );
 }
 
-function Told({ member, job, next }: { member: Member; job: number; next: boolean }) {
+/** What the game's own job screen tells: an open job's level and JP, and only what a closed one needs, never its name. */
+function Told({ member, job }: { member: Member; job: number }) {
   const names = useNames();
-  const { missing = [], jp = 0 } = progress(member, job) ?? {};
-  const name = jobName(0x4a + job, names);
-  if (missing.length) {
-    const first = missing[0]!;
-    const total = member.jobs![first.job]!.total;
+  const needs = missing(member, job) ?? [];
+  if (needs.length) {
+    const open = (place: number) => missing(member, place)?.length === 0;
+    const known = needs.filter((n) => open(n.job));
+    const rest = needs.length - known.length;
     return (
       <>
-        <h2 className={`title whitespace-nowrap ${name.length > 9 ? "text-[23px]" : "text-[26px]"} leading-[28px]`}>
-          {next ? "Opens next" : "Closed"}: {name}
-        </h2>
-        <p className="truncate font-bold leading-[24px]">
-          {jobName(0x4a + first.job, names)} level <Big>{first.has}</Big> of <Big>{first.level}</Big>
-          {missing.length > 1 && (
-            <span className="text-[16px]">
-              , {missing.length - 1} more {missing.length === 2 ? "job" : "jobs"}
-            </span>
+        <h2 className="title text-[26px] leading-[28px]">Not open yet</h2>
+        <ul className="flex flex-wrap gap-x-4 font-bold leading-[22px]">
+          {known.map((n) => (
+            <li key={n.job} className="whitespace-nowrap">
+              {placeName(member, n.job, names)} {n.has} of {n.level}
+            </li>
+          ))}
+          {rest > 0 && (
+            <li>
+              {rest} {known.length ? "more " : ""}
+              {rest === 1 ? "job" : "jobs"} not open yet
+            </li>
           )}
-        </p>
-        <Ladder at={jobLevel(total)} of={first.level} rest={into(total)} />
-        <p className="text-[16px] font-bold leading-[20px]">{jp} JP to go</p>
+        </ul>
       </>
     );
   }
-  const { jp: spare, total } = member.jobs![job]!;
+  const { jp, total } = member.jobs![job]!;
   const now = jobLevel(total);
-  const lessons = affordable(member, job);
-  const known = lessons.flatMap((l) => names?.abilities?.[l.ability] ?? []);
   return (
     <>
       <h2 className="title whitespace-nowrap text-[26px] leading-[28px]">
-        {name} <span className="text-[20px]">level {now}</span>
+        {placeName(member, job, names)} <span className="text-[20px]">level {now}</span>
       </h2>
-      <p className="truncate font-bold leading-[24px]">
-        <Big>{spare}</Big> JP to spend
-        {now < 8 && (
-          <span className="text-[16px]">
-            , {jpTo(total, now + 1)} to level {now + 1}
-          </span>
-        )}
+      <p className="font-bold leading-[24px]">
+        <Big>{jp}</Big> JP to spend
       </p>
-      <p className="line-clamp-2 text-[16px] leading-[19px]" data-clip>
-        {!lessons.length ? (
-          "Nothing new within reach yet"
-        ) : known.length ? (
-          <>
-            <b className="font-extrabold">Can learn:</b> {known.join(", ")}
-          </>
-        ) : (
-          `${lessons.length} ${lessons.length === 1 ? "ability" : "abilities"} within reach`
-        )}
-      </p>
+      <p className="font-bold leading-[24px]">{now < 8 ? `${jpTo(total, now + 1)} JP to level ${now + 1}` : "Highest level"}</p>
     </>
   );
 }
 
 const Big = ({ children }: { children: ReactNode }) => <span className="text-[24px] font-extrabold">{children}</span>;
-function Ladder({ at, of, rest }: { at: number; of: number; rest: number }) {
-  return (
-    <div className="relative">
-      <Bar label="Level" value={at + rest} max={of} blue height={14} />
-      {Array.from({ length: of - 1 }, (_, i) => (
-        <i key={i} className="absolute inset-y-px w-0.5 bg-[#2c1c0e]" style={{ left: `${((i + 1) / of) * 100}%` }} />
-      ))}
-    </div>
-  );
-}
-
 function NoJobs({ member }: { member: Member }) {
   const names = useNames();
   const name = called(member, names);

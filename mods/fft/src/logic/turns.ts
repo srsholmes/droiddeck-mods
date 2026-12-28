@@ -6,7 +6,7 @@ export type Coming = { kind: "turn"; slot: number; ticks: number } | { kind: "sp
 const FULL = 100;
 const HIGHEST = 254;
 /** The clock stands still for these. */
-const FROZEN: readonly Status[] = ["crystal", "chest", "stone", "stop", "jumping"];
+const FROZEN: readonly Status[] = ["crystal", "chest", "stone", "stop", "sleep", "jumping"];
 
 export const has = (unit: Pick<Unit, "status">, ...any: Status[]) => any.some((s) => unit.status.includes(s));
 export const standing = (unit: Unit) => unit.hp > 0 && !has(unit, "ko", "crystal", "chest", "stone");

@@ -133,13 +133,6 @@ body {
     @apply flex h-12 min-w-[62px] items-center justify-center px-2 text-[16px] font-bold leading-[15px];
     background: url(./art/scroll.webp) 0 0 / 100% 100%;
   }
-  .ribbon {
-    @apply pb-px pl-1.5 pr-2.5 text-[16px] font-extrabold leading-[18px];
-    background: linear-gradient(135deg, #5c4227, #2c1c0e);
-    color: #f0e5c6;
-    clip-path: polygon(0 0, 100% 0, 90% 50%, 100% 100%, 0 100%);
-  }
-
   .tab {
     @apply relative flex min-h-touch flex-1 flex-col items-center justify-center gap-1.5 pb-1.5 pl-[7px] font-display text-[16px] font-extrabold leading-[18px];
     max-height: 112px;

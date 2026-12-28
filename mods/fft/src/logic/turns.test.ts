@@ -36,6 +36,10 @@ test("haste adds half, slow takes half, stop and the fallen have no turns", () =
   ).toEqual(["2@2", "2@4"]);
 });
 
+test("the clock of a sleeping unit stands still too", () => {
+  expect(turns([unit({ slot: 0, speed: 10, ct: 90, status: ["sleep"] }), unit({ slot: 1, speed: 10 })], undefined, 2)).toEqual(["1@10", "1@20"]);
+});
+
 test("a unit the game marked goes before a fuller clock, once", () => {
   expect(turns([unit({ slot: 0, ct: 120, speed: 10 }), unit({ slot: 5, ct: 10, speed: 10, next: true })], undefined, 3)).toEqual(["5@0", "0@0", "0@8"]);
 });

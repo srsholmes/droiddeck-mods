@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Tech } from "../art/tables.ts";
-import { advise, effect, headline, label, read, target, warnings, type Foe } from "./advice.ts";
+import { advise, effect, follow, headline, label, nothingSeen, read, target, warnings, type Battle, type Foe } from "./advice.ts";
 
 const foe = (elements: Foe["elements"], more: Partial<Foe> = {}): Foe => ({ slot: 0, id: 12, hp: 100, maxHp: 100, shown: false, elements, ...more });
 const tech = (id: number, by: [hero: number, mp: number, needs: number][], elements: number, power: number, reach: Tech["reach"] = "one"): Tech => ({
@@ -95,4 +95,16 @@ test("two of a kind get letters; without the game's texts a number", () => {
     { name: "Nu" },
   ]);
   expect(label(foes[2]!, foes)).toEqual({ name: "Enemy 3" });
+});
+
+test("a letter stays with its enemy when another falls; only an empty field means beaten", () => {
+  const fight = (...slots: number[]): Battle => ({ active: true, foes: slots.map((slot) => foe([4, 4, 4, 4], { slot })), friends: [] });
+  const over: Battle = { active: false, foes: [], friends: [] };
+  const all = (...battles: Battle[]) => battles.reduce((s, b, i) => follow(s, battles[i - 1], b), nothingSeen);
+  const { met, beaten } = all(fight(0, 1), fight(1));
+  expect([label(foe([4, 4, 4, 4], { slot: 1 }), met).letter, beaten]).toEqual(["B", false]);
+  expect(all(fight(0, 1), fight(1), over).beaten).toBe(false); // ran away
+  expect(all(fight(0, 1), fight(), over).beaten).toBe(true);
+  expect(all(fight()).beaten).toBe(false); // not filled in yet
+  expect(all(fight(0, 1), over, fight(3)).met).toEqual([{ slot: 3, id: 12 }]);
 });

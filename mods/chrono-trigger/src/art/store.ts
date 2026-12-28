@@ -65,6 +65,7 @@ export function createArt() {
         return readPack(await r.arrayBuffer());
       });
       packs.set(name, p);
+      p.catch(() => packs.get(name) === p && packs.delete(name)); // the next one who asks tries again
       /* big ones are let go again; the finished pictures stay */
       const big = [...packs.keys()].filter((k) => k !== "core");
       if (big.length > 2) packs.delete(big[0]!);
@@ -131,6 +132,9 @@ export function createArt() {
     /** The files that may be read now. */
     offer(files: readonly string[], addressOf: (name: string) => string) {
       [ready, address] = [files, addressOf];
+      /* what failed gets another go whenever the helper has news */
+      state.failed.forEach((what) => asked.delete(what));
+      if (state.failed.length) set({ failed: [] });
       if (files.includes("core") && !asked.has("core")) {
         asked.add("core");
         later("core", core);

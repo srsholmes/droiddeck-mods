@@ -55,19 +55,21 @@ export function places(tables: Tables, flags: string): Place[] {
 
 const gone = (p: { name: string; bank: number }, story: number) => CLOSING.some((c) => c.place === p.name && c.bank === p.bank && story > c.last);
 
-/** Places where something was opened and something was not, which can still be visited. */
-export const leftBehind = (all: readonly Place[], story: number, now?: { name?: string | undefined; era?: Era | undefined }) =>
-  all
-    .filter((p) => p.opened > 0 && p.left > 0 && !gone(p, story) && !(p.name === now?.name && ERA_OF_BANK[p.bank] === now?.era))
-    .sort((a, b) => b.left - a.left);
+type Spot = { name?: string | undefined; era?: Era | undefined };
+const isHere = (p: Place, now?: Spot) => p.name === now?.name && ERA_OF_BANK[p.bank] === now?.era;
 
-/** The place the story is about to take away, with its chests still shut. Undefined count: the tables are not there. */
-export function closing(all: readonly Place[] | undefined, story: number): { name: string; left?: number } | undefined {
+/** Places where something was opened and something was not, which can still be visited. */
+export const leftBehind = (all: readonly Place[], story: number, now?: Spot) =>
+  all.filter((p) => p.opened > 0 && p.left > 0 && !gone(p, story) && !isHere(p, now)).sort((a, b) => b.left - a.left);
+
+/** The place the story is about to take away, with its chests still shut. Only one you have been in is named. */
+export function closing(all: readonly Place[] | undefined, story: number, now?: Spot): { name?: string; left?: number } | undefined {
   const c = CLOSING.find((x) => story >= x.from && story <= x.last);
   if (!c) return undefined;
   const p = all?.find((x) => x.name === c.place && x.bank === c.bank);
   if (all && !p?.left) return undefined;
-  return { name: c.place, ...(p && { left: p.left }) };
+  const been = p && (p.opened > 0 || isHere(p, now));
+  return been ? { name: p.name, left: p.left } : {};
 }
 
 export function next(story: number): { era: string; text: string } {

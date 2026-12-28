@@ -1,25 +1,25 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Tech } from "../art/tables.ts";
 import { AYLA, HEROES } from "../data/heroes.ts";
 import { PARTS, TIPS } from "../data/tips.ts";
-import { advise, headline, label, read, target, warnings, type Battle } from "../logic/advice.ts";
+import { advise, headline, label, read, target, warnings, type Battle, type Seen } from "../logic/advice.ts";
 import type { Known } from "../logic/techs.ts";
 import { ElementIcon, Face, Pixels, usePicture, useTables, Window } from "../parts/art.tsx";
 import { Dial } from "../parts/dial.tsx";
 import { useSettings } from "../parts/settings.ts";
 
 /** The monster on the clock face, what hurts it, and who can do that now. */
-export function BattleScreen({ battle, known, names }: { battle: Battle; known: Known; names: ReadonlyMap<number, string> }) {
+export function BattleScreen({ battle, met, known, names }: { battle: Battle; met: Seen["met"]; known: Known; names: ReadonlyMap<number, string> }) {
   const tables = useTables();
   const { health } = useSettings();
   const [tapped, tap] = useState<number>();
   const { foes, friends } = battle;
   const foe = target(foes, tapped);
-  if (!foe) return <Quiet title="They are beaten" friends={friends} names={names} />;
+  if (!foe) return <Quiet title={met.length ? "They are beaten" : "A fight begins"} friends={friends} names={names} />;
 
   const several = foes.length > 1;
   const upright = window.innerHeight > window.innerWidth;
-  const { name, letter } = label(foe, foes, tables?.monsters);
+  const { name, letter } = label(foe, met, tables?.monsters);
   const part = PARTS[foe.id];
   const reading = read(foe);
   const head = headline(reading);
@@ -43,12 +43,12 @@ export function BattleScreen({ battle, known, names }: { battle: Battle; known: 
                     <button
                       key={f.slot}
                       type="button"
-                      aria-label={`Show ${label(f, foes, tables?.monsters).name}`}
+                      aria-label={`Show ${label(f, met, tables?.monsters).name}`}
                       onClick={() => tap(f.slot)}
                       className={`foe ${f.slot === foe.slot ? "foe-open" : ""} ${foes.length > 4 ? "foe-small" : ""}`}
                     >
                       <Pixels name={`monster:${f.id}`} max={foes.length > 4 ? [40, 38] : [62, 60]} className="monster" />
-                      <b>{label(f, foes, tables?.monsters).letter ?? (PARTS[f.id] ? PARTS[f.id]![0]!.toUpperCase() : "")}</b>
+                      <b>{label(f, met, tables?.monsters).letter ?? (PARTS[f.id] ? PARTS[f.id]![0]!.toUpperCase() : "")}</b>
                     </button>
                   ))}
                 </div>
@@ -58,7 +58,7 @@ export function BattleScreen({ battle, known, names }: { battle: Battle; known: 
                   {part && <span className="block text-[21px] leading-[23px]">{part}</span>}
                 </h1>
               </div>
-              <Reads head={head} mark={foe.elements.join()} row />
+              <Reads key={foe.slot} head={head} mark={foe.elements.join()} row />
               {notes.map((n) => (
                 <p key={n} className="max-w-[56%] text-[18px] leading-[21px]">
                   {n}
@@ -80,7 +80,7 @@ export function BattleScreen({ battle, known, names }: { battle: Battle; known: 
               </h1>
               <Health foe={foe} always={health} />
               <div className="relative mb-auto ml-auto mt-auto w-[45%] pl-2">
-                <Reads head={head} mark={foe.elements.join()} />
+                <Reads key={foe.slot} head={head} mark={foe.elements.join()} />
                 {notes.map((n) => (
                   <p key={n} className="mt-1 text-[18px] leading-[21px]">
                     {n}
@@ -106,11 +106,12 @@ export function BattleScreen({ battle, known, names }: { battle: Battle; known: 
 }
 
 function Reads({ head, mark, row = false }: { head: ReturnType<typeof headline>; mark: string; row?: boolean }) {
-  /* a changed barrier flashes once; the first look does not */
-  const first = useRef(mark);
+  /* a changed barrier flashes once; the first look at an enemy does not */
+  const [now, set] = useState({ mark, flash: false });
+  if (now.mark !== mark) set({ mark, flash: true });
   const long = head.big.length > 9;
   return (
-    <div key={mark} className={`flex items-center gap-2 ${mark !== first.current ? "flash" : ""}`}>
+    <div key={mark} className={`flex items-center gap-2 ${now.flash ? "flash" : ""}`}>
       {head.element !== undefined && <ElementIcon element={head.element} size={row ? 28 : 34} />}
       <p className={row ? "flex items-baseline gap-2" : ""}>
         <span className={row ? "text-[22px] leading-[30px]" : "block text-[22px] leading-[22px]"}>{head.small}</span>

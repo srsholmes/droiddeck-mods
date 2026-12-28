@@ -26,7 +26,7 @@ export function JourneyScreen({
   const { story = 0, flags = "" } = save ?? {};
   const now = tables && save && room !== undefined ? here(tables, room, flags) : undefined;
   const all = tables && save ? places(tables, flags) : undefined;
-  const soon = save && closing(all, story);
+  const soon = save && closing(all, story, now);
   const behind = all ? leftBehind(all, story, now) : [];
   const sides = save ? sideStories(story, flags) : [];
   const open = sides.filter((s) => !s.done);
@@ -37,7 +37,7 @@ export function JourneyScreen({
       <Painting name="night" position="12% 12%" shade="linear-gradient(90deg,#080d16c9,#080d1666 55%,#080d1600),linear-gradient(#080d1600 45%,#080d16e6 78%)" />
       {soon && (
         <p className="relative border-b-2 border-danger bg-[#0a0f16e0] px-4 py-1.5">
-          <b className="text-danger">Closes soon:</b> {soon.name}
+          <b className="text-danger">Closes soon:</b> {soon.name ?? "a place the story leads to"}
           {soon.left ? `. ${many(soon.left)} left` : ""}
         </p>
       )}

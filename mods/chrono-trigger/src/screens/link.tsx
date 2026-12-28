@@ -19,7 +19,8 @@ const MARK = { waiting: ["…", "Not yet", "text-muted"], ok: ["✓", "Works", "
 export function LinkScreen({ steps, art, hello }: { steps: Data<"steps">; art: Data<"art">; hello: Data<"hello"> }) {
   const { failed, loaded } = useArt();
   const settings = useSettings();
-  const pictures = failed.length || art?.state === "failed" ? "failed" : loaded ? "ok" : "waiting";
+  /* a few monsters have no picture of their own */
+  const pictures = failed.some((what) => !what.startsWith("monster:")) || art?.state === "failed" ? "failed" : loaded ? "ok" : "waiting";
   const rows = [...STEPS.map(([key, words]) => [words, steps?.[key] ?? "waiting"] as const), ["Names and pictures", pictures] as const];
   return (
     <main className="absolute inset-0 flex flex-col gap-2 p-3">

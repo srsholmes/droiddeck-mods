@@ -1,9 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { frontFrame, readFrames } from "./cel.ts";
 import { readPack } from "./pack.ts";
+import { createArt } from "./store.ts";
 import { readTables, type TableFile } from "./tables.ts";
 
 function pack(files: Record<string, Uint8Array>) {
@@ -33,7 +34,7 @@ const table = (rows: number[][], type: 1 | 2 = 1) => {
   rows.flat().forEach((v, i) => (type === 1 ? b.writeUInt8(v, 4 + i) : b.writeUInt16LE(v, 4 + 2 * i)));
   return new Uint8Array(b);
 };
-test("made-up tables: techs alone and together, charms, chests", () => {
+function madeUp() {
   const tech = (row: number, kind: number, effect: number, mp: number[]) => [row, 0, 0, kind, 0, effect, 0, 0, 0, 0, 0, ...mp, 0];
   const none = [0xff, 0xff];
   const text = (s: string) => new TextEncoder().encode(s);
@@ -57,13 +58,31 @@ test("made-up tables: techs alone and together, charms, chests", () => {
     techhit: table([Array(12).fill(0), [0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0]]),
     techaim: table(Array.from({ length: 58 }, (_, i) => [i === 57 ? 8 : 7, 0])),
   };
-  const t = readTables(files);
+  return files;
+}
+test("made-up tables: techs alone and together, charms, chests", () => {
+  const t = readTables(madeUp());
   expect(t.monsters).toEqual(["Blob", "Imp"]);
   expect([...t.charms]).toEqual([[1, "Potion"]]);
   expect(t.techs[0]).toEqual({ id: 1, name: "Swing", magic: false, by: [{ hero: 0, mp: 1, needs: 1 }], elements: 0, power: 7, reach: "one" });
   expect(t.techs[1]).toMatchObject({ name: "Zap", magic: true, elements: 1 });
   expect(t.techs.at(-1)).toEqual({ id: 57, name: "Both", magic: false, by: [{ hero: 0, mp: 2, needs: 2 }, { hero: 1, mp: 9, needs: 1 }], elements: 8, power: 7, reach: "all" }); // prettier-ignore
   expect(t.rooms).toEqual([{ name: "Old Mill", bank: 41, chests: [0] }, { bank: 255, chests: [2] }]); // prettier-ignore
+});
+
+test("a cache file that could not be fetched is fetched again when the helper has news", async ({ onTestFinished }) => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  const answers = [new Response(null, { status: 500 }), new Response(pack(madeUp()))];
+  vi.stubGlobal("fetch", async () => answers.shift());
+  onTestFinished(() => void vi.unstubAllGlobals());
+  onTestFinished(() => void vi.restoreAllMocks());
+  const art = createArt();
+  art.offer(["core"], (name) => name);
+  await vi.waitFor(() => expect(art.get().failed).toEqual(["core"]));
+  expect(art.get().tables).toBeUndefined();
+  art.offer(["core"], (name) => name);
+  expect(art.get().failed).toEqual([]);
+  await vi.waitFor(() => expect(art.get().tables?.monsters).toEqual(["Blob", "Imp"]));
 });
 
 test("tiles of a monster", () => {

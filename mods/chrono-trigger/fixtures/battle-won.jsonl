@@ -7,5 +7,7 @@
 {"t":"place","v":1,"session":"battle-won","seq":7,"room":142}
 {"t":"battle","v":1,"session":"battle-won","seq":8,"active":true,"foes":[{"slot":0,"id":12,"hp":60,"maxHp":60,"shown":false,"elements":[4,4,4,4]}],"friends":[{"id":0,"hp":240,"maxHp":266,"mp":21,"maxMp":28},{"id":2,"hp":71,"maxHp":214,"mp":24,"maxMp":34},{"id":4,"hp":262,"maxHp":281,"mp":20,"maxMp":29}]}
 {"wait": 300}
-{"t":"battle","v":1,"session":"battle-won","seq":9,"active":false,"foes":[],"friends":[]}
-{"t":"scene","v":1,"session":"battle-won","seq":10,"at":"field"}
+{"t":"battle","v":1,"session":"battle-won","seq":9,"active":true,"foes":[],"friends":[{"id":0,"hp":240,"maxHp":266,"mp":21,"maxMp":28},{"id":2,"hp":71,"maxHp":214,"mp":24,"maxMp":34},{"id":4,"hp":262,"maxHp":281,"mp":20,"maxMp":29}]}
+{"wait": 300}
+{"t":"battle","v":1,"session":"battle-won","seq":10,"active":false,"foes":[],"friends":[]}
+{"t":"scene","v":1,"session":"battle-won","seq":11,"at":"field"}

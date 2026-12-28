@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
 import { HEROES } from "./data/heroes.ts";
+import { follow, nothingSeen, type Battle } from "./logic/advice.ts";
 import { AFTER_BATTLE_MS, firstView, nextView, type Tab } from "./logic/view.ts";
 import { ArtLoader, useTables } from "./parts/art.tsx";
 import { Rail } from "./parts/rail.tsx";
@@ -26,6 +27,9 @@ export function App() {
   const [save, steps, art, hello] = [useTopic("save"), useTopic("steps"), useTopic("art"), useTopic("hello")];
   const tables = useTables();
   const [view, send] = useReducer(nextView, firstView);
+
+  const [{ last, seen }, look] = useState<{ last?: Battle | undefined; seen: typeof nothingSeen }>({ seen: nothingSeen });
+  if (battle !== last) look({ last: battle, seen: follow(seen, last, battle) });
 
   const fighting = scene?.at === "battle" && battle?.active === true;
   const unreadable = scene?.at === "battle" && steps?.battle === "failed";
@@ -55,12 +59,12 @@ export function App() {
             <PlainButton onClick={() => tap("link")}>How far is it?</PlainButton>
           </StateScreen>
         ) : view.tab === "battle" ? (
-          fighting ? (
-            <BattleScreen battle={battle} known={known} names={names} />
-          ) : unreadable ? (
+          unreadable ? (
             <Quiet title="This fight can’t be read" text="The game itself is fine. Link says why." />
+          ) : fighting ? (
+            <BattleScreen battle={battle} met={seen.met} known={known} names={names} />
           ) : view.before ? (
-            <Quiet title="They are beaten" />
+            <Quiet title={seen.beaten ? "They are beaten" : "The fight is over"} />
           ) : (
             <Quiet title="No fight right now" text="This opens by itself when one starts." />
           )

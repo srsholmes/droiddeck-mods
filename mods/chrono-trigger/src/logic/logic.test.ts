@@ -44,9 +44,14 @@ test("left behind: begun, not finished, not here, and still there", () => {
 test("a place closes soon only while the story is there and something is left", () => {
   expect(closing(places(tables, flags([40])), 0x98)).toEqual({ name: "Tyranno Lair", left: 1 });
   expect(closing(places(tables, flags([40, 41])), 0x98)).toBeUndefined();
-  expect(closing(undefined, 0x98)).toEqual({ name: "Tyranno Lair" });
+  expect(closing(undefined, 0x98)).toEqual({}); // without the tables nobody knows whether you have been there
   expect(closing(undefined, 0x9f)).toBeUndefined();
   for (const c of CLOSING) expect(c.from).toBeLessThanOrEqual(c.last);
+});
+test("a place that closes is not named before you have been there", () => {
+  const all = places(tables, flags([]));
+  expect(closing(all, 0x98)).toEqual({});
+  expect(closing(all, 0x98, here(tables, 4, flags([])))).toEqual({ name: "Tyranno Lair", left: 2 });
 });
 test("the story goes on in order and always has a next step", () => {
   expect(NEXT.map((n) => n.from)).toEqual([...NEXT.map((n) => n.from)].sort((a, b) => a - b));

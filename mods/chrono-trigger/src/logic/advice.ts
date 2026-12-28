@@ -100,9 +100,24 @@ export function advise(techs: readonly Tech[], foe: Foe, foes: readonly Foe[], f
   };
 }
 
-/** Names on screen: two of a kind get letters. */
-export function label(foe: Foe, foes: readonly Foe[], names?: readonly string[]): { name: string; letter?: string } {
+/** What this page saw of the fight so far. */
+export interface Seen {
+  /** Every enemy that was there, also the beaten ones, by place. */
+  met: readonly Pick<Foe, "slot" | "id">[];
+  /** The last thing seen was no enemy left. Running away and losing end a fight too. */
+  beaten: boolean;
+}
+export const nothingSeen: Seen = { met: [], beaten: false };
+export function follow(seen: Seen, before: Battle | undefined, battle: Battle | undefined): Seen {
+  if (!battle?.active) return seen;
+  const old = before?.active ? seen.met : [];
+  const met = [...old.filter((m) => !battle.foes.some((f) => f.slot === m.slot)), ...battle.foes.map(({ slot, id }) => ({ slot, id }))];
+  return { met: met.sort((a, b) => a.slot - b.slot), beaten: met.length > 0 && !battle.foes.length };
+}
+
+/** Names on screen: two of a kind get letters, and keep them when one of them falls. */
+export function label(foe: Foe, met: Seen["met"], names?: readonly string[]): { name: string; letter?: string } {
   const name = names?.[foe.id] || `Enemy ${foe.slot + 1}`;
-  const same = foes.filter((f) => f.id === foe.id);
-  return same.length > 1 ? { name, letter: String.fromCharCode(65 + same.indexOf(foe)) } : { name };
+  const same = met.filter((f) => f.id === foe.id);
+  return same.length > 1 ? { name, letter: String.fromCharCode(65 + same.findIndex((f) => f.slot === foe.slot)) } : { name };
 }

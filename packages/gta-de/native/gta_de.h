@@ -18,6 +18,8 @@ enum Field {
     F_TAGS, F_TAG_COUNT,         /* first alpha byte; i32 */
     F_HOUR, F_MINUTE, F_DAY,     /* u8 each; day 1 is Sunday */
     F_PED_POOL, F_VEHICLE_POOL, F_OBJECT_POOL, /* pointers to a pool header */
+    F_RAMPAGE_MODEL,             /* i16: the number of a model, where the program keeps it */
+    F_JUMPS, F_JUMPS_TOTAL, F_RAMPAGES, F_RAMPAGES_TOTAL, /* i32: counters of their own */
     F_COUNT
 };
 typedef struct {
@@ -31,6 +33,7 @@ typedef struct {
     int player_size, player_ped, player_wanted, player_money;
     int player_max_health, player_max_armour;  /* u8 in the player's record; 0: not known */
     int wanted_stars, wanted_stars_size;       /* 1 or 4 bytes */
+    int ped_wanted;                            /* the same pointer, but in the person; 0: it is at player_wanted */
     int entity_matrix;                         /* pointer to a matrix; NO: position and forward are in the entity */
     int matrix_pos, matrix_forward;
     int entity_pos, entity_forward, entity_heading, entity_area; /* heading in radians; area u8, 0 is outside */
@@ -41,8 +44,10 @@ typedef struct {
     int vehicle_health;
     int blip_count, blip_size, blip_colour, blip_entity, blip_pos, blip_icon, blip_flags, blip_kind;
     uint32_t blip_used, blip_waypoint;         /* bit in blip_flags; bit in blip_kind. kind: display | type << 2 */
+    int blip_type, blip_display, blip_in_use, blip_mark; /* GTA III has a member for each: i32 and three u8. 0: they are in flags and kind */
     int ped_size, vehicle_size, object_size;   /* strides of the pools; NO: blips on people, cars and things are left out */
     int pickup_count, pickup_size, pickup_pos, pickup_model, pickup_type, pickup_flags; /* i16 eighths of a metre, i16, u8, u8 */
+    int pickup_spot;                           /* the place as three floats; 0: it is at pickup_pos */
     int tag_max, tag_size, tag_done;           /* sprayed when alpha is above this; the entity pointer is 8 before alpha */
 } Layout;
 
@@ -54,6 +59,8 @@ typedef struct {
     int tags;                                  /* 1: the spray tags */
     int32_t counter, counter_old;              /* found so far, i32 at script space + this; 0: none. _old up to split_build */
     int in_player;                             /* or: found so far, i32 in the player's record; 0: none */
+    int total_in_player;                       /* how many there are, next to it; 0: `total` */
+    int model_at, counter_at, total_at;        /* or: the F_ place that holds the model, the found and the total; 0: none */
 } Collect;
 
 /* ---- pictures and fonts taken from the player's own pak for the page */

@@ -58,7 +58,7 @@ export const protocol = defineProtocol({
       underground: v.boolean(),
       /** Number of the painting the game shows behind its own full map: Content/Images/MapBG<n>.xnb. */
       painting: v.pipe(v.number(), v.integer(), v.minValue(1)),
-      /** bad: a debuff. seconds is missing for effects without an end. Picture: Content/Images/Buff_<id>.xnb. */
+      /** bad: it harms. The game's own debuff flag also marks helpful ones, such as a campfire; those are not bad here. seconds is missing for effects without an end. Picture: Content/Images/Buff_<id>.xnb. */
       buffs: v.array(v.object({ id: count, name: v.string(), seconds: v.optional(count), bad: v.boolean() })),
       /** Where the player last died, as on the game's own map. */
       death: v.optional(v.object({ x: tile, y: tile })),
@@ -171,7 +171,7 @@ export const protocol = defineProtocol({
     /** Not on a server. Ids are those of src/data/bosses.ts. */
     bosses: v.object({
       beaten: v.array(v.string()),
-      /** Was near the player once, in this world. */
+      /** Beaten, or fought in this world since the game was started: the game itself does not remember a lost fight. */
       met: v.array(v.string()),
       /** The world has crimson instead of corruption. */
       crimson: v.boolean(),

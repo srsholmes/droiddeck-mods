@@ -27,6 +27,18 @@ Same("invasion begins", Rules.InvasionLeft(80, 80), 100);
 Same("the last one", Rules.InvasionLeft(1, 200), 1);
 Same("size unknown", Rules.InvasionLeft(5, 0), 0);
 
+// Effects: the game's flag is also set for helpful ones.
+Same("a campfire and the like help", string.Join(" ", new[] { 28, 34, 43, 87, 89, 146, 147, 157, 158, 215, 321 }.Where(id => Rules.Harmful(id, true))), "");
+Check("poison and darkness harm", Rules.Harmful(20, true) && Rules.Harmful(22, true));
+Check("no flag, no harm", !Rules.Harmful(5, false));
+
+// Bosses fought and not beaten, per world. Eye of Cthulhu 4.
+var fought = new Fought();
+Check("not fought yet", !fought.Has(1, 4));
+fought.See(1, 4);
+Check("fought once is remembered", fought.Has(1, 4));
+Check("but not another boss, nor in another world", !fought.Has(1, 50) && !fought.Has(2, 4));
+
 // Crafting. Wood 9, any wood = group 0 (9, 620), gel 23, torch 8, bench station 18.
 const int anyWood = Row.GroupBase;
 var groups = new Dictionary<int, int[]> { [0] = new[] { 9, 620 } };
@@ -77,6 +89,11 @@ Same("a large world uses every piece", Pieces.Order(8400, 2400, 0, 0).Count, Pie
 Same("the player's own piece first", Pieces.Order(8400, 2400, 1250, 700)[0], Pieces.Columns + 2);
 Same("in the middle of a piece", string.Join(" ", Pieces.Near(8400, 2400, 900, 900, 200)), "15");
 Same("at a corner, all four", Pieces.Near(8400, 2400, 600, 600, 200).OrderBy(n => n).Aggregate("", (s, n) => s + n + " "), "0 1 14 15 ");
+var todo = Pieces.Order(8400, 2400, 1250, 700);
+var drawn = new List<int>();
+while (todo.Count > 0) drawn.Add(Pieces.First(todo, drawn.Count + 1, 16));
+Same("the first pass draws every piece", drawn.Distinct().Count(), Pieces.Columns * Pieces.Rows);
+Check("and the player's own one all along", Enumerable.Range(0, drawn.Count - 3).All(i => drawn.Skip(i).Take(4).Contains(16)));
 
 // PNG, checked by unpacking it again.
 var pixels = new byte[3 * 2 * 4];
@@ -122,9 +139,9 @@ listener.Start();
 var link = new CompanionLink(((IPEndPoint)listener.LocalEndpoint).Port, 1, "hello", "status", "me", "world", "map", "bag", "craft", "town", "bosses");
 var status = new Status { stage = "playing", slowestMs = 1, slowestMapMs = 30 };
 foreach (var name in new[] { "me", "world", "map", "bag", "craft", "town", "bosses" }) status.parts[name] = "ok";
-link.Publish("hello", new Hello { mod = "0.1.1", game = "1.4.6.2" });
+link.Publish("hello", new Hello { mod = "0.1.3", game = "1.4.6.2" });
 link.Publish("status", status);
-link.Publish("me", new Me { life = 80, lifeMax = 100, mana = 20, manaMax = 20, defense = 4, x = 2101.5, y = 301, buffs = { new Buff { id = 87, name = "Cozy Fire" }, new Buff { id = 20, name = "Poisoned", seconds = 7, bad = true } } });
+link.Publish("me", new Me { life = 80, lifeMax = 100, mana = 20, manaMax = 20, defense = 4, x = 2101.5, y = 301, buffs = { new Buff { id = 87, name = "Cozy Fire", bad = Rules.Harmful(87, true) }, new Buff { id = 20, name = "Poisoned", seconds = 7, bad = Rules.Harmful(20, true) } } });
 link.Publish("world", new World { name = "Test world", w = 4200, h = 1200, surface = 320, rock = 460, day = true, minutes = 500, watch = 1, home = new Place { x = 2100, y = 300 } });
 link.Publish("map", new MapState { size = Pieces.Size, columns = Pieces.Columns });
 link.Publish("bag", new Bag { free = 48, coins = 1234, slots = { new Slot { s = 0, id = 3507, n = "Copper Shortsword", c = 1, k = "weapon", fav = true }, new Slot { s = 1, id = 39, n = "Wooden Bow", c = 1, k = "weapon", ammo = new Ammo() } } });

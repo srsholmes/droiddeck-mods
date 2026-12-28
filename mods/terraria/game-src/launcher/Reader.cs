@@ -47,7 +47,7 @@ static class Reader
         {
             int id = p.buffType[i], time = p.buffTime[i];
             if (id <= 0 || time <= 0) continue;
-            me.buffs.Add(new Buff { id = id, name = Lang.GetBuffName(id), bad = Main.debuff[id], seconds = Main.buffNoTimeDisplay[id] ? null : (time + 59) / 60 });
+            me.buffs.Add(new Buff { id = id, name = Lang.GetBuffName(id), bad = Rules.Harmful(id, Main.debuff[id]), seconds = Main.buffNoTimeDisplay[id] ? null : (time + 59) / 60 });
         }
         if (p.showLastDeath) me.death = new Place { x = Tiles(p.lastDeathPostion.X), y = Tiles(p.lastDeathPostion.Y) };
         return me;
@@ -331,8 +331,11 @@ static class Reader
         return town;
     }
 
+    static readonly Fought fought = new();
+
     public static object Bosses()
     {
+        foreach (var n in Main.npc) if (n is { active: true }) fought.See(Main.worldID, n.type);
         var state = new Bosses { crimson = WorldGen.crimson };
         void Boss(string id, bool beaten, params int[] npcs)
         {
@@ -361,7 +364,8 @@ static class Reader
 
     static bool Met(int npc)
     {
+        if (fought.Has(Main.worldID, npc)) return true;
         if (!ContentSamples.NpcBestiaryCreditIdsByNpcNetIds.TryGetValue(npc, out var id)) return false;
-        return Main.BestiaryTracker.Sights.GetWasNearbyBefore(id) || Main.BestiaryTracker.Kills.GetKillCount(id) > 0;
+        return Main.BestiaryTracker.Kills.GetKillCount(id) > 0;
     }
 }

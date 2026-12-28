@@ -25,6 +25,15 @@ public static class Pieces
         return list.OrderBy(p => p.Far).Select(p => p.N).ToList();
     }
 
+    /// <summary>The first pass over a world: what is left of it, but every fourth turn the player's own piece again, so that digging shows meanwhile.</summary>
+    public static int First(List<int> todo, int turn, int own)
+    {
+        if (turn % 4 == 0) return own;
+        var n = todo[0];
+        todo.RemoveAt(0);
+        return n;
+    }
+
     /// <summary>Pieces that show on the panel around the player and are worth looking at often.</summary>
     public static List<int> Near(int width, int height, double x, double y, int around)
     {

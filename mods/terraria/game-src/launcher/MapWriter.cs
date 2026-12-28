@@ -17,7 +17,7 @@ sealed class MapWriter
     List<int> todo = new();
     string worldKey = "";
     int version = (int)(DateTime.UtcNow - new DateTime(2026, 1, 1)).TotalSeconds; // higher than in any earlier session
-    int near, far;
+    int first, near, far;
 
     public double SlowestMs { get; private set; }
     /// <summary>Quick while pieces are still missing, calm afterwards.</summary>
@@ -49,10 +49,7 @@ sealed class MapWriter
         }
         int n;
         if (todo.Count > 0)
-        {
-            n = todo[0];
-            todo.RemoveAt(0);
-        }
+            n = Pieces.First(todo, ++first, Pieces.Order(world.w, world.h, me.x, me.y)[0]);
         else if (++near % 5 == 0)
         {
             // Now and then a far one: the map also grows from potions, pylons and other means.

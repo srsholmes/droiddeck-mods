@@ -2,7 +2,7 @@
 
 Your explored map, always open on the bottom screen, with your bag, what you can craft here, and what to prepare for next.
 
-**Status: 0.1.0 ran on the Thor on 28 December 2026**, with a new character on a large world, at 57 to 59.5 fps. 0.1.2 has new code for the link and has only been checked on a Mac. Not tried yet: crafting with real materials, underground, bosses, multiplayer and long sessions.
+**Status: 0.1.0 ran on the Thor on 28 December 2026**, with a new character on a large world, at 57 to 59.5 fps. 0.1.3 has new code for the link, names a boss you fought and lost to, no longer marks helpful effects as harmful and keeps the map around you moving while a world is first drawn; it has only been checked on a Mac and has not run on the Thor. Not tried yet: crafting with real materials, underground, bosses, multiplayer and long sessions.
 
 ## What it shows
 
@@ -16,7 +16,7 @@ Your explored map, always open on the bottom screen, with your bag, what you can
 
 It only reads. Nothing in your world, bag or save changes, and it presses nothing for you. Suggested boss numbers and tips are our opinion.
 
-- **Spoilers**: bosses you have not met have no name and no picture. "Show what is ahead" in Setup changes that.
+- **Spoilers**: bosses you have not met have no name and no picture. One you fought and lost to is known until you close the game. "Show what is ahead" in Setup changes that.
 - **Clock**: as in the game, only with a watch. Setup can change that too.
 - **On a server**: only your own life, bag, crafting and explored map. No bosses, no townsfolk, no chests.
 

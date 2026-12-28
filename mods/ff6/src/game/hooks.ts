@@ -2,24 +2,18 @@ import { useEffect, useMemo, useState } from "react";
 import { useTopic } from "../companion.ts";
 import { readChests, readRoom, type RoomMap } from "../logic/room.ts";
 import { readTables, type Room, type Tables } from "../logic/tables.ts";
+import { keepTrying } from "./retry.ts";
 import { bundle, path, pictureUrl, toCanvas, useBundleList } from "./files.ts";
 
-/** "failed": tried and not possible; undefined: still loading. A late answer to an old question is thrown away. */
+/** "failed": tried and not possible so far; undefined: still loading. A late answer to an old question is thrown away. */
 export function useAsync<T>(key: string | undefined, load: () => Promise<T>): T | "failed" | undefined {
   const [state, setState] = useState<{ key: string; value: T | "failed" }>();
   useEffect(() => {
     if (key === undefined) return;
-    let current = true;
-    load().then(
-      (value) => current && setState({ key, value }),
-      (error: unknown) => {
-        console.warn(`[ff6] ${key}: ${error instanceof Error ? error.message : String(error)}`);
-        if (current) setState({ key, value: "failed" });
-      },
-    );
-    return () => {
-      current = false;
-    };
+    return keepTrying(load, (value, error) => {
+      if (error !== undefined) console.warn(`[ff6] ${key}: ${error instanceof Error ? error.message : String(error)}`);
+      setState({ key, value });
+    });
     // `load` belongs to `key`.
   }, [key]);
   return state?.key === key ? state?.value : undefined;
@@ -53,6 +47,9 @@ export interface LoadedRoom {
   placeChests?: number[];
 }
 
+/** The chests of each place, counted once per set of tables: every door leads back to the same few places. */
+const counted = new WeakMap<Tables, Map<number, number[]>>();
+
 /** The room's map and tiles from the player's files. */
 export function useRoom(room: Room | undefined, tables?: Tables): LoadedRoom | "failed" | undefined {
   const others = useMemo(
@@ -75,12 +72,18 @@ export function useRoom(room: Room | undefined, tables?: Tables): LoadedRoom | "
   });
   // Counting a whole town opens several files, so it comes after the room itself.
   const chests = useAsync(loaded && loaded !== "failed" && room ? `chests ${room.area}` : undefined, async () => {
+    const places = counted.get(tables!) ?? new Map<number, number[]>();
+    counted.set(tables!, places);
+    const known = places.get(room!.area);
+    if (known) return known;
     const flags = new Set<number>();
     for (const key of others) {
-      const b = await bundle(key).catch(() => undefined);
-      for (const p of b?.paths ?? []) if (p.endsWith("/entity_default.json")) for (const c of readChests(b!.text(p))) flags.add(c.flag);
+      // A file that can't be read fails the count: too few chests would read as "every chest here is open".
+      const b = await bundle(key);
+      for (const p of b.paths) if (p.endsWith("/entity_default.json")) for (const c of readChests(b.text(p))) flags.add(c.flag);
       await new Promise((r) => setTimeout(r));
     }
+    places.set(room!.area, [...flags]);
     return [...flags];
   });
   return useMemo(() => (!loaded || loaded === "failed" ? loaded : { ...loaded, placeChests: chests === "failed" ? undefined : chests }), [loaded, chests]);

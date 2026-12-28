@@ -17,12 +17,16 @@ export const art: ArtPlan = {
     [/^GUI\\Screens\\BoonIcons\\/, { max: 180, pad: true }],
     // Chaos and the Hammer keep their icons in folders of their own.
     [/^GUI\\Screens\\(Chaos|WeaponIcons)\\/, { max: 180, pad: true }],
+    // So do keepsakes and companions, Charon's goods and the weapon aspects.
+    [/^GUI\\Screens\\(ShopIcons|WeaponEnchantmentIcons)\\(?!\w+_small$)\w+$/, { max: 180, pad: true }],
+    [/^GUI\\Screens\\AwardMenu\\(Legendary\\)?(?!Equipped|Keepsake|Locked|Upgrade|keepsake_backing|missing|\w*[rR]ank_)\w+$/, { max: 180, pad: true }],
     [/^GUI\\Screens\\BoonIconFrames\\(common|rare|epic|heroic|legendary|duo)$/, { max: 222, pad: true }],
     [/^GUI\\Screens\\(BoonSlot1|MainMenuZagStatic)$/, { max: 1100 }],
     [/^GUI\\Screens\\BoonSelectSymbols\\[A-Z][a-z]+2$/, { max: 160, pad: true }],
     [/^GUI\\HUD\\PrimaryBoons\\SlotIcon_/, { max: 150 }],
     [/^GUI\\BiomeMap\\MapFill_/, { max: 1100 }],
     [/^GUI\\HUD\\HealthBar_1upZag$/, { max: 48 }],
+    [/^GUI\\HUD\\HealthBar_1upChaos$/, { max: 180, pad: true }],
     [/^GUI\\Icons\\Currency$/, { max: 68 }],
     [/^GUI\\Icons\\RoomReward\\(?!Elite)\w+$/, { max: 256 }],
     [

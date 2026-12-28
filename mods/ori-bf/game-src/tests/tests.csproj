@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the plugin's own reading code against a made-up game (Fake.cs), and the picture copier against made-up files. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0649;CS8632;CS0436</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs;Fake.cs;../core/*.cs;../plugin/GameReader.cs;../../../../game-link/csharp35/*.cs;../../../../game-link/csharp/Part.cs" />
+  </ItemGroup>
+</Project>

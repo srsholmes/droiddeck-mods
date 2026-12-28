@@ -78,11 +78,10 @@ test("a cache file that could not be fetched is fetched again when the helper ha
   onTestFinished(() => void vi.restoreAllMocks());
   const art = createArt();
   art.offer(["core"], (name) => name);
-  await vi.waitFor(() => expect(art.get().failed).toEqual(["core"]));
-  expect(art.get().tables).toBeUndefined();
+  await vi.waitFor(() => expect(art.shelf.failures()).toEqual(["core"]));
+  expect(art.tables()).toBeUndefined();
   art.offer(["core"], (name) => name);
-  expect(art.get().failed).toEqual([]);
-  await vi.waitFor(() => expect(art.get().tables?.monsters).toEqual(["Blob", "Imp"]));
+  await vi.waitFor(() => expect(art.tables()?.monsters).toEqual(["Blob", "Imp"]));
 });
 
 test("tiles of a monster", () => {

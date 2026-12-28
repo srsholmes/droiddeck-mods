@@ -1,10 +1,17 @@
+import { usePiece } from "@mods/art/react";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { createArt, type Picture } from "../art/store.ts";
 import { useGameFile, useTopic } from "../companion.ts";
 
 const art = createArt();
-export const useArt = () => useSyncExternalStore(art.subscribe, art.get);
-export const useTables = () => useSyncExternalStore(art.subscribe, () => art.get().tables);
+const { shelf } = art;
+export const useTables = () => useSyncExternalStore(shelf.subscribe, art.tables);
+/** How far the first load got. A few monsters have no picture that can be used: that is no failure of the whole. */
+export function useArtState(): "waiting" | "ok" | "failed" {
+  const failed = useSyncExternalStore(shelf.subscribe, shelf.failures);
+  const loaded = useSyncExternalStore(shelf.subscribe, art.loaded);
+  return failed.some((what) => !what.startsWith("monster:")) ? "failed" : loaded ? "ok" : "waiting";
+}
 
 /** Hands the finished cache files to the loader and the game's windows to the style sheet. Render once. */
 export function ArtLoader() {
@@ -25,12 +32,7 @@ export function ArtLoader() {
 }
 
 /** One of the game's pictures, once there is one. */
-export function usePicture(name: string | undefined): Picture | undefined {
-  useEffect(() => {
-    if (name) art.want(name);
-  }, [name]);
-  return useSyncExternalStore(art.subscribe, () => (name ? art.get().pictures.get(name) : undefined));
-}
+export const usePicture = (name: string | undefined): Picture | undefined => usePiece(shelf, name);
 
 /** Pixel art at a whole number of screen pixels a pixel, as large as the box allows (CSS px), so it stays crisp. */
 export function Pixels({ name, max, className = "" }: { name: string; max: readonly [w: number, h: number]; className?: string }) {

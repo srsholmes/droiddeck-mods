@@ -1,5 +1,5 @@
 import type { TopicData } from "@mods/kit";
-import { useArt, Window } from "../parts/art.tsx";
+import { useArtState, Window } from "../parts/art.tsx";
 import { Painting } from "../parts/painting.tsx";
 import { change, useSettings } from "../parts/settings.ts";
 import type { protocol } from "../protocol.ts";
@@ -16,11 +16,10 @@ const STEPS = [
 const MARK = { waiting: ["…", "Not yet", "text-muted"], ok: ["✓", "Works", "text-[rgb(var(--green))]"], failed: ["!", "Failed", "text-danger"] } as const;
 
 /** How far the reading got, in the order it happens, and the two settings. The same lines are in CTDS/CTDS.log. */
-export function LinkScreen({ steps, art, hello }: { steps: Data<"steps">; art: Data<"art">; hello: Data<"hello"> }) {
-  const { failed, loaded } = useArt();
+export function SetupScreen({ steps, art, hello }: { steps: Data<"steps">; art: Data<"art">; hello: Data<"hello"> }) {
+  const loading = useArtState();
   const settings = useSettings();
-  /* a few monsters have no picture of their own */
-  const pictures = failed.some((what) => !what.startsWith("monster:")) || art?.state === "failed" ? "failed" : loaded ? "ok" : "waiting";
+  const pictures = art?.state === "failed" ? "failed" : loading;
   const rows = [...STEPS.map(([key, words]) => [words, steps?.[key] ?? "waiting"] as const), ["Names and pictures", pictures] as const];
   return (
     <main className="absolute inset-0 flex flex-col gap-2 p-3">

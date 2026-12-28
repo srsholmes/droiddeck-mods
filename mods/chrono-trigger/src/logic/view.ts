@@ -1,5 +1,5 @@
 /** Which tab is open. A fight opens Battle; when it is over the tab from before comes back, unless one was tapped. */
-export type Tab = "battle" | "journey" | "party" | "link";
+export type Tab = "battle" | "journey" | "party" | "setup";
 export interface View {
   tab: Tab;
   /** Where to go back to after the fight. */

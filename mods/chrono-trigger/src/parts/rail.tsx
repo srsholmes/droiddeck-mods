@@ -12,7 +12,7 @@ const TABS: { key: Tab; label: string; icon?: string }[] = [
     label: "Party",
     icon: "M13 3a4 4 0 110 8 4 4 0 010-8zM5 7a3 3 0 110 6 3 3 0 010-6zM21 7a3 3 0 110 6 3 3 0 010-6zM7 23c0-7 2-11 6-11s6 4 6 11zM1 23c0-5 1-8 4-8l2 1c-1 2-2 4-2 7zM25 23c0-5-1-8-4-8l-2 1c1 2 2 4 2 7z",
   },
-  { key: "link", label: "Link" },
+  { key: "setup", label: "Setup" },
 ];
 
 /** Down the right side; along the bottom when the screen is upright. The open one is lit and green, as in the game. */

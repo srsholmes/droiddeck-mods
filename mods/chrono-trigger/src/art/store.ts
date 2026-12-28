@@ -1,3 +1,4 @@
+import { createShelf } from "@mods/art";
 import { frontFrame, readFrames, TILE } from "./cel.ts";
 import { readPack, type Pack } from "./pack.ts";
 import { readTables, type TableFile, type Tables } from "./tables.ts";
@@ -12,15 +13,6 @@ export interface Picture {
   height: number;
   image: HTMLImageElement;
 }
-export interface ArtState {
-  /** "face:0", "element:3", "figure:2", "painting:night", "monster:126", "dial", "window" ... */
-  pictures: ReadonlyMap<string, Picture>;
-  tables?: Tables;
-  /** Files that could not be used. */
-  failed: readonly string[];
-  loaded: boolean;
-}
-
 const TABLES: TableFile[] = [
   "monster",
   "item",
@@ -41,21 +33,10 @@ const MONSTERS_A_FILE = 64; // SHARE in game-src/arc.c
 const breathe = () => new Promise((r) => setTimeout(r));
 
 export function createArt() {
-  let state: ArtState = { pictures: new Map(), failed: [], loaded: false };
+  let tables: Tables | undefined;
   let ready: readonly string[] = [];
   let address = (name: string) => name;
-  const listeners = new Set<() => void>();
   const packs = new Map<string, Promise<Pack>>();
-  const wanted = new Set<string>();
-  const asked = new Set<string>();
-  /* one thing at a time, so the page stays quick */
-  let queue = Promise.resolve();
-
-  const set = (next: Partial<ArtState>) => {
-    state = { ...state, ...next };
-    for (const fn of listeners) fn();
-  };
-  const show = (name: string, picture: Picture) => set({ pictures: new Map(state.pictures).set(name, picture) });
 
   function pack(name: string): Promise<Pack> {
     let p = packs.get(name);
@@ -72,79 +53,74 @@ export function createArt() {
     }
     return p;
   }
-  function later(what: string, work: () => Promise<void>) {
-    queue = queue.then(work).catch((e: unknown) => {
-      console.warn(`[art] ${what}: ${String(e)}`);
-      set({ failed: [...state.failed, what] });
-    });
-  }
   const piece = async (file: string, key: string) => {
     const get = (await pack(file)).get(key);
     if (!get) throw new Error(`no ${key}`);
     return get();
   };
-  const picture = async (file: string, key: string) => createImageBitmap(new Blob([(await piece(file, key)) as Uint8Array<ArrayBuffer>]));
+  const bitmap = async (file: string, key: string) => createImageBitmap(new Blob([(await piece(file, key)) as Uint8Array<ArrayBuffer>]));
 
+  /** The tables, and the small pictures every screen uses. */
   async function core() {
     const files = {} as Record<TableFile, Uint8Array>;
     for (const key of TABLES) files[key] = await piece("core", key);
-    set({ tables: readTables(files) });
+    tables = readTables(files);
     await breathe();
-    const windows = await picture("core", "window");
-    show("window", await crop(windows, 200, 136, 297, 166));
-    show("chosen", await crop(windows, 200, 440, 276, 70));
-    const faces = await picture("core", "face");
-    for (let i = 0; i < 7; i++) show(`face:${i}`, await crop(faces, (i & 3) * 96, (i >> 2) * 88, 96, 88));
-    const icons = await picture("core", "element");
-    for (const [i, x] of [96, 64, 32, 0].entries()) show(`element:${i}`, await crop(icons, x, 32, 32, 32));
+    const windows = await bitmap("core", "window");
+    shelf.put("window", await crop(windows, 200, 136, 297, 166));
+    shelf.put("chosen", await crop(windows, 200, 440, 276, 70));
+    const faces = await bitmap("core", "face");
+    for (let i = 0; i < 7; i++) shelf.put(`face:${i}`, await crop(faces, (i & 3) * 96, (i >> 2) * 88, 96, 88));
+    const icons = await bitmap("core", "element");
+    for (const [i, x] of [96, 64, 32, 0].entries()) shelf.put(`element:${i}`, await crop(icons, x, 32, 32, 32));
     await breathe();
-    show("dial", await dial(await picture("core", "clock")));
-    const pendulum = await picture("core", "pendulum");
-    show("pendulum", await crop(pendulum, 0, 0, pendulum.width, pendulum.height));
-    set({ loaded: true });
+    shelf.put("dial", await dial(await bitmap("core", "clock")));
+    const pendulum = await bitmap("core", "pendulum");
+    shelf.put("pendulum", await crop(pendulum, 0, 0, pendulum.width, pendulum.height));
+    loaded = true;
   }
+  let loaded = false;
 
-  const MAKE: Record<string, { file: (id: string) => string; make: (id: string) => Promise<Picture> }> = {
-    figure: { file: () => "figures", make: async (id) => trim(await picture("figures", id)) },
-    painting: { file: () => "paintings", make: async (id) => crop(await picture("paintings", id), 104, 45, 750, 550, "image/jpeg") },
+  /** Pictures that are made only when a screen needs them, by kind; the others come with core. */
+  const MAKE: Record<string, { file: (id: string) => string; make: (id: string) => Promise<Picture | undefined> }> = {
+    core: { file: () => "core", make: async () => void (await core()) },
+    figure: { file: () => "figures", make: async (id) => trim(await bitmap("figures", id)) },
+    painting: { file: () => "paintings", make: async (id) => crop(await bitmap("paintings", id), 104, 45, 750, 550, "image/jpeg") },
     monster: {
       file: (id) => `monsters${Math.floor(Number(id) / MONSTERS_A_FILE)}`,
       async make(id) {
         const file = `monsters${Math.floor(Number(id) / MONSTERS_A_FILE)}`;
-        return monster(Number(id), await picture(file, `p${id}`), await piece(file, `c${id}`));
+        if (!(await pack(file)).has(`p${id}`)) return undefined; // the game has none for a few of them
+        return monster(Number(id), await bitmap(file, `p${id}`), await piece(file, `c${id}`));
       },
     },
   };
-  function start(name: string) {
-    const [kind, id] = name.split(":") as [string, string];
-    const how = MAKE[kind];
-    if (!how || asked.has(name) || !ready.includes(how.file(id))) return;
-    asked.add(name);
-    later(name, async () => show(name, await how.make(id)));
-  }
+  const how = (name: string) => {
+    const [kind, id = ""] = name.split(":") as [string, string?];
+    return { kind: MAKE[kind], id };
+  };
+  /** "face:0", "element:3", "figure:2", "painting:night", "monster:126", "dial", "window" ..., and "core" for the first load. */
+  const shelf = createShelf<Picture>({
+    ready(name) {
+      const { kind, id } = how(name);
+      return kind !== undefined && ready.includes(kind.file(id));
+    },
+    async make(name) {
+      const { kind, id } = how(name);
+      return kind?.make(id);
+    },
+  });
 
   return {
-    get: () => state,
-    subscribe(fn: () => void) {
-      listeners.add(fn);
-      return () => void listeners.delete(fn);
-    },
-    /** The files that may be read now. */
+    shelf,
+    tables: () => tables,
+    /** Everything of the first load is there. */
+    loaded: () => loaded,
+    /** The files that may be read now. What failed gets another go whenever the helper has news. */
     offer(files: readonly string[], addressOf: (name: string) => string) {
       [ready, address] = [files, addressOf];
-      /* what failed gets another go whenever the helper has news */
-      state.failed.forEach((what) => asked.delete(what));
-      if (state.failed.length) set({ failed: [] });
-      if (files.includes("core") && !asked.has("core")) {
-        asked.add("core");
-        later("core", core);
-      }
-      wanted.forEach(start);
-    },
-    /** Asks for a picture that is made only when a screen needs it. */
-    want(name: string) {
-      wanted.add(name);
-      start(name);
+      shelf.want("core");
+      shelf.again();
     },
   };
 }

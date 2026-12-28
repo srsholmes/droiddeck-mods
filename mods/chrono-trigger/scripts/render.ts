@@ -23,8 +23,8 @@ const TAPS = [
   ["long-names-two-heroes", "party-two-long-names", "nav button:nth-child(3)"],
   ["names-missing-art-failed", "party-no-art", "nav button:nth-child(3)"],
   ["place-chests-left", "place-where-next", "main button"],
-  ["place-chests-left", "link", "nav button:nth-child(4)"],
-  ["stopped", "link-stopped", "nav button:nth-child(4)"],
+  ["place-chests-left", "setup", "nav button:nth-child(4)"],
+  ["stopped", "setup-stopped", "nav button:nth-child(4)"],
   ["place-chests-left", "no-battle", "nav button:nth-child(1)"],
   ["battle-two-halves", "battle-second-half", ".foe:nth-child(1)"],
 ] as const;

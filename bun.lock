@@ -14,6 +14,7 @@
     "mods/chrono-trigger": {
       "name": "@mods/chrono-trigger",
       "dependencies": {
+        "@mods/art": "workspace:*",
         "@mods/kit": "workspace:*",
         "@mods/ui": "workspace:*",
         "react": "^19.0.0",

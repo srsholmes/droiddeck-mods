@@ -26,8 +26,6 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 | `mods/ori-wotw` | Ori and the Will of the Wisps | the painted map always open, what is left nearby, buttons, shards, quests | 0.1.0 yes, 58 fps |
 <!-- prettier-ignore-end -->
 
-Each has `docs/device-test.md` with how to install, check and undo it.
-
 ## Working here
 
 **Stack:** Bun workspaces, TypeScript, React 19, Tailwind 3, vitest. (Tailwind 4 needs Chromium 111 or newer; DroidDeck pages must run on 109.)

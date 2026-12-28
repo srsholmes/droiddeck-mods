@@ -5,5 +5,5 @@
 {"t":"boss","v":1,"session":"fixture","seq":5,"list":[]}
 {"t":"run","v":1,"session":"fixture","seq":6,"active":true,"hp":20,"maxHp":120,"call":0.4,"lives":2,"maxLives":3,"gold":412,"biome":"Elysium","biomeName":"Elysium","depth":28,"room":"C_Combat05","weapon":"FistWeapon","weaponName":"Twin Fists of Malphon","aspect":"FistBaseUpgradeTrait","aspectName":"Aspect of Zagreus","traits":[{"id":"AresSecondaryTrait","rarity":"Epic","slot":"Secondary","level":2},{"id":"AthenaRushTrait","rarity":"Rare","slot":"Rush"}],"gods":["Ares","Athena"],"rerolls":1}
 {"tap":"Setup"}
-{"tap":"Hints: off"}
+{"tap":"Hints: on"}
 {"tap":"Setup"}

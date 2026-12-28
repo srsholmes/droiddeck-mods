@@ -3,7 +3,7 @@
 {"t":"gods","v":1,"session":"fixture","seq":3,"gods":{"Aphrodite":{"name":"Aphrodite","met":true},"Ares":{"name":"Ares","met":true},"Artemis":{"name":"Artemis","met":true},"Athena":{"name":"Athena","met":true},"Chaos":{"name":"Chaos","met":true},"Demeter":{"name":"Demeter","met":false},"Dionysus":{"name":"Dionysus","met":true},"Hermes":{"name":"Hermes","met":true},"Poseidon":{"name":"Poseidon","met":true},"Zeus":{"name":"Zeus","met":true}}}
 {"t":"context","v":1,"session":"fixture","seq":4,"where":"run"}
 {"t":"doors","v":1,"session":"fixture","seq":5,"exits":[{"id":9,"kind":"boss","elite":true}]}
-{"t":"run","v":1,"session":"fixture","seq":6,"active":true,"hp":75,"maxHp":120,"call":0.4,"lives":2,"maxLives":3,"gold":412,"biome":"Styx","biomeName":"Temple of Styx","depth":28,"room":"D_Combat01","nextBoss":"Hades","weapon":"FistWeapon","weaponName":"Twin Fists of Malphon","aspect":"FistBaseUpgradeTrait","aspectName":"Aspect of Zagreus","traits":[{"id":"AresSecondaryTrait","rarity":"Epic","slot":"Secondary","level":2},{"id":"AthenaRushTrait","rarity":"Rare","slot":"Rush"}],"gods":["Ares","Athena"],"rerolls":1}
+{"t":"run","v":1,"session":"fixture","seq":6,"active":true,"hp":75,"maxHp":120,"call":0.4,"lives":2,"maxLives":3,"gold":412,"biome":"Asphodel","biomeName":"Asphodel","depth":28,"room":"B_PreBoss01","weapon":"FistWeapon","weaponName":"Twin Fists of Malphon","aspect":"FistBaseUpgradeTrait","aspectName":"Aspect of Zagreus","traits":[{"id":"AresSecondaryTrait","rarity":"Epic","slot":"Secondary","level":2},{"id":"AthenaRushTrait","rarity":"Rare","slot":"Rush"}],"gods":["Ares","Athena"],"rerolls":1}
 {"tap":"Setup"}
-{"tap":"Hints: off"}
+{"tap":"Hints: on"}
 {"tap":"Setup"}

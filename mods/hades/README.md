@@ -1,6 +1,6 @@
 # Hades
 
-Your boons, health, doors and offers on the bottom screen while you play. With hints on, also which door, which boon, what you are building towards and what the boss does. It only reads the game.
+Your boons, health, doors and offers on the bottom screen while you play. It also says which door, which boon, what you are building towards and what the boss does; a switch turns these hints off. It only reads the game.
 
 **Status: 0.1.6 ran on the Thor on 28 December 2026, a short run.** It connected, and the title screen, House, run, boon list, doors, a hammer offer and pause matched the game with **Hints** off, at 60 fps. Hints on brought the advice back at once, and the choice was still there after a restart. Turning the old version off first left all 107 checked game files as they were. Not seen there yet: a god's boon offer with hints off, a boss fight, the way on after a boss, and that a beaten boss is no longer named as the next one. Boss tips have not been checked there either.
 
@@ -18,11 +18,11 @@ Taken with **Hints** on.
 - **Run:** weapon, your five slots, health, Call, Death Defiances and Obols.
 - **Doors:** the reward on each open door, as the game shows it.
 - **Offer:** the three choices in the game's order, with rarity, slot and what one would replace.
-- **Boons:** everything you hold, with rarity and level. Also shown when you pause.
+- **Boons**, in place of Build with hints off: everything you hold, with rarity and level. Also shown when you pause.
 - **Boss:** during the fight, the name and health bar, with your own state below.
 - **Setup:** how far the connection got, and the switch for hints.
 
-**Hints** are off until you turn them on in Setup. They add:
+**Hints** are on. Turn them off in Setup to see only what the game itself shows. They add:
 
 - **Doors:** what each open door can do for your build.
 - **Offer:** a reason for each choice, and a best pick when there is one.

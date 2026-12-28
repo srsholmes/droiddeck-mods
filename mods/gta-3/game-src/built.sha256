@@ -8,8 +8,8 @@ c0636192cd1d610fca07f18542e62ede9d1c26024c6e16b01df25a1c320dc528  game-link/nati
 ec045c4947c9f07dc2862b0a75e97018306b79e5415f285c565729bde539fb05  game-link/native/topics.c
 264c7426f82680b35c6a14404ca5eff8a6dbca440d22d7e48eaf48aedbc3d9ac  packages/gta-de/native/assets.c
 b223ccc1c7eace918e400014816d9c1c67641352d55afdcf967e639b91656623  packages/gta-de/native/find.c
-5f1645d4b81ad7449522230860f035fc3967fd2425458babedbf086d4a40f615  packages/gta-de/native/gta_de.h
-883555fa45c12173100673cc1ef322b59e6e04958601f1f4e74a5ca17758b547  packages/gta-de/native/reader.c
+55cf8def7262787ba77fc4858b4f16a9fc1aece3620117bf29f0af6a3801cf8a  packages/gta-de/native/gta_de.h
+0c5b375184fde2f9eb9376eb316c5a457136768896746c2475eb7a9dc10f4e19  packages/gta-de/native/reader.c
 c313eae06ac5ae71b6facdc5bebe7110e88e7e6b4b74c5d84aa9cc776bdd4f10  packages/gta-de/native/unpack.c
 1aa654db1ffff27f1b0f09bd3555ccdcbcea55ea4dacc4662806d2f40f1c7a0b  mods/gta-3/game-src/game.c
-d6be26b0b4a13301bafc5ca0c653959e2588a9e9da9a751351ca5ae6146bb7d7  mods/gta-3/game/GTA3DS/GTA3DS.exe
+586cfa86ebdf1df3a8625390ad03c4cd4cf25213b57b86b025dc0fbc0dd8657f  mods/gta-3/game/GTA3DS/GTA3DS.exe

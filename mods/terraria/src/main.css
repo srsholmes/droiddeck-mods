@@ -1,6 +1,171 @@
 @import "@mods/ui/base.css";
 
-/* The game's look: colours as "r g b", and bundled fonts. */
+@font-face {
+  font-family: "Grandstander";
+  src: url("./fonts/Grandstander.ttf");
+  font-weight: 100 900;
+}
+
+/* The game's inventory blue on its biome paintings; gold for what is chosen. */
 :root {
-  --accent: 226 168 74;
+  --ground: 13 14 32;
+  --panel: 50 58 138;
+  --ink: 255 255 255;
+  --muted: 198 208 242;
+  --accent: 255 214 92;
+  --danger: 176 40 48;
+  --edge: 112 134 224;
+  --font-display: "Grandstander", system-ui, sans-serif;
+  --font-body: "Grandstander", system-ui, sans-serif;
+}
+
+body {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.15;
+  /* The game writes white letters with a dark rim. */
+  text-shadow:
+    -1px 0 #0b0c1e,
+    1px 0 #0b0c1e,
+    0 -1px #0b0c1e,
+    0 1px #0b0c1e,
+    0 2px 2px rgb(5 6 18 / 0.8);
+}
+h1,
+h2,
+h3 {
+  font-weight: 800;
+}
+
+/* Only the rim of a panel: what lies behind stays visible. */
+.rim {
+  border-radius: 7px;
+  box-shadow:
+    0 0 0 2px #0b0c1e,
+    inset 0 0 0 3px rgb(var(--edge) / 0.9),
+    inset 0 0 0 4.5px #0b0c1e,
+    0 4px 10px rgb(4 5 20 / 0.55);
+}
+
+/* A panel as the game draws them: dark rim, light line inside, see-through blue. */
+.panel {
+  border-radius: 7px;
+  background: linear-gradient(rgb(70 82 182 / 0.86), rgb(41 47 120 / 0.88));
+  box-shadow:
+    0 0 0 2px #0b0c1e,
+    inset 0 0 0 2px rgb(var(--edge) / 0.75),
+    inset 0 3px 0 2px rgb(255 255 255 / 0.12),
+    inset 0 -4px 6px 1px rgb(8 10 40 / 0.35),
+    0 4px 10px rgb(4 5 20 / 0.55);
+}
+.panel.gold {
+  background: linear-gradient(rgb(206 146 42 / 0.96), rgb(134 80 20 / 0.96));
+  box-shadow:
+    0 0 0 2px #0b0c1e,
+    inset 0 0 0 2px rgb(255 224 130 / 0.9),
+    inset 0 3px 0 2px rgb(255 255 255 / 0.2),
+    inset 0 -4px 6px 1px rgb(70 30 0 / 0.4),
+    0 0 14px rgb(255 190 70 / 0.35);
+}
+.panel.red {
+  background: linear-gradient(rgb(178 50 54 / 0.92), rgb(104 22 34 / 0.92));
+  box-shadow:
+    0 0 0 2px #0b0c1e,
+    inset 0 0 0 2px rgb(255 150 140 / 0.75),
+    inset 0 3px 0 2px rgb(255 255 255 / 0.12),
+    inset 0 -4px 6px 1px rgb(40 0 8 / 0.4),
+    0 4px 10px rgb(4 5 20 / 0.55);
+}
+.panel.green {
+  background: linear-gradient(rgb(66 150 74 / 0.94), rgb(26 88 50 / 0.94));
+  box-shadow:
+    0 0 0 2px #0b0c1e,
+    inset 0 0 0 2px rgb(160 235 150 / 0.75),
+    inset 0 3px 0 2px rgb(255 255 255 / 0.18),
+    inset 0 -4px 6px 1px rgb(0 30 10 / 0.4),
+    0 4px 10px rgb(4 5 20 / 0.55);
+}
+
+/* Lists fade out where they go on. */
+.list {
+  overflow-y: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 6px, #000 calc(100% - 20px), transparent);
+}
+.list::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes beat {
+  50% {
+    transform: scale(1.18);
+    filter: drop-shadow(0 0 6px rgb(255 70 70));
+  }
+}
+.beat {
+  animation: beat 0.9s ease-in-out infinite;
+}
+@keyframes ring {
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+.ring {
+  animation: ring 1.8s ease-out infinite;
+}
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  40% {
+    opacity: 0.6;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+.torch {
+  animation: flicker 2.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .beat,
+  .ring,
+  .torch {
+    animation: none;
+  }
+}
+
+/* An inventory slot. */
+.slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: linear-gradient(rgb(76 88 190 / 0.82), rgb(48 54 140 / 0.82));
+  box-shadow:
+    0 0 0 1.5px #0b0c1e,
+    inset 0 0 0 1.5px rgb(var(--edge) / 0.55),
+    inset 0 -3px 5px rgb(8 10 40 / 0.4);
+}
+.slot.empty {
+  background: rgb(30 34 88 / 0.55);
+}
+.slot.fav {
+  box-shadow:
+    0 0 0 1.5px #0b0c1e,
+    inset 0 0 0 2px rgb(160 190 255 / 0.95),
+    inset 0 -3px 5px rgb(8 10 40 / 0.4);
+}
+.slot.held {
+  background: linear-gradient(#f0bd4c, #b0701e);
+  box-shadow:
+    0 0 0 1.5px #0b0c1e,
+    inset 0 0 0 2px #ffe9a0,
+    0 0 12px rgb(255 200 90 / 0.5);
+}
+.slot.lit {
+  outline: 2.5px solid #fff;
+  outline-offset: 1px;
 }

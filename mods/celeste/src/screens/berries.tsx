@@ -1,5 +1,7 @@
 import { Pic } from "../parts/pics.tsx";
-import { count, sections, type Berry } from "../logic/berries.ts";
+import { useTopic } from "../companion.ts";
+import { count, mine, sections, totalKnown, type Berry } from "../logic/berries.ts";
+import { HintsOff } from "../parts/hints-off.tsx";
 import { Paper } from "../parts/paper.tsx";
 import type { Chapter, Found } from "../protocol.ts";
 import { Ribbon } from "../parts/ribbon.tsx";
@@ -19,7 +21,8 @@ export function BerriesScreen({
   seen: ReadonlySet<string>;
   onShow: (berry: Berry) => void;
 }) {
-  const { whole } = useSettings();
+  const { hints, whole } = useSettings();
+  const journal = useTopic("journal");
   const list = sections(chapter, found, seen, whole);
   const total = count(chapter, found);
   const missing = found && total.found < total.total;
@@ -30,17 +33,19 @@ export function BerriesScreen({
           <Ribbon chapter={chapter} />
         </div>
         <div className="flex shrink-0 min-[460px]:gap-1">
-          {chapter.hasCassette && <Prize name="collectables/cassette" shape="tape" got={found?.cassette} label="Cassette" />}
-          {chapter.hasHeart && (
+          {chapter.hasCassette && (hints || found?.cassette) && <Prize name="collectables/cassette" shape="tape" got={found?.cassette} label="Cassette" />}
+          {chapter.hasHeart && (hints || found?.heart) && (
             <Prize name={`collectables/heartgem/${chapter.side}/spin00`} shape="heart" got={found?.heart} label={HEARTS[chapter.side] ?? "Heart"} />
           )}
-          {chapter.golden !== undefined && (
+          {chapter.golden !== undefined && (hints || found?.berries.includes(chapter.golden)) && (
             <Prize name="collectables/goldberry" shape="berry" got={found?.berries.includes(chapter.golden)} label="Golden berry" />
           )}
         </div>
       </div>
       <Paper className="flex min-h-0 flex-1 flex-col px-5 pb-1.5 pt-2">
-        {list.length === 0 ? (
+        {!hints ? (
+          <Mine list={found && mine(chapter, found, seen)} found={total.found} total={totalKnown(journal, chapter) ? total.total : undefined} />
+        ) : list.length === 0 ? (
           <div className="grid flex-1 content-center justify-items-center gap-3 text-center">
             <Pic name={chapter.emblem} size={110} />
             <p className="max-w-[340px] text-[20px] text-paper-muted">No strawberries grow here. Enjoy the climb.</p>
@@ -90,6 +95,37 @@ export function BerriesScreen({
         )}
       </Paper>
     </div>
+  );
+}
+
+/** Without hints: the berries you have, section by section, and no word about those you miss. */
+function Mine({ list, found, total }: { list: ReturnType<typeof mine> | undefined; found: number; total: number | undefined }) {
+  return (
+    <>
+      <div className="list -mx-2 min-h-0 flex-1 px-2">
+        {list?.map((s, i) => (
+          <section key={i} className="border-b-2 border-dotted border-paper-ink/20 py-1 last:border-0">
+            <h2 className="flex items-baseline justify-between font-display text-[19px]">
+              {s.name}
+              <span className="text-[18px]">{s.berries.length}</span>
+            </h2>
+            <div className="-ml-1.5 flex flex-wrap">
+              {s.berries.map((berry) => (
+                <span key={berry.id} role="img" aria-label="Berry: found" className="grid h-[44px] w-[44px] place-items-center">
+                  <Pic name="collectables/strawberry" size={40}>
+                    <Shape name="berry" size={30} className="text-berry" />
+                  </Pic>
+                </span>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+      <div className="flex shrink-0 items-center justify-between gap-3">
+        <p className="text-[17px]">{list ? `${found}${total === undefined ? "" : ` of ${total}`} found` : "Waiting for your save"}</p>
+        <HintsOff />
+      </div>
+    </>
   );
 }
 

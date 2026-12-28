@@ -23,8 +23,18 @@ export function SetupScreen() {
     <div className="h-full p-2 pb-[62px]">
       <Paper className="h-full px-5 py-3">
         <div className="list h-full">
-          <Switch label="Show the whole map" text="Also rooms you have not seen, and the names ahead" on={settings.whole} set={(whole) => change({ whole })} />
-          <Switch label="Offer tips" text="A quiet button after 12 deaths in one room" on={settings.tips} set={(tips) => change({ tips })} />
+          <Switch label="Hints" text="Counts the berries you miss and shows their rooms" on={settings.hints} set={(hints) => change({ hints })} />
+          {settings.hints && (
+            <>
+              <Switch
+                label="Show the whole map"
+                text="Also rooms you have not seen, and the names ahead"
+                on={settings.whole}
+                set={(whole) => change({ whole })}
+              />
+              <Switch label="Offer tips" text="A quiet button after 12 deaths in one room" on={settings.tips} set={(tips) => change({ tips })} />
+            </>
+          )}
           <h2 className="mt-3 font-display text-[19px]">Setup</h2>
           <dl className="mt-1 grid grid-cols-[150px_1fr] gap-x-3 gap-y-0.5 text-[16px]">
             <Row name="Game version" value={hello?.game ?? "unknown"} />

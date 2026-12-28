@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Pic } from "../parts/pics.tsx";
 import { useTopic } from "../companion.ts";
-import { count, type Berry } from "../logic/berries.ts";
+import { count, totalKnown, type Berry } from "../logic/berries.ts";
 import { tipFor } from "../logic/tip.ts";
 import { MapView } from "../parts/map-view.tsx";
 import type { Chapter, Found, Now } from "../protocol.ts";
@@ -22,15 +22,19 @@ export function MapScreen(props: {
 }) {
   const { chapter, found, now, seen, lost, pin, onUnpin, calm } = props;
   const room = useTopic("room");
+  const journal = useTopic("journal");
   const settings = useSettings();
   const [far, setFar] = useState(false);
   const [open, setOpen] = useState<string>(); // the room whose tip is open
-  const tip = settings.tips && now ? tipFor(room, now.room, now.roomDeaths) : undefined;
+  const tip = settings.hints && settings.tips && now ? tipFor(room, now.room, now.roomDeaths) : undefined;
   const showing = tip && open === now?.room;
   const berries = count(chapter, found);
+  // Without hints not even that there are none here, except on a B-side or C-side: the game says those have none.
+  const total = settings.hints || totalKnown(journal, chapter) ? berries.total : undefined;
+  const counts = settings.hints ? berries.total > 0 : chapter.side === 0;
   return (
     <>
-      <MapView chapter={chapter} now={now} seen={seen} whole={settings.whole} far={far && !pin} pin={pin} dim={calm && !far} />
+      <MapView chapter={chapter} now={now} seen={seen} whole={settings.hints && settings.whole} far={far && !pin} pin={pin} dim={calm && !far} />
       <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <Ribbon chapter={chapter} quiet={calm} />
@@ -91,12 +95,17 @@ export function MapScreen(props: {
                     </Pic>
                   </span>
                 )}
-                {berries.total > 0 && (
-                  <span role="img" aria-label={`${berries.found} of ${berries.total} strawberries`} className="flex items-center gap-1.5">
+                {counts && (
+                  <span
+                    role="img"
+                    aria-label={`${berries.found}${total === undefined ? "" : ` of ${total}`} strawberries`}
+                    className="flex items-center gap-1.5"
+                  >
                     <Pic name="collectables/strawberry" size={32}>
                       <Shape name="berry" size={24} className="text-berry" />
                     </Pic>
-                    {found ? berries.found : "?"}/{berries.total}
+                    {found ? berries.found : "?"}
+                    {total !== undefined && `/${total}`}
                   </span>
                 )}
               </span>

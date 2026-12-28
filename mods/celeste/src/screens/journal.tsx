@@ -2,13 +2,20 @@ import { Pic } from "../parts/pics.tsx";
 import { useTopic } from "../companion.ts";
 import { complete, rows, type Row } from "../logic/journal.ts";
 import { Note, Paper } from "../parts/paper.tsx";
+import { useSettings } from "../settings.ts";
 import { Shape } from "../parts/shapes.tsx";
 
 const HEARTS = ["text-[#2f7fe0]", "text-berry", "text-gold"]; // A, B and C-side, as the game colours them
 
-/** The save at a glance. What is not found is an outline; what is not unlocked is not mentioned. */
+/**
+ * As in the game's own journal, a cassette and the hearts of opened sides have a place there from the start. The total of
+ * berries it tells only once the A-side is finished; before that it is a hint, and so is that nothing is left.
+ *
+ * The save at a glance. What is not found is an outline; what is not unlocked is not mentioned.
+ */
 export function JournalScreen({ current }: { current: number | undefined }) {
   const journal = useTopic("journal");
+  const { hints } = useSettings();
   if (useTopic("status")?.parts.journal === "off")
     return (
       <Note title="The journal is switched off">
@@ -33,7 +40,7 @@ export function JournalScreen({ current }: { current: number | undefined }) {
       <Paper className="min-h-0 flex-1 px-4 py-2">
         <ul className="list h-full">
           {rows(journal).map((row) => (
-            <Line key={row.id} row={row} sides={journal.sides} here={row.id === current} />
+            <Line key={row.id} row={row} sides={journal.sides} hints={hints} here={row.id === current} />
           ))}
         </ul>
       </Paper>
@@ -41,7 +48,7 @@ export function JournalScreen({ current }: { current: number | undefined }) {
   );
 }
 
-function Line({ row, sides, here }: { row: Row; sides: number; here: boolean }) {
+function Line({ row, sides, hints, here }: { row: Row; sides: number; hints: boolean; here: boolean }) {
   if (row.name === undefined)
     return (
       <li className="flex h-[52px] items-center gap-3 text-paper-muted">
@@ -51,6 +58,7 @@ function Line({ row, sides, here }: { row: Row; sides: number; here: boolean }) 
         Not reached yet
       </li>
     );
+  const told = hints || row.done[0] === true;
   const opened = Math.min(sides, row.hearts.length);
   return (
     <li
@@ -60,7 +68,7 @@ function Line({ row, sides, here }: { row: Row; sides: number; here: boolean }) 
         <Pic name={row.emblem ?? ""} size={46}>
           <Shape name="peak" size={28} />
         </Pic>
-        {complete(row, sides) && (
+        {told && complete(row, sides) && (
           <span
             role="img"
             aria-label="all found"
@@ -71,12 +79,13 @@ function Line({ row, sides, here }: { row: Row; sides: number; here: boolean }) 
         )}
       </span>
       <span className="min-w-0 flex-1 font-display text-[18px] leading-[1.05] min-[460px]:text-[19px]">{row.name}</span>
-      {row.total > 0 && (
-        <span role="img" aria-label={`${row.berries} of ${row.total} strawberries`} className="flex shrink-0 items-center gap-1 text-[18px]">
+      {(row.total > 0 || !told) && (
+        <span role="img" aria-label={`${row.berries}${told ? ` of ${row.total}` : ""} strawberries`} className="flex shrink-0 items-center gap-1 text-[18px]">
           <Pic name="collectables/strawberry" size={28}>
             <Shape name="berry" size={20} className="text-berry" />
           </Pic>
-          {row.berries}/{row.total}
+          {row.berries}
+          {told && `/${row.total}`}
         </span>
       )}
       <span className="flex shrink-0 min-[460px]:w-[126px] items-center justify-end gap-1">

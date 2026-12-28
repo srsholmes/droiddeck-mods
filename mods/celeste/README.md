@@ -1,30 +1,35 @@
 # Celeste
 
-Celeste has no map. Now it does: the chapter as you explored it, drawn on the bottom screen from your own game, with the strawberries you still miss.
+Celeste has no map. Now it does: the chapter as you explored it, drawn on the bottom screen from your own game, with the strawberries you found there.
 
-**Status: 0.1.0 ran on the Thor on 28 December 2026, at 59.9 fps.** Room, map, berries and journal matched the game, and the explored map survived the game being killed. 0.1.1 has new code for the link, and 0.1.2 no longer shows a crystal heart for Farewell, where only a fake one exists. Neither has run on the Thor, only on a Mac: the page with the game's real maps and pictures, the game side with a small stand-in game. Not tried yet: a second chapter in one session, B-sides, long sessions, Farewell.
+**Status: 0.1.0 ran on the Thor on 28 December 2026, at 59.9 fps.** Room, map, berries and journal matched the game, and the explored map survived the game being killed. 0.1.1 has new code for the link, and 0.1.2 no longer shows a crystal heart for Farewell, where only a fake one exists. Neither has run on the Thor, nor has the Hints switch, only on a Mac: the page with the game's real maps and pictures, the game side with a small stand-in game. Not tried yet: a second chapter in one session, B-sides, long sessions, Farewell.
 
 ## Screenshots
 
-<img src="docs/screenshots/both-screens.jpg" alt="Celeste on both screens: the game above, the chapter map below" width="480">
+<img src="docs/screenshots/both-screens.jpg" alt="Celeste on both screens: the game above, the chapter map below, with Hints on" width="480">
 
-<img src="docs/screenshots/berries.jpg" alt="Strawberries found and missing, by checkpoint" width="400">
-<img src="docs/screenshots/journal.jpg" alt="The journal: strawberries and deaths by chapter" width="400">
+<img src="docs/screenshots/berries.jpg" alt="Strawberries found and missing, by checkpoint, with Hints on" width="400">
+<img src="docs/screenshots/journal.jpg" alt="The journal: strawberries and deaths by chapter, with Hints on" width="400">
 
 ## What it shows
 
 | Screen      | Shows                                                                                                                                 |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | **Map**     | the room you are in and the ones you have seen; drag it, or tap **All rooms**. Deaths and minutes in this room, berries, golden berry |
-| **Berries** | each section's strawberries, found and missing. Tap a missing one to see its room. Cassette, heart and golden berry, found or not     |
-| **Journal** | every chapter you reached: berries, cassette, crystal hearts                                                                          |
-| **Setup**   | the gear: show the whole map, offer tips, and how far the link got                                                                    |
+| **Berries** | the strawberries you found, by the sections you have been in, and the cassette, heart and golden berry once you have them             |
+| **Journal** | every chapter you reached: berries, cassette, crystal hearts. The total of berries once its A-side is finished, as in the game        |
+| **Setup**   | the gear: the Hints switch, and how far the link got                                                                                  |
 
 - **Calm**: dim while you play, brighter when you pause. Nothing moves, flashes or makes a sound when you die.
-- **Stuck?** After 12 deaths in one room a quiet button offers a tip for what the room is made of. Tips are our opinion.
-- **No spoilers**: rooms you have not seen, sections ahead and chapters ahead stay hidden. **Show the whole map** opens the rooms and section names. A missing berry's room shows only when you tap it.
+- **No spoilers**: rooms you have not seen, sections ahead, chapters ahead and berries you miss stay hidden. A room shows in full from the moment you enter it, only its false walls stay closed.
 - **Rooms from before the companion**: Celeste does not keep them. The map starts with what your save can prove (berries taken, checkpoints reached) and grows as you play.
 - It only reads. Nothing in your game or save changes, and it presses nothing for you.
+
+**Hints** are off until you turn them on in Setup, and the choice is kept. They add:
+
+- how many berries each section holds; tap one you miss to see its room. Also whether there is a cassette, heart or golden berry
+- after 12 deaths in one room, a quiet **Stuck?** button with a tip for what the room is made of. Tips are our opinion, and **Offer tips** turns them off
+- a further switch, **Show the whole map**, that opens the rooms and section names ahead
 
 ## Needs
 

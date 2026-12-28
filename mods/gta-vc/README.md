@@ -48,10 +48,14 @@ To update, do steps 2 and 3 again.
 
 `GTAVCDS.exe` starts the game, then reads it from outside. It can't write to the game, the launcher or your saves, it loads nothing into them, and it is no mod loader. It is for the single-player game; there is no online part.
 
+## If something fails
+
+Open an issue with a picture of the Setup screen and `GTAVCDS/log.txt`. If you cancel in the Rockstar launcher, Steam may show the game as running for up to 12 minutes, because the helper waits that long. **Stop** in Steam ends it.
+
 ## Undo
 
 Close the game and turn the companion off in DroidDeck. The swap is undone and the `GTAVCDS` folder is deleted. If the folder is still there, delete it by hand; no game file is in it.
 
 ## Working on it
 
-`bun run check` here, `bunx vitest run mods/gta-vc packages/gta-de` from the root (the helper's tests need a C compiler), and `game-src/build.sh` after a change to `game-src/` or `packages/gta-de/native/` (needs mingw-w64). `python3 -I game-src/check-signatures.py ViceCity.exe` checks every code pattern against your own copy of the program. For the preview with the game's art put your own `map.bin` and `art.bin` into `game-files/GTAVCDS/` and say "ready" in the `files` line of a fixture. Plan and reviews: [docs/](docs/plan.md). The code shared with the other two games: [packages/gta-de](../../packages/gta-de/README.md). Sources and licences: [NOTICES.md](NOTICES.md).
+`bun run check` here, `bunx vitest run mods/gta-vc packages/gta-de` from the root (the helper's tests need a C compiler), and `game-src/build.sh` after a change to `game-src/` or `packages/gta-de/native/` (needs mingw-w64). `python3 -I game-src/check-signatures.py ViceCity.exe` checks every code pattern against your own copy of the program. For the preview with the game's art put your own `map.bin` and `art.bin` into `game-files/GTAVCDS/` and say "ready" in the `files` line of a fixture. The code shared with the other two games: [packages/gta-de](../../packages/gta-de/README.md). Sources and licences: [NOTICES.md](NOTICES.md).

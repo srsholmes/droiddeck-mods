@@ -1,6 +1,6 @@
 /**
  * The game's icon numbers and its pictures of them. Numbers: Sanny Builder Library, command 0570; 40 is the number the
- * map screen's "set waypoint" routine uses (docs/plan.md). The names of the pictures are in the game's pak.
+ * map screen's "set waypoint" routine uses. The names of the pictures are in the game's pak.
  */
 const HUD = {
   4: "radar_avery",

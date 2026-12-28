@@ -1,7 +1,7 @@
 /* Where GRAND THEFT AUTO: VICE CITY - THE DEFINITIVE EDITION keeps what the page shows. Worked out by reading
  * ViceCity.exe 1.0.113.21181 (Steam build 16390876): each code pattern was there exactly once, and the code around
  * it reads or writes the value that way. No value has been seen in the running game yet.
- * signatures.json holds the proof of each, docs/plan.md the layouts. */
+ * signatures.json holds the proof of each. */
 #include "gta_de.h"
 
 static const char *const WATCH[] = { "PlayGTAViceCity.exe", "Rockstar-Games-Launcher.exe", "Launcher.exe", "LauncherPatcher.exe", "-RockstarService.exe",

@@ -172,7 +172,7 @@ int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) {
     int started = start(command, game, &first);
     DWORD error = GetLastError();
     log_clear();
-    plat_log("FINAL FANTASY TACTICS companion 0.1.0. It only reads the game; delete the FFTDS folder to be rid of it.");
+    plat_log("FINAL FANTASY TACTICS companion 0.1.1. It only reads the game; delete the FFTDS folder to be rid of it.");
     if (!started) { plat_log("the game could not be started, error %lu", error); return 1; }
     plat_log("the game is started");
     int readers = 0;

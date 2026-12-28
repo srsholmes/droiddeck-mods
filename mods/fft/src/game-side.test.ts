@@ -175,6 +175,17 @@ test.concurrent(
   15_000,
 );
 
+test.concurrent("units standing in a story scene are no battle until somebody gets a turn", async ({ onTestFinished }) => {
+  const { newest, run } = await start(onTestFinished);
+  run(fight().unit(16, { who: 1, hp: 200 }));
+  await until(() => expect(newest("scene")?.at).toBe("world"));
+  await pause(1000);
+  expect(newest("battle")?.active ?? false).toBe(false);
+  expect(newest("scene").at).toBe("world");
+  run(fight());
+  await until(() => expect(newest("battle")?.active).toBe(true));
+});
+
 test.concurrent(
   "a battle ends when a side is down, when the flag goes, or when nothing moves; thinking is not the end",
   async ({ onTestFinished }) => {

@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define EXPORTER "0.1.0"
+#define EXPORTER "0.1.1"
 #define GAME "FFT_enhanced.exe"
 #define CLASSIC "FFT_classic.exe"
 #ifndef SETTLE_MS
@@ -325,6 +325,8 @@ static int fight(void) {
     if (over) return 1;
     uint32_t still = now - changed_at;
     if (!fighting) {
+        /* story scenes put the units in place long before the fight: it has begun when somebody gets a turn */
+        if (!turns) return 1;
         fighting = 1, crew_before = crew_sum;
         plat_log("battle: %d of yours, %d enemies, flag %u", mine, theirs, flag);
     }

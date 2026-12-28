@@ -1,6 +1,6 @@
 import type { Check, Hello, Road, Stage } from "@mods/gta-de";
 import { RoadLine } from "@mods/gta-de/react";
-import { Painting } from "../parts.tsx";
+import { Painting } from "../parts/pictures.tsx";
 
 /** Before the game is there: what it waits for, over a painting. */
 export function WaitScreen({ road }: { road: Road }) {

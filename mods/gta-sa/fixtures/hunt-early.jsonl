@@ -4,3 +4,4 @@
 {"t":"player","v":1,"session":"a","seq":4,"x":2212.4,"y":-1733.1,"z":13.5,"heading":38}
 {"t":"status","v":1,"session":"a","seq":5,"health":86,"armour":40,"money":12450,"wanted":0,"clock":{"h":21,"m":40,"day":6},"mission":false,"slot":5,"weapons":[{"slot":0,"type":0,"clip":1,"total":1},{"slot":1,"type":5,"clip":0,"total":0},{"slot":2,"type":24,"clip":7,"total":112},{"slot":3,"type":25,"clip":1,"total":64},{"slot":4,"type":29,"clip":30,"total":410},{"slot":5,"type":30,"clip":30,"total":540},{"slot":6,"type":34,"clip":1,"total":22},{"slot":8,"type":16,"clip":1,"total":8},{"slot":9,"type":41,"clip":500,"total":1360}]}
 {"t":"collect","v":1,"session":"a","seq":6,"groups":[{"kind":"tags","total":100,"items":[],"left":0},{"kind":"oysters","total":50,"items":[],"left":3}]}
+{"tap": "Hunt"}

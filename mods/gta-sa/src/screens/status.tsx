@@ -1,7 +1,7 @@
 import { bullets, day, dollars, time, type Status, type Weapon } from "@mods/gta-de";
 import { Bar, Stars } from "@mods/gta-de/react";
 import { hasBullets, WEAPONS } from "../data/weapons.ts";
-import { Gun, Painting } from "../parts.tsx";
+import { Gun, Painting } from "../parts/pictures.tsx";
 
 /** How you are doing: money, health, and every gun with its bullets. */
 export function StatusScreen({ status }: { status: Status }) {

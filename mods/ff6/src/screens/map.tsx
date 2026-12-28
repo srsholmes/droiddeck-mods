@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { LoadedRoom } from "../art/hooks.ts";
 import { bit, type Flags } from "../logic/flags.ts";
-import { mapLine } from "../logic/map-line.ts";
+import { anyChests, mapLine } from "../logic/map-line.ts";
 import { closing } from "../logic/missables.ts";
 import { frameAt, inside } from "../logic/room.ts";
 import type { Room } from "../logic/tables.ts";
@@ -33,7 +33,7 @@ export function MapScreen({ info, room, player, leader, flags, menu }: MapProps)
     room === "failed"
       ? { quiet: "The map could not be read from the game's folder. Fights still show up here." }
       : ready
-        ? mapLine({ closing: flags && info && closing(info.area, flags), here, place, any: (ready.placeChests ?? ready.map.chests).length > 0 })
+        ? mapLine({ closing: flags && info && closing(info.area, flags), here, place, any: anyChests(ready.map.chests.length, ready.placeChests?.length) })
         : { quiet: "Unfolding the map…" };
   const title = info?.title ?? info?.areaName ?? "Unknown place";
   // The world map is too big to be useful in one piece.

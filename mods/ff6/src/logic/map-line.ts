@@ -10,6 +10,9 @@ export interface Line {
 
 const chests = (n: number) => (n === 1 ? "1 chest" : `${n} chests`);
 
+/** Whether a place has chests at all: `inRoom` of this room, `inPlace` of all its rooms. undefined while those are not counted and this room has none. */
+export const anyChests = (inRoom: number, inPlace?: number): boolean | undefined => (inPlace !== undefined ? inPlace > 0 : inRoom > 0 || undefined);
+
 /** The words under the map: what is lost soon comes first, then what is left. Counts are missing when the game did not say; `any` is false where there never were chests. */
 export function mapLine(s: { closing?: Closing; here?: number; place?: number; any?: boolean }): Line {
   const c = s.closing;

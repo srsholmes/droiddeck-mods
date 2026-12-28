@@ -541,7 +541,8 @@ local function exit(door)
 		kind = "challenge"
 	end
 	if not preview then
-		-- the door carries no picture at all
+		-- The door carries no picture at all: a plain way on, unless its looks say more.
+		kind = kind or "exit"
 	elseif room.NextRoomSet then
 		kind = "rest"
 	elseif heroHasValue(CurrentRun.Hero, "HiddenRoomReward") then

@@ -317,6 +317,18 @@ doors = E.newest("doors", after(0.3))
 has(doors, '{"id":9,"hidden":true},{"id":8,"hidden":true}')
 lacks(doors, "reward") lacks(doors, "Zeus") lacks(doors, "boss")
 table.remove(hero.Traits)
+-- Where the game draws nothing the way just leads on, under that curse too. It says no more: not even that a boss is behind it.
+OfferedExitDoors = {}
+door(3, { Name = "B_Intro", HideRewardPreview = true })
+door(2, { Name = "D_Hub", ChosenRewardType = "Shop" }, { HideRewardPreview = true })
+door(1, { Name = "D_Boss01", ChosenRewardType = "SuperLockKeyDrop", RewardPreviewIcon = "RoomElitePreview4" }, { HideRewardPreview = true })
+door(0, {}, { Name = "ShrinePointDoor", HideRewardPreview = true })
+local plain = '"exits":[{"id":3,"kind":"exit"},{"id":2,"kind":"exit"},{"id":1,"kind":"exit"},{"id":0,"kind":"challenge"}]'
+has(E.newest("doors", after(0.3)), plain)
+OfferedExitDoors[4] = { ObjectId = 4, Room = { ChosenRewardType = "GemDrop" }, Name = "ExitDoor", ReadyToUse = true }
+table.insert(hero.Traits, TraitData.Curse)
+has(E.newest("doors", after(0.3)), '"exits":[{"id":4,"hidden":true},' .. plain:sub(10))
+table.remove(hero.Traits)
 OfferedExitDoors = {}
 has(E.newest("doors", after(0.3)), '"exits":[]')
 

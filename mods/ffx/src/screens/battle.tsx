@@ -137,7 +137,7 @@ function Hit({ answer, weak }: { answer: Answer; weak: Element[] }) {
       </Bar>
     );
   }
-  const line = answer.kind === "bench" ? `Swap in ${answer.name}` : `${answer.name}${answer.when ? `, ${answer.when}` : ""}`;
+  const line = answer.kind === "bench" ? `Swap in ${answer.name ?? "an ally"}` : `${answer.name ?? "Ally"}${answer.when ? `, ${answer.when}` : ""}`;
   return (
     <Bar look="bright" dark={262} className="h-[72px] shrink-0">
       <Pic name={`face:${answer.slot}`} className="absolute -bottom-[5px] left-0.5 h-[84px] drop-shadow-[0_4px_6px_#000b]" />

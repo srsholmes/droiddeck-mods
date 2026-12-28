@@ -587,3 +587,44 @@ test.concurrent(
   },
   10_000,
 );
+
+test.concurrent(
+  "a new area never goes out under the old one's name",
+  async ({ onTestFinished }) => {
+    const { newest, run, lines } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    m.otherArea("Besaid");
+    for (const [room, name] of [
+      [241, "Macalania Woods"],
+      [17, "Besaid"],
+      [241, "Macalania Woods"],
+      [17, "Besaid"],
+      [241, "Macalania Woods"],
+      [17, "Besaid"],
+    ] as const) {
+      m.goTo(room, name === "Besaid" ? 0 : 1);
+      run(m);
+      await until(() => expect(newest("scene")).toMatchObject({ room, area: name }));
+    }
+    const pairs = lines.filter((l) => l.includes('"at":"field"')).map((l) => JSON.parse(l));
+    expect(new Set(pairs.map((s) => `${s.room} ${s.area}`))).toEqual(new Set(["241 Macalania Woods", "17 Besaid"]));
+  },
+  30_000,
+);
+
+test.concurrent(
+  "a character without a name yet is sent without one",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", [{ slot: 0, name: "", hp: 520, mp: 12 }]);
+    m.battle([{ slot: 0, hp: 400, maxHp: 520 }], imp(100), [0, 20]);
+    run(m);
+    await until(() => expect(newest("battle")?.active).toBe(true));
+    expect(newest("battle").party[0]).not.toHaveProperty("name");
+    await until(() => expect(newest("party")).toBeDefined());
+    expect(newest("party").members[0]).not.toHaveProperty("name");
+  },
+  20_000,
+);

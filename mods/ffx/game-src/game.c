@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define EXPORTER "0.1.4"
+#define EXPORTER "0.1.5"
 #ifndef SETTLE_MS
 #define SETTLE_MS 10000u     /* the game's start is left alone */
 #endif
@@ -232,6 +232,12 @@ static void area_name(void) {
 /* ------------------------------------------------------------------ the party */
 static const uint8_t SPELL[] = { 63, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76 }; /* rows of command.bin with an element */
 
+/* left out while the game has none */
+static void name(Buf *b, uint32_t id) {
+    const char *is = words(B(NAMES) + id * 0x14, 0x14);
+    if (is[0]) put(b, ",\"name\":"), put_text(b, is);
+}
+
 static void party(void) {
     Buf b = begin();
     int n = 0;
@@ -242,8 +248,8 @@ static void party(void) {
         const uint8_t *r = B(PLY_SAVE) + id * PLY_REC;
         uint32_t hp = g32(r + 0x1C), mp = g32(r + 0x20), mhp = g32(r + 0x24), mmp = g32(r + 0x28);
         if (!mhp || mhp > 99999 || hp > mhp || mmp > 9999 || mp > mmp) continue;
-        put(&b, "%s{\"slot\":%u,\"name\":", n++ ? "," : "", id);
-        put_text(&b, words(B(NAMES) + id * 0x14, 0x14));
+        put(&b, "%s{\"slot\":%u", n++ ? "," : "", id);
+        name(&b, id);
         put(&b, ",\"front\":%s,\"hp\":%u,\"maxHp\":%u,\"mp\":%u,\"maxMp\":%u,\"spells\":[", k < 3 ? "true" : "false", hp, mhp, mp, mmp);
         for (unsigned i = 0, m = 0; i < sizeof SPELL; i++)
             if (r[0x3E + (SPELL[i] >> 3)] >> (SPELL[i] & 7) & 1) put(&b, "%s%u", m++ ? "," : "", SPELL[i]);
@@ -325,8 +331,8 @@ static int battle(void) {
         const uint8_t *r = fighters + i * REC;
         if (!there(r)) continue;
         sensor |= r[0x6BC] & 1;
-        put(&b, "%s{\"slot\":%d,\"name\":", n++ ? "," : "", i);
-        put_text(&b, words(B(NAMES) + i * 0x14, 0x14));
+        put(&b, "%s{\"slot\":%d", n++ ? "," : "", i);
+        name(&b, i);
         put(&b, ",\"hp\":%u,\"maxHp\":%u,\"mp\":%u", g32(r + 0x5D0), g32(r + 0x594), g32(r + 0x5D4));
         statuses(&b, r);
         put(&b, "}");
@@ -748,6 +754,7 @@ static uint32_t tick(void) {
     }
     fails = 0;
     if (each_second) second = now;
+    uint32_t was = room;
     room = g16(B(SAVE_DATA));
     int playing = room && g16(B(SAVE_DATA) + 0xBEC) && g32(s) != 0x17;
     if (!playing) {
@@ -756,7 +763,8 @@ static uint32_t tick(void) {
         scene("title");
         return 1000;
     }
-    if (each_second) area_name(), party();
+    if (each_second || room != was) area_name(); /* a new room never goes out with the old one's name */
+    if (each_second) party();
     int fight = *B(BATTLE_MAIN) != 0;
     if (fight) {
         fight_look();

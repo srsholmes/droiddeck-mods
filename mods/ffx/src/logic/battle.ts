@@ -35,9 +35,9 @@ const CANNOT_CAST = ["ko", "petrify", "silence", "berserk", "confuse", "sleep"];
 
 export type Answer =
   /** Someone in the fight has a spell for it and the MP. */
-  | { kind: "can"; slot: number; name: string; spell: string; mp: number; when?: string }
+  | { kind: "can"; slot: number; name?: string; spell: string; mp: number; when?: string }
   /** Nobody in the fight, but someone who could be swapped in. */
-  | { kind: "bench"; slot: number; name: string; spell: string; mp: number }
+  | { kind: "bench"; slot: number; name?: string; spell: string; mp: number }
   | { kind: "nobody" };
 
 /** The strongest spell of these elements that the MP pays for. */
@@ -61,7 +61,7 @@ export function whoCanHit(battle: Battle, enemy: Enemy, party: Party | undefined
     const when = whenIs(battle.turns, "party", p.slot);
     return {
       order: when?.order ?? 99,
-      answer: { kind: "can" as const, slot: p.slot, name: p.name, spell: spell.name, mp: spell.mp, ...(when && { when: when.words }) },
+      answer: { kind: "can" as const, slot: p.slot, ...(p.name && { name: p.name }), spell: spell.name, mp: spell.mp, ...(when && { when: when.words }) },
     };
   });
   if (can.length) return can.sort((a, b) => a.order - b.order)[0]!.answer;
@@ -69,7 +69,7 @@ export function whoCanHit(battle: Battle, enemy: Enemy, party: Party | undefined
   if (battle.party.some((p) => p.slot >= 8)) return { kind: "nobody" };
   for (const m of party.members) {
     const spell = !battle.party.some((p) => p.slot === m.slot) && m.hp > 0 && spellFor(m.spells, m.mp, weak);
-    if (spell) return { kind: "bench", slot: m.slot, name: m.name, spell: spell.name, mp: spell.mp };
+    if (spell) return { kind: "bench", slot: m.slot, ...(m.name && { name: m.name }), spell: spell.name, mp: spell.mp };
   }
   return { kind: "nobody" };
 }

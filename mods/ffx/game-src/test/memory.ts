@@ -82,6 +82,16 @@ export class Memory {
     });
   }
 
+  /** The name of area 0, at most 7 letters. The one field() names is area 1. */
+  otherArea(name: string) {
+    text(this.bytes(0x20000008), name);
+  }
+  /** Walks on into another room, in the area of this number. */
+  goTo(room: number, area: number) {
+    this.game(SAVE).writeUInt16LE(room);
+    this.game(SAVE + 0x0e).writeUInt16LE(area);
+  }
+
   /** The fight is over: its flag goes, the records stay as the game leaves them. */
   battleOver() {
     this.game(0x0112a8e0).writeUInt8(0);

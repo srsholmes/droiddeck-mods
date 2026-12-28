@@ -87,7 +87,7 @@ export const protocol = defineProtocol({
       members: v.array(
         v.object({
           slot: partySlot,
-          name: v.string(),
+          name: v.optional(v.string()),
           front: v.boolean(),
           hp: count,
           maxHp: count,
@@ -151,7 +151,7 @@ export const protocol = defineProtocol({
       v.object({
         active: v.literal(true),
         /** Those in the fight now, an aeon included. */
-        party: v.array(v.object({ slot: partySlot, name: v.string(), hp: count, maxHp: count, mp: count, status: v.array(status) })),
+        party: v.array(v.object({ slot: partySlot, name: v.optional(v.string()), hp: count, maxHp: count, mp: count, status: v.array(status) })),
         /** Also those still coming in at the start, once the turn list has them. */
         enemies: v.array(
           v.object({

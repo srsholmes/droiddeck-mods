@@ -1,0 +1,39 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test } from "vitest";
+import { checkReadme } from "./readme.ts";
+
+const INSTALL = "curl -fsSL https://github.com/me/mods/releases/latest/download/install.sh | sh -s -- my-game";
+
+function mod(readme?: string) {
+  const dir = join(mkdtempSync(join(tmpdir(), "readme-")), "mods/my-game");
+  mkdirSync(join(dir, "docs/screenshots"), { recursive: true });
+  writeFileSync(join(dir, "companion.json"), JSON.stringify({ id: "my-game" }));
+  writeFileSync(join(dir, "docs/screenshots/map.png"), "png");
+  writeFileSync(join(dir, "docs/screenshots/huge.png"), Buffer.alloc(1024 * 1024 + 1));
+  if (readme !== undefined) writeFileSync(join(dir, "README.md"), readme);
+  return dir;
+}
+
+test("a README with a picture and the install line is fine", async () => {
+  expect(await checkReadme(mod(`# My Game\n\n![The map](docs/screenshots/map.png)\n\n    ${INSTALL}\n`))).toEqual([]);
+});
+
+test("says what is missing", async () => {
+  expect(await checkReadme(mod())).toEqual([expect.stringContaining("README.md is missing")]);
+  expect(await checkReadme(mod(`# My Game\n\n    ${INSTALL}2\n`))).toEqual([
+    expect.stringContaining("no picture from docs/screenshots/"),
+    expect.stringContaining("install line is missing"),
+  ]);
+});
+
+test("pictures must be there, small, described and in the repo", async () => {
+  const text = `![a](docs/screenshots/gone.png) ![](docs/screenshots/map.png) ![b](docs/screenshots/huge.png) <img src="https://x.y/z.png">\n\n${INSTALL}\n`;
+  expect(await checkReadme(mod(text))).toEqual([
+    expect.stringContaining("gone.png does not exist"),
+    expect.stringContaining("map.png needs a text"),
+    expect.stringContaining("huge.png is larger than 1 MB"),
+    expect.stringContaining("is on another site"),
+  ]);
+});

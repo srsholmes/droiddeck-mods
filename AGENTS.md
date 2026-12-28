@@ -25,13 +25,25 @@ In the mod's folder, run `bun run check` after every change. It takes seconds, n
 1. types
 2. `companion.json` against DroidDeck's rules
 3. every fixture line against `src/protocol.ts`, and every topic used by a fixture
-4. the built page in Chromium 109 (the Thor's version) for every fixture, at the panel's size and in portrait: no errors, no blank page, nothing cut off
+4. the README has pictures and the install line
+5. the built page in Chromium 109 (the Thor's version) for every fixture, at the panel's size and in portrait: no errors, no blank page, nothing cut off
 
 Then **look at the pictures** in `dist/shots/`. The check cannot tell whether a screen is ugly or wrong.
 
-From the root: `bun run test` (vitest), `bun run format`, and before pushing `bun run check`, which runs everything for every mod (`bun run check <id>` for one). Never name a package script `fmt`: `bun fmt` on an older Bun would call itself forever.
+From the root: `bun run test` (vitest), `bun run format`, and before pushing `bun run check`, which runs everything for every mod (`bun run check <id>` for one, `--since origin/main` for those your branch can affect). Never name a package script `fmt`: `bun fmt` on an older Bun would call itself forever.
 
 Other commands in a mod: `bun run dev` (live preview), `bun run pack` (makes the `.ddcompanion` file).
+
+## Releases
+
+Merging releases. On every push to `main`, after the checks, CI makes a release `<id>-<version>` for each mod whose version has none yet, and puts its package in the release `companions` (always the latest), where `install.sh` and the README links find it. Nobody tags or uploads by hand.
+
+- A change to a released mod's `companion.json`, `game/`, `src/` or `public/` needs a new `version`; CI fails otherwise. A change in `packages/` or `game-link/` reaches players only with a new version of the mods that use it.
+- A released version never changes. Fix it with a new one.
+- `bun run release:build` makes everything a release would hold in `dist/release/`. Each pull request has the same files as the artifact `companions`, to try on the device.
+- `companions.json` in the latest release has entries ready for DroidDeck's own catalog; they only lack the `screenshot`.
+
+**README of a mod** (checked): start from `template/README.md`. It has at least one picture from `docs/screenshots/` and the install line with the mod's `id`. Pictures are of the bottom screen on the Thor with the game running, under 1 MB each, with a text saying what they show, and without account names. They are the one place where the game's art may be in the repo; they are not part of the package.
 
 ## Where things go
 
@@ -84,7 +96,7 @@ Inside `mods/<id>/`:
 - 538x405 CSS px, touch, read at a glance during a fight: big text, few things, targets of at least 44 px.
 - Draw waiting, stale, between-runs and unknown states on purpose.
 - Lists scroll inside themselves. Mark a deliberately cropped picture with `data-clip`.
-- Never ship or commit the game's art, sounds or text. Read them from the player's own install.
+- Never ship or commit the game's art, sounds or text (screenshots in `docs/screenshots/` are fine). Read them from the player's own install.
 - Do not spoil: show explored rooms and unlocked items only, unless the player asked otherwise.
 
 **Before saying it is done**

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Bag, Bosses, Makeable, Me, Status, World } from "../protocol.ts";
-import { bagNotes, coins, cornerCount } from "./bag.ts";
+import { ammoSlots, bagNotes, coins, cornerCount } from "./bag.ts";
 import { clockText, darkness } from "./clock.ts";
 import { groupCraft, upgrade } from "./craft.ts";
 import { live } from "./live.ts";
@@ -40,6 +40,10 @@ test("bag: what is missing comes first, spare weapons do not count", () => {
     ["20 free", "fine"],
   ]);
   expect(bagNotes(bag([], { free: 0 })).map((n) => n.text)).toEqual(["no healing", "bag full"]);
+});
+
+test("bag: all four ammo slots", () => {
+  expect(ammoSlots(bag([9, 53, 54, 55, 56, 57].map((s) => slot(s)))).map((s) => s.s)).toEqual([54, 55, 56, 57]);
 });
 
 test("bag: corner numbers and coins", () => {

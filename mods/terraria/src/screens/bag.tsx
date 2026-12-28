@@ -4,7 +4,7 @@ import { useTopic } from "../companion.ts";
 import { Empty } from "../parts/frame.tsx";
 import { ItemPic, rarityColor, Slot } from "../parts/item.tsx";
 import { useLive } from "../parts/live.ts";
-import { bagNotes, coins, cornerCount } from "../logic/bag.ts";
+import { ammoSlots, bagNotes, coins, cornerCount } from "../logic/bag.ts";
 import type { Bag } from "../protocol.ts";
 
 const KIND: Record<string, string> = {
@@ -109,7 +109,7 @@ const Detail = ({ slot }: { slot: Bag["slots"][number] }) => (
 
 /** Coins and the four ammo slots, as beside the bag in the game. */
 function Side({ bag, wide }: { bag: Bag; wide: boolean }) {
-  const ammo = bag.slots.filter((s) => s.s >= 54);
+  const ammo = ammoSlots(bag);
   return (
     <div className={`panel flex min-w-0 gap-1 px-2 py-1.5 ${wide ? "flex-1 flex-col justify-around" : "items-center justify-around"}`}>
       {coins(bag.coins).map((c) => (
@@ -118,7 +118,7 @@ function Side({ bag, wide }: { bag: Bag; wide: boolean }) {
           {c.c}
         </p>
       ))}
-      {ammo.slice(0, 3).map((s) => (
+      {ammo.map((s) => (
         <p key={s.s} className="flex items-center gap-1.5 text-[17px]">
           <ItemPic item={s} size={24} />
           {s.c}

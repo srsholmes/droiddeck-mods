@@ -51,6 +51,9 @@ export function cornerCount(slot: Slot): number | undefined {
   return slot.c > 1 ? slot.c : undefined;
 }
 
+/** What lies in the four ammo slots. */
+export const ammoSlots = (bag: Bag): Slot[] => bag.slots.filter((s) => s.s >= 54);
+
 /** Copper to the two largest coins, with the game's coin items: 1,234,567 is 1 platinum 23 gold. */
 export function coins(copper: number): { id: number; n: string; c: number }[] {
   const all = [74, 73, 72, 71].map((id, i) => ({

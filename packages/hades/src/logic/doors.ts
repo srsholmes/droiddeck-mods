@@ -19,13 +19,13 @@ export interface DoorVerdict {
 
 const ELEMENT = "For boons that count elements";
 /** Plain words for rewards, by the game's own ids. Any other reward keeps the name the game sends. */
-const REWARDS: Record<string, { title: string; text?: string } | undefined> = {
+const REWARDS: Record<string, { title?: string; text?: string } | undefined> = {
   WeaponUpgrade: { title: "Hammer", text: "Changes your weapon" },
   StackUpgrade: { title: "Pom", text: "Levels up a boon" },
   StackUpgradeTriple: { title: "Pom", text: "Levels up boons" },
-  Shop: { title: "Shop" },
-  MaxHealthDrop: { title: "Max health" },
-  RoomRewardMaxHealthDrop: { title: "Max health" },
+  Shop: { title: "Shop", text: "Spend your money" },
+  MaxHealthDrop: { title: "Max health", text: "For this run" },
+  RoomRewardMaxHealthDrop: { title: "Max health", text: "For this run" },
   MaxHealthDropBig: { title: "Max health", text: "A big one" },
   MaxHealthDropSmall: { title: "Max health", text: "A little" },
   EmptyMaxHealthSmallDrop: { title: "Max health", text: "A little, without healing" },
@@ -38,7 +38,7 @@ const REWARDS: Record<string, { title: string; text?: string } | undefined> = {
   RoomMoneyDrop: { title: "Gold", text: "For Charon's shop" },
   RoomMoneyBigDrop: { title: "Gold", text: "A lot of it" },
   RoomMoneyTripleDrop: { title: "Gold", text: "A lot of it" },
-  RoomRewardMoneyDrop: { title: "Obols" },
+  RoomRewardMoneyDrop: { title: "Obols", text: "For Charon's shop" },
   SpellDrop: { title: "Selene", text: "A Hex" },
   TalentDrop: { title: "Hex upgrade", text: "Several for your Hex" },
   MinorTalentDrop: { title: "Hex upgrade", text: "A small one" },
@@ -58,7 +58,25 @@ const REWARDS: Record<string, { title: string; text?: string } | undefined> = {
     [0, 1, 2, 3, 4, 5, 6].map((n) => [`ClockworkCountdown${n}`, { title: "Toward the boss", text: n > 1 ? `${n} to go` : "The last one" }]),
   ),
   HermesUpgrade: { title: "Hermes", text: "Speed boons" },
-  TrialUpgrade: { title: "Chaos", text: "A curse first, then a blessing" },
+  TrialUpgrade: { title: "Chaos", text: "Costs health. A curse first, then a boon" },
+  Devotion: { text: "Pick one, the other attacks" },
+  // What you keep after the run. The better kinds of Hades also give something for this run.
+  RoomRewardMetaPointDrop: { text: "For the Mirror of Night" },
+  RoomRewardMetaPointDropRunProgress: { text: "For the Mirror, and a little max health" },
+  GemDrop: { text: "For the House Contractor" },
+  GemDropRunProgress: { text: "For the House Contractor, and a few Obols" },
+  SuperGemDrop: { text: "For the House Contractor's best work" },
+  LockKeyDrop: { text: "Opens weapons and Mirror talents" },
+  LockKeyDropRunProgress: { text: "For weapons and the Mirror, and a reroll" },
+  SuperLockKeyDrop: { text: "For weapon Aspects" },
+  GiftDrop: { text: "A gift for a friend" },
+  GiftDropRunProgress: { text: "A gift for a friend, and a boon level" },
+  SuperGiftDrop: { text: "A gift for a close friend" },
+};
+/** For a door that shows no reward. */
+const ABOUT_KIND: Record<string, string | undefined> = {
+  story: "They may have something for you",
+  rest: "A quiet room before the next region",
 };
 const KINDS: Record<string, string | undefined> = {
   boss: "Boss",
@@ -103,12 +121,14 @@ function judge(build: Build, goal: Goal | undefined, exit: Exit): DoorVerdict {
   const judged = rewards.flatMap((r) => (r.god ? [{ god: r.god, ...godScore(build, goal, r.god) }] : [])).sort((a, b) => b.score - a.score);
   const top = judged[0];
   // With several rewards on one door, a word about one of them would seem to be about all.
-  const about = rewards.length === 1 && exit.reward ? REWARDS[exit.reward]?.text : undefined;
+  const alone = rewards.length === 1 || exit.reward === "Devotion";
+  const about = alone && exit.reward ? REWARDS[exit.reward]?.text : undefined;
+  const harder = exit.kind === "miniboss" || exit.kind === "challenge";
   return {
     ...plain,
     god: exit.god ?? top?.god,
     title,
-    text: top?.text ?? (exit.kind === "miniboss" ? kind : about) ?? (kind !== title ? kind : undefined),
+    text: top?.text ?? (harder && titles.length ? kind : about) ?? (kind !== title ? kind : ABOUT_KIND[exit.kind ?? ""]),
     tone: top?.tone ?? "plain",
     score: top?.score ?? 0,
   };

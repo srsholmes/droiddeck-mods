@@ -76,8 +76,12 @@ function Slots() {
   );
 }
 
+/** What stands beside the Death Defiance icon: "x3", nothing for the last one, and undefined, so no icon either, when none is left. */
+export const besideLife = (lives: number | undefined): string | undefined => (lives ? (lives > 1 ? `x${lives}` : "") : undefined);
+
 function Vitals({ run }: { run: Run }) {
   const art = useArt();
+  const lives = besideLife(run.lives);
   return (
     <section className="flex items-center gap-2">
       {run.hex !== undefined && (
@@ -94,10 +98,10 @@ function Vitals({ run }: { run: Run }) {
           </div>
         )}
       </div>
-      {run.lives !== undefined && run.lives > 0 && (
+      {lives !== undefined && (
         <span className="flex items-center text-xl font-extrabold">
           <Sprite name={art.plan.life} size={40} instead={<span className="mr-1 text-bad">♥</span>} />
-          {run.lives > 1 && `x${run.lives}`}
+          {lives}
         </span>
       )}
       <div className="text-[19px] font-bold leading-[23px]">

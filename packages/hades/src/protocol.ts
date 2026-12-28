@@ -97,6 +97,8 @@ const option = v.object({
   /** Chaos: the curse that comes first. */
   curse: text,
   curseName: text,
+  /** What that curse does and for how long, when it can be read: "34% more foes for 4 encounters". */
+  curseText: text,
 });
 
 const bossState = v.object({

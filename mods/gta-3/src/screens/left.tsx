@@ -1,6 +1,5 @@
 import { Picture } from "@mods/gta-de/react";
-import type { Group } from "@mods/gta-de";
-import { left } from "../logic/status.ts";
+import { type Group, left } from "@mods/gta-de";
 import { NightSky } from "../parts/night-sky.tsx";
 
 const ROWS = [

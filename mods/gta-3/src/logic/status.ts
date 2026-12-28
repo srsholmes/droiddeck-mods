@@ -1,4 +1,4 @@
-import type { Group, Status } from "@mods/gta-de";
+import type { Status } from "@mods/gta-de";
 import { WEAPONS } from "../data/weapons.ts";
 
 /** A car burns below 250 and is new at 1000, so 250 is empty. */
@@ -20,9 +20,4 @@ export function held(s: Status): Held | undefined {
   if (!ammo || w.total === undefined) return { name, file };
   if (ammo === "count" || w.clip === undefined || w.clip > w.total) return { name, file, ammo: `${w.total}` };
   return { name, file, ammo: `${w.clip} | ${w.total - w.clip}` };
-}
-
-/** How many are left. The game's own count is right; the pickups lying in the world are only a second best. */
-export function left(g: Group): number | undefined {
-  return g.found !== undefined ? Math.max(0, g.total - g.found) : g.left;
 }

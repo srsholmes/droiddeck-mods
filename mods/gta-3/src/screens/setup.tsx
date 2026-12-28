@@ -1,5 +1,5 @@
 import { Picture } from "@mods/gta-de/react";
-import { dollars, type Files, type Group, type Hello, type Stage, type Status, time } from "@mods/gta-de";
+import { dollars, type Check, type Group, type Hello, type Stage, type Status, time } from "@mods/gta-de";
 import type { ReactNode } from "react";
 
 /** The version of the game the places were worked out with. */
@@ -7,14 +7,14 @@ const KNOWN = "1.0.113.21181";
 interface Props {
   hello?: Hello;
   stage?: Stage;
-  files?: Files;
+  checks: Check[];
   status?: Status;
   groups?: Group[];
   switches: { label: string; on: boolean; flip: () => void }[];
 }
 
 /** Is it reading the right things, what is shown, and what went wrong. */
-export function SetupScreen({ hello, stage, files, status, groups, switches }: Props) {
+export function SetupScreen({ hello, stage, checks, status, groups, switches }: Props) {
   const count = (kind: string) => {
     const g = groups?.find((g) => g.kind === kind);
     return g?.found === undefined ? undefined : `${g.found} of ${g.total}`;
@@ -35,14 +35,11 @@ export function SetupScreen({ hello, stage, files, status, groups, switches }: P
       text: hello.build === KNOWN ? `Game ${hello.build}` : `Game ${hello.build}, made for ${KNOWN}: check the numbers`,
       ok: hello.build === KNOWN,
     });
-  if (hello)
-    facts.push({ text: hello.missing.length ? `Not found in this game: ${hello.missing.join(", ")}` : "Everything was found", ok: !hello.missing.length });
+  if (hello?.missing.length) facts.push({ text: `Not found in this game: ${hello.missing.join(", ")}`, ok: false });
   if (stage?.at === "stopped" || stage?.at === "unsupported") facts.push({ text: `Reading stopped: ${stage.why ?? "no reason given"}`, ok: false });
-  for (const [name, state, why] of [
-    ["Map", files?.map, files?.mapWhy],
-    ["Pictures", files?.art, files?.artWhy],
-  ] as const)
-    if (state) facts.push({ text: `${name}: ${state === "waiting" ? "being made" : state}${why ? `, ${why}` : ""}`, ok: state === "ready" });
+  if (hello)
+    for (const c of checks)
+      facts.push({ text: `${c.name}: ${c.state === "yes" ? "works" : c.state === "wait" ? "not yet" : (c.note ?? "failed")}`, ok: c.state !== "no" });
   if (stage?.slowest !== undefined) facts.push({ text: `Slowest read ${stage.slowest} ms`, ok: stage.slowest < 5 });
 
   return (

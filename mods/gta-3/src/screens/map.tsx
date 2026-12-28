@@ -1,6 +1,6 @@
 import { bearing, type Blip, distance, type Files, type Group, metres, type Player, type Spot, type Status } from "@mods/gta-de";
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { isShop, nameOf, pickTarget, shown } from "../logic/blips.ts";
+import { isShop, nameOf, pickTarget, shown, stillTapped, tap, type Tapped } from "../logic/blips.ts";
 import { atEdge } from "../logic/geo.ts";
 import { useCity } from "../parts/art.tsx";
 import { CityMap, Grid } from "../parts/city.tsx";
@@ -24,13 +24,13 @@ interface Props {
   hunted: Group[];
   stale: boolean;
 }
-export function MapScreen({ player, status, blips = NONE, files, hunted, stale }: Props) {
+export function MapScreen({ player: me, status, blips = NONE, files, hunted, stale }: Props) {
   const city = useCity();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number }>();
   const [zoom, setZoom] = useState<number>();
   const [look, setLook] = useState<Spot>();
-  const [tapped, setTapped] = useState<number>();
+  const [tapped, setTapped] = useState<Tapped>();
   const drag = useRef<{ from: Spot; at: Spot; moved: boolean }>(undefined);
 
   useEffect(() => {
@@ -41,13 +41,10 @@ export function MapScreen({ player, status, blips = NONE, files, hunted, stale }
     return () => watch.disconnect();
   }, []);
 
-  /* the last place outdoors: inside a building the numbers are not a place on the map */
-  const [me, setMe] = useState(player);
-  if (!player.inside && player !== me) setMe(player);
   const [before, setBefore] = useState({ me, far: false });
   if (before.me !== me) setBefore({ me, far: distance(before.me, me) > 150 });
 
-  const level = zoom ?? (player.vehicle ? 2 : 1);
+  const level = zoom ?? (me.vehicle ? 2 : 1);
   const { w, h } = size ?? { w: 1, h: 1 };
   const scale = w / ZOOMS[level]!;
   const middle = look ?? me;
@@ -57,7 +54,9 @@ export function MapScreen({ player, status, blips = NONE, files, hunted, stale }
 
   const mission = !!status?.mission;
   const list = shown(blips, mission);
-  const target = pickTarget(list, me, tapped);
+  const kept = stillTapped(tapped, list, mission);
+  if (kept !== tapped) setTapped(kept);
+  const target = pickTarget(list, me, kept?.id);
   const colour = target?.waypoint ? "var(--waypoint)" : "#f2a81d";
   const edge = { left: 26, top: 92, right: w - 78, bottom: h - 26 };
   const place = (b: Blip) => atEdge({ x: w / 2, y: Math.max(h / 2, 96) }, screen(b), edge);
@@ -125,7 +124,7 @@ export function MapScreen({ player, status, blips = NONE, files, hunted, stale }
                 <button
                   type="button"
                   aria-label={nameOf(b, mission)}
-                  onClick={() => setTapped(b.id)}
+                  onClick={() => setTapped(tap(kept, b, mission))}
                   className="pointer-events-auto absolute -left-[22px] -top-[22px] grid h-11 w-11 place-items-center"
                 >
                   {b === target && at.off ? (
@@ -146,12 +145,12 @@ export function MapScreen({ player, status, blips = NONE, files, hunted, stale }
           })}
           <Shown at={here} slide={slide}>
             <span className="absolute -left-[23px] -top-[23px]">
-              {player.heading === undefined || player.inside ? (
+              {me.heading === undefined ? (
                 <svg width="46" height="46" viewBox="-23 -23 46 46" aria-hidden>
                   <circle r="10" fill="#fff" stroke="#05080c" strokeWidth="4" />
                 </svg>
               ) : (
-                <Arrow colour="#fff" size={46} turn={player.heading} />
+                <Arrow colour="#fff" size={46} turn={me.heading} />
               )}
             </span>
           </Shown>
@@ -175,7 +174,6 @@ export function MapScreen({ player, status, blips = NONE, files, hunted, stale }
         )}
         <div className="mt-1 flex flex-col items-start gap-1">
           {mission && <Tag>On a mission</Tag>}
-          {player.inside && <Tag>Indoors</Tag>}
           {stale && <Tag>No news from the game</Tag>}
           {!city && files && <Tag>{files.map === "failed" ? "No map: see Setup" : "Making the map"}</Tag>}
         </div>

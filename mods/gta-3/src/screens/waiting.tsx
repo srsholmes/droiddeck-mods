@@ -1,8 +1,9 @@
+import type { Road } from "@mods/gta-de";
 import { Picture } from "@mods/gta-de/react";
-import { STEPS, type Waiting } from "../logic/stage.ts";
 import { NightSky } from "../parts/night-sky.tsx";
 
-export function WaitingScreen({ title, text, done, trouble }: Waiting) {
+export function WaitingScreen({ road: { title, text, stops } }: { road: Road }) {
+  const trouble = stops.some((s) => s.mark === "failed");
   return (
     <div className="relative min-h-0 flex-1 overflow-hidden" data-clip>
       <Picture name="T_GTA-3-LOADING-4_BC" instead={<NightSky />} className="absolute inset-0 h-full w-full" fit="cover" at="80% 30%" />
@@ -18,14 +19,15 @@ export function WaitingScreen({ title, text, done, trouble }: Waiting) {
         <div className="relative">
           <h1 className="text-[28px] leading-8">{title}</h1>
           <p className={`mt-1 text-base leading-5 ${trouble ? "text-accent" : "text-muted"}`}>{text}</p>
-          <ol className="mt-3 space-y-2">
-            {STEPS.map((s, i) => (
-              <li key={s} className={`flex items-center gap-3 text-base ${i < done ? "text-ink" : i === done && !trouble ? "text-accent" : "text-muted"}`}>
+          <ol className="mt-3 space-y-1.5">
+            {stops.map(({ name, mark }) => (
+              <li key={name} className={`flex items-center gap-3 text-base ${mark === "done" ? "text-ink" : mark === "todo" ? "text-muted" : "text-accent"}`}>
                 <svg className="h-7 w-7 shrink-0" viewBox="0 0 28 28" aria-hidden>
-                  <path d="M4 2H28L24 26H0Z" fill={i < done ? "#f4f1e8" : i === done && !trouble ? "#f2a81d" : "#2a3b49"} />
-                  {i < done && <path d="M7 14 12 20 21 8" stroke="#070b10" strokeWidth="4" fill="none" />}
+                  <path d="M4 2H28L24 26H0Z" fill={mark === "done" ? "#f4f1e8" : mark === "todo" ? "#2a3b49" : "#f2a81d"} />
+                  {mark === "done" && <path d="M7 14 12 20 21 8" stroke="#070b10" strokeWidth="4" fill="none" />}
+                  {mark === "failed" && <path d="M8 8 20 20M20 8 8 20" stroke="#070b10" strokeWidth="4" fill="none" />}
                 </svg>
-                {s}
+                {name}
               </li>
             ))}
           </ol>

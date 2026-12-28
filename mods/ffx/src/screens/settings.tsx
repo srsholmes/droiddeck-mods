@@ -4,7 +4,7 @@ import { Bar, Panel } from "../parts/bar.tsx";
 import { change, useSettings } from "../parts/settings.ts";
 
 export function SettingsScreen() {
-  const { weakness, ahead } = useSettings();
+  const { hints, weakness, ahead } = useSettings();
   return (
     <main className="scroll absolute inset-0">
       <div className="relative flex min-h-full flex-col gap-2 p-2">
@@ -13,27 +13,42 @@ export function SettingsScreen() {
           <h1 className="say px-3 text-[26px]">Settings</h1>
         </Bar>
         <Choice
-          title="Weaknesses in battle"
-          text={weakness === "always" ? "Health and weakness are shown straight away." : "Shown once you cast Scan or have Sensor, as in the game."}
+          title="Hints"
+          text="Adds treasures, Primers and the way to the goal on the map, and enemies' weaknesses before Scan and who can hit them in battle."
         >
-          <Option on={weakness === "always"} onClick={() => change({ weakness: "always" })}>
-            Straight away
+          <Option on={!hints} onClick={() => change({ hints: false })}>
+            Off
           </Option>
-          <Option on={weakness === "scan"} onClick={() => change({ weakness: "scan" })}>
-            After Scan
+          <Option on={hints} onClick={() => change({ hints: true })}>
+            On
           </Option>
         </Choice>
-        <Choice
-          title="Later in the story"
-          text={ahead ? "The map also names the next Primer you miss, wherever it is." : "Only the area you are in is talked about."}
-        >
-          <Option on={!ahead} onClick={() => change({ ahead: false })}>
-            Hidden
-          </Option>
-          <Option on={ahead} onClick={() => change({ ahead: true })}>
-            Shown
-          </Option>
-        </Choice>
+        {hints && (
+          <>
+            <Choice
+              title="Weaknesses in battle"
+              text={weakness === "always" ? "Health and weakness are shown straight away." : "Shown once you cast Scan or have Sensor, as in the game."}
+            >
+              <Option on={weakness === "always"} onClick={() => change({ weakness: "always" })}>
+                Straight away
+              </Option>
+              <Option on={weakness === "scan"} onClick={() => change({ weakness: "scan" })}>
+                After Scan
+              </Option>
+            </Choice>
+            <Choice
+              title="Later in the story"
+              text={ahead ? "The map also names the next Primer you miss, wherever it is." : "Only the area you are in is talked about."}
+            >
+              <Option on={!ahead} onClick={() => change({ ahead: false })}>
+                Hidden
+              </Option>
+              <Option on={ahead} onClick={() => change({ ahead: true })}>
+                Shown
+              </Option>
+            </Choice>
+          </>
+        )}
       </div>
     </main>
   );

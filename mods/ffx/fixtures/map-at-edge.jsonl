@@ -7,3 +7,6 @@
 {"t":"here","v":1,"session":"preview-1","seq":7,"room":64,"marks":[{"kind":"you","x":250,"z":3,"face":0},{"kind":"save","x":-100,"z":8}]}
 {"t":"chests","v":1,"session":"preview-1","seq":8,"room":64,"list":[]}
 {"t":"battle","v":1,"session":"preview-1","seq":9,"active":false}
+{"tap":"Settings"}
+{"tap":"On"}
+{"tap":"Map"}

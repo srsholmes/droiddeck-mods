@@ -7,3 +7,6 @@
 {"t":"here","v":1,"session":"preview-1","seq":7,"room":127,"marks":[{"kind":"you","who":0,"x":2400,"z":-231.4,"face":-0.09},{"kind":"goal","x":6540,"z":-105.5},{"kind":"save","x":840,"z":250.0},{"kind":"exit","x":0,"z":0.0,"line":[-15.4,34.7,15.4,-34.7]},{"kind":"other","x":0,"z":0}]}
 {"t":"chests","v":1,"session":"preview-1","seq":8,"room":127,"list":[{"kind":"chest","x":2700,"z":-230.1,"holds":[{"id":5,"got":false}]}]}
 {"t":"battle","v":1,"session":"preview-1","seq":9,"active":false}
+{"tap":"Settings"}
+{"tap":"On"}
+{"tap":"Map"}

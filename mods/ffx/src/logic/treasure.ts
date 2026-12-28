@@ -16,6 +16,9 @@ export interface Treasure {
   person: boolean;
 }
 
+/** What may be told without hints: what you took, and nothing of what may be left. */
+export const taken = (treasures: Treasure[]): Treasure[] => treasures.filter((t) => t.got).map(({ some: _, ...t }) => t);
+
 /** What to draw for the area's treasures: those still there first, the ones in the dark not at all. */
 export function listTreasures(chests: Chests, tables: Tables | undefined, shown: (p: { x: number; z: number }) => boolean): Treasure[] {
   return chests

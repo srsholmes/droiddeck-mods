@@ -21,9 +21,10 @@ import {
   type Shape,
 } from "../logic/map.ts";
 import { nextPrimer, placeName, primersHere } from "../logic/place.ts";
-import { listTreasures, type Treasure } from "../logic/treasure.ts";
+import { listTreasures, taken, type Treasure } from "../logic/treasure.ts";
 import { Painting, Pic, useTables, usePicture } from "../parts/art.tsx";
 import { Bar, Panel, Tag } from "../parts/bar.tsx";
+import { HintsOff } from "../parts/hints.tsx";
 import { useSettings } from "../parts/settings.ts";
 import type { protocol } from "../protocol.ts";
 
@@ -45,7 +46,7 @@ interface Props {
 
 export function MapScreen({ room, area, map, here, seen, chests, party, story, broken }: Props) {
   const tables = useTables();
-  const { ahead } = useSettings();
+  const { hints, ahead } = useSettings();
   const { title, part } = placeName(room, area);
   const mesh = map?.ready && map.room === room ? map : undefined;
   /* what was told about another room is not true here */
@@ -54,10 +55,11 @@ export function MapScreen({ room, area, map, here, seen, chests, party, story, b
   const found = mesh && chests?.room === room ? chests.list : undefined;
   const fog = useMemo(() => (mesh?.fog ? explored(mesh.fog, bits) : undefined), [mesh, bits]);
   const shown = (p: { x: number; z: number }) => !fog || fog.seen(p.x, p.z);
-  const treasures = listTreasures(found ?? [], tables, shown);
-  const items = finds(treasures, party, room, ahead, story);
+  const all = listTreasures(found ?? [], tables, shown);
+  const treasures = hints ? all : taken(all);
+  const items = finds(treasures, hints ? party : undefined, room, ahead, story);
   /* nothing to list: the map gets the space, and one line in a corner says so */
-  const note = items.length || !found ? undefined : found.length ? "Chests show up once you have been near" : "No chests to show";
+  const note = !hints || items.length || !found ? undefined : found.length ? "Chests show up once you have been near" : "No chests to show";
   return (
     <main className="absolute inset-0 flex flex-col">
       <Painting
@@ -70,12 +72,13 @@ export function MapScreen({ room, area, map, here, seen, chests, party, story, b
         {part && <span className="say ml-auto shrink-0 pl-2 pr-5 text-[17px] portrait:hidden">{part}</span>}
       </Bar>
       {mesh ? (
-        <Area key={room} mesh={mesh} marks={marks} fog={fog} treasures={treasures} paint={painting(room)} note={note} />
+        <Area key={room} mesh={mesh} marks={marks} fog={fog} treasures={treasures} paint={painting(room)} note={note} hints={hints} />
       ) : (
         <p className="say relative flex-1 p-5 text-[22px] text-muted">
           {broken ? "The map of this area could not be read." : map?.room === room && !map.ready && map.none ? "The game has no map here." : "Loading the map"}
         </p>
       )}
+      {!mesh && !hints && <HintsOff className="relative self-start" />}
       {items.length > 0 && <Found items={items} />}
     </main>
   );
@@ -89,6 +92,7 @@ function Area({
   treasures,
   paint,
   note,
+  hints,
 }: {
   mesh: Mesh;
   marks: Mark[];
@@ -96,6 +100,7 @@ function Area({
   treasures: Treasure[];
   paint: string | undefined;
   note: string | undefined;
+  hints: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const size = useSize(box);
@@ -111,6 +116,7 @@ function Area({
   const goalKey = JSON.stringify(goals);
   const ways = useMemo(() => (JSON.parse(goalKey) as Point[]).map((goal) => ({ goal, ways: waysTo(s, goal) })), [s, goalKey]);
   const way =
+    hints &&
     youAt &&
     ways
       .map((w) => route(s, w.ways, youAt, w.goal))
@@ -118,7 +124,8 @@ function Area({
       .sort((a, b) => length(a) - length(b))[0];
   const f = size && frame(s, size.width - TAB, size.height, 14, youAt, whole);
   const tap = f && (!f.whole || whole);
-  const corner = note && f && size && freeCorner(s, f, size.width, size.height, { w: note.length * 8 + 14, h: 28 });
+  const say = hints ? note && { w: note.length * 8 + 14, h: 28 } : { w: 120, h: 44 };
+  const corner = say && f && size && freeCorner(s, f, size.width, size.height, say);
   const put = (p: Point): Point => (f ? [p[0] * f.scale + f.x, p[1] * f.scale + f.y] : p);
   const clear = useMemo(() => fog && strips(fog, turn), [fog, turn]);
   return (
@@ -141,6 +148,7 @@ function Area({
           {youAt && <You p={kept(put(youAt), size.width - TAB, size.height, markerRoom(facing))} turn={facing} who={you?.who} />}
           {tap && <p className="say absolute bottom-1 right-2 text-[16px] text-muted">{whole ? "Tap for closer" : "Tap for all of it"}</p>}
           {note && <p className={`say pointer-events-none absolute text-[16px] text-muted ${CORNER[(!tap && corner) || "bottom left"]}`}>{note}</p>}
+          {!hints && <HintsOff className={`absolute ${CORNER[(!tap && corner) || "bottom left"]}`} />}
         </>
       )}
     </div>

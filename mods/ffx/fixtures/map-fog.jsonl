@@ -8,3 +8,6 @@
 {"t":"here","v":1,"session":"preview-1","seq":8,"room":241,"marks":[{"kind":"you","who":0,"x":-62,"z":2.3,"face":-0.21},{"kind":"goal","x":620,"z":-45.6},{"kind":"save","x":-186,"z":22.9},{"kind":"exit","x":-620,"z":-60.0,"line":[-645.3,-37.2,-594.7,-82.8]},{"kind":"other","x":0,"z":0}]}
 {"t":"chests","v":1,"session":"preview-1","seq":9,"room":241,"list":[{"kind":"chest","x":5.3,"z":-315.5,"holds":[{"id":88,"got":false}]},{"kind":"chest","x":341,"z":-225.2,"holds":[{"id":140,"got":true}]},{"kind":"person","x":124,"z":-107.6,"holds":[{"id":12,"got":false}]}]}
 {"t":"battle","v":1,"session":"preview-1","seq":10,"active":false}
+{"tap":"Settings"}
+{"tap":"On"}
+{"tap":"Map"}

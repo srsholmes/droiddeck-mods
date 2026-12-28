@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Tables } from "../art/tables.ts";
-import { listTreasures } from "./treasure.ts";
+import { listTreasures, taken } from "./treasure.ts";
 
 const tables: Tables = { fiends: [], prize: (id) => (id === 1 ? { text: "Ether", icon: 23 } : id === 2 ? { text: "500 gil" } : undefined) };
 const chest = (id: number, got: boolean, x = 0) => ({ kind: "chest" as const, x, z: 0, holds: [{ id, got }] });
@@ -23,4 +23,9 @@ test("of several at one place none is promised, and one taken is not all taken",
   expect(several(false, false)).toMatchObject({ text: "Treasure", got: false });
   expect(several(false, true)).toMatchObject({ text: "500 gil", got: true, some: true });
   expect(several(true, true)?.some).toBeUndefined();
+});
+
+test("without hints only what was taken is told, and not that more may be there", () => {
+  const list = listTreasures([chest(1, false), { ...chest(1, true), holds: [{ id: 1, got: true }, { id: 2, got: false }] }], tables, () => true); // prettier-ignore
+  expect(taken(list)).toEqual([{ x: 0, z: 0, text: "Ether", icon: 23, got: true, person: false }]);
 });

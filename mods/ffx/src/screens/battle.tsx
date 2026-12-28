@@ -19,6 +19,7 @@ import {
 } from "../logic/battle.ts";
 import { Painting, Pic, useTables, usePicture } from "../parts/art.tsx";
 import { Bar, Panel, Tag } from "../parts/bar.tsx";
+import { HintsOff } from "../parts/hints.tsx";
 import { ELEMENT_NAMES, Orbs } from "../parts/orb.tsx";
 import { useSettings } from "../parts/settings.ts";
 import type { Element } from "../protocol.ts";
@@ -35,13 +36,13 @@ interface Props {
 export function BattleScreen({ battle: sent, party, room, fight }: Props) {
   const battle = { ...sent, turns: turnsLeft(sent, fight) };
   const [tapped, tap] = useState<number>();
-  const { weakness } = useSettings();
+  const { hints, weakness } = useSettings();
   const tables = useTables();
   const enemy = pickTarget(battle, tapped);
   const fiend = enemy && findFiend(tables, enemy.name, enemy.maxHp);
   const over = !enemy && fight.met.length > 0;
-  const told = enemy !== undefined && mayTell(battle, enemy, weakness);
-  const answer = enemy && told ? whoCanHit(battle, enemy, party) : undefined;
+  const told = enemy !== undefined && mayTell(battle, enemy, hints ? weakness : "scan");
+  const answer = hints && enemy && told ? whoCanHit(battle, enemy, party) : undefined;
   return (
     <main className="absolute inset-0 flex">
       <Painting
@@ -59,8 +60,10 @@ export function BattleScreen({ battle: sent, party, room, fight }: Props) {
               />
             )}
             <Target enemy={enemy} letter={letterOf(enemy.slot, fight)} told={told} />
+            {!hints && !told && <HintsOff className="relative mt-1 px-1" />}
           </div>
           {answer && <Hit answer={answer} weak={weakTo(enemy)} />}
+          {!hints && <Members party={battle.party} />}
           {told && fiend?.advice && (
             <Panel n={5} className="flex max-h-[170px] min-h-[72px] flex-col px-2.5 pb-1 pt-2">
               <Tag kind="game" />
@@ -89,7 +92,7 @@ function Target({ enemy, letter, told }: { enemy: Enemy; letter: string | undefi
         {enemy.name ?? "Enemy"} {letter && <span className="text-accent">{letter}</span>}
       </h1>
       {!told ? (
-        <p className="mt-2 max-w-[200px] pl-1 text-muted">Cast Scan or bring Sensor to see its weakness.</p>
+        <p className="mt-2 max-w-[200px] pl-1 text-muted">Scan or Sensor shows more here.</p>
       ) : (
         <>
           <div className="mt-1 w-[150px] pl-1.5">
@@ -125,6 +128,27 @@ function Target({ enemy, letter, told }: { enemy: Enemy; letter: string | undefi
         </>
       )}
     </div>
+  );
+}
+
+/** Those in the fight, without hints in the place of what to cast. */
+function Members({ party }: { party: Battle["party"] }) {
+  if (!party.length) return null;
+  return (
+    <Panel n={5} className="shrink-0 px-2.5 py-1.5">
+      <ul className="say grid gap-0.5 text-[18px] leading-[22px]">
+        {party.map((m) => (
+          <li key={m.slot} className="flex items-baseline gap-2">
+            <span className="min-w-0 flex-1 truncate">{m.name ?? "Ally"}</span>
+            <span className={m.hp <= m.maxHp / 4 ? "text-danger" : ""}>
+              {number(m.hp)}
+              <span className="text-[16px] text-muted"> / {number(m.maxHp)}</span>
+            </span>
+            <span className="w-[72px] shrink-0 text-right text-[16px] text-muted">MP {m.mp}</span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
   );
 }
 

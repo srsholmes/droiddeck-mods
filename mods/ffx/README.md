@@ -2,20 +2,27 @@
 
 Bottom-screen companion for Final Fantasy X, in the Steam version of FINAL FANTASY X/X-2 HD Remaster (359870).
 
-**Status: 0.1.7. Runs on the Thor since 28 December 2026**, tried there up to 0.1.3 (0.1.4 to 0.1.7 are not), with UnX: the launcher, several maps, the chest list and a few battles. Reading took 0.2 to 0.7% of the time, the slowest read 13 ms. Only the start of the game has been played with it, so later areas and bosses are untried. New in 0.1.7: it knows the spells of aeons, and the map shows whoever you walk as.
+**Status: 0.1.7. Runs on the Thor since 28 December 2026**, tried there up to 0.1.3 (0.1.4 to 0.1.7 are not), with UnX: the launcher, several maps, the chest list and a few battles. Reading took 0.2 to 0.7% of the time, the slowest read 13 ms. Only the start of the game has been played with it, so later areas and bosses are untried. New in 0.1.7: it knows the spells of aeons, and the map shows whoever you walk as. The **Hints** switch has not run on the Thor.
 
 ## Screenshots
 
-<img src="docs/screenshots/both-screens.jpg" alt="Final Fantasy X on both screens: a fight above, turn order and weaknesses below" width="480">
+<img src="docs/screenshots/both-screens.jpg" alt="Final Fantasy X on both screens: a fight above, turn order and weaknesses below, with Hints on" width="480">
 
 <img src="docs/screenshots/map.jpg" alt="The map with Tidus and the save sphere" width="400">
 
+The fight is shown with **Hints** on.
+
 ## What it shows
 
-- **Battle:** the turn order, the target's health and weaknesses, who can cast the right spell and when, and the game's own Scan text.
-- **Map:** the area's paths, you, the way to the game's goal, save spheres, exits and the chests that can be tracked, opened or not. About 115 of the game's treasures can't be.
+- **Battle:** the turn order, your party's HP and MP, and after Scan or with Sensor the target's health, weaknesses and the game's own Scan text.
+- **Map:** the paths of the game's own small map, you, the goal, save spheres and exits it marks, and the chests you have opened.
 - **Setup:** which parts work, and why one doesn't.
-- **Settings:** weaknesses straight away or only after Scan; later story hidden or shown.
+- **Settings:** the Hints switch.
+
+**Hints** are off until you turn them on, in Settings or by tapping "Hints are off". The choice is remembered. They add:
+
+- **Battle:** the target's health and weaknesses straight away, or still only after Scan if you prefer, and who can cast the right spell and when.
+- **Map:** a dotted way to the goal, the treasures not taken yet, and Al Bhed Primers in the area. About 115 of the game's treasures can't be tracked. A second setting also names the next Primer elsewhere, which can be later in the story.
 
 Final Fantasy X-2 is left alone.
 

@@ -1,13 +1,15 @@
 import { checks, road } from "@mods/gta-de";
-import { useSwitch } from "@mods/gta-de/react";
+import { useOtherVersion } from "@mods/kit/react";
 import { useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
+import { worded } from "./logic/words.ts";
 import { ArtProvider } from "./parts/art.tsx";
 import { Bar, type Tab } from "./parts/bar.tsx";
 import { LeftScreen } from "./screens/left.tsx";
 import { MapScreen } from "./screens/map.tsx";
 import { SetupScreen } from "./screens/setup.tsx";
 import { WaitingScreen } from "./screens/waiting.tsx";
+import { useRemembered } from "./settings.ts";
 
 export function App() {
   return (
@@ -27,9 +29,9 @@ function Screens() {
   const blips = useTopic("blips")?.list;
   const counted = useTopic("collect")?.groups;
   const [tab, setTab] = useState<Tab>("map");
-  const [packages, flipPackages] = useSwitch("show-packages");
-  const [rampages, flipRampages] = useSwitch("show-rampages");
-  const way = road(link, stage, "GTA III");
+  const [packages, flipPackages] = useRemembered("gta-3.show-packages", "show-packages");
+  const [rampages, flipRampages] = useRemembered("gta-3.show-rampages", "show-rampages");
+  const way = worded(road(link, stage, "GTA III"), link, stage, useOtherVersion());
   const linked = link === "connected" || link === "stale";
   /* a quiet line leaves the map open, which says so itself */
   const playing = linked && stage?.at === "playing" && !!player;
@@ -42,15 +44,15 @@ function Screens() {
           {...{ hello, stage, status, groups }}
           checks={checks(hello, stage, files, { player: !!player, status: !!newest, blips: !!blips, collect: !!counted?.length })}
           switches={[
-            { label: "Hidden packages on the map", on: packages, flip: () => flipPackages(!packages) },
-            { label: "Rampages on the map", on: rampages, flip: () => flipRampages(!rampages) },
+            { label: "Hidden packages on the map", on: packages, flip: flipPackages },
+            { label: "Rampages on the map", on: rampages, flip: flipRampages },
           ]}
         />
       );
     if (linked && tab === "left") return <LeftScreen groups={groups} />;
     if (!playing) return <WaitingScreen road={way.live ? { ...way, title: "Nothing here yet", text: "Setup shows what can be read from the game." } : way} />;
     const hunted = (groups ?? []).filter((g) => (g.kind === "packages" && packages) || (g.kind === "rampages" && rampages));
-    return <MapScreen {...{ player, status, blips, files, hunted }} stale={link === "stale"} />;
+    return <MapScreen {...{ player, status, blips, files, hunted }} link={link} />;
   };
   return (
     <main className="relative flex h-full flex-col">

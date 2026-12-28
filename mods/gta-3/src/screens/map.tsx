@@ -1,4 +1,6 @@
 import { bearing, type Blip, distance, type Files, type Group, metres, type Player, type Spot, type Status } from "@mods/gta-de";
+import type { LinkState } from "@mods/kit";
+import { SilenceNote } from "@mods/ui";
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { isShop, nameOf, pickTarget, shown, stillTapped, tap, type Tapped } from "../logic/blips.ts";
 import { atEdge } from "../logic/geo.ts";
@@ -22,9 +24,9 @@ interface Props {
   files?: Files;
   /** Collectibles the player asked to see. */
   hunted: Group[];
-  stale: boolean;
+  link: LinkState;
 }
-export function MapScreen({ player: me, status, blips = NONE, files, hunted, stale }: Props) {
+export function MapScreen({ player: me, status, blips = NONE, files, hunted, link }: Props) {
   const city = useCity();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number }>();
@@ -174,7 +176,7 @@ export function MapScreen({ player: me, status, blips = NONE, files, hunted, sta
         )}
         <div className="mt-1 flex flex-col items-start gap-1">
           {mission && <Tag>On a mission</Tag>}
-          {stale && <Tag>No news from the game</Tag>}
+          <SilenceNote link={link} className={TAG} />
           {!city && files && <Tag>{files.map === "failed" ? "No map: see Setup" : "Making the map"}</Tag>}
         </div>
       </div>
@@ -196,7 +198,8 @@ export function MapScreen({ player: me, status, blips = NONE, files, hunted, sta
   );
 }
 
-const Tag = ({ children }: { children: ReactNode }) => <p className="cut -ml-1 bg-accent px-4 py-0.5 text-base text-ground">{children}</p>;
+const TAG = "cut -ml-1 bg-accent px-4 py-0.5 text-base text-ground";
+const Tag = ({ children }: { children: ReactNode }) => <p className={TAG}>{children}</p>;
 
 /** Red from one side, blue from the other: the light of police cars, cut like the shapes on the game's cover. */
 function PoliceLight() {

@@ -13,6 +13,7 @@ import { OriScreen } from "./screens/ori.tsx";
 import { QuestsScreen } from "./screens/quests.tsx";
 import { SetupScreen } from "./screens/setup.tsx";
 import { WaitingScreen } from "./screens/waiting.tsx";
+import { change, useSettings } from "./settings.ts";
 
 const ROOMS_GONE = "Newly found rooms are missing"; // the game part stopped reading them
 const UNCHECKED = "This game version isn't supported yet: things may be missing or wrong";
@@ -33,6 +34,8 @@ export function App() {
   const quests = gaveUp(hello, "quests") ? undefined : anyQuests;
   const pictures = useTopic("pictures");
   const [page, setPage] = useState<Page>("map");
+  const { hints } = useSettings();
+  const setHints = (on: boolean) => change({ hints: on });
   const art = useArt();
 
   // Menus and cut scenes have no area; the last map stays, dimmed.
@@ -42,7 +45,7 @@ export function App() {
   const before = ofThisSave(last, place) ?? (place && outline && rooms ? { ...place, area: outline.area } : undefined);
   const here = place?.area !== undefined ? place : before;
 
-  const setup = <SetupScreen link={link} hello={hello} pictures={pictures} />;
+  const setup = <SetupScreen link={link} hello={hello} pictures={pictures} hints={hints} onHints={setHints} />;
   // The topics of the last game stay after it has closed, so the link decides first.
   if ((link !== "connected" && link !== "stale") || otherVersion || here?.area === undefined)
     return (
@@ -68,6 +71,8 @@ export function App() {
           outline={outline}
           rooms={rooms}
           icons={icons}
+          hints={hints}
+          onHints={setHints}
           painting={painting}
           note={quiet ? <SilenceNote link={link} /> : (pause ?? roomsGone ?? unchecked)}
           dim={quiet || (pause ?? roomsGone) !== undefined}

@@ -21,9 +21,12 @@ const QUESTS = "nav button:nth-child(3)";
 const TAPS: Record<string, [string, string[]][]> = {
   "map-without-pictures": [
     ["-ore", ['[aria-label^="Ore"]']],
-    ["-ore-all", ['[aria-label^="Ore"]', "text=Show the rest"]],
     ["-ori", [ORI]],
     ["-quests", [QUESTS]],
+  ],
+  "map-hints-on": [
+    ["-ore", ['[aria-label^="Ore"]']],
+    ["-ore-all", ['[aria-label^="Ore"]', "text=Show the rest"]],
   ],
   "ori-empty": [
     ["-ori", [ORI]],

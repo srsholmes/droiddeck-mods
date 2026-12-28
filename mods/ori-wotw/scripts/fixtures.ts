@@ -119,6 +119,8 @@ type Line = Record<string, unknown>;
 const of = (save: number, line: Line): Line => ({ ...line, save });
 const firstSave = [place, outline, seen(170), icons(), ori, quests].map((l) => (l === outline ? l : of(1, l)));
 const tap = (text: string): Line => ({ tap: text });
+/** From the map: turn the hints on in Setup and come back. */
+const hintsOn = [tap("Ori"), tap("Setup"), tap("Hints"), tap("Map")];
 const all: Line[] = [hello, place, outline, seen(170), icons(), ori, quests];
 const fixtures: Record<string, Line[]> = {
   "start-1-no-window-yet": [{ t: "hello", exporter: "0.1.2", stage: 1, off: [] }],
@@ -136,6 +138,9 @@ const fixtures: Record<string, Line[]> = {
   "map-without-pictures": [...all, pictures],
   "map-few-rooms": [hello, place, outline, seen(60), icons(), pictures],
   "map-nothing-left": [hello, place, outline, seen(900), icons(true), pictures],
+  "map-nothing-known": [hello, place, outline, seen(-61), { ...icons(), list: icons().list.filter((i) => !(i[3]! & REVEALED)) }, pictures],
+  "map-hints-on": [...all, pictures, ...hintsOn],
+  "map-hints-on-nothing-left": [hello, place, outline, seen(900), icons(true), pictures, ...hintsOn],
   "map-cut-scene": [...all, pictures, { t: "place", doing: "scene" }],
   "map-other-save": [hello, ...firstSave, pictures, { t: "place", save: 2, doing: "menu" }, of(2, place)],
   "map-other-save-read": [hello, ...firstSave, pictures, { t: "place", save: 2, doing: "menu" }, of(2, place), of(2, seen(60)), of(2, icons())],
@@ -149,6 +154,7 @@ const fixtures: Record<string, Line[]> = {
   "map-icons-kept-failing": [...all, pictures, { ...hello, off: ["icons: it kept failing"] }],
   "map-unpainted-area": [hello, { ...place, area: 10 }, { ...outline, area: 10 }, { ...seen(170), area: 10 }, { ...icons(), area: 10 }],
   setup: [...all, pictures, tap("Ori"), tap("Setup")],
+  "setup-hints-on": [...all, pictures, tap("Ori"), tap("Setup"), tap("Hints")],
   "setup-something-missing": [
     { ...hello, stage: 3, off: ["quests: QuestsController", "icons: it kept failing"], stamp: "60112233" },
     { t: "place", doing: "menu" },

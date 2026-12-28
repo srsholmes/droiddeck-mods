@@ -3,7 +3,7 @@ import { type ReactNode, useMemo, useRef, useState } from "react";
 import type { Art } from "../art/use-art.ts";
 import { areas } from "../data/areas.ts";
 import { pickups } from "../data/kinds.ts";
-import { leftHere, readIcons, shown } from "../logic/icons.ts";
+import { leftHere, readIcons, shown, withoutHints } from "../logic/icons.ts";
 import { Icon } from "../parts/icon.tsx";
 import { type MapControls, MapView } from "../parts/map-view.tsx";
 import type { protocol } from "../protocol.ts";
@@ -17,6 +17,9 @@ interface Props {
   outline: Topic<"outline"> | undefined;
   rooms: Topic<"rooms"> | undefined;
   icons: Topic<"icons"> | undefined;
+  /** Off: nothing here says more than the game's own map. */
+  hints: boolean;
+  onHints(on: boolean): void;
   /** The painting is on its way. */
   painting: boolean;
   /** One line of news over the map: a pause, silence, an unknown version. */
@@ -26,12 +29,15 @@ interface Props {
 
 const NO_ROOMS: number[][] = [];
 
-/** The area Ori is in, as the game's own map would show it, and what is left to pick up there. */
-export function MapScreen({ art, area, place, outline, rooms, icons, painting, note, dim }: Props) {
+/** The area Ori is in, as the game's own map would show it, and what is on it to pick up; with hints, all that is left here. */
+export function MapScreen({ art, area, place, outline, rooms, icons, hints, onHints, painting, note, dim }: Props) {
   // A message can still be about the area before this one.
   const shapes = useMemo(() => (outline?.area === area ? outline.rooms.map((r) => r.map((n) => n / 10)) : NO_ROOMS), [outline, area]);
   const seen = rooms?.area === area ? rooms.seen : "";
-  const known = useMemo(() => (icons?.area === area ? readIcons(icons.list, shapes, seen) : undefined), [icons, area, shapes, seen]);
+  const known = useMemo(() => {
+    const every = icons?.area === area ? readIcons(icons.list, shapes, seen) : undefined;
+    return every && !hints ? withoutHints(every) : every;
+  }, [icons, area, shapes, seen, hints]);
   const left = useMemo(() => known && leftHere(known), [known]);
 
   const [choice, setChoice] = useState<{ area: number; row: number; all: boolean }>();
@@ -81,8 +87,9 @@ export function MapScreen({ art, area, place, outline, rooms, icons, painting, n
           <div className="mx-auto flex min-h-touch max-w-[440px] items-center justify-between gap-2 px-2">
             <p className="shade">
               <b className="font-extrabold">{pickups[now.row]!.many}</b> ·{" "}
-              {now.known === now.left ? "all on your map" : `${now.known} of ${now.left} on your map`}
+              {!hints ? "on your map" : now.known === now.left ? "all on your map" : `${now.known} of ${now.left} on your map`}
             </p>
+            {!hints && <HintsOff onHints={onHints} />}
             {now.known < now.left && (
               <button
                 type="button"
@@ -95,7 +102,12 @@ export function MapScreen({ art, area, place, outline, rooms, icons, painting, n
             )}
           </div>
         )}
-        {left && left.length === 0 && <p className="name shade grid h-[60px] place-items-center text-accent">Nothing left here</p>}
+        {left && left.length === 0 && !hints && (
+          <div className="flex h-[52px] items-center justify-center">
+            <HintsOff onHints={onHints} />
+          </div>
+        )}
+        {left && left.length === 0 && hints && <p className="name shade grid h-[60px] place-items-center text-accent">Nothing left here</p>}
         {left && left.length > 0 && (
           <div className={`flex justify-center pb-1 ${now ? "others" : ""}`}>
             {left.map((l) => {
@@ -104,7 +116,7 @@ export function MapScreen({ art, area, place, outline, rooms, icons, painting, n
                 <button
                   key={l.row}
                   type="button"
-                  aria-label={`${kind.many}: ${l.left} left`}
+                  aria-label={`${kind.many}: ${l.left} ${hints ? "left" : "on your map"}`}
                   aria-pressed={now?.row === l.row}
                   onClick={() => setChoice(now?.row === l.row ? undefined : { area, row: l.row, all: false })}
                   className="kind shade text-[20px] font-extrabold"
@@ -118,5 +130,14 @@ export function MapScreen({ art, area, place, outline, rooms, icons, painting, n
         )}
       </footer>
     </>
+  );
+}
+
+/** The same words whether or not there is more to find, so that they give nothing away. */
+function HintsOff({ onHints }: { onHints(on: boolean): void }) {
+  return (
+    <button type="button" onClick={() => onHints(true)} className="shade min-h-touch px-2 text-[15px] text-muted">
+      Hints are off. <span className="underline underline-offset-2">Turn on</span>
+    </button>
   );
 }

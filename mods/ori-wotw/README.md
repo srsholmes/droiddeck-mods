@@ -2,21 +2,29 @@
 
 Bottom-screen companion for the Steam version of the game (1057090).
 
-**Status: 0.1.2. Version 0.1.0 ran on the Thor on 28 December 2026** in a new game: the painted map opens with Ori on it, at 58 frames a second. 0.1.1 and 0.1.2 have not run there yet. 0.1.2 forgets the last save at the title screen, says when newly found rooms cannot be read, and still gets going after a very slow start. Not tried in the game: other areas, shards, quests, a second save, long sessions.
+**Status: 0.1.2. Version 0.1.0 ran on the Thor on 28 December 2026** in a new game: the painted map opens with Ori on it, at 58 frames a second. 0.1.1 and 0.1.2 have not run there yet. The Hints switch has not run on the Thor at all. 0.1.2 forgets the last save at the title screen, says when newly found rooms cannot be read, and still gets going after a very slow start. Not tried in the game: other areas, shards, quests, a second save, long sessions.
 
 ## Screenshots
 
-<img src="docs/screenshots/both-screens.jpg" alt="Ori and the Will of the Wisps on both screens: Inkwater Marsh above, the painted map below" width="480">
+Taken with Hints on: by default the numbers are only of what your own map shows.
 
-<img src="docs/screenshots/left.jpg" alt="Life cells still to find in Inkwater Marsh" width="400">
+<img src="docs/screenshots/both-screens.jpg" alt="Ori and the Will of the Wisps on both screens: Inkwater Marsh above, the painted map below, with Hints on" width="480">
+
+<img src="docs/screenshots/left.jpg" alt="Life cells still to find in Inkwater Marsh, with Hints on" width="400">
 <img src="docs/screenshots/ori.jpg" alt="Abilities on the buttons, and shards worn" width="400">
 
 ## What it shows
 
 - **Map.** The game's own painted map of the area Ori is in, always open: only the rooms your own map has uncovered, with Ori on it. Drag, pinch, and tap Ori's face to go back.
-- **What is left here.** Life and energy fragments, shards, shard slots, Gorlek Ore, Spirit Light and more, as numbers. Tap one and its places on your map light up. Places your map does not have yet need a second tap that says so.
+- **On your map.** Life and energy fragments, shards, shard slots, Gorlek Ore, Spirit Light and more that your own map shows and you have not taken yet, as numbers. Tap one and its places light up.
 - **Ori.** What is on the three ability buttons, the shards you wear and what each does, Spirit Light, ore and keystones.
 - **Quests.** The ones under way, in the game's own words, the followed one first.
+
+**Hints** are off until you turn them on in **Ori > Setup** (the gear), and the choice is kept. They add what you have not found:
+
+- the numbers count everything left in the area, also what your map does not show yet
+- after tapping a kind, **Show the rest** shows those places too
+- it says when nothing is left in the area
 
 Counts, places and quest words are read from the running game. What a shard does is written by us. It gives no other advice.
 

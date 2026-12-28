@@ -20,6 +20,8 @@ export interface MapIcon {
   pickup: boolean;
   /** The game's own map shows it now. */
   known: boolean;
+  /** A secret, and nothing says that it is out. */
+  secret: boolean;
 }
 
 /** Kinds that the game's map already shows in rooms the player has only seen from next door. */
@@ -39,9 +41,13 @@ export function readIcons(list: IconMessage[], rooms: Shape[], seen: string): Ma
     const state = room < 0 ? "0" : (seen[room] ?? "0");
     const open = !(flags & HAS_CONDITION) && (!(flags & SECRET) || taken || !(flags & HAS_STATE));
     const known = (flags & REVEALED) > 0 || (open && (state === "2" || (state === "1" && EARLY.has(kind) && !(flags & SECRET))));
-    return { kind, x, y, taken, known, pickup: (flags & HAS_STATE) > 0 && pickups.some((p) => p.kinds.includes(kind)) };
+    const secret = (flags & SECRET) > 0 && !(flags & (TAKEN | REVEALED));
+    return { kind, x, y, taken, known, secret, pickup: (flags & HAS_STATE) > 0 && pickups.some((p) => p.kinds.includes(kind)) };
   });
 }
+
+/** Without hints: only what the game's own map shows for certain. */
+export const withoutHints = (icons: MapIcon[]): MapIcon[] => icons.filter((i) => i.known && !i.secret);
 
 export interface Left {
   /** Place in `pickups`. */

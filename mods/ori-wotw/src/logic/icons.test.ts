@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { leftHere, readIcons, shown } from "./icons.ts";
+import { leftHere, readIcons, shown, withoutHints } from "./icons.ts";
 
 const square = (x: number) => [x, 0, x + 10, 0, x + 10, 10, x, 10];
 const rooms = [square(0), square(10), square(20)];
@@ -52,4 +52,19 @@ test("tapping a kind lights what is on the map; the rest only when asked for", (
   expect(shown(icons, 0, false).filter((s) => s.lit)).toHaveLength(1);
   expect(shown(icons, 0, true).filter((s) => s.lit)).toHaveLength(2);
   expect(shown(icons, undefined, true).filter((s) => !s.icon.known)).toEqual([]);
+});
+
+test("without hints a secret that nothing tells is out stays hidden", () => {
+  const list = readIcons(
+    [
+      [13, 5, 5, 2], // a secret the game keeps no track of
+      [2, 5, 5, 8 + 2 + 1],
+      [24, 25, 5, 8 + 2 + 4],
+      [33, 25, 5, 8],
+      [33, 5, 5, 8],
+    ],
+    rooms,
+    seen,
+  );
+  expect(withoutHints(list).map((i) => i.kind)).toEqual([2, 24, 33]);
 });

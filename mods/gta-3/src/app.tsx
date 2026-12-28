@@ -23,13 +23,14 @@ function Screens() {
   const stage = useTopic("stage");
   const files = useTopic("files");
   const player = useTopic("player");
-  const status = useTopic("status");
+  const newest = useTopic("status");
   const blips = useTopic("blips")?.list;
   const groups = useTopic("collect")?.groups;
   const [tab, setTab] = useState<Tab>("map");
   const [packages, flipPackages] = useSwitch("show-packages");
   const [rampages, flipRampages] = useSwitch("show-rampages");
   const wait = waiting(link, stage, !!player);
+  const status = wait ? undefined : newest; // old numbers must not look live
   const linked = link === "connected" || link === "stale";
 
   const screen = () => {

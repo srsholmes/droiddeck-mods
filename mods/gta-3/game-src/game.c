@@ -4,7 +4,7 @@
  * docs/plan.md says where each proof is, docs/signatures.json holds the full list. */
 #include "gta_de.h"
 
-static const char *const WATCH[] = { "PlayGTA3.exe", "Rockstar-Games-Launcher.exe", "Launcher.exe", "LauncherPatcher.exe", "RockstarService.exe",
+static const char *const WATCH[] = { "PlayGTA3.exe", "Rockstar-Games-Launcher.exe", "Launcher.exe", "LauncherPatcher.exe", "-RockstarService.exe",
                                      "RockstarErrorHandler.exe", "SocialClubHelper.exe", "LibertyCity.exe", NULL };
 
 /* The totals are what the game's own script sets; they are used when the game's number can't be read. */

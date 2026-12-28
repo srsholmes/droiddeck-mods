@@ -115,10 +115,10 @@ export class Art {
 
   private async load(path: string, keep: (name: string, all: string[]) => Keep | undefined, progress?: (have: number, want: number) => void): Promise<void> {
     const manifest = new Uint8Array(await (await this.fetch(`${path}_manifest`)).arrayBuffer());
-    const stamp = `${path}#${hash(manifest)}#`;
     const atlases = readManifest(manifest);
     const all = atlases.flatMap((a) => a.subs.map((s) => s.name));
     const wanted: Wanted[] = [...pick(atlases, (n) => keep(n, all)).entries()].map(([name, x]) => ({ name, keep: x.keep }));
+    const stamp = stampOf(path, manifest, wanted);
     const cache = await (this.cache ??= openCache());
     for (const { name } of wanted) this.stored.set(name, stamp + name);
     if (await cache.get(`${stamp}done`)) return this.forget(wanted);
@@ -160,6 +160,10 @@ export class Art {
     this.changed();
   }
 }
+
+/** Names one reading of a package: another game version, or a page that wants other pictures or sizes, reads it again. */
+export const stampOf = (path: string, manifest: Uint8Array, wanted: Wanted[]): string =>
+  `${path}#${hash(manifest)}-${hash(new TextEncoder().encode(JSON.stringify(wanted)))}#`;
 
 /** FNV-1a: tells one game version's package list from another's. */
 export function hash(bytes: Uint8Array): string {

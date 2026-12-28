@@ -13,6 +13,8 @@ export interface Game {
   art: ArtPlan;
   /** The log the mod writes, in the game's folder. */
   log?: string;
+  /** What to do when that log never appears: the usual reason the mod did not start. */
+  noLog?: string;
 }
 
 /** A recommended way to a Duo or Legendary boon with one weapon. */

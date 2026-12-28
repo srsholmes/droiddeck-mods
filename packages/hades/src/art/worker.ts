@@ -5,7 +5,7 @@ export interface StartJob {
   manifest: Uint8Array;
   wanted: Wanted[];
 }
-export type FromWorker = { more: true } | { name: string; picture: Blob } | { done: true } | { error: string };
+export type FromWorker = { ready: true } | { more: true } | { name: string; picture: Blob } | { done: true } | { error: string };
 export type ToWorker = StartJob | { chunk: Uint8Array | null };
 
 interface Scope {
@@ -32,6 +32,7 @@ export function runWorker(scope: Scope): void {
       (e) => scope.postMessage({ error: String(e) }),
     );
   };
+  scope.postMessage({ ready: true });
 }
 
 /** Runs one package through a worker, or on this thread when a worker will not start. */
@@ -62,7 +63,19 @@ async function startWorker(): Promise<Worker> {
     if (!r.ok) throw new Error(`page script: ${r.status}`);
     return URL.createObjectURL(new Blob([await r.text()], { type: "text/javascript" }));
   })();
-  return new Worker(await script, { type: "module" });
+  return whenReady(new Worker(await script, { type: "module" }), 10_000);
+}
+
+/** A worker that cannot load says so only later, or never. So wait for its first word, while the page can still do the work itself. */
+export function whenReady(worker: Worker, ms: number): Promise<Worker> {
+  return new Promise<Worker>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("the art worker did not start")), ms);
+    worker.onmessage = () => (clearTimeout(timer), resolve(worker));
+    worker.onerror = (e) => (clearTimeout(timer), reject(new Error(e.message || "the art worker did not start")));
+  }).catch((e) => {
+    worker.terminate();
+    throw e;
+  });
 }
 
 function throughWorker(worker: Worker, job: StartJob, reader: ByteReader, onPicture: (name: string, picture: Blob) => void): Promise<void> {
@@ -70,6 +83,7 @@ function throughWorker(worker: Worker, job: StartJob, reader: ByteReader, onPict
     const send = (message: ToWorker, move: Transferable[] = []) => worker.postMessage(message, move);
     worker.onerror = (e) => reject(new Error(e.message || "the art worker stopped"));
     worker.onmessage = async ({ data }: MessageEvent<FromWorker>) => {
+      if ("ready" in data) return;
       if ("name" in data) return onPicture(data.name, data.picture);
       if ("done" in data) return resolve();
       if ("error" in data) return reject(new Error(data.error));

@@ -31,7 +31,7 @@ export function checks({ link, hello, rules, context, run, problem }: Known, art
     (!hello.tested || hello.build === hello.tested ? `, game build ${hello.build}` : `, game build ${hello.build} (tested with ${hello.tested})`);
   return [
     { done: connected, text: connected ? "Game connected" : "Waiting for the game to connect" },
-    { done: hello !== undefined, text: hello ? `Mod ${hello.exporter}${build ?? ""}` : "Mod has not said hello" },
+    { done: hello !== undefined, text: hello ? `Mod ${hello.exporter}${build ?? ""}` : "The mod in the game has not answered" },
     { done: boons > 0, text: boons ? `${boons} boons read from the game` : "No boon list yet" },
     { done: run !== undefined, text: context ? `Live data, ${WHERE[context.where]}` : "No live data yet" },
     { done: art === "Game art ready", text: art },
@@ -51,15 +51,19 @@ export function useArtLine(): string {
 export function IdleScreen({ game, known }: { game: Game; known: Known }) {
   const art = useArtLine();
   const { title, text } = headline(game, known);
-  const log = useModLog(game, known.hello === undefined);
+  const { line: log, absent } = useModLog(game, known.hello === undefined);
+  const list = checks(known, art);
+  // When nothing is wrong and nothing is awaited, the list has done its work.
+  const fine = known.context?.where === "house" && known.hello?.state === "ok" && known.link === "connected" && list.every((c) => c.done);
   return (
     <>
       <Backdrop view="idle" />
       <main className="scrolls absolute inset-0 flex flex-col px-6 py-5">
         <h1 className="!text-[36px] !leading-[44px]">{title}</h1>
         <p className="pb-4 text-[22px] font-bold leading-7">{text}</p>
-        <ul className="mt-auto space-y-1">
-          {checks(known, art).map((c) => (
+        {absent && <p className="text-[19px] font-bold leading-6">The mod has left no log, so it has not started. {game.noLog}</p>}
+        <ul className={`mt-auto space-y-1 ${fine ? "hidden" : ""}`}>
+          {list.map((c) => (
             <li key={c.text} className={`flex gap-2 break-words text-lg font-bold leading-6 ${c.done ? "text-ink" : "text-muted"}`}>
               <span className={`w-5 shrink-0 text-center ${c.done ? "text-good" : ""}`}>{c.done ? "✓" : "…"}</span>
               <span className="min-w-0">{c.text}</span>
@@ -76,23 +80,30 @@ export function headline(game: Pick<Game, "name" | "home">, { link, hello, conte
   if (link === "port_busy") return { title: "Another app is in the way", text: `Close other companion apps, then restart ${game.name}` };
   if (hello?.state === "stopped") return { title: "Live data stopped", text: "Restart the game to try again. The game itself is fine" };
   if (hello?.state === "unsupported") return { title: "This game version is not supported yet", text: "The game itself is fine" };
+  if (!hello && (link === "connected" || link === "stale"))
+    return { title: "The mod does not answer", text: "After a game update: turn the companion off, verify the game's files in Steam, turn it on again" };
   if (!hello) return { title: `Waiting for ${game.name}`, text: "Start the game and load your save. The first start takes a few minutes" };
   if (context?.where === "house") return { title: `Back at ${game.home}`, text: "Your next run will show up here" };
   return { title: game.name, text: "Load your save and start a run" };
 }
 
-/** What the mod last wrote in the game's folder, for when it never connects. */
-function useModLog(game: Game, wanted: boolean): string | undefined {
+const LOG_EVERY_MS = 20_000;
+/** Looks without a log file before the page says so: about two minutes, longer than the game takes to start the mod. */
+const LOOKS = 6;
+
+/** What the mod last wrote in the game's folder, for when it never connects, or that it wrote nothing at all. */
+function useModLog(game: Game, wanted: boolean): { line?: string; absent: boolean } {
   const [line, setLine] = useState<string>();
+  const [misses, setMisses] = useState(0);
   useEffect(() => {
     if (!wanted || !game.log || !window.droiddeck.info.gameFiles) return;
     const read = () =>
       window.droiddeck
         .readGameFile(game.log!)
-        .then((b) => setLine(new TextDecoder().decode(b).trim().split("\n").at(-1)))
-        .catch(() => {});
-    const timer = setInterval(read, 20_000);
+        .then((b) => (setLine(new TextDecoder().decode(b).trim().split("\n").at(-1)), setMisses(0)))
+        .catch(() => setMisses((n) => n + 1));
+    const timer = setInterval(read, LOG_EVERY_MS);
     return () => clearInterval(timer);
   }, [game, wanted]);
-  return wanted ? line : undefined;
+  return wanted ? { line, absent: misses >= LOOKS } : { absent: false };
 }

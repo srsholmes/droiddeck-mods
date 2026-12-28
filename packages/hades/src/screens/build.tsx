@@ -1,10 +1,9 @@
 import { Fragment } from "react";
-import { buildList, type Goal, type Step } from "../logic/combos.ts";
+import { buildList, reason, type Goal, type Step } from "../logic/combos.ts";
 import { Backdrop, Figure, Symbol, useSlab } from "../parts/pictures.tsx";
 import { Boon } from "./boon.tsx";
 import { useRunView } from "./context.ts";
 
-const TITLES: Record<Goal["from"], string> = { pin: "Pinned in the game", guide: "Recommended combo", nearest: "Nearest combo" };
 const STATUS: Record<Step["status"], { text: string; className: string }> = {
   have: { text: "Have it", className: "text-muted" },
   next: { text: "Get this next", className: "text-good" },
@@ -19,7 +18,8 @@ export function BuildScreen() {
   return (
     <>
       <Backdrop view="build" biome={build.run.biome} />
-      <Figure who={goal?.gods[0]} x={79} y={20} height={92} className="fade-left opacity-80" />
+      {/* Up beside the title: lower down it would stand behind the pictures of the combo. */}
+      <Figure who={goal?.gods[0]} x={79} y={17} height={92} className="fade-below" />
       <main className="scrolls absolute inset-y-0 left-0 right-16 px-3 pb-3 pt-2">
         {goal && <GoalSteps goal={goal} />}
         {nothing && (
@@ -38,13 +38,15 @@ export function BuildScreen() {
 
 function GoalSteps({ goal }: { goal: Goal }) {
   const { build } = useRunView();
+  const why = reason(build, goal);
   return (
     <section>
       <header className="flex items-center gap-3">
         <Boon id={goal.id} size={100} />
         <div className="min-w-0">
-          <h4 className="!text-xl">{TITLES[goal.from]}</h4>
+          <h4 className="!text-xl">{why.title}</h4>
           <h2 className="!text-[31px] !leading-9">{build.name(goal.id)}</h2>
+          {why.text && <p className="text-lg font-bold leading-5">{why.text}</p>}
         </div>
       </header>
       {goal.why && <p className="py-1 text-xl font-bold leading-6">{goal.why}</p>}

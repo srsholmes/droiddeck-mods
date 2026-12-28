@@ -1,6 +1,7 @@
 // The one combo the page steers towards, and what to pick up next for it.
 import type { Combo, Game } from "../game.ts";
-import { reachable, type Build } from "./rules.ts";
+import { reachable, type Build, type Progress, type Reachable } from "./rules.ts";
+import { words } from "./words.ts";
 
 export interface Step {
   id: string;
@@ -10,7 +11,7 @@ export interface Step {
 }
 export interface Goal {
   id: string;
-  /** Who chose it: the player's pin in the game, our guide, or the nearest one. */
+  /** What decided: the player's pin in the game, our guide for the weapon, or the boons in hand. */
   from: "pin" | "guide" | "nearest";
   met: boolean;
   missing: number;
@@ -49,7 +50,8 @@ function describe(build: Build, id: string, from: Goal["from"], combo?: Combo): 
       next = false;
       return { id: best, status, instead: options.filter((o) => o !== best) };
     })
-    .filter((s) => s.id !== "");
+    // One held boon can fill two places at once: it is shown once.
+    .filter((s, i, all) => s.id !== "" && !(s.status === "have" && all.findIndex((o) => o.id === s.id) < i));
   const slotOf = (o: string) => build.rules.traits[o]?.slot;
   return {
     id,
@@ -64,21 +66,53 @@ function describe(build: Build, id: string, from: Goal["from"], combo?: Combo): 
   };
 }
 
+const holdsPart = (p: Progress): boolean => p.met || p.needs.some((n) => n.have !== undefined);
+
 /**
- * The player's own pin wins, then the guide's combo for this weapon for as long as it can still be made, then the nearest
- * Duo or Legendary boon. `previous` keeps the choice steady when two are equally near.
+ * The player's own pin wins. After that the boons in hand decide: the nearest Duo or Legendary boon with a piece already
+ * held. The guide's combo for the weapon leads while nothing is collected, and as long as it is no further away than that
+ * nearest one, or one boon further when a piece of it is held. `previous` keeps the choice steady when all else is equal.
  */
 export function chooseGoal(game: Pick<Game, "combos">, build: Build, previous?: string): Goal | undefined {
   for (const pin of build.run.pins) if (build.isPossible(pin)) return describe(build, pin, "pin");
+  const started = reachable(build).filter((r) => holdsPart(r.progress));
+  const least = started[0]?.progress.missing ?? Infinity;
   const combo = guideFor(game, build);
-  if (combo && build.isPossible(combo.goal)) return describe(build, combo.goal, "guide", combo);
-  const all = reachable(build);
-  const least = all[0]?.progress.missing;
-  const nearest = all.filter((r) => r.progress.missing === least);
-  const pick = nearest.find((r) => r.id === previous) ?? nearest[0];
+  if (combo && build.isPossible(combo.goal)) {
+    const p = build.progress(combo.goal)!;
+    if (p.missing <= least + (holdsPart(p) ? 1 : 0)) return describe(build, combo.goal, "guide", combo);
+  }
+  const rank = ({ id, progress }: Reachable): number[] => [
+    new Set(progress.needs.flatMap((n) => n.have ?? [])).size,
+    Number(game.combos.some((c) => c.goal === id)),
+    build.godsOf(id).filter((g) => build.run.gods.includes(g)).length,
+    Number(id === previous),
+  ];
+  const better = (a: Reachable, b: Reachable): Reachable => {
+    const [x, y] = [rank(a), rank(b)];
+    const i = x.findIndex((n, at) => n !== y[at]);
+    return i >= 0 && y[i]! > x[i]! ? b : a;
+  };
+  const nearest = started.filter((r) => r.progress.missing === least);
   // With nothing collected yet every boon is equally far: that is no reason to name one.
-  if (!pick || !(pick.progress.met || pick.progress.needs.some((n) => n.have !== undefined))) return undefined;
-  return describe(build, pick.id, "nearest");
+  return nearest.length ? describe(build, nearest.reduce(better).id, "nearest") : undefined;
+}
+
+/** Why this combo, in plain words: a short heading, and what is there and what is missing. */
+export function reason(build: Build, goal: Goal): { title: string; text?: string } {
+  const have = goal.steps.filter((s) => s.status === "have").map((s) => build.name(s.id));
+  const title =
+    goal.from === "pin"
+      ? "You pinned this"
+      : goal.from === "nearest"
+        ? "Closest to your boons"
+        : have.length
+          ? "Suits this weapon and your boons"
+          : "A good start for this weapon";
+  if (!have.length) return { title };
+  const gods = goal.gods.map((g) => build.godName(g));
+  const needs = goal.met ? "that is all it needs" : goal.missing === 1 ? `needs one from ${words(gods, "or")}` : `needs ${goal.missing} more`;
+  return { title, text: `You have ${words(have, "and")}, ${needs}` };
 }
 
 export interface BuildList {

@@ -1,11 +1,11 @@
+import { reason } from "../logic/combos.ts";
 import { slotName } from "../logic/offer.ts";
+import { words } from "../logic/words.ts";
 import { Backdrop, Figure, Sprite } from "../parts/pictures.tsx";
 import type { Run } from "../protocol.ts";
 import { useArt } from "../art/react.ts";
 import { Boon } from "./boon.tsx";
 import { useRunView } from "./context.ts";
-
-const or = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join(", ")} or ${words.at(-1)}` : (words[0] ?? ""));
 
 /** Between fights and doors: what to look for, what fills each slot, and how you are doing. */
 export function RunScreen() {
@@ -28,9 +28,10 @@ export function RunScreen() {
           <section className="flex items-center gap-3">
             <Boon id={goal.id} size={140} className="portrait:!h-24 portrait:!w-24" />
             <div className="min-w-0">
-              <h2 className="!text-[34px] !leading-9">{build.name(goal.id)}</h2>
-              <p className="text-[26px] font-extrabold leading-8 text-good">Look for {or(gods)}</p>
-              <p className="text-xl font-bold leading-6">{goal.met ? "It can now be offered" : or(slots)}</p>
+              <h4>{reason(build, goal).title}</h4>
+              <h2 className="!text-[30px] !leading-9">{build.name(goal.id)}</h2>
+              <p className="text-[24px] font-extrabold leading-7 text-good">Look for {words(gods, "or")}</p>
+              <p className="text-xl font-bold leading-6">{goal.met ? "It can now be offered" : words(slots, "or")}</p>
             </div>
           </section>
         ) : (
@@ -59,9 +60,9 @@ function Slots() {
             {id ? (
               <Boon id={id} size={76} />
             ) : (
-              <span className="flex h-[76px] w-[76px] items-center justify-center">
+              <span data-icon className="flex h-[76px] w-[76px] items-center justify-center">
                 {empty ? (
-                  <img alt="" src={empty} className="h-16 w-16 opacity-80" />
+                  <img alt="" src={empty} className="h-16 w-16 brightness-[1.8]" />
                 ) : (
                   <span className="h-14 w-14 rounded-xl border-2 border-dashed border-muted/60" />
                 )}

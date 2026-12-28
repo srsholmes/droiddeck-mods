@@ -4,11 +4,9 @@ import type { Boss, BossState, Run } from "../protocol.ts";
 
 export const guideById = (game: Pick<Game, "bosses">, id: string): BossGuide | undefined => game.bosses.find((b) => b.id === id);
 
-/** The boss at the end of this region: the game's own word when it has chosen, otherwise only where there is no choice. */
+/** The boss at the end of this region. Only the game's own word: it knows whom the player has met, and no other is named. */
 export function nextBoss(game: Pick<Game, "bosses">, run: Run): BossGuide | undefined {
-  if (run.nextBoss) return guideById(game, run.nextBoss);
-  const here = game.bosses.filter((b) => b.biome === run.biome);
-  return here.length === 1 ? here[0] : undefined;
+  return run.nextBoss ? guideById(game, run.nextBoss) : undefined;
 }
 
 export interface GuideRow extends Phase {

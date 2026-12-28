@@ -34,7 +34,7 @@ export function progress(req: Requirement, held: ReadonlySet<string>): Progress 
 
 /** These never use up one of the gods a run may have. */
 const OUTSIDE_THE_LIMIT = new Set(["Hermes", "Chaos", "Selene"]);
-const MAX_GODS = 4; // both games' own default; Hades II trials set a lower one and send it
+const MAX_GODS = 4; // both games' own default; Chaos Trials of Hades II have a lower one, sent as maxGods
 
 /** Everything about the current run that the advice needs, worked out once per change. */
 export class Build {
@@ -42,7 +42,8 @@ export class Build {
   /** Slot to held boon. */
   readonly slots: ById<string>;
   private readonly runGods: ReadonlySet<string>;
-  private readonly godsFull: boolean;
+  /** How many more gods the run may still bring. */
+  private readonly godsLeft: number;
 
   constructor(
     readonly rules: Rules,
@@ -55,8 +56,11 @@ export class Build {
       if (slot) this.slots[slot] = t.id;
     }
     this.runGods = new Set(run.gods);
-    const counted = run.gods.filter((g) => !OUTSIDE_THE_LIMIT.has(g) && rules.gods[g]);
-    this.godsFull = counted.length >= (run.maxGods ?? MAX_GODS);
+    this.godsLeft = (run.maxGods ?? MAX_GODS) - run.gods.filter((g) => this.isLimited(g)).length;
+  }
+
+  private isLimited(god: string): boolean {
+    return !OUTSIDE_THE_LIMIT.has(god) && this.rules.gods[god] !== undefined;
   }
 
   name(id: string): string {
@@ -78,7 +82,7 @@ export class Build {
   }
 
   canMeet(god: string): boolean {
-    return this.rules.gods[god]?.met !== false && (this.runGods.has(god) || OUTSIDE_THE_LIMIT.has(god) || !this.godsFull);
+    return this.rules.gods[god]?.met !== false && (this.runGods.has(god) || OUTSIDE_THE_LIMIT.has(god) || this.godsLeft > 0);
   }
 
   /** Could still be picked up without giving up a boon in the same slot. */
@@ -93,12 +97,28 @@ export class Build {
     return req && progress(req, held);
   }
 
-  /** Every place that is still empty can be filled, and the gods of the boon itself can appear. */
+  /** All places that are still empty can be filled in the same run, and the gods of the boon itself can appear. */
   isPossible(goal: string): boolean {
     const p = this.progress(goal);
     if (!p || this.held.has(goal) || !this.isKnown(goal) || !this.godsOf(goal).every((g) => this.canMeet(g))) return false;
     if (p.met) return this.run.eligible[goal] !== false;
-    return p.needs.every((n) => n.have !== undefined || n.options.some((id) => this.isOpen(id)));
+    return this.canFill(
+      p.needs.filter((n) => n.have === undefined).map((n) => n.options.filter((id) => this.isOpen(id))),
+      [],
+      this.godsOf(goal),
+    );
+  }
+
+  /** One boon for each place, with no boon or slot used twice and no more new gods than the run allows. */
+  private canFill(places: string[][], taken: string[], gods: string[]): boolean {
+    if (new Set(gods.filter((g) => this.isLimited(g) && !this.runGods.has(g))).size > this.godsLeft) return false;
+    const [place, ...rest] = places;
+    if (!place) return true;
+    const slot = (id: string) => this.rules.traits[id]?.slot;
+    return place.some(
+      (id) =>
+        !taken.some((t) => t === id || (slot(t) !== undefined && slot(t) === slot(id))) && this.canFill(rest, [...taken, id], [...gods, ...this.godsOf(id)]),
+    );
   }
 }
 

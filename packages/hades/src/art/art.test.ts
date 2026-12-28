@@ -1,8 +1,9 @@
-import { expect, test } from "vitest";
-import { hash } from "./art.ts";
+import { expect, test, vi } from "vitest";
+import { hash, stampOf } from "./art.ts";
 import { layout, pick } from "./extract.ts";
 import { iconFile, readNames } from "./names.ts";
 import { lz4, readManifest, readPackage, type Sprite } from "./pkg.ts";
+import { whenReady } from "./worker.ts";
 
 // A tiny package built here: one 2x2 plain atlas with one sprite, packed as LZ4 literals.
 const i32 = (n: number, le = false) => {
@@ -72,3 +73,24 @@ test("finds icon files in the game's own list, in both games' spelling", () => {
 });
 
 test("another package list gives another stamp", () => expect(hash(Uint8Array.of(1, 2))).not.toBe(hash(Uint8Array.of(2, 1))));
+
+test("a page that wants another picture or size reads the package again", () => {
+  const stamp = (name: string, max: number) => stampOf("GUI.pkg", manifest, [{ name, keep: { max } }]);
+  expect(stamp("Icon", 100)).toBe(stamp("Icon", 100));
+  expect(new Set([stamp("Icon", 100), stamp("Icon", 200), stamp("Other", 100)]).size).toBe(3);
+  expect(stamp("Icon", 100).startsWith("GUI.pkg#")).toBe(true); // what an older page left behind is found by this and dropped
+});
+
+test("a worker that never answers, or fails, is noticed before any of the file is read", async () => {
+  const worker = () => ({ onmessage: null, onerror: null, terminate: vi.fn() }) as unknown as Worker;
+  const good = worker();
+  const ready = whenReady(good, 1000);
+  good.onmessage!({ data: { ready: true } } as MessageEvent);
+  await expect(ready).resolves.toBe(good);
+  const bad = worker();
+  const failed = whenReady(bad, 1000);
+  bad.onerror!({ message: "blocked" } as ErrorEvent);
+  await expect(failed).rejects.toThrow("blocked");
+  expect(bad.terminate).toHaveBeenCalled();
+  await expect(whenReady(worker(), 5)).rejects.toThrow("did not start");
+});

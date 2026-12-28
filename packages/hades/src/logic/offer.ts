@@ -105,6 +105,7 @@ export function judgeOffer(game: Pick<Game, "slots">, build: Build, goal: Goal |
     return judgeBoon(game, build, goal, o);
   });
   const top = Math.max(...scored.map((s) => s.score));
-  const winner = top >= WORTH_NAMING ? scored.findIndex((s) => s.score === top) : -1;
+  // Two equally good choices are a matter of taste: then none is marked.
+  const winner = top >= WORTH_NAMING && scored.filter((s) => s.score === top).length === 1 ? scored.findIndex((s) => s.score === top) : -1;
   return scored.map(({ score: _, ...v }, i) => ({ ...v, best: i === winner }));
 }

@@ -3,6 +3,7 @@ import type { Doors, Exit } from "../protocol.ts";
 import type { Goal } from "./combos.ts";
 import type { Tone } from "./offer.ts";
 import { reachable, type Build } from "./rules.ts";
+import { words } from "./words.ts";
 
 export interface DoorVerdict {
   id: string;
@@ -12,9 +13,11 @@ export interface DoorVerdict {
   text?: string;
   tone: Tone;
   best: boolean;
+  /** How much it does for the build; only for sorting. */
+  score: number;
 }
 
-/** Rewards by the game's own ids. A name sent by the game wins, because it is in the player's language. */
+/** Plain words for rewards, by the game's own ids. Any other reward keeps the name the game sends. */
 const REWARDS: Record<string, { title: string; text?: string } | undefined> = {
   WeaponUpgrade: { title: "Hammer", text: "Changes your weapon" },
   StackUpgrade: { title: "Pom", text: "Levels up a boon" },
@@ -22,8 +25,12 @@ const REWARDS: Record<string, { title: string; text?: string } | undefined> = {
   Shop: { title: "Shop" },
   MaxHealthDrop: { title: "Max health" },
   RoomRewardMaxHealthDrop: { title: "Max health" },
+  MaxHealthDropBig: { title: "Max health", text: "A big one" },
   MaxManaDrop: { title: "Max magick" },
+  MaxManaDropBig: { title: "Max magick", text: "A big one" },
   RoomMoneyDrop: { title: "Gold" },
+  RoomMoneyBigDrop: { title: "Gold", text: "A lot of it" },
+  RoomMoneyTripleDrop: { title: "Gold", text: "A lot of it" },
   RoomRewardMoneyDrop: { title: "Obols" },
   SpellDrop: { title: "Selene", text: "A Hex" },
   TalentDrop: { title: "Hex upgrade" },
@@ -39,6 +46,10 @@ const KINDS: Record<string, string | undefined> = {
   rest: "Rest",
   challenge: "Challenge",
   chaos: "Chaos",
+  exit: "Way on",
+  back: "Way back",
+  city: "Back to the city",
+  side: "Side room",
 };
 
 /** What one god can add: the most useful thing first. */
@@ -60,32 +71,40 @@ function godScore(build: Build, goal: Goal | undefined, god: string): { score: n
   return { score: 0, tone: "plain" };
 }
 
-function judge(build: Build, goal: Goal | undefined, exit: Exit): DoorVerdict & { score: number } {
+function judge(build: Build, goal: Goal | undefined, exit: Exit): DoorVerdict {
   const plain = { id: exit.id, tone: "plain" as Tone, best: false, score: 0 };
   if (exit.hidden) return { ...plain, title: "Unknown" };
-  const gods = [exit.god, ...exit.also.map((r) => r.god)].filter((g): g is string => g !== undefined);
-  if (gods.length) {
-    const judged = gods.map((god) => ({ god, ...godScore(build, goal, god) })).sort((a, b) => b.score - a.score);
-    const top = judged[0]!;
-    const known = exit.reward ? REWARDS[exit.reward] : undefined;
-    return {
-      ...plain,
-      god: exit.god ?? top.god,
-      title: gods.map((g) => build.godName(g)).join(" and "),
-      text: top.text ?? known?.text,
-      tone: top.tone,
-      score: top.score,
-    };
-  }
-  const known = exit.reward ? REWARDS[exit.reward] : undefined;
-  const title = known?.title ?? exit.name ?? (exit.kind && KINDS[exit.kind]) ?? "Reward";
-  return { ...plain, title, text: known?.text ?? (exit.kind && KINDS[exit.kind] !== title ? KINDS[exit.kind] : undefined) };
+  const kind = exit.kind ? KINDS[exit.kind] : undefined;
+  const rewards = [exit, ...exit.also].filter((r) => r.god ?? r.reward ?? r.name);
+  const titles = rewards.map((r) => (r.god ? build.godName(r.god) : ((r.reward ? REWARDS[r.reward]?.title : undefined) ?? r.name ?? "Reward")));
+  const title = titles.length ? words([...new Set(titles)], "and") : (kind ?? "Reward");
+  const judged = rewards.flatMap((r) => (r.god ? [{ god: r.god, ...godScore(build, goal, r.god) }] : [])).sort((a, b) => b.score - a.score);
+  const top = judged[0];
+  // With several rewards on one door, a word about one of them would seem to be about all.
+  const about = rewards.length === 1 && exit.reward ? REWARDS[exit.reward]?.text : undefined;
+  return {
+    ...plain,
+    god: exit.god ?? top?.god,
+    title,
+    text: top?.text ?? (exit.kind === "miniboss" ? kind : about) ?? (kind !== title ? kind : undefined),
+    tone: top?.tone ?? "plain",
+    score: top?.score ?? 0,
+  };
 }
 
+const WAYS = new Set(["exit", "back", "city", "side"]);
+/** Whether a door says anything to choose by. A question mark and a plain way on do not. */
+export const isChoice = (e: Exit): boolean => !e.hidden && !(WAYS.has(e.kind ?? "") && (e.god ?? e.reward ?? e.name) === undefined && e.also.length === 0);
+
+/** One verdict per door, in the order they were sent. */
 export function judgeDoors(build: Build, goal: Goal | undefined, doors: Doors): DoorVerdict[] {
   const all = doors.exits.map((e) => judge(build, goal, e));
   const top = Math.max(0, ...all.map((d) => d.score));
-  // Marked only when it moves the combo on, and never when there is nothing to choose between.
-  const winner = all.length > 1 && top >= 60 ? all.findIndex((d) => d.score === top) : -1;
-  return all.map(({ score: _, ...d }, i) => ({ ...d, best: i === winner }));
+  // Marked only when it moves the combo on, and only when no other door does as much.
+  const winner = all.length > 1 && top >= 60 && all.filter((d) => d.score === top).length === 1 ? all.findIndex((d) => d.score === top) : -1;
+  return all.map((d, i) => ({ ...d, best: i === winner }));
 }
+
+/** For a place with many doors, such as the city of Ephyra: the most useful first, then the other gods, then the rest. */
+export const mostUsefulFirst = <T extends { verdict: DoorVerdict }>(doors: T[]): T[] =>
+  [...doors].sort((a, b) => b.verdict.score - a.verdict.score || Number(b.verdict.god !== undefined) - Number(a.verdict.god !== undefined));

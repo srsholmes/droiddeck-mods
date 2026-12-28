@@ -9,7 +9,7 @@ export interface Snapshot<P extends Protocol> {
   link: LinkState;
   session: string | null;
   topics: { [K in TopicName<P>]?: TopicData<P, K> };
-  /** The newest message that did not match the protocol, in words. */
+  /** The newest message that did not match the protocol, in words. Gone once its topic is readable again, or the game restarts. */
   lastError?: string;
 }
 
@@ -31,6 +31,7 @@ export function createStore<P extends Protocol>(protocol: P, bridge: DroidDeckBr
   let status: BridgeStatus = "waiting";
   let lastAt = now();
   let commandId = 0;
+  let badTopic: string | undefined;
   let snap: Snapshot<P> = { link: "waiting", session: null, topics: {} };
 
   const set = (next: Partial<Snapshot<P>>) => {
@@ -53,11 +54,14 @@ export function createStore<P extends Protocol>(protocol: P, bridge: DroidDeckBr
       errors.push(msg.error);
       if (errors.length > 50) errors.shift();
       console.error(`[companion] ${msg.error}`);
+      badTopic = msg.topic;
       set({ lastError: msg.error });
       return;
     }
     lastAt = now();
     const fresh = msg.env.session !== snap.session;
+    const restarted = fresh && snap.session !== null;
+    if (snap.lastError !== undefined && (restarted || badTopic === undefined || badTopic === msg.env.t)) set({ lastError: undefined });
     if (fresh || msg.env.t !== "beat") {
       const topics = fresh ? {} : snap.topics;
       set({ session: msg.env.session, topics: msg.env.t === "beat" ? topics : { ...topics, [msg.env.t]: msg.data } });

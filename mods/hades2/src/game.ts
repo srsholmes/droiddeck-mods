@@ -11,5 +11,6 @@ export const game: Game = {
   bosses,
   combos,
   art,
+  noLog: "If another mod brought its own Ship/d3d12.dll, remove that file, then set this companion to Off and on again",
   log: "Ship/ReturnOfModding/HadesDS-log.txt",
 };

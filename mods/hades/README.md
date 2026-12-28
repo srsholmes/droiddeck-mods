@@ -6,7 +6,8 @@ Which door, which boon, what you are building towards, and what the boss does, o
 
 ## Screenshots
 
-<img src="docs/screenshots/doors.jpg" alt="What each open door can do for your build" width="400">
+<img src="docs/screenshots/both-screens.jpg" alt="Hades on both screens: a chamber above, what each door can do for your build below" width="480">
+
 <img src="docs/screenshots/run.jpg" alt="The run: your boons and which gods to look for" width="400">
 <img src="docs/screenshots/build.jpg" alt="The recommended combo and the boon to get next" width="400">
 

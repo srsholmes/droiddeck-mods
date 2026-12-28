@@ -148,7 +148,9 @@ Share behaviour, not looks: each game draws its own tabs, maps and waiting scree
 - Never slow the game down: read on the game thread, copy into plain data, send from a background thread. Where there is none (Lua in Hades II), send on the game thread with a non-blocking socket, a bounded number of sends per frame, and log lines written to disk only in quiet moments. Time it, and log which part the slowest frame was in. Reading once a second is usually enough.
 - Never crash the game: catch everything, stop after three failures in a row.
 - Read only, unless the companion is meant to send commands. Commands go in `commands` in the protocol and need the `commands` permission.
-- C# games: use `game-link/csharp/CompanionLink.cs`; it does the token, replay, change detection and heartbeat.
+- C# games: compile `game-link/csharp/*.cs`. `CompanionLink` does the token, replay, change detection and heartbeat, `Part` turns off what keeps failing, `ModLog` is the log. Unity 4 and 5 (.NET 2.0/3.5): `game-link/csharp35`.
+- Games that can't be modded from inside: a helper in C on `game-link/native`, which starts the game, reads it from outside within a budget, and sends. See its README.
+- A change in `game-link/` means rebuilding every mod that uses it and trying them on the Thor again.
 - Pin mod loaders in `install.downloads` with their sha256; do not copy them into the repo.
 
 **On the page**

@@ -24,6 +24,11 @@ export function App() {
             <SetupScreen hello={hello} stage={stage} />
           ) : stage === "unsupported" ? (
             <Notice {...UNSUPPORTED} />
+          ) : stage === "stopped" ? (
+            <Notice
+              title="The mod has stopped"
+              text="The game goes on without it. Setup names the log file that says why. Start the game again to try once more."
+            />
           ) : run?.active ? (
             <RunScreen run={run} />
           ) : (

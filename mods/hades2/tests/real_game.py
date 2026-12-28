@@ -58,7 +58,7 @@ def main():
     p.add_argument("game")
     p.add_argument("--out")
     a = p.parse_args()
-    _, text = run(pathlib.Path(a.game), (ROOT / "tests/lua/scenario.lua").read_text())
+    rt, text = run(pathlib.Path(a.game), (ROOT / "tests/lua/scenario.lua").read_text())
     lines = text.splitlines()
     assert lines[0] == "test-token", lines[0]
     messages = [json.loads(x) for x in lines[1:]]
@@ -70,6 +70,17 @@ def main():
     print(len(messages), "messages; largest", max(len(x) for x in lines), "bytes;",
           len(traits), "boons,", len(req), "requirements,", sum(v.get("kind") == "duo" for v in traits.values()), "duos,",
           sum("name" not in v for v in traits.values()), "without a name")
+    curses = {o["curse"]: o for m in messages if m["t"] == "offer" for o in m.get("options", []) if "curse" in o}
+    assert len(curses) == len(rt.eval("LootData.TrialUpgrade.TemporaryTraits")), curses
+    for o in curses.values():
+        assert o.get("curseText") and "ChaosCombo" not in o["name"], o
+        print(f"  {o['name']}: {o['curseText']}")
+    assert all(m["rerolls"] == 2 for m in messages if m.get("source") == "TrialUpgrade")
+    assert all("rerolls" not in m for m in messages if m.get("source") == "ZeusUpgrade"), "this run has no talent for it"
+    # A new version of the game may put something new on its doors.
+    listed = json.loads((ROOT / "tests/rewards.json").read_text())
+    stores = {r["Name"] for store in rt.eval("RewardStoreData").values() for r in store.values() if lua.lua_type(r) == "table" and r["Name"]}
+    assert stores == set(listed["stores"]), stores ^ set(listed["stores"])
     if a.out:
         pathlib.Path(a.out).write_text("\n".join(lines[1:]) + "\n")
     return messages

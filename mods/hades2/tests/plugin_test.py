@@ -111,6 +111,61 @@ def test_doors(game):
     assert arrows == [{"id": 1, "kind": "exit", "x": 1, "y": 0}], arrows
 
 
+def test_doors_without_a_plain_reward(game):
+    code = '''CurrentRun.CurrentRoom.ExitsUnlocked = true MapState.OfferedExitDoors = {
+        [1] = { ObjectId = 1, HideRewardPreview = true, Room = { Name = "Chaos_03", ChosenRewardType = "TrialUpgrade" } },
+        [2] = { ObjectId = 2, Room = { Name = "I_Combat01", ChosenRewardType = "ClockworkGoal", RewardPreviewOverride = "ClockworkCountdown3" } },
+        [3] = { ObjectId = 3, Room = { Name = "I_Intro", RoomSetName = "I", RewardPreviewOverride = "HadesLockIcon" } },
+        [4] = { ObjectId = 4, Room = { Name = "F_Boss01", ChosenRewardType = "MixerFBossDrop" } } }'''
+    game('NAMELESS = { MixerFBossDrop = true } run() MapState.OfferedExitDoors = {}', 1)
+    gate, countdown, lock, boss = last(game(code, 1), "doors")["exits"]
+    assert (gate["kind"], gate["reward"], gate.get("god"), gate.get("hidden")) == ("chaos", "TrialUpgrade", None, None), gate
+    assert countdown["reward"] == "ClockworkCountdown3" and "kind" not in countdown, countdown
+    assert (lock["kind"], lock["name"]) == ("exit", "The BiomeI"), lock
+    assert (boss["kind"], boss["name"]) == ("boss", "The MixerFBoss"), boss
+    met = last(game("GameState.UseRecord.TrialUpgrade = 1", 1), "doors")["exits"][0]
+    assert met["god"] == "Chaos", met
+    game("MapState.OfferedExitDoors = {}", 1)
+
+
+def test_rerolls_only_with_the_button(game):
+    def rerolls(setup, source='Name = "ZeusUpgrade", ObjectId = 7'):
+        game("closeOffer()", 0.5)
+        shown = last(game(f"{setup} offer({{ {source} }}, {{ {{ ItemName = 'ZeusA' }} }})", 0.5), "offer")
+        assert shown["open"], shown
+        return shown.get("rerolls")
+
+    assert rerolls("run() CurrentRun.NumRerolls = 2") is None, "without the talent the game has no such button"
+    assert rerolls("CurrentRun.Hero.TraitDictionary.PanelRerollMetaUpgrade = { {} }") == 2
+    assert rerolls("", 'Name = "ZeusUpgrade", ObjectId = 7, BlockReroll = true') is None
+    assert rerolls("", 'Name = "WeaponUpgrade", ObjectId = 7') is None, "a hammer cannot be rerolled"
+    assert rerolls("CurrentRun.CurrentRoom.SpentRerolls = { [7] = 1 }") == 2, "the second one costs 2"
+    assert rerolls("CurrentRun.CurrentRoom.SpentRerolls = { [7] = 2 }") is None, "the third costs 3, and 2 are left"
+    assert rerolls("", 'Name = "ZeusUpgrade", ObjectId = 8') == 2, "another boon starts at 1 again"
+    assert rerolls("CurrentRun.NumRerolls = 0", 'Name = "ZeusUpgrade", ObjectId = 8') is None
+    game("closeOffer()", 0.5)
+
+
+def test_chaos_says_what_the_curse_does(game):
+    def option(curse, data):
+        game("closeOffer()", 0.5)
+        code = "offer({ Name = 'TrialUpgrade', ObjectId = 9 }, { { ItemName = 'ZeusA', Type = 'TransformingTrait', SecondaryItemName = '%s' } }, %s)" % (curse, data)
+        return last(game(code, 0.5), "offer")["options"][0]
+
+    slow = option("ChaosSpeedCurse", "{ Name = 'ChaosSpeedCurse', RemainingUses = 4, ExtractData = { TooltipSpeedPenalty = 45.2 } }")
+    assert slow["name"] == "The ChaosCombo_ChaosSpeedCurse_ZeusA" and slow["curseName"] == "The ChaosSpeedCurse", slow
+    assert slow["curseText"] == "You move 45% slower for 4 encounters", slow
+    hidden = option("ChaosHiddenRoomRewardCurse", "{ Name = 'ChaosHiddenRoomRewardCurse', RemainingUses = 1, UsesAsRooms = true }")
+    assert hidden["curseText"] == "Doors hide their rewards for 1 room", hidden
+    assert option("ChaosRestrictBoonCurse", "{ Name = 'ChaosRestrictBoonCurse', RemainingUses = 3 }")["curseText"] == "One choice fewer in your next 3 god boons"
+    # Nothing is made up: no numbers, another trait behind the button, or a curse of a later version of the game.
+    assert "curseText" not in option("ChaosSpeedCurse", "{ Name = 'ChaosSpeedCurse', RemainingUses = 4 }")
+    assert "curseText" not in option("ChaosSpeedCurse", "{ Name = 'Other', ExtractData = { TooltipSpeedPenalty = 45 } }")
+    new = option("ChaosNewCurse", "{ Name = 'ChaosNewCurse', RemainingUses = 4 }")
+    assert "curseText" not in new and new["curseName"] == "The ChaosNewCurse"
+    game("closeOffer()", 0.5)
+
+
 def test_many_doors_have_places(game):
     game('run() room("N_Hub") CurrentRun.Hero.ObjectId = 740', 1)
     sent = game('''CurrentRun.CurrentRoom.ExitsUnlocked = true

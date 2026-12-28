@@ -2,7 +2,7 @@
   "format": 1,
   "id": "hades2",
   "name": "Hades II",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "srsholmes",
   "description": "Shows your boon combos, what each door and boon offer does for your build, and what the next boss does. It only reads the game.",
   "games": [

@@ -1,7 +1,7 @@
 -- Hades II companion for DroidDeck: sends what is happening in the run to the page on the bottom screen.
 -- It only reads the game's tables. Messages: packages/hades/src/protocol.ts in the companion's repository. MIT licence.
 
-local VERSION = "0.1.1"
+local VERSION = "0.1.2"
 local TESTED_BUILD = "25481925" -- Steam build the field names were read from
 local HOST, PORT = "127.0.0.1", tonumber(os.getenv("DROIDDECK_COMPANION_PORT") or "") or 27452
 local TOKEN = os.getenv("DROIDDECK_COMPANION_TOKEN")
@@ -523,7 +523,8 @@ local function reward(kind, loot, room)
 		return { reward = kind, god = godKey(e.LootAName), name = name(e.LootAName) },
 			e.LootBName and { reward = "Boon", god = godKey(e.LootBName), name = name(e.LootBName) } or nil
 	end
-	return { reward = kind, name = name(kind) }
+	-- Resources only have a text without the "Drop" of what lies on the floor.
+	return { reward = kind, name = name(kind) or type(kind) == "string" and (name((kind:gsub("Drop$", ""))) or name((kind:gsub("BigDrop$", "")))) or nil }
 end
 
 local function readExit(id, door, hideAll)
@@ -536,7 +537,11 @@ local function readExit(id, door, hideAll)
 	local here = g.RoomData and g.RoomData[g.CurrentRun.CurrentRoom.Name]
 	-- In Ephyra the way back and the side rooms are plain doors: no preview, but no question mark either.
 	local way = (where == "N_Hub" or door.ReturnToPreviousRoomName == "N_Hub") and "city" or door.ReturnToPreviousRoom and "back" or where:match("^N_Sub") and "side" or nil
-	if way == "city" or way == "back" then
+	if where:match("^Chaos_") then
+		-- The gate shows no reward, but it looks like no other and always leads to Chaos.
+		exit.kind, exit.reward, exit.name = "chaos", "TrialUpgrade", name("TrialUpgrade")
+		exit.god = godMet("TrialUpgrade") and godKey("TrialUpgrade") or nil
+	elseif way == "city" or way == "back" then
 		exit.kind = way
 	elseif way and (door.HideRewardPreview or room.HideRewardPreview) then
 		exit.kind = way
@@ -546,6 +551,10 @@ local function readExit(id, door, hideAll)
 		exit.kind = exit.kind or "exit"
 	elseif override == "ShopPreview" then
 		exit.kind = "shop"
+	elseif override and tostring(override):match("^ClockworkCountdown%d$") then
+		exit.reward = override -- Tartarus: how many such doors are left before the boss
+	elseif override == "HadesLockIcon" then
+		exit.kind, exit.name = "exit", name("Biome" .. tostring(room.RoomSetName))
 	elseif override or room.NextRoomSet then
 		exit.name = type(room.NextRoomSet) == "table" and type(room.NextRoomSet[1]) == "string" and name("Biome" .. room.NextRoomSet[1]) or nil
 		if not exit.kind and (not override or tostring(override):match("^Exit")) then exit.kind = "exit" end
@@ -599,6 +608,51 @@ local function readDoors()
 	publish("doors", { exits = exits, me = me })
 end
 
+-- What a curse does, in our own few words after the game's; the numbers are the ones on the button.
+local function each(move, key, what)
+	return function(d) return d[key] and "Each " .. move .. " costs " .. whole(d[key]) .. " " .. what end
+end
+local CURSES = {
+	ChaosNoMoneyCurse = function() return "No gold" end,
+	ChaosHealthCurse = function(d) return d.TooltipHealthCurse and whole(math.abs(d.TooltipHealthCurse)) .. " less max health" end,
+	ChaosHiddenRoomRewardCurse = function() return "Doors hide their rewards" end,
+	ChaosDamageCurse = function(d) return d.TooltipDamageCurse and "You take " .. whole(d.TooltipDamageCurse) .. "% more damage" end,
+	ChaosPrimaryAttackCurse = each("Attack", "TooltipDamage", "health"),
+	ChaosSecondaryAttackCurse = each("Special", "TooltipDamage", "health"),
+	ChaosCastCurse = each("Cast", "TooltipDamage", "health"),
+	ChaosExAttackCurse = each("Omega move", "TooltipDamage", "health"),
+	ChaosDashCurse = each("Dash", "TooltipDrain", "magick"),
+	ChaosManaFocusCurse = function() return "Magick refills only between rooms" end,
+	ChaosDeathWeaponCurse = function() return "Slain foes throw a bomb" end,
+	ChaosSpeedCurse = function(d) return d.TooltipSpeedPenalty and "You move " .. whole(math.abs(d.TooltipSpeedPenalty)) .. "% slower" end,
+	ChaosStunCurse = function(d) return d.Duration and string.format("Each hit stuns you for %.1f s", d.Duration) end,
+	ChaosMetaUpgradeCurse = function() return "Your Arcana Cards do nothing" end,
+	-- These say themselves how long they last.
+	ChaosCommonCurse = function(_, n) return n and "Your next " .. n .. " god boons are Common", true end,
+	ChaosRestrictBoonCurse = function(_, n) return n and "One choice fewer in your next " .. n .. " god boons", true end,
+	ChaosTimeCurse = function(d, n)
+		return n and d.Duration and d.Damage and "Clear " .. n .. " encounters in " .. whole(d.Duration) .. " s or take " .. whole(d.Damage) .. " damage", true
+	end,
+}
+-- `data` is what the game put behind the button: for Chaos the curse, with its numbers rolled.
+local function curseText(id, data)
+	if not CURSES[id] or type(data) ~= "table" or data.Name ~= id then return nil end
+	local n = type(data.RemainingUses) == "number" and whole(data.RemainingUses) or nil
+	local effect, complete = CURSES[id](type(data.ExtractData) == "table" and data.ExtractData or {}, n)
+	if not effect or complete or not n then return effect or nil end
+	return effect .. " for " .. n .. (data.UsesAsRooms and " room" or " encounter") .. (n == 1 and "" or "s")
+end
+
+-- Rerolls left, when this offer can be rerolled: the rule for the button in the game's UpgradeChoiceLogic.lua.
+local function rerolls(source)
+	local g, run = G(), G().CurrentRun
+	if not g.HeroHasTrait or not g.HeroHasTrait("PanelRerollMetaUpgrade") or source.BlockReroll then return nil end
+	local cost = (g.RerollCosts or {})[source.Name == "WeaponUpgrade" and "Hammer" or "Boon"] or -1
+	if cost <= 0 then return nil end
+	cost = cost + ((run.CurrentRoom.SpentRerolls or {})[source.ObjectId] or 0)
+	return (run.NumRerolls or 0) >= cost and whole(run.NumRerolls) or nil
+end
+
 local KINDS = { WeaponUpgrade = "hammer", StackUpgrade = "pom", TrialUpgrade = "chaos" }
 local function readOffer()
 	local g = G()
@@ -625,12 +679,19 @@ local function readOffer()
 			row.level = row.oldLevel and row.oldLevel + (source.StackNum or 1) or nil
 		end
 		if o.Type == "TransformingTrait" and o.SecondaryItemName then
-			row.curse, row.curseName = o.SecondaryItemName, name(o.SecondaryItemName)
+			local curse = o.SecondaryItemName
+			row.curse, row.curseName = curse, name(curse)
+			local ok, text = pcall(curseText, curse, screen.UpgradeButtons[i] and screen.UpgradeButtons[i].Data)
+			row.curseText = ok and text or nil
+			-- The game draws the curse's picture and has a name for every pair.
+			local drawn = g.TraitData[curse] and g.TraitData[curse].Icon
+			row.icon = type(drawn) == "string" and drawn or row.icon
+			row.name = name("ChaosCombo_" .. curse .. "_" .. o.ItemName) or row.name
 		end
 		out[#out + 1] = row
 	end
 	local kind = source.StackOnly and "pom" or KINDS[source.Name] or (source.GodLoot or source.Name == "HermesUpgrade") and "boon" or "other"
-	publish("offer", { open = true, source = source.Name, kind = kind, god = godKey(source.Name), name = name(source.Name), options = out, rerolls = whole(g.CurrentRun.NumRerolls) })
+	publish("offer", { open = true, source = source.Name, kind = kind, god = godKey(source.Name), name = name(source.Name), options = out, rerolls = rerolls(source) })
 end
 
 -- Health marks of the part of the fight the boss is in. A stage with NewMaxHealth starts a new full bar.

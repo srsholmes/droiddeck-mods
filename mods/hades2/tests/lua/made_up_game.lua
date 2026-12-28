@@ -36,12 +36,23 @@ function IsTraitEligible(t) return not CurrentRun.BannedTraits[t.Name] and not (
 function HasHeroTraitValue() end
 function GetHeroTrait() end
 function GetLocation(a) CLOCK = CLOCK + (SLOW_DOORS or 0) return { X = a.Id, Y = 0 } end
-function GetDisplayName(a) return "The " .. a.Text end
+RerollCosts = { Boon = 1, Hammer = -1, ReuseIncrement = 1 }
+function HeroHasTrait(id) return CurrentRun.Hero.TraitDictionary[id] ~= nil end
+NAMELESS = {}
+function GetDisplayName(a) return NAMELESS[a.Text] and a.Text or "The " .. a.Text end
 function IsBossDifficultyShrineUpgradeActive() return false end
 
 function room(name, reward) CurrentRun.CurrentRoom = { Name = name, RoomSetName = "N", ChosenRewardType = reward, Encounter = {} } end
 function take(id) table.insert(CurrentRun.Hero.Traits, { Name = id, Rarity = "Common", Slot = TraitData[id].Slot }) end
 function run()
-	CurrentRun = { BannedTraits = {}, LootTypeHistory = {}, Hero = { Health = 50, MaxHealth = 100, Mana = 1, MaxMana = 2, LastStands = {}, MaxLastStands = 0, Weapons = {}, Traits = {} } }
+	CurrentRun = { BannedTraits = {}, LootTypeHistory = {}, Hero = { Health = 50, MaxHealth = 100, Mana = 1, MaxMana = 2, LastStands = {}, MaxLastStands = 0, Weapons = {}, Traits = {}, TraitDictionary = {} } }
 	room("A_Room", "Boon")
 end
+-- Opens the screen with the choices of one source, each on its button. `data` is what the game puts behind the first.
+function offer(source, options, data)
+	source.UpgradeOptions = options
+	local screen = { Name = "UpgradeChoice", Source = source, UpgradeButtons = {} }
+	for i in ipairs(options) do screen.UpgradeButtons[i] = { Data = i == 1 and data or nil } end
+	ScreenAnchors.ChoiceScreen, ActiveScreens.UpgradeChoice = screen, screen
+end
+function closeOffer() ScreenAnchors.ChoiceScreen, ActiveScreens.UpgradeChoice = nil, nil end

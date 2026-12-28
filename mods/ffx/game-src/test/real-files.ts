@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, renameSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { buildNative } from "@mods/cli/testing";
 import { archive } from "./archive.ts";
 import { Memory } from "./memory.ts";
 
@@ -23,19 +24,10 @@ for (const name of ["FFX_Data", "FFX2_Data"]) {
 for await (const f of new Bun.Glob("*.bin").scan(join(import.meta.dir, "../../game/FFXDS/cache"))) writeFileSync(join(cache, f), "");
 
 const src = join(import.meta.dir, "..");
-const helper = join(work, "helper");
-const cc = Bun.spawnSync([
-  "cc",
-  "-std=gnu11",
-  "-O2",
-  "-DSETTLE_MS=100u",
-  ...["test/plat_fake.c", "game.c", "link.c", "art.c"].map((f) => join(src, f)),
-  "-o",
-  helper,
-  "-lm",
-  "-lpthread",
-]);
-if (cc.exitCode) throw new Error(cc.stderr.toString());
+const helper = buildNative(
+  ["game.c", "art.c"].map((f) => join(src, f)),
+  ["-DSETTLE_MS=100u"],
+);
 const m = new Memory();
 m.field(241, "Macalania Woods", [{ slot: 0, name: "Tidus", hp: 520, mp: 12 }]);
 writeFileSync(join(work, "memory.new"), m.file());
@@ -50,4 +42,7 @@ const server = createServer((s) => {
   });
 }).listen(0, "127.0.0.1");
 await new Promise((r) => server.once("listening", r));
-const child = Bun.spawn([helper, join(work, "memory"), work, cache, String((server.address() as { port: number }).port)], { stderr: "inherit" });
+const child = Bun.spawn([helper, join(work, "memory"), work, join(cache, ".."), String((server.address() as { port: number }).port)], {
+  env: { MODULES: "FFX.exe=e00000" },
+  stderr: "inherit",
+});

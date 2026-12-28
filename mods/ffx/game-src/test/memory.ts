@@ -1,4 +1,5 @@
 /** A made-up Final Fantasy X in memory, laid out as game-src/addr.h says. No data from the game. */
+import { memoryFile } from "@mods/cli/testing";
 
 const BASE = 0x00e00000; // where plat_fake.c says FFX.exe is
 const at = (address: number) => BASE + address - 0x00400000;
@@ -205,14 +206,7 @@ export class Memory {
   }
 
   file(): Buffer {
-    return Buffer.concat(
-      [...this.regions].flatMap(([address, bytes]) => {
-        const head = Buffer.alloc(8);
-        head.writeUInt32LE(address, 0);
-        head.writeUInt32LE(bytes.length, 4);
-        return [head, bytes];
-      }),
-    );
+    return memoryFile(this.regions);
   }
 }
 

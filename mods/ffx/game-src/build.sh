@@ -2,6 +2,7 @@
 # Builds game/FFXDS/FFXDS.exe, 32-bit as the game is. Needs mingw-w64 (brew install mingw-w64).
 set -e
 cd "$(dirname "$0")"
-i686-w64-mingw32-gcc -std=gnu11 -O2 -Wall -Wextra -Werror -Wno-format-truncation -D_WIN32_WINNT=0x0601 -mwindows -static \
-  plat_win.c game.c link.c art.c -o ../game/FFXDS/FFXDS.exe -lws2_32 -s -Wl,--no-insert-timestamp -Wl,--dynamicbase -Wl,--nxcompat
-ls -l ../game/FFXDS/FFXDS.exe
+../../../game-link/native/build.sh 32 ../game/FFXDS/FFXDS.exe game.c art.c
+# ties the exe to its source; src/game-side.test.ts checks it
+cd ../../..
+shasum -a 256 game-link/native/*.[ch] mods/ffx/game-src/*.[ch] mods/ffx/game/FFXDS/FFXDS.exe > mods/ffx/game-src/built.sha256

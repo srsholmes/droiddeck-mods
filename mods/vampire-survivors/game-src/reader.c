@@ -436,7 +436,9 @@ static void put_item(struct text *out, int32_t id, struct list levels) {
     put_quoted(out, "name", "items: name", PTR(first, AUTO("name")));
     if (same(PTR(first, AUTO("texture")), ICONS)) put_quoted(out, "art", "items: picture", PTR(first, AUTO("frameName")));
     if (BOOL(first, AUTO("isPowerUp"))) put(out, ",\"passive\":true");
-    if (BOOL(first, AUTO("hidden")) || BOOL(first, AUTO("alwaysHidden"))) put(out, ",\"hidden\":true");
+    // Not readable counts as hidden: rather too little on the page than something the game keeps secret.
+    char *hidden = MEMBER(first, AUTO("hidden")), *always = MEMBER(first, AUTO("alwaysHidden"));
+    if (!hidden || *hidden || !always || *always) put(out, ",\"hidden\":true");
     if (BOOL(first, AUTO("isSpecialOnly"))) put(out, ",\"found\":true");
     for (int i = 0; i < levels.count; i++) {
         int32_t *into = (int32_t *)MEMBER(object_at(levels, i), AUTO("addEvolvedWeapon")); // is it set?, number

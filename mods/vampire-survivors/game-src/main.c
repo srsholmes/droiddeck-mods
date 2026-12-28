@@ -12,7 +12,7 @@
 
 #include "reader.h"
 
-#define VERSION "0.1.1"
+#define VERSION "0.1.2"
 #ifndef SOURCE_HASH
 #define SOURCE_HASH "unknown"
 #endif
@@ -60,7 +60,7 @@ FORWARD(X)
 
 static WCHAR folder[MAX_PATH]; // the game's, with a backslash at the end
 static HANDLE log_file = INVALID_HANDLE_VALUE;
-static CRITICAL_SECTION lock;
+static CRITICAL_SECTION log_lock; // its own: writing a file must not hold up the game thread at the shared lock
 static ULONGLONG started;
 
 static void log_line(const char *format, ...) {
@@ -73,24 +73,24 @@ static void log_line(const char *format, ...) {
     n = m < 0 ? n : min(n + m, (int)sizeof line - 3);
     line[n++] = '\r';
     line[n++] = '\n';
-    EnterCriticalSection(&lock);
+    EnterCriticalSection(&log_lock);
     if (log_file != INVALID_HANDLE_VALUE && GetFileSize(log_file, NULL) < LOG_MAX) {
         DWORD written;
         SetFilePointer(log_file, 0, NULL, FILE_END);
         WriteFile(log_file, line, (DWORD)n, &written, NULL);
     }
-    LeaveCriticalSection(&lock);
+    LeaveCriticalSection(&log_lock);
 }
 
 static void write_early(int count) {
     char line[32];
     DWORD written;
     int n = snprintf(line, sizeof line, "early exits: %d\r\n", count);
-    EnterCriticalSection(&lock);
+    EnterCriticalSection(&log_lock);
     SetFilePointer(log_file, 0, NULL, FILE_BEGIN);
     WriteFile(log_file, line, (DWORD)n, &written, NULL);
-    FlushFileBuffers(log_file);
-    LeaveCriticalSection(&lock);
+    LeaveCriticalSection(&log_lock);
+    FlushFileBuffers(log_file); // slow on some drives, so after the lock: the game thread logs too
 }
 
 // Starts a new log. Returns how many starts in a row ended early before this one.
@@ -112,6 +112,7 @@ static int open_log(void) {
 
 // ---- what both threads share, under the lock
 
+static CRITICAL_SECTION lock;
 struct shared {
     char *body;
     unsigned version; // goes up with every change; 0: never read
@@ -176,7 +177,7 @@ static void CALLBACK tick(HWND window, UINT message, UINT_PTR id, DWORD now) {
     static LARGE_INTEGER frequency;
     InterlockedExchange(&timer_runs, 1);
     if (!watching) return;
-    if (stage_strikes >= STRIKES) {
+    if (stage_strikes >= STRIKES || stopped) { // the rest too: any line would make the page look alive again
         KillTimer(NULL, id);
         InterlockedExchange(&stopped, 1);
         log_line("gave up reading the game");
@@ -483,6 +484,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, void *reserved) {
     name[1] = 0;
     HMODULE pinned;
     GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCWSTR)(void *)DllMain, &pinned);
+    InitializeCriticalSection(&log_lock);
     InitializeCriticalSection(&lock);
     HANDLE thread = CreateThread(NULL, 0, worker, NULL, 0, NULL);
     if (thread) CloseHandle(thread);

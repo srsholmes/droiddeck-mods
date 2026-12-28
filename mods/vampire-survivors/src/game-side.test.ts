@@ -1,10 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { checkBuilt, checkVersion } from "@mods/cli/testing";
 import { parseLine } from "@mods/kit";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { gaveUp } from "./logic/steps.ts";
 import { protocol } from "./protocol.ts";
 
 /** Runs game-src/reader.c, the real code, against the made-up game in game-src/test/harness.c. */
@@ -14,6 +15,8 @@ let dir: string;
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), "vampire-survivors-"));
   execFileSync("cc", ["-std=gnu11", "-O1", "-o", join(dir, "harness"), join(source, "test/harness.c"), join(source, "reader.c"), "-lm"]);
+  const standIn = ["-w", "-I", join(source, "test/windows")];
+  execFileSync("cc", ["-std=gnu11", "-O1", ...standIn, "-o", join(dir, "main-harness"), join(source, "test/main-harness.c"), "-lpthread"]);
 }, 60_000);
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -134,16 +137,54 @@ describe("reader.c speaks the protocol", () => {
 
   test("names this version does not have cost only their own detail", () => {
     const { first, rejected } = play("renamed");
-    expect(first.gaps).toEqual({ run: "_level", build: "_maxWeaponBonus", pool: "LevelUpFactory", chests: "<eventType>k__BackingField" });
+    expect(first.gaps).toEqual({
+      run: "_level",
+      build: "_maxWeaponBonus",
+      pool: "LevelUpFactory",
+      items: "<hidden>k__BackingField",
+      chests: "<eventType>k__BackingField",
+    });
     expect(first.topics.run).not.toHaveProperty("level");
     expect(first.topics.build).not.toHaveProperty("weaponSlots");
     expect(first.topics.pool).toEqual({ collected: [3, 100] });
+    expect(first.topics.items.list.every((i: { hidden?: true }) => i.hidden)).toBe(true); // rather too little than a secret told
     expect(rejected).toEqual([]);
   });
 });
 
-test("game/version.dll was built from these sources", () => {
-  const hash = createHash("sha256");
-  for (const file of ["main.c", "reader.c", "reader.h", "version.def"]) hash.update(readFileSync(join(source, file)));
-  expect(readFileSync(join(source, "../game/version.dll")).includes(hash.digest("hex"))).toBe(true);
+/** main.c with a reader that crashes from the 5th look on: the newest message of each topic, and how it ended. */
+function crash(what: string) {
+  const out: Record<string, any> = {};
+  let end = { rounds: 0, beats: true };
+  for (const line of execFileSync(join(dir, "main-harness"), [what, "4"], { encoding: "utf8" }).trimEnd().split("\n")) {
+    if (line.startsWith('{"rounds"')) {
+      end = JSON.parse(line);
+      continue;
+    }
+    const parsed = parseLine(protocol, line);
+    if (!parsed.ok) throw new Error(`${line}: ${parsed.error}`);
+    out[JSON.parse(line).t] = (parsed as { data: unknown }).data;
+  }
+  return { ...out, end } as Record<string, any>;
+}
+
+describe("main.c when reading keeps failing", () => {
+  test("nothing breaks: everything goes on", () => {
+    expect(crash("nothing")).toMatchObject({ hello: { off: [] }, run: { time: 23 }, pool: { primed: [23] }, end: { rounds: 24, beats: true } });
+  });
+
+  test("the lists for chests: the page is told in the words it looks for, the rest goes on", () => {
+    const now = crash("pool");
+    expect(gaveUp(now.hello, "pool")).toBe(true);
+    expect(now).toMatchObject({ run: { time: 23 }, end: { beats: true } });
+  });
+
+  test("the run, the build or the cards: nothing more is sent, so the page says how old it is", () => {
+    for (const what of ["run", "build", "offer", "stage"]) expect(crash(what).end).toEqual({ rounds: 8, beats: false });
+  });
 });
+
+const mod = join(import.meta.dirname, "..");
+test("game/version.dll was built from these sources: run game-src/build.sh after changing them", () =>
+  checkBuilt(mod, { folders: ["game-src"], only: /game-src\/[^/]+\.(c|h|def)$/ }));
+test("the version is the same on both sides", () => checkVersion(mod, { file: "game-src/main.c", pattern: /#define VERSION "([^"]+)"/ }));

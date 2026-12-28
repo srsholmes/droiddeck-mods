@@ -225,7 +225,7 @@ static void *class_named(void *i, const char *space, const char *name) {
     return !strcmp(name, "GM") ? &GM : !strcmp(name, "LevelUpFactory") && !is("renamed") ? &Factory : NULL;
 }
 static void *field_named(void *klass, const char *name) {
-    if (is("renamed") && (!strcmp(name, "_level") || !strcmp(name, "_maxWeaponBonus") || !strcmp(name, AUTO("eventType")))) return NULL;
+    if (is("renamed") && (!strcmp(name, "_level") || !strcmp(name, "_maxWeaponBonus") || !strcmp(name, AUTO("hidden")) || !strcmp(name, AUTO("eventType")))) return NULL;
     struct klass *k = klass;
     for (int i = 0; i < 20 && k->fields[i].name; i++)
         if (!strcmp(k->fields[i].name, name)) return &k->fields[i];

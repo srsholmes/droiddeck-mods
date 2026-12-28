@@ -13,7 +13,8 @@ export function MapScreen({ me, status, blips, finds, road }: { me?: Player; sta
   const [zoom, setZoom] = useState(START);
   const [look, setLook] = useState<{ x: number; y: number }>();
   const goal = me && target(blips, me, status?.wanted, SPRAY);
-  const wanted = status?.wanted ?? 0;
+  const now = road.live ? status : undefined; // old numbers must not look live
+  const wanted = now?.wanted ?? 0;
   return (
     <main className="relative h-full" data-clip>
       <div className={`absolute inset-0 ${road.live ? "" : "opacity-60 saturate-50"}`}>
@@ -36,9 +37,9 @@ export function MapScreen({ me, status, blips, finds, road }: { me?: Player; sta
 
       <div className="pointer-events-none absolute left-3 top-3">
         <Stars lit={wanted} className="mb-1.5 h-8 gap-1" />
-        {status?.money !== undefined && <p className="outlined font-number text-xl leading-tight">{dollars(status.money)}</p>}
+        {now?.money !== undefined && <p className="outlined font-number text-xl leading-tight">{dollars(now.money)}</p>}
       </div>
-      {status?.clock && <p className="outlined pointer-events-none absolute right-3 top-3 font-number text-xl leading-tight">{time(status.clock)}</p>}
+      {now?.clock && <p className="outlined pointer-events-none absolute right-3 top-3 font-number text-xl leading-tight">{time(now.clock)}</p>}
 
       <div className="absolute right-2 top-12 flex flex-col gap-2">
         <Round label="Zoom in" off={zoom === 0} onClick={() => setZoom(step(zoom, -1))} path="M12 4v16M4 12h16" />
@@ -63,10 +64,10 @@ export function MapScreen({ me, status, blips, finds, road }: { me?: Player; sta
         ) : (
           <span />
         )}
-        {road.live && status?.health !== undefined && (
+        {now?.health !== undefined && (
           <div className="w-[136px] shrink-0 space-y-1.5">
-            <Bar label="Health" value={status.health} max={Math.max(100, status.health)} className="bg-danger" />
-            {!!status.armour && <Bar label="Armour" value={status.armour} max={Math.max(100, status.armour)} className="bg-water" />}
+            <Bar label="Health" value={now.health} max={Math.max(100, now.health)} className="bg-danger" />
+            {!!now.armour && <Bar label="Armour" value={now.armour} max={Math.max(100, now.armour)} className="bg-water" />}
           </div>
         )}
       </div>

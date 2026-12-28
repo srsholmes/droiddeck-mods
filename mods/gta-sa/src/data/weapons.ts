@@ -45,3 +45,5 @@ export const WEAPONS: Record<number, { art: string; name: string }> = {
   45: { art: "IRVISION", name: "Heat vision" },
   46: { art: "PARACHUTE", name: "Chute" },
 };
+/** The game may count 1 for the others too, which is no bullet. */
+export const hasBullets = (type: number) => type >= 16 && type <= 43 && type !== 40;

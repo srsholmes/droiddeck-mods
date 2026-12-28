@@ -1,8 +1,7 @@
-import { checks, road, type Player } from "@mods/gta-de";
-import { AssetsProvider, useSwitch } from "@mods/gta-de/react";
-import { useRef, useState } from "react";
+import { checks, road } from "@mods/gta-de";
+import { AssetsProvider, useLastOutside, useSwitch } from "@mods/gta-de/react";
+import { useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
-import { lastOutside, type Memory } from "./logic/outside.ts";
 import { preview } from "./logic/preview.ts";
 import { Rail, type TabKey } from "./parts.tsx";
 import { HuntScreen } from "./screens/hunt.tsx";
@@ -28,7 +27,7 @@ export function App() {
   const [asked, setShow] = useSwitch("gta-sa.show-places");
   const show = asked || !!START.places;
   const way = road(link, stage, "San Andreas");
-  const me = useLastOutside(player, way.live);
+  const me = useLastOutside(player, link, stage);
   const groups = collect?.groups ?? [];
 
   const screen = () => {
@@ -38,7 +37,7 @@ export function App() {
           road={way}
           hello={hello}
           stage={stage}
-          checks={checks(hello, stage, files, { player: !!player, status: !!status, blips: !!blips, collect: !!collect })}
+          checks={checks(hello, stage, files, { player: !!player, status: !!status, blips: !!blips, collect: !!groups.length })}
         />
       );
     if (tab === "map" && player) return <MapScreen me={me} status={status} blips={blips?.list ?? []} finds={show ? groups : []} road={way} />;
@@ -54,10 +53,4 @@ export function App() {
       </div>
     </AssetsProvider>
   );
-}
-
-function useLastOutside(player: Player | undefined, live: boolean): Player | undefined {
-  const memory = useRef<Memory>({});
-  memory.current = lastOutside(memory.current, player, live);
-  return memory.current.show;
 }

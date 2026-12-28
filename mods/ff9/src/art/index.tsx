@@ -1,20 +1,16 @@
+import { readStored, writeStored } from "@mods/kit";
 import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { useGameFile, useTopic } from "./companion.ts";
-import { whenReal } from "./logic/picture.ts";
-import { FOLDER } from "./logic/setup.ts";
-import type { Art } from "./protocol.ts";
+import { useGameFile, useTopic } from "../companion.ts";
+import { whenReal } from "./real.ts";
+import { FOLDER } from "../logic/setup.ts";
+import type { Art } from "../protocol.ts";
 
 const REMEMBER = "ff9.art";
 const none: Art = { version: 0, ready: [], total: 0, done: false, sheets: [] };
 
 /** The list from the last game, so the waiting screen has its painting before the game speaks. */
-function remembered(): Art {
-  try {
-    return JSON.parse(localStorage.getItem(REMEMBER) ?? "") as Art;
-  } catch {
-    return none;
-  }
-}
+const remembered = (): Art => readStored(REMEMBER, asArt) ?? none;
+const asArt = (v: unknown) => (typeof v === "object" && v !== null && "ready" in v && "sheets" in v ? (v as Art) : undefined);
 
 const Pictures = createContext<{ art: Art; base: string; live: boolean }>({ art: none, base: "", live: false });
 
@@ -22,12 +18,7 @@ export function ArtProvider({ children }: { children: ReactNode }) {
   const live = useTopic("art");
   const base = useGameFile(`${FOLDER}/art/`);
   useEffect(() => {
-    if (!live?.done) return;
-    try {
-      localStorage.setItem(REMEMBER, JSON.stringify(live));
-    } catch {
-      // Private mode or a full disk: the waiting screen stays plain next time.
-    }
+    if (live?.done) writeStored(REMEMBER, live);
   }, [live]);
   return <Pictures value={{ art: live ?? remembered(), base, live: live !== undefined }}>{children}</Pictures>;
 }

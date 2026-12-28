@@ -125,7 +125,7 @@ export const protocol = defineProtocol({
       /** Memoria mod folders that are on, highest priority first. */
       mods: v.optional(v.array(v.string())),
     }),
-    /** How far the game side got, for the More screen. */
+    /** How far the game side got, for the Setup screen. */
     status: v.object({
       /** "other": a card game, an ending, or loading. */
       screen: v.picklist(["title", "field", "world", "battle", "other"]),

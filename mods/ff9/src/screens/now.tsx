@@ -1,5 +1,5 @@
 import { learning } from "../logic/abilities.ts";
-import { Backdrop, Bar, Portrait, Stone } from "../parts.tsx";
+import { Backdrop, Bar, Portrait, Stone } from "../parts/index.tsx";
 import type { Member } from "../protocol.ts";
 
 /** Between fights: what each person is closest to learning. */

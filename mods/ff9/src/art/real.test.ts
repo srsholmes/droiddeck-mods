@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { whenReal } from "./picture.ts";
+import { whenReal } from "./real.ts";
 
 const load = (naturalWidth: number, stop = false) => {
   const image: { naturalWidth: number; src: string; onload: (() => void) | null } = { naturalWidth, src: "", onload: null };

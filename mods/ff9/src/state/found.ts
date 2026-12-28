@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FOLDER, type Found } from "./logic/setup.ts";
+import { FOLDER, type Found } from "../logic/setup.ts";
 
 const FIRST_LOOK_MS = 4000;
 const LOOK_AGAIN_MS = 5000;

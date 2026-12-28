@@ -1,13 +1,21 @@
-import { usePicture } from "../art.tsx";
+import type { LinkState } from "@mods/kit";
+import { linkWords, Notice, useLinkWords } from "@mods/ui";
+import { usePicture } from "../art/index.tsx";
 import { lastStart, stage, type Found } from "../logic/setup.ts";
-import { Backdrop, Glove, Stone } from "../parts.tsx";
+import { Backdrop, Glove, Stone } from "../parts/index.tsx";
 
 const REACHED = ["", "The mod's loader ran", "The mod loaded, then stopped", "The mod loaded but did not reach DroidDeck", "The game sent data"];
 
+const GAME = "Final Fantasy IX";
+const HOW = { start: "Press Play in Memoria's launcher.", log: "DroidDeckCompanion/companion/companion.log" };
+
 /** Before the game speaks: a painting, or the one step that is missing. */
-export function WaitingScreen({ found }: { found: Found | null }) {
+export function WaitingScreen({ link, found }: { link: LinkState; found: Found | null }) {
   const logo = usePicture("logo.png");
+  // connected without a hello yet is still waiting
+  const words = useLinkWords(link, GAME, HOW) ?? linkWords("waiting", GAME, HOW)!;
   const now = stage(found);
+  if (words.kind === "busy" || words.kind === "other-version") return <Notice title={words.title} text={words.text} />;
   if (now.kind === "tick")
     return (
       <Steps
@@ -40,13 +48,10 @@ export function WaitingScreen({ found }: { found: Found | null }) {
   return (
     <main className="relative isolate flex h-full flex-col justify-between p-5">
       <Backdrop who={0} dim={0.15} position="60% 20%" />
-      {logo ? (
-        <img src={logo} alt="Final Fantasy IX" className="w-4/5 max-w-[400px]" />
-      ) : (
-        <h1 className="shade font-display text-[42px] leading-none">Final Fantasy IX</h1>
-      )}
+      {logo ? <img src={logo} alt={GAME} className="w-4/5 max-w-[400px]" /> : <h1 className="shade font-display text-[42px] leading-none">{GAME}</h1>}
       <div className="shade">
-        <p className="font-display text-[34px] leading-tight">Waiting for the game</p>
+        <p className="font-display text-[30px] leading-tight">{words.title}</p>
+        <p className="text-[21px]">{words.text}</p>
         {last && last.reached > 0 && (
           <p className="mt-1 text-[18px] font-medium text-muted">
             Last start, {last.at.slice(0, 16)}: {REACHED[last.reached]}.

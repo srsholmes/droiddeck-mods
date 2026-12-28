@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTopic } from "../companion.ts";
-import { Backdrop, Stone } from "../parts.tsx";
+import { Backdrop, Stone } from "../parts/index.tsx";
 import { change, useSettings } from "../settings.ts";
 
 const STATE = { waiting: "Not yet", ok: "Working", off: "Off" } as const;
@@ -10,7 +10,7 @@ const time = (averageUs?: number, slowestMs?: number) =>
   slowestMs === undefined ? "Not yet" : averageUs === undefined ? `Up to ${slowestMs} ms` : `${(averageUs / 1000).toFixed(1)} ms, worst ${slowestMs}`;
 
 /** Settings, and how far the game side got: the first thing to look at when something is missing. */
-export function MoreScreen() {
+export function SetupScreen() {
   const settings = useSettings();
   const hello = useTopic("hello");
   const status = useTopic("status");

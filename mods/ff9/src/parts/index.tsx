@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { fraction } from "@mods/ui";
-import { useCell, usePicture } from "./art.tsx";
+import { useCell, usePicture } from "../art/index.tsx";
 
 const url = (file: string | undefined) => (file ? `url("${file}")` : undefined);
 

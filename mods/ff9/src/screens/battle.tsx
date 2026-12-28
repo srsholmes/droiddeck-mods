@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { useCell } from "../art.tsx";
+import { useCell } from "../art/index.tsx";
 import { tipFor } from "../data/tips.ts";
 import { focus, groups, isBoss, plan, type BestMove } from "../logic/fight.ts";
 import { odds, stealLands, type Loot } from "../logic/steal.ts";
-import { Backdrop, Bar, Glove, ItemIcon, Mark, Portrait, Stone } from "../parts.tsx";
+import { Backdrop, Bar, Glove, ItemIcon, Mark, Portrait, Stone } from "../parts/index.tsx";
 import type { Battle, Element, Enemy, Fighter } from "../protocol.ts";
 import { useSettings } from "../settings.ts";
 

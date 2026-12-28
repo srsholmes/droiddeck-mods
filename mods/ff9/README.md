@@ -1,14 +1,14 @@
-# Final Fantasy IX companion
+# Final Fantasy IX
 
 A DroidDeck bottom-screen companion for the Steam version (app 377840) with [Memoria](https://github.com/Albeoris/Memoria).
 
-**Status:** 0.1.1 ran on the Thor with Memoria v2026.10.31, Moguri, the 2K videos and the HD chocographs, at 60 fps: title, field, party, world map and an ordinary fight. 0.1.2 made reading shorter there (16.5 ms at most, 1.9 ms on average) but copying pictures stuttered for 30 seconds. Since 0.1.3 they are copied in 14 short steps on the title screen, once. In 0.1.4 the best move follows the turn: tried in ordinary fights with all four people; reading takes 2.3 ms on average there and 21 ms at most. 0.1.5 fixes bugs found by reading the code and has not run on the Thor yet. Boss fights have not been tried on the Thor.
+**Status: 0.1.6, not run on the Thor yet.** 0.1.1 ran on the Thor with Memoria v2026.10.31, Moguri, the 2K videos and the HD chocographs, at 60 fps: title, field, party, world map and an ordinary fight. 0.1.2 made reading shorter there (16.5 ms at most, 1.9 ms on average) but copying pictures stuttered for 30 seconds. Since 0.1.3 they are copied in 14 short steps on the title screen, once. In 0.1.4 the best move follows the turn: tried in ordinary fights with all four people; reading takes 2.3 ms on average there and 21 ms at most. 0.1.6 fixes bugs found by reading the code and uses the words all our companions share. Boss fights have not been tried on the Thor.
 
 ## What it shows
 
 - **In a fight:** the enemy, its weaknesses, which ailments work, the best thing left to steal with its odds for one try, the Trance gauges, and the best move. While somebody's command menu is open that is what this person can do best: steal, a spell, or a plain Attack when nothing beats it. Attack is worked out by the weapon's own rule, and does half from the back row. Otherwise it is the cheapest attack of the whole party that does the job.
 - **Outside a fight:** the ability each person is closest to learning. **Party** shows AP per item and what is safe to swap.
-- **More:** tips and spoilers on or off, and how the connection is doing.
+- **Setup:** tips and spoilers on or off, and how the connection is doing.
 
 It only reads the game. Saves and the game's own files are never changed.
 
@@ -33,7 +33,7 @@ If the page says **Turn it on once**, the companion is switched off in Memoria: 
 
 Its name may stay in `Memoria.ini`, where it does nothing.
 
-## Build
+## Working on it
 
 `bun run check` and `bun run pack` here build the page and the package. After changing C# code, run `game-src/build.sh`; it needs a .NET SDK and your own copy of the game's `Managed` folder. A test fails if the DLLs do not match their source.
 

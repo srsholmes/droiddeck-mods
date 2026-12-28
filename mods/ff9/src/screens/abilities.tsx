@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { usePicture } from "../art.tsx";
+import { usePicture } from "../art/index.tsx";
 import { finished, learning, type Lesson } from "../logic/abilities.ts";
-import { Backdrop, Bar, Glove, ItemIcon, Portrait, Stone } from "../parts.tsx";
+import { Backdrop, Bar, Glove, ItemIcon, Portrait, Stone } from "../parts/index.tsx";
 import type { Member } from "../protocol.ts";
 
 /** One person at a time: what they are about to learn, and what is finished with. */

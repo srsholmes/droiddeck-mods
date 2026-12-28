@@ -1,10 +1,12 @@
 # Hades II
 
-Which door, which boon, what you are building towards, and what the next boss does, on the bottom screen while you play. It only reads the game.
+Your boons, health, doors and offers on the bottom screen while you play. With hints on, also which door, which boon, what you are building towards and what the next boss does. It only reads the game.
 
-**Status: 0.1.5, tested on a Mac only.** 0.1.2 was tested on the Thor. What changed since is new there: one bar for group fights, the texts of Chaos curses, names after a language change, how the game's pictures are unpacked, doors under the Chaos curse that hides rewards, and no "Next boss" once it is beaten.
+**Status: 0.1.5, tested on a Mac only.** 0.1.2 was tested on the Thor. What changed since is new there: one bar for group fights, the texts of Chaos curses, names after a language change, how the game's pictures are unpacked, doors under the Chaos curse that hides rewards, no "Next boss" once it is beaten, and the **Hints** switch.
 
 ## Screenshots
+
+Taken with **Hints** on.
 
 <img src="docs/screenshots/both-screens.jpg" alt="Hades II on both screens: Ephyra above, its doors on a small map below" width="480">
 
@@ -13,11 +15,20 @@ Which door, which boon, what you are building towards, and what the next boss do
 
 ## What it shows
 
-- **Doors:** what each open door can do for your build. In places with more than four doors, such as the city of Ephyra, a small map with each reward at its door; without positions, a list.
-- **Offer:** the choices in the game's order, each with a reason, and what a Chaos curse does.
+- **Run:** weapon, the six slots, health, magick, Hex, Death Defiances and gold.
+- **Doors:** the reward on each open door, as the game shows it. In places with more than four doors, such as the city of Ephyra, a small map with each reward at its door; without positions, a list.
+- **Offer:** the choices in the game's order, with rarity, slot, what one replaces, and what a Chaos curse does.
+- **Boons:** everything you hold, with rarity and level.
+- **Boss:** during the fight, its name and health bar, with your own state below.
+- **Setup:** how far the connection got, and the switch for hints.
+
+**Hints** are off until you turn them on in Setup. They add:
+
+- **Doors:** what each open door can do for your build, and the most useful ones marked.
+- **Offer:** a reason for each choice, and a best pick when there is one.
 - **Build:** the Duo or Legendary boon to aim for and what is still missing. The combo follows the boons you hold. The guide's combo for your weapon leads only at the start, or when it is about as near as the nearest one. A pin in the game always wins.
-- **Boss:** health and where the fight changes, with tips for Hecate. A boss is named before the fight only if you have met it.
-- **Run:** health, magick, Hex, gold and the six slots.
+- **Boss:** its health as a number and where the fight changes, with tips for Hecate. A boss is named before the fight only if you have met it.
+- **Run:** the boon to look for next.
 
 ## Needs
 

@@ -10,8 +10,8 @@ const HEADERS: Record<string, string> = { hammer: "Daedalus Hammer", pom: "Pom o
 
 /** The choices in the game's own order, each with what it does for the build. */
 export function OfferScreen({ offer }: { offer: Offer }) {
-  const { game, build, goal } = useRunView();
-  const verdicts = judgeOffer(game, build, goal, offer);
+  const { game, build, goal, hints } = useRunView();
+  const verdicts = judgeOffer(game, build, goal, offer, hints);
   return (
     <>
       <Backdrop view="offer" biome={build.run.biome} god={offer.god} />

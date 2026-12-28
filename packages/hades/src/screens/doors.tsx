@@ -10,8 +10,8 @@ import { useRunView } from "./context.ts";
 
 /** One painted panel per open door, left to right as in the room. */
 export function DoorsScreen({ doors }: { doors: Doors }) {
-  const { build, goal } = useRunView();
-  const verdicts = judgeDoors(build, goal, doors);
+  const { build, goal, hints } = useRunView();
+  const verdicts = judgeDoors(build, goal, doors, hints);
   if (doors.exits.length > 4) return <ManyDoors doors={doors} verdicts={verdicts} />;
   const many = doors.exits.length > 2;
   const grid = doors.exits.length > 3; // too narrow side by side
@@ -58,9 +58,9 @@ const MARK = 56;
 const DOT = 14;
 const NAMED = 3;
 
-/** Every reward where its door is, and the most useful few by name below. */
+/** Every reward where its door is, and the most useful few by name below. Without hints none stands out. */
 function DoorMap({ doors, me: real }: { doors: Door[]; me: Doors["me"] }) {
-  const { build } = useRunView();
+  const { build, hints } = useRunView();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 458, height: 260 });
   useLayoutEffect(() => {
@@ -75,7 +75,7 @@ function DoorMap({ doors, me: real }: { doors: Door[]; me: Doors["me"] }) {
     real,
     { ...size, margin: MARK / 2 + 4, gap: MARK + 5 },
   );
-  const named = mostUsefulFirst(doors).slice(0, NAMED);
+  const named = hints ? mostUsefulFirst(doors).slice(0, NAMED) : [];
   const places = at?.doors ?? [];
   const me = at?.me && besideDoors(at.me, places, (MARK + DOT) / 2 + 2, size);
   // The three below have their names there; the others and the player get theirs on the map.
@@ -125,18 +125,20 @@ function DoorMap({ doors, me: real }: { doors: Door[]; me: Doors["me"] }) {
               ),
           )}
         </div>
-        <ol className="shrink-0 space-y-0.5">
-          {named.map(({ exit, verdict }, i) => (
-            <li key={exit.id} className="flex min-h-[38px] items-center gap-2 rounded-md bg-black/70 px-2 py-0.5">
-              <Rank n={i + 1} />
-              <p className="min-w-0 text-[19px] font-bold leading-[21px]">
-                <b className="mr-2 text-[23px] font-extrabold">{verdict.title}</b>
-                <span className={verdict.tone === "good" ? "text-good" : ""}>{verdict.text}</span>
-                {tough(exit) && tough(exit) !== verdict.text && <span className="text-bad"> {tough(exit)}</span>}
-              </p>
-            </li>
-          ))}
-        </ol>
+        {named.length > 0 && (
+          <ol className="shrink-0 space-y-0.5">
+            {named.map(({ exit, verdict }, i) => (
+              <li key={exit.id} className="flex min-h-[38px] items-center gap-2 rounded-md bg-black/70 px-2 py-0.5">
+                <Rank n={i + 1} />
+                <p className="min-w-0 text-[19px] font-bold leading-[21px]">
+                  <b className="mr-2 text-[23px] font-extrabold">{verdict.title}</b>
+                  <span className={verdict.tone === "good" ? "text-good" : ""}>{verdict.text}</span>
+                  {tough(exit) && tough(exit) !== verdict.text && <span className="text-bad"> {tough(exit)}</span>}
+                </p>
+              </li>
+            ))}
+          </ol>
+        )}
       </main>
     </>
   );
@@ -151,15 +153,17 @@ const Rank = ({ n, className = "" }: { n: number; className?: string }) => (
   </b>
 );
 
-/** Small rows in two columns, the most useful at the top. */
+/** Small rows in two columns, the most useful at the top. Without hints left to right as in the room. */
 function DoorList({ doors: unsorted }: { doors: Door[] }) {
-  const { build } = useRunView();
-  const doors = mostUsefulFirst(unsorted);
+  const { build, hints } = useRunView();
+  const doors = hints ? mostUsefulFirst(unsorted) : unsorted;
   return (
     <>
       <Backdrop view="build" biome={build.run.biome} />
       <main className="scrolls absolute inset-y-0 left-0 right-16 flex flex-col px-2 pb-1">
-        <h4 className="px-1 py-0.5">{doors.length} doors, most useful first</h4>
+        <h4 className="px-1 py-0.5">
+          {doors.length} doors{hints && ", most useful first"}
+        </h4>
         <ul className="grid flex-1 auto-rows-[minmax(70px,1fr)] grid-cols-2 gap-1">
           {doors.map((door) => {
             const { exit, verdict } = door;

@@ -3,6 +3,7 @@ import { words } from "../logic/words.ts";
 import { Backdrop, Figure } from "../parts/pictures.tsx";
 import type { Boss, BossState } from "../protocol.ts";
 import { useRunView } from "./context.ts";
+import { Slots, Vitals } from "./run.tsx";
 
 const number = (n: number) => n.toLocaleString("en-US");
 const percents = (marks: number[]) =>
@@ -60,10 +61,10 @@ export function NextBossScreen() {
   );
 }
 
-/** During the fight: big, few words, and what comes next. */
+/** During the fight: big, few words, and what comes next. Without hints only the names and bars that the game shows, and your own state. */
 export function FightScreen({ boss }: { boss: Boss }) {
-  const { game, build } = useRunView();
-  const fight = fightView(game, boss);
+  const { game, build, hints } = useRunView();
+  const fight = fightView(game, boss, hints);
   if (!fight) return null;
   return (
     <>
@@ -71,11 +72,11 @@ export function FightScreen({ boss }: { boss: Boss }) {
       <Figure who={fight.boss.id} x={74} y={46} height={118} className="fade-left" />
       <main className="absolute inset-y-0 left-0 right-16 flex flex-col px-3 pb-3 pt-2">
         <h2>{fight.name}</h2>
-        <HealthBar boss={fight.boss} />
+        <HealthBar boss={fight.boss} hints={hints} />
         {fight.others.map((b, i) => (
           <div key={`${b.id} ${i}`} className="pt-1">
             <h4>{b.short ?? b.name}</h4>
-            <HealthBar boss={b} />
+            <HealthBar boss={b} hints={hints} />
           </div>
         ))}
         <dl className="min-h-0 flex-1 pt-2">
@@ -85,10 +86,16 @@ export function FightScreen({ boss }: { boss: Boss }) {
               <dd className="text-[31px] font-extrabold leading-9">{m.advice}</dd>
             </div>
           ))}
-          {!fight.moves.length && !fight.others.length && (
+          {hints && !fight.moves.length && !fight.others.length && (
             <dd className="pt-2 text-[64px] font-extrabold leading-[72px]">{Math.ceil(fight.boss.frac * 100)}%</dd>
           )}
         </dl>
+        {!hints && (
+          <div className="space-y-4">
+            <Slots />
+            <Vitals run={build.run} />
+          </div>
+        )}
         {fight.next && (
           <p className="text-2xl font-bold leading-8">
             <b className="mr-1.5 text-good">At {fight.next.at}%</b> {fight.next.text ?? "the fight changes"}
@@ -99,16 +106,15 @@ export function FightScreen({ boss }: { boss: Boss }) {
   );
 }
 
-function HealthBar({ boss }: { boss: BossState }) {
+/** The game draws a bar without a number, a mark or how many bars there are: those are hints. */
+function HealthBar({ boss, hints }: { boss: BossState; hints: boolean }) {
   return (
     <div role="meter" aria-label={boss.name ?? boss.id} aria-valuenow={Math.round(boss.frac * 100)} className="bar mt-1.5 h-[34px] shrink-0">
       <div className={`absolute inset-y-0 left-0 ${boss.immune ? "bar-immune" : "bar-health"}`} style={{ width: `${boss.frac * 100}%` }} />
-      {boss.marks.map((m) => (
-        <i key={m} className="absolute inset-y-0 w-[3px] bg-[#ffe9b8] shadow-[0_0_4px_#000]" style={{ left: `${m * 100}%` }} />
-      ))}
+      {hints && boss.marks.map((m) => <i key={m} className="absolute inset-y-0 w-[3px] bg-[#ffe9b8] shadow-[0_0_4px_#000]" style={{ left: `${m * 100}%` }} />)}
       <b className="absolute inset-y-0 left-3 flex items-center whitespace-nowrap text-2xl font-extrabold leading-none">
-        {boss.immune ? "Cannot be hurt" : boss.hp !== undefined && number(boss.hp)}
-        {boss.phases !== undefined && boss.phases > 1 && boss.phase !== undefined && (
+        {boss.immune ? "Cannot be hurt" : hints && boss.hp !== undefined && number(boss.hp)}
+        {hints && boss.phases !== undefined && boss.phases > 1 && boss.phase !== undefined && (
           <small className="ml-2 rounded bg-black/70 px-1.5 text-lg leading-6">
             Bar {boss.phase} of {boss.phases}
           </small>

@@ -11,21 +11,21 @@ export interface Moment {
   boss?: Boss;
 }
 
-export type View = "offer" | "fight" | "nextBoss" | "doors" | "build" | "run" | "idle";
-export type Tab = "now" | "build" | "boss";
+export type View = "offer" | "fight" | "nextBoss" | "doors" | "build" | "run" | "setup" | "idle";
+export type Tab = "now" | "build" | "boss" | "setup";
 
 /** The game's own boon list. */
 const BOON_LIST_SCREEN = "TraitTrayScreen";
 export const SETTLE_MS = 700;
 
-/** What the moment calls for, most urgent first. */
-export function wantedView(s: Moment): View {
+/** What the moment calls for, most urgent first. Without hints nothing announces a boss before the fight. */
+export function wantedView(s: Moment, hints = true): View {
   if (!s.run?.active) return "idle";
   if (s.offer?.open) return "offer";
   if (s.boss?.list.length) return "fight";
   if (s.context?.paused || s.context?.screen === BOON_LIST_SCREEN) return "build";
   const exits = s.doors?.exits ?? [];
-  if (exits.length && exits.every((e) => e.kind === "boss")) return "nextBoss";
+  if (exits.length && exits.every((e) => e.kind === "boss")) return hints ? "nextBoss" : "run";
   if (exits.some(isChoice)) return "doors";
   return "run";
 }
@@ -38,17 +38,20 @@ export class ViewPicker {
   private wantedSince = 0;
   private held: Exclude<Tab, "now"> | undefined;
   private room: string | undefined;
+  private hints = true;
 
   /** Call after every message, and again when `settlesAt` has passed. */
-  update(s: Moment, now: number): View {
-    const wanted = wantedView(s);
+  update(s: Moment, now: number, hints = true): View {
+    const switched = hints !== this.hints;
+    this.hints = hints;
+    const wanted = wantedView(s, hints);
     if (wanted !== this.wanted) {
       this.wanted = wanted;
       this.wantedSince = now;
       if (AT_ONCE.has(wanted)) this.held = undefined;
     }
-    // From idle there is nothing to flicker away from.
-    if (AT_ONCE.has(wanted) || this.shown === "idle" || now - this.wantedSince >= SETTLE_MS) this.shown = wanted;
+    // From idle there is nothing to flicker away from, and the switch for hints answers at once.
+    if (AT_ONCE.has(wanted) || switched || this.shown === "idle" || now - this.wantedSince >= SETTLE_MS) this.shown = wanted;
     if (s.run?.room !== this.room) {
       this.room = s.run?.room;
       this.held = undefined;
@@ -57,8 +60,8 @@ export class ViewPicker {
   }
 
   private current(s: Moment): View {
-    if (this.held === "build") return "build";
-    if (this.held === "boss") return s.boss?.list.length ? "fight" : "nextBoss";
+    if (this.held === "build" || this.held === "setup") return this.held;
+    if (this.held === "boss" && this.hints) return s.boss?.list.length ? "fight" : "nextBoss";
     return this.shown;
   }
 
@@ -79,6 +82,7 @@ export class ViewPicker {
   /** The tab to light up. */
   tab(s: Moment): Tab {
     const view = this.current(s);
-    return view === "build" ? "build" : view === "fight" || view === "nextBoss" ? "boss" : "now";
+    if (view === "build" || view === "setup") return view;
+    return this.hints && (view === "fight" || view === "nextBoss") ? "boss" : "now";
   }
 }

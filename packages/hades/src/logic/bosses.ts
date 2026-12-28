@@ -28,19 +28,20 @@ export interface FightView {
 /** The fight changes when health falls to a mark, so exactly on it counts as past it. */
 export const phaseIndex = (b: BossState): number => b.marks.filter((m) => b.frac <= m).length;
 
-export function fightView(game: Pick<Game, "bosses">, msg: Boss): FightView | undefined {
+/** Without `hints`: no moves and nothing about what comes next. */
+export function fightView(game: Pick<Game, "bosses">, msg: Boss, hints = true): FightView | undefined {
   const boss = msg.list[0];
   if (!boss) return undefined;
   const guide = guideById(game, boss.id);
   const at = phaseIndex(boss);
   // Tips are written for a known number of stretches. With other marks (a second health bar, a harder version) they would be wrong.
-  const fits = guide !== undefined && guide.phases.length === boss.marks.length + 1;
+  const fits = hints && guide !== undefined && guide.phases.length === boss.marks.length + 1;
   const mark = boss.marks[at];
   return {
     boss,
     others: msg.list.slice(1),
     name: boss.short ?? guide?.name ?? boss.name ?? "Boss",
     moves: fits ? (guide.phases[at]?.moves ?? []) : [],
-    next: mark === undefined ? undefined : { at: Math.round(mark * 100), text: fits ? guide.phases[at + 1]?.title : undefined },
+    next: !hints || mark === undefined ? undefined : { at: Math.round(mark * 100), text: fits ? guide.phases[at + 1]?.title : undefined },
   };
 }

@@ -94,8 +94,17 @@ function judgePom(game: Pick<Game, "slots">, build: Build, goal: Goal | undefine
   return out(0, "plain", "Stronger boon");
 }
 
-/** One verdict per choice, in the order of the screen. */
-export function judgeOffer(game: Pick<Game, "slots">, build: Build, goal: Goal | undefined, offer: Offer): Verdict[] {
+/** What the game itself says of a choice: what it takes the place of, the level after a Pom, the curse of Chaos. */
+function plainOption(build: Build, offer: Offer, o: Option): Verdict {
+  const curse = offer.kind === "chaos" ? (o.curseText ?? o.curseName) : undefined;
+  const levels = offer.kind === "pom" && o.oldLevel !== undefined && o.level !== undefined ? `Level ${o.oldLevel} to ${o.level}` : undefined;
+  const swaps = o.replaces ? `Replaces ${build.name(o.replaces)}` : undefined;
+  return { id: o.id, tone: "plain", text: o.blocked ? "Cannot be chosen" : (swaps ?? levels ?? (curse ? `First: ${curse}` : "")), best: false };
+}
+
+/** One verdict per choice, in the order of the screen. Without `hints` no reason and no pick. */
+export function judgeOffer(game: Pick<Game, "slots">, build: Build, goal: Goal | undefined, offer: Offer, hints = true): Verdict[] {
+  if (!hints) return offer.options.map((o) => plainOption(build, offer, o));
   const scored = offer.options.map((o): Scored => {
     if (offer.kind === "pom") return judgePom(game, build, goal, o);
     if (offer.kind === "chaos")

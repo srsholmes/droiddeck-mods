@@ -25,7 +25,7 @@ In the mod's folder, run `bun run check` after every change. It takes seconds, n
 1. types
 2. `companion.json` against DroidDeck's rules
 3. every fixture line against `src/protocol.ts`, and every topic used by a fixture
-4. the README has pictures and the install line
+4. the README has the picture of both screens and the install line
 5. the built page in Chromium 109 (the Thor's version) for every fixture, at the panel's size and in portrait: no errors, no blank page, nothing cut off
 6. the standards below, as far as a program can check them
 
@@ -54,7 +54,7 @@ Merging releases. On every push to `main`, after the checks, CI packs every mod 
 - `bun run release:build` makes everything a release would hold in `dist/release/`. Each pull request has the same files as the artifact `companions`, to try on the device.
 - `companions.json` in the latest release has entries ready for DroidDeck's own catalog; they only lack the `screenshot`.
 
-**README of a mod** (checked): start from `template/README.md`. It has at least one picture from `docs/screenshots/` and the install line with the mod's `id`. Pictures are of the bottom screen on the Thor with the game running, under 1 MB each, with a text saying what they show, and without account names. They are the one place where the game's art may be in the repo; they are not part of the package.
+**README of a mod** (checked): start from `template/README.md`. Its first picture is `docs/screenshots/both-screens.jpg`: the game on the top screen and the companion below it, at the same moment. Take a screenshot of each screen and run `bun run companion both <top.png> <bottom.png>` in the mod's folder. After it may come pictures of the bottom screen alone, and it has the install line with the mod's `id`. Pictures are from the Thor with the game running, under 1 MB each, with a text saying what they show, and without account names. They are the one place where the game's art may be in the repo; they are not part of the package.
 
 ## Where things go
 

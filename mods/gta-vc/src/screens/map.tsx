@@ -70,9 +70,9 @@ export function MapScreen({ me, status, blips, finds, road }: { me: Player; stat
       <div className="pointer-events-none absolute inset-x-3 bottom-2 flex items-end justify-between gap-2">
         <div className="min-w-0">
           {goal && road.live && (
-            <p className="edged leading-none">
-              <span className="text-[50px] leading-none">{metres(distance(me, goal))}</span>
-              <span className="ml-2 whitespace-nowrap text-[19px] portrait:ml-0 portrait:block portrait:pt-1">{GOAL[goal.why]}</span>
+            <p className="leading-none">
+              <span className="edged text-[50px] leading-none">{metres(distance(me, goal))}</span>
+              <span className="edged ml-2 whitespace-nowrap text-[19px] portrait:ml-0 portrait:block portrait:pt-1">{GOAL[goal.why]}</span>
             </p>
           )}
           {place && <p className="script mt-1 whitespace-nowrap text-[46px] leading-[1.15]">{place}</p>}

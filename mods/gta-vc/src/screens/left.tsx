@@ -17,7 +17,7 @@ export function LeftScreen({ groups, me }: { groups: Group[]; me?: Player }) {
           {packages ? (
             <p className="edged whitespace-nowrap text-[112px] leading-[0.95]">
               {packages.found}
-              <span className="text-[38px]"> / {packages.total}</span>
+              <span className="edged text-[38px]"> / {packages.total}</span>
             </p>
           ) : (
             <p className="edged text-[26px] leading-tight">Can't be read in this version of the game</p>
@@ -58,7 +58,7 @@ function Small({ name, count }: { name: string; count?: { found: number; total: 
       <h2 className="edged text-[21px] leading-tight">{name}</h2>
       <p className="edged text-[42px] leading-none">
         {count ? count.found : "?"}
-        {count && <span className="text-[24px]"> / {count.total}</span>}
+        {count && <span className="edged text-[24px]"> / {count.total}</span>}
       </p>
     </section>
   );

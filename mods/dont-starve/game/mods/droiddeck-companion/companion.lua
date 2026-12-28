@@ -8,7 +8,7 @@ local G = GLOBAL
 local pcall, rawget = G.pcall, G.rawget
 local floor = math.floor
 
-local EXPORTER = "0.1.0"
+local EXPORTER = "0.1.1"
 local PROTOCOL = 1
 local HOST, PORT = "127.0.0.1", 27475
 local LOG_FILE = "../droiddeck-companion.log"
@@ -475,6 +475,25 @@ end
 
 local since = { accept = 0, fast = 0, slow = 0, port = 0 }
 local pace, port_tries, book_was, last_stage = 1, 0, nil, nil
+local closing = false
+local forget = false -- a topic that was sent went off: the page must not show the last one for ever
+local failed = {} -- topic -> failures in a row, or "off"
+
+-- Sends one topic that the page can do without. Three failures in a row turn off this topic only.
+local function part(topic, read)
+	if failed[topic] == "off" then return end
+	local ok, slow = pcall(read)
+	if ok then
+		failed[topic] = nil
+		return slow
+	end
+	failed[topic] = (failed[topic] or 0) + 1
+	log("error in " .. topic .. ": " .. tostring(slow))
+	if failed[topic] < 3 then return end
+	failed[topic] = "off"
+	log(topic .. " is off after three errors in a row; the rest goes on")
+	forget = forget or latest[topic] ~= nil
+end
 
 local function timed(what, fn)
 	local clock = global("os") and G.os.clock
@@ -489,6 +508,11 @@ local function timed(what, fn)
 end
 
 local function read_fast()
+	if forget then
+		-- A new session makes the page forget everything; then all that still works is sent again, hello first.
+		forget, session, latest = false, session .. "x", {}
+		since.slow = 60
+	end
 	local hello = read_hello()
 	if player() == nil and last_stage == "world" then latest = {} end
 	last_stage = player() and "world" or "menu"
@@ -502,22 +526,27 @@ end
 local function read_slow()
 	local p = player()
 	if not p then return end
-	if not latest.dishes then publish("dishes", timed("dishes", read_dishes)) end
+	if not latest.dishes then part("dishes", function() publish("dishes", timed("dishes", read_dishes)) end) end
 	local builder = p.components.builder
 	if builder then
-		local key = book_key(builder)
-		if key ~= book_was or not latest.book then
-			publish("book", timed("recipes", read_book))
-			book_was = key
-		end
+		part("book", function()
+			local key = book_key(builder)
+			if key ~= book_was or not latest.book then
+				publish("book", timed("recipes", read_book))
+				book_was = key
+			end
+		end)
 	end
-	local bag, slow = timed("your bags", read_bag)
-	publish("bag", bag)
-	return slow
+	return part("bag", function()
+		local bag, slow = timed("your bags", read_bag)
+		publish("bag", bag)
+		return slow
+	end)
 end
 
 -- Returns true when it really read the game, so an idle frame does not count as a success.
 local function step(dt)
+	if closing then return end
 	for key, value in pairs(since) do since[key] = value + dt end
 	if not server then
 		if port_tries > 24 or since.port < 5 then return end
@@ -603,6 +632,7 @@ function C.start(entity)
 	local reset = global("SimReset")
 	if reset then
 		G.SimReset = function(...)
+			closing = true -- the game may run some more frames of this world: do not take the port again
 			pcall(close_all)
 			return reset(...)
 		end

@@ -2,7 +2,7 @@
   "format": 1,
   "id": "dont-starve",
   "name": "Don't Starve",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "srsholmes",
   "description": "What to do before dark, what spoils first, what the crock pot can make, and what is still missing to craft.",
   "games": [{ "steam": 219740 }],

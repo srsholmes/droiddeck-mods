@@ -377,12 +377,33 @@ local function selftest()
 	g.run(5)
 	check(g.stopped() and not g.net.taken and g.logged("stopped after three errors"), "it does not stop")
 
+	-- One topic that keeps failing goes off by itself, also between good reads of the meters.
+	g = game(SITUATIONS.day())
+	g.player.components.builder.recipes = nil
+	peer = g.net:connect()
+	g.run(60)
+	check(not g.stopped() and count(table.concat(g.log), "error in book") == 3 and g.logged("book is off"), "a broken recipe book does not go off")
+	check(peer.got:find('"t":"bag"') and peer.got:find('"t":"dishes"') and not peer.got:find('"t":"book"'), "it took other topics with it")
+
+	-- One that breaks later: the page must forget the last bag, so a new session brings everything but the bag.
+	g = game(SITUATIONS.day())
+	peer = g.net:connect()
+	g.run(3)
+	local before = #peer.got
+	g.player.components.inventory.itemslots = 5
+	g.run(20)
+	local since_then = peer.got:sub(before + 1)
+	check(g.logged("bag is off") and since_then:find('^.*"t":"hello".*"t":"me".*"t":"book"') and not since_then:find('"t":"bag"'), "an old bag stays on the page")
+	check(since_then:match('"session":"([^"]+)"[^\n]*\n$') ~= peer.got:match('"session":"([^"]+)"'), "the session is the same")
+
 	-- A new world: the port is free before the game's own reset runs, and the next state gets it.
 	g = game(SITUATIONS.day())
 	peer = g.net:connect()
 	g.run(2)
 	g.G.SimReset({ a = 1 })
 	check(g.resets() == 1 and not g.net.taken and not peer.open, "the port is still taken after a reset")
+	g.run(10)
+	check(not g.net.taken, "the old world takes the port again")
 	local options = SITUATIONS.night()
 	options.net = g.net
 	local after = game(options)

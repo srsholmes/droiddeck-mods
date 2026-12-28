@@ -2,7 +2,7 @@
 
 Which door, which boon, what you are building towards, and what the boss does, on the bottom screen while you play. It only reads the game.
 
-**Status: 0.1.5, tested on a Mac only.** 0.1.3 was tested on the Thor. What changed since is new there: boss health near full or empty, the last two bosses named before their fight, and how the game's pictures are unpacked. In the test of 0.1.2, the boon list, boons, health, Obols, Death Defiances, doors, hammer and Chaos offers, dying, giving up a run and the title screen all worked. Turning the companion off left the game's files as they were. Boss tips have not been checked there yet.
+**Status: 0.1.6, tested on a Mac only.** It has not run on the Thor. New in it: a door without a picture counts as a plain way on, and a beaten boss is no longer named as the next one. 0.1.3 was tested on the Thor. Also new there since: boss health near full or empty, the last two bosses named before their fight, and how the game's pictures are unpacked. In the test of 0.1.2, the boon list, boons, health, Obols, Death Defiances, doors, hammer and Chaos offers, dying, giving up a run and the title screen all worked. Turning the companion off left the game's files as they were. Boss tips have not been checked there yet.
 
 ## Screenshots
 

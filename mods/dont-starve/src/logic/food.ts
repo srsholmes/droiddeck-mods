@@ -2,7 +2,8 @@ import type { Item } from "../protocol.ts";
 import { DAY } from "./clock.ts";
 
 /** Food that is a net gain: fills you, and does not cost much health or sanity. */
-const goodToEat = (i: Item) => (i.hunger ?? 0) > 0 && (i.health ?? 0) >= -1 && i.where !== "worn";
+/** Fills you and costs little: no monster meat. */
+export const goodToEat = (i: Item) => (i.hunger ?? 0) > 0 && (i.health ?? 0) >= -1 && (i.sanity ?? 0) >= -10 && i.where !== "worn";
 
 /**
  * Days you can live on what you carry, eating the soonest to rot first. Food that rots before its turn comes is not counted.

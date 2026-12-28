@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { howLong } from "../logic/clock.ts";
-import { whatToCook, type Meal } from "../logic/crockpot.ts";
+import { cookingKey, whatToCook, type Meal } from "../logic/crockpot.ts";
 import { daysOfFood, freshness, spoilingFirst } from "../logic/food.ts";
 import { Frame } from "../parts/frame.tsx";
 import { Lettering } from "../parts/lettering.tsx";
@@ -18,7 +18,9 @@ interface Props {
 export function FoodScreen({ items, dishes, fetch, hungerPerDay, dlc }: Props) {
   const days = daysOfFood(items, hungerPerDay);
   const spoiling = spoilingFirst(items);
-  const cooking = useMemo(() => whatToCook(items, dishes, fetch), [items, dishes, fetch]);
+  // Trying every four things takes a while, and the bag comes anew each second: only again when it matters.
+  const key = cookingKey(items);
+  const cooking = useMemo(() => whatToCook(items, dishes, fetch), [key, dishes, fetch]);
   const shown = days === undefined ? undefined : days < 10 ? days.toFixed(1).replace(/\.0$/, "") : String(Math.round(days));
   return (
     <main className="flex h-full min-h-0 flex-col gap-1 px-3 pt-2">

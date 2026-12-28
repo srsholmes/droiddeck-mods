@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
+import { lowHealth } from "./logic/advice.ts";
 import { seasonView, winterList } from "./logic/season.ts";
 import { Stage, moodOf } from "./parts/stage.tsx";
 import { TabBar, type TabKey } from "./parts/tab-bar.tsx";
+import type { Hello, Me, Time } from "./protocol.ts";
 import { CraftScreen } from "./screens/craft.tsx";
 import { FoodScreen } from "./screens/food.tsx";
 import { NowScreen } from "./screens/now.tsx";
@@ -17,11 +19,7 @@ export function App({ start = "now", asked = false }: { start?: Page; asked?: bo
   const hello = useTopic("hello");
   const me = useTopic("me");
   const time = useTopic("time");
-  const items = useTopic("bag")?.items ?? NONE;
-  const recipes = useTopic("book")?.recipes ?? NONE;
-  const pot = useTopic("dishes");
   const [page, setPage] = useState<Page>(start);
-  const [told, setTold] = useState(asked);
 
   if (link === "port_busy" || link === "waiting" || hello?.stage !== "world" || !me || !time)
     return (
@@ -29,11 +27,30 @@ export function App({ start = "now", asked = false }: { start?: Page; asked?: bo
         <WaitingScreen link={link} hello={hello} />
       </Stage>
     );
+  return <World hello={hello} me={me} time={time} page={page} setPage={setPage} asked={asked} />;
+}
+
+interface WorldProps {
+  hello: Hello;
+  me: Me;
+  time: Time;
+  page: Page;
+  setPage: (page: Page) => void;
+  asked: boolean;
+}
+
+/** Goes away with its world (every new session starts without `me`), so what you asked to see in one world is not told in the next. */
+function World({ hello, me, time, page, setPage, asked }: WorldProps) {
+  const link = useLink();
+  const items = useTopic("bag")?.items ?? NONE;
+  const recipes = useTopic("book")?.recipes ?? NONE;
+  const pot = useTopic("dishes");
+  const [told, setTold] = useState(asked);
 
   const season = seasonView(time);
   const onSeason = page === "season" && season?.next;
   const seen = !!season?.nextSeen || told;
-  const danger = !!me.dead || (me.health !== undefined && !!me.maxHealth && me.health / me.maxHealth <= 0.3);
+  const danger = !!me.dead || lowHealth(me);
   return (
     <Stage mood={onSeason && seen ? (season.next === "winter" ? "winter" : "day") : moodOf(time)} danger={danger}>
       <div className="flex h-full flex-col gap-2">

@@ -81,8 +81,12 @@ function choose(from: readonly Ingredient[], size: number, visit: (taken: Ingred
 }
 
 const DAY = 480;
+const rotsSoon = (i: { rots?: number }) => (i.rots ?? Infinity) < 2 * DAY;
+/** Changes only when `whatToCook` could answer differently, not with every second of rotting. */
+export const cookingKey = (items: readonly Item[]) =>
+  JSON.stringify(items.filter((i) => i.cook && i.where !== "worn").map((i) => [i.id, i.name, i.image, i.n, i.hunger, i.cookAs, i.cook, rotsSoon(i)]));
 /** Lower is better: hunger given up, with a bonus for using what rots within two days. */
-const cost = (four: readonly Ingredient[]) => four.reduce((sum, i) => sum + i.worth - ((i.rots ?? Infinity) < 2 * DAY ? 4 : 0), 0);
+const cost = (four: readonly Ingredient[]) => four.reduce((sum, i) => sum + i.worth - (rotsSoon(i) ? 4 : 0), 0);
 /** Our order of dishes, an opinion: filling first, healing counts half, sanity a quarter. */
 const value = (d: DishInfo) => (d.hunger ?? 0) + (d.health ?? 0) / 2 + (d.sanity ?? 0) / 4;
 

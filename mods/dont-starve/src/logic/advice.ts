@@ -1,7 +1,7 @@
 import type { Item, Me, Recipe, Time } from "../protocol.ts";
 import { howLong, minutes, untilNight } from "./clock.ts";
 import { lightCheck, type Choice } from "./craft.ts";
-import { bestFor, spoilingFirst } from "./food.ts";
+import { bestFor, goodToEat, spoilingFirst } from "./food.ts";
 import { seasonView } from "./season.ts";
 
 export interface Advice {
@@ -14,6 +14,8 @@ export interface Advice {
 
 const called = (i: { id: string; name?: string }) => i.name ?? i.id;
 const share = (value: number | undefined, max: number | undefined) => (value === undefined || !max ? undefined : value / max);
+/** Measured against the whole bar, lost hearts included: those are gone, so what is left is less than it looks. */
+export const lowHealth = (me: Me) => (share(me.health, me.fullHealth ?? me.maxHealth) ?? 1) <= 0.3;
 /** Seconds before night in which a light is worth a warning. */
 const DARK_SOON = 150;
 
@@ -50,8 +52,7 @@ export function nextThing(me: Me, time: Time, items: readonly Item[], recipes: r
   const light = lightAdvice(time, items, recipes);
   if (light?.tone === "danger" && time.phase === "night") return light;
 
-  const health = share(me.health, me.fullHealth ?? me.maxHealth);
-  if (health !== undefined && health <= 0.3) {
+  if (lowHealth(me)) {
     const food = bestFor(items, "health");
     return {
       tone: "danger",
@@ -80,7 +81,7 @@ export function nextThing(me: Me, time: Time, items: readonly Item[], recipes: r
     const food = bestFor(items, "sanity");
     return { tone: "warn", title: "Losing your mind", text: food ? `Eat ${called(food)}: +${food.sanity} sanity.` : "Sleep or pick flowers.", item: food };
   }
-  const first = spoilingFirst(items).find((i) => (i.hunger ?? 0) > 0);
+  const first = spoilingFirst(items).find(goodToEat);
   if (first && first.rots! < 480)
     return { tone: "warn", title: `Eat the ${called(first)}`, text: `${first.n} of them, rotten in ${howLong(first.rots!)}.`, item: first };
   if (hunger !== undefined && hunger <= 0.4) {

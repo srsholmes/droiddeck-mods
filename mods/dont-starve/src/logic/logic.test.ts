@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { DISHES } from "../data/dishes.ts";
 import type { DishInfo, Item, Recipe, Time } from "../protocol.ts";
-import { nextThing } from "./advice.ts";
+import { lowHealth, nextThing } from "./advice.ts";
 import { howLong, minutes, nextUp, segments, untilNight } from "./clock.ts";
 import { countOf, lightCheck, workbench } from "./craft.ts";
-import { resultOf, whatToCook } from "./crockpot.ts";
+import { resultOf, whatToCook, cookingKey } from "./crockpot.ts";
 import { bestFor, daysOfFood, freshness, spoilingFirst } from "./food.ts";
 import { seasonView, winterList } from "./season.ts";
 
@@ -142,6 +142,16 @@ describe("advice", () => {
   test("the next season has no name before you have lived it", () => {
     expect(t(well, { ...day, day: 17, seasonDay: 16, seasonLeft: 3.5 }, [], [])).toBe("A new season in 4 days");
   });
+  test("monster meat about to rot is no meal, berries are", () => {
+    const monster = item("monstermeat", { rots: 100, hunger: 19, health: -20, sanity: -15 });
+    expect(t(well, day, [monster], [])).toBe("All is well");
+    expect(t(well, day, [monster, item("berries", { rots: 300, hunger: 9 })], [])).toBe("Eat the berries");
+  });
+  test("low health counts lost hearts", () => {
+    expect(lowHealth({ health: 40, maxHealth: 110, fullHealth: 150 })).toBe(true);
+    expect(lowHealth({ health: 60, maxHealth: 110, fullHealth: 150 })).toBe(false);
+    expect(lowHealth({})).toBe(false);
+  });
   test("missing values raise no alarm", () => expect(t({}, {}, [], [])).toBe("All is well"));
 });
 
@@ -246,4 +256,10 @@ describe("what the packing list still takes", () => {
     expect(first([], rocks).make).toBeUndefined();
     expect(first([stone(10)], [...rocks, { id: "heatrock", n: 1, where: "bag" } as unknown as Item]).make).toBeUndefined();
   });
+});
+
+test("the pot is worked out again only when the answer can change", () => {
+  const berries = (more: Partial<Item>) => cookingKey([item("berries", { cook: { fruit: 0.5 }, n: 3, hunger: 9, rots: 5000, ...more })]);
+  expect(berries({ rots: 4990, fresh: 0.8 })).toBe(berries({}));
+  for (const more of [{ n: 2 }, { rots: 900 }, { hunger: 6 }]) expect(berries(more)).not.toBe(berries({}));
 });

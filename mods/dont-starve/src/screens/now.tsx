@@ -1,5 +1,5 @@
 import { usePicture } from "../art/library.ts";
-import { nextThing } from "../logic/advice.ts";
+import { lowHealth, nextThing } from "../logic/advice.ts";
 import { moonName, nextUp, minutes, howLong } from "../logic/clock.ts";
 import { seasonView } from "../logic/season.ts";
 import { Badge } from "../parts/badge.tsx";
@@ -49,7 +49,7 @@ export function NowScreen({
         </section>
         <div className="flex min-w-0 flex-col gap-2 portrait:contents">
           <section className="flex gap-2 portrait:order-1 portrait:col-span-2" aria-label="You">
-            <Badge kind="health" value={me.health} max={me.maxHealth} full={me.fullHealth} low={low(me.health, me.maxHealth, 0.3)} />
+            <Badge kind="health" value={me.health} max={me.maxHealth} full={me.fullHealth} low={lowHealth(me)} />
             <Badge
               kind="hunger"
               value={me.hunger}

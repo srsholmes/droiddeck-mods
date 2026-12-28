@@ -48,7 +48,7 @@ export interface Attack {
 /** A part to leave alone: until another part has fallen, also when the game lists no other, as that one may be hiding. */
 export const holdBack = (enemy: Enemy, enemies: Enemy[]): boolean => HOLD.has(enemy.id) && !enemies.some((e) => e.uid !== enemy.uid && e.hp === 0);
 
-/** The strongest attack the enemy is weak to, by MP, commands and what is learned. Silence and the like are not sent, so they are not looked at. `single`: nothing that hits all enemies. */
+/** The strongest attack the enemy is weak to, by MP, commands and what is learned. Silence and the like are not sent, so they are not looked at. Never one that hits the party too. `single`: nothing that hits all enemies. */
 export function bestAttack(enemy: Enemy, party: Member[], bag: Map<number, number>, t: Tables, single = false): Attack | undefined {
   const known = effects(enemy, t);
   if (!known) return undefined;
@@ -63,7 +63,7 @@ export function bestAttack(enemy: Enemy, party: Member[], bag: Map<number, numbe
     const can = (c: number) => who.commands?.includes(c) ?? false;
     for (const [id, percent] of who.skills ?? []) {
       const s = t.skills.get(id);
-      if (!s || percent < 100 || (single && s.hits === "enemies")) continue;
+      if (!s || percent < 100 || s.hits === "everyone" || (single && s.hits === "enemies")) continue;
       if (s.kind === "magic" && can(COMMAND.magic) && who.mp !== undefined && who.mp >= s.mp) offer(who, s.name, s.element, s.power);
       if (s.kind === "blitz" && can(COMMAND.blitz)) offer(who, s.name, s.element, s.power);
     }

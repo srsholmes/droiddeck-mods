@@ -140,3 +140,10 @@ test("offers nothing that hits all enemies while one of them is to be left alone
   expect(advice(both[0]!, [monk], bag, bosses, both).kind).toBe("none");
   expect(advice(both[0]!, [monk], bag, bosses, [both[0]!]).kind).toBe("attack");
 });
+
+test("never offers a spell that hits the party too", () => {
+  const quake: Tables = { ...tables, skills: new Map([[5, { name: "Tremor", element: 1, power: 111, mp: 1, kind: "magic", hits: "everyone" }], ...tables.skills]) };
+  const who: Member = { ...mage, skills: [[5, 100], [1, 100]] };
+  expect(bestAttack(enemy(10), [who], bag, quake)?.what).toBe("Spark");
+  expect(bestAttack(enemy(10), [{ ...who, skills: [[5, 100]] }], bag, quake)).toBeUndefined();
+});

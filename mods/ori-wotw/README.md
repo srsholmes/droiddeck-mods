@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version of the game (1057090).
 
-**Status: 0.1.1. Version 0.1.0 ran on the Thor on 28 December 2026** in a new game: the painted map opens with Ori on it, at 58 frames a second. 0.1.1 has not run there yet. Not tried in the game: other areas, shards, quests, a second save, long sessions.
+**Status: 0.1.2. Version 0.1.0 ran on the Thor on 28 December 2026** in a new game: the painted map opens with Ori on it, at 58 frames a second. 0.1.1 and 0.1.2 have not run there yet. 0.1.2 forgets the last save at the title screen, says when newly found rooms cannot be read, and still gets going after a very slow start. Not tried in the game: other areas, shards, quests, a second save, long sessions.
 
 ## Screenshots
 

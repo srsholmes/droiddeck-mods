@@ -246,6 +246,26 @@ describe("main.c when reading keeps failing", () => {
   });
 });
 
+describe("main.c at the start", () => {
+  /** `answers`: at which of the messages posted to it the game's thread takes its first one. 300 are posted. */
+  const start = (answers: number) =>
+    JSON.parse(
+      execFileSync(join(dir, "main-harness"), ["start", String(answers)], { encoding: "utf8" })
+        .trimEnd()
+        .split("\n")
+        .at(-1)!,
+    );
+
+  test("the game's thread answers at once: the hook goes again", () => {
+    expect(start(1)).toEqual({ reads: true, copiers: 1, hooked: false });
+  });
+
+  test("a thread that is busy for longer than the wait is still read when it is done, with its pictures", () => {
+    expect(start(300)).toMatchObject({ reads: true, copiers: 1 }); // hooked in time, the first tick after the wait
+    expect(start(1000)).toMatchObject({ reads: true, copiers: 1 });
+  });
+});
+
 const mod = join(import.meta.dirname, "..");
 test("game/version.dll was built from these sources: run game-src/build.sh after changing them", () =>
   checkBuilt(mod, { folders: ["game-src"], only: /game-src\/[^/]+\.(c|h|def)$/ }));

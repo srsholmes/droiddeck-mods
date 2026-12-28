@@ -14,7 +14,7 @@
 #include "picture-list.h"
 #include "reader.h"
 
-#define VERSION "0.1.1"
+#define VERSION "0.1.2"
 #ifndef SOURCE_HASH
 #define SOURCE_HASH "unknown"
 #endif
@@ -282,7 +282,7 @@ static void recognise(HMODULE game) {
     log_line("game code %08x, size %08x: %s", stamp, size, name ? name : "a version nobody has checked yet; names are looked up and what is missing is left out");
 }
 
-// Gets the timer going. Returns 0 when this game cannot be read.
+// Gets the timer going, now or when the game's thread next takes a message. Returns 0 when this game cannot be read.
 static int start_timer(void) {
     HMODULE game = GetModuleHandleW(L"GameAssembly.dll");
     struct il2cpp functions;
@@ -308,9 +308,10 @@ static int start_timer(void) {
         PostThreadMessageW(thread, WM_NULL, 0, 0);
         Sleep(100);
     }
-    UnhookWindowsHookEx(hook);
-    log_line(timer_runs ? "timer runs on the game's thread" : "the game's thread never answered");
-    return timer_runs;
+    // A thread that is still busy finds the hook when it is done: it stays, and nobody waits for it here.
+    if (timer_runs) UnhookWindowsHookEx(hook);
+    log_line(timer_runs ? "timer runs on the game's thread" : "the game's thread has not answered yet");
+    return 1;
 }
 
 // ---- picture thread

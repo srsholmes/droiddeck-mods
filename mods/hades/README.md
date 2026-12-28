@@ -37,7 +37,7 @@ DroidDeck with bottom-screen companions, and Hades from Steam (app 1145360), Win
 3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Hades.
 4. Start the game.
 
-To update, do steps 2 and 3 again.
+To update, turn the companion **off** first, then do steps 2 and 3 again. Has the game been updated since you turned it on? Then follow [Updates](#updates) first.
 
 ## If something fails
 

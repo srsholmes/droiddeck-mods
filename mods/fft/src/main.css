@@ -49,6 +49,8 @@ body {
   .paper {
     border: 0 solid transparent;
     border-image: url(./art/sheet.webp) 75 fill / 30px / 14px;
+    /* the pieces of the drawing meet 16 px inside: at the panel's uneven scale the wall would shine through there */
+    background: linear-gradient(#ddcb9e, #ddcb9e) center / calc(100% - 28px) calc(100% - 28px) no-repeat;
   }
   .paper-tall {
     border-image-source: url(./art/sheet-tall.webp);

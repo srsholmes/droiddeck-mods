@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version (1546990).
 
-**Status: 0.1.1, not yet run on the Thor.** 0.1.0 ran there on 2026-12-28: the Rockstar launcher accepted the helper; on foot and in a car the map, health, money, district and mission target were those of the game, at about 29.5 fps. Not seen there yet: the Tommy, Left and Setup pages, buildings, wanted stars, waypoints and long sessions.
+**Status: 0.1.2, not yet run on the Thor.** New in it: bullets are counted as the game does, the Uzi and the Mac have their own pictures, all weapons fit on Tommy, and mission contacts are hidden during a mission. 0.1.0 ran there on 2026-12-28: the Rockstar launcher accepted the helper; on foot and in a car the map, health, money, district and mission target were those of the game, at about 29.5 fps. Not seen there yet: the Tommy, Left and Setup pages, buildings, wanted stars, waypoints and long sessions.
 
 ## Screenshots
 

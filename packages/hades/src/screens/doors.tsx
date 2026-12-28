@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { judgeDoors, mostUsefulFirst, type DoorVerdict } from "../logic/doors.ts";
-import { layout } from "../logic/places.ts";
+import { besideDoors, layout, nameBoxes } from "../logic/places.ts";
 import { tint } from "../parts/gods.ts";
 import { Backdrop, Figure, Sprite, Symbol } from "../parts/pictures.tsx";
 import type { Doors, Exit } from "../protocol.ts";
@@ -52,14 +52,15 @@ function ManyDoors({ doors, verdicts }: { doors: Doors; verdicts: DoorVerdict[] 
   return placed ? <DoorMap doors={all} me={doors.me} /> : <DoorList doors={all} />;
 }
 
-const MARK = 46;
+const MARK = 56;
+const DOT = 14;
 const NAMED = 3;
 
 /** Every reward where its door is, and the most useful few by name below. */
-function DoorMap({ doors, me }: { doors: Door[]; me: Doors["me"] }) {
+function DoorMap({ doors, me: real }: { doors: Door[]; me: Doors["me"] }) {
   const { build } = useRunView();
   const box = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 458, height: 230 });
+  const [size, setSize] = useState({ width: 458, height: 260 });
   useLayoutEffect(() => {
     const el = box.current!;
     const read = () => setSize({ width: el.clientWidth, height: el.clientHeight });
@@ -69,24 +70,24 @@ function DoorMap({ doors, me }: { doors: Door[]; me: Doors["me"] }) {
   }, []);
   const at = layout(
     doors.map((d) => d.exit),
-    me,
-    { ...size, margin: MARK / 2 + 3, gap: MARK + 5 },
+    real,
+    { ...size, margin: MARK / 2 + 4, gap: MARK + 5 },
   );
   const named = mostUsefulFirst(doors).slice(0, NAMED);
+  const places = at?.doors ?? [];
+  const me = at?.me && besideDoors(at.me, places, (MARK + DOT) / 2 + 2, size);
+  // The three below have their names there; the others and the player get theirs on the map.
+  const marks = places.map((p, i) => ({ at: p, half: MARK / 2, name: named.includes(doors[i]!) ? undefined : doors[i]!.verdict.title }));
+  const names = nameBoxes(me ? [{ at: me, half: DOT / 2, name: "You" }, ...marks] : marks, size);
+  const texts = me ? ["You", ...marks.map((m) => m.name)] : marks.map((m) => m.name);
   return (
     <>
       <Backdrop view="build" biome={build.run.biome} />
       <main className="absolute inset-y-0 left-0 right-16 flex flex-col px-2 pb-1.5 pt-1">
         <div ref={box} className="relative min-h-0 flex-1">
-          {at?.me && (
-            <span className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{ left: at.me.x, top: at.me.y }}>
-              <i className="h-3.5 w-3.5 rounded-full border-2 border-black bg-white" />
-              {at.doors.every((d) => Math.hypot(d.x - at.me!.x, d.y - at.me!.y) > MARK) && <b className="text-[17px] leading-[17px]">You</b>}
-            </span>
-          )}
           {doors.map((door, i) => {
             const rank = named.indexOf(door);
-            const p = at?.doors[i];
+            const p = places[i];
             return (
               p && (
                 <span
@@ -96,13 +97,31 @@ function DoorMap({ doors, me }: { doors: Door[]; me: Doors["me"] }) {
                   style={{ width: MARK, height: MARK, left: p.x - MARK / 2, top: p.y - MARK / 2 }}
                 >
                   <span data-clip className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
-                    <Reward door={door} size={34} />
+                    <Reward door={door} size={44} />
                   </span>
-                  {rank >= 0 && <Rank n={rank + 1} className="absolute -left-1.5 -top-1.5" />}
+                  {rank >= 0 && <Rank n={rank + 1} className="absolute -left-2 -top-2" />}
                 </span>
               )
             );
           })}
+          {me && (
+            <i
+              className="absolute z-10 rounded-full border-2 border-black bg-white shadow-[0_0_0_2px_#fff]"
+              style={{ width: DOT, height: DOT, left: me.x - DOT / 2, top: me.y - DOT / 2 }}
+            />
+          )}
+          {names.map(
+            (b, i) =>
+              b && (
+                <b
+                  key={i}
+                  className="absolute z-10 flex items-center justify-center whitespace-nowrap text-[17px] font-extrabold leading-none"
+                  style={{ left: b.l, top: b.t, width: b.r - b.l, height: b.b - b.t }}
+                >
+                  {texts[i]}
+                </b>
+              ),
+          )}
         </div>
         <ol className="shrink-0 space-y-0.5">
           {named.map(({ exit, verdict }, i) => (

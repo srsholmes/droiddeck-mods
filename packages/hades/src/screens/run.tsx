@@ -29,8 +29,8 @@ export function RunScreen() {
             <Boon id={goal.id} size={140} className="portrait:!h-24 portrait:!w-24" />
             <div className="min-w-0">
               <h4>{reason(build, goal).title}</h4>
-              <h2 className="!text-[34px] !leading-9">{build.name(goal.id)}</h2>
-              <p className="text-[26px] font-extrabold leading-8 text-good">Look for {words(gods, "or")}</p>
+              <h2 className="!text-[30px] !leading-9">{build.name(goal.id)}</h2>
+              <p className="text-[24px] font-extrabold leading-7 text-good">Look for {words(gods, "or")}</p>
               <p className="text-xl font-bold leading-6">{goal.met ? "It can now be offered" : words(slots, "or")}</p>
             </div>
           </section>

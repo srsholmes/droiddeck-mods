@@ -47,7 +47,7 @@ export function NextBossScreen() {
             <p className="text-[26px] font-extrabold leading-8">{number(guide.maxHp)} health</p>
             {guide.marks.length > 0 && (
               <p className="max-w-[300px] text-[22px] font-extrabold leading-7">
-                The fight changes at <span className="text-good">{percents(guide.marks)}</span>
+                The fight changes at <span className="whitespace-nowrap text-good">{percents(guide.marks)}</span>
               </p>
             )}
             <p className="max-w-[300px] text-lg font-bold leading-6 text-muted">No tips for this boss yet</p>

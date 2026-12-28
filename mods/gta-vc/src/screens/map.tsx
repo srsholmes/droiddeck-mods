@@ -1,8 +1,8 @@
-import { bullets, distance, dollars, metres, target, type Blip, type Group, type Player, type Road, type Status } from "@mods/gta-de";
+import { distance, dollars, metres, target, type Blip, type Group, type Player, type Road, type Status } from "@mods/gta-de";
 import { MapView, Stars, useAssets } from "@mods/gta-de/react";
 import { useMemo, useState } from "react";
 import { picture, SPRAY } from "../data/blips.ts";
-import { hasBullets } from "../data/weapons.ts";
+import { ammo } from "../data/weapons.ts";
 import { districtAt, namesThatFit, readDistricts } from "../logic/districts.ts";
 import { warning } from "../logic/warning.ts";
 import { SKETCH, STYLE } from "../parts/look.ts";
@@ -25,7 +25,7 @@ export function MapScreen({ me, status, blips, finds, road }: { me: Player; stat
   const alarm = road.live ? warning(me, status) : undefined;
   const now = road.live ? status : undefined; // old numbers must not look live
   const gun = now?.weapons?.find((w) => w.slot === now.slot);
-  const ammo = gun && hasBullets(gun.type) ? bullets(gun) : undefined;
+  const left = gun && ammo(gun);
   return (
     <main className="absolute inset-0 overflow-hidden text-white" data-clip>
       <div className={`absolute inset-0 ${road.live ? "" : "opacity-70 saturate-[0.35]"}`}>
@@ -57,9 +57,9 @@ export function MapScreen({ me, status, blips, finds, road }: { me: Player; stat
       </div>
       <div className="pointer-events-none absolute right-3 top-2 flex flex-col items-end gap-2">
         <Stars lit={now?.wanted ?? 0} className="h-8 gap-0.5 portrait:h-6" />
-        {ammo && (
+        {left && (
           <p className="edged text-[25px] leading-none">
-            {ammo.clip} <span className="text-[19px]">/ {ammo.rest}</span>
+            {left.clip ?? left.rest} {left.clip !== undefined && <span className="text-[19px]">/ {left.rest}</span>}
           </p>
         )}
       </div>

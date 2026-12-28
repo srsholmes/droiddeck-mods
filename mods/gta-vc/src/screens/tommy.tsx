@@ -1,6 +1,6 @@
-import { bullets, dollars, time, type Status, type Weapon } from "@mods/gta-de";
+import { dollars, time, type Status, type Weapon } from "@mods/gta-de";
 import { Picture, Stars } from "@mods/gta-de/react";
-import { hasBullets, weapon } from "../data/weapons.ts";
+import { ammo, weapon } from "../data/weapons.ts";
 import { Backdrop, Vital } from "../parts/drawings.tsx";
 
 /** How Tommy is doing, and every gun he carries. */
@@ -61,11 +61,11 @@ function Gun({ of, className }: { of: Weapon; className: string }) {
 }
 
 function Bullets({ of }: { of: Weapon }) {
-  const b = bullets(of);
-  if (!b || !hasBullets(of.type)) return null;
+  const b = ammo(of);
+  if (!b) return null;
   return (
     <p className="edged text-[34px] leading-none">
-      {b.clip} <span className="text-[22px]">/ {b.rest}</span>
+      {b.clip ?? b.rest} {b.clip !== undefined && <span className="text-[22px]">/ {b.rest}</span>}
     </p>
   );
 }

@@ -1,3 +1,5 @@
+import { bullets, type Weapon } from "@mods/gta-de";
+
 /** The game's weapon numbers (Sanny Builder Library), our words for them, and the game's drawing of each. */
 const LIST: Record<number, [name: string, picture: string]> = {
   0: ["Fists", "fist_BC"],
@@ -36,8 +38,24 @@ const LIST: Record<number, [name: string, picture: string]> = {
   34: ["Detonator", "detonator_BC"],
   36: ["Camera", "camera_BC"],
 };
-/** Fists and what you swing: the game may count 1 for them, which is no bullet. */
-export const hasBullets = (type: number) => type >= 12;
+const FLAMETHROWER = 31;
+const DETONATOR = 34;
+/** What holds one at a time (weapon.dat of the 2002 PC game): thrown things, two of the shotguns, the sniper rifle, rockets. */
+const SINGLE = new Set([12, 13, 14, 15, 16, 19, 21, 28, 30]);
+/** Fists and what you swing: the game may count 1 or more for them, which is no bullet. */
+const hasBullets = (type: number) => type >= 12 && type !== DETONATOR;
+
+/**
+ * Bullets as the game's own display counts them: a tenth for the flamethrower, and no clip for a weapon that holds
+ * one at a time. Undefined for a weapon without bullets.
+ */
+export function ammo(w: Weapon): { clip?: number; rest: number; total: number } | undefined {
+  const b = hasBullets(w.type) ? bullets(w) : undefined;
+  if (!b) return undefined;
+  const shown = (n: number) => (w.type === FLAMETHROWER ? Math.floor(n / 10) : n);
+  const total = shown(b.clip + b.rest);
+  return SINGLE.has(w.type) ? { rest: total, total } : { clip: shown(b.clip), rest: shown(b.rest), total };
+}
 export const weapon = (type: number): { name: string; picture?: string } => {
   const [name, file] = LIST[type] ?? ["Weapon"];
   return { name, picture: file && `T_hud_${file}` };

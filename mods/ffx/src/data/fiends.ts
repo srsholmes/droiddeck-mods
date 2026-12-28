@@ -1,7 +1,7 @@
 /**
  * Painted portraits the game's X-2 half has of fiends that are in X too: number of the monster in X's tables ->
  * number of the picture (mface_NNN) in FFX2_Data.vbf. Our own list, made by looking at the pictures; X-2 keeps X's
- * order within each family. Fiends we could not match for certain are left out and get the game's general picture.
+ * order within each family. Fiends we could not match for certain are left out and get their initial.
  */
 export const FIEND_PICTURE: Readonly<Record<number, number>> = {
   1: 1, // Raldo

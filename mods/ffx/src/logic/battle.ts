@@ -1,3 +1,4 @@
+import { FIEND_PICTURE } from "../data/fiends.ts";
 import { SPELLS } from "../data/spells.ts";
 import type { protocol } from "../protocol.ts";
 import type { Element } from "../protocol.ts";
@@ -71,4 +72,22 @@ export function whoCanHit(battle: Battle, enemy: Enemy, party: Party | undefined
     if (spell) return { kind: "bench", slot: m.slot, name: m.name, spell: spell.name, mp: spell.mp };
   }
   return { kind: "nobody" };
+}
+
+/** The picture beside a turn. Fiends without a painted portrait have none: the game's own plate for them is an unfinished "mon". */
+export function turnPicture(turn: Turn, fiend: number | undefined): string | undefined {
+  if (turn.side === "party") return turn.slot < 8 ? `turn:${turn.slot}` : `face:${turn.slot}`;
+  const picture = fiend === undefined ? undefined : FIEND_PICTURE[fiend];
+  return picture === undefined ? undefined : `fiend:${picture}`;
+}
+
+/** Whether this fight has had an enemy, up or down, so that "starting" is told from "won". */
+export interface Fight {
+  live: boolean;
+  met: boolean;
+}
+export function follow(was: Fight, battle: Battle | { active: false } | undefined): Fight {
+  const live = battle?.active === true;
+  const met = live ? (was.live && was.met) || battle.enemies.length > 0 : was.met;
+  return live === was.live && met === was.met ? was : { live, met };
 }

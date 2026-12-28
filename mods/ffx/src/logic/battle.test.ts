@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { mayTell, pickTarget, weakTo, whenIs, whoCanHit, type Battle, type Enemy, type Party } from "./battle.ts";
+import { SPRITES } from "../art/sprites.ts";
+import { follow, mayTell, pickTarget, turnPicture, weakTo, whenIs, whoCanHit, type Battle, type Enemy, type Party } from "./battle.ts";
 
 const enemy = (slot: number, more: Partial<Enemy> = {}): Enemy => ({
   slot,
@@ -92,4 +93,23 @@ test("then the bench, but not for an aeon, and not someone who is down or out of
 test("nothing is said without a weakness or without knowing the party", () => {
   expect(whoCanHit(battle(), enemy(0), { primers: 0, members: [] })).toBeUndefined();
   expect(whoCanHit(battle(), enemy(0, { weak: ["fire"] }), undefined)).toBeUndefined();
+});
+
+test("turn pictures: every character and aeon has one on the sheets, a fiend only its own painted one", () => {
+  const sheets = Object.values(SPRITES).flatMap((sheet) => Object.keys(sheet));
+  for (let slot = 0; slot < 18; slot++) expect(sheets).toContain(turnPicture(p(slot), undefined));
+  expect(turnPicture(e(0), 8)).toBe("fiend:9"); // Imp
+  expect(turnPicture(e(0), 9999)).toBeUndefined();
+  expect(turnPicture(e(0), undefined)).toBeUndefined();
+});
+
+test("a fight whose enemies are all down is over, not starting; the next one starts anew", () => {
+  const steps = (...all: Parameters<typeof follow>[1][]) => all.reduce(follow, { live: false, met: false }).met;
+  const [none, up, fallen] = [battle({ enemies: [] }), battle(), battle({ enemies: [enemy(0, { hp: 0 }), enemy(1, { status: ["ko"] })] })];
+  expect(steps(none)).toBe(false);
+  expect(steps(none, up, fallen)).toBe(true);
+  expect(steps(fallen)).toBe(true); // the page was opened late
+  expect(steps(up, none)).toBe(true); // the game may take them off its list
+  expect(steps(up, fallen, { active: false })).toBe(true); // the last picture stays up for a moment
+  expect(steps(up, fallen, { active: false }, none)).toBe(false);
 });

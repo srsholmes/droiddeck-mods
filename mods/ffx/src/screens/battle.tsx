@@ -3,7 +3,7 @@ import { fraction } from "@mods/ui";
 import { findFiend } from "../art/tables.ts";
 import { FIEND_PICTURE } from "../data/fiends.ts";
 import { painting } from "../data/places.ts";
-import { mayTell, pickTarget, weakTo, whoCanHit, type Answer, type Battle, type Enemy, type Party } from "../logic/battle.ts";
+import { mayTell, pickTarget, turnPicture, weakTo, whoCanHit, type Answer, type Battle, type Enemy, type Party } from "../logic/battle.ts";
 import { Painting, Pic, useArt, usePicture } from "../parts/art.tsx";
 import { Bar, Panel, Tag } from "../parts/bar.tsx";
 import { ELEMENT_NAMES, Orbs } from "../parts/orb.tsx";
@@ -12,7 +12,7 @@ import type { Element } from "../protocol.ts";
 
 const number = (n: number) => n.toLocaleString("en");
 
-export function BattleScreen({ battle, party, room }: { battle: Battle; party: Party | undefined; room: number | undefined }) {
+export function BattleScreen({ battle, party, room, met }: { battle: Battle; party: Party | undefined; room: number | undefined; met: boolean }) {
   const [tapped, tap] = useState<number>();
   const { weakness } = useSettings();
   const { tables } = useArt();
@@ -47,7 +47,7 @@ export function BattleScreen({ battle, party, room }: { battle: Battle; party: P
           )}
         </section>
       ) : (
-        <p className="say relative self-center p-4 text-[26px] leading-[30px]">The battle is starting</p>
+        <p className="say relative self-center p-4 text-[26px] leading-[30px]">{met ? "No enemies left" : "The battle is starting"}</p>
       )}
     </main>
   );
@@ -167,10 +167,16 @@ function Turns({ battle, target, onTap }: { battle: Battle; target: number | und
 function TurnPicture({ turn, enemy }: { turn: Battle["turns"][number]; enemy: Enemy | undefined }) {
   const { tables } = useArt();
   const fiend = enemy && findFiend(tables, enemy.name, enemy.maxHp);
-  const own = usePicture(fiend && FIEND_PICTURE[fiend.id] ? `fiend:${FIEND_PICTURE[fiend.id]}` : undefined);
-  const plain = usePicture(turn.side === "enemy" ? "turn:fiend" : turn.slot < 8 ? `turn:${turn.slot}` : `face:${turn.slot}`);
-  const src = own ?? plain;
-  return src ? (
-    <img src={src} alt="" className="fade-left absolute right-0 top-0 h-full w-[72px] object-cover" style={{ objectPosition: own ? "50% 32%" : "center" }} />
-  ) : null;
+  const src = usePicture(turnPicture(turn, fiend?.id));
+  if (src) {
+    const place = turn.side === "enemy" ? "50% 32%" : "center";
+    return <img src={src} alt="" className="fade-left absolute right-0 top-0 h-full w-[72px] object-cover" style={{ objectPosition: place }} />;
+  }
+  if (turn.side === "party") return null;
+  return (
+    <span aria-hidden className="absolute right-6 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center">
+      <i className="absolute inset-[5px] rotate-45 border border-[#ffb9a0b3] bg-[#2a0708b3]" />
+      <span className="say relative text-[19px] leading-none text-[#ffe3d6]">{enemy?.name?.[0]}</span>
+    </span>
+  );
 }

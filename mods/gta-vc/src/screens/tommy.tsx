@@ -31,15 +31,15 @@ export function TommyScreen({ status }: { status: Status }) {
           </div>
         )}
         {!!rest.length && (
-          <ul className="mt-auto flex flex-wrap gap-1">
+          <ul className="mt-auto flex gap-1 portrait:flex-wrap">
             {rest.map((w) => (
               <li
                 key={w.slot}
                 aria-label={weapon(w.type).name}
-                className="flex w-[66px] flex-col items-center rounded-lg border-[3px] border-ink bg-ground pb-0.5"
+                className="flex min-w-0 max-w-[66px] flex-1 flex-col items-center portrait:w-[66px] portrait:flex-none rounded-lg border-[3px] border-ink bg-ground pb-0.5"
               >
-                <Gun of={w} className="h-11 w-[60px]" />
-                <span className="text-[16px] font-bold leading-none text-ink">{w.total && w.total > 1 ? w.total.toLocaleString("en-US") : "\u00a0"}</span>
+                <Gun of={w} className="h-11 w-full" />
+                <span className="text-[14px] font-bold leading-none text-ink portrait:text-[16px]">{ammo(w)?.total.toLocaleString("en-US") ?? "\u00a0"}</span>
               </li>
             ))}
           </ul>
@@ -52,7 +52,11 @@ export function TommyScreen({ status }: { status: Status }) {
 
 function Gun({ of, className }: { of: Weapon; className: string }) {
   const { name, picture } = weapon(of.type);
-  const word = <span className={`flex items-center justify-center text-center text-[11px] font-bold text-ink leading-none ${className}`}>{name}</span>;
+  const word = (
+    <span className={`flex items-center justify-center text-center text-[11px] font-bold text-ink leading-none [overflow-wrap:anywhere] ${className}`}>
+      {name}
+    </span>
+  );
   return picture ? <Picture name={picture} className={className} instead={word} /> : word;
 }
 

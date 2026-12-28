@@ -1,0 +1,98 @@
+import { expect, test } from "vitest";
+import type { Tech } from "../art/tables.ts";
+import { advise, effect, headline, label, read, target, warnings, type Foe } from "./advice.ts";
+
+const foe = (elements: Foe["elements"], more: Partial<Foe> = {}): Foe => ({ slot: 0, id: 12, hp: 100, maxHp: 100, shown: false, elements, ...more });
+const tech = (id: number, by: [hero: number, mp: number, needs: number][], elements: number, power: number, reach: Tech["reach"] = "one"): Tech => ({
+  id,
+  name: `t${id}`,
+  magic: elements > 0,
+  by: by.map(([hero, mp, needs]) => ({ hero, mp, needs })),
+  elements,
+  power,
+  reach,
+});
+const [LIGHT, , WATER, FIRE] = [1, 2, 4, 8];
+const slash = tech(1, [[0, 1, 1]], 0, 12);
+const fire = tech(19, [[2, 2, 3]], FIRE!, 11);
+const fire2 = tech(22, [[2, 8, 6]], FIRE!, 14, "all");
+const ice = tech(11, [[1, 2, 3]], WATER!, 11);
+const joint = tech(60, [[0, 2, 3], [2, 2, 3]], FIRE!, 24); // prettier-ignore
+const cure = tech(12, [[1, 2, 4]], 0, 9, "friends");
+const all = [slash, fire, fire2, ice, joint, cure];
+const friends = [0, 1, 2].map((id) => ({ id, hp: 100, maxHp: 100, mp: 20, maxMp: 20 }));
+const known = new Map([[0, 4], [1, 4], [2, 6]]); // prettier-ignore
+const best = (f: Foe, foes = [f], who = friends, k = known) => {
+  const { alone, together, nobody } = advise(all, f, foes, who, k);
+  return [alone?.id, together?.id, nobody];
+};
+
+test("the bytes of an element", () => {
+  expect([0, 1, 3, 4, 5, 0x40, 0x7f, 0x80, 0x8f].map(effect)).toEqual([
+    "nothing",
+    "weak",
+    "weak",
+    "normal",
+    "resists",
+    "resists",
+    "resists",
+    "absorbs",
+    "absorbs",
+  ]);
+});
+
+test("the weakest spot is named first, and dangers after it", () => {
+  const r = read(foe([3, 0x84, 0, 1]));
+  expect(headline(r)).toEqual({ small: "Weak to", big: "Fire and Lightning", element: 3 });
+  expect(warnings(r)).toEqual(["Shadow heals it", "Water does nothing"]);
+});
+test("without a weakness it says what is left to use", () => {
+  expect(headline(read(foe([4, 0x8f, 0x8f, 4]))).big).toBe("Lightning or Fire");
+  expect(headline(read(foe([4, 4, 4, 4])))).toEqual({ small: "It has", big: "no weakness" });
+  expect(headline(read(foe([0x84, 0x84, 0x84, 0x84]))).big).toBe("heals it");
+  expect(headline(read(foe([0, 0, 0, 0]))).big).toBe("does nothing");
+  expect(warnings(read(foe([8, 8, 8, 8])))).toEqual(["Resists all magic"]);
+  expect(warnings(read(foe([0x84, 0x84, 4, 0x84])))).toEqual(["Lightning, Shadow and Fire heal it"]);
+});
+
+test("the strongest tech that uses the weakness, and a stronger one together", () => {
+  expect(best(foe([4, 4, 4, 2]))).toEqual([22, 60, undefined]);
+});
+test("never a tech for all when it heals another enemy", () => {
+  const weak = foe([4, 4, 4, 2]);
+  expect(best(weak, [weak, foe([4, 4, 4, 0x84], { slot: 1 })])).toEqual([19, 60, undefined]);
+});
+test("only what is learned, can be paid for, and by who still stands", () => {
+  const f = foe([4, 4, 4, 2]);
+  const change = (id: number, more: object) => friends.map((x) => (x.id === id ? { ...x, ...more } : x));
+  expect(best(f, [f], change(2, { mp: 3 }))).toEqual([19, 60, undefined]);
+  expect(best(f, [f], change(2, { hp: 0 }))).toEqual([1, undefined, true]);
+  expect(best(f, [f], friends, new Map([[0, 1], [2, 3]]))).toEqual([19, undefined, undefined]); // prettier-ignore
+});
+test("an element that heals or does nothing is never advised", () => {
+  expect(best(foe([0x84, 0x84, 0x84, 0x84]))).toEqual([1, undefined, undefined]);
+  expect(advise([fire, ice], foe([4, 4, 0x84, 0]), [], friends, known)).toEqual({});
+  expect(LIGHT).toBe(1);
+});
+
+test("a big one first, then the most health; a tap wins while that enemy stands", () => {
+  const [small, many, boss] = [
+    foe([4, 4, 4, 4], { slot: 0, hp: 10 }),
+    foe([4, 4, 4, 4], { slot: 1, hp: 900 }),
+    foe([4, 4, 4, 4], { slot: 2, id: 169, hp: 50 }),
+  ];
+  expect(target([small, many])).toBe(many);
+  expect(target([small, many, boss])).toBe(boss);
+  expect(target([small, many, boss], 0)).toBe(small);
+  expect(target([many, boss], 0)).toBe(boss);
+  expect(target([])).toBeUndefined();
+});
+test("two of a kind get letters; without the game's texts a number", () => {
+  const foes = [foe([4, 4, 4, 4]), foe([4, 4, 4, 4], { slot: 1 }), foe([4, 4, 4, 4], { slot: 2, id: 0 })];
+  expect(foes.map((f) => label(f, foes, ["Nu", ...Array(11).fill(""), "Imp"]))).toEqual([
+    { name: "Imp", letter: "A" },
+    { name: "Imp", letter: "B" },
+    { name: "Nu" },
+  ]);
+  expect(label(foes[2]!, foes)).toEqual({ name: "Enemy 3" });
+});

@@ -1,0 +1,8 @@
+{"t": "hello", "v": 1, "session": "s1", "seq": 1, "mod": "0.1.0", "game": "1.1.16.1372", "unity": "2019.4.39f1", "language": "ENGLISH"}
+{"t": "status", "v": 1, "session": "s1", "seq": 2, "stage": "playing", "parts": {"log": "ok", "suit": "ok", "ship": "ok", "sky": "ok", "clock": "ok", "pictures": "ok"}, "slowest": {"log": 1, "suit": 1, "ship": 2, "sky": 1, "clock": 1, "pictures": 3}}
+{"t": "art", "v": 1, "session": "s1", "seq": 3, "stamp": "1", "pics": {}}
+{"t": "log", "v": 1, "session": "s1", "seq": 4, "entries": [{"id": "E1", "name": "Millpond", "state": "visited", "x": 0, "y": 0, "size": 1, "color": "#C9BDA6", "body": "B2", "unread": false, "more": false, "facts": ["We tune the big dish at the pond.", "The frogs are louder than the dish."], "order": 1}], "links": [], "bodies": [{"id": "B2", "name": "Lowmeadow", "state": "visited", "unread": false}], "moreText": "There is more to explore here."}
+{"t": "suit", "v": 1, "session": "s1", "seq": 5, "wearing": false, "health": 1, "leak": false, "refilling": false}
+{"t": "ship", "v": 1, "session": "s1", "seq": 6, "state": "ok", "aboard": false, "reactor": false, "noPower": false, "fuel": 0.7, "oxygen": 0.92, "damaged": []}
+{"t": "sky", "v": 1, "session": "s1", "seq": 7, "bodies": [{"id": "B2", "x": 6900, "y": 5200}], "me": {"x": 6950, "y": 5100}, "ship": {"x": 7100, "y": 5000}}
+{"t": "clock", "v": 1, "session": "s1", "seq": 8, "seconds": 512}

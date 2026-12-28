@@ -11,6 +11,18 @@
         "vitest": "^4.1.0",
       },
     },
+    "mods/outer-wilds": {
+      "name": "@mods/outer-wilds",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "packages/cli": {
       "name": "@mods/cli",
       "version": "0.1.0",
@@ -83,6 +95,8 @@
     "@mods/kit": ["@mods/kit@workspace:packages/kit"],
 
     "@mods/my-game": ["@mods/my-game@workspace:template"],
+
+    "@mods/outer-wilds": ["@mods/outer-wilds@workspace:mods/outer-wilds"],
 
     "@mods/ui": ["@mods/ui@workspace:packages/ui"],
 

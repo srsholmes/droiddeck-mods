@@ -1,0 +1,4 @@
+{"t": "hello", "v": 1, "session": "s1", "seq": 1, "mod": "0.1.0", "game": "1.1.16.1372", "unity": "2019.4.39f1", "language": "ENGLISH"}
+{"t": "status", "v": 1, "session": "s1", "seq": 2, "stage": "elsewhere", "parts": {"log": "ok", "suit": "ok", "ship": "ok", "sky": "ok", "clock": "ok", "pictures": "ok"}, "slowest": {"log": 1, "suit": 1, "ship": 2, "sky": 1, "clock": 1, "pictures": 3}}
+{"t": "art", "v": 1, "session": "s1", "seq": 3, "stamp": "1", "pics": {}}
+{"t": "log", "v": 1, "session": "s1", "seq": 4, "entries": [], "links": [], "bodies": []}

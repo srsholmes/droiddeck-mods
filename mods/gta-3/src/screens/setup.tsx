@@ -1,6 +1,8 @@
 import { Picture } from "@mods/gta-de/react";
 import { dollars, type Check, type Group, type Hello, type Stage, type Status, time } from "@mods/gta-de";
+import type { LinkState } from "@mods/kit";
 import type { ReactNode } from "react";
+import { Quiet } from "../parts/quiet.tsx";
 
 /** The version of the game the places were worked out with. */
 const KNOWN = "1.0.113.21181";
@@ -10,11 +12,12 @@ interface Props {
   checks: Check[];
   status?: Status;
   groups?: Group[];
+  link: LinkState;
   switches: { label: string; on: boolean; flip: () => void }[];
 }
 
 /** Is it reading the right things, what is shown, and what went wrong. */
-export function SetupScreen({ hello, stage, checks, status, groups, switches }: Props) {
+export function SetupScreen({ hello, stage, checks, status, groups, link, switches }: Props) {
   const count = (kind: string) => {
     const g = groups?.find((g) => g.kind === kind);
     return g?.found === undefined ? undefined : `${g.found} of ${g.total}`;
@@ -35,7 +38,6 @@ export function SetupScreen({ hello, stage, checks, status, groups, switches }: 
       text: hello.build === KNOWN ? `Game ${hello.build}` : `Game ${hello.build}, made for ${KNOWN}: check the numbers`,
       ok: hello.build === KNOWN,
     });
-  if (hello?.missing.length) facts.push({ text: `Not found in this game: ${hello.missing.join(", ")}`, ok: false });
   if (stage?.at === "stopped" || stage?.at === "unsupported") facts.push({ text: `Reading stopped: ${stage.why ?? "no reason given"}`, ok: false });
   if (hello)
     for (const c of checks)
@@ -45,6 +47,7 @@ export function SetupScreen({ hello, stage, checks, status, groups, switches }: 
   return (
     <div className="relative min-h-0 flex-1 overflow-y-auto">
       <Picture name="T_UI_PauseMenu_bg_BC" fit="cover" className="fixed inset-0 h-full w-full brightness-[0.55]" />
+      <Quiet link={link} />
       <div className="relative px-4 pb-6 pt-3">
         <h1 className="text-2xl leading-8">Does it match the game?</h1>
         <table className="w-full">

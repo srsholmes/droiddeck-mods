@@ -24,9 +24,11 @@ interface Props {
   files?: Files;
   /** Collectibles the player asked to see. */
   hunted: Group[];
+  /** What can't be read: hello.missing. */
+  missing?: string[];
   link: LinkState;
 }
-export function MapScreen({ player: me, status, blips = NONE, files, hunted, link }: Props) {
+export function MapScreen({ player: me, status, blips = NONE, files, hunted, missing, link }: Props) {
   const city = useCity();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number }>();
@@ -172,7 +174,7 @@ export function MapScreen({ player: me, status, blips = NONE, files, hunted, lin
             </div>
           </div>
         ) : (
-          <p className="inked-s pt-2 text-lg">Nothing marked</p>
+          <p className="inked-s pt-2 text-lg portrait:max-w-56">{missing?.includes("radar") ? "No markers: see Setup" : "Nothing marked"}</p>
         )}
         <div className="mt-1 flex flex-col items-start gap-1">
           {mission && <Tag>On a mission</Tag>}

@@ -1,6 +1,8 @@
 import { Picture } from "@mods/gta-de/react";
 import { type Group, left } from "@mods/gta-de";
+import type { LinkState } from "@mods/kit";
 import { NightSky } from "../parts/night-sky.tsx";
+import { Quiet } from "../parts/quiet.tsx";
 
 const ROWS = [
   { kind: "packages", name: "Hidden packages", picture: "T_GTA3_LibertyCitySecrets_BC", from: "#d8200f", to: "#8f0b04" },
@@ -9,20 +11,22 @@ const ROWS = [
 ];
 
 /** What is left in the city. Only numbers: where they are is a spoiler, see Setup. */
-export function LeftScreen({ groups }: { groups?: Group[] }) {
+export function LeftScreen({ groups, link }: { groups?: Group[]; link: LinkState }) {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-2 pb-2 pt-3" data-clip>
       <NightSky />
       <Picture name="T_UI_PauseMenu_bg_BC" fit="cover" className="absolute inset-0 h-full w-full" />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent to-ground/80" />
+      <Quiet link={link} />
       {ROWS.map((r) => (
-        <Row key={r.kind} {...r} group={groups?.find((g) => g.kind === r.kind)} />
+        <Row key={r.kind} {...r} counted={!!groups} group={groups?.find((g) => g.kind === r.kind)} />
       ))}
     </div>
   );
 }
 
-function Row({ name, picture, from, to, group }: (typeof ROWS)[number] & { group?: Group }) {
+/** counted: the game was looked through. A group it still lacks can't be read in this version. */
+function Row({ name, picture, from, to, counted, group }: (typeof ROWS)[number] & { counted: boolean; group?: Group }) {
   const rest = group && left(group);
   const found = group?.found ?? (group && rest !== undefined ? group.total - rest : undefined);
   const done = rest === 0;
@@ -47,7 +51,7 @@ function Row({ name, picture, from, to, group }: (typeof ROWS)[number] & { group
               </p>
             </>
           ) : (
-            <p className="inked-s text-base">{group ? "The game does not say" : "Not counted yet"}</p>
+            <p className="inked-s text-base">{counted ? "Can't be read: see Setup" : "Not counted yet"}</p>
           )}
         </div>
         {rest !== undefined && (

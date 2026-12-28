@@ -34,7 +34,7 @@ function Screens() {
   const [rampages, flipRampages] = useRemembered("gta-3.show-rampages", "show-rampages");
   const way = worded(road(link, stage, "GTA III"), link, stage, useOtherVersion());
   const linked = link === "connected" || link === "stale";
-  /* a quiet line leaves the map open, which says so itself */
+  /* a quiet line leaves the screens open, which say so themselves */
   const playing = linked && stage?.at === "playing" && !!player;
   const [status, groups] = playing ? [newest, counted] : []; // old numbers must not look live
 
@@ -42,7 +42,7 @@ function Screens() {
     if (linked && tab === "setup")
       return (
         <SetupScreen
-          {...{ hello, stage, status, groups }}
+          {...{ hello, stage, status, groups, link }}
           checks={checks(hello, stage, files, { player: !!player, status: !!newest, blips: !!blips, collect: !!counted?.length })}
           switches={[
             { label: "Hidden packages on the map", on: packages, flip: flipPackages },
@@ -50,10 +50,10 @@ function Screens() {
           ]}
         />
       );
-    if (linked && tab === "left") return <LeftScreen groups={groups} />;
+    if (linked && tab === "left") return <LeftScreen groups={groups} link={link} />;
     if (!playing) return <WaitingScreen road={way.live ? { ...way, title: "Nothing here yet", text: "Setup shows what can be read from the game." } : way} />;
     const hunted = drawn(groups ?? [], { packages, rampages }, !!status?.mission);
-    return <MapScreen {...{ player, status, blips, files, hunted }} link={link} />;
+    return <MapScreen {...{ player, status, blips, files, hunted, link }} missing={hello?.missing} />;
   };
   return (
     <main className="relative flex h-full flex-col">

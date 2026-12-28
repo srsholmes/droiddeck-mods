@@ -85,6 +85,25 @@ describe("evolutions, by the game's rule", () => {
   test("unknown slots are not full slots", () => {
     const g = gear(items, { weapons: [[WHIP, 8]], passives: [[CANDLE, 1]] });
     expect(find(g, TEAR)?.state).toBe("open");
+  test("rings from the stage and results that take their weapon's place need no free slot", () => {
+    const ring = at([[SWORD, 8]], [[CANDLE, 1]], {}, 1);
+    expect(find(ring, TWIN)?.state).toBe("open");
+    expect(todo(ring, find(ring, TWIN)!)).toBe("Needs Ring");
+    const both = at(
+      [
+        [WHIP, 3],
+        [AXE, 1],
+      ],
+      [],
+      {},
+      2,
+    );
+    expect(find(both, FINAL)?.state).toBe("open");
+    // Without the Whip, its result would have to start with a weapon there is no slot for.
+    const full = at([[AXE, 1]], [], {}, 1);
+    expect(todo(full, find(full, FINAL)!)).toBe("No free slot for a new evolution");
+  });
+
   });
 });
 

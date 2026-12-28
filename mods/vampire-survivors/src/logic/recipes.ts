@@ -34,8 +34,10 @@ function outOfReach(g: Gear, p: Part): "banished" | "slot" | "absent" | undefine
   if (p.level !== undefined) return undefined;
   if (g.banished.has(p.id)) return "banished";
   const item = g.items.get(p.id);
+  // Things lying in the stage go beyond the slots, and a result takes the place of the weapon it comes from.
+  const slotless = item?.found || (item?.evolved && item.from?.some((id) => g.held.has(id)));
   // Two weapons that become one free a slot, but only afterwards.
-  if ((item?.passive ? g.free.passive : g.free.weapon) === 0) return "slot";
+  if (!slotless && (item?.passive ? g.free.passive : g.free.weapon) === 0) return "slot";
   // Results and things lying in the stage never come from a level-up, so their absence there says nothing.
   if (g.offered && !g.offered.has(p.id) && item && !item.evolved && !item.found) return "absent";
   return undefined;

@@ -99,3 +99,44 @@ test("shows the boss first, then who has most HP, never the fallen", () => {
   expect(firstEnemy([list[0]!, { ...list[1]!, hp: 0 }, list[2]!], tables)?.uid).toBe(3);
   expect(firstEnemy([])).toBeUndefined();
 });
+
+/** The game's own fights in parts, as [monster.csv id, HP]. */
+const parts = (...list: [id: number, hp: number][]) => list.map(([id, hp], i) => ({ uid: i + 1, id, hp, maxHp: hp }));
+const bosses: Tables = {
+  ...tables,
+  skills: new Map([...tables.skills, [4, { name: "Fire Wave", element: 1, power: 90, mp: 0, kind: "blitz", hits: "enemies" }]]),
+  monsters: new Map([257, 258, 310, 309, 276, 326, 328, 287, 329].map((id) => [id, { boss: id !== 258 && id !== 310, level: 1, hp: 1, res: [[1, 1]], steal: {} }])),
+};
+
+test("a boss in parts opens on the part to hit, however the HP stands", () => {
+  const first = (...list: [number, number][]) => firstEnemy(parts(...list), bosses)?.id;
+  expect(first([309, 1600], [257, 50000])).toBe(309); // Ymir: the head, not the shell
+  expect(first([310, 9845], [258, 9230])).toBe(310); // Angler Whelk
+  expect(first([310, 200], [258, 9230])).toBe(310);
+  expect(first([287, 56000], [329, 30000])).toBe(329); // Chadarnook: the demon, not the lady
+  expect(first([276, 8000], [328, 3000], [326, 3300])).toBe(326); // Air Force: Laser Gun, then Missile Bay, then the body
+  expect(first([276, 8000], [328, 3000], [326, 0])).toBe(328);
+  expect(first([276, 8000], [328, 0], [326, 0])).toBe(276);
+});
+
+test("never says to hit a part that is to be left alone", () => {
+  for (const [shell, head] of [
+    [257, 309],
+    [258, 310],
+    [287, 329],
+  ] as const) {
+    const both = parts([head, 100], [shell, 9000]);
+    expect(advice(both[1]!, [mage], bag, bosses, both).kind).toBe("hold");
+    expect(advice(both[0]!, [mage], bag, bosses, both).kind).toBe("attack");
+    // The head hides and the game lists only the shell; or the head has fallen and the shell is all that is left.
+    expect(advice(both[1]!, [mage], bag, bosses, [both[1]!]).kind).toBe("hold");
+    expect(advice(both[1]!, [mage], bag, bosses, parts([head, 0], [shell, 9000])).kind).toBe("attack");
+  }
+});
+
+test("offers nothing that hits all enemies while one of them is to be left alone", () => {
+  const monk = { id: 6, hp: 1, commands: [15], skills: [[4, 100]] as [number, number][] };
+  const both = parts([310, 100], [258, 9000]);
+  expect(advice(both[0]!, [monk], bag, bosses, both).kind).toBe("none");
+  expect(advice(both[0]!, [monk], bag, bosses, [both[0]!]).kind).toBe("attack");
+});

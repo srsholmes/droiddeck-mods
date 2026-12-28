@@ -48,7 +48,7 @@ export function BattleScreen({ enemies, party, bag, scene, tables, menu }: Battl
   const known = effects(enemy, tables);
   const list = (kind: Effect) => [...(known ?? [])].filter(([, e]) => e === kind).map(([element]) => element);
   const loot = tables && steal(enemy, party, tables);
-  const what = tables && advice(enemy, party, bag, tables);
+  const what = tables && advice(enemy, party, bag, tables, enemies);
   const tip = BOSS_TIPS[enemy.id];
   const alive = enemies.filter((e) => e.hp !== 0);
   const showTip = tip && tipFor === enemy.uid;
@@ -122,6 +122,7 @@ export function BattleScreen({ enemies, party, bag, scene, tables, menu }: Battl
                 {what.attack.what}
               </Gold>
             )}
+            {what?.kind === "hold" && <Gold>Hold back on this one.</Gold>}
             {what?.kind === "none" && (
               <Quiet>
                 {list("weak").length

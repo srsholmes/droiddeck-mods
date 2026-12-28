@@ -1,4 +1,12 @@
 /**
+ * Fights with several parts, by monster.csv id, where most HP is not the one to hit. Which is which was read in the game's own pictures and monster scripts.
+ * HOLD: not to be hit while another part lives: the shells of Ymir and of Angler Whelk, which strike back, and the lady of Chadarnook.
+ */
+export const HOLD = new Set([257, 258, 287]);
+/** Shown before (above 0) or after (below 0) the other parts, as the tips say: Air Force's Laser Gun, and its main body. */
+export const PART_ORDER: Record<number, number> = { 326: 1, 276: -1 };
+
+/**
  * Short boss advice by monster.csv id. Opinion, not game data: written for this companion in our own words from general
  * knowledge of FINAL FANTASY VI. Names, HP and weaknesses on the screen never come from here. Not re-tested in the Pixel Remaster.
  */

@@ -13,7 +13,7 @@ test("joins the tables into lookups", () => {
   const files: Record<string, string> = {
     area: "id,area_name\n5,A",
     content: "id,mes_id_name,type_id,type_value\n70,S,4,3\n80,I,1,1\n90,E,9,1",
-    ability: "id,attribute_id,standard_value,use_value,type_id\n3,1,21,4,2",
+    ability: "id,attribute_id,standard_value,use_value,type_id,renge_id\n3,1,21,4,2,16",
     monster_asset: "id,group_name,asset_name\n8,mn_x,c00",
     battle_background_asset: "id,asset_name\n6,bg_x",
     attribute_group: "id,group_id,attribute_id,type_id\n1,33,6,1",
@@ -24,7 +24,7 @@ test("joins the tables into lookups", () => {
   };
   const t = readTables((n) => files[n]!, "A\tArea\nS\tSpark\nI\tRing\nM\tBoss\nE\tEsper");
   expect(t.rooms.get(396)).toEqual({ room: "Map_1", bundle: "map_1", area: 5, title: undefined, areaName: "Area" });
-  expect(t.skills.get(70)).toEqual({ name: "Spark", element: 1, power: 21, mp: 4, kind: "magic" });
+  expect(t.skills.get(70)).toEqual({ name: "Spark", element: 1, power: 21, mp: 4, kind: "magic", hits: "enemies" });
   expect(t.monsters.get(264)).toMatchObject({
     name: "Boss",
     boss: true,

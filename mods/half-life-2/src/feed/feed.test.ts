@@ -100,6 +100,24 @@ test("lines fit the protocol, repeat nothing and beat when nothing changed", () 
   expect(sent.map((l) => JSON.parse(l).t)).toEqual(["hello", "reading", "place", "vitals", "ammo", "beat", "reading"]);
 });
 
+test("health and ammo are called old when the full pass is late, as at 30 fps, and only then", () => {
+  const [full, here] = read(DUMP, "ddc_here 1 \nmap     : d1_canals_06 at: 1 x, 2 y, 3 z\nddc_end 1 \n").out as [Reading, Reading];
+  const olds = (second: number) => {
+    const sent: string[] = [];
+    const lines = new Lines((l) => sent.push(l));
+    lines.begin("a");
+    // Two rounds of the loop: a full pass, then three cheap ones.
+    for (let i = 0; i < 9; i++) lines.reading(i % 4 ? here : full, i * second);
+    for (const l of sent) expect(parseLine(protocol, l)).toMatchObject({ ok: true });
+    return sent
+      .map((l) => JSON.parse(l))
+      .filter((l) => l.t === "reading")
+      .map((l) => l.old === true);
+  };
+  expect(olds(1000)).toEqual([false]);
+  expect(olds(2000)).toEqual([false, true, false, true, false]);
+});
+
 /** A file served four ways: a real 206, Android's 200 with only the part, the whole file, and an error past the end. */
 function server(mode: "206" | "android" | "whole") {
   const file = { text: null as string | null, ranged: 0 };

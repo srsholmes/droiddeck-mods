@@ -46,7 +46,7 @@ export function App() {
   const frame = { place: chapter?.painting ?? 1, link, tab, onTab: setTab };
   if (tab === "suit")
     return (
-      <Frame {...frame} danger={vitals.health < LOW_HEALTH}>
+      <Frame {...frame} danger={vitals.health < LOW_HEALTH} old={reading.old}>
         <SuitScreen vitals={vitals} ammo={ammo} seen={new Set([...seen.names, ...(carried ? carried.split(",") : [])])} />
       </Frame>
     );

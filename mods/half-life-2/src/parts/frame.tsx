@@ -10,12 +10,20 @@ const TABS: [TabKey, string][] = [
 ];
 
 /** Painting, the screen itself, and the two tabs. */
-export function Frame(props: { place: number; danger?: boolean; link: LinkState; tab: TabKey; onTab: (t: TabKey) => void; children: ReactNode }) {
+export function Frame(props: {
+  place: number;
+  danger?: boolean;
+  old?: boolean;
+  link: LinkState;
+  tab: TabKey;
+  onTab: (t: TabKey) => void;
+  children: ReactNode;
+}) {
   return (
     <Stage place={props.place} danger={props.danger}>
       <div className="flex h-full flex-col gap-2 p-2">
         <SilenceNote link={props.link} className="glass px-3 py-1 text-center text-[0.95rem] text-danger" />
-        <main className={`flex min-h-0 flex-1 flex-col gap-2 ${props.link === "stale" ? "opacity-40" : ""}`}>{props.children}</main>
+        <main className={`flex min-h-0 flex-1 flex-col gap-2 ${props.link === "stale" ? "opacity-40" : props.old ? "opacity-60" : ""}`}>{props.children}</main>
         <nav className="glass flex shrink-0">
           {TABS.map(([key, label]) => {
             const on = key === props.tab;

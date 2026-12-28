@@ -9,7 +9,7 @@ A page for the bottom screen while you play Half-Life 2 (Steam) in DroidDeck. Th
 - **Suit**: health, what is in the gun, and all your other ammo at once. A short tip when the gun in hand runs dry (our advice, not game data).
 - **Chapter**: where you are and how many lambda caches the chapter has and you found. Ask, and it says how far the nearest one is and whether it is above or below you. Nothing more. "Got it" ticks one off by hand.
 
-Health and ammo can be up to four seconds old: asking the game for them costs one long frame, so it is done every four seconds.
+Health and ammo can be up to four seconds old: asking the game for them costs one long frame, so it is done every four seconds. That holds at 60 fps, because the game counts frames, not time. At 30 fps it is every eight seconds, and the page dims the numbers while they are late. At 120 fps it is every two, with twice as many long frames, so limit the game to 60 fps.
 
 ## What it cannot show
 

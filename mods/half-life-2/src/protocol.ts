@@ -21,6 +21,8 @@ export const protocol = defineProtocol({
       loop: v.boolean(),
       /** The last reading held a player. False in menus, while loading, or if the command is gone. */
       player: v.boolean(),
+      /** True while health and ammo are clearly older than the four seconds they should be: the game runs well under 60 fps. */
+      old: v.optional(v.boolean()),
     }),
     vitals: v.object({
       /** 0 to 100; can be above 100 for a moment. */

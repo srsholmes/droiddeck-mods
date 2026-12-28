@@ -10,11 +10,16 @@ export const GAMESTATE = "hl2_complete/gamestate.txt";
 
 type Topic = keyof typeof protocol.topics;
 
+/** The loop counts frames: health and ammo come every 4 seconds at 60 fps, every 8 at 30. Later than this, the page dims them. */
+const OLD_MS = 5000;
+
 /** Turns readings into protocol lines: changed topics only, and a beat when nothing changed. */
 export class Lines {
   private session = "";
   private seq = 0;
   private last = new Map<string, string>();
+  /** The latest full pass: when it came, and whether it held a player. */
+  private full: { at: number; player: boolean } | undefined;
 
   constructor(private readonly emit: (line: string) => void) {}
 
@@ -22,6 +27,7 @@ export class Lines {
     this.session = session;
     this.seq = 0;
     this.last.clear();
+    this.full = undefined;
     this.send("hello", { source: "console.log" });
   }
 
@@ -38,9 +44,10 @@ export class Lines {
     this.emit(JSON.stringify({ t: "beat", v: protocol.version, session: this.session, seq: this.seq++ }));
   }
 
-  reading(r: Reading) {
+  reading(r: Reading, now = performance.now()) {
     const player = r.health !== undefined;
-    let changed = r.here ? false : this.send("reading", { loop: true, player });
+    if (!r.here) this.full = { at: now, player };
+    let changed = this.full ? this.send("reading", { loop: true, player: this.full.player, old: now - this.full.at > OLD_MS || undefined }) : false;
     if (r.map) changed = this.send("place", { map: r.map, at: r.at }) || changed;
     if (player) {
       changed = this.send("vitals", { health: r.health, suit: r.suit }) || changed;

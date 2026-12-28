@@ -76,7 +76,6 @@ export function startFeed(bridge: DroidDeckBridge) {
     connected = true;
     onStatus.forEach((fn) => fn("connected"));
     lines.begin(String(Date.now()));
-    if (found) lines.send("found", { caches: found });
   };
 
   const readLog = async () => {
@@ -96,8 +95,11 @@ export function startFeed(bridge: DroidDeckBridge) {
         if (got.kind === "restarted" || got.kind === "more") {
           newest = null;
           reader.push(got.text);
-          if (newest) lines.reading(newest);
-          else if (!reader.loop) lines.send("reading", { loop: false, player: false });
+          if (newest) {
+            lines.reading(newest);
+            // Only next to a reading: on its own it would look like a sign of life from a game that went quiet.
+            if (found) lines.send("found", { caches: found });
+          } else if (!reader.loop) lines.send("reading", { loop: false, player: false });
         }
       } catch (error) {
         console.warn("[half-life-2] log", error);
@@ -112,10 +114,7 @@ export function startFeed(bridge: DroidDeckBridge) {
       try {
         const res = await fetch(bridge.gameFileUrl(GAMESTATE), { cache: "no-store" });
         const now = res.ok ? cachesIn(await res.text()) : null;
-        if (now) {
-          found = now;
-          if (connected) lines.send("found", { caches: now });
-        }
+        if (now) found = now;
       } catch (error) {
         console.warn("[half-life-2] caches", error);
       }

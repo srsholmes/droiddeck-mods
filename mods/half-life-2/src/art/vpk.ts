@@ -27,7 +27,12 @@ export function readVpkIndex(buffer: ArrayBuffer, wanted: (path: string) => bool
   for (let ext = text(); ext; ext = text())
     for (let dir = text(); dir; dir = text())
       for (let name = text(); name; name = text()) {
-        const entry = { crc: view.getUint32(at, true), archive: view.getUint16(at + 6, true), offset: view.getUint32(at + 8, true), length: view.getUint32(at + 12, true) };
+        const entry = {
+          crc: view.getUint32(at, true),
+          archive: view.getUint16(at + 6, true),
+          offset: view.getUint32(at + 8, true),
+          length: view.getUint32(at + 12, true),
+        };
         const preload = view.getUint16(at + 4, true);
         at += 18 + preload;
         const path = `${dir === " " ? "" : `${dir}/`}${name}.${ext}`.toLowerCase();

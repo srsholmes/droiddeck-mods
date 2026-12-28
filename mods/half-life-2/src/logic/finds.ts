@@ -8,7 +8,7 @@ export function cachesOfChapter(key: string): Cache[] {
 export interface Hint {
   id: string;
   metres: number;
-  level: "above" | "below" | "same height";
+  level: "above" | "below" | "level";
 }
 
 /** 1 unit is 1/16 foot in the game's own scale for people and rooms, so about 1.9 cm. */
@@ -23,5 +23,5 @@ export function nearest(map: string, at: readonly [number, number, number] | und
   const best = ranked[0];
   if (!best) return undefined;
   const up = best.c.at[2] - at[2];
-  return { id: best.c.id, metres: Math.round(best.d * METRES), level: up > 96 ? "above" : up < -96 ? "below" : "same height" };
+  return { id: best.c.id, metres: Math.round(best.d * METRES), level: up > 96 ? "above" : up < -96 ? "below" : "level" };
 }

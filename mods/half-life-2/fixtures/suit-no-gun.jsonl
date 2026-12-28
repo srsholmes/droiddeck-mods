@@ -1,0 +1,5 @@
+{"t": "hello", "v": 1, "session": "preview", "seq": 0, "source": "console.log"}
+{"t": "reading", "v": 1, "session": "preview", "seq": 1, "loop": true, "player": true}
+{"t": "place", "v": 1, "session": "preview", "seq": 2, "map": "d1_trainstation_01"}
+{"t": "vitals", "v": 1, "session": "preview", "seq": 3, "health": 100, "suit": false}
+{"t": "ammo", "v": 1, "session": "preview", "seq": 4, "stock": {"Pistol": 0}}

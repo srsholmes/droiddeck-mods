@@ -69,7 +69,11 @@ test("other console text, a half pass and Windows line ends do no harm", () => {
 });
 
 test("a crowbar has no ammo type and no magazine", () => {
-  const r = read(DUMP.replace("Type integer (4)", "Type integer (-1)").replace("AmmoType integer (9)", "AmmoType integer (-1)").replace("Clip1 integer (32)", "Clip1 integer (-1)")).out[0];
+  const r = read(
+    DUMP.replace("Type integer (4)", "Type integer (-1)")
+      .replace("AmmoType integer (9)", "AmmoType integer (-1)")
+      .replace("Clip1 integer (32)", "Clip1 integer (-1)"),
+  ).out[0];
   expect([r?.type, r?.altType, r?.clip]).toEqual([undefined, undefined, undefined]);
 });
 
@@ -128,7 +132,8 @@ for (const mode of ["206", "android", "whole"] as const)
   });
 
 test("caches in the game's own file", () => {
-  const file = (value: string, data: string) => `"GameState"\n{\n "1"\n {\n "id" "42" "value" "3"\n }\n "2"\n {\n "id" "86"\n "value" "${value}"\n "data" "${data}"\n }\n}`;
+  const file = (value: string, data: string) =>
+    `"GameState"\n{\n "1"\n {\n "id" "42" "value" "3"\n }\n "2"\n {\n "id" "86"\n "value" "${value}"\n "data" "${data}"\n }\n}`;
   expect(cachesIn(file("0", "5"))).toEqual(["KLEINERSLAB", "VENTCRAWL"]);
   expect(cachesIn(file("0", "0x100000000000"))).toEqual(["EXITCATWALK"]);
   expect(cachesIn(file("0", "0"))).toEqual([]);

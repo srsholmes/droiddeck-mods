@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { readPart } from "./part.ts";
+import { chapterTitles } from "./titles.ts";
 import { crc32, readVpkIndex } from "./vpk.ts";
 import { decodeVtf } from "./vtf.ts";
 
@@ -46,4 +47,9 @@ test("decodes DXT1 and DXT5", () => {
   expect([five.rgba[3], five.rgba[7]]).toEqual([200, 100]);
   expect(() => decodeVtf(vtf(0, colour))).toThrow("format");
   expect(() => decodeVtf(vtf(13, []))).toThrow("cut off");
+});
+
+test("reads chapter names", () => {
+  const file = '"HL2_Chapter4_Title"\t\t"QUIET PLACE"\r\n"HL2_Chapter9a_Title" "\\"DON\'T GO\\""\r\n"HL2_Other" "X"';
+  expect(chapterTitles(file)).toEqual({ "4": "Quiet Place", "9a": "Don't Go" });
 });

@@ -6,9 +6,20 @@ import { cachesOfChapter, nearest } from "./finds.ts";
 
 test("maps belong to the chapters the game says", () => {
   const key = (m: string) => chapterOf(m)?.key;
-  expect(["d1_trainstation_01", "d1_trainstation_05", "d1_canals_05", "d1_canals_06", "d1_canals_13", "d2_prison_01", "d2_prison_06", "d3_c17_01", "d3_c17_08", "d3_c17_12b"].map(key)).toEqual(
-    ["1", "2", "3", "4", "4", "8", "9a", "9a", "10", "11"],
-  );
+  expect(
+    [
+      "d1_trainstation_01",
+      "d1_trainstation_05",
+      "d1_canals_05",
+      "d1_canals_06",
+      "d1_canals_13",
+      "d2_prison_01",
+      "d2_prison_06",
+      "d3_c17_01",
+      "d3_c17_08",
+      "d3_c17_12b",
+    ].map(key),
+  ).toEqual(["1", "2", "3", "4", "4", "8", "9a", "9a", "10", "11"]);
   expect(key("ep1_citadel_00")).toBeUndefined();
   expect(isMenuMap("background03")).toBe(true);
 });

@@ -1,0 +1,6 @@
+{"t": "hello", "v": 1, "session": "preview", "seq": 0, "source": "console.log"}
+{"t": "reading", "v": 1, "session": "preview", "seq": 1, "loop": true, "player": true}
+{"t": "place", "v": 1, "session": "preview", "seq": 2, "map": "d1_town_01"}
+{"t": "vitals", "v": 1, "session": "preview", "seq": 3, "health": 14, "suit": true}
+{"t": "ammo", "v": 1, "session": "preview", "seq": 4, "clip": 0, "type": "Buckshot", "stock": {"Pistol": 96, "357": 9, "SMG1": 0, "SMG1_Grenade": 2, "AR2": 30, "AR2AltFire": 1, "Buckshot": 22, "XBowBolt": 4, "RPG_Round": 1, "Grenade": 3}}
+{"t": "ammo", "v": 1, "session": "preview", "seq": 5, "clip": 0, "type": "Buckshot", "reloading": false, "stock": {"Pistol": 18, "357": 3, "SMG1": 0, "SMG1_Grenade": 0, "AR2": 0, "AR2AltFire": 0, "Buckshot": 1, "XBowBolt": 0, "RPG_Round": 0, "Grenade": 1}}

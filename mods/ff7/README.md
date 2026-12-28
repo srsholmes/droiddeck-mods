@@ -2,7 +2,7 @@
 
 A second screen for FINAL FANTASY VII on the AYN Thor, in DroidDeck.
 
-**Status: 0.1.5. Runs on the Thor since 28 December 2026:** it started through 7th Heaven and showed the map, the world map and Status. In real fights (Devil Ride and two Kalm Fangs, two Custom Sweepers) HP and MP matched the game, the tips were right and every enemy could be tapped. Turning it off removed both files. The word Limit shows for whoever has a full bar and goes away once it is used. Longer play and boss fights are not tested on it yet.
+**Status: 0.1.6, not run on the Thor yet. 0.1.5 ran there on 28 December 2026:** it started through 7th Heaven and showed the map, the world map and Status. In real fights (Devil Ride and two Kalm Fangs, two Custom Sweepers) HP and MP matched the game, the tips were right and every enemy could be tapped. Turning it off removed both files. The word Limit shows for whoever has a full bar and goes away once it is used. Longer play and boss fights are not tested on it yet.
 
 ## What it shows
 
@@ -20,7 +20,7 @@ It only reads. It never writes to the game or its saves.
 ## Install
 
 1. Copy `ff7/workingdir/save` somewhere safe.
-2. Put `ff7-ds-0.1.5.ddcompanion` in `Download/DroidDeck/Companions` and import it under **All companions**.
+2. Put `ff7-ds-0.1.6.ddcompanion` in `Download/DroidDeck/Companions` and import it under **All companions**.
 3. Choose it in the game's settings, **Bottom-screen companion**. Leave the launch option as it is, and start the game.
 
 What to check the first time, and what the log means: [docs/device-test.md](docs/device-test.md).

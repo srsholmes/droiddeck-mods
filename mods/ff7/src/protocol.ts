@@ -52,6 +52,8 @@ export const protocol = defineProtocol({
       mode: v.picklist(["field", "battle", "world", "menu", "title", "other"]),
       /** False until a save is loaded or a new game started. */
       inGame: v.boolean(),
+      /** True while you are out on the world map, also behind a menu or a fight. Missing otherwise. */
+      world: v.optional(v.literal(true)),
     }),
     /** The game's own tables as loaded, so gameplay mods show their own numbers. Each is missing if it was not found. */
     kernel: v.object({
@@ -70,8 +72,8 @@ export const protocol = defineProtocol({
       gil: uint,
       /** Name of the place, as the menu shows it. Missing before the first one. */
       place: v.optional(v.string()),
-      /** The player's window colours, 0-255 red, green, blue: upper left, upper right, lower left, lower right. */
-      window: v.pipe(v.array(v.tuple([uint, uint, uint])), v.length(4)),
+      /** The player's window colours, 0-255 red, green, blue: upper left, upper right, lower left, lower right. Missing until the game has set them. */
+      window: v.optional(v.pipe(v.array(v.tuple([uint, uint, uint])), v.length(4))),
       members: v.pipe(
         v.array(
           v.object({

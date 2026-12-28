@@ -106,7 +106,7 @@ int reader_init(const ReaderHost *host) {
 
 static uint8_t save[SAVEMAP_SIZE], twin[SAVEMAP_SIZE];
 static uint8_t bat[BATTLE_SIZE], shown[SHOWN_SIZE], types[3 * ENEMY_SIZE];
-static int in_game, mode_now = -1;
+static int in_game, on_world, mode_now = -1;
 static uint32_t mode_since;
 
 static const char *mode_name(int m) {
@@ -146,14 +146,19 @@ static void sample_party(void) {
     begin();
     put(",\"moment\":%u,\"gil\":%u", u16(save + VARS_AT), u32(save + 0xB7C));
     put_text("place", save + 0xF0C, 24);
-    const uint8_t *w = H.fixed(A_WINDOW_COLOURS);
-    put(",\"window\":[");
     static const int CORNERS[4] = {0, 2, 1, 3}; // the game goes down the left side first, the message goes across
-    for (int c = 0; c < 4; c++) {
-        const uint8_t *bgr = w + 4 * CORNERS[c];
-        put("%s[%u,%u,%u]", c ? "," : "", bgr[2], bgr[1], bgr[0]);
+    uint8_t w[16], any = 0;
+    memcpy(w, H.fixed(A_WINDOW_COLOURS), sizeof w);
+    for (int c = 0; c < 4; c++) any |= w[4 * c] | w[4 * c + 1] | w[4 * c + 2];
+    if (any) { // all black: the game has not set them yet
+        put(",\"window\":[");
+        for (int c = 0; c < 4; c++) {
+            const uint8_t *bgr = w + 4 * CORNERS[c];
+            put("%s[%u,%u,%u]", c ? "," : "", bgr[2], bgr[1], bgr[0]);
+        }
+        put("]");
     }
-    put("],\"members\":[");
+    put(",\"members\":[");
     int first = 1;
     for (int slot = 0; slot < 3; slot++) {
         unsigned id = save[0x4F8 + slot];
@@ -389,6 +394,9 @@ void reader_sample(uint32_t now) {
     if (m != mode_now) { mode_now = m; mode_since = now; }
     if (m == MODE_FIELD || m == MODE_BATTLE || m == MODE_WORLD) in_game = 1;
     else if (m == MODE_MAIN_MENU || m == MODE_CREDITS || m == MODE_GAMEOVER || m == MODE_INTRO) in_game = 0;
+    // A menu or a fight does not say where you are, so keep it.
+    if (m == MODE_WORLD) on_world = 1;
+    else if (m == MODE_FIELD || !in_game) on_world = 0;
     // The raw number is not in the message: it would only be noise on the page. The log gets each one once.
     static uint32_t logged;
     if (m < 32 && !(logged >> m & 1)) {
@@ -399,6 +407,7 @@ void reader_sample(uint32_t now) {
     }
     begin();
     put(",\"mode\":\"%s\",\"inGame\":%s", mode_name(m), in_game ? "true" : "false");
+    if (on_world) put(",\"world\":true");
     send(T_MODE);
     if (!in_game) return;
     if (kernel_wait-- <= 0) { sample_kernel(); kernel_wait = 10; }

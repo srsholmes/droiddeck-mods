@@ -84,7 +84,7 @@ export function App() {
         <TitleScreen title="Ready" text="Load a save or start a new game" painting={painting} kept={kept} />
       ) : tab === "fight" ? (
         <FightScreen battle={battle} party={members} tables={tables} names={names} faces={faces} painting={painting} />
-      ) : mode.mode === "world" ? (
+      ) : mode.world ? (
         <WorldScreen painting={painting} />
       ) : (
         <MapScreen
@@ -112,10 +112,10 @@ function useTab(moment: TabKey, mode: string | undefined): [TabKey, (tab: TabKey
   return [(chosen.during === mode && chosen.tab) || moment, (next) => setChosen({ tab: next, during: mode })];
 }
 
-/** The player's own window colours. All black means the game has not set them yet. */
+/** The player's own window colours, once the game has set them. */
 function windowColours(party: Party | undefined): string | undefined {
   const c = party?.window;
-  if (!c || c.flat().every((v) => v === 0)) return undefined;
+  if (!c) return undefined;
   const [ul, ur, ll, lr] = c.map(([r, g, b]) => `rgb(${r} ${g} ${b})`);
   return `linear-gradient(155deg, ${ul} 0%, ${ur} 40%, ${ll} 66%, ${lr} 100%)`;
 }

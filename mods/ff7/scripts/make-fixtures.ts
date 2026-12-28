@@ -17,7 +17,7 @@ const slim = [...madeUpField(224)];
 /** As a widescreen mod leaves it: flat columns on both sides, and a margin nobody painted. */
 const framed = [...madeUpField(320, { columns: 4, declared: 16 })];
 const tables = madeUpTables();
-const hello = { t: "hello", helper: "0.1.5", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
+const hello = { t: "hello", helper: "0.1.6", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
 const kernel = { t: "kernel", attacks: b64(tables.attacks), materia: b64(tables.materia) };
 const window = [[0, 88, 176], [0, 0, 80], [0, 0, 128], [0, 0, 32]]; // prettier-ignore
 const cloud = { slot: 0, id: 0, name: "Cloud", level: 9, hp: 301, maxHp: 357, mp: 54, maxMp: 62, weapon: 0, armour: 0, materia: [[0, 51, 300], [8, 57, 0]] }; // prettier-ignore
@@ -30,6 +30,7 @@ const vars = (...bits: number[]) => {
   return { t: "vars", bits: b64(v) };
 };
 const mode = (m: string, inGame = true) => ({ t: "mode", mode: m, inGame });
+const onWorld = (m: string) => ({ ...mode(m), world: true });
 const at = (rev: number | undefined, you: number[], shown = [0, 1, 2]) => ({
   t: "field",
   id: 150,
@@ -114,7 +115,11 @@ const fixtures: Record<string, object[]> = {
     hello, mode("battle"), kernel, party([]),
     { t: "battle", party: [], enemies: [{ slot: 4, type: 0, hp: 860, maxHp: 1200 }], types: [walker] },
   ], // prettier-ignore
-  "world-map": [hello, mode("world"), kernel, party([cloud, barret, tifa], { place: "Eastern Continent" }), vars(), none],
+  "world-map": [hello, onWorld("world"), kernel, party([cloud, barret, tifa], { place: "Eastern Continent" }), vars(), none],
+  // the last place's scene is still there, and must not show
+  "world-map-menu": [
+    hello, onWorld("menu"), kernel, party([cloud, barret, tifa], { place: "Eastern Continent", window: undefined }), vars(), ...scene(1, 150), at(1, [10, -80, 0]), none,
+  ], // prettier-ignore
   "title-no-save-loaded": [hello, mode("title", false)],
   "wrong-game-version": [{ ...hello, supported: false, entry: "00d1c2f0", checks: 1 }],
 };

@@ -45,7 +45,7 @@ function open() {
     tap: (label: string) => act(() => [...document.querySelectorAll("button")].find((b) => b.textContent!.includes(label))!.click()),
   };
 }
-const HELLO = { helper: "0.1.5", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
+const HELLO = { helper: "0.1.6", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
 const window_ = [[0, 0, 128], [0, 0, 80], [0, 0, 128], [0, 0, 32]]; // prettier-ignore
 const cloud = { slot: 0, id: 0, name: "Cloud", level: 9, hp: 301, maxHp: 357, mp: 54, maxMp: 62, weapon: 0, armour: 0, materia: [] };
 const party = (more: Fields = {}) => ({ moment: 100, gil: 5, place: "Platform", window: window_, members: [cloud], ...more });
@@ -164,6 +164,21 @@ test("a menu leaves the map as it was", () => {
   expect(page.text()).toContain("Platform");
 });
 
+test("a menu or a fight on the world map does not bring back the last place's map", () => {
+  const page = playing();
+  const title = () => document.querySelector("h1")!.textContent;
+  expect(title()).toBe("Platform");
+  page.say("mode", { mode: "world", inGame: true, world: true });
+  expect(title()).toBe("World map");
+  page.say("mode", { mode: "menu", inGame: true, world: true });
+  expect(title()).toBe("World map");
+  page.say("mode", { mode: "battle", inGame: true, world: true });
+  page.tap("Map");
+  expect(title()).toBe("World map");
+  page.say("mode", { mode: "field", inGame: true });
+  expect(title()).toBe("Platform");
+});
+
 test("says so when the game goes quiet, and recovers with the next heartbeat", async () => {
   const page = playing();
   await page.wait(9000);
@@ -201,6 +216,22 @@ test("an exit has its name once you have been there, and loses it in a new game"
   await go(150, 4, "Quiet Valley", 0);
   expect(page.text()).not.toContain("2F, Store");
   expect(page.text()).toContain("Exit");
+});
+
+test("a file that did not come at first is read a little later", async () => {
+  const answers = [404, 200];
+  const asked = vi.fn(async () => new Response(new Uint8Array(4), { status: answers.shift() ?? 200 }));
+  vi.stubGlobal("fetch", asked);
+  const page = playing();
+  page.say("hello", { ...HELLO, files: { names: "ff7/kernel2.bin" } });
+  await page.wait(10);
+  page.tap("Status");
+  expect(page.text()).toContain("was not found");
+  await page.wait(5100);
+  expect(page.text()).not.toContain("was not found");
+  expect(page.text()).toContain("not the one we know"); // it was read, and is not a names file
+  await page.wait(20_000);
+  expect(asked).toHaveBeenCalledTimes(2); // reading the same file again would not help
 });
 
 test("Status names a file that could not be read", async () => {

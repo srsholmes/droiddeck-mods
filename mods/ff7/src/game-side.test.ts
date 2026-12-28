@@ -90,6 +90,18 @@ test("sends the window colours across, though the game keeps them down each side
   expect(find(s, "party")!.window).toEqual([[1, 2, 3], [7, 8, 9], [4, 5, 6], [10, 11, 12]]); // prettier-ignore
 });
 
+test("leaves the window colours out until the game has set them", () => {
+  const [s] = run(...save, mode(1), "sample 0");
+  expect(find(s, "party")).not.toHaveProperty("window");
+});
+
+test("knows that you are on the world map, also behind a menu or a fight", () => {
+  // field, world, menu, fight, after the fight, back in a field, its menu, world, the title
+  const modes = [1, 3, 5, 2, 17, 1, 5, 3, 20];
+  const samples = run(...save, ...modes.flatMap((m, i) => [mode(m), `sample ${i * 500}`]));
+  expect(samples.map((s) => find(s, "mode")!.world)).toEqual([undefined, true, true, true, true, undefined, undefined, true, undefined]);
+});
+
 test("finds young Cloud and Sephiroth in the records of Cait Sith and Vincent", () => {
   const record = (n: number) => CLOUD + 0x84 * n;
   const guest = (n: number, id: number, name: number[]) => [

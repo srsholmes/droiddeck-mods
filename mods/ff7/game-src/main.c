@@ -10,10 +10,14 @@
 #include "ff7_102_us.h"
 #include "reader.h"
 
-#define HELPER_VERSION "0.1.5"
+#define HELPER_VERSION "0.1.6"
 #define PORT 27463
 #define SAMPLE_MS 500
 #define BEAT_MS 2000
+#define RETRY_MS 2000u
+#define RETRY_MOST_MS 16000u
+#define LASTED_MS 5000u // up this long: DroidDeck took the token
+#define SHORT_LOGGED 3
 
 // ---- log ----
 // Opened once in DllMain. 7th Heaven hooks the file calls later, and its hooks are not safe to call from our thread;
@@ -39,7 +43,10 @@ static char session[24];
 static unsigned seq;
 static SOCKET sock = INVALID_SOCKET;
 static int connected;
-static DWORD last_sent;
+static DWORD last_sent, up_since, next_try, wait_ms = RETRY_MS;
+// DroidDeck takes a connection first and closes it when it does not like the token. Such short links are tried ever
+// less often and soon not logged any more.
+static int short_ones;
 
 static const char *after_envelope(const Topic *t) {
     const char *p = strstr(t->text, "\"seq\":");
@@ -70,8 +77,16 @@ static void publish(int id, const char *fields, size_t n) {
 
 static void hang_up(const char *why) {
     char line[96];
-    snprintf(line, sizeof line, "link closed: %s (%d)", why, WSAGetLastError());
-    say(line);
+    int e = WSAGetLastError();
+    DWORD now = GetTickCount();
+    if (now - up_since >= LASTED_MS) { short_ones = 0; wait_ms = RETRY_MS; }
+    else if (short_ones++ && wait_ms < RETRY_MOST_MS) wait_ms *= 2;
+    next_try = now + wait_ms;
+    if (short_ones <= SHORT_LOGGED) {
+        snprintf(line, sizeof line, "link closed: %s (%d)", why, e);
+        say(line);
+    }
+    if (short_ones == SHORT_LOGGED) say("DroidDeck keeps closing it at once. Is the companion turned on for this game? Trying on, less often");
     closesocket(sock);
     sock = INVALID_SOCKET;
     connected = 0;
@@ -90,6 +105,7 @@ static int send_all(const char *p, size_t n) {
 
 static void try_connect(const char *token, int port) {
     static int refused;
+    next_try = GetTickCount() + RETRY_MS;
     struct sockaddr_in to = {0};
     if (sock == INVALID_SOCKET) {
         // One socket is reused for every try, so waiting for DroidDeck opens and closes nothing.
@@ -115,10 +131,11 @@ static void try_connect(const char *token, int port) {
     }
     refused = 0;
     connected = 1;
+    up_since = GetTickCount();
     char first[300];
     int n = snprintf(first, sizeof first, "%s\n", token);
     if (n <= 0 || n >= (int)sizeof first || !send_all(first, (size_t)n)) return;
-    say("connected to DroidDeck, token sent");
+    if (short_ones < SHORT_LOGGED) say("connected to DroidDeck, token sent");
     for (int i = 0; i < T_COUNT; i++) topics[i].fresh = topics[i].len > 0;
 }
 
@@ -239,7 +256,7 @@ static DWORD WINAPI run(LPVOID unused) {
     double worst = 0, sum = 0;
     unsigned count = 0;
     int first_data = 0;
-    DWORD next_try = GetTickCount();
+    next_try = GetTickCount();
     for (;;) {
         DWORD now = GetTickCount();
         if (supported) {
@@ -261,10 +278,7 @@ static DWORD WINAPI run(LPVOID unused) {
                 sum = worst = 0;
             }
         }
-        if (!connected && (LONG)(now - next_try) >= 0) {
-            try_connect(token, port);
-            next_try = now + 2000;
-        }
+        if (!connected && (LONG)(now - next_try) >= 0) try_connect(token, port);
         push();
         Sleep(SAMPLE_MS);
     }

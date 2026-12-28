@@ -85,6 +85,22 @@ test("comes back after DroidDeck went away, with the token and the latest of eac
   expect(got[2]).toMatchObject({ gil: 3, session: messages(first.connections[0]!.lines)[0]!.session });
 });
 
+test("a refused token is tried less and less often, and does not fill the log", async () => {
+  const at: number[] = [];
+  const server = createServer((socket) => {
+    at.push(Date.now());
+    socket.on("error", () => {}).once("data", () => socket.destroy());
+  }).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  running.push(() => server.close());
+  const run = game((server.address() as AddressInfo).port);
+  await vi.waitFor(() => expect(at.length).toBeGreaterThan(5), { timeout: 15_000, interval: 10 });
+  expect(at[5]! - at[4]!).toBeGreaterThan(3 * (at[1]! - at[0]!));
+  expect(run.log.match(/connected to DroidDeck/g)).toHaveLength(3);
+  expect(run.log.match(/link closed/g)).toHaveLength(3);
+  expect(run.log).toContain("keeps closing it at once");
+}, 20_000);
+
 test.each([
   ["another entry point", { entry: "401000", checks: 10 }],
   ["the code moved", { entry: "40b6e0", checks: 7 }],

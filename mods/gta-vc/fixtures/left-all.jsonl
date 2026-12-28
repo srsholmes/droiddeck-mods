@@ -5,3 +5,4 @@
 {"t":"status","v":1,"session":"a","seq":5,"health":86,"armour":40,"maxHealth":100,"maxArmour":100,"money":-120,"wanted":0,"clock":{"h":19,"m":42},"mission":false,"slot":0,"weapons":[{"slot":0,"type":0,"clip":0,"total":0}]}
 {"t":"blips","v":1,"session":"a","seq":6,"list":[]}
 {"t":"collect","v":1,"session":"a","seq":7,"groups":[{"kind":"packages","total":100,"left":0,"found":100,"items":[]},{"kind":"rampages","total":35,"found":35,"items":[]},{"kind":"jumps","total":36,"found":36,"items":[]}]}
+{"tap": "Left"}

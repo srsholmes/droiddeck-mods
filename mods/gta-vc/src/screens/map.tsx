@@ -5,8 +5,8 @@ import { picture, SPRAY } from "../data/blips.ts";
 import { hasBullets } from "../data/weapons.ts";
 import { districtAt, namesThatFit, readDistricts } from "../logic/districts.ts";
 import { warning } from "../logic/warning.ts";
-import { SKETCH, STYLE } from "../look.ts";
-import { Vital } from "../parts.tsx";
+import { SKETCH, STYLE } from "../parts/look.ts";
+import { Vital } from "../parts/drawings.tsx";
 
 /** CSS pixels to a metre: the street, the district, the island, the whole city. */
 const ZOOMS = [0.9, 0.42, 0.2, 0.095];

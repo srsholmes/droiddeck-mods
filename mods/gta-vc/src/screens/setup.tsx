@@ -1,6 +1,6 @@
 import type { Check, Hello, Road, Stage } from "@mods/gta-de";
 import { RoadLine, Toggle } from "@mods/gta-de/react";
-import { Backdrop } from "../parts.tsx";
+import { Backdrop } from "../parts/drawings.tsx";
 
 interface Props {
   road: Road;

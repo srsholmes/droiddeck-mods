@@ -1,6 +1,6 @@
 import type { Road } from "@mods/gta-de";
 import { Picture } from "@mods/gta-de/react";
-import { Backdrop } from "../parts.tsx";
+import { Backdrop } from "../parts/drawings.tsx";
 
 /** Before there is anything to show: what it waits for. */
 export function WaitScreen({ road }: { road: Road }) {

@@ -1,7 +1,7 @@
 import { metres, nearestLeft, type Group, type Player } from "@mods/gta-de";
 import { nextReward } from "../data/rewards.ts";
 import { foundOf } from "../logic/count.ts";
-import { Backdrop, Parcel } from "../parts.tsx";
+import { Backdrop, Parcel } from "../parts/drawings.tsx";
 
 /** What is left to find. me: only when the player asked for the distance to the nearest package. */
 export function LeftScreen({ groups, me }: { groups: Group[]; me?: Player }) {

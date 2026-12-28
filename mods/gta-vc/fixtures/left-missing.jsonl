@@ -4,3 +4,4 @@
 {"t":"player","v":1,"session":"a","seq":4,"x":205,"y":-1330,"z":11,"heading":8,"vehicle":{}}
 {"t":"status","v":1,"session":"a","seq":5,"health":100,"money":500}
 {"t":"collect","v":1,"session":"a","seq":6,"groups":[{"kind":"jumps","total":36,"found":2,"items":[]}]}
+{"tap": "Left"}

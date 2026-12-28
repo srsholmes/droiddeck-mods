@@ -1,7 +1,7 @@
 import { bullets, dollars, time, type Status, type Weapon } from "@mods/gta-de";
 import { Picture, Stars } from "@mods/gta-de/react";
 import { hasBullets, weapon } from "../data/weapons.ts";
-import { Backdrop, Vital } from "../parts.tsx";
+import { Backdrop, Vital } from "../parts/drawings.tsx";
 
 /** How Tommy is doing, and every gun he carries. */
 export function TommyScreen({ status }: { status: Status }) {

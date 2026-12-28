@@ -1,9 +1,16 @@
 // The helper with Vice City's own table, against made-up memory laid out the way the table says.
 import { join } from "node:path";
 import { build, readTable, startGame, until, World } from "@mods/gta-de/testing";
+import { checkBuilt, checkPort } from "@mods/cli/testing";
 import { test } from "vitest";
 
 const table = readTable(join(import.meta.dirname, "../game-src/game.c"));
+const mod = join(import.meta.dirname, "..");
+
+test("the shipped helper was built from this source: run game-src/build.sh after changing it", () =>
+  checkBuilt(mod, { folders: ["game-src"], shared: ["game-link/native", "packages/gta-de/native"], only: /^(?!.*\/test\/).*\.[ch]$/ }));
+test("the port is the same on both sides", () => checkPort(mod, { file: "game-src/game.c", pattern: /\.port = (\d+)/ }));
+
 build(table); // here, so that no test's time limit includes the compiler
 const PACKAGE = 6;
 

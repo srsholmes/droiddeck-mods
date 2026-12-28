@@ -1,8 +1,10 @@
 import { checks, road } from "@mods/gta-de";
 import { AssetsProvider, useLastOutside, useSwitch } from "@mods/gta-de/react";
+import { useOtherVersion } from "@mods/kit/react";
 import { useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
-import { Index, TABS, type TabKey } from "./parts.tsx";
+import { worded } from "./logic/words.ts";
+import { Index, type TabKey } from "./parts/tabs.tsx";
 import { LeftScreen } from "./screens/left.tsx";
 import { MapScreen } from "./screens/map.tsx";
 import { SetupScreen } from "./screens/setup.tsx";
@@ -11,9 +13,6 @@ import { WaitScreen } from "./screens/wait.tsx";
 
 /** The game's own letters, from its pak. */
 const FONTS = { "GTA Title": "RageItalicCom.ufont", "GTA Number": "GTAVC-Regular.ufont" };
-/** In the preview "?tab=left", or a fixture named "left-…", opens that page. DroidDeck sets neither. */
-const query = new URLSearchParams(location.search);
-const first = query.get("tab") ?? query.get("fixture")?.split("-")[0] ?? "";
 
 /** Picks the screen. */
 export function App() {
@@ -25,10 +24,10 @@ export function App() {
   const status = useTopic("status");
   const blips = useTopic("blips");
   const collect = useTopic("collect");
-  const [tab, setTab] = useState<TabKey>(first in TABS ? (first as TabKey) : "map");
+  const [tab, setTab] = useState<TabKey>("map");
   const [near, setNear] = useSwitch("gta-vc.nearest-package");
   const [places, setPlaces] = useSwitch("gta-vc.packages-on-map");
-  const way = road(link, stage, "Vice City");
+  const way = worded(road(link, stage, "Vice City"), link, stage, useOtherVersion());
   const me = useLastOutside(player, link, stage);
   const packages = collect?.groups.find((g) => g.kind === "packages");
 

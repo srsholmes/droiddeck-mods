@@ -70,7 +70,7 @@ test.concurrent(
             [30, -40, 5],
           ],
         },
-        { kind: "tags", total: 4, left: 1, items: [[50, 60, 7]] },
+        { kind: "tags", total: 40, left: 1, items: [[50, 60, 7]] },
         { kind: "jumps", total: 32, found: 5, items: [] },
         { kind: "rampages", total: 35, found: 3, items: [] },
       ]),
@@ -80,6 +80,24 @@ test.concurrent(
   },
   15000,
 );
+
+test.concurrent("many tags are looked up in a few seconds", async ({ expect, onTestFinished }) => {
+  const w = world();
+  for (let i = 0; i < 40; i++) w.tag(i, [i, 60, 7], 0);
+  const g = await startGame(table, onTestFinished);
+  g.run(w);
+  const tags = () => g.newest("collect")?.groups.find((c: { kind: string }) => c.kind === "tags");
+  await until(() => expect(g.newest("collect")).toBeDefined());
+  const from = Date.now();
+  await until(() => expect(tags()).toMatchObject({ left: 40 }), 15000);
+  expect(Date.now() - from).toBeLessThan(6000); // 5 rounds; 12 seconds at the usual pace
+});
+
+test.concurrent("the most health can be a float in the person", async ({ expect, onTestFinished }) => {
+  const g = await startGame(table, onTestFinished);
+  g.run(world().player({ at: [1, 2, 3], health: 100, maxHealth: 176 }));
+  await until(() => expect(g.newest("status")).toMatchObject({ health: 100, maxHealth: 176 }));
+});
 
 test.concurrent("a tag that can't be read is not counted as sprayed", async ({ expect, onTestFinished }) => {
   const g = await startGame(table, onTestFinished);

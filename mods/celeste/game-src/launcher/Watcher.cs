@@ -1,4 +1,3 @@
-using CompanionKit;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -68,7 +67,7 @@ static class Watcher
         foreach (var method in typeof(Reader).GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
             try { RuntimeHelpers.PrepareMethod(method.MethodHandle); } catch (Exception) { } // its own part will say so
         foreach (var name in Topics.Skip(2)) parts[name] = new Part(name, Failed);
-        link = new CompanionLink(Port, ProtocolVersion, Topics);
+        link = new CompanionLink(Port, ProtocolVersion, log.Line, Topics);
         link.Publish("hello", new Hello { mod = Program.Version, game = version, files = Directory.Exists(Path.Combine(folder, "Content", "Maps")) ? true : null });
         new Thread(Work) { IsBackground = true, Name = "Companion work", Priority = ThreadPriority.BelowNormal }.Start();
         global::Celeste.Celeste.Instance.Components.Add(new Listener(global::Celeste.Celeste.Instance));

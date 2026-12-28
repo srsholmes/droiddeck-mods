@@ -4,6 +4,12 @@ Celeste has no map. Now it does: the chapter as you explored it, drawn on the bo
 
 **Status: 0.1.0 ran on the Thor on 28 December 2026, at 59.9 fps.** Room, map, berries and journal matched the game, and the explored map survived the game being killed. 0.1.1 has new code for the link and has only been checked on a Mac: the page with the game's real maps and pictures, the game side with a small stand-in game. Not tried yet: a second chapter in one session, B-sides, long sessions, Farewell. What to check: [docs/device-test.md](docs/device-test.md).
 
+## Screenshots
+
+<img src="docs/screenshots/map.jpg" alt="The chapter map, with the rooms explored so far" width="400">
+<img src="docs/screenshots/berries.jpg" alt="Strawberries found and missing, by checkpoint" width="400">
+<img src="docs/screenshots/journal.jpg" alt="The journal: strawberries and deaths by chapter" width="400">
+
 ## What it shows
 
 | Screen      | Shows                                                                                                                                 |
@@ -18,14 +24,6 @@ Celeste has no map. Now it does: the chapter as you explored it, drawn on the bo
 - **No spoilers**: rooms you have not seen, sections ahead and chapters ahead stay hidden. **Show the whole map** opens the rooms and section names. A missing berry's room shows only when you tap it.
 - **Rooms from before the companion**: Celeste does not keep them. The map starts with what your save can prove (berries taken, checkpoints reached) and grows as you play.
 - It only reads. Nothing in your game or save changes, and it presses nothing for you.
-
-## Screenshots
-
-<!-- Taken on the Thor with the game running, no account names in them:
-![The room you are in, drawn from the game](docs/screenshots/room.png)
-![Every room seen so far](docs/screenshots/map.png)
-![Strawberries found and missing, by section](docs/screenshots/berries.png)
--->
 
 ## Needs
 

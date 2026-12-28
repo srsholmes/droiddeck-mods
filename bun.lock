@@ -11,6 +11,19 @@
         "vitest": "^4.1.0",
       },
     },
+    "mods/gta-sa": {
+      "name": "@mods/gta-sa",
+      "dependencies": {
+        "@mods/gta-de": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "packages/cli": {
       "name": "@mods/cli",
       "version": "0.1.0",
@@ -24,6 +37,17 @@
         "postcss": "^8.5.0",
         "tailwindcss": "^3.4.19",
         "valibot": "^1.1.0",
+      },
+    },
+    "packages/gta-de": {
+      "name": "@mods/gta-de",
+      "version": "0.1.0",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@types/react": "^19.0.0",
       },
     },
     "packages/kit": {
@@ -79,6 +103,10 @@
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
     "@mods/cli": ["@mods/cli@workspace:packages/cli"],
+
+    "@mods/gta-de": ["@mods/gta-de@workspace:packages/gta-de"],
+
+    "@mods/gta-sa": ["@mods/gta-sa@workspace:mods/gta-sa"],
 
     "@mods/kit": ["@mods/kit@workspace:packages/kit"],
 

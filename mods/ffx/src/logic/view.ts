@@ -28,9 +28,13 @@ export function nextView(view: View, event: ViewEvent): View {
   return { ...rest, ...(held && !started && !moved && { held }), auto: started ? "battle" : view.auto, fighting, ...(room !== undefined && { room }) };
 }
 
-/** "unreadable": a battle is on, but nothing true can be said about it. */
+/**
+ * "unreadable": a battle is on, but nothing true can be said about it.
+ * The scene decides: after a game over the last battle message stays behind until the next save is loaded.
+ */
 export function battleState(at: string | undefined, active: boolean, step: string | undefined): "none" | "live" | "unreadable" {
-  if (at === "battle" && step === "failed") return "unreadable";
+  if (at !== "battle") return "none";
+  if (step === "failed") return "unreadable";
   return active ? "live" : "none";
 }
 

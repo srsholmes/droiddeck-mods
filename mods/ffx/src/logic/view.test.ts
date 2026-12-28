@@ -29,3 +29,8 @@ test("a battle that can't be read is neither live nor over", () => {
   expect(battleState("battle", false, "waiting")).toBe("none");
   expect(battleState("field", false, "failed")).toBe("none");
 });
+
+test("a battle message left behind by a game over is no battle", () => {
+  expect(battleState("title", true, "ok")).toBe("none");
+  expect(battleState("field", true, "ok")).toBe("none");
+});

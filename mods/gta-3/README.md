@@ -6,7 +6,8 @@ Bottom-screen companion for the Steam version (1546970).
 
 ## Screenshots
 
-<img src="docs/screenshots/map.jpg" alt="The map of Liberty City with the mission target" width="400">
+<img src="docs/screenshots/both-screens.jpg" alt="Grand Theft Auto III - The Definitive Edition on both screens: Liberty City above, the map with the mission target below" width="480">
+
 <img src="docs/screenshots/left.jpg" alt="Hidden packages, rampages and stunt jumps left" width="400">
 
 ## What it shows

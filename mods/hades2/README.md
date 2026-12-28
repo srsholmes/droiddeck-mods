@@ -6,7 +6,8 @@ Which door, which boon, what you are building towards, and what the next boss do
 
 ## Screenshots
 
-<img src="docs/screenshots/doors.jpg" alt="The doors of Ephyra on a small map, best ones first" width="400">
+<img src="docs/screenshots/both-screens.jpg" alt="Hades II on both screens: Ephyra above, its doors on a small map below" width="480">
+
 <img src="docs/screenshots/run.jpg" alt="The run: your boons and which gods to look for" width="400">
 <img src="docs/screenshots/boss.jpg" alt="The next boss and when the fight changes" width="400">
 

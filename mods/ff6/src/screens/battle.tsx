@@ -6,6 +6,8 @@ import { usePicture } from "../art/hooks.ts";
 import { advice, effects, firstEnemy, steal, type Effect, type Enemy, type Member } from "../logic/battle.ts";
 import type { Tables } from "../logic/tables.ts";
 import { Footer, Gold, Quiet } from "../parts/footer.tsx";
+import { HintsOff } from "../parts/hints.tsx";
+import { PartyBars } from "../parts/party.tsx";
 import { Sprite } from "../parts/sprite.tsx";
 import { Stage } from "../parts/stage.tsx";
 import { Window } from "../parts/window.tsx";
@@ -17,13 +19,16 @@ export interface BattleProps {
   /** The game's monster party: gives the backdrop. */
   scene?: number;
   tables?: Tables;
+  hints: boolean;
+  /** Opens Setup. */
+  setup: ReactNode;
   menu: ReactNode;
 }
 
-export function BattleScreen({ enemies, party, bag, scene, tables, menu }: BattleProps) {
+export function BattleScreen({ enemies, party, bag, scene, tables, hints, setup, menu }: BattleProps) {
   const [picked, setPicked] = useState<number>();
   const [tipFor, setTipFor] = useState<number>();
-  const enemy = enemies.find((e) => e.uid === picked && e.hp !== 0) ?? firstEnemy(enemies, tables);
+  const enemy = enemies.find((e) => e.uid === picked && e.hp !== 0) ?? (hints ? firstEnemy(enemies, tables) : (enemies.find((e) => e.hp !== 0) ?? enemies[0]));
   const backdrop = tables?.backdrops.get(scene ?? 0);
   const url = usePicture(backdrop, backdrop?.toUpperCase());
   const back = url && (
@@ -37,7 +42,7 @@ export function BattleScreen({ enemies, party, bag, scene, tables, menu }: Battl
   if (!enemy)
     return (
       <Stage back={back}>
-        <span />
+        <header className="flex justify-end">{setup}</header>
         <Footer menu={menu}>
           <Quiet>A fight has started. Waiting for the game to say who it is.</Quiet>
         </Footer>
@@ -59,15 +64,18 @@ export function BattleScreen({ enemies, party, bag, scene, tables, menu }: Battl
         <Window className="min-w-0">
           <h1 className="font-display text-[22px] leading-tight">{monster?.name ?? "Unknown enemy"}</h1>
         </Window>
-        {alive.length > 1 && (
-          <button
-            type="button"
-            className="window min-h-touch shrink-0 px-3 text-[17px]"
-            onClick={() => setPicked(alive[(alive.findIndex((e) => e.uid === enemy.uid) + 1) % alive.length]!.uid)}
-          >
-            Next of {alive.length}
-          </button>
-        )}
+        <div className="flex shrink-0 gap-2">
+          {alive.length > 1 && (
+            <button
+              type="button"
+              className="window min-h-touch shrink-0 px-3 text-[17px]"
+              onClick={() => setPicked(alive[(alive.findIndex((e) => e.uid === enemy.uid) + 1) % alive.length]!.uid)}
+            >
+              Next of {alive.length}
+            </button>
+          )}
+          {setup}
+        </div>
       </header>
 
       <section className="flex min-h-0 flex-1 items-center gap-2 portrait:flex-col portrait:justify-center">
@@ -83,35 +91,46 @@ export function BattleScreen({ enemies, party, bag, scene, tables, menu }: Battl
           </div>
         </div>
         <div className="shade flex w-[46%] flex-col gap-2 portrait:w-full">
-          {enemy.hp !== undefined && enemy.maxHp ? (
-            <div role="meter" aria-label="HP" aria-valuenow={enemy.hp} aria-valuemin={0} aria-valuemax={enemy.maxHp}>
-              <p className="flex items-baseline justify-between text-[17px] text-muted">
-                HP
-                <span className="text-2xl tabular-nums text-ink">
-                  {enemy.hp.toLocaleString("en-US")}
-                  <span className="text-[17px] text-muted"> / {enemy.maxHp.toLocaleString("en-US")}</span>
-                </span>
-              </p>
-              <div className="h-3 rounded-full border-2 border-[#e4e8f4] bg-black/70">
-                <div
-                  className="h-full rounded-full bg-gradient-to-b from-[#fff0b0] to-[#e98b3a]"
-                  style={{ width: `${fraction(enemy.hp, enemy.maxHp) * 100}%` }}
-                />
-              </div>
-            </div>
+          {!hints ? (
+            <PartyBars party={party} />
           ) : (
-            <p className="text-[17px] text-muted">HP not known</p>
+            <>
+              {enemy.hp !== undefined && enemy.maxHp ? (
+                <div role="meter" aria-label="HP" aria-valuenow={enemy.hp} aria-valuemin={0} aria-valuemax={enemy.maxHp}>
+                  <p className="flex items-baseline justify-between text-[17px] text-muted">
+                    HP
+                    <span className="text-2xl tabular-nums text-ink">
+                      {enemy.hp.toLocaleString("en-US")}
+                      <span className="text-[17px] text-muted"> / {enemy.maxHp.toLocaleString("en-US")}</span>
+                    </span>
+                  </p>
+                  <div className="h-3 rounded-full border-2 border-[#e4e8f4] bg-black/70">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-b from-[#fff0b0] to-[#e98b3a]"
+                      style={{ width: `${fraction(enemy.hp, enemy.maxHp) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <p className="text-[17px] text-muted">HP not known</p>
+              )}
+              <Elements label="Weak to" of={list("weak")} tables={tables} big />
+              <Elements label="Absorbs" of={list("absorbs")} tables={tables} />
+              <Elements label="No effect" of={list("immune")} tables={tables} />
+              {!known && <p className="text-[17px] text-muted">Weaknesses not known</p>}
+              {known && !list("weak").length && <p className="text-[17px] text-muted">No weakness</p>}
+            </>
           )}
-          <Elements label="Weak to" of={list("weak")} tables={tables} big />
-          <Elements label="Absorbs" of={list("absorbs")} tables={tables} />
-          <Elements label="No effect" of={list("immune")} tables={tables} />
-          {!known && <p className="text-[17px] text-muted">Weaknesses not known</p>}
-          {known && !list("weak").length && <p className="text-[17px] text-muted">No weakness</p>}
         </div>
       </section>
 
       <Footer menu={menu}>
-        {showTip ? (
+        {!hints ? (
+          <>
+            <Quiet>{standing(alive, tables)}</Quiet>
+            <HintsOff />
+          </>
+        ) : showTip ? (
           <p className="text-[18px] leading-tight">{tip}</p>
         ) : (
           <>
@@ -141,7 +160,7 @@ export function BattleScreen({ enemies, party, bag, scene, tables, menu }: Battl
             )}
           </>
         )}
-        {tip && (
+        {hints && tip && (
           <button
             type="button"
             className="-mb-1.5 min-h-touch self-start text-[17px] text-muted underline underline-offset-4"
@@ -153,6 +172,16 @@ export function BattleScreen({ enemies, party, bag, scene, tables, menu }: Battl
       </Footer>
     </Stage>
   );
+}
+
+/** Everyone you face, by the names the game lists: "2 x Road Ghost, Mill Rat". */
+function standing(alive: Enemy[], tables?: Tables): string {
+  const count = new Map<string, number>();
+  for (const e of alive) {
+    const name = tables?.monsters.get(e.id)?.name ?? "Unknown enemy";
+    count.set(name, (count.get(name) ?? 0) + 1);
+  }
+  return `Against ${[...count].map(([name, n]) => (n > 1 ? `${n} x ${name}` : name)).join(", ") || "nobody"}`;
 }
 
 function Elements({ label, of, tables, big }: { label: string; of: number[]; tables?: Tables; big?: boolean }) {

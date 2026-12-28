@@ -3,3 +3,4 @@
 {"t":"place","v":1,"session":"battle-unknown-enemy","seq":3,"map":396,"x":14,"y":49}
 {"t":"party","v":1,"session":"battle-unknown-enemy","seq":4,"members":[{"id":2,"name":"Locke","level":20,"hp":688,"maxHp":702,"mp":41,"maxMp":88,"commands":[10,7],"skills":[[372,60],[377,12],[373,30]],"esper":62}]}
 {"t":"battle","v":1,"session":"battle-unknown-enemy","seq":5,"on":true,"party":439,"enemies":[{"uid":1,"id":99999}]}
+{"tap": "Hints are off"}

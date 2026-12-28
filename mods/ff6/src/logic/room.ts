@@ -148,6 +148,15 @@ export function doors(exits: Exit[]): Exit[] {
   });
 }
 
+/**
+ * The signs drawn on a room. Without `hints` only the chests the party has opened: a shut one, or a way out, can lie behind
+ * a wall, and the data does not say so.
+ */
+export function signs(room: RoomMap, frame: Frame, isOpen: (flag: number) => boolean | undefined, hints: boolean) {
+  const chests = room.chests.filter((c) => inside(frame, c)).map((c) => ({ x: c.x, y: c.y, open: isOpen(c.flag) }));
+  return hints ? { chests, exits: doors(room.exits).filter((e) => inside(frame, e)) } : { chests: chests.filter((c) => c.open === true), exits: [] };
+}
+
 /** Part of the room to paint in one go: all of it, or for huge maps a window around the player, moved in steps. */
 export function region(room: { width: number; height: number }, x: number, y: number, max = 128): Frame {
   const axis = (size: number, at: number) => {

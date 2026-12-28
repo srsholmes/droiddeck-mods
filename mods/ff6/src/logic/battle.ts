@@ -4,7 +4,9 @@ import type { Tables } from "./tables.ts";
 export interface Member {
   id: number;
   name?: string;
+  level?: number;
   hp?: number;
+  maxHp?: number;
   mp?: number;
   esper?: number;
   commands?: number[];

@@ -3,15 +3,22 @@ import type { Member } from "../logic/battle.ts";
 import { closest, lessons } from "../logic/magic.ts";
 import type { Tables } from "../logic/tables.ts";
 import { Footer, Gold, Quiet } from "../parts/footer.tsx";
+import { HintsOff } from "../parts/hints.tsx";
 import { Face } from "../parts/sprite.tsx";
 import { Stage } from "../parts/stage.tsx";
 
 /** What the espers are teaching, and who is nearly there. */
-export function MagicScreen({ party, tables, menu }: { party: Member[]; tables?: Tables; menu: ReactNode }) {
-  const next = tables && closest(party, tables);
+export function MagicScreen({ party, tables, hints, menu }: { party: Member[]; tables?: Tables; hints: boolean; menu: ReactNode }) {
+  const next = hints && tables && closest(party, tables);
   const [picked, setPicked] = useState<number>();
-  const member = party.find((m) => m.id === picked) ?? next?.member ?? party[0];
+  const member = party.find((m) => m.id === picked) ?? (next ? next.member : undefined) ?? party[0];
   const list = member && tables ? lessons(member, tables) : [];
+  // Without hints espers are not named before somebody carries one: the story brings them.
+  const espers = hints || party.some((m) => m.esper);
+  const spells = (tables ? (member?.skills ?? []) : []).flatMap(([id, percent]) => {
+    const s = tables!.skills.get(id);
+    return s?.kind === "magic" && percent >= 100 ? [s.name] : [];
+  });
   const ap = (n: number) => `${n} Magic AP`;
 
   return (
@@ -20,7 +27,7 @@ export function MagicScreen({ party, tables, menu }: { party: Member[]; tables?:
         <nav className="flex w-[43%] flex-col gap-2 overflow-y-auto">
           {party.map((m) => {
             const active = m === member;
-            const esper = m.esper ? (tables?.names.get(m.esper) ?? "Esper") : "No esper";
+            const esper = m.esper ? (tables?.names.get(m.esper) ?? "Esper") : espers ? "No esper" : m.level ? `Level ${m.level}` : "";
             return (
               <button
                 key={m.id}
@@ -39,8 +46,15 @@ export function MagicScreen({ party, tables, menu }: { party: Member[]; tables?:
           })}
         </nav>
         <section className="window min-w-0 flex-1 overflow-y-auto px-3 py-2">
-          <h1 className="font-display text-[22px]">{(member?.esper && tables?.names.get(member.esper)) || "No esper"}</h1>
-          {!member?.esper && <Quiet>Give {member?.name ?? "this member"} an esper to learn its spells.</Quiet>}
+          <h1 className="font-display text-[22px]">{(member?.esper && tables?.names.get(member.esper)) || (hints ? "No esper" : "Spells")}</h1>
+          {!member?.esper && hints && <Quiet>Give {member?.name ?? "this member"} an esper to learn its spells.</Quiet>}
+          {!member?.esper &&
+            !hints &&
+            (spells.length ? (
+              <p className="text-xl leading-snug">{spells.join(", ")}</p>
+            ) : (
+              <Quiet>{tables ? "No spells yet." : "Spell names need the game's own files."}</Quiet>
+            ))}
           {member?.esper && !list.length && <Quiet>{tables ? "It teaches nothing." : "Spell names need the game's own files."}</Quiet>}
           <ul className="mt-1 flex flex-col gap-2">
             {list.map((l) => (
@@ -67,7 +81,18 @@ export function MagicScreen({ party, tables, menu }: { party: Member[]; tables?:
         </section>
       </div>
       <Footer menu={menu}>
-        {next ? (
+        {!hints ? (
+          <>
+            <Quiet>
+              {list.length
+                ? `Learned here: ${list.filter((l) => !l.points).length} of ${list.length}.`
+                : spells.length
+                  ? `${spells.length} learned.`
+                  : "Nothing learned."}
+            </Quiet>
+            <HintsOff />
+          </>
+        ) : next ? (
           <>
             <Gold>
               {next.member.name ?? "One member"} is closest: {next.lesson.name}

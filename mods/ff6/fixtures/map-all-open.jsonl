@@ -5,3 +5,4 @@
 {"t":"bag","v":1,"session":"map-all-open","seq":5,"items":[[2,12],[32,1],[8,3]]}
 {"t":"flags","v":1,"session":"map-all-open","seq":6,"story":"0000080800004000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","treasure":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"}
 {"t":"battle","v":1,"session":"map-all-open","seq":7,"on":false}
+{"tap": "Hints are off"}

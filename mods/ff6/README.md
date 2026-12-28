@@ -2,17 +2,26 @@
 
 A bottom-screen companion for FINAL FANTASY VI Pixel Remaster (Steam 1173820).
 
-**Status: 0.1.4. Version 0.1.1 ran on the Thor on 28 December 2026**: the map follows the party, a fight shows HP, weaknesses and what can be stolen, and the map comes back after a win; 59.6 frames a second with it on. 0.1.2 to 0.1.4 have not run there yet; 0.1.4 says so when it cannot read the game, instead of waiting for ever. Not tried in the game: opening a chest, stealing, espers, bosses, long sessions.
+**Status: 0.1.4. Version 0.1.1 ran on the Thor on 28 December 2026**: the map follows the party, a fight shows HP, weaknesses and what can be stolen, and the map comes back after a win; 59.6 frames a second with it on. 0.1.2 to 0.1.4 have not run there yet; 0.1.4 says so when it cannot read the game, instead of waiting for ever. The **Hints** switch has not run there. Not tried in the game: opening a chest, stealing, espers, bosses, long sessions.
 
 ## Screenshots
 
-<img src="docs/screenshots/both-screens.jpg" alt="Final Fantasy VI on both screens: Narshe above, the room and its chests below" width="480">
+<img src="docs/screenshots/both-screens.jpg" alt="Final Fantasy VI on both screens: Narshe above, the room and its chests below, with Hints on" width="480">
+
+The picture shows what the page tells with **Hints** on.
 
 ## What it shows
 
-- **Map**: the room you are in, lit around the party. Chests that are still shut glow. It counts what is left in the room and in the whole place, and warns before a place closes for good. Tap the map for the whole room.
-- **Fight** (comes up by itself): the enemy's HP and weaknesses, the strongest attack that hits a weakness and that somebody has the MP and the command for (it does not know about Silence and the like, or relics that make spells cheaper), and what can be stolen. Some bosses have a short tip behind a tap; the tips are our opinion, the rest is game data.
-- **Magic**: what each member's esper teaches, how far along it is and how much Magic AP is left.
+- **Map**: the part of the room around the party, about what the game itself shows, with the chests you have opened, and the party's HP.
+- **Fight** (comes up by itself): who you are fighting, and the party's HP and MP.
+- **Magic**: what each member's esper teaches, how far along it is and how much Magic AP is left; without an esper, the spells learned.
+- **Setup** (top right of the map and of a fight): the Hints switch.
+
+**Hints** are off until you turn them on, in Setup or by tapping "Hints are off". The choice is remembered. They add:
+
+- **Map**: chests that are still shut glow, arrows show the exits, and a tap shows the whole room. It counts what is left in the room and in the whole place, and warns before a place closes for good.
+- **Fight**: the enemy's HP and weaknesses, the strongest attack that hits a weakness and that somebody has the MP and the command for (it does not know about Silence and the like, or relics that make spells cheaper), and what can be stolen. Some bosses have a short tip behind a tap; the tips are our opinion, the rest is game data.
+- **Magic**: who is closest to learning a spell.
 
 It only reads. It changes nothing in the game, the save or the settings, and sends nothing anywhere except to DroidDeck on the same device.
 

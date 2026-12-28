@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from "react";
 import type { LoadedRoom } from "../art/hooks.ts";
 import { paintRegion, paintScene } from "../art/paint.ts";
 import { camera } from "../logic/camera.ts";
-import { doors, inside, region, type Frame } from "../logic/room.ts";
+import { region, signs, type Frame } from "../logic/room.ts";
 import { Face } from "./sprite.tsx";
 
 const TOP = 58;
@@ -17,6 +17,7 @@ export function RoomView({
   leader,
   whole,
   isOpen,
+  hints,
 }: {
   room: LoadedRoom;
   frame: Frame;
@@ -24,6 +25,7 @@ export function RoomView({
   leader?: { id: number; name?: string };
   whole: boolean;
   isOpen: (flag: number) => boolean | undefined;
+  hints: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const size = useSize(canvas);
@@ -52,8 +54,7 @@ export function RoomView({
       frame,
       camera: cam,
       player,
-      chests: room.map.chests.filter((c) => inside(frame, c)).map((c) => ({ x: c.x, y: c.y, open: isOpen(c.flag) })),
-      exits: doors(room.map.exits).filter((e) => inside(frame, e)),
+      ...signs(room.map, frame, isOpen, hints),
     });
   });
 

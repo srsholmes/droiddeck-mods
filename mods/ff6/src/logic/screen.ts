@@ -1,4 +1,4 @@
-export type Tab = "map" | "magic" | "battle";
+export type Tab = "map" | "magic" | "battle" | "setup";
 
 /** What decides whether a tapped tab still holds. */
 export interface Moment {

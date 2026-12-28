@@ -1,7 +1,16 @@
 import type { Tab } from "../logic/screen.ts";
 import { Hand } from "./sprite.tsx";
 
-const LABEL: Record<Tab, string> = { map: "Map", magic: "Magic", battle: "Fight" };
+const LABEL: Record<Tab, string> = { map: "Map", magic: "Magic", battle: "Fight", setup: "Setup" };
+
+/** In the corner of the map and of a fight. */
+export function SetupButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="window min-h-touch shrink-0 px-3 text-[17px] text-muted" onClick={onClick}>
+      Setup
+    </button>
+  );
+}
 
 /** The tabs, drawn as the game's own little command menu. */
 export function Menu({ tabs, active, onPick }: { tabs: Tab[]; active: Tab; onPick: (tab: Tab) => void }) {

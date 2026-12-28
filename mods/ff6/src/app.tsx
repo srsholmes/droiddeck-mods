@@ -8,7 +8,9 @@ import { BattleScreen } from "./screens/battle.tsx";
 import { LinkScreen } from "./screens/link.tsx";
 import { MagicScreen } from "./screens/magic.tsx";
 import { MapScreen } from "./screens/map.tsx";
-import { Menu } from "./parts/menu.tsx";
+import { Menu, SetupButton } from "./parts/menu.tsx";
+import { SetupScreen } from "./screens/setup.tsx";
+import { useSettings } from "./settings.ts";
 
 /** Picks the screen. Screens themselves live in src/screens, one file each. */
 export function App() {
@@ -21,6 +23,7 @@ export function App() {
   const sent = useTopic("flags");
   const flags = sent?.treasure ? sent : undefined; // empty: not known any more
   const battle = useTopic("battle");
+  const { hints } = useSettings();
   const [tapped, setTapped] = useState<Tap>();
 
   const loaded = useTables();
@@ -38,20 +41,26 @@ export function App() {
 
   const tab = pickTab(now, tap);
   const menu = <Menu tabs={now.fighting ? ["battle", "magic"] : ["map", "magic"]} active={tab} onPick={(t) => setTapped({ tab: t, at: now })} />;
+  const setup = <SetupButton onClick={() => setTapped({ tab: "setup", at: now })} />;
   const player = place?.x !== undefined && place.y !== undefined ? { x: place.x, y: place.y } : undefined;
 
   return (
     <div className="relative h-full bg-ground">
       <div className={`h-full ${link === "stale" ? "opacity-40" : ""}`}>
-        {tab === "battle" && <BattleScreen enemies={battle?.enemies ?? []} party={party} bag={bag} scene={battle?.party} tables={tables} menu={menu} />}
-        {tab === "magic" && <MagicScreen party={party} tables={tables} menu={menu} />}
+        {tab === "battle" && (
+          <BattleScreen enemies={battle?.enemies ?? []} party={party} bag={bag} scene={battle?.party} tables={tables} hints={hints} setup={setup} menu={menu} />
+        )}
+        {tab === "setup" && <SetupScreen hints={hints} mod={hello.mod} off={hello.off} menu={menu} />}
+        {tab === "magic" && <MagicScreen party={party} tables={tables} hints={hints} menu={menu} />}
         {tab === "map" && (
           <MapScreen
             info={info}
             room={loaded === "failed" || (tables && !info) ? "failed" : room}
             player={player}
-            leader={party[0]}
+            party={party}
             flags={flags}
+            hints={hints}
+            setup={setup}
             menu={menu}
           />
         )}

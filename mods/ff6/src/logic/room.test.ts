@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { camera } from "./camera.ts";
-import { chestFiles, doors, frameAt, readChests, readRoom, region, tile } from "./room.ts";
+import { chestFiles, doors, frameAt, readChests, readRoom, region, signs, tile } from "./room.ts";
 
 const props = (o: Record<string, unknown>) => Object.entries(o).map(([name, value]) => ({ name, value }));
 const entities = JSON.stringify({
@@ -84,4 +84,13 @@ test("the camera follows, stops at the edges, and centres small rooms", () => {
 test("counts only the rooms asked for, not another place in the same file", () => {
   const paths = ["a/Map_1_1/entity_default.json", "a/Map_1_11/entity_default.json", "a/Map_1_1/tilemap.json"];
   expect(chestFiles(paths, ["Map_1_1", "Map_2_1"])).toEqual([paths[0]]);
+});
+
+test("without hints only opened chests are drawn, and no ways out", () => {
+  const map = readRoom(tilemap, entities);
+  const all = { x: 0, y: 0, w: 4, h: 4 };
+  expect(signs(map, all, () => false, true)).toEqual({ chests: [{ x: 2, y: 2, open: false }], exits: [{ x: 0, y: 0, map: 77 }] });
+  expect(signs(map, all, () => false, false)).toEqual({ chests: [], exits: [] });
+  expect(signs(map, all, () => undefined, false)).toEqual({ chests: [], exits: [] });
+  expect(signs(map, all, () => true, false)).toEqual({ chests: [{ x: 2, y: 2, open: true }], exits: [] });
 });

@@ -4,10 +4,10 @@
 
 static const char *const WATCH[] = { "PlayTest.exe", "Test.exe", NULL };
 static const Collect COLLECT[] = {
-    { "packages", 100, 953, NO, 0, 0x200, 0x100, 0 },   /* pickups of one model, and the game's own counter */
-    { "tags", 4, NO, NO, 1, 0, 0, 0 },
-    { "jumps", 32, NO, NO, 0, 0x300, 0, 0 },            /* only a counter is known */
-    { "rampages", 35, NO, NO, 0, 0, 0, 0x40 },       /* counted in the player's record */
+    { .kind = "packages", .total = 100, .model = 953, .type = NO, .counter = 0x200, .counter_old = 0x100 }, /* pickups of one model, and the game's own counter */
+    { .kind = "tags", .total = 4, .model = NO, .type = NO, .tags = 1 },
+    { .kind = "jumps", .total = 32, .model = NO, .type = NO, .counter = 0x300 }, /* only a counter is known */
+    { .kind = "rampages", .total = 35, .model = NO, .type = NO, .in_player = 0x40 }, /* counted in the player's record */
 };
 static const Art ART_LIST[] = { { "Gameface/Content/Common/Fonts/Test.ufont", 0, 0 }, { "Gameface/Content/UI/T_Gone_BC", 64, 0 } };
 

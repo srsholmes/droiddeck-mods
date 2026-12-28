@@ -53,3 +53,11 @@ test.concurrent("without the model's number the pickups are not guessed", async 
   g.run(world().number("F_RAMPAGES", 6).pickup(1, 0, 3, [1, 1, 1]));
   await until(() => expect(g.newest("collect").groups[1]).toEqual({ kind: "rampages", total: 20, found: 6, items: [] }));
 });
+
+test.concurrent("the building is one number for the whole game", async ({ expect, onTestFinished }) => {
+  const g = await startGame(table, onTestFinished);
+  g.run(world());
+  await until(() => expect(g.newest("player")).toEqual({ x: 10, y: 20, z: 5, heading: 0 }));
+  g.run(world().number("F_AREA", 4));
+  await until(() => expect(g.newest("player")).toMatchObject({ inside: true }));
+});

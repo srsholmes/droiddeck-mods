@@ -8,10 +8,10 @@ static const char *const WATCH[] = { "PlayGTASanAndreas.exe", "Rockstar-Games-La
                                      "RockstarErrorHandler.exe", "SocialClubHelper.exe", "SanAndreas.exe", NULL };
 
 static const Collect COLLECT[] = {
-    { "tags", 100, NO, NO, 1, 0, 0, 0 },
-    { "snapshots", 50, 1253, 20, 0, 0, 0, 0 }, /* only a pickup the camera takes is type 20 */
-    { "horseshoes", 50, 954, NO, 0, 0, 0, 0 },
-    { "oysters", 50, 953, NO, 0, 0, 0, 0 },
+    { .kind = "tags", .total = 100, .model = NO, .type = NO, .tags = 1 },
+    { .kind = "snapshots", .total = 50, .model = 1253, .type = 20 }, /* only a pickup the camera takes is type 20 */
+    { .kind = "horseshoes", .total = 50, .model = 954, .type = NO },
+    { .kind = "oysters", .total = 50, .model = 953, .type = NO },
 };
 
 #define TXD "Gameface/Content/SanAndreas/Textures/txd/T_radar_"

@@ -58,6 +58,7 @@ test("what is left: nearest first, only the kinds asked for", () => {
   expect(nearestLeft(groups, me, new Set(["tags", "oysters"]), 1)).toMatchObject([{ kind: "oysters" }]);
   expect(groups.map(left)).toEqual([2, undefined]);
   expect(left({ kind: "jumps", total: 32, found: 5, items: [] })).toBe(27);
+  expect(left({ kind: "packages", total: 100, found: 34, left: 3, items: [] })).toBe(66); // not all are laid out yet
 });
 
 test("the road into the game", () => {
@@ -94,10 +95,12 @@ test("what works, and why the rest does not", () => {
   expect(of(hello, { at: "playing" }, { map: "failed", mapWhy: "no pak", art: "ready" }, seen)).toEqual({
     "Your place": "yes",
     Status: "yes",
-    Markers: "not found in this version",
+    Markers: "can't be read in this version",
     Collectibles: "nothing came",
     "The game's map": "no pak",
     "The game's pictures": "yes",
   });
   expect(of(undefined, undefined, undefined, { player: false, status: false, blips: false, collect: false }).Markers).toBe("wait");
+  // the helper gave the markers up: it takes them back with an empty list and names the radar
+  expect(of(hello, { at: "playing" }, undefined, { ...seen, blips: true }).Markers).toBe("can't be read in this version");
 });

@@ -40,20 +40,32 @@ export function readTable(file: string): Table {
 export function program(t: Table, times: Record<string, number> = {}): Buffer {
   const text = Buffer.alloc(0x20000, 0xcc);
   let p = 0x100;
-  // Fields that share their code, such as the hour and the minute, get it once, as in a real program.
+  // As in a real program: fields that share their code get it once, and code that is part of another's lies in there.
   const codes = new Map<string, string[]>();
   for (const [field, { code }] of Object.entries(t.place)) codes.set(code, [...(codes.get(code) ?? []), field]);
-  for (const [code, fields] of codes)
-    for (let n = fields.map((f) => times[f] ?? 1).find((n) => n !== 1) ?? 1; n--; p += 0x101) {
+  const put: { code: string; at: number }[] = [];
+  const point = (fields: string[], q: number) => {
+    for (const f of fields) {
+      const { disp, end, at } = t.place[f]!;
+      text.writeInt32LE(at - (0x1000 + q + end), q + disp);
+    }
+  };
+  for (const [code, fields] of [...codes].sort(([a], [b]) => b.length - a.length)) {
+    const asked = fields.map((f) => times[f]).find((n) => n !== undefined);
+    const within = asked === undefined ? put.find((w) => w.code.includes(code)) : undefined;
+    if (within) {
+      point(fields, within.at + within.code.indexOf(code) / 3);
+      continue;
+    }
+    for (let n = asked ?? 1; n--; p += 0x101) {
       text.set(
         code.split(" ").map((b) => (b.startsWith("?") ? 0x11 : parseInt(b, 16))),
         p,
       );
-      for (const f of fields) {
-        const { disp, end, at } = t.place[f]!;
-        text.writeInt32LE(at - (0x1000 + p + end), p + disp);
-      }
+      point(fields, p);
+      put.push({ code, at: p });
     }
+  }
   const head = Buffer.alloc(0x400);
   head.write("MZ");
   head.writeUInt32LE(0x80, 0x3c);
@@ -265,6 +277,11 @@ export class World {
     this.parts.delete(BASE + this.t.place[field]!.at);
     return this;
   }
+  /** The same for the wall a tag is on. */
+  loseTag(i: number): this {
+    this.parts.delete(0x33000000 + i * 0x100);
+    return this;
+  }
   /** For the fake platform: address, size, bytes, one after the other. */
   file(): Buffer {
     return Buffer.concat(
@@ -334,6 +351,7 @@ export function build(t: Table): string {
       "-D_GNU_SOURCE",
       "-O1",
       "-Wall",
+      "-Wextra", // as build.sh, so that a table it would refuse fails here
       "-Werror",
       "-Wno-format-truncation",
       "-fsanitize=address,undefined",

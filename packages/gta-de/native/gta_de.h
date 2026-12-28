@@ -20,6 +20,7 @@ enum Field {
     F_PED_POOL, F_VEHICLE_POOL, F_OBJECT_POOL, /* pointers to a pool header */
     F_RAMPAGE_MODEL,             /* i16: the number of a model, where the program keeps it */
     F_JUMPS, F_JUMPS_TOTAL, F_RAMPAGES, F_RAMPAGES_TOTAL, /* i32: counters of their own */
+    F_AREA,                      /* i32: the building the player is in, 0 is outside; for games that keep it once instead of in each thing */
     F_COUNT
 };
 typedef struct {

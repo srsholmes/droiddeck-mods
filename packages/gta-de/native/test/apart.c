@@ -21,6 +21,7 @@ const Game GAME = {
         [F_JUMPS_TOTAL] = { "8B 05 ?? ?? ?? ?? B2", 2, 6, 0 },
         [F_RAMPAGES] = { "8B 05 ?? ?? ?? ?? B3", 2, 6, 0 },
         [F_RAMPAGES_TOTAL] = { "8B 05 ?? ?? ?? ?? B4", 2, 6, 0 },
+        [F_AREA] = { "8B 05 ?? ?? ?? ?? B5", 2, 6, 0 },
     },
     .at = {
         .player_size = 0x100, .player_ped = 0, .player_wanted = NO, .player_money = NO,

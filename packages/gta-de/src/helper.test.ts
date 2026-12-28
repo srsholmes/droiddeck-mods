@@ -81,6 +81,13 @@ test.concurrent(
   15000,
 );
 
+test.concurrent("a tag that can't be read is not counted as sprayed", async ({ expect, onTestFinished }) => {
+  const g = await startGame(table, onTestFinished);
+  g.run(world().script(0x300, 5).tag(0, [50, 60, 7], 0).tag(1, [70, 80, 9], 0).loseTag(1));
+  await until(() => expect(g.newest("collect")).toBeDefined());
+  expect(g.newest("collect").groups.map((c: { kind: string }) => c.kind)).not.toContain("tags");
+});
+
 test.concurrent("a place found twice, or not at all, is missing and nothing is guessed", async ({ expect, onTestFinished }) => {
   const g = await startGame(table, onTestFinished, { exe: program(table, { F_RADAR: 2, F_PICKUPS: 0 }) });
   g.run(world().blip(0, { at: [1, 2, 3] }));
@@ -154,6 +161,10 @@ test.concurrent(
     g.run(world().lose("F_RADAR"));
     await until(() => expect(g.newest("blips").list).toEqual([]));
     expect(g.newest("stage").at).toBe("playing");
+    await until(() => expect(g.newest("hello").missing).toEqual(["radar"])); // an empty list alone would say there are none
+    g.quit();
+    await until(() => expect(g.newest("stage").at).toBe("launcher"));
+    expect(g.newest("hello").missing).toEqual([]); // the next game gets a new try
   },
   15000,
 );

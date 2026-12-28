@@ -22,12 +22,12 @@ It stops reading for good after three failed reads in a row, or when reading tak
 
 ## The page (`src/`)
 
-| File          | Holds                                                                                                                                                                |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `protocol.ts` | the messages, the same for all three games. A mod's `src/protocol.ts` is `export { gtaProtocol as protocol } from "@mods/gta-de"`                                    |
-| `files.ts`    | readers for `map.bin` and `art.bin`, and picture formats                                                                                                             |
-| `logic/`      | distances and the glide between messages, the one target, what is left nearby, the road into the game (which stage, what to do), what works, words. Tested, no React |
-| `react/`      | `AssetsProvider`, `Picture`, `MapView`, `useSwitch` (a remembered switch, off at the start), and `Stars`, `Bar`, `Toggle`, `RoadLine`                                |
+| File          | Holds                                                                                                                                                                                        |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `protocol.ts` | the messages, the same for all three games. A mod's `src/protocol.ts` is `export { gtaProtocol as protocol } from "@mods/gta-de"`                                                            |
+| `files.ts`    | readers for `map.bin` and `art.bin`, and picture formats                                                                                                                                     |
+| `logic/`      | distances and the glide between messages, the one target, what is left nearby, the road into the game (which stage, what to do), what works, the last place outside, words. Tested, no React |
+| `react/`      | `AssetsProvider`, `Picture`, `MapView`, `useLastOutside`, `useSwitch` (a remembered switch, off at the start), and `Stars`, `Bar`, `Toggle`, `RoadLine`                                      |
 
 What a mod gives: its icon and weapon tables, a `MapStyle` (colour per material of its map, which are streets, which are houses), labels, and a rough `Sketch` for when the map can't be read. See `mods/gta-sa/src/data/`.
 

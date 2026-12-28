@@ -18,6 +18,7 @@ export function held(s: Status): Held | undefined {
   if (!w || !known) return undefined;
   const { name, file, ammo } = known;
   if (!ammo || w.total === undefined) return { name, file };
-  if (ammo === "count" || w.clip === undefined || w.clip > w.total) return { name, file, ammo: `${w.total}` };
-  return { name, file, ammo: `${w.clip} | ${w.total - w.clip}` };
+  const said = (n: number) => (ammo === "tenths" ? Math.floor(n / 10) : n);
+  if (ammo === "count" || w.clip === undefined || w.clip > w.total) return { name, file, ammo: `${said(w.total)}` };
+  return { name, file, ammo: `${said(w.clip)} | ${said(w.total - w.clip)}` };
 }

@@ -57,6 +57,7 @@ test("never advises what heals it, and says when it does not know", () => {
   expect(tipFor(enemy([[FIRE, 6]]), [member(0, [[0, 49, 0]])], [], tables)).toEqual({ kind: "no weakness" });
   expect(tipFor(enemy([[ICE, 2]]), [member(0, [[0, 49, 0]])], [], tables)).toEqual({ kind: "nobody", elements: ["Ice"] });
   expect(tipFor(enemy([[ICE, 2]]), [], [], undefined)).toEqual({ kind: "unknown", elements: ["Ice"] });
+  expect(tipFor(enemy([[ICE, 2]]), [], [], tables)).toEqual({ kind: "unknown", elements: ["Ice"] });
   expect(leanings(enemy([[FIRE, 6], [ICE, 4], [LIGHTNING, 5], [15, 2]]))).toEqual({ weak: [], half: ["Ice"], none: ["Lightning"], heals: ["Fire"] }); // prettier-ignore
 });
 

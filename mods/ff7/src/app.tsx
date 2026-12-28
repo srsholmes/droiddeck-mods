@@ -33,7 +33,7 @@ export function App() {
   const tables = useMemo(() => kernel && readTables(kernel), [kernel]);
   const vars = useMemo(() => (bits ? fromBase64(bits) : undefined), [bits]);
   const painting = scene && typeof scene.painting !== "string" ? scene.painting : undefined;
-  const places = usePlaces(field, party?.place, mode?.mode === "field");
+  const places = usePlaces(field, party, mode?.mode === "field");
   const kept = useLastPainting(painting);
 
   const [tab, setTab] = useTab(mode?.mode === "battle" ? "fight" : "map", mode?.mode);

@@ -1,0 +1,38 @@
+# FINAL FANTASY VII companion
+
+A second screen for FINAL FANTASY VII on the AYN Thor, in DroidDeck.
+
+**Status: 0.1.1, tested on the Mac only. Not yet run on the Thor.**
+
+## What it shows
+
+- **Map:** the painted scene you stand in, with you, the exits, save points and things still to take. An exit gets its name once you have been there. It warns when something nearby in the story closes for good.
+- **Fight:** the enemy's HP and weak point, the best spell your party has for it, what it resists, steals and drops, and your party's HP and turn gauges.
+- **Status:** how far the start got, step by step.
+
+It only reads. It never writes to the game or its saves.
+
+## Needs
+
+- The Steam game (app 3837340), English, **started through 7th Heaven**. The stock game is a different program: there the page only waits.
+- DroidDeck with bottom-screen companions.
+
+## Install
+
+1. Copy `ff7/workingdir/save` somewhere safe.
+2. Put `ff7-ds-0.1.1.ddcompanion` in `Download/DroidDeck/Companions` and import it under **All companions**.
+3. Choose it in the game's settings, **Bottom-screen companion**. Leave the launch option as it is, and start the game.
+
+What to check the first time, and what the log means: [docs/device-test.md](docs/device-test.md).
+
+## Undo
+
+Close the game and set **Bottom-screen companion** to **Off**. `msacm32.dll` and `ff7-companion.log` must then be gone from `ff7/workingdir`; delete them if not.
+
+## Building
+
+`bun run check` tests it and `bun run pack` makes the package. After a change in `game-src/`, run `game-src/build.sh` first (needs mingw-w64). How it works, and why: [docs/plan.md](docs/plan.md).
+
+## Licence
+
+GPL-3.0-or-later, unlike the shared packages of this repository: see [NOTICES.md](NOTICES.md). No game files or art are included.

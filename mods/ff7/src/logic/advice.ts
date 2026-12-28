@@ -43,7 +43,7 @@ export type Tip =
   | { kind: "spell"; attack: number; element: string; member: number; mp: number }
   | { kind: "nobody"; elements: string[] }
   | { kind: "no weakness" }
-  /** The game's tables did not arrive, so we know the weakness but not who can use it. */
+  /** The game's tables or the party did not arrive, so we know the weakness but not who can use it. */
   | { kind: "unknown"; elements: string[] };
 
 /** What to use on this enemy: the strongest spell on its weak point that someone standing can pay for. */
@@ -51,7 +51,7 @@ export function tipFor(type: EnemyType, party: Party["members"], live: Battle["p
   const rate = new Map(type.elements);
   const elements = leanings(type).weak;
   if (!elements.length) return { kind: "no weakness" };
-  if (!tables) return { kind: "unknown", elements };
+  if (!tables || !party.length) return { kind: "unknown", elements };
   let best: { score: number; tip: Tip } | undefined;
   for (const member of party) {
     const now = live.find((l) => l.slot === member.slot);

@@ -12,7 +12,7 @@ const scene = (rev: number, id: number, data = all): object[] => [
   { t: "sceneB", rev, id, total: all.length, sections, data: b64(data.subarray(cut)) },
 ];
 const tables = madeUpTables();
-const hello = { t: "hello", helper: "0.1.0", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
+const hello = { t: "hello", helper: "0.1.1", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
 const kernel = { t: "kernel", attacks: b64(tables.attacks), materia: b64(tables.materia) };
 const window = [[0, 88, 176], [0, 0, 80], [0, 0, 128], [0, 0, 32]]; // prettier-ignore
 const cloud = { slot: 0, id: 0, name: "Cloud", level: 9, hp: 301, maxHp: 357, mp: 54, maxMp: 62, limit: 120, weapon: 0, armour: 0, materia: [[0, 51, 300], [8, 57, 0]] }; // prettier-ignore
@@ -84,6 +84,16 @@ const fixtures: Record<string, object[]> = {
       types: [{ type: 0, name: "Stone Guard", level: 40, elements: [[5, 5]], loot: [] }],
     },
   ],
+  "fight-flashback-party": [
+    hello, mode("battle"), kernel,
+    party([{ ...cloud, id: 9 }, { ...barret, id: 10, name: "Sephiroth", level: 50, hp: 1200, maxHp: 1200, materia: [[0, 51, 0xffffff]] }]),
+    { t: "battle", party: [{ slot: 0, hp: 301, maxHp: 357, mp: 54, atb: 90 }, { slot: 1, hp: 1200, maxHp: 1200, mp: 200, atb: 255 }],
+      enemies: [{ slot: 4, type: 0, hp: 860, maxHp: 1200 }], types: [walker] },
+  ], // prettier-ignore
+  "fight-party-unknown": [
+    hello, mode("battle"), kernel, party([]),
+    { t: "battle", party: [], enemies: [{ slot: 4, type: 0, hp: 860, maxHp: 1200 }], types: [walker] },
+  ], // prettier-ignore
   "world-map": [hello, mode("world"), kernel, party([cloud, barret, tifa], { place: "Eastern Continent" }), vars(), none],
   "title-no-save-loaded": [hello, mode("title", false)],
   "wrong-game-version": [{ ...hello, supported: false, entry: "00d1c2f0", checks: 1 }],

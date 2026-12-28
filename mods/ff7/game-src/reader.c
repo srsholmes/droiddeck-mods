@@ -11,6 +11,7 @@ const char *const TOPIC_NAMES[T_COUNT] = {"hello", "mode", "kernel", "party", "v
 
 #define BODY_MAX (1024 * 1024 - 512) // DroidDeck drops lines over 1 MiB
 #define FILE_MAX (4u * 1024 * 1024)
+#define PIECE 65536u                 // most to copy from the game in one go
 #define PART_RAW 780000u             // per scene message; multiple of 3, so base64 pieces join up
 
 static ReaderHost H;
@@ -133,25 +134,38 @@ static void sample_kernel(void) {
     send(T_KERNEL);
 }
 
+// A member's record, found by its first byte as the game does (0x4316CA). In the flashback young Cloud (9) and
+// Sephiroth (10) sit in the records of Cait Sith and Vincent. An empty place in the party is 0xFF.
+#define YOUNG_CLOUD 9
+static const uint8_t *record_of(unsigned id) {
+    for (int i = 0; id <= 10 && i < 9; i++) if (save[0x54 + 0x84 * i] == id) return save + 0x54 + 0x84 * i;
+    return NULL;
+}
+
 static void sample_party(void) {
     begin();
     put(",\"moment\":%u,\"gil\":%u", u16(save + VARS_AT), u32(save + 0xB7C));
     put_text("place", save + 0xF0C, 24);
     const uint8_t *w = H.fixed(A_WINDOW_COLOURS);
     put(",\"window\":[");
-    for (int c = 0; c < 4; c++) put("%s[%u,%u,%u]", c ? "," : "", w[4 * c + 2], w[4 * c + 1], w[4 * c]);
+    static const int CORNERS[4] = {0, 2, 1, 3}; // the game goes down the left side first, the message goes across
+    for (int c = 0; c < 4; c++) {
+        const uint8_t *bgr = w + 4 * CORNERS[c];
+        put("%s[%u,%u,%u]", c ? "," : "", bgr[2], bgr[1], bgr[0]);
+    }
     put("],\"members\":[");
     int first = 1;
     for (int slot = 0; slot < 3; slot++) {
         unsigned id = save[0x4F8 + slot];
-        if (id >= 9) continue;
-        const uint8_t *c = save + 0x54 + 0x84 * id;
+        const uint8_t *c = record_of(id);
+        if (!c) continue;
         unsigned hp = u16(c + 0x2C), max = u16(c + 0x38), mp = u16(c + 0x30), maxmp = u16(c + 0x3A);
         if (hp > max) max = u16(c + 0x2E); // someone who just joined still has old totals
         if (mp > maxmp) maxmp = u16(c + 0x32);
         if (c[1] < 1 || c[1] > 99 || hp > 9999 || !max || max > 9999) continue;
         put("%s{\"slot\":%d,\"id\":%u,\"level\":%u,\"hp\":%u,\"maxHp\":%u,\"mp\":%u,\"maxMp\":%u,\"limit\":%u", first ? "" : ",", slot, id, c[1], hp, max, mp, maxmp, c[0xF]);
-        put_text("name", c + 0x10, 12);
+        // young Cloud's own record starts without a name
+        put_text("name", id == YOUNG_CLOUD && c[0x10] == 0xFF ? save + 0x54 + 0x10 : c + 0x10, 12);
         put(",\"weapon\":%u,\"armour\":%u,\"materia\":[", c[0x1C], c[0x1D]);
         int f = 1;
         for (int s = 0; s < 16; s++) {
@@ -274,19 +288,28 @@ static int scene_key(SceneKey *k) {
     if (!H.copy(k->at + k->off[8], len, 4)) return 0;
     k->end = k->off[8] + 4 + u32(len);
     if (k->end < k->off[8] || k->end > FILE_MAX) return 0;
-    // Only bytes the game never writes to: the floor, the camera and the end of the painting.
+    // Only bytes the game never writes to: the floor, the camera and the end of the painting. Never past the end of
+    // a section: a small floor is soon followed by the doors, where FFNx keeps the walking direction.
     k->sum = 2166136261u;
-    if (!H.copy(k->at + k->off[4], probe, 256)) return 0;
-    k->sum = mix(k->sum, probe, 256);
-    if (!H.copy(k->at + k->off[1], probe, 40)) return 0;
-    k->sum = mix(k->sum, probe, 40);
+    uint32_t n = k->off[5] - k->off[4];
+    if (n > sizeof probe) n = sizeof probe;
+    if (!H.copy(k->at + k->off[4], probe, n)) return 0;
+    k->sum = mix(k->sum, probe, n);
+    n = k->off[2] - k->off[1];
+    if (n > 40) n = 40;
+    if (!H.copy(k->at + k->off[1], probe, n)) return 0;
+    k->sum = mix(k->sum, probe, n);
     if (k->end < 64 || !H.copy(k->at + k->end - 64, probe, 64)) return 0;
     k->sum = mix(k->sum, probe, 64);
     return 1;
 }
 
 static void send_scene(const SceneKey *k) {
-    if (!H.copy(k->at, file_buf, k->end)) { tries++; return; }
+    // In small pieces: under Wine one large read could hold up the game's own calls to wineserver.
+    for (uint32_t at = 0; at < k->end; at += PIECE) {
+        uint32_t n = k->end - at < PIECE ? k->end - at : PIECE;
+        if (!H.copy(k->at + at, file_buf + at, n)) { tries++; return; }
+    }
     SceneKey after;
     if (!scene_key(&after) || memcmp(&after, k, sizeof after)) return; // it changed under us
     uint32_t len[WANTED_COUNT], total = 0;
@@ -364,7 +387,14 @@ void reader_sample(uint32_t now) {
     if (m != mode_now) { mode_now = m; mode_since = now; }
     if (m == MODE_FIELD || m == MODE_BATTLE || m == MODE_WORLD) in_game = 1;
     else if (m == MODE_MAIN_MENU || m == MODE_CREDITS || m == MODE_GAMEOVER || m == MODE_INTRO) in_game = 0;
-    // The raw number is not in the message: it would only be noise on the page. The log has it.
+    // The raw number is not in the message: it would only be noise on the page. The log gets each one once.
+    static uint32_t logged;
+    if (m < 32 && !(logged >> m & 1)) {
+        char line[64];
+        logged |= 1u << m;
+        snprintf(line, sizeof line, "first time in mode %d (%s)", m, mode_name(m));
+        H.log(line);
+    }
     begin();
     put(",\"mode\":\"%s\",\"inGame\":%s", mode_name(m), in_game ? "true" : "false");
     send(T_MODE);

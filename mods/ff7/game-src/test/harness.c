@@ -17,6 +17,7 @@ static const uint8_t *fixed(uint32_t a) {
     return exe + (a - EXE_BASE);
 }
 static int copy(uint32_t a, void *out, size_t n) {
+    if (n > 65536) { fprintf(stderr, "too much in one go: %zu\n", n); exit(4); }
     if (freed || a < HEAP_BASE || a - HEAP_BASE + n > HEAP_SIZE) return 0;
     memcpy(out, heap + (a - HEAP_BASE), n);
     return 1;

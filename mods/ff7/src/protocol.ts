@@ -77,7 +77,7 @@ export const protocol = defineProtocol({
           v.object({
             /** Place in the party, 0 to 2. */
             slot: uint,
-            /** 0 Cloud, 1 Barret, 2 Tifa, 3 Aerith, 4 Red XIII, 5 Yuffie, 6 Cait Sith, 7 Vincent, 8 Cid. */
+            /** 0 Cloud, 1 Barret, 2 Tifa, 3 Aerith, 4 Red XIII, 5 Yuffie, 6 Cait Sith, 7 Vincent, 8 Cid; in the flashback 9 young Cloud, 10 Sephiroth. */
             id: uint,
             /** As the player spelled it. */
             name: v.optional(v.string()),

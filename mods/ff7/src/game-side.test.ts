@@ -83,6 +83,37 @@ test("says nothing about a save until a game is under way", () => {
   });
 });
 
+test("sends the window colours across, though the game keeps them down each side", () => {
+  // blue, green, red, unused: upper left, lower left, upper right, lower right
+  const [s] = run(...save, poke(0x91efc8, [3, 2, 1, 0, 6, 5, 4, 0, 9, 8, 7, 0, 12, 11, 10, 0]), mode(1), "sample 0");
+  expect(find(s, "party")!.window).toEqual([[1, 2, 3], [7, 8, 9], [4, 5, 6], [10, 11, 12]]); // prettier-ignore
+});
+
+test("finds young Cloud and Sephiroth in the records of Cait Sith and Vincent", () => {
+  const record = (n: number) => CLOUD + 0x84 * n;
+  const guest = (n: number, id: number, name: number[]) => [
+    poke(record(n), [id, 50]),
+    poke(record(n) + 0x10, name),
+    poke(record(n) + 0x2c, u16(900, 900, 90, 90)),
+    poke(record(n) + 0x38, u16(900, 90)),
+    poke(record(n) + 0x40, Array(64).fill(0xff)),
+  ];
+  const [s] = run(...save, poke(SAVE + 0x4f8, [9, 10, 7]), ...guest(6, 9, [0xff]), ...guest(7, 10, toFf7("Sephiroth")), mode(1), "sample 0");
+  // 7 is Vincent, who has no record while Sephiroth is in it
+  expect(find(s, "party")!.members).toMatchObject([{ slot: 0, id: 9, name: 'Cl"oud', hp: 900 }, { slot: 1, id: 10, name: "Sephiroth" }]); // prettier-ignore
+  expect(find(s, "party")!.members).toHaveLength(2);
+});
+
+test("a scene stays the same when the game writes in its doors section, close behind a small floor", () => {
+  const file = madeUpFile();
+  const at = (n: number) => new Bytes(file).u32(6 + 4 * n);
+  const direction = at(7) + 4 + 9;
+  expect(direction).toBeLessThan(at(4) + 256);
+  const samples = run(...save, poke(0xcff594, u32(HEAP)), poke(HEAP, file), mode(1), "sample 0", "sample 500", poke(HEAP + direction, [77]), "sample 1000");
+  expect(samples.map((s) => find(s, "field")!.rev)).toEqual([undefined, 1, 1]);
+  expect(find(samples[2], "sceneA")).toBeUndefined();
+});
+
 test("sends a scene once, in two halves, when it has stood still for two samples", () => {
   const file = madeUpFile();
   const scene = [poke(0xcc15d0, u16(150)), poke(0xcff594, u32(HEAP + 64)), poke(HEAP + 64, file)];

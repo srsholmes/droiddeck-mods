@@ -14,7 +14,7 @@ export interface ArtState {
   /** Finished pictures: "face:0", "icon:29", "place:woods", "fiend:12" ... to an address for CSS. */
   pictures: ReadonlyMap<string, string>;
   tables?: Tables;
-  /** Files that could not be used. */
+  /** Pictures that could not be made; "core" is the font, the texts and the small pictures. Tried again when more files are ready. */
   failed: readonly string[];
   loaded: boolean;
 }
@@ -29,6 +29,7 @@ export function createArt() {
   const listeners = new Set<() => void>();
   const packs = new Map<string, Promise<Pack>>();
   const wanted = new Set<string>();
+  const queued = new Set<string>();
   /* one thing at a time, so the page stays quick */
   let queue = Promise.resolve();
 
@@ -45,16 +46,21 @@ export function createArt() {
         if (!r.ok) throw new Error(`${r.status}`);
         return readPack(await r.arrayBuffer());
       });
+      p.catch(() => packs.delete(name));
       packs.set(name, p);
     }
     return p;
   }
   function later(name: string, work: () => Promise<void>) {
-    queue = queue.then(work).catch((e: unknown) => {
-      console.warn(`[art] ${name}: ${String(e)}`);
-      packs.delete(name);
-      set({ failed: [...state.failed, name] });
-    });
+    if (queued.has(name)) return;
+    queued.add(name);
+    queue = queue
+      .then(work)
+      .catch((e: unknown) => {
+        console.warn(`[art] ${name}: ${String(e)}`);
+        set({ failed: [...state.failed, name] });
+      })
+      .finally(() => queued.delete(name));
   }
   const piece = async (name: string, key: string) => {
     const get = (await pack(name)).get(key);
@@ -89,8 +95,8 @@ export function createArt() {
   function start(name: string) {
     const [kind, id] = name.split(":") as [string, string];
     const file = kind === "fiend" ? "fiends" : kind === "place" && id !== "water" ? id : undefined;
-    if (!file || !ready.includes(file) || state.failed.includes(file) || state.pictures.has(name)) return;
-    later(file, async () => {
+    if (!file || !ready.includes(file) || state.failed.includes(name) || state.pictures.has(name)) return;
+    later(name, async () => {
       const canvas = paint(readTexture(await piece(file, id), kind === "place"));
       show([[name, await crop(canvas, 0, 0, canvas.width, canvas.height, kind === "place" ? "image/jpeg" : "image/png")]]);
       if (kind === "place") packs.delete(file); /* the finished picture is enough */
@@ -105,12 +111,9 @@ export function createArt() {
     },
     /** The files that may be read now. */
     offer(files: readonly string[], addressOf: (name: string) => string) {
-      const first = !ready.includes("core") && files.includes("core");
       [ready, address] = [files, addressOf];
-      if (first && !state.loaded) {
-        set({ failed: [] });
-        later("core", core);
-      }
+      if (state.failed.length) set({ failed: [] });
+      if (files.includes("core") && !state.loaded) later("core", core);
       wanted.forEach(start);
     },
     /** Asks for a picture that is made only when a screen needs it. */

@@ -1,6 +1,6 @@
 /* Takes the flat radar map, the blip and weapon icons, some pictures and the fonts out of the player's own pak
  * and puts them into map.bin and art.bin next to the helper, for the page. Done once, before the game runs;
- * nothing of it is shipped. Unpacking is done by the game's own unpacker (plat_unpack).
+ * nothing of it is shipped. Unpacking is done by the game's own unpacker (kraken).
  * Formats of the two files: packages/gta-de/src/files.ts. */
 #include "gta_de.h"
 #include <math.h>
@@ -144,7 +144,7 @@ static uint8_t *unpack(const char *path, uint32_t *size) {
         uint64_t n = blocks == 1 ? packed : g32(p + 4 * b), want = blocks == 1 || raw - o < block ? raw - o : block;
         if (n > packed - i) good = 0;
         else if (n == want) memcpy(out + o, in + i, (size_t)n);
-        else good = plat_unpack(in + i, (int)n, out + o, (int)want);
+        else good = kraken(in + i, (int)n, out + o, (int)want);
         i += n, o += want;
     }
     free(in);

@@ -19,7 +19,10 @@ export function serve(dir: string, port: number, onReload?: (send: () => void) =
       const headers = { "Content-Security-Policy": "connect-src 'self'", "Cache-Control": "no-store" };
       if (path === "/") return Response.redirect("/page/index.html");
       if (path === "/droiddeck/bridge.js") {
-        return new Response(Bun.file(join(import.meta.dir, "mock-bridge.js")), { headers });
+        const bridge = await Bun.file(join(import.meta.dir, "mock-bridge.js")).text();
+        // Without your own copy of the game's files the page is told so, as when the permission is missing.
+        const files = existsSync(join(dir, "game-files"));
+        return new Response(bridge.replace("gameFiles: true", `gameFiles: ${files}`), { headers: { ...headers, "Content-Type": "text/javascript" } });
       }
       if (path === "/dev/fixtures") return Response.json(await fixtureNames(dir), { headers });
       if (path === "/dev/reload") {

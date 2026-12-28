@@ -2,6 +2,9 @@ import * as v from "valibot";
 import type { BridgeStatus, DroidDeckBridge } from "./bridge.ts";
 import { parseLine, type CommandArgs, type CommandName, type Protocol, type TopicData, type TopicName } from "./protocol.ts";
 
+/** A link this long without a word is "stale". The game side beats every 2 seconds. */
+export const STALE_MS = 6000;
+
 /** "stale": connected, but nothing (not even a heartbeat) arrived for staleMs. */
 export type LinkState = "waiting" | "port_busy" | "connected" | "stale";
 
@@ -9,6 +12,10 @@ export interface Snapshot<P extends Protocol> {
   link: LinkState;
   session: string | null;
   topics: { [K in TopicName<P>]?: TopicData<P, K> };
+  /** The newest message that did not match the protocol, in words. Gone once its topic is readable again, or the game restarts. */
+  lastError?: string;
+  /** The game side speaks another version of the protocol: one of the two was updated without the other. */
+  otherVersion: boolean;
 }
 
 export interface CompanionStore<P extends Protocol = Protocol> {
@@ -22,14 +29,15 @@ export interface CompanionStore<P extends Protocol = Protocol> {
 }
 
 export function createStore<P extends Protocol>(protocol: P, bridge: DroidDeckBridge, opts: { staleMs?: number; now?: () => number } = {}): CompanionStore<P> {
-  const staleMs = opts.staleMs ?? 6000;
+  const staleMs = opts.staleMs ?? STALE_MS;
   const now = opts.now ?? Date.now;
   const listeners = new Set<() => void>();
   const errors: string[] = [];
   let status: BridgeStatus = "waiting";
   let lastAt = now();
   let commandId = 0;
-  let snap: Snapshot<P> = { link: "waiting", session: null, topics: {} };
+  let badTopic: string | undefined;
+  let snap: Snapshot<P> = { link: "waiting", session: null, topics: {}, otherVersion: false };
 
   const set = (next: Partial<Snapshot<P>>) => {
     snap = { ...snap, ...next };
@@ -42,6 +50,7 @@ export function createStore<P extends Protocol>(protocol: P, bridge: DroidDeckBr
 
   bridge.onStatus((s) => {
     status = s;
+    if (s !== "connected" && snap.otherVersion) set({ otherVersion: false }); // the next game start may bring the right one
     lastAt = now();
     refreshLink();
   });
@@ -51,10 +60,15 @@ export function createStore<P extends Protocol>(protocol: P, bridge: DroidDeckBr
       errors.push(msg.error);
       if (errors.length > 50) errors.shift();
       console.error(`[companion] ${msg.error}`);
+      badTopic = msg.topic;
+      set({ lastError: msg.error, ...(msg.otherVersion && { otherVersion: true }) });
       return;
     }
     lastAt = now();
+    if (snap.otherVersion) set({ otherVersion: false });
     const fresh = msg.env.session !== snap.session;
+    const restarted = fresh && snap.session !== null;
+    if (snap.lastError !== undefined && (restarted || badTopic === undefined || badTopic === msg.env.t)) set({ lastError: undefined });
     if (fresh || msg.env.t !== "beat") {
       const topics = fresh ? {} : snap.topics;
       set({ session: msg.env.session, topics: msg.env.t === "beat" ? topics : { ...topics, [msg.env.t]: msg.data } });

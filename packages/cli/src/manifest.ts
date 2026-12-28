@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as v from "valibot";
 import type { Protocol } from "@mods/kit";
@@ -41,7 +42,7 @@ export async function loadProtocol(dir: string): Promise<Protocol> {
 }
 
 export async function checkManifest(dir: string): Promise<string[]> {
-  const parsed = v.safeParse(manifestSchema, await Bun.file(join(dir, "companion.json")).json());
+  const parsed = v.safeParse(manifestSchema, JSON.parse(await readFile(join(dir, "companion.json"), "utf8")));
   if (!parsed.success) return parsed.issues.map((i) => `${v.getDotPath(i) ?? "(file)"}: ${i.message}`);
   const m = parsed.output;
   const problems: string[] = [];

@@ -4,20 +4,43 @@ import { fromLgp, readNames, readTex, type Names, type Picture } from "../logic/
 import { Bytes } from "../logic/bytes.ts";
 import { cutOut } from "../logic/portrait.ts";
 
-/** Reads one of the game's files once. A string is the reason it failed. */
+const TRY_AGAIN_MS = 5000;
+const TRIES = 4;
+
+/** Reads one of the game's files once, and a few times more when it does not come. A string is the reason it failed. */
 function useParsed<T>(path: string | undefined, parse: (b: Bytes) => T): T | string | undefined {
   const url = useGameFile(path ?? "");
   const [result, setResult] = useState<T | string>();
   useEffect(() => {
     if (!path) return;
     let gone = false;
-    fetch(url)
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${path} was not found`))))
-      .then((data) => parse(new Bytes(new Uint8Array(data))))
-      .catch((e: unknown) => (e instanceof Error ? e.message : `${path} could not be read`))
-      .then((r) => gone || setResult(() => r));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const why = (e: unknown) => (e instanceof Error ? e.message : `${path} could not be read`);
+    const load = async (left: number) => {
+      let data: ArrayBuffer;
+      try {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(`${path} was not found`);
+        data = await r.arrayBuffer();
+      } catch (e) {
+        if (gone) return;
+        setResult(why(e));
+        if (left > 1) timer = setTimeout(() => void load(left - 1), TRY_AGAIN_MS);
+        return;
+      }
+      if (gone) return;
+      let parsed: T | string;
+      try {
+        parsed = parse(new Bytes(new Uint8Array(data)));
+      } catch (e) {
+        parsed = why(e); // the same file would fail again
+      }
+      setResult(() => parsed);
+    };
+    void load(TRIES);
     return () => {
       gone = true;
+      clearTimeout(timer);
     };
   }, [path, url, parse]);
   return result;

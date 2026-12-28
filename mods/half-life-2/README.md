@@ -25,8 +25,18 @@ Crowbar, gravity gun and bugbait all show as "No gun in hand", because the game 
 ## Install
 
 1. Back up your saves: [docs/device-test.md](docs/device-test.md), step 1.
-2. Add `half-life-2-<version>.ddcompanion` in DroidDeck and turn it on for Half-Life 2.
-3. Start the game from DroidDeck and load a save.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- half-life-2
+   ```
+
+   No terminal? Download [half-life-2.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/half-life-2.ddcompanion) on the handheld.
+
+3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Half-Life 2.
+4. Start the game from DroidDeck and load a save.
+
+To update, do steps 2 and 3 again.
 
 ## Undo
 

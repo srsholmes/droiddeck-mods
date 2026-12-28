@@ -10,15 +10,15 @@ import { start } from "./start.tsx";
 const ADVICE =
   /toward |can finish|can offer|can now|best pick|most useful|unlocks|completes|goes well|look for|needs |closest|good start|suits|aim for|one boon away|after that|get this|part of|avoid|fills your|no duo|rare to be|levels? up|for this run|next boss|you will see|changes|at \d+%|tips|bar \d/i;
 
-/** For a mod's own test: plays every fixture through the real page, once as it is installed and once with hints on. */
+/** For a mod's own test: plays every fixture through the real page, once with hints off and once as it is installed. */
 export function testHints(game: Game, fixtures: string): void {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const names = readdirSync(fixtures)
-    .filter((f) => !f.startsWith("hints-"))
+    .filter((f) => !f.startsWith("nohints-"))
     .map((f) => f.replace(".jsonl", ""));
 
-  /** Every start is a new page with hints off, also where the test has storage. The text leaves out the switch, which has to say what it adds. */
-  const play = (name: string) => {
+  /** Every start is a new page as it is installed, also where the test has storage; hints are then turned off unless wanted. The text leaves out the switch, which has to say what it adds. */
+  const play = (name: string, hints = false) => {
     globalThis.localStorage?.clear();
     let say = (_: string) => {};
     let status = (_: BridgeStatus) => {};
@@ -35,7 +35,7 @@ export function testHints(game: Game, fixtures: string): void {
       status("connected");
       for (const line of lines) if (line.includes('"t":')) say(line);
     });
-    return {
+    const page = {
       tabs: () => [...document.querySelectorAll("nav button")].map((b) => b.textContent!.replace("Follow game", "")),
       tap: (text: string) => act(() => [...document.querySelectorAll("button")].find((b) => b.textContent!.replace("Follow game", "") === text)!.click()),
       read: () => {
@@ -44,10 +44,16 @@ export function testHints(game: Game, fixtures: string): void {
         return copy.textContent!;
       },
     };
+    if (!hints) {
+      if (page.tabs().length) page.tap("Setup");
+      if ([...document.querySelectorAll("button")].some((b) => b.textContent === "Hints: on")) page.tap("Hints: on");
+      if (page.tabs().length) page.tap("Now");
+    }
+    return page;
   };
   const marks = () => document.querySelectorAll(".best, .next-glow, .bar > i, [data-over], .bg-accent").length;
 
-  test.each(names)("%s: no advice until asked for", (name) => {
+  test.each(names)("%s: no advice with hints off", (name) => {
     const page = play(name);
     const tabs = page.tabs();
     if (tabs.length) expect(tabs).toEqual(["Now", "Boons", "Setup"]);
@@ -60,7 +66,7 @@ export function testHints(game: Game, fixtures: string): void {
     }
   });
 
-  test("a boss is not named before the fight, and in it there is only the bar", () => {
+  test("with hints off a boss is not named before the fight, and in it there is only the bar", () => {
     const { nextBoss } = JSON.parse(
       readFileSync(join(fixtures, "next-boss.jsonl"), "utf8")
         .split("\n")
@@ -85,12 +91,10 @@ export function testHints(game: Game, fixtures: string): void {
     expect(all.some((words) => fight.read().includes(words))).toBe(true);
   });
 
-  test("with hints on: the goal, reasons and picks", () => {
+  test("as installed: the goal, reasons and picks", () => {
     const seen = names.map((name) => {
-      const page = play(name);
+      const page = play(name, true);
       if (!page.tabs().length) return "";
-      page.tap("Setup");
-      page.tap("Hints: off");
       expect(page.tabs()).toEqual(["Now", "Build", "Boss", "Setup"]);
       page.tap("Now");
       const now = page.read();

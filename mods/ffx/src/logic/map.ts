@@ -139,6 +139,9 @@ export function route(s: Shape, ways: ReturnType<typeof waysTo>, you: Point, goa
   return smooth;
 }
 
+/** Where the way comes from as it nears the goal: its last point at least this far away. The very end can double back. */
+export const comingFrom = (way: Point[], goal: Point, least: number): Point | undefined => way.filter((p) => far(p, goal) >= least).at(-1) ?? way[0];
+
 const SQUARE = 40;
 
 /** The squares of 40 units you have been near, as the game remembers them. */
@@ -190,7 +193,7 @@ export function frame(s: Shape, w: number, h: number, margin: number, you?: Poin
   const fit = Math.min((w - 2 * margin) / box.w, (h - 2 * margin) / box.h);
   const least = PATH_PX / s.width;
   if (whole || !you || fit >= least) {
-    const scale = Math.min(fit, 90 / s.width);
+    const scale = Math.min(fit, 160 / s.width);
     return { scale, x: w / 2 - (box.x + box.w / 2) * scale, y: h / 2 - (box.y + box.h / 2) * scale, whole: true };
   }
   const keep = (size: number, from: number, length: number, at: number) => {
@@ -199,4 +202,33 @@ export function frame(s: Shape, w: number, h: number, margin: number, you?: Poin
     return Math.min(margin - from * least, Math.max(size - margin - (from + length) * least, size / 2 - at * least));
   };
   return { scale: least, x: keep(w, box.x, box.w, you[0]), y: keep(h, box.y, box.h, you[1]), whole: false };
+}
+
+/** Whether a triangle and an upright box share any ground: no line along a side of either keeps them apart. */
+function touches(t: Point[], x: number, y: number, w: number, h: number): boolean {
+  const corners: Point[] = [
+    [x, y],
+    [x + w, y],
+    [x + w, y + h],
+    [x, y + h],
+  ];
+  const axes: Point[] = [[1, 0], [0, 1], ...t.map((p, i): Point => [p[1] - t[(i + 1) % 3]![1], t[(i + 1) % 3]![0] - p[0]])];
+  return axes.every(([ax, ay]) => {
+    const a = t.map((p) => p[0] * ax + p[1] * ay);
+    const b = corners.map((p) => p[0] * ax + p[1] * ay);
+    return Math.max(...a) > Math.min(...b) && Math.max(...b) > Math.min(...a);
+  });
+}
+
+export type Corner = "bottom left" | "bottom right" | "top left" | "top right";
+
+/** The first corner of the view where a note of this size covers no path. */
+export function freeCorner(s: Shape, f: Frame, w: number, h: number, note: { w: number; h: number }): Corner | undefined {
+  const at: [Corner, number, number][] = [
+    ["bottom left", 0, h - note.h],
+    ["bottom right", w - note.w, h - note.h],
+    ["top left", 0, 0],
+    ["top right", w - note.w, 0],
+  ];
+  return at.find(([, x, y]) => !s.triangles.some((t) => touches(t, (x - f.x) / f.scale, (y - f.y) / f.scale, note.w / f.scale, note.h / f.scale)))?.[0];
 }

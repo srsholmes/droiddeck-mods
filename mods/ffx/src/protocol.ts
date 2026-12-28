@@ -45,7 +45,7 @@ const area = {
   room: count,
   /** How far the story is, the game's own counter. */
   story: count,
-  /** The area's name in the game's language. Missing while the game has none. */
+  /** The area's name in the game's language. Missing while the game has none, as just after loading. */
   area: v.optional(v.string()),
 };
 
@@ -98,9 +98,9 @@ export const protocol = defineProtocol({
         }),
       ),
     }),
-    /** The area's paths, once an area. ready false: being read, or the game has no map here. */
+    /** The area's paths, once an area. ready false: being read or loaded; with none true the game has no map here. */
     map: v.variant("ready", [
-      v.object({ ready: v.literal(false), room: count }),
+      v.object({ ready: v.literal(false), room: count, none: v.optional(v.literal(true)) }),
       v.object({
         ready: v.literal(true),
         room: count,
@@ -152,6 +152,7 @@ export const protocol = defineProtocol({
         active: v.literal(true),
         /** Those in the fight now, an aeon included. */
         party: v.array(v.object({ slot: partySlot, name: v.string(), hp: count, maxHp: count, mp: count, status: v.array(status) })),
+        /** Also those still coming in at the start, once the turn list has them. */
         enemies: v.array(
           v.object({
             slot: enemySlot,

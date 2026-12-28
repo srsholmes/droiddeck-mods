@@ -1,4 +1,4 @@
-{"t":"hello","v":1,"session":"preview-1","seq":1,"exporter":"0.1.1","build":"2026-09-10"}
+{"t":"hello","v":1,"session":"preview-1","seq":1,"exporter":"0.1.2","build":"2026-09-10"}
 {"t":"steps","v":1,"session":"preview-1","seq":2,"attached":"ok","build":"ok","save":"ok","battle":"waiting","map":"ok","calls":64,"kb":590,"slowest":3}
 {"t":"scene","v":1,"session":"preview-1","seq":3,"at":"menu","room":241,"story":1000,"area":"Macalania Woods"}
 {"t":"art","v":1,"session":"preview-1","seq":4,"state":"copying","ready":[]}

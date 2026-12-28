@@ -358,7 +358,7 @@ test.concurrent(
     m.field(60, "Hut", PARTY);
     m.game(0x0193bf80).writeUInt32LE(0);
     run(m);
-    await until(() => expect(newest("map")).toEqual({ ready: false, room: 60 }));
+    await until(() => expect(newest("map")).toEqual({ ready: false, room: 60, none: true }));
     expect(newest("chests").room).toBe(241);
     expect(newest("steps").map).toBe("ok");
   },
@@ -432,4 +432,43 @@ test.concurrent(
     expect(h.connections).toBeLessThanOrEqual(4);
   },
   10_000,
+);
+
+test.concurrent(
+  "enemies still coming in are shown as soon as the turn list has them, the fallen are not",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    m.battle(
+      [{ slot: 0, hp: 400, maxHp: 520 }],
+      [
+        { slot: 0, name: "Piranha", hp: 150, maxHp: 150, arriving: true },
+        { slot: 1, name: "Piranha", hp: 0, maxHp: 150, arriving: true },
+        { slot: 2, name: "Old", hp: 70, maxHp: 70, arriving: true }, // left from another fight: not in the list
+      ],
+      [0, 20, 21],
+    );
+    run(m);
+    await until(() => expect(newest("battle")?.enemies).toMatchObject([{ slot: 0, name: "Piranha", hp: 150 }]));
+  },
+  15_000,
+);
+
+test.concurrent(
+  "while an area loads it has no name, and nobody says it has no map",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(71, "None", PARTY);
+    run(m);
+    await until(() => expect(newest("map")).toEqual({ ready: false, room: 71 }));
+    expect(newest("scene")).toEqual({ at: "field", room: 71, story: 1000 });
+    m.field(71, "Ship", PARTY);
+    m.map(false);
+    run(m);
+    await until(() => expect(newest("map")).toMatchObject({ ready: true, room: 71 }));
+    expect(newest("scene").area).toBe("Ship");
+  },
+  15_000,
 );

@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define EXPORTER "0.1.1"
+#define EXPORTER "0.1.2"
 #ifndef SETTLE_MS
 #define SETTLE_MS 10000u     /* the game's start is left alone */
 #endif
@@ -225,6 +225,7 @@ static void area_name(void) {
     memset(text, 0, sizeof text);
     if (!rd(t + g16(h), text, 64)) return;
     snprintf(area, sizeof area, "%s", words(text, 64));
+    if (!strcmp(area, "None")) area[0] = 0; /* what the game calls it while an area is loading */
     of = id, from = base;
 }
 
@@ -277,8 +278,21 @@ static void statuses(Buf *b, const uint8_t *r) {
 }
 static int numbers(const uint8_t *r) { return g32(r + 0x594) <= 99999999u && g32(r + 0x5D0) <= g32(r + 0x594) && g32(r + 0x5D4) <= 99999999u; }
 static int there(const uint8_t *r) { return r[0xDC8] && g32(r + 0x594); }
+/* Enemies the turn list has, a bit each: they are in this fight, also while they still come swimming in
+ * and the game has not switched them on yet. */
+static uint32_t listed(void) {
+    uint32_t m = 0;
+    for (int i = 0; i < 32; i++) {
+        uint32_t who = g8(B(TURN_LIST) + 4 * i);
+        if (who == 0xFF) break;
+        if (who >= 20 && who < 20 + NENEMY) m |= 1u << (who - 20);
+    }
+    return m;
+}
 /* parts the game neither shows nor lets you target have all four flags at 0 */
 static int hidden(const uint8_t *r) { return !r[0xDD2] && !r[0xDD6] && !r[0xDD7] && !r[0xDD9]; }
+
+static int foe_there(const uint8_t *r, int in_list) { return there(r) || (in_list && r[0x50] && g32(r + 0x594) && g32(r + 0x5D0)); }
 
 /* 1 sent, 0 not settled yet, -1 could not be read */
 static int battle(void) {
@@ -295,8 +309,9 @@ static int battle(void) {
         if ((sig[3 + i] & 0xFF) == 0xFF) break;
     }
     int bad = 0, party_n = 0;
+    uint32_t in_list = listed();
     for (int i = 0; i < NPARTY; i++) if (there(fighters + i * REC)) sig[2] |= 1u << i, party_n++, bad |= !numbers(fighters + i * REC);
-    for (int i = 0; i < NENEMY; i++) if (there(foes + i * REC)) sig[2] |= 1u << (20 + i), bad |= !numbers(foes + i * REC);
+    for (int i = 0; i < NENEMY; i++) if (foe_there(foes + i * REC, in_list >> i & 1)) sig[2] |= 1u << (20 + i), bad |= !numbers(foes + i * REC);
     if (bad) return -1;
     /* two samples in a row must agree on who is there and whose turn it is */
     int same = !memcmp(sig, battle_sig, sizeof sig);
@@ -320,7 +335,8 @@ static int battle(void) {
     n = 0;
     for (int i = 0; i < NENEMY; i++) {
         const uint8_t *r = foes + i * REC;
-        if (!there(r) || hidden(r)) continue;
+        int now_on = there(r) && !hidden(r), at_turn = in_list >> i & 1;
+        if (!now_on && !(at_turn && foe_there(r, 1))) continue;
         const char *name = words(r + 0x50, 0x20);
         put(&b, "%s{\"slot\":%d", n++ ? "," : "", i);
         if (name[0]) put(&b, ",\"name\":"), put_text(&b, name);
@@ -331,7 +347,7 @@ static int battle(void) {
         put(&b, "}");
         /* each enemy once a fight, so one test run shows whether the numbers are right */
         if (!(foes_logged >> i & 1) && foe_lines < 60) {
-            plat_log("battle: enemy %d \"%s\" %u/%u absorb %x null %x resist %x weak %x head %08x %08x %08x %08x", i, name, g32(r + 0x5D0),
+            plat_log("battle: enemy %d%s \"%s\" %u/%u absorb %x null %x resist %x weak %x head %08x %08x %08x %08x", i, now_on ? "" : " (not switched on yet)", name, g32(r + 0x5D0),
                      g32(r + 0x594), r[0x5DA], r[0x5DB], r[0x5DC], r[0x5DD], g32(r), g32(r + 4), g32(r + 8), g32(r + 12));
             foes_logged |= 1u << i, foe_lines++;
         }
@@ -382,6 +398,8 @@ static void fight_over(void) {
 #define MAX_TRI 8000u
 #define MAX_MARK 40
 #define MAX_PLACES 32
+#define NO_MAP_MS 3000u
+#define NO_MAP_NAMELESS_MS 10000u
 typedef struct { uint16_t who, model, n, id[4], mask[4]; uint32_t at[4]; } Treasure;
 static Treasure treasure[MAX_PLACES];
 static int ntreasure;
@@ -391,7 +409,7 @@ static struct { uint32_t flags; uint16_t who; } marks[MAX_MARK];
 static int nmarks;
 /* room, event, guide, model, mesh, and what is in the event and the mesh: the next area may load at the same places */
 static uint32_t map_id[7], map_seen[7], fog_va;
-static int map_state, map_fails;            /* 0 to be read, 1 read, 2 given up here, 3 the game has no map here */
+static int map_state, map_fails;            /* 0 to be read, 1 read, 2 given up here, 3 none so far, 4 the game has no map here */
 static uint32_t map_try;
 
 static uint32_t e8(uint32_t o) { return o < ev_n ? ev[o] : 0; }
@@ -561,9 +579,9 @@ done:
     return good;
 }
 
-static void no_map(void) {
+static void no_map(int none) {
     Buf b = begin();
-    put(&b, "\"room\":%u,\"ready\":false", room);
+    put(&b, "\"room\":%u,\"ready\":false%s", room, none ? ",\"none\":true" : "");
     set(MAP, &b);
     forget(CHESTS), forget(HERE), forget(SEEN);
 }
@@ -639,7 +657,7 @@ static void area_load(uint32_t event, uint32_t model) {
     }
     if (++map_fails < 3) return;
     map_state = 2;
-    no_map();
+    no_map(0);
     step_to(MESH, 2, "the map of this area could not be read");
 }
 
@@ -669,11 +687,16 @@ static int field(int each_second) {
     if (memcmp(now, map_id, sizeof now)) {
         memcpy(map_id, now, sizeof now);
         map_state = 0, map_fails = 0, ntreasure = nmarks = 0, map_try = plat_ms();
-        no_map();
+        no_map(0);
         if (step[MESH] == 2) step_to(MESH, 0, NULL); /* that was another area */
-        if (!ok(now[1]) || !ok(now[4])) { map_state = 3; plat_log("map: the game has none in room %u \"%s\"", room, area); }
+        if (!ok(now[1]) || !ok(now[4])) map_state = 3;
     }
     if (map_state == 0 && (int32_t)(plat_ms() - map_try) >= 0) area_load(now[1], model), each_second = 1; /* a new map comes with its chests */
+    /* an area still loading looks the same as one without a map */
+    if (map_state == 3 && plat_ms() - map_try >= (area[0] ? NO_MAP_MS : NO_MAP_NAMELESS_MS)) {
+        map_state = 4, no_map(1);
+        plat_log("map: the game has none in room %u \"%s\"", room, area);
+    }
     if (map_state != 1) return 1;
     here();
     if (each_second) {

@@ -2,7 +2,21 @@ import type { TopicData } from "@mods/kit";
 import { memo, useCallback, useMemo, useState, type ReactNode } from "react";
 import { painting } from "../data/places.ts";
 import type { Party } from "../logic/battle.ts";
-import { explored, frame, heading, route, shape, turned, waysTo, type Frame, type Point, type Shape } from "../logic/map.ts";
+import {
+  comingFrom,
+  explored,
+  frame,
+  freeCorner,
+  heading,
+  route,
+  shape,
+  turned,
+  waysTo,
+  type Corner,
+  type Frame,
+  type Point,
+  type Shape,
+} from "../logic/map.ts";
 import { nextPrimer, placeName, primersHere } from "../logic/place.ts";
 import { listTreasures, type Treasure } from "../logic/treasure.ts";
 import { Painting, Pic, useArt, usePicture } from "../parts/art.tsx";
@@ -27,6 +41,7 @@ interface Props {
 
 export function MapScreen({ room, area, map, here, seen, chests, party, broken }: Props) {
   const { tables } = useArt();
+  const { ahead } = useSettings();
   const { title, part } = placeName(room, area);
   const mesh = map?.ready && map.room === room ? map : undefined;
   /* what was told about another room is not true here */
@@ -36,6 +51,9 @@ export function MapScreen({ room, area, map, here, seen, chests, party, broken }
   const fog = useMemo(() => (mesh?.fog ? explored(mesh.fog, bits) : undefined), [mesh, bits]);
   const shown = (p: { x: number; z: number }) => !fog || fog.seen(p.x, p.z);
   const treasures = listTreasures(found ?? [], tables, shown);
+  const items = finds(treasures, party, room, ahead);
+  /* nothing to list: the map gets the space, and one line in a corner says so */
+  const note = items.length || !found ? undefined : found.length ? "Chests show up once you have been near" : "No tracked chests here";
   return (
     <main className="absolute inset-0 flex flex-col">
       <Painting
@@ -48,11 +66,13 @@ export function MapScreen({ room, area, map, here, seen, chests, party, broken }
         {part && <span className="say ml-auto shrink-0 pl-2 pr-5 text-[17px] portrait:hidden">{part}</span>}
       </Bar>
       {mesh ? (
-        <Area key={room} mesh={mesh} marks={marks} fog={fog} treasures={treasures} paint={painting(room)} />
+        <Area key={room} mesh={mesh} marks={marks} fog={fog} treasures={treasures} paint={painting(room)} note={note} />
       ) : (
-        <p className="say relative flex-1 p-5 text-[22px] text-muted">{broken ? "The map of this area could not be read." : "The game has no map here."}</p>
+        <p className="say relative flex-1 p-5 text-[22px] text-muted">
+          {broken ? "The map of this area could not be read." : map?.room === room && !map.ready && map.none ? "The game has no map here." : "Loading the map"}
+        </p>
       )}
-      <Found treasures={treasures} all={found?.length} party={party} room={room} />
+      {items.length > 0 && <Found items={items} />}
     </main>
   );
 }
@@ -64,12 +84,14 @@ function Area({
   fog,
   treasures,
   paint,
+  note,
 }: {
   mesh: Mesh;
   marks: Mark[];
   fog: ReturnType<typeof explored> | undefined;
   treasures: Treasure[];
   paint: string | undefined;
+  note: string | undefined;
 }) {
   const [size, setSize] = useState<{ w: number; h: number }>();
   const [whole, setWhole] = useState(false);
@@ -96,7 +118,9 @@ function Area({
       .map((w) => route(s, w.ways, youAt, w.goal))
       .filter((l) => l.length)
       .sort((a, b) => length(a) - length(b))[0];
-  const f = size && frame(s, size.w, size.h, 26, youAt, whole);
+  const f = size && frame(s, size.w - TAB, size.h, 14, youAt, whole);
+  const tap = f && (!f.whole || whole);
+  const corner = note && f && size && freeCorner(s, f, size.w, size.h, { w: note.length * 8 + 14, h: 28 });
   const put = (p: Point): Point => (f ? [p[0] * f.scale + f.x, p[1] * f.scale + f.y] : p);
   const clear = useMemo(() => fog && strips(fog, turn), [fog, turn]);
   return (
@@ -114,15 +138,26 @@ function Area({
             <Pin key={i} treasure={t} p={put(at(t))} />
           ))}
           {goals.map((g, i) => (
-            <Goal key={i} p={put(g)} from={way && ways[i]?.goal === way.at(-1) ? way.at(-6) : undefined} to={g} size={size} />
+            <Goal key={i} p={put(g)} from={way && ways[i]?.goal === way.at(-1) ? comingFrom(way, g, 40 / f.scale) : undefined} to={g} size={size} />
           ))}
-          {you && youAt && <You p={put(youAt)} turn={you.face === undefined ? undefined : heading(you.face, mesh.angle)} />}
-          {!f.whole || whole ? <p className="say absolute bottom-1 right-2 text-[16px] text-muted">{whole ? "Tap for closer" : "Tap for all of it"}</p> : null}
+          {you && youAt && <You p={kept(put(youAt), size, [30, 38, 30 + TAB, 34])} turn={you.face === undefined ? undefined : heading(you.face, mesh.angle)} />}
+          {tap && <p className="say absolute bottom-1 right-2 text-[16px] text-muted">{whole ? "Tap for closer" : "Tap for all of it"}</p>}
+          {note && <p className={`say pointer-events-none absolute text-[16px] text-muted ${CORNER[(!tap && corner) || "bottom left"]}`}>{note}</p>}
         </>
       )}
     </div>
   );
 }
+
+/** The chosen tab's point reaches this far over the map. */
+const TAB = 10;
+
+const CORNER: Record<Corner, string> = {
+  "bottom left": "bottom-1 left-2.5",
+  "bottom right": "bottom-1 right-4",
+  "top left": "left-2.5 top-1",
+  "top right": "right-4 top-1",
+};
 
 const length = (line: Point[]) => line.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - line[i - 1]![0], p[1] - line[i - 1]![1]) : 0), 0);
 
@@ -297,7 +332,7 @@ function Place({ mark, size, put }: { mark: Mark; size: { w: number; h: number }
   if (mark.kind === "save") {
     const p = put(mark.x, mark.z);
     /* no half words at the edge */
-    const room = p[0] > 24 && p[0] < size.w - 24 && p[1] < size.h - 36;
+    const room = p[0] > 24 && p[0] < size.w - 24 && p[1] < size.h - 38;
     return (
       <Spot p={p} size={26}>
         <div className="h-full w-full rounded-full border border-white/80 bg-[radial-gradient(circle_at_38%_28%,#fff_0_8%,#57c7ff_40%,#1137a8)] shadow-[0_0_14px_#58c8ff]" />
@@ -314,14 +349,19 @@ function Place({ mark, size, put }: { mark: Mark; size: { w: number; h: number }
   );
 }
 
+/** Moves a point in from the edges (left, top, right, bottom) when what is drawn there would be cut. */
+const kept = (p: Point, size: { w: number; h: number }, [l, t, r, b]: [number, number, number, number]): Point => [
+  Math.min(size.w - r, Math.max(l, p[0])),
+  Math.min(size.h - b, Math.max(t, p[1])),
+];
+
 /** The game's gold pointer beside the goal, or at the edge when the goal is out of sight. */
 function Goal({ p, from, to, size }: { p: Point; from: Point | undefined; to: Point; size: { w: number; h: number } }) {
   const inside = p[0] >= 0 && p[1] >= 0 && p[0] <= size.w && p[1] <= size.h;
-  const kept: Point = [Math.min(size.w - 26, Math.max(26, p[0])), Math.min(size.h - 24, Math.max(24, p[1]))];
   const angle = from ? Math.atan2(to[1] - from[1], to[0] - from[0]) : Math.atan2(p[1] - size.h / 2, p[0] - size.w / 2);
   const src = usePicture("pointer");
   return (
-    <Spot p={kept} size={46} className="drop-shadow-[0_3px_4px_#000]">
+    <Spot p={kept(p, size, [26, 24, 26 + TAB, 24])} size={46} className="drop-shadow-[0_3px_4px_#000]">
       {src ? (
         <img src={src} alt="" style={{ transform: `rotate(${angle}rad)`, opacity: inside ? 1 : 0.9 }} />
       ) : (
@@ -354,11 +394,10 @@ function You({ p, turn }: { p: Point; turn: number | undefined }) {
 }
 
 /** What there is to find here. It never says that is all: about 115 of the game's treasures can't be tracked. */
-function Found({ treasures, all, party, room }: { treasures: Treasure[]; all: number | undefined; party: Party | undefined; room: number }) {
-  const { ahead } = useSettings();
+function finds(treasures: Treasure[], party: Party | undefined, room: number, ahead: boolean): ReactNode[] {
   const primers = party ? primersHere(party.primers, room) : [];
   const next = party && ahead ? nextPrimer(party.primers, room) : undefined;
-  const items = [
+  return [
     ...treasures.map((t, i) => (
       <div key={i} className="flex items-center gap-2.5">
         <Chest icon={t.icon} className={`h-11 shrink-0 ${t.got ? "opacity-60" : ""}`} />
@@ -386,21 +425,18 @@ function Found({ treasures, all, party, room }: { treasures: Treasure[]; all: nu
       </div>
     )),
   ];
+}
+
+function Found({ items }: { items: ReactNode[] }) {
   return (
     <Panel n={3} className="z-[5] m-1 mt-0 h-16 shrink-0">
       <div className="scroll say flex h-full items-center px-3">
-        {items.length ? (
-          items.map((item, i) => (
-            <div key={i} className="flex h-full shrink-0 items-center" style={{ minWidth: items.length > 1 ? "42%" : undefined }}>
-              {i > 0 && <i className="separator mx-3.5" />}
-              {item}
-            </div>
-          ))
-        ) : (
-          <p className="text-[18px] text-muted">
-            {all === undefined ? "Nothing to list here" : all ? "Chests show up once you have been near" : "No tracked chests on this map"}
-          </p>
-        )}
+        {items.map((item, i) => (
+          <div key={i} className="flex h-full shrink-0 items-center" style={{ minWidth: items.length > 1 ? "42%" : undefined }}>
+            {i > 0 && <i className="separator mx-3.5" />}
+            {item}
+          </div>
+        ))}
       </div>
     </Panel>
   );

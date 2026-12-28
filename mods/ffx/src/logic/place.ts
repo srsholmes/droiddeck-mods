@@ -1,11 +1,17 @@
 import { PRIMERS, type Primer } from "../data/primers.ts";
 import { ROOMS } from "../data/rooms.ts";
 
-/** "Macalania Woods" and "Central": the game's own name for the area, ours for the part of it. */
+const words = (s: string): string[] => s.toLowerCase().match(/[\p{L}\d]+/gu) ?? [];
+
+/**
+ * "Macalania Woods" and "Central": the game's own name for the area, ours for the part of it. No part when the game
+ * names one itself ("Salvage Ship - Surface"): ours could only repeat it or disagree.
+ */
 export function placeName(room: number, area?: string): { title: string; part?: string } {
   const known = ROOMS[room];
   const [head, part] = known?.split(" · ") ?? [];
   const title = area || head || "Somewhere in Spira";
+  if (/ - /.test(title) || words(part ?? known ?? "").every((w) => words(title).includes(w))) return { title };
   return part ? { title, part } : known && known !== title && area ? { title, part: known } : { title };
 }
 

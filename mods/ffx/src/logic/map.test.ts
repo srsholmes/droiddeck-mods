@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { explored, frame, heading, route, shape, triangleAt, turned, waysTo } from "./map.ts";
+import { comingFrom, explored, frame, freeCorner, heading, route, shape, triangleAt, turned, waysTo } from "./map.ts";
 
 /** A corridor of squares along the given cells, 40 units each. Neighbours repeat their shared points. */
 function corridor(cells: [number, number][]) {
@@ -81,4 +81,36 @@ test("a small area fits; a long one is shown around you and stays filled to its 
   const middle = frame(long, 400, 300, 20, [4000, -20]);
   expect(4000 * middle.scale + middle.x).toBeCloseTo(200);
   expect(frame(long, 400, 300, 20, [0, -20], true).whole).toBe(true);
+});
+
+test("the goal is pointed at from where the way comes, not from its last little hook", () => {
+  const way: [number, number][] = [
+    [0, 0],
+    [100, 0],
+    [103, 4],
+    [100, 6],
+  ];
+  expect(comingFrom(way, [100, 6], 40)).toEqual([0, 0]);
+  expect(comingFrom(way, [100, 6], 5)).toEqual([100, 0]);
+  expect(
+    comingFrom(
+      [
+        [99, 6],
+        [100, 6],
+      ],
+      [100, 6],
+      40,
+    ),
+  ).toEqual([99, 6]);
+});
+
+test("a note goes to a corner where it covers no path, or nowhere", () => {
+  const f = frame(bend, 400, 300, 14); // a square in the middle, 64 px free on both sides
+  expect(freeCorner(bend, f, 400, 300, { w: 50, h: 28 })).toBe("bottom left");
+  expect(freeCorner(bend, f, 400, 300, { w: 170, h: 28 })).toBeUndefined();
+  const across = shape({ angle: 0, points: [0, 0, 400, 0, 0, 300], triangles: [0, 1, 2] });
+  const still = { scale: 1, x: 0, y: 300, whole: true };
+  /* no point of the triangle lies in the note, its long side runs through it */
+  expect(freeCorner(across, still, 400, 300, { w: 230, h: 200 })).toBeUndefined();
+  expect(["bottom right", "top right"]).toContain(freeCorner(across, still, 400, 300, { w: 90, h: 28 }));
 });

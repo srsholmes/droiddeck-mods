@@ -14,6 +14,8 @@ export interface Actor {
   /** absorbs, immune, resists, weak: 1 fire, 2 ice, 4 thunder, 8 water, 16 holy */
   elements?: [number, number, number, number];
   hidden?: boolean;
+  /** Coming in at the start of a fight: the game has not switched it on. */
+  arriving?: boolean;
   scanned?: boolean;
 }
 
@@ -90,9 +92,9 @@ export class Memory {
       r.writeUInt32LE(a.mp ?? 0, 0x5d4);
       a.elements?.forEach((bits, i) => r.writeUInt8(bits, 0x5da + i));
       if (a.scanned) r.writeUInt16LE(1, 0x616);
-      if (!a.hidden) r.writeUInt8(1, 0xdd2);
+      if (!a.hidden && !a.arriving) r.writeUInt8(1, 0xdd2);
       if (a.name) text(r.subarray(0x50), a.name);
-      r.writeUInt8(1, 0xdc8);
+      if (!a.arriving) r.writeUInt8(1, 0xdc8);
     };
     const p = this.region(0x21000000, 18 * 0xf90);
     const e = this.region(0x22000000, 8 * 0xf90);

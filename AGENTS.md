@@ -146,8 +146,7 @@ Share behaviour, not looks: each game draws its own tabs, maps and waiting scree
 **Documents**
 
 - `README.md`: `# <Game>`, a line starting with `**Status:` that says which version ran on the Thor, then What it shows / Needs / Install / Undo / Working on it. More headings may stand between them (checked).
-- `docs/device-test.md`: 1. Back up the save / 2. Install / 3. Check, in this order / 4. If something fails / 5. Turn it off (checked).
-- `docs/plan.md` is there (checked) and does not repeat the status. Reviews in `docs/reviews/` are optional; never write one after the fact.
+- `docs/` holds only `screenshots/` (checked). Plans, reviews, test lists and what was found out about the game go in the pull request, as its text or a comment. What a player needs (where the save is, which log to send) goes in the README; what the next person needs to change the code goes in a comment next to it.
 - One row in the table of the repo's README (checked). When two branches both added one, keep both.
 
 **Pull requests**

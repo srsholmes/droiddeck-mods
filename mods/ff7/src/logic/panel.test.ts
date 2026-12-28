@@ -15,6 +15,19 @@ test("a scene fills the panel, and a tall one follows you without leaving its ed
   expect(low.y + (1200 * low.scale) / 2).toBeCloseTo(405);
 });
 
+test("whoever stands at the bottom of a scene is above the window there", () => {
+  const room = { width: 538, height: 315 };
+  for (const painting of [
+    { width: 480, height: 352 },
+    { width: 320, height: 240 },
+    { width: 320, height: 1200 },
+    { width: 1200, height: 240 },
+  ]) {
+    const view = viewOf(room, painting, { x: 0, y: painting.height / 2 });
+    expect(view.y + (painting.height / 2) * view.scale).toBeLessThanOrEqual(315.001);
+  }
+});
+
 test("labels do not cover each other, and at most six are shown", () => {
   const spots = Array.from({ length: 9 }, (_, i) => ({ x: 60 + (i % 3) * 130, y: 80 + Math.floor(i / 3) * 90, text: "Exit", rank: i }));
   const boxes = placeLabels(spots, { x: 0, y: 0, width: 430, height: 405 }, []).flatMap((p) => p.label ?? []);
@@ -29,7 +42,7 @@ test("a spot in a corner with no room keeps its dot", () => {
 });
 
 test("shows the step that broke", () => {
-  const hello = { helper: "0.1.1", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
+  const hello = { helper: "0.1.2", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
   const states = (s: Parameters<typeof progress>[0]) => progress(s).map((p) => p.state).join(" "); // prettier-ignore
   expect(states({ link: "waiting", hasParty: false })).toBe("done now later later later later");
   expect(states({ link: "port_busy", hasParty: false })).toBe("done failed later later later later");

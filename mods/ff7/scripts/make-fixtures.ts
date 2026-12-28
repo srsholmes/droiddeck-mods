@@ -6,13 +6,16 @@ const b64 = (u: Uint8Array) => Buffer.from(u).toString("base64");
 const field = madeUpField();
 const all = Buffer.concat([...field.values()]);
 const sections = [...field].map(([n, b]) => [n, b.length]);
-const cut = Math.ceil(all.length / 6) * 3;
-const scene = (rev: number, id: number, data = all): object[] => [
-  { t: "sceneA", rev, id, total: all.length, sections, data: b64(data.subarray(0, cut)) },
-  { t: "sceneB", rev, id, total: all.length, sections, data: b64(data.subarray(cut)) },
-];
+const scene = (rev: number, id: number, data = all, parts = sections): object[] => {
+  const cut = Math.ceil(data.length / 6) * 3;
+  return [
+    { t: "sceneA", rev, id, total: data.length, sections: parts, data: b64(data.subarray(0, cut)) },
+    { t: "sceneB", rev, id, total: data.length, sections: parts, data: b64(data.subarray(cut)) },
+  ];
+};
+const slim = [...madeUpField(224)];
 const tables = madeUpTables();
-const hello = { t: "hello", helper: "0.1.1", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
+const hello = { t: "hello", helper: "0.1.2", supported: true, exe: "ff7_en.exe", entry: "0040b6e0", checks: 10, checksOf: 10 };
 const kernel = { t: "kernel", attacks: b64(tables.attacks), materia: b64(tables.materia) };
 const window = [[0, 88, 176], [0, 0, 80], [0, 0, 128], [0, 0, 32]]; // prettier-ignore
 const cloud = { slot: 0, id: 0, name: "Cloud", level: 9, hp: 301, maxHp: 357, mp: 54, maxMp: 62, limit: 120, weapon: 0, armour: 0, materia: [[0, 51, 300], [8, 57, 0]] }; // prettier-ignore
@@ -39,6 +42,17 @@ const walker = { type: 0, name: "Iron Walker", level: 14, elements: [[2, 2], [0,
 
 const fixtures: Record<string, object[]> = {
   "field-things-left": [hello, mode("field"), kernel, party([cloud, barret, tifa]), vars(), ...scene(1, 150), at(1, [10, -80, 0]), none],
+  // the pictures show only the second scene; `bun run dev` shows the change
+  "field-wide-then-narrow": [
+    hello, mode("field"), kernel, party([cloud, barret, tifa]), vars(), ...scene(1, 150), at(1, [10, -80, 0]), none,
+    { wait: 1500 },
+    party([cloud, barret, tifa], { place: "Narrow Pass" }),
+    { ...at(2, [40, -85, 0]), id: 151 },
+    ...scene(2, 151, Buffer.concat(slim.map(([, b]) => b)), slim.map(([n, b]) => [n, b.length])),
+  ], // prettier-ignore
+  "field-standing-at-the-bottom": [
+    hello, mode("field"), kernel, party([cloud, barret, tifa], { moment: 300 }), vars(), ...scene(1, 150), at(1, [30, -170, 0]), none,
+  ], // prettier-ignore
   "field-chest-open-closing-soon": [
     hello,
     mode("field"),

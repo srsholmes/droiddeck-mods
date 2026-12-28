@@ -52,8 +52,8 @@ function valley(x: number, y: number): [number, number, number] {
   return [0.35 + 0.6 * t + sun * 0.4, 0.16 + 0.34 * t + sun * 0.4, 0.42 - 0.1 * t + sun * 0.1];
 }
 
-function paintingSections(): { palette: number[]; painting: number[] } {
-  const cols = WIDTH / 16;
+function paintingSections(width: number): { palette: number[]; painting: number[] } {
+  const cols = width / 16;
   const rows = HEIGHT / 16;
   const palette = new Map<number, number>();
   const tiles = new Map<string, number>();
@@ -64,7 +64,7 @@ function paintingSections(): { palette: number[]; painting: number[] } {
       const px: number[] = [];
       for (let y = 0; y < 16; y++)
         for (let x = 0; x < 16; x++) {
-          const [r, g, b] = valley(tx * 16 + x, ty * 16 + y);
+          const [r, g, b] = valley((WIDTH - width) / 2 + tx * 16 + x, ty * 16 + y);
           // 16 steps a colour, so one palette is enough
           let c = colour(Math.round(r * 9) / 9, Math.round(g * 9) / 9, Math.round(b * 7) / 7);
           if (!palette.has(c) && palette.size >= 255) c = [...palette.keys()].reduce((p, q) => (distance(q, c) < distance(p, c) ? q : p));
@@ -91,10 +91,10 @@ function paintingSections(): { palette: number[]; painting: number[] } {
     .text("PALETTE")
     .text("", 24)
     .text("BACK")
-    .u16(WIDTH, HEIGHT, cols * rows, 1)
+    .u16(width, HEIGHT, cols * rows, 1)
     .u16(0, 0);
   where.forEach((n, i) => {
-    w.pair((i % cols) * 16 - WIDTH / 2, Math.floor(i / cols) * 16 - HEIGHT / 2);
+    w.pair((i % cols) * 16 - width / 2, Math.floor(i / cols) * 16 - HEIGHT / 2);
     w.u32(0)
       .u16((n & 15) * 16, ((n & 255) >> 4) * 16, 0, 0, 16, 16, 0, 0)
       .u8(0, 0, 0, 0)
@@ -181,9 +181,9 @@ function doors(): number[] {
   return w.bytes;
 }
 
-/** Section number to bytes, for the six sections the game side sends. */
-export function madeUpField(): Map<number, Uint8Array> {
-  const { palette, painting } = paintingSections();
+/** Section number to bytes, for the six sections the game side sends. `width`: of the painting, a multiple of 32; it keeps the middle. */
+export function madeUpField(width = WIDTH): Map<number, Uint8Array> {
+  const { palette, painting } = paintingSections(width);
   const s: [number, number[]][] = [
     [0, scripts()],
     [1, camera()],

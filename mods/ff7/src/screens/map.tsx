@@ -13,6 +13,10 @@ import { useSize } from "../state/size.ts";
 const RANK: Record<Marker["kind"], number> = { take: 0, save: 1, door: 2 };
 const COLOUR: Record<Marker["kind"], string> = { take: "#ffe352", save: "#84ecf0", door: "#ffffff" };
 
+/** The window at the bottom: its size with one line, until it is measured, and the space around it. */
+const FOOT = { width: 200, height: 44 };
+const FOOT_GAP = 10;
+
 interface Props {
   place?: string;
   moment: number;
@@ -27,6 +31,9 @@ interface Props {
 export function MapScreen({ place, moment, leader, field, scene, vars, names, places }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const panel = useSize(ref);
+  const footRef = useRef<HTMLDivElement>(null);
+  /** The room above the window at the bottom, so it never covers you or an exit. */
+  const room = panel.height - useSize(footRef, FOOT).height - 2 * FOOT_GAP;
   const [closing, setClosing] = useState(false);
   const here = scene && field && field.rev === scene.rev ? scene : undefined;
   const painting = here && typeof here.painting !== "string" ? here.painting : undefined;
@@ -37,7 +44,7 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
   const you = here?.project && field?.you ? here.project(field.you) : undefined;
   const plan = useMemo(() => floorPlan(here), [here]);
   const size = painting ?? plan ?? { width: 538, height: 405 };
-  const view = viewOf(panel, size, you, panel.width - RAIL_WIDTH);
+  const view = viewOf({ width: panel.width, height: room }, size, you, panel.width - RAIL_WIDTH);
   const on = (p: { x: number; y: number }) => ({ x: view.x + p.x * view.scale, y: view.y + p.y * view.scale });
 
   const title = place ?? "Somewhere new";
@@ -46,16 +53,18 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
   const pin = you && on(you);
   const spots = markers
     .map((m) => ({ ...on(m), text: m.text, rank: RANK[m.kind], kind: m.kind }))
-    .filter((s) => s.x > 6 && s.x < panel.width - RAIL_WIDTH + 30 && s.y > 6 && s.y < panel.height - 6);
-  const placed = placeLabels(spots, { x: 6, y: 6, width: panel.width - RAIL_WIDTH - 6, height: panel.height - 12 }, [
+    .filter((s) => s.x > 6 && s.x < panel.width - RAIL_WIDTH + 30 && s.y > 6 && s.y < room + 6);
+  const placed = placeLabels(spots, { x: 6, y: 6, width: panel.width - RAIL_WIDTH - 6, height: room }, [
     { x: 0, y: 0, width: Math.min(titleWidth, titleRoom) + 24, height: 54 * Math.ceil(titleWidth / titleRoom) },
-    { x: 0, y: panel.height - 72, width: panel.width - RAIL_WIDTH, height: 72 },
     ...(pin ? [{ x: pin.x - 29, y: pin.y - 64, width: 58, height: 68 }] : []),
   ]) as (Placed & { kind: Marker["kind"] })[];
-  /** Everything that belongs to the scene slides together when the view follows you. A new scene or panel size starts afresh. */
-  const scrolling = (children: ReactNode) => (
+  /**
+   * Everything that belongs to the scene slides together when the view follows you. A new scene or panel size starts afresh.
+   * The key needs the layer: with one key for both, React never takes the old painting away.
+   */
+  const scrolling = (layer: "painting" | "markers", children: ReactNode) => (
     <div
-      key={`${here?.rev} ${panel.width} ${panel.height}`}
+      key={`${layer} ${here?.rev} ${panel.width} ${panel.height}`}
       className="absolute left-0 top-0 transition-transform duration-500 ease-linear"
       style={{ transform: `translate(${view.x}px, ${view.y}px)` }}
     >
@@ -72,6 +81,7 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
         <PaintingCanvas key={`blur ${here!.rev}`} painting={painting} className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
       )}
       {scrolling(
+        "painting",
         <>
           {painting && (
             <PaintingCanvas
@@ -94,6 +104,7 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent via-30% to-black/70" />
       {scrolling(
+        "markers",
         <>
           <svg className="absolute left-0 top-0 h-px w-px overflow-visible" aria-hidden>
             <g transform={`translate(${-view.x} ${-view.y})`}>
@@ -135,7 +146,7 @@ export function MapScreen({ place, moment, leader, field, scene, vars, names, pl
       <h1 className="absolute left-4 top-3 text-4xl font-bold leading-none" style={{ maxWidth: titleRoom }}>
         {title}
       </h1>
-      <div className="absolute bottom-3 left-3 flex justify-center" style={{ right: RAIL_WIDTH }}>
+      <div ref={footRef} className="absolute left-3 flex justify-center" style={{ right: RAIL_WIDTH, bottom: FOOT_GAP }}>
         <button
           type="button"
           disabled={!stretch}

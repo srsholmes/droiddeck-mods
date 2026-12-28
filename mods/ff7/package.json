@@ -16,6 +16,7 @@
   },
   "devDependencies": {
     "@mods/cli": "workspace:*",
-    "@types/react": "^19.0.0"
+    "@types/react": "^19.0.0",
+    "happy-dom": "20"
   }
 }

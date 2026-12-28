@@ -1,2 +1,2 @@
-{"t":"hello","v":1,"session":"made-up","seq":1,"helper":"0.1.1","supported":true,"exe":"ff7_en.exe","entry":"0040b6e0","checks":10,"checksOf":10}
+{"t":"hello","v":1,"session":"made-up","seq":1,"helper":"0.1.2","supported":true,"exe":"ff7_en.exe","entry":"0040b6e0","checks":10,"checksOf":10}
 {"t":"mode","v":1,"session":"made-up","seq":2,"mode":"title","inGame":false}

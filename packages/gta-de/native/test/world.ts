@@ -261,6 +261,11 @@ export class World {
     count.writeInt32LE(Math.max(count.readInt32LE(0), i + 1), 0);
     return this;
   }
+  /** Makes a part of the memory unreadable. */
+  lose(field: string): this {
+    this.parts.delete(BASE + this.t.place[field]!.at);
+    return this;
+  }
   /** For the fake platform: address, size, bytes, one after the other. */
   file(): Buffer {
     return Buffer.concat(
@@ -332,6 +337,8 @@ export function build(t: Table): string {
       "-Wall",
       "-Werror",
       "-Wno-format-truncation",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all",
       "-DSETTLE_MS=100u",
       "-DSLOW_WINDOW_MS=1000u",
       `-I${native}`,
@@ -352,7 +359,7 @@ export type Running = Awaited<ReturnType<typeof startGame>>;
 export async function startGame(
   t: Table,
   onTestFinished: (fn: () => void) => void,
-  { slowMs = 0, exe = program(t), files = {} as Record<string, Buffer> } = {},
+  { slowMs = 0, exe = program(t), files = {} as Record<string, Buffer>, again = false } = {},
 ) {
   const helper = build(t);
   const work = mkdtempSync(join(tmpdir(), "gtade-game-"));
@@ -380,7 +387,7 @@ export async function startGame(
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   const { port } = server.address() as { port: number };
   const child = spawn(helper, [memory, join(work, "game"), join(work, "own"), String(port)], {
-    env: { DROIDDECK_COMPANION_TOKEN: "secret", GTADE_SLOW_MS: String(slowMs) },
+    env: { DROIDDECK_COMPANION_TOKEN: "secret", GTADE_SLOW_MS: String(slowMs), ...(again && { GTADE_AGAIN: "1" }) },
     stdio: ["ignore", "ignore", "pipe"],
   });
   child.stderr.on("data", (d) => (log += d));

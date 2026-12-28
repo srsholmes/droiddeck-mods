@@ -128,3 +128,44 @@ test.concurrent("takes files out of the pak, and says why when it can't", async 
   const none = await startGame(table, onTestFinished);
   await until(() => expect(none.newest("files")).toMatchObject({ map: "failed", art: "failed", artWhy: "the game's pak is not there" }));
 });
+
+test.concurrent("a helper that starts again leaves the unpacking out and still reads the game", async ({ expect, onTestFinished }) => {
+  const g = await startGame(table, onTestFinished, { again: true, files: { "Gameface/Content/Common/Fonts/Test.ufont": Buffer.from("OTTO") } });
+  g.run(world());
+  await until(() => expect(g.newest("player")).toBeDefined());
+  expect(g.newest("files")).toMatchObject({ map: "failed", art: "failed", artWhy: expect.stringContaining("start the game again") });
+});
+
+test.concurrent("the log says why no player is found", async ({ expect, onTestFinished }) => {
+  const g = await startGame(table, onTestFinished);
+  g.run(world().nobody());
+  await until(() => expect(g.log()).toContain("player: none yet"));
+  g.run(world().player({ at: [NaN, 0, 0] }));
+  await until(() => expect(g.log()).toContain("player: has no sane place"));
+});
+
+test.concurrent(
+  "markers that can't be read any more are taken back",
+  async ({ expect, onTestFinished }) => {
+    const g = await startGame(table, onTestFinished);
+    g.run(world().blip(0, { at: [10, 20, 0] }));
+    await until(() => expect(g.newest("blips").list).toHaveLength(1));
+    g.run(world().lose("F_RADAR"));
+    await until(() => expect(g.newest("blips").list).toEqual([]));
+    expect(g.newest("stage").at).toBe("playing");
+  },
+  15000,
+);
+
+test.concurrent("damaged files in the pak end in a reason, not in a crash", async ({ expect, onTestFinished }) => {
+  const short = Buffer.alloc(200, 0xff);
+  short.writeUInt32LE(0x9e2a83c1, 0);
+  short.writeUInt32LE(63, 20);
+  const files: Record<string, Buffer> = {};
+  for (const n of ["Radar/BP_Radar", "Radar/MI_A", "Radar/SM_A", "UI/T_Gone_BC"])
+    ((files[`Gameface/Content/${n}.uasset`] = short), (files[`Gameface/Content/${n}.uexp`] = Buffer.alloc(400, 1)));
+  const g = await startGame(table, onTestFinished, { files });
+  g.run(world());
+  await until(() => expect(g.newest("player")).toBeDefined());
+  expect(g.newest("files")).toMatchObject({ map: "failed", art: "failed" });
+});

@@ -3,11 +3,18 @@
 import { join } from "node:path";
 import { left } from "@mods/gta-de";
 import { build, program, readTable, startGame, until, World } from "@mods/gta-de/testing";
+import { checkBuilt, checkPort } from "@mods/cli/testing";
 import { test } from "vitest";
 import { pickTarget } from "./logic/blips.ts";
 import { held } from "./logic/status.ts";
 
 const table = readTable(join(import.meta.dirname, "../game-src/game.c"));
+const mod = join(import.meta.dirname, "..");
+
+test("the shipped helper was built from this source: run game-src/build.sh after changing it", () =>
+  checkBuilt(mod, { folders: ["game-src"], shared: ["game-link/native", "packages/gta-de/native"], only: /^(?!.*\/test\/).*\.[ch]$/ }));
+test("the port is the same on both sides", () => checkPort(mod, { file: "game-src/game.c", pattern: /\.port = (\d+)/ }));
+
 build(table); // here, so that no test's time limit includes the compiler
 
 test.concurrent("everything the page shows comes through", async ({ expect, onTestFinished }) => {

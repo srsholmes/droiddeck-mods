@@ -4,7 +4,7 @@
   "name": "Chrono Trigger",
   "version": "0.1.4",
   "author": "Simon Holmes",
-  "description": "In a fight: the monster, what hurts it and who can do that now. Elsewhere: chests left, places about to close, and your next techs.",
+  "description": "The monsters and your party in a fight, where and when you are, and the techs you know. Hints, off by default, add weaknesses, the best tech, chests left, places about to close, and your next techs.",
   "games": [{ "steam": 613830 }],
   "page": "page/index.html",
   "link": { "listen": "tcp://127.0.0.1:27466", "framing": "lines", "token": true },

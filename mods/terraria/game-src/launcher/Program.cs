@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 
 [assembly: AssemblyTitle("DroidDeck companion for Terraria")]
-[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.1.2.0")]
 
 namespace TerrariaCompanion;
 
@@ -14,7 +14,7 @@ namespace TerrariaCompanion;
 /// </summary>
 static class Program
 {
-    public const string Version = "0.1.1";
+    public const string Version = "0.1.2";
     const string Game = "Terraria";
 
     [STAThread]

@@ -1,4 +1,3 @@
-using CompanionKit;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -65,7 +64,7 @@ static class Watcher
             (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN")) ? "MISSING: was the game started from DroidDeck?" : "found"));
         foreach (var name in Topics.Skip(2)) parts[name] = new Part(name, Failed);
         map = new MapWriter(Path.Combine(folder, "DroidDeckTerraria", "map"));
-        link = new CompanionLink(Port, ProtocolVersion, Topics);
+        link = new CompanionLink(Port, ProtocolVersion, log.Line, Topics);
         link.Publish("hello", new Hello { mod = Program.Version, game = Reader.GameVersion(), files = Directory.Exists(Path.Combine(folder, "Content", "Images")) ? true : null });
         new Thread(Work) { IsBackground = true, Name = "Companion work", Priority = ThreadPriority.BelowNormal }.Start();
         Listen();

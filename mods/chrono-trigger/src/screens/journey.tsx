@@ -22,7 +22,8 @@ export function JourneyScreen({
 }) {
   const { ahead } = useSettings();
   const room = atPlace(loaded);
-  const [asked, ask] = useState(false);
+  /* the step that was asked for: the one after it is folded again */
+  const [asked, ask] = useState<number>();
   const { story = 0, flags = "" } = save ?? {};
   const now = tables && save && room !== undefined ? here(tables, room, flags) : undefined;
   const all = tables && save ? places(tables, flags) : undefined;
@@ -77,13 +78,13 @@ export function JourneyScreen({
           </Window>
         )}
         {to &&
-          (asked || ahead ? (
-            <button type="button" onClick={() => ask(false)} className="window shrink-0 px-2 pb-0.5 text-left">
+          (asked === to.from || ahead ? (
+            <button type="button" onClick={() => ask(undefined)} className="window shrink-0 px-2 pb-0.5 text-left">
               <span className="soft block text-[17px] leading-[20px]">Next, {to.era}</span>
               {to.text}
             </button>
           ) : (
-            <button type="button" onClick={() => ask(true)} className="window flex min-h-[50px] shrink-0 items-center justify-between px-2">
+            <button type="button" onClick={() => ask(to.from)} className="window flex min-h-[50px] shrink-0 items-center justify-between px-2">
               <span className="text-[23px]">Where to next?</span>
               <span className="text-accent">Tap to see</span>
             </button>

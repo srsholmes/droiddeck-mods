@@ -56,7 +56,9 @@ test("a place that closes is not named before you have been there", () => {
 test("the story goes on in order and always has a next step", () => {
   expect(NEXT.map((n) => n.from)).toEqual([...NEXT.map((n) => n.from)].sort((a, b) => a - b));
   for (let story = 0; story < 256; story++) expect(next(story).text).toBeTruthy();
-  expect(next(0x5e)).toEqual({ era: "600 A.D.", text: "Climb the Denadoro Mountains." });
+  expect(next(0x5e)).toEqual({ from: 0x5d, era: "600 A.D.", text: "Climb the Denadoro Mountains." });
+  // asking for one step is not asking for the one after it, while the counter may move within a step
+  expect([next(0x5d).from === next(0x62).from, next(0x62).from === next(0x63).from]).toEqual([true, false]);
 });
 test("nothing of the side stories is told before every era is open", () => {
   expect(sideStories(OPEN_WORLD - 1, flags([]))).toEqual([]);

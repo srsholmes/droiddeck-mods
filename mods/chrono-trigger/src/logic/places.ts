@@ -72,9 +72,10 @@ export function closing(all: readonly Place[] | undefined, story: number, now?: 
   return been ? { name: p.name, left: p.left } : {};
 }
 
-export function next(story: number): { era: string; text: string } {
+/** `from` tells one step from another. */
+export function next(story: number): { from: number; era: string; text: string } {
   const n = NEXT.filter((x) => x.from <= story).at(-1)!;
-  return { era: ERAS[n.era], text: n.text };
+  return { from: n.from, era: ERAS[n.era], text: n.text };
 }
 
 export const sideStories = (story: number, flags: string) =>

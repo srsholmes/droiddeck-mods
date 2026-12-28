@@ -4,6 +4,12 @@ The second screen answers the four questions you keep opening menus for: what do
 
 **Status: 0.1.0 ran on the Thor on 28 December 2026, on the first day of a new world, at the same 60 fps as without it; 0.1.2 has not yet.** Night, later seasons, the crock pot, spoiled food and long worlds are not tested yet. What to check: [docs/device-test.md](docs/device-test.md).
 
+## Screenshots
+
+<img src="docs/screenshots/now.jpg" alt="Health, hunger and sanity, the clock and the season" width="400">
+<img src="docs/screenshots/dark.jpg" alt="A warning before dark: no light, and what a torch still needs" width="400">
+<img src="docs/screenshots/food.jpg" alt="Food in the order it rots, and the best dish" width="400">
+
 ## What it shows
 
 - **Now**: health, hunger and sanity, the clock, day, moon, warmth and season, and on top the one thing to deal with next. Before dark: do you carry a light, or what does a torch still need.
@@ -21,8 +27,18 @@ Read only: no item, world or save is changed. For the base game (Steam 219740). 
 ## Install
 
 1. Back up your saves: [docs/device-test.md](docs/device-test.md), step 1.
-2. Add `dont-starve-<version>.ddcompanion` in DroidDeck and turn it on for Don't Starve.
-3. Start the game from DroidDeck. It warns that a mod is switched on: that is this companion, choose **I understand**.
+2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
+
+   ```sh
+   curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- dont-starve
+   ```
+
+   No terminal? Download [dont-starve.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/dont-starve.ddcompanion) on the handheld.
+
+3. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Don't Starve.
+4. Start the game from DroidDeck. It warns that a mod is switched on: that is this companion, choose **I understand**.
+
+To update, do steps 2 and 3 again.
 
 ## Undo
 

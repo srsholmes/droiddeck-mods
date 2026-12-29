@@ -1,9 +1,13 @@
-import { Component, createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
+import { Component, createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import type { CommandArgs, CommandName, Protocol, TopicData, TopicName } from "./protocol.ts";
 import { createStore, type CompanionStore, type LinkState } from "./store.ts";
 
+export { createPlaces, type Choices, type Place, type Places } from "./places.ts";
 export { createSettings } from "./settings.ts";
+
+/** How often `useTellGame` repeats itself. The game side forgets a choice that it has not heard for three times as long. */
+export const TELL_MS = 5000;
 
 /** One page has one store, so shared parts can reach it without knowing the mod's protocol. */
 const Context = createContext<CompanionStore<any> | null>(null);
@@ -43,6 +47,24 @@ export function createCompanion<P extends Protocol>(protocol: P) {
     },
     useCommand(): <K extends CommandName<P>>(name: K, args: CommandArgs<P, K>) => boolean {
       return useStore().send;
+    },
+    /**
+     * Keeps the game side told of a choice that lives on the page, such as what to hide: at once, after every change,
+     * for every new game or link, and again every TELL_MS. So the game side can undo it when the page is gone.
+     */
+    useTellGame<K extends CommandName<P>>(name: K, args: CommandArgs<P, K>): void {
+      const store = useStore();
+      const link = useSyncExternalStore(store.subscribe, () => store.getSnapshot().link);
+      const session = useSyncExternalStore(store.subscribe, () => store.getSnapshot().session);
+      const text = JSON.stringify(args);
+      const linked = link === "connected" || link === "stale";
+      useEffect(() => {
+        if (!linked) return;
+        const tell = () => void store.send(name, JSON.parse(text) as CommandArgs<P, K>);
+        tell();
+        const timer = setInterval(tell, TELL_MS);
+        return () => clearInterval(timer);
+      }, [store, name, text, linked, session]);
     },
     /** URL of a file in the game's folder; needs the "game-files:read" permission. */
     useGameFile(path: string): string {

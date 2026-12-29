@@ -60,19 +60,20 @@ Merging releases. On every push to `main`, after the checks, CI packs every mod 
 
 Inside `mods/<id>/`:
 
-| File                         | Holds                                                                                                                               |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `src/protocol.ts`            | every message, its fields and their meaning. The only definition: types, checks and the game-side mod follow it                     |
-| `src/companion.ts`           | the typed hooks. Leave it alone                                                                                                     |
-| `src/app.tsx`                | which screen shows when. No drawing                                                                                                 |
-| `src/main.css`               | the game's colours and fonts as CSS variables; everything else is Tailwind classes                                                  |
-| `src/screens/<name>.tsx`     | one screen per file                                                                                                                 |
-| `src/logic/*.ts`             | rules and recommendations as pure functions, each with a `.test.ts`. No React                                                       |
-| `src/data/*`                 | static facts and written guidance, each with its source                                                                             |
-| `fixtures/<situation>.jsonl` | messages for one situation: `boss-low-health`, `shop`, `between-runs`. `{"wait": 500}` pauses, `{"tap": "Map"}` presses that button |
-| `game/`                      | files copied into the game's folder                                                                                                 |
-| `game-src/`                  | source of the game-side mod, with its build script                                                                                  |
-| `game-files/`                | your own copy of the game's files for the preview. Git-ignored, never commit or ship it                                             |
+| File                         | Holds                                                                                                                                         |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/protocol.ts`            | every message, its fields and their meaning. The only definition: types, checks and the game-side mod follow it                               |
+| `src/companion.ts`           | the typed hooks. Leave it alone                                                                                                               |
+| `src/app.tsx`                | which screen shows when. No drawing                                                                                                           |
+| `src/main.css`               | the game's colours and fonts as CSS variables; everything else is Tailwind classes                                                            |
+| `src/screens/<name>.tsx`     | one screen per file                                                                                                                           |
+| `src/logic/*.ts`             | rules and recommendations as pure functions, each with a `.test.ts`. No React                                                                 |
+| `src/data/*`                 | static facts and written guidance, each with its source                                                                                       |
+| `fixtures/<situation>.jsonl` | messages for one situation: `boss-low-health`, `shop`, `between-runs`. `{"wait": 500}` pauses, `{"tap": "Map"}` presses that button           |
+| `fixtures/variants.json`     | the same situations after the player chose something: `{"no-health": {"store": {"my-game.places": {"health": "top"}}, "fixtures": ["boss"]}}` |
+| `game/`                      | files copied into the game's folder                                                                                                           |
+| `game-src/`                  | source of the game-side mod, with its build script                                                                                            |
+| `game-files/`                | your own copy of the game's files for the preview. Git-ignored, never commit or ship it                                                       |
 
 ## Adding something to a screen
 
@@ -87,15 +88,15 @@ Inside `mods/<id>/`:
 
 Look here before writing it again. Each has comments and tests that show its use.
 
-| From                | Take                                                                                                                                                 |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@mods/kit`         | `defineProtocol`, `v`, `readStored` and `writeStored` (never throw, `was` moves a renamed key)                                                       |
-| `@mods/kit/react`   | `createCompanion`, `createSettings` (the player's choices, no provider), `useOtherVersion`                                                           |
-| `@mods/ui`          | `LinkGate`, or `useLinkWords`, `useSilence`, `SilenceNote` and `UNSUPPORTED` for a look of your own; `Notice`, `Tabs`, `Meter`; `useSize`, `useDrag` |
-| `@mods/art`         | `unpack` for whole or partial BC1, BC2, BC3 and BC7 pictures, `bc1` to `bc7` for one block, `lz4`, `lz4Into`, `rgbaToUrl`, `createShelf`             |
-| `@mods/art/react`   | `usePiece`: a picture of a shelf, asked for by showing it                                                                                            |
-| `@mods/cli/testing` | `checkBuilt`, `checkVersion`, `checkPort` for a shipped binary; `startHelper`, `until`, `replaceFile` for a game side that is a program of its own   |
-| `game-link/`        | the game side's end of the link                                                                                                                      |
+| From                | Take                                                                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@mods/kit`         | `defineProtocol`, `v`, `readStored` and `writeStored` (never throw, `was` moves a renamed key)                                                                      |
+| `@mods/kit/react`   | `createCompanion`, `createSettings` (the player's choices, no provider), `createPlaces` and `useTellGame` (what shows on top, here or on both), `useOtherVersion`   |
+| `@mods/ui`          | `LinkGate`, or `useLinkWords`, `useSilence`, `SilenceNote` and `UNSUPPORTED` for a look of your own; `Notice`, `Tabs`, `Meter`, `PlacePicker`; `useSize`, `useDrag` |
+| `@mods/art`         | `unpack` for whole or partial BC1, BC2, BC3 and BC7 pictures, `bc1` to `bc7` for one block, `lz4`, `lz4Into`, `rgbaToUrl`, `createShelf`                            |
+| `@mods/art/react`   | `usePiece`: a picture of a shelf, asked for by showing it                                                                                                           |
+| `@mods/cli/testing` | `checkBuilt`, `checkVersion`, `checkPort` for a shipped binary; `startHelper`, `until`, `replaceFile` for a game side that is a program of its own                  |
+| `game-link/`        | the game side's end of the link                                                                                                                                     |
 
 Share behaviour, not looks: each game draws its own tabs, maps and waiting screen. Containers of one game's files, map cameras and advice stay in the mod.
 
@@ -172,6 +173,8 @@ Share behaviour, not looks: each game draws its own tabs, maps and waiting scree
 - C# games: compile `game-link/csharp/*.cs`. `CompanionLink` does the token, replay, change detection and heartbeat, `Part` turns off what keeps failing, `ModLog` is the log. Unity 4 and 5 (.NET 2.0/3.5): `game-link/csharp35`.
 - Games that can't be modded from inside: a helper in C on `game-link/native`, which starts the game, reads it from outside within a budget, and sends. See its README.
 - A change in `game-link/` means rebuilding every mod that uses it and trying them on the Thor again.
+- Hiding a part of the game's own screen is the player's choice and starts as "both". The page repeats the choice every 5 seconds; the game side shows everything again when it has heard nothing for 15 seconds, when the link drops and when the companion stops. Never save it into the game's settings.
+- Every page works with each part on and off: `fixtures/variants.json` has each part on top alone and all of them, and the parts that stay fill the space.
 - Pin mod loaders in `install.downloads` with their sha256; do not copy them into the repo.
 
 **On the page**

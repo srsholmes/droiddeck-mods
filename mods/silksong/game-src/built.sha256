@@ -13,6 +13,6 @@ f87221bb02b6caba1a130ee34894c278fbc6c4d53e61ba30948c9cf693ced511  mods/silksong/
 cbc8316b2bbd309b1d0f4ca11b34a695f1a96a424d306b7866b004962cfd6661  mods/silksong/game-src/plugin/Fields.cs
 cc33bbc46b8a472006fc4992fc0eb85c848d35a0e7d246e5b89bd14f9ddd63e2  mods/silksong/game-src/plugin/GameReader.cs
 d93aa9407923c8c9ecbc42c087fe3bdec5229d9075f0b67b138350993853c227  mods/silksong/game-src/plugin/Hud.cs
-d21c0c90d1192983335a56a06b663c9dbd19c980d2b410854e00f9c329aaa9fe  mods/silksong/game-src/plugin/MapReader.cs
+9fa2c2ab3a7bcd98bbd3939eaa61c66f561a57e7d8b6e84ed12582b16b96ca65  mods/silksong/game-src/plugin/MapReader.cs
 81fd6f65c5d859765a581c10a59d46f0e43c5a783734459c3c295917d1b94dc7  mods/silksong/game-src/plugin/Plugin.cs
-12a2f1c712b862303021bbc064b510d8ea5feef7aa50c51c947895141c2ccd54  mods/silksong/game-src/../game/BepInEx/plugins/DroidDeckSilksong/DroidDeckSilksong.dll
+918d4ea70f4c502b9fbd2cafcdd863e7e713fd6bf4771063fb48fd0a64bac8f5  mods/silksong/game-src/../game/BepInEx/plugins/DroidDeckSilksong/DroidDeckSilksong.dll

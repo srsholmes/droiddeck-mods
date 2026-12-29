@@ -66,7 +66,11 @@ static class MapReader
     {
         var type = from.GetType();
         if (!fields.TryGetValue((type, name), out var field))
-            fields[(type, name)] = field = type.GetField(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance) ?? throw new MissingFieldException(type.Name, name);
+        {
+            // A private field is only found on the class that has it, not on one derived from it.
+            for (var at = type; at != null && field == null; at = at.BaseType) field = at.GetField(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly);
+            fields[(type, name)] = field ?? throw new MissingFieldException(type.Name, name);
+        }
         return (T)field.GetValue(from);
     }
 

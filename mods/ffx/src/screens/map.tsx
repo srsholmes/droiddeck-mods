@@ -393,7 +393,7 @@ function You({ p, turn, who }: { p: Point; turn: number | undefined; who: number
   );
 }
 
-/** What there is to find here. It never says that is all: about 115 of the game's treasures can't be tracked. */
+/** What there is to find here. It never says that is all: about 65 of the game's treasures can't be tracked. */
 function finds(treasures: Treasure[], party: Party | undefined, room: number, ahead: boolean, story: number): ReactNode[] {
   const primers = party ? primersHere(party.primers, room) : [];
   const next = party && ahead ? nextPrimer(party.primers, room, story) : undefined;

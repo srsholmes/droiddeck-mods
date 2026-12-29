@@ -24,7 +24,7 @@ The fight is shown with **Hints** on.
 **Hints** are off until you turn them on, in Settings or by tapping "Hints are off". The choice is remembered. They add:
 
 - **Battle:** the target's health and weaknesses straight away, or still only after Scan if you prefer, and who can cast the right spell and when.
-- **Map:** a dotted way to the goal, the treasures not taken yet, and Al Bhed Primers in the area. About 115 of the game's treasures can't be tracked. A second setting also names the next Primer elsewhere, which can be later in the story.
+- **Map:** a dotted way to the goal, the treasures not taken yet, and Al Bhed Primers in the area. About 65 of the game's treasures can't be tracked: most are rewards, such as Belgemine's and the Monster Arena's, and four appear by themselves in the temples. Where a chest can hold one of several things, as in the Omega Ruins, the map says only that it is there. There, opening one chest ticks all of its group, as the game itself does. A second setting also names the next Primer elsewhere, which can be later in the story.
 
 Final Fantasy X-2 is left alone.
 

@@ -6,6 +6,24 @@ const at = (address: number) => BASE + address - 0x00400000;
 const SAVE = 0x0112ca90;
 export const GAME = { stamp: 0x6aa2219c, size: 0x0237d000 };
 
+const gives = (id: number) => [0xae, id, 0xd8, 0x15b];
+/** The ways a chest of the game remembers in variable 0 that it was opened: steps as pairs of code and number. */
+const CHEST: Record<string, { mark: number; loads: (number | null)[]; opens: (number | null)[] }> = {
+  "at once": { mark: 0x10, loads: [], opens: [...gives(42), 0x9f, 0, 0xae, 0x10, 0x03, null, 0xa0, 0] },
+  "a whole byte": { mark: 1, loads: [0x9f, 0, 0xae, 1, 0x06, null], opens: [...gives(42), 0xae, 1, 0xa0, 0] },
+  "a byte before": { mark: 1, loads: [], opens: [0xae, 1, 0xa0, 0, 0xae, 1, ...gives(42)] },
+  "one of two": {
+    mark: 0x10,
+    loads: [0x9f, 0, 0xae, 0x10, 0x05, null],
+    opens: [...gives(42), ...gives(43), ...Array.from({ length: 100 }, (_, i) => (i % 2 ? 0 : 0xae)), 0x9f, 0, 0xae, 0x10, 0x03, null, 0xa0, 0],
+  },
+  "a mark nobody looks at": {
+    mark: 0x10,
+    loads: [],
+    opens: [...gives(42), ...Array.from({ length: 100 }, (_, i) => (i % 2 ? 0 : 0xae)), 0x9f, 0, 0xae, 0x10, 0x03, null, 0xa0, 0],
+  },
+};
+
 export interface Actor {
   slot: number;
   name?: string;
@@ -137,7 +155,7 @@ export class Memory {
   }
 
   /** One square of path, you, a goal, and a chest whose script sets bit 0x10 of byte 5. leader: the model you walk as, 1 Tidus. */
-  map(opened: boolean, leader = 1) {
+  map(opened: boolean, leader = 1, marks: string = "at once") {
     const sys = this.region(0x23000000, 8);
     sys.writeUInt32LE(0x23001000, 4);
     this.region(0x23001000, 0x74).writeUInt32LE(0x23002000, 0);
@@ -153,14 +171,17 @@ export class Memory {
     [0, 1, 2, 0, 2, 3].forEach((v, i) => mesh.writeUInt16LE(v, 0x30 + Math.floor(i / 3) * 0x14 + 0xc + 2 * (i % 3)));
     [-100, 0, -100, 100, 0, -100, 100, 0, 100, -100, 0, 100].forEach((v, i) => mesh.writeInt16LE(v, points + 2 * i));
 
+    const chest = CHEST[marks]!;
     const ev = this.region(0x24000000, 0x800);
     const code = 0x200;
     const script = [
       [0xae, leader, 0xd8, 1], // you
       [0xae, 0x5002, 0xd8, 1], // looks like a chest
-      [0xae, 42, 0xd8, 0x15b], // gives treasure 42
-      [0x9f, 0, 0xae, 0x10, 0x03, null, 0xa0, 0], // remembers it: variable 0 | 0x10
+      chest.loads,
+      chest.opens,
     ].flat();
+    const length = (steps: (number | null)[]) => steps.reduce<number>((n, o, i) => n + (i % 2 ? 0 : o! >= 0x80 ? 3 : 1), 0);
+    const opens = 12 + length(chest.loads);
     let end = code;
     for (let i = 0; i < script.length; i += 2) {
       ev.writeUInt8(script[i]!, end++);
@@ -176,9 +197,10 @@ export class Memory {
     ev.writeUInt16LE(1, 0x100 + 2);
     ev.writeUInt32LE(0x180, 0x100 + 20);
     ev.writeUInt32LE(5, 0x180);
-    ev.writeUInt16LE(1, worker + 8);
+    ev.writeUInt16LE(2, worker + 8);
     ev.writeUInt32LE(0x700, worker + 32); // far behind the code, as in the game's own files
-    ev.writeUInt32LE(6, 0x700); // the chest's code comes after yours
+    ev.writeUInt32LE(6, 0x700); // the chest's code comes after yours: as the area loads,
+    ev.writeUInt32LE(opens, 0x704); // and as you open it
     ev.writeUInt16LE(1, 0x100 + 8);
     ev.writeUInt32LE(0x708, 0x100 + 32);
     ev.writeUInt32LE(0x710, 0x10);
@@ -209,7 +231,7 @@ export class Memory {
     ctrl.writeUInt32LE(0x25000000, 0x1c);
     ctrl.writeUInt32LE(0x24000000, 0x48);
     this.game(0x0193bf80).writeUInt32LE(0x23000000);
-    if (opened) this.game(SAVE + 0x1ec + 5).writeUInt8(0x10);
+    if (opened) this.game(SAVE + 0x1ec + 5).writeUInt8(chest.mark);
   }
 
   file(): Buffer {

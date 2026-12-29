@@ -134,7 +134,7 @@ export const protocol = defineProtocol({
     }),
     /** 64 x 64 squares of 40 units, a bit each (lowest first), set when you have been near. */
     seen: v.object({ room: count, bits: v.pipe(v.string(), v.regex(/^[0-9a-f]{1024}$/)) }),
-    /** The area's treasures that can be tracked. About 115 in the game can't, so this is never "all of them". */
+    /** The area's treasures that can be tracked. About 65 in the game can't, most of them rewards, so this is never "all of them". */
     chests: v.object({
       room: count,
       list: v.array(
@@ -143,8 +143,8 @@ export const protocol = defineProtocol({
           kind: v.picklist(["chest", "person"]),
           x: v.number(),
           z: v.number(),
-          /** Rows of the game's treasure table, up to four at one place. */
-          holds: v.array(v.object({ id: count, got: v.boolean() })),
+          /** Rows of the game's treasure table, up to twelve at one place. oneOf: it can be something else than `id`; the save only says that it was taken. */
+          holds: v.array(v.object({ id: count, got: v.boolean(), oneOf: v.optional(v.literal(true)) })),
         }),
       ),
     }),

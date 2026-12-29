@@ -24,6 +24,7 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
 | `mods/dead-cells` | Dead Cells | run and gear, a map that fills in, timed doors | yes, 60 fps (0.1.3) |
+| `mods/ff6` | Final Fantasy VI | the room with its shut chests, enemy weaknesses, steals, what espers teach | 0.1.1 yes, 60 fps |
 | `mods/ff7` | FINAL FANTASY VII | the painted map with exits and things to take, fight advice | yes, 0.1.5 |
 | `mods/ff9` | Final Fantasy IX | steals, weaknesses and the best move, abilities still to learn | yes, 0.1.4 |
 | `mods/ffx` | Final Fantasy X | turn order, weaknesses and who can hit them, a map with the way to go and the chests | 0.1.1 to 0.1.3, the first areas |

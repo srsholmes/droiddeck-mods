@@ -4,7 +4,7 @@
 
 A score calculator on the bottom screen: select cards, and see what they will score with everything counted, before you play them.
 
-**Status: 0.1.0. It ran on the Thor on 29 December 2026** at 58 to 60 frames a second, with game version 1.0.1o. All nine hands played there scored what the page said, on small and big blinds and one boss (The Club), with jokers, bonus cards and a debuffed suit; the deck, the hand levels, continuing a run and turning the companion off worked too. On a Mac the calculator was compared with the game's own code: hundreds of hands with random jokers, decks, bosses, seals and editions were predicted, then played, and every one that could be known beforehand came true. Not tried on the Thor yet: a hand with luck in it, the DNA joker, and a long run.
+**Status: 0.1.0. It ran on the Thor on 29 December 2026** at 58 to 60 frames a second, with game version 1.0.1o. All nine hands played there scored what the page said, on small and big blinds and one boss (The Club), with jokers and bonus cards; the deck, the hand levels, continuing a run and turning the companion off worked too. On a Mac the calculator was compared with the game's own code: hundreds of hands with random jokers, decks, bosses, seals and editions were predicted, then played, and every one that could be known beforehand came true. Not tried on the Thor yet: a hand with luck in it, the DNA joker, and a long run.
 
 ## Screenshots
 

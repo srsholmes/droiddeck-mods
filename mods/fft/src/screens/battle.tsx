@@ -23,7 +23,7 @@ export function BattleScreen({ fight, rail }: { fight: Fight; rail: ReactNode })
           {(!unit || mine) && <Side title="Yours" units={yours} fight={fight} on={unit} onTap={tap} />}
           {unit && !mine && <Side title="Enemies" units={enemies} fight={fight} on={unit} onTap={tap} />}
           {unit ? (
-            <Sheet key={`${unit.slot}/${unit.who}`} unit={unit} onClose={() => setPick(undefined)} />
+            <Sheet key={`${unit.slot}/${unit.who}`} unit={unit} acting={unit.slot === fight.acting} onClose={() => setPick(undefined)} />
           ) : (
             <Side title="Enemies" units={enemies} fight={fight} on={undefined} onTap={tap} />
           )}
@@ -117,7 +117,7 @@ function TurnLine({ fight, onTap }: { fight: Fight; onTap: (u: Unit) => void }) 
   );
 }
 
-function Sheet({ unit, onClose }: { unit: Unit; onClose: () => void }) {
+function Sheet({ unit, acting, onClose }: { unit: Unit; acting: boolean; onClose: () => void }) {
   const names = useNames();
   const name = unitName(unit, names);
   const job = called({ who: 0xff, job: unit.job }, names);
@@ -129,7 +129,8 @@ function Sheet({ unit, onClose }: { unit: Unit; onClose: () => void }) {
   const numbers = [
     ["MP", `${unit.mp}/${unit.maxMp}`],
     ["Speed", unit.speed],
-    ["CT", Math.min(100, unit.ct)],
+    // The game takes the 100 off as the turn begins, but goes on showing it during the turn.
+    ["CT", acting ? 100 : Math.min(100, unit.ct)],
   ] as const;
   return (
     <section

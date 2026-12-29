@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the enhanced version on Steam (1004640).
 
-**Status: runs on the Thor, last tried on 2026-12-28 in the first story battle.** The start, portraits, turn order, health, conditions and jobs matched the game in the first story battle, at 60 frames a second. Random battles and long sessions are not tested yet.
+**Status: 0.1.3. It ran on the Thor on 29 December 2026**, in the first story battle: names, portraits, turn order, health and conditions match the game, at 60 frames a second. In that battle the game gives Ramza other levels and JP than your party has; **Party** shows your party's. Random battles and long sessions are not tested yet.
 
 ## Screenshots
 

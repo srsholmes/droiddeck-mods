@@ -330,6 +330,20 @@ def test_what_the_game_draws_by_other_ways(game):
     game.says("boons")
 
 
+def test_flashes_beside_what_is_hidden(game):
+    hit = "FLASHES = {} CreateAnimation({ Name = 'HealthBarLowPulseA' }) CreateAnimation({ Name = 'HitFx' }) MapState.MoneyUI.Floating = 6 MoneyGainPresentation(11, 6)"
+    flashes = lambda: game.value("table.concat(FLASHES, ' ')")
+    game(hit)
+    assert flashes() == "HealthBarLowPulseA HitFx +6"
+    game.says("health", "money")
+    game(hit)
+    assert flashes() == "HitFx" and game.value("MapState.MoneyUI.Floating") == 0, "only what lies over the hidden parts is left out"
+    assert game.value("CreateAnimation({ Name = 'HitFx' })") == "HitFx", "the game gets the answer it expects"
+    game.says()
+    game(hit)
+    assert flashes() == "HealthBarLowPulseA HitFx +6"
+
+
 def test_the_boon_list_keeps_its_icons(game):
     game.says("boons")
     game("ShowTraitUI({ Fraction = 1 }) ActiveScreens.TraitTrayScreen = {} ShowTraitUI({ ForceShow = true, Fraction = 1 })", 3)

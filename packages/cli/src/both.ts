@@ -2,7 +2,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { chromium } from "playwright-core";
 import { BOTH } from "./readme.ts";
-import { chromiumPath } from "./shots.ts";
+import { chromiumPath } from "./chromium.ts";
 
 /** The Thor's top screen is 1920 wide, its bottom one 1240: next to each other the lower picture is this much narrower. */
 const WIDTH = 1240;

@@ -24,6 +24,8 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
 | `mods/gta-sa` | Grand Theft Auto: San Andreas - The Definitive Edition | the whole map with your target, status and guns, what is left to collect | 0.1.0, 30 fps |
+| `mods/hades` | Hades | what each door and boon does for your build, the next boss | yes, 0.1.3 |
+| `mods/hades2` | Hades II | what each door and boon does for your build, the next boss | yes, 0.1.2 |
 <!-- prettier-ignore-end -->
 
 ## Working here

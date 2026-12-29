@@ -24,6 +24,32 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/hades": {
+      "name": "@mods/hades",
+      "dependencies": {
+        "@mods/hades-shared": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/hades2": {
+      "name": "@mods/hades2",
+      "dependencies": {
+        "@mods/hades-shared": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "packages/art": {
       "name": "@mods/art",
       "version": "0.1.0",
@@ -58,6 +84,19 @@
       },
       "devDependencies": {
         "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "packages/hades": {
+      "name": "@mods/hades-shared",
+      "version": "0.1.0",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
         "@types/react": "^19.0.0",
       },
     },
@@ -122,6 +161,12 @@
     "@mods/gta-de": ["@mods/gta-de@workspace:packages/gta-de"],
 
     "@mods/gta-sa": ["@mods/gta-sa@workspace:mods/gta-sa"],
+
+    "@mods/hades": ["@mods/hades@workspace:mods/hades"],
+
+    "@mods/hades-shared": ["@mods/hades-shared@workspace:packages/hades"],
+
+    "@mods/hades2": ["@mods/hades2@workspace:mods/hades2"],
 
     "@mods/kit": ["@mods/kit@workspace:packages/kit"],
 

@@ -1,0 +1,352 @@
+{
+  "game": "Grand Theft Auto III - The Definitive Edition",
+  "exe": "LibertyCity.exe",
+  "fileVersion": "1.0.113.21181",
+  "size": 86546920,
+  "sha256": "f004dc63a6ff6a1f8d8a5bba022865c6433bbc6345d68d06088e59ab37ee6041",
+  "how": "kind rip: address = match + end + int32 at (match + disp). kind image: address = exe base + int32 at (match + disp). kind layout: no address; the match proves the field offsets. Every pattern must match exactly once in executable sections. rva and code_rva are this build's values, for checking only.",
+  "rows": [
+    {
+      "name": "player_health",
+      "pattern": "4C 8D 35 ?? ?? ?? ?? 48 69 C0 78 01 00 00 4A 8B 04 30 F3 0F 2C 88 30 04 00 00",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x103B9E9",
+      "rva": "0x516E060"
+    },
+    {
+      "name": "player_armour",
+      "pattern": "48 8D 3D ?? ?? ?? ?? 66 0F 6E 05 ?? ?? ?? ?? 0F 5B C0 48 69 C8 78 01 00 00 48 8B 04 39 F3 0F 58 80 34 04 00 00",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x1043E84",
+      "rva": "0x516E060"
+    },
+    {
+      "name": "player_money",
+      "pattern": "4C 8D 0D ?? ?? ?? ?? 48 69 C8 78 01 00 00 42 8B 84 09 F8 00 00 00",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x1033E82",
+      "rva": "0x516E060"
+    },
+    {
+      "name": "player_wanted",
+      "pattern": "48 8D 15 ?? ?? ?? ?? 48 69 C0 78 01 00 00 48 8B 04 10 48 8B 88 A8 07 00 00 8B 41 18",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x1038480",
+      "rva": "0x516E060"
+    },
+    {
+      "name": "player_position",
+      "pattern": "48 8D 3D ?? ?? ?? ?? 48 69 C8 78 01 00 00 48 8B 04 39 80 B8 A0 04 00 00 00 74 ?? 48 8B 80 98 04 00 00 F2 0F 10 40 38 48 8D 56 18",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x1030AAD",
+      "rva": "0x516E060"
+    },
+    {
+      "name": "player_heading",
+      "pattern": "4C 8D 0D ?? ?? ?? ?? 48 69 C8 78 01 00 00 4A 8B 04 09 80 B8 A0 04 00 00 00 74 ?? 48 8B 80 98 04 00 00 F3 0F 10 48 1C F3 0F 10 40 18",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x10367CB",
+      "rva": "0x516E060"
+    },
+    {
+      "name": "player_weapon",
+      "pattern": "4C 8D 05 ?? ?? ?? ?? 48 69 C8 78 01 00 00 4A 8B 14 01 45 8B C6 49 8B CD 48 0F BE 82 B4 06 00 00 48 C1 E0 05 8B 84 10 10 05 00 00",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x10543CA",
+      "rva": "0x516E060"
+    },
+    {
+      "name": "player_ammo",
+      "pattern": "48 8D 15 ?? ?? ?? ?? 48 69 C8 78 01 00 00 48 63 05 ?? ?? ?? ?? 4C 8B C0 49 C1 E0 05 4C 8B 0C 11 43 39 84 01 10 05 00 00 75 ?? 43 8B 84 01 1C 05",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x1050F79",
+      "rva": "0x516E060"
+    },
+    {
+      "name": "packages_found",
+      "pattern": "42 FF 84 21 ?? ?? ?? ?? 42 81 84 21 ?? ?? ?? ?? E8 03 00 00",
+      "kind": "image",
+      "disp": 4,
+      "end": null,
+      "code_rva": "0x102459D",
+      "rva": "0x516E160"
+    },
+    {
+      "name": "packages_total",
+      "pattern": "42 8B 84 21 ?? ?? ?? ?? 42 3B 84 21 ?? ?? ?? ??",
+      "kind": "image",
+      "disp": 12,
+      "end": null,
+      "code_rva": "0x10245B1",
+      "rva": "0x516E164"
+    },
+    {
+      "name": "script_space",
+      "pattern": "8B 51 18 48 8D 3D ?? ?? ?? ?? 48 03 D7",
+      "kind": "rip",
+      "disp": 6,
+      "end": 10,
+      "code_rva": "0x1039EBA",
+      "rva": "0x4FD0470"
+    },
+    {
+      "name": "on_mission_offset",
+      "pattern": "8B 05 ?? ?? ?? ?? 85 C0 74 ?? 46 39 BC 08 ?? ?? ?? ??",
+      "kind": "rip",
+      "disp": 2,
+      "end": 6,
+      "code_rva": "0x109FEF1",
+      "rva": "0x4FC18CC"
+    },
+    {
+      "name": "mission_name",
+      "pattern": "48 8D 76 01 84 C0 75 ?? 48 8D 0D ?? ?? ?? ??",
+      "kind": "rip",
+      "disp": 11,
+      "end": 15,
+      "code_rva": "0x1046D86",
+      "rva": "0x511E588"
+    },
+    {
+      "name": "radar",
+      "pattern": "48 8D 05 ?? ?? ?? ?? 48 8B DA 48 8D 0D ?? ?? ?? ?? 0F 1F 00 80 78 F5 01 48 8D 35 ?? ?? ?? ??",
+      "kind": "rip",
+      "disp": 27,
+      "end": 31,
+      "code_rva": "0x10A02EC",
+      "rva": "0x516D700"
+    },
+    {
+      "name": "radar_layout",
+      "pattern": "44 89 5C CB 04 41 BB 01 00 00 00 44 89 04 CB 41 B8 FE FF 00 00 66 C7 44 CB 22 01 01 C7 44 CB 24 00 00 80 3F F3 0F 11 44 CB 0C F2 0F 10 02 F3 0F",
+      "kind": "layout",
+      "disp": null,
+      "end": null,
+      "code_rva": "0x10A023F",
+      "rva": null
+    },
+    {
+      "name": "pickups",
+      "pattern": "4C 8D 25 ?? ?? ?? ?? 4C 8B F1 4C 8D 15 ?? ?? ?? ??",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x1023A90",
+      "rva": "0x5154640"
+    },
+    {
+      "name": "pickup_layout_a",
+      "pattern": "42 88 34 27 4A 8D 0C 27 42 C6 44 27 01 00 66 42 89 6C 27 02",
+      "kind": "layout",
+      "disp": null,
+      "end": null,
+      "code_rva": "0x1023C5E",
+      "rva": null
+    },
+    {
+      "name": "pickup_layout_b",
+      "pattern": "F2 41 0F 10 06 41 8B 46 08 F2 42 0F 11 44 27 14 42 89 44 27 1C 66 46 89 7C 27 10",
+      "kind": "layout",
+      "disp": null,
+      "end": null,
+      "code_rva": "0x1023CCB",
+      "rva": null
+    },
+    {
+      "name": "model_package",
+      "pattern": "0F B7 15 ?? ?? ?? ?? 48 8D 4C 24 60 45 33 C9 F3 0F 11 74 24 60 41 B0 05",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x103FE65",
+      "rva": "0x4D6775C"
+    },
+    {
+      "name": "model_rampage",
+      "pattern": "0F B7 15 ?? ?? ?? ?? 48 8D 35 ?? ?? ?? ?? 0F BF 41 78 48 8B D9 3B C2 75 ??",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x1024DAA",
+      "rva": "0x4D677DC"
+    },
+    {
+      "name": "pool_vehicles",
+      "pattern": "48 8B 3D ?? ?? ?? ?? 48 8B CA 48 C1 F9 08 48 8B 47 08 38 14 01 75 ?? 4C 69 F9 A0 07 00 00 4C 03 3F F3 41 0F 2C 87 30 03 00 00",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x103BA86",
+      "rva": "0x53D74A8"
+    },
+    {
+      "name": "pool_peds",
+      "pattern": "4C 8B 05 ?? ?? ?? ?? 48 8B CA 48 C1 F9 08 49 8B 40 08 38 14 01 0F 85 ?? ?? ?? ?? 48 69 C9 20 09 00 00 49 03 08",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x109FFE5",
+      "rva": "0x53D7470"
+    },
+    {
+      "name": "pool_objects",
+      "pattern": "4C 8B 05 ?? ?? ?? ?? 48 8B CA 48 C1 F9 08 49 8B 40 08 38 14 01 0F 85 ?? ?? ?? ?? 48 69 F9 B0 02 00 00 49 03 38 0F 84 ?? ?? ?? ?? 0F B7 43 22 66",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x109FF4C",
+      "rva": "0x53D74B8"
+    },
+    {
+      "name": "clock_hour",
+      "pattern": "0F B6 05 ?? ?? ?? ?? 48 8D 51 18 89 05 ?? ?? ?? ?? 41 B8 02 00 00 00 0F B6 05 ?? ?? ?? ?? 89 05 ?? ?? ?? ??",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x1032D54",
+      "rva": "0x4FC3066"
+    },
+    {
+      "name": "clock_minute",
+      "pattern": "0F B6 05 ?? ?? ?? ?? 48 8D 51 18 89 05 ?? ?? ?? ?? 41 B8 02 00 00 00 0F B6 05 ?? ?? ?? ?? 89 05 ?? ?? ?? ??",
+      "kind": "rip",
+      "disp": 26,
+      "end": 30,
+      "code_rva": "0x1032D54",
+      "rva": "0x4FC3067"
+    },
+    {
+      "name": "jumps_found",
+      "pattern": "83 FB 06 75 ?? 8B 05 ?? ?? ?? ?? 4C 8D 45 20 89 45 20 48 8D 15 ?? ?? ?? ?? 8B 05 ?? ?? ?? ?? 45 33 C9",
+      "kind": "rip",
+      "disp": 7,
+      "end": 11,
+      "code_rva": "0x1082E04",
+      "rva": "0x50388B8"
+    },
+    {
+      "name": "jumps_total",
+      "pattern": "83 FB 06 75 ?? 8B 05 ?? ?? ?? ?? 4C 8D 45 20 89 45 20 48 8D 15 ?? ?? ?? ?? 8B 05 ?? ?? ?? ?? 45 33 C9",
+      "kind": "rip",
+      "disp": 27,
+      "end": 31,
+      "code_rva": "0x1082E04",
+      "rva": "0x50388BC"
+    },
+    {
+      "name": "rampages_done",
+      "pattern": "83 FB 04 75 ?? 8B 05 ?? ?? ?? ?? 4C 8D 45 20 89 45 20 48 8D 15 ?? ?? ?? ?? 8B 05 ?? ?? ?? ?? 45 33 C9",
+      "kind": "rip",
+      "disp": 7,
+      "end": 11,
+      "code_rva": "0x1082D40",
+      "rva": "0x503945C"
+    },
+    {
+      "name": "rampages_total",
+      "pattern": "83 FB 04 75 ?? 8B 05 ?? ?? ?? ?? 4C 8D 45 20 89 45 20 48 8D 15 ?? ?? ?? ?? 8B 05 ?? ?? ?? ?? 45 33 C9",
+      "kind": "rip",
+      "disp": 27,
+      "end": 31,
+      "code_rva": "0x1082D40",
+      "rva": "0x5039628"
+    },
+    {
+      "name": "missions_done",
+      "pattern": "83 FB 03 75 ?? 8B 05 ?? ?? ?? ?? 4C 8D 45 20 89 45 20 48 8D 15 ?? ?? ?? ?? 8B 05 ?? ?? ?? ?? 45 33 C9",
+      "kind": "rip",
+      "disp": 7,
+      "end": 11,
+      "code_rva": "0x1082D03",
+      "rva": "0x5039450"
+    },
+    {
+      "name": "missions_total",
+      "pattern": "83 FB 03 75 ?? 8B 05 ?? ?? ?? ?? 4C 8D 45 20 89 45 20 48 8D 15 ?? ?? ?? ?? 8B 05 ?? ?? ?? ?? 45 33 C9",
+      "kind": "rip",
+      "disp": 27,
+      "end": 31,
+      "code_rva": "0x1082D03",
+      "rva": "0x503962C"
+    },
+    {
+      "name": "progress_done",
+      "pattern": "8B 05 ?? ?? ?? ?? 03 05 ?? ?? ?? ?? 89 05 ?? ?? ?? ?? 99 F7 3D ?? ?? ?? ?? 3B C6",
+      "kind": "rip",
+      "disp": 2,
+      "end": 6,
+      "code_rva": "0x1040FA7",
+      "rva": "0x5039448"
+    },
+    {
+      "name": "progress_total",
+      "pattern": "8B 05 ?? ?? ?? ?? 03 05 ?? ?? ?? ?? 89 05 ?? ?? ?? ?? 99 F7 3D ?? ?? ?? ?? 3B C6",
+      "kind": "rip",
+      "disp": 21,
+      "end": 25,
+      "code_rva": "0x1040FA7",
+      "rva": "0x5039440"
+    },
+    {
+      "name": "paths",
+      "pattern": "48 8D 0D ?? ?? ?? ?? 8B 44 24 68 0F 28 C6 0F 14 C7 45 33 C0 C6 44 24 30 00 C6 44 24 28 01 F2 0F 11 45 80 89 45 88",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x104891C",
+      "rva": "0x4D9A390"
+    },
+    {
+      "name": "path_links_layout",
+      "pattern": "49 8B 82 20 2C 00 00 4B 63 4C 88 0C",
+      "kind": "layout",
+      "disp": null,
+      "end": null,
+      "code_rva": "0x101FC69",
+      "rva": null
+    },
+    {
+      "name": "path_counts",
+      "pattern": "44 8B 05 ?? ?? ?? ?? 8B 1D ?? ?? ?? ?? 2B 1D ?? ?? ?? ??",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0x103E288",
+      "rva": "0x4D9CFF4"
+    },
+    {
+      "name": "path_node_layout",
+      "pattern": "66 0F 6E D8 0F B6 44 91 11 F3 0F 59 C6 F3 0F 59 CE 0F 5B DB F3 0F 59 DE A8 08 75 ?? 8B C8 83 E1 03 83 E9 01 74 ??",
+      "kind": "layout",
+      "disp": null,
+      "end": null,
+      "code_rva": "0x103E2FB",
+      "rva": null
+    },
+    {
+      "name": "loading",
+      "pattern": "40 88 3D ?? ?? ?? ?? 80 3D ?? ?? ?? ?? 00 74 ?? 0F B6 05 ?? ?? ?? ??",
+      "kind": "rip",
+      "disp": 3,
+      "end": 7,
+      "code_rva": "0xFEF45D",
+      "rva": "0x514B35C"
+    }
+  ]
+}

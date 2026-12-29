@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net11.0</TargetFramework><AssemblyName>Memoria.Prime</AssemblyName><AssemblyVersion>0.0.0.0</AssemblyVersion><RollForward>Major</RollForward><NoWarn>CS0649;CS0169;CS0414;CS8981</NoWarn></PropertyGroup>
+  
+</Project>

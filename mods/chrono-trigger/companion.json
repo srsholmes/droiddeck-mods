@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "chrono-trigger",
+  "name": "Chrono Trigger",
+  "version": "0.1.4",
+  "author": "Simon Holmes",
+  "description": "The monsters and your party in a fight, where and when you are, and the techs you know. Hints, off by default, add weaknesses, the best tech, chests left, places about to close, and your next techs.",
+  "games": [{ "steam": 613830 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27466", "framing": "lines", "token": true },
+  "install": {
+    "files": [{ "from": "game/CTDS", "to": "CTDS" }],
+    "exe": { "replace": "Chrono Trigger.exe", "with": "CTDS/CTDS.exe" }
+  },
+  "permissions": ["game-files:read"]
+}

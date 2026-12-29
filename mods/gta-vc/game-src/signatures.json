@@ -1,0 +1,437 @@
+{
+  "game": "ViceCity.exe",
+  "file_version": "1.0.113.21181",
+  "sha256": "114c68d602c97062a44136d9987c2f23dedbc4d657850288a1ca5bf1639ca6f0",
+  "pe_timestamp": "0x67345245",
+  "image_size": "0x59CC400",
+  "note": "Every pattern matches exactly once in .text. With \"end\" the value at \"at\" counts from match+end; without it, it is the address itself. All addresses count from the image base.",
+  "signatures": [
+    {
+      "name": "players+position",
+      "pattern": "4c 8d 35 ? ? ? ? 48 69 c8 a8 01 00 00 4a 8b 04 31 80 b8 58 05 00 00 00 74 16 48 8b 88 50 05 00 00 48 85 c9 74 0a f2 0f 10 41 38 8b 51 40",
+      "at": 3,
+      "end": 7,
+      "address": "0x5247A90",
+      "found_at": "0x104B828",
+      "sure": "high",
+      "why": "command 0054 (player coordinates): picks the player with stride 0x1A8, then its vehicle (+0x550) if +0x558 is set, and returns +0x38"
+    },
+    {
+      "name": "players+money",
+      "pattern": "48 8d 35 ? ? ? ? 48 69 c8 a8 01 00 00 8b 84 31 f0 00 00 00",
+      "at": 3,
+      "end": 7,
+      "address": "0x5247A90",
+      "found_at": "0x104EEE4",
+      "sure": "high",
+      "why": "command 010B (store score) returns player +0xF0"
+    },
+    {
+      "name": "players+wanted",
+      "pattern": "48 8d 35 ? ? ? ? 48 69 c0 a8 01 00 00 48 8b 04 30 48 8b 88 98 08 00 00 8b 05 ? ? ? ? 39 41 20",
+      "at": 3,
+      "end": 7,
+      "address": "0x5247A90",
+      "found_at": "0x104F013",
+      "sure": "high",
+      "why": "command 010F (wanted level greater than) compares ped +0x898 -> +0x20; 01C0 returns the same field"
+    },
+    {
+      "name": "players+max health",
+      "pattern": "4c 8d 15 ? ? ? ? 8b 0d ? ? ? ? 48 69 d0 a8 01 00 00 42 0f b6 84 12 97 01 00 00 3b c1 0f 4c c8 4a 8b 04 12 66 0f 6e c1 0f 5b c0 f3 0f 11 80 e4 04 00 00",
+      "at": 3,
+      "end": 7,
+      "address": "0x5247A90",
+      "found_at": "0x1055BB1",
+      "sure": "high",
+      "why": "command 0222 (set player health) caps at player +0x197 and writes ped +0x4E4 as a float"
+    },
+    {
+      "name": "players+max armour",
+      "pattern": "48 8d 05 ? ? ? ? 48 03 c8 0f b6 05 ? ? ? ? 00 81 98 01 00 00 0f b6 81 98 01 00 00 66 0f 6e c0 48 8b 01 0f 5b c0 f3 0f 11 80 e8 04 00 00",
+      "at": 3,
+      "end": 7,
+      "address": "0x5247A90",
+      "found_at": "0x1070379",
+      "sure": "high",
+      "why": "command 055F (raise max armour) writes player +0x198 and ped +0x4E8"
+    },
+    {
+      "name": "players+weapon in hand",
+      "pattern": "48 8d 05 ? ? ? ? 48 8b 14 01 48 0f be 82 34 07 00 00 48 c1 e0 05 8b 84 10 e8 05 00 00",
+      "at": 3,
+      "end": 7,
+      "address": "0x5247A90",
+      "found_at": "0x106AC07",
+      "sure": "high",
+      "why": "command 046F (current weapon): slot number at ped +0x734, slots of 0x20 from ped +0x5E8"
+    },
+    {
+      "name": "player in focus",
+      "pattern": "0f b6 05 ? ? ? ? 48 8d 56 18 48 69 c8 a8 01 00 00 41 b8 01 00 00 00 42 8b 84 29",
+      "at": 3,
+      "end": 7,
+      "address": "0x508749B",
+      "found_at": "0x105F2E2",
+      "sure": "high",
+      "why": "command 03E1 uses it as the index into the players"
+    },
+    {
+      "name": "packages found",
+      "pattern": "0f b6 05 ? ? ? ? 48 8d 56 18 48 69 c8 a8 01 00 00 41 b8 01 00 00 00 42 8b 84 29",
+      "at": 28,
+      "address": "0x5247B88",
+      "found_at": "0x105F2E2",
+      "sure": "high",
+      "why": "command 03E1 (packages collected) returns player +0xF8; the pattern gives the address of that field"
+    },
+    {
+      "name": "packages total",
+      "pattern": "0f b6 05 ? ? ? ? 48 8d 15 ? ? ? ? 48 69 c8 a8 01 00 00 8b 05 ? ? ? ? 89 84 11 fc 00 00 00",
+      "at": 10,
+      "end": 14,
+      "address": "0x5247A90",
+      "found_at": "0x1058C2C",
+      "sure": "high",
+      "why": "command 02ED (set packages total) writes player +0xFC"
+    },
+    {
+      "name": "ped pool+armour",
+      "pattern": "4c 8b 05 ? ? ? ? 48 8b ca 48 c1 f9 08 49 8b 40 08 38 14 01 75 0c 48 69 f9 78 0b 00 00 49 03 38 eb 02 33 ff f3 0f 2c 87 e8 04 00 00",
+      "at": 3,
+      "end": 7,
+      "address": "0x545DE38",
+      "found_at": "0x106D222",
+      "sure": "high",
+      "why": "command 04DD (armour): pool, stride 0xB78, handle check, ped +0x4E8"
+    },
+    {
+      "name": "ped pool+heading",
+      "pattern": "4c 8b 05 ? ? ? ? 48 8b ca 48 c1 f9 08 49 8b 40 08 38 14 01 75 0c 48 69 f9 78 0b 00 00 49 03 38 eb 02 33 ff 80 bf 58 05 00 00 00 74 10 48 8b 87 50 05 00 00 48 85 c0 0f 85 ? ? ? ? f3 0f 10 4f 1c f3 0f 10 47 18",
+      "at": 3,
+      "end": 7,
+      "address": "0x545DE38",
+      "found_at": "0x10519E7",
+      "sure": "high",
+      "why": "command 0172 (heading) uses the forward vector at +0x18 and +0x1C"
+    },
+    {
+      "name": "ped pool+weapons",
+      "pattern": "4c 8b 05 ? ? ? ? 48 8b ca 48 c1 f9 08 49 8b 40 08 38 14 01 75 0c 48 69 f9 78 0b 00 00 49 03 38 eb 02 33 ff 8b 05 ? ? ? ? ff c8 48 63 c8 48 c1 e1 05 48 63 94 39 e8 05 00 00 89 15 ? ? ? ? 8b 84 39 f4 05 00 00 89 05",
+      "at": 3,
+      "end": 7,
+      "address": "0x545DE38",
+      "found_at": "0x106C0E7",
+      "sure": "high",
+      "why": "command 04B8 (weapon in slot): type +0x5E8, ammunition +0x5F4"
+    },
+    {
+      "name": "vehicle pool+health",
+      "pattern": "4c 8b 05 ? ? ? ? 48 8b ca 48 c1 f9 08 49 8b 40 08 38 14 01 75 17 48 69 d9 b8 07 00 00 49 03 18 f3 0f 2c 83 20 03 00 00",
+      "at": 3,
+      "end": 7,
+      "address": "0x545DE30",
+      "found_at": "0x1055DCA",
+      "sure": "high",
+      "why": "command 0227 (car health): stride 0x7B8, float at +0x320"
+    },
+    {
+      "name": "object pool",
+      "pattern": "48 8b 15 ? ? ? ? 49 8b c8 48 c1 f9 08 48 8b 42 08 44 38 04 01 75 69 48 69 c1 70 02 00 00",
+      "at": 3,
+      "end": 7,
+      "address": "0x545DE48",
+      "found_at": "0x10CB184",
+      "sure": "high",
+      "why": "blip removal looks an object up here, stride 0x270"
+    },
+    {
+      "name": "radar",
+      "pattern": "41 0f b7 d1 4c 8d 15 ? ? ? ? 48 6b ca 38 41 8b c1 41 b8 ff ff ff ff c1 e8 10 66 42 3b 44 11 24 44 0f 44 c2 49 63 c0 48 6b c8 38 41 8b c1 42 c6 44 11 28 01",
+      "at": 7,
+      "end": 11,
+      "address": "0x5244C80",
+      "found_at": "0x10CADE2",
+      "sure": "high",
+      "why": "the helper behind the short-range blip commands: entry stride 0x38, counter +0x24, short range +0x28"
+    },
+    {
+      "name": "radar again",
+      "pattern": "44 0f b7 c9 4c 8d 15 ? ? ? ? 3b c8 74 12 49 6b c9 38 41 c1 e8 10 66 46 3b 44 11 24 41 0f 44 c1",
+      "at": 7,
+      "end": 11,
+      "address": "0x5244C80",
+      "found_at": "0x10CB028",
+      "sure": "high",
+      "why": "command 0168 (blip scale), same table, found through other code"
+    },
+    {
+      "name": "radar waypoint",
+      "pattern": "48 8d 05 ? ? ? ? 45 8b ca 48 8d 0d ? ? ? ? 80 78 f1 01 75 05 80 38 01 74 0e 41 ff c1 48 83 c0 38",
+      "at": 3,
+      "end": 7,
+      "address": "0x5244CB6",
+      "found_at": "0x11F0B94",
+      "sure": "high",
+      "why": "the map screen's \"set waypoint\" routine at +0x10CAAC0 removes the entry with +0x27 = 1 and +0x36 = 1, or creates one with that mark, sprite 40 and colour 6; nothing else sets the mark"
+    },
+    {
+      "name": "radar target rule",
+      "pattern": "48 8d 0d ? ? ? ? 4c 8b 1d ? ? ? ? 45 33 e4 f2 0f 10 00 45 0f 57 d2 8b 40 08 0f 57 e4 48 8b 3d ? ? ? ? 0f 57 ed f2 0f 11 44 24 30 45 8d 7c 24 01 f3 44 0f 10 6c 24 34 45 0f 57 c9 f3 44 0f 10 64 24 30 45 8b cc 89 44 24 38 0f 57 db f3 44 0f 10 5c 24 38 48 8d 05 ? ? ? ? 44 38 61 ff 0f 84 ? ? ? ? 44 38 21 0f 85 ? ? ? ? 66 83 79 0a 02 0f 8c",
+      "at": 3,
+      "end": 7,
+      "address": "0x5244CA8",
+      "found_at": "0x10CBA86",
+      "sure": "high",
+      "why": "the game's own choice of a target to guide to; see \"Which blip is the target\""
+    },
+    {
+      "name": "pickups",
+      "pattern": "4c 8d 2d ? ? ? ? 45 8b e1 44 8b fa 4c 8b f1 8d 43 f5 a8 fd",
+      "at": 3,
+      "end": 7,
+      "address": "0x5227680",
+      "found_at": "0x103ED0D",
+      "sure": "high",
+      "why": "command 0213 (create pickup) ends here: 336 entries of 0x3C, type +0x36"
+    },
+    {
+      "name": "pickups layout",
+      "pattern": "48 8d 0d ? ? ? ? 33 ff 48 8b c1 48 8d 15 ? ? ? ? 0f 1f 40 00 80 78 c4 00 74 3b 80 38 00 74 34",
+      "at": 3,
+      "end": 7,
+      "address": "0x52276F2",
+      "found_at": "0x103EDC9",
+      "sure": "high",
+      "why": "same function, free-slot search, reads the type of each entry"
+    },
+    {
+      "name": "pickups fields",
+      "pattern": "4c 8d 05 ? ? ? ? c7 02 94 44 00 00 4c 8d 0d ? ? ? ? 33 db 48 bf 07 69 90 06 69 90 06 69 41 ba 50 01 00 00 66 0f 1f 84 00 00 00 00 00 f2 41 0f 10 40 f4 f2 0f 11 01 41 8b 40 fc 89 41 08 41 8b 00 89 41 0c 48 89 59 10",
+      "at": 3,
+      "end": 7,
+      "address": "0x522768C",
+      "found_at": "0x10429C1",
+      "sure": "high",
+      "why": "saving the game copies position +0x00 and the taken mark +0x37 of all 336"
+    },
+    {
+      "name": "script space",
+      "pattern": "8b 46 18 4c 8d 15 ? ? ? ? ff c0 89 46 18 44 8b c0 ff c0 42 0f be 14 10 41 8d 40 02 43 0f b6 0c 10 89 46 18 c1 e2 08 0b d1 0f b7 c2 89 05",
+      "at": 6,
+      "end": 10,
+      "address": "0x5047AE0",
+      "found_at": "0x1051DDC",
+      "sure": "high",
+      "why": "command 0180 (declare mission flag) reads its argument from here"
+    },
+    {
+      "name": "mission flag offset",
+      "pattern": "ff c0 42 0f be 14 10 41 8d 40 02 43 0f b6 0c 10 89 46 18 c1 e2 08 0b d1 0f b7 c2 89 05",
+      "at": 29,
+      "end": 33,
+      "address": "0x4F770F4",
+      "found_at": "0x1051DEE",
+      "sure": "high",
+      "why": "command 0180 stores the variable's place here"
+    },
+    {
+      "name": "mission flag again",
+      "pattern": "42 8b 84 2e ? ? ? ? ff c8 41 3b c7 76 1a",
+      "at": 4,
+      "address": "0x5047AE0",
+      "found_at": "0x10CBB13",
+      "sure": "high",
+      "why": "the target rule treats a flag of 1 or 2 as \"on a mission\"; also gives script space"
+    },
+    {
+      "name": "scripts",
+      "pattern": "48 8b 0d ? ? ? ? 48 89 0a 4c 89 42 08 48 8b 05 ? ? ? ? 48 85 c0 74 04 48 89 50 08 48 89 15 ? ? ? ? 48 8b c2 c6 82 80 00 00 00 01",
+      "at": 3,
+      "end": 7,
+      "address": "0x5087480",
+      "found_at": "0x104A50C",
+      "sure": "high",
+      "why": "starting a script puts it at the head of this list; name at +0x10"
+    },
+    {
+      "name": "interior",
+      "pattern": "39 05 ? ? ? ? 89 05 ? ? ? ? 0f 95 c3 e8",
+      "at": 2,
+      "end": 6,
+      "address": "0x545DC44",
+      "found_at": "0x106C374",
+      "sure": "high",
+      "why": "command 04BB (set visible area) writes it; 0 is outside"
+    },
+    {
+      "name": "clock hour",
+      "pattern": "0f b6 05 ? ? ? ? 48 8d 51 18 89 05 ? ? ? ? 41 b8 02 00 00 00 0f b6 05",
+      "at": 3,
+      "end": 7,
+      "address": "0x4F83DF7",
+      "found_at": "0x104DE4E",
+      "sure": "high",
+      "why": "command 00BF (time of day), first value"
+    },
+    {
+      "name": "clock minute",
+      "pattern": "0f b6 05 ? ? ? ? 48 8d 51 18 89 05 ? ? ? ? 41 b8 02 00 00 00 0f b6 05",
+      "at": 26,
+      "end": 30,
+      "address": "0x4F83DF6",
+      "found_at": "0x104DE4E",
+      "sure": "high",
+      "why": "command 00BF (time of day), second value"
+    },
+    {
+      "name": "game clock ms",
+      "pattern": "8b 0d ? ? ? ? 48 63 c7 48 89 74 24 50 48 6b f0 3c 0f b7 44 24 70",
+      "at": 2,
+      "end": 6,
+      "address": "0x5120F58",
+      "found_at": "0x103EF1D",
+      "sure": "high",
+      "why": "every new pickup is stamped with it. It stops when the game is paused [assumed]"
+    },
+    {
+      "name": "jumps found",
+      "pattern": "8b 05 ? ? ? ? ff c0 89 05 ? ? ? ? 83 f8 24",
+      "at": 2,
+      "end": 6,
+      "address": "0x51155B0",
+      "found_at": "0x10594FA",
+      "sure": "high",
+      "why": "command 0313 (unique jump found) adds one and compares with 36"
+    },
+    {
+      "name": "jumps total",
+      "pattern": "75 38 8b 05 ? ? ? ? 4c 8d 4c 24 30 89 44 24 34 48 8d 54 24 34 8b 05 ? ? ? ? 48 8d 0d ? ? ? ? 45 33 c0 89 44 24 30 89 7c 24 20",
+      "at": 24,
+      "end": 28,
+      "address": "0x511559C",
+      "found_at": "0x10D1920",
+      "sure": "high",
+      "why": "printed next to \"jumps found\" on the statistics page"
+    },
+    {
+      "name": "rampages found",
+      "pattern": "75 3a 8b 05 ? ? ? ? 4c 8d 4c 24 30 89 44 24 34 48 8d 54 24 34 8b 05 ? ? ? ? 48 8d 0d ? ? ? ? 33 ff 89 44 24 30 45 33 c0",
+      "at": 4,
+      "end": 8,
+      "address": "0x5110DB8",
+      "found_at": "0x10D0AD4",
+      "sure": "high",
+      "why": "the statistics page prints it in the rampage line; the end of a won rampage adds one"
+    },
+    {
+      "name": "rampages total",
+      "pattern": "75 3a 8b 05 ? ? ? ? 4c 8d 4c 24 30 89 44 24 34 48 8d 54 24 34 8b 05 ? ? ? ? 48 8d 0d ? ? ? ? 33 ff 89 44 24 30 45 33 c0",
+      "at": 24,
+      "end": 28,
+      "address": "0x5110DBC",
+      "found_at": "0x10D0AD4",
+      "sure": "high",
+      "why": "command 0408 (set rampage total) writes it; same line of the statistics page"
+    },
+    {
+      "name": "rampage running",
+      "pattern": "0f b7 05 ? ? ? ? 48 8d 56 18 41 b8 01 00 00 00 89 05",
+      "at": 3,
+      "end": 7,
+      "address": "0x4F721E0",
+      "found_at": "0x1054E71",
+      "sure": "high",
+      "why": "command 01FA (rampage status): 1 while one runs"
+    },
+    {
+      "name": "rampage kills left",
+      "pattern": "80 3d ? ? ? ? 00 74 05 40 84 ff 74 13 ff 0d",
+      "at": 16,
+      "end": 20,
+      "address": "0x4F71FDC",
+      "found_at": "0x102AA37",
+      "sure": "high",
+      "why": "a kill with the right weapon takes one off while the status is 1"
+    },
+    {
+      "name": "progress",
+      "pattern": "f3 0f 10 15 ? ? ? ? 0f 57 c0 0f 2e d0 f3 0f 10 0d ? ? ? ? 74 10 f3 0f 10 05 ? ? ? ? f3 0f 59 c1 f3 0f 5e c2 f3 0f 5d c1 c3",
+      "at": 28,
+      "end": 32,
+      "address": "0x5115584",
+      "found_at": "0x10D0910",
+      "sure": "high",
+      "why": "command 058C: made / total x 100, at most 100"
+    },
+    {
+      "name": "progress total",
+      "pattern": "f3 0f 10 15 ? ? ? ? 0f 57 c0 0f 2e d0 f3 0f 10 0d ? ? ? ? 74 10",
+      "at": 4,
+      "end": 8,
+      "address": "0x5115580",
+      "found_at": "0x10D0910",
+      "sure": "high",
+      "why": "same function"
+    },
+    {
+      "name": "missions passed",
+      "pattern": "8b 05 ? ? ? ? 01 05 ? ? ? ? ff 05 ? ? ? ? 48 39 3d ? ? ? ? 8b 15",
+      "at": 14,
+      "end": 18,
+      "address": "0x5115594",
+      "found_at": "0x1059704",
+      "sure": "high",
+      "why": "command 0318 (mission passed) adds one"
+    },
+    {
+      "name": "road nodes",
+      "pattern": "48 8b 15 ? ? ? ? 49 63 c0 48 8d 0c 80 0f b6 44 8a 10 a8 20 0f 85 ? ? ? ? a8 40 0f 85 ? ? ? ? f6 44 8a 11 01 0f 85 ? ? ? ? 0f bf 44 8a 04 66 0f 6e c0 0f 5b c0",
+      "at": 3,
+      "end": 7,
+      "address": "0x4E25178",
+      "found_at": "0x1057B80",
+      "sure": "high",
+      "why": "command 02C1 (closest road): 0x14 each, position +4, +6, +8 as int16 in eighths of a metre"
+    },
+    {
+      "name": "road node count",
+      "pattern": "8b 1d ? ? ? ? 33 ff f3 44 0f 10 0d ? ? ? ? 44 8b c7 89 7c 24 70 85 db",
+      "at": 2,
+      "end": 6,
+      "address": "0x4E278DC",
+      "found_at": "0x1057B45",
+      "sure": "high",
+      "why": "same command: the road nodes are the first ones in the array"
+    },
+    {
+      "name": "road links",
+      "pattern": "42 0f bf 44 07 0c 03 c3 48 63 c8 48 8b 05 ? ? ? ? 0f bf 14 48 81 e2 ff 3f 00 00 44 8b ca 48 8d 04 92 41 0f b6 4c 80 10 0f b6 c1 c0 e8 05 24 01",
+      "at": 14,
+      "end": 18,
+      "address": "0x4E278A8",
+      "found_at": "0x103CE61",
+      "sure": "high",
+      "why": "walking to neighbours: first link +0x0C, number in the low 4 bits of +0x10, target = link & 0x3FFF"
+    },
+    {
+      "name": "districts",
+      "pattern": "0f 1f 84 00 00 00 00 00 0f b7 c3 48 8d 0c c0 4d 39 84 cd ? ? ? ? 74 37 66 ff c3 66 89 1d ? ? ? ? 66 3b da 72 e0",
+      "at": 19,
+      "address": "0x5122DD0",
+      "found_at": "0x104F378",
+      "sure": "high",
+      "why": "command 0121 (player in zone): 72 bytes each, name +0, low corner +8, high corner +0x14"
+    },
+    {
+      "name": "district count",
+      "pattern": "0f b7 15 ? ? ? ? 66 89 1d ? ? ? ? 66 3b da 73 2c",
+      "at": 3,
+      "end": 7,
+      "address": "0x511708C",
+      "found_at": "0x104F361",
+      "sure": "high",
+      "why": "same command"
+    }
+  ]
+}

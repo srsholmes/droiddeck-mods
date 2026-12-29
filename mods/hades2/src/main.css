@@ -1,0 +1,18 @@
+@import "@mods/ui/base.css";
+
+/* Night green and moonlight. Colours as "r g b"; the shared painted look is in packages/hades. */
+:root {
+  --ground: 3 16 15;
+  --panel: 14 34 33;
+  --ink: 243 246 240;
+  --muted: 158 186 178;
+  --accent: 168 245 191;
+  --good: 168 245 191;
+  --danger: 255 150 120;
+  --title: 226 246 234;
+  --glow: 31 122 98;
+  --rim: 84 115 111;
+  --tab: 240 255 247;
+  --font-display: "Spectral SC", serif;
+  --font-body: "Alegreya Sans SC", sans-serif;
+}

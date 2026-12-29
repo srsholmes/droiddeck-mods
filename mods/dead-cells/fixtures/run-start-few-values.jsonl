@@ -1,0 +1,5 @@
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0","loader":"35.17.4.0","game":35,"tested":true}
+{"t":"status","v":1,"session":"a","seq":2,"stage":"run","missing":["flask","clock"]}
+{"t":"art","v":1,"session":"a","seq":3,"ready":false}
+{"t":"run","v":1,"session":"a","seq":4,"active":true,"life":100,"maxLife":100,"gold":0,"cells":0,"stats":{"brutality":1,"tactics":1,"survival":1},"time":4}
+{"t":"gear","v":1,"session":"a","seq":5,"items":[{"slot":"weapon","pos":0,"id":"StartSword","name":"Start Sword"}]}

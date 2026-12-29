@@ -2,13 +2,17 @@
 
 Your boons, health, doors and offers on the bottom screen while you play. It also says which door, which boon, what you are building towards and what the next boss does; a switch turns these hints off. It changes nothing in your save. If you choose it in Setup, it hides parts of the game's own display while the companion is connected.
 
-**Status: 0.1.6, tested on a Mac only.** Hiding parts of the game's own display has not been tried in the running game yet, only against its scripts. 0.1.2 was tested on the Thor. What changed since is new there: one bar for group fights, the texts of Chaos curses, names after a language change, how the game's pictures are unpacked, doors under the Chaos curse that hides rewards, no "Next boss" once it is beaten, and the **Hints** switch.
+**Status: 0.1.6. It ran on the Thor on 29 December 2026** at 60 frames a second. Hiding money, boons, health and Magick on the game's own screen works through rooms, a fight, Death Defiance, death, pause and quitting to the title, and each part comes back when asked. Hints, doors, boons and the next boss matched the game. Not tested yet: boons from Hermes and Chaos, what changes once a boss is beaten, and the doors with a countdown in Tartarus. For the first second after loading, a boon can read "Unknown boon".
 
 ## Screenshots
 
 Taken with **Hints** on.
 
 <img src="docs/screenshots/both-screens.jpg" alt="Hades II on both screens: Ephyra above, its doors on a small map below" width="480">
+
+<img src="docs/screenshots/clean-screen.jpg" alt="Hades II with money, boons, health and Magick only on the bottom screen" width="480">
+
+In the second picture, money, boons, health and Magick are only on the bottom screen. You choose that in Setup.
 
 <img src="docs/screenshots/run.jpg" alt="The run: your boons and which gods to look for" width="400">
 <img src="docs/screenshots/boss.jpg" alt="The next boss and when the fight changes" width="400">

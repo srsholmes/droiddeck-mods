@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version of DREDGE (1562430).
 
-**Status: 0.1.0, never ran on the Thor or in the running game.** The page was tested on a Mac with made-up messages, the game side only outside the game. Whether it loads in the game, reads it right and copies the pictures is unproven.
+**Status: 0.1.0, never ran on the Thor or in the running game.** The page was tested on a Mac with made-up messages, the game side only outside the game. Whether it loads in the game, reads it right and copies the pictures is unproven, and the Hints switch has only been tried on the Mac.
 
 <!-- Taken on the Thor with the game running, no account names in them. "bun run companion both <top.png> <bottom.png>" makes the first; more of the bottom screen may follow:
 
@@ -18,9 +18,11 @@ Bottom-screen companion for the Steam version of DREDGE (1562430).
 - **Hold:** the hold and the net as they are packed, and what the catch is worth. Tap an item to read its tag. A price you have not seen yet stays unknown.
 - **Pursuits:** the journal in the game's words, the book you are reading and your research parts.
 - **Fish:** a page for each fish you have caught.
-- **Setup:** a switch that takes your boat off the chart, how far the link got, versions, and the log file.
+- **Setup:** the switches (Hints, and one that takes your boat off the chart), how far the link got, versions, and the log file.
 
-It shows what the game's own windows would show you now, and gives no advice. Places you have not visited, fish you have not caught and what comes next in the story are not there, and nothing says how many are missing.
+It shows what the game's own windows would show you now, and gives no advice. Prices are only of things you have sold before. Places you have not visited, fish you have not caught and what comes next in the story are not there, and nothing says how many are missing.
+
+**Hints** are off until you turn them on in **Setup**, and the choice is kept. They add one thing the game does not do for you: a button on the **Fish** page, **These waters**, that picks out the fish you have caught that live where your boat is now. Fish you have not caught stay out of it.
 
 It only reads. Saves, achievements and the game's own files are never changed.
 

@@ -3,6 +3,7 @@ import { Picture, usePicture } from "../art/pictures.tsx";
 import { Said } from "../parts/desk.tsx";
 import { Glyph } from "../parts/glyphs.tsx";
 import type { Fish } from "../protocol.ts";
+import { useSettings } from "../settings.ts";
 import { Underline } from "./pursuits.tsx";
 
 const GEAR = { rod: "Rod", pot: "Pot", net: "Net" } as const;
@@ -11,7 +12,8 @@ const GEAR = { rod: "Rod", pot: "Pot", net: "Net" } as const;
 export function FishScreen({ list }: { list: Fish[] }) {
   const [picked, setPicked] = useState<string>();
   const [here, setHere] = useState(false);
-  const local = list.filter((f) => f.here);
+  const { hints } = useSettings();
+  const local = hints ? list.filter((f) => f.here) : [];
   const shown = here && local.length ? local : list;
   const fish = shown.find((f) => f.name === picked) ?? shown.at(-1)!;
   return (

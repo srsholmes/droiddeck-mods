@@ -1,17 +1,24 @@
-// Runs Program.cs: both C# links, Part and ModLog. Needs the .NET SDK (DOTNET, or dotnet on the PATH).
+// Runs Program.cs: both C# links, what the page may ask for, Part and ModLog. Needs the .NET SDK (DOTNET, or dotnet on the PATH).
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { expect, test } from "vitest";
+import { createStore, defineProtocol, v, type DroidDeckBridge } from "../../../packages/kit/src/index.ts";
 
 const dotnet = process.env.DOTNET ?? "dotnet";
 const env = { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" };
 const missing = spawnSync(dotnet, ["--version"], { env }).status !== 0;
 
 test.skipIf(missing && !process.env.CI)("the C# links, Part and ModLog", { timeout: 180_000 }, () => {
-  const run = spawnSync(dotnet, ["run", "--project", join(import.meta.dirname, "Tests.csproj")], { env, encoding: "utf8" });
-  expect(`${run.stdout}${run.stderr}${run.error ?? ""}`).toMatch(/ok CompanionLink\nok CompanionLink35\nok Part\nok ModLog\n$/);
+  // The game side reads exactly what the page kit writes, so the test takes the line from there.
+  let line = "";
+  const bridge = { onStatus() {}, onMessage() {}, send: (text: string) => ((line = text), true) } as unknown as DroidDeckBridge;
+  const store = createStore(defineProtocol({ version: 3, topics: {}, commands: { hide: v.object({ parts: v.array(v.string()) }) } }), bridge);
+  store.send("hide", { parts: ["geo", "health"] });
+  store.dispose();
+  const run = spawnSync(dotnet, ["run", "--project", join(import.meta.dirname, "Tests.csproj"), "--", line], { env, encoding: "utf8" });
+  expect(`${run.stdout}${run.stderr}${run.error ?? ""}`).toMatch(/ok CompanionLink\nok CompanionLink35\nok hide\nok Part\nok ModLog\n$/);
 });
 
 test("csc.sh takes the newest SDK, not the last by name", ({ onTestFinished }) => {

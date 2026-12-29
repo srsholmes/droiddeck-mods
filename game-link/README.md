@@ -7,4 +7,6 @@
 | `csharp-build/` | for `build.sh`: `csc.sh` finds the compiler, `net472.sh` compiles a starter that stands in for a .NET Framework game; and the tests of all C# here                                                                                              |
 | `native/`       | helpers in C that read a game from outside. See its README                                                                                                                                                                                      |
 
+What the player wants hidden on the game's own screen: `link.AllowHiding("health", "geo")` once, then read `link.Hidden` on the game thread. It is empty again after 15 seconds of silence and when the link drops. A mod that never calls it reads nothing. `csharp35/` cannot do this yet.
+
 Compile every `.cs` file of `csharp/`, and list the folder in `built.sha256`. A change here means rebuilding every mod that uses it, and a new try on the Thor.

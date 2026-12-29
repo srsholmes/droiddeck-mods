@@ -1,0 +1,5 @@
+{"t":"hello","v":1,"session":"battle-no-details","seq":1,"mod":"0.1.0","stage":4,"off":[]}
+{"t":"files","v":1,"session":"battle-no-details","seq":2,"aa":{}}
+{"t":"place","v":1,"session":"battle-no-details","seq":3,"map":396,"x":14,"y":49}
+{"t":"party","v":1,"session":"battle-no-details","seq":4,"members":[]}
+{"t":"battle","v":1,"session":"battle-no-details","seq":5,"on":true}

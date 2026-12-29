@@ -1,0 +1,8 @@
+d9fce4bceef74574c2f76201d5e9faac33bcfce127808f02ae7c902f77058bf2  mods/ori-wotw/game-src/main.c
+5c635eadd70b1a401e711a94ffe13e4e224b031093164544c8b21e52e8fd1a29  mods/ori-wotw/game-src/pictures.c
+05b5e58549a9c5955c8e8498edf3eb1998b48a1a2d237a2e044409fb59494954  mods/ori-wotw/game-src/reader.c
+e2c16d55aaec457183881322bd22c7fc6f009d23b84c171a9f61ec87e2cef25d  mods/ori-wotw/game-src/picture-list.h
+08be7c0637a7aceac8b680a79c44f63fc00e462aecbfa282f35234ba063fa298  mods/ori-wotw/game-src/pictures.h
+5feec127511c5175dd0c090a0c3e78ea4729df691f6878e89b6d0a85212bd2a9  mods/ori-wotw/game-src/reader.h
+3182ee1520462d582a05975828f6c38a2657e8c9c830189e3c00fc587b039d3d  mods/ori-wotw/game-src/version.def
+12c34d2acabbbe44beb6aea7d49116f4212623f3fadf6692ed683347f19c1201  mods/ori-wotw/game/version.dll

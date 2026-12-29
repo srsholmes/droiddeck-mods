@@ -1,0 +1,212 @@
+@import "@mods/ui/base.css";
+
+/* The painted blood-moon night at the back, the game's blue windows in front, lit from the moon at the upper right.
+   Gold only means "ready" or "do this". The font is the game's own Courier, read from the player's files. */
+:root {
+  --ground: 11 6 9;
+  --panel: 35 35 63;
+  --ink: 255 247 230;
+  --muted: 201 195 214;
+  --accent: 247 201 72;
+  --danger: 163 21 31;
+  --font-display: "Game", "Courier New", "Cutive Mono", "serif-monospace", monospace;
+  --font-body: "Game", "Courier New", "Cutive Mono", "serif-monospace", monospace;
+}
+
+body {
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+/* The game's Courier has one thin weight only. */
+.framed body {
+  -webkit-text-stroke: 0.45px currentColor;
+}
+
+@layer components {
+  .night {
+    background:
+      radial-gradient(90px 90px at 85% 17%, #ffb36b 0%, #e8662f 55%, #b5321f 92%, transparent 100%),
+      radial-gradient(320px 260px at 85% 17%, rgb(214 60 32 / 0.55), transparent 75%), linear-gradient(200deg, #4d1018 0%, #1d0812 45%, #0b0609 80%);
+  }
+  .painting {
+    position: absolute;
+    background: var(--painting) no-repeat;
+    display: none;
+  }
+  .painted .night {
+    background: #0b0609;
+  }
+  .painted .painting {
+    display: block;
+  }
+  /* In play: figure and moon at the upper right, melting into the dark. */
+  .painting-side {
+    inset: 0;
+    background-size: 330px auto;
+    background-position: right -48px top -14px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 52%, #000 74%);
+    mask-image: linear-gradient(90deg, transparent 52%, #000 74%);
+    filter: brightness(1.7) saturate(1.05);
+  }
+  .painting-face {
+    inset: 0;
+    background-size: 100% auto;
+    background-position: center 12%;
+    filter: brightness(1.8);
+  }
+  .veil {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(200deg, transparent 30%, rgb(11 6 9 / 0.75) 75%), radial-gradient(500px 420px at 88% 10%, rgb(226 74 34 / 0.16), transparent 70%);
+  }
+  .veil-face {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 45%, rgb(11 6 9 / 0.8) 90%);
+  }
+
+  /* The game's window. Its real frame when the pictures are there, a drawn one until then. */
+  .window {
+    color: rgb(var(--ink));
+    border: 9px solid transparent;
+    background:
+      radial-gradient(260px 120px at 100% 0%, rgb(255 112 56 / 0.36), transparent 85%) padding-box,
+      linear-gradient(176deg, rgb(66 68 112 / 0.94), rgb(33 33 66 / 0.96) 45%, rgb(15 14 34 / 0.97)) padding-box,
+      linear-gradient(200deg, #ffe2a0, #c98f3c 35%, #7d4f1c) border-box;
+    box-shadow:
+      0 5px 12px rgb(0 0 0 / 0.75),
+      0 1px 0 #000;
+    text-shadow: 1px 2px 0 rgb(0 0 0 / 0.75);
+  }
+  html:not(.framed) .window {
+    border-width: 4px;
+    border-radius: 4px;
+    margin: 0 2px;
+  }
+  .framed .window {
+    background:
+      radial-gradient(260px 120px at 100% 0%, rgb(255 112 56 / 0.36), transparent 85%) padding-box,
+      linear-gradient(176deg, rgb(66 68 112 / 0.94), rgb(33 33 66 / 0.96) 45%, rgb(15 14 34 / 0.97)) padding-box;
+    border-image: var(--frame) 11 / 11px / 1px;
+    image-rendering: pixelated;
+  }
+  .framed .window.window-red,
+  .window-red {
+    background: linear-gradient(170deg, #d32a2c, #a3151f 50%, #6d0b14) padding-box;
+  }
+  html:not(.framed) .window-red {
+    background:
+      linear-gradient(170deg, #d32a2c, #a3151f 50%, #6d0b14) padding-box,
+      linear-gradient(200deg, #ffe2a0, #c98f3c 35%, #7d4f1c) border-box;
+  }
+  .window-gold {
+    box-shadow:
+      0 0 0 2px #f7c948,
+      0 0 20px 4px rgb(247 180 60 / 0.7),
+      inset 0 0 26px rgb(247 170 60 / 0.38),
+      0 5px 12px rgb(0 0 0 / 0.75);
+  }
+  /* Leaves the moon free. */
+  .hero {
+    width: 76%;
+  }
+  .scroll {
+    scrollbar-width: none;
+  }
+  .scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .slot {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: linear-gradient(160deg, #0c0b1c, #1b1a35);
+    box-shadow:
+      inset 1px 2px 4px #000,
+      inset 0 0 0 1px rgb(0 0 0 / 0.8),
+      0 1px 0 rgb(255 255 255 / 0.18);
+  }
+  .slot-empty {
+    opacity: 0.55;
+  }
+  .slot-glow {
+    background: radial-gradient(circle at 50% 55%, #7a3d1c, #1b1a35 75%);
+  }
+  .pixel {
+    image-rendering: pixelated;
+  }
+  .lit {
+    filter: drop-shadow(1px 2px 0 rgb(0 0 0 / 0.7));
+  }
+  .unlit {
+    filter: grayscale(1) brightness(0.55);
+  }
+  .chest {
+    filter: drop-shadow(0 0 10px rgb(255 170 60 / 0.6)) drop-shadow(0 3px 2px #000);
+  }
+  .chest-drawn {
+    border: 2px solid #1a0d05;
+    border-radius: 5px 5px 2px 2px;
+    background:
+      linear-gradient(#f7c948, #b97a1e) 50% 55% / 18% 30% no-repeat,
+      linear-gradient(transparent 38%, #f7c948 38% 48%, transparent 48%),
+      linear-gradient(#a55a24, #6b3413);
+  }
+  .chest-open {
+    box-shadow: 0 -5px 10px #ffd76a;
+  }
+  .shelf {
+    padding: 4px 6px 6px;
+    background: rgb(11 6 9 / 0.72);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+  .shade {
+    text-shadow:
+      0 2px 0 #000,
+      0 0 6px #000,
+      0 0 3px #000;
+  }
+  .row-next {
+    margin: 0 -8px;
+    padding: 0 8px;
+    background: linear-gradient(90deg, rgb(247 170 60 / 0.28), transparent);
+  }
+  .note {
+    color: rgb(var(--ink));
+    background: rgb(163 21 31 / 0.8);
+    border-left: 4px solid rgb(var(--accent));
+  }
+  .pip {
+    width: 8px;
+    height: 17px;
+    background: #0c0b1c;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  }
+  .pip-on {
+    background: linear-gradient(#b9c1ff, #6f79cf);
+  }
+  .pip-next {
+    background: #fff7e6;
+    box-shadow: 0 0 7px #fff7e6;
+  }
+  .lamp {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    margin-right: 6px;
+    background: #15142b;
+    box-shadow: inset 0 0 0 2px #6b6c94;
+  }
+  .lamp-on {
+    background: #fff7e6;
+    box-shadow: 0 0 8px #ffb36b;
+  }
+  .lamp-now {
+    background: #f7c948;
+    box-shadow: 0 0 8px #f7c948;
+  }
+}

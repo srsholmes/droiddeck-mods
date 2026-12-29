@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "dead-cells",
+  "name": "Dead Cells",
+  "version": "0.1.6",
+  "author": "Simon Holmes",
+  "description": "Your run at a glance: health, gear, stats and a live map of the rooms you have explored. With Hints on, also the timed doors ahead. Steam achievements are off while it is on.",
+  "games": [{ "steam": 588650 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27471", "framing": "lines", "token": true },
+  "install": {
+    "files": [{ "from": "game/coremod/mods/DeadCellsCompanion", "to": "coremod/mods/DeadCellsCompanion" }],
+    "downloads": [
+      {
+        "url": "https://github.com/dead-cells-core-modding/core/releases/download/v35.17.4/win-x64-no-mdk.zip",
+        "sha256": "b1f9488d47b0c6e459e9ef389c670076b2cf7112c051eefcc7f1b16e2b3bf476",
+        "to": "coremod",
+        "unzip": true
+      },
+      {
+        "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/11.0.1/dotnet-runtime-11.0.1-win-x64.zip",
+        "sha256": "bfe4e37c36ec692183fa8e7a3d5fa623b644f46182a823fc6744c1f8bbe6f91b",
+        "to": "coremod/dotnet",
+        "unzip": true
+      }
+    ],
+    "exe": { "replace": "deadcells.exe", "with": "coremod/core/host/startup/DeadCellsModding.exe" },
+    "env": { "DOTNET_ROOT": "coremod/dotnet", "DCCM_DISABLE_REPORTER": "true" }
+  },
+  "permissions": ["game-files:read"]
+}

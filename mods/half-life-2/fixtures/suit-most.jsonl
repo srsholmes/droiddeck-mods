@@ -1,0 +1,5 @@
+{"t": "hello", "v": 1, "session": "preview", "seq": 0, "source": "console.log"}
+{"t": "reading", "v": 1, "session": "preview", "seq": 1, "loop": true, "player": true}
+{"t": "place", "v": 1, "session": "preview", "seq": 2, "map": "d3_c17_08"}
+{"t": "vitals", "v": 1, "session": "preview", "seq": 3, "health": 100, "suit": true}
+{"t": "ammo", "v": 1, "session": "preview", "seq": 4, "clip": 30, "type": "AR2", "altType": "AR2AltFire", "reloading": true, "stock": {"Pistol": 150, "357": 12, "SMG1": 225, "SMG1_Grenade": 3, "AR2": 60, "AR2AltFire": 3, "Buckshot": 30, "XBowBolt": 10, "RPG_Round": 3, "Grenade": 5}}

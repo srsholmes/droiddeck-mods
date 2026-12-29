@@ -1,0 +1,15 @@
+e95cb51d3a08ba5e024cc9f96e8d1fe36267b8da8a9821c228ebbfa2a200f3a2  game-link/csharp/CompanionLink.cs
+9ec24ccc0dbaac927845036bc654ebe7d626d7f4dcc234030f382f9818c04dbf  game-link/csharp/ModLog.cs
+d715be0bfe58b10e06849e9b3b9ca9fa390f084d4462858350429f1315fa6616  game-link/csharp/Part.cs
+77a76302c2fa5865145037bdb7def24747a192fd24188a3d472be1a0939ccb37  mods/outer-wilds/game-src/core/Messages.cs
+11f0c3183f17a47ffd267af2e739a0e71583426dbe5eee077e57fbd397e4355c  mods/outer-wilds/game-src/core/Png.cs
+93acdba46b1a902bd4b1cde30fc0b86e83bbffe68bf16e40d329799dc3e0358d  mods/outer-wilds/game-src/core/Rules.cs
+72a60ded7c3b09abf8e6f6e91d1730c24651eebf4c2d4619d15957a38c5c1e0a  mods/outer-wilds/game-src/core/Shelf.cs
+fc6ec4e08c28ddb383e3ed93ba4e055241eea1bb534fcfab1c79b83976f6aaab  mods/outer-wilds/game-src/core/Slices.cs
+8176f6cc59f9b6ac0d5e4515eddc83d4e45975cf2bde5b6aaa94af6f85b2dc69  mods/outer-wilds/game-src/core/Usings.cs
+73b9e9a995b767a02e04d5c6a6a6bd12a1d23e2bd67f49ac940f1dd86cf831cc  mods/outer-wilds/game-src/plugin/ArtCopier.cs
+d2187f5ba988ee10717823cd103640d91bd4d30d052d87723cff5011cb8bfdca  mods/outer-wilds/game-src/plugin/GameReader.cs
+42e581a3b7b5013c55266fffa9bc62a56b6ccd2b6a0098e50933ce272cde30bf  mods/outer-wilds/game-src/plugin/HiddenPlaces.cs
+29a08012a18d1dba7ddbd526a1c84fb0a3363b7a63f3c08b948405a456baad4d  mods/outer-wilds/game-src/plugin/LogReader.cs
+51a1118799ff36fa6fe2df30d27d4f4155f6a45ec100e3c58623d9db53e7dbc6  mods/outer-wilds/game-src/plugin/Plugin.cs
+25e2ac31b8a9371e505ea629f8cf837becc4b02b68b8c5a0b8dbe5b63c0728b2  mods/outer-wilds/game-src/../game/BepInEx/plugins/DroidDeckOuterWilds/DroidDeckOuterWilds.dll

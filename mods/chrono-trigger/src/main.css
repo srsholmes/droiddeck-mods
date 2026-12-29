@@ -1,0 +1,313 @@
+@import "@mods/ui/base.css";
+
+/* Chrono Trigger's menus: dark steel windows on a clock. The game's own windows and paintings come from the player's
+ * install; until then the same shapes are drawn here. */
+@font-face {
+  font-family: "Cinzel";
+  font-weight: 700;
+  src: url("./fonts/cinzel-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 500;
+  src: url("./fonts/alegreya-sans-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 800;
+  src: url("./fonts/alegreya-sans-latin-800-normal.woff2") format("woff2");
+}
+
+:root {
+  --ground: 12 15 20;
+  --panel: 43 51 60;
+  --ink: 244 241 230;
+  --muted: 185 196 203;
+  --accent: 240 185 74;
+  --danger: 255 122 92;
+  --green: 127 209 59;
+  --font-display: "Cinzel", "Times New Roman", serif;
+  --font-body: "Alegreya Sans", system-ui, sans-serif;
+}
+
+body {
+  font-size: 19px;
+  line-height: 23px;
+  font-weight: 800;
+  -webkit-font-smoothing: antialiased;
+  text-shadow:
+    0 1px 2px #000,
+    0 2px 6px #000a;
+}
+
+@layer components {
+  .title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-variant: small-caps;
+    letter-spacing: 0.01em;
+  }
+  .soft {
+    font-weight: 500;
+    color: rgb(var(--muted));
+  }
+  .pixels {
+    image-rendering: pixelated;
+  }
+
+  /* windows */
+  .window {
+    position: relative;
+    border: 6px solid transparent;
+    background: linear-gradient(#59656f, #3a444d 38%, #1f262c) padding-box;
+    outline: 1px solid #04070a;
+    outline-offset: -1px;
+    box-shadow:
+      inset 0 0 0 1px #11161b,
+      inset 0 0 0 2px #8d9aa655,
+      0 4px 10px #000a;
+    background-clip: border-box;
+  }
+  .has-windows .window {
+    background: none;
+    box-shadow: 0 4px 10px #000b;
+    border-image: var(--window) 9 fill / 6px stretch;
+  }
+  .window.brass::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    pointer-events: none;
+    border: 3px solid;
+    border-image: linear-gradient(100deg, #ffe6a0, #f0b94a 25%, #a86d1c 60%, #f4c862) 1;
+    box-shadow:
+      0 0 16px #f0b94a40,
+      inset 0 0 0 1px #2a1a05;
+  }
+
+  .face {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: linear-gradient(#6b5a45, #2c241c);
+    box-shadow:
+      0 0 0 1px #05080b,
+      0 0 0 2px #96a3ae,
+      0 0 0 3px #05080b,
+      0 3px 8px #000b;
+  }
+
+  /* the clock */
+  .stage {
+    background: radial-gradient(70% 75% at 30% 42%, #5f5a41, #2b3132 52%, transparent 78%), linear-gradient(#151d22, #0a0e12 70%);
+  }
+  .dial-light {
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #f6e3a566, #cdb06a33 55%, transparent);
+  }
+  .dial-face {
+    opacity: 0.5;
+    filter: drop-shadow(0 2px 2px #000);
+    -webkit-mask-image: radial-gradient(52% 50% at 49% 50%, #000 78%, transparent);
+  }
+  .ground {
+    background: radial-gradient(50% 50% at 50% 50%, #000c, #0008 45%, transparent);
+  }
+  .monster {
+    filter: drop-shadow(0 0 1px #000) drop-shadow(0 6px 6px #000a);
+  }
+  .rise {
+    animation: rise 0.3s ease-out;
+  }
+  .flash {
+    animation: flash 0.5s ease-out;
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(14px);
+      opacity: 0;
+    }
+  }
+  @keyframes flash {
+    from {
+      filter: brightness(2.4);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rise,
+    .flash {
+      animation: none;
+    }
+  }
+
+  .element-dot {
+    display: inline-block;
+    flex-shrink: 0;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(135deg);
+    box-shadow: 0 0 8px #000;
+  }
+  .element-lightning {
+    background: #ffe36b;
+  }
+  .element-shadow {
+    background: #a071e0;
+  }
+  .element-water {
+    background: #63b7ff;
+  }
+  .element-fire {
+    background: #ff7b39;
+  }
+
+  .dusk {
+    background: radial-gradient(60% 50% at 75% 20%, #45608c, transparent), linear-gradient(#16233c, #1f3049 55%, #0a0f16);
+  }
+
+  /* tabs */
+  .rail {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-shrink: 0;
+    gap: 5px;
+    background: linear-gradient(90deg, #05080b, #12181d);
+  }
+  .tab {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 17px;
+    line-height: 19px;
+    color: #a9b5be;
+    background: linear-gradient(#39434b, #20272d);
+    box-shadow:
+      inset 0 0 0 1px #0a0e11,
+      inset 0 0 0 2px #7d8a9540;
+  }
+  .tab-open {
+    color: #fff;
+    background: linear-gradient(#94a1ac, #5a666f 45%, #3c464e);
+    box-shadow:
+      0 0 0 2px #7fd13b,
+      0 0 0 3px #16260a,
+      inset 0 0 0 1px #16260a,
+      0 0 14px #000;
+    z-index: 1;
+  }
+  @media (orientation: landscape) {
+    .rail {
+      width: 74px;
+      padding: 6px 0 6px 6px;
+      flex-direction: column;
+    }
+    .tab-open {
+      margin-left: -5px;
+    }
+    .tab-small {
+      flex: 0 0 48px;
+    }
+  }
+  @media (orientation: portrait) {
+    .rail {
+      height: 76px;
+      padding: 6px 6px 4px;
+    }
+    .tab-small {
+      flex: 0 0 60px;
+    }
+  }
+
+  .scroll {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+}
+
+@layer components {
+  .foe {
+    position: relative;
+    display: flex;
+    width: 78px;
+    height: 74px;
+    align-items: center;
+    justify-content: center;
+    background: #0d1216a0;
+    box-shadow: inset 0 0 0 1px #8d9aa650;
+  }
+  .foe > b {
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    font-family: var(--font-display);
+    font-size: 17px;
+    line-height: 19px;
+  }
+  .foe-small {
+    width: 52px;
+    height: 48px;
+  }
+  .foe-open {
+    background: linear-gradient(#59656f, #262e34);
+    box-shadow:
+      0 0 0 2px #7fd13b,
+      0 4px 10px #000a;
+  }
+  .lit {
+    outline: 2px solid #7fd13b;
+  }
+  .needle {
+    display: block;
+    height: 7px;
+    width: 88%;
+    margin: 5px 0 7px;
+    background: linear-gradient(#fff6d8, #c9b88a 45%, #6e6142);
+    clip-path: polygon(0 50%, 2% 0, 4% 50%, 34% 42%, 40% 0, 46% 42%, 100% 50%, 46% 58%, 40% 100%, 34% 58%, 4% 50%, 2% 100%);
+    filter: drop-shadow(0 2px 2px #000);
+  }
+  .hero {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    box-shadow:
+      inset 1px 0 #0009,
+      inset 0 0 40px #0007;
+    background-image: radial-gradient(80% 60% at 50% 25%, #fff5, transparent), linear-gradient(transparent 50%, #0008);
+  }
+  .figure {
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    height: 88%;
+    max-width: none;
+    mix-blend-mode: multiply;
+  }
+  .hero-plate {
+    width: 100%;
+    margin: 4px;
+  }
+  .initial {
+    display: block;
+    padding-top: 26px;
+    text-align: center;
+    font-size: 110px;
+    line-height: 110px;
+    color: #0004;
+    text-shadow: 0 2px #fff4;
+  }
+  .sign {
+    border-radius: 4px;
+    box-shadow:
+      0 0 0 1px #05080b,
+      0 0 0 2px #96a3ae,
+      0 3px 8px #000c;
+  }
+}

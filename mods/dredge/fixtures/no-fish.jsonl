@@ -1,0 +1,5 @@
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0","game":"1.5.4","unity":"2021.3.5f1"}
+{"t":"status","v":1,"session":"a","seq":2,"stage":"playing","parts":{"now":"ok","boat":"ok","chart":"ok","marks":"ok","hold":"ok","quests":"ok","fish":"ok","pictures":"ok"},"slowest":{"now":1,"boat":1,"chart":4,"marks":2,"hold":3,"quests":3,"fish":4,"pictures":6}}
+{"t":"now","v":1,"session":"a","seq":3,"time":0.31,"dawn":0.25,"dusk":0.75,"day":1,"h12":true,"calm":1,"hull":2,"damage":0,"money":0,"place":"Home Waters"}
+{"t":"fish","v":1,"session":"a","seq":4,"list":[]}
+{"tap":"Fish"}

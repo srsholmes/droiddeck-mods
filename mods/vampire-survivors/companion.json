@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "vampire-survivors",
+  "name": "Vampire Survivors",
+  "version": "0.1.3",
+  "author": "Simon Holmes",
+  "description": "Your weapons, passives and levels, and the cards of a level-up. With Hints on: what can evolve, what is missing, where each choice leads and when the next chest comes.",
+  "games": [
+    {
+      "steam": 1794680
+    }
+  ],
+  "page": "page/index.html",
+  "link": {
+    "listen": "tcp://127.0.0.1:27480",
+    "framing": "lines",
+    "token": true
+  },
+  "install": {
+    "files": [
+      {
+        "from": "game/version.dll",
+        "to": "version.dll"
+      },
+      {
+        "from": "game/vampire-survivors-companion.log",
+        "to": "vampire-survivors-companion.log"
+      }
+    ],
+    "env": {
+      "WINEDLLOVERRIDES": "version=n,b"
+    }
+  },
+  "permissions": ["game-files:read"]
+}

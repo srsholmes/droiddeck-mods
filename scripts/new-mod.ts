@@ -38,8 +38,9 @@ await Bun.$`bun fmt ${dir}`.quiet();
 const readme = join(root, "README.md");
 const lines = (await Bun.file(readme).text()).split("\n");
 const end = lines.indexOf("<!-- prettier-ignore-end -->");
-const row = `| \`mods/${id}\` | ${name} | what it shows | not yet |`;
-const later = lines.findIndex((line, i) => i < end && line.startsWith("| `mods/") && line > row);
+const picture = `<a href="mods/${id}"><img src="mods/${id}/docs/screenshots/both-screens.jpg" alt="${name} on both screens" width="220"></a>`;
+const row = `| ${picture} | **[${name}](mods/${id})**<br>What it shows | \`${id}\` |`;
+const later = lines.findIndex((line, i) => i < end && line.startsWith('| <a href="mods/') && line > row);
 lines.splice(later < 0 ? end : later, 0, row);
 await Bun.write(readme, lines.join("\n"));
 

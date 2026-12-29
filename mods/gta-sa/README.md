@@ -1,5 +1,7 @@
 # Grand Theft Auto: San Andreas - The Definitive Edition
 
+[← All companions](../../README.md#the-companions)
+
 Bottom-screen companion for the Steam version (1547000).
 
 **Status: 0.1.2. Played on the Thor on 28 December 2026** without problems. In an earlier version place, direction, money, clock and health were compared with the game and match, at 30 fps. Not compared yet: buildings, wanted stars and waypoints. Long sessions are untried.

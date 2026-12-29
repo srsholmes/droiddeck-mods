@@ -1,5 +1,7 @@
 # Ori and the Will of the Wisps
 
+[← All companions](../../README.md#the-companions)
+
 Bottom-screen companion for the Steam version of the game (1057090).
 
 **Status: 0.1.2. It ran on the Thor on 29 December 2026** in a new game: the painted map follows Ori, the Hints switch works both ways, Ori's page and the quests are right, and quitting to the title clears the page, at 59 frames a second. Not tried in the game: areas after the first, shards, a second save, long sessions.

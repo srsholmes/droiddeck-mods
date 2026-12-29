@@ -1,5 +1,7 @@
 # My Game
 
+[← All companions](../../README.md#the-companions)
+
 Bottom-screen companion for the Steam version of My Game (480).
 
 **Status: 0.1.0, never ran on the Thor.** What was tested on the Mac, and what is still unproven.

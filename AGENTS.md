@@ -148,7 +148,8 @@ Share behaviour, not looks: each game draws its own tabs, maps and waiting scree
 
 - `README.md`: `# <Game>`, a line starting with `**Status:` that says which version ran on the Thor, then What it shows / Needs / Install / Undo / Working on it. More headings may stand between them (checked).
 - `docs/` holds only `screenshots/` (checked). Plans, reviews, test lists and what was found out about the game go in the pull request, as its text or a comment. What a player needs (where the save is, which log to send) goes in the README; what the next person needs to change the code goes in a comment next to it.
-- One row in the table of the repo's README (checked). When two branches both added one, keep both.
+- A link back to the main page under the title (checked).
+- One row in the table of the repo's README, with the picture of both screens, a link to the mod and its install name (checked). When two branches both added one, keep both.
 
 **Pull requests**
 

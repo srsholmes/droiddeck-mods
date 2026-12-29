@@ -1,5 +1,7 @@
 # Final Fantasy VI
 
+[← All companions](../../README.md#the-companions)
+
 A bottom-screen companion for FINAL FANTASY VI Pixel Remaster (Steam 1173820).
 
 **Status: 0.1.5. It ran on the Thor on 29 December 2026**: the map follows the party, a fight shows the party's HP as it changes and, with **Hints** on, the enemies' HP and weaknesses, and the game keeps 59 frames a second. Not tried in the game: opening a chest, stealing, espers, bosses, long sessions.
@@ -8,7 +10,10 @@ A bottom-screen companion for FINAL FANTASY VI Pixel Remaster (Steam 1173820).
 
 <img src="docs/screenshots/both-screens.jpg" alt="Final Fantasy VI on both screens: Narshe above, the room and its chests below, with Hints on" width="480">
 
-The picture shows what the page tells with **Hints** on.
+The first picture shows what the page tells with **Hints** on.
+
+<img src="docs/screenshots/fight.jpg" alt="A fight against two guards: the party's HP and MP, with Hints off" width="400">
+<img src="docs/screenshots/magic.jpg" alt="The spells each of the party knows" width="400">
 
 ## What it shows
 

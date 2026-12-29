@@ -1,5 +1,7 @@
 # Dead Cells
 
+[← All companions](../../README.md#the-companions)
+
 Your run and a map that fills in as you explore, on the bottom screen. It also shows the timed doors you can still make; a switch turns these hints off.
 
 **Status: 0.1.6. Played on the Thor on 28 December 2026**, with game version 35, without problems; an earlier version was measured there at 60 fps. Not tried yet: a boss, death, curse, mutations, and long sessions.

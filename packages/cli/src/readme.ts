@@ -6,7 +6,9 @@ const MAX_PICTURE = 1024 * 1024;
 /** Both screens in one picture, made by `companion both`. */
 export const BOTH = "docs/screenshots/both-screens.jpg";
 
-/** What a player needs from a mod's README: a picture of both screens, and the line that installs it. */
+export const BACK = "[← All companions](../../README.md#the-companions)";
+
+/** What a player needs from a mod's README: a picture of both screens, the line that installs it, and the way back to the other mods. */
 export async function checkReadme(dir: string): Promise<string[]> {
   const mod = resolve(dir);
   if (basename(dirname(mod)) !== "mods") return []; // the template has no game to take pictures of
@@ -29,5 +31,6 @@ export async function checkReadme(dir: string): Promise<string[]> {
   }
   const install = `releases/latest/download/install.sh | sh -s -- ${id}`;
   if (!text.split("\n").some((line) => line.trimEnd().endsWith(install))) problems.push(`README.md: the install line is missing: ... ${install}`);
+  if (!text.includes(BACK)) problems.push(`README.md: the link to the main page is missing under the title: ${BACK}`);
   return problems;
 }

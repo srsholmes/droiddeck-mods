@@ -1,5 +1,7 @@
 # Ori and the Blind Forest
 
+[← All companions](../../README.md#the-companions)
+
 Bottom-screen companion for the Steam version of Ori and the Blind Forest: Definitive Edition (387290).
 
 **Status: 0.1.0 ran on the Thor on 29 December 2026.** It connected on the first start, about 12 seconds after a save loaded, and copied the game's map pictures. Map, Ori's place, area, objective, completion, life, energy, skills and spirit light matched the game, the Hints switch worked both ways, and the game held 58 frames a second with and without the page. **Show the rest** keeps the rooms in view with the icons on them. Not tried in the game: moving between areas, finding things, long sessions.
@@ -7,6 +9,8 @@ Bottom-screen companion for the Steam version of Ori and the Blind Forest: Defin
 ## Screenshots
 
 <img src="docs/screenshots/both-screens.jpg" alt="Ori and the Blind Forest on both screens: the Ginso Tree above, its open map with Ori below" width="480">
+
+<img src="docs/screenshots/ori.jpg" alt="Ori's page: level, cells, skills, and how much is done" width="400">
 
 ## What it shows
 

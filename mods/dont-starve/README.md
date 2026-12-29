@@ -1,5 +1,7 @@
 # Don't Starve
 
+[← All companions](../../README.md#the-companions)
+
 Your meters, the clock, your food and what you can make, always open on the second screen. It also says what to deal with next and what to cook; a switch turns these hints off.
 
 **Status: 0.1.4. It ran on the Thor on 29 December 2026**, in a new world, at 60 frames a second: the clock, the meters, the warning before dark and what a torch still needs match the game. Hiding the clock and the meters on the game's own screen works through day, dusk and night, an attack, death, pause and loading, and they come back when asked. Not tested yet: caves, sleep, later seasons, the crock pot, spoiled food and long worlds.

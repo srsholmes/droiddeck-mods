@@ -1,0 +1,21 @@
+{
+  "name": "@mods/hollow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./live": "./src/live.ts",
+    "./map": "./src/map.ts",
+    "./news": "./src/news.ts",
+    "./seen": "./src/seen.ts",
+    "./touch": "./src/touch.ts"
+  },
+  "dependencies": {
+    "@mods/kit": "workspace:*",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0"
+  }
+}

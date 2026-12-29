@@ -278,6 +278,19 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/silksong": {
+      "name": "@mods/silksong",
+      "dependencies": {
+        "@mods/hollow": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/terraria": {
       "name": "@mods/terraria",
       "dependencies": {
@@ -346,6 +359,17 @@
         "@mods/art": "workspace:*",
         "@mods/kit": "workspace:*",
         "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@types/react": "^19.0.0",
+      },
+    },
+    "packages/hollow": {
+      "name": "@mods/hollow",
+      "version": "0.1.0",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
         "react": "^19.0.0",
       },
       "devDependencies": {
@@ -448,6 +472,8 @@
 
     "@mods/half-life-2": ["@mods/half-life-2@workspace:mods/half-life-2"],
 
+    "@mods/hollow": ["@mods/hollow@workspace:packages/hollow"],
+
     "@mods/hollow-knight": ["@mods/hollow-knight@workspace:mods/hollow-knight"],
 
     "@mods/kit": ["@mods/kit@workspace:packages/kit"],
@@ -459,6 +485,8 @@
     "@mods/ori-wotw": ["@mods/ori-wotw@workspace:mods/ori-wotw"],
 
     "@mods/outer-wilds": ["@mods/outer-wilds@workspace:mods/outer-wilds"],
+
+    "@mods/silksong": ["@mods/silksong@workspace:mods/silksong"],
 
     "@mods/terraria": ["@mods/terraria@workspace:mods/terraria"],
 

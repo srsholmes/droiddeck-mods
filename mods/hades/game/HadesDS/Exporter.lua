@@ -383,6 +383,21 @@ local function hides(part)
 	return wished[part] and not (part == "boons" and ActiveScreens and ActiveScreens.TraitTrayScreen) or false
 end
 
+-- The number's own pulse lights it up for a frame at low health and with every healing, too late for us in that frame.
+-- So while the health is hidden, and only then, the game's PulseText leaves that one number out.
+local gamePulse
+local function quietPulse(args)
+	if invisible.health and type(args) == "table" and args.ScreenAnchorReference == "HealthBack" then return end
+	return gamePulse(args)
+end
+local function quieten(on)
+	if on and PulseText ~= quietPulse and type(PulseText) == "function" then
+		gamePulse, PulseText = PulseText, quietPulse
+	elseif not on and PulseText == quietPulse then
+		PulseText = gamePulse
+	end
+end
+
 local function repaint()
 	for _, part in ipairs(PARTS) do
 		if hides(part) then
@@ -393,6 +408,7 @@ local function repaint()
 			paint(part, 1)
 		end
 	end
+	quieten(invisible.health)
 end
 
 local function showAll()
@@ -401,6 +417,7 @@ local function showAll()
 		if invisible[part] then pcall(paint, part, 1) end
 		invisible[part] = nil
 	end
+	quieten(false)
 end
 
 -- Has its own count of errors: three in a row turn off the hiding, not the page.

@@ -66,6 +66,14 @@ for part in pairs(gone) do
 	assert(not E.newest("context", lines):find("hidden", 1, true)) is(whole, part .. " is back as it was")
 end
 
+local pulsed = {}
+local function gamePulse(a) pulsed[#pulsed + 1] = a.ScreenAnchorReference or a.Id end
+PulseText = gamePulse
+local function pulses() pulsed = {} PulseText({ ScreenAnchorReference = "HealthBack" }) PulseText({ ScreenAnchorReference = "GunUI" }) PulseText({ Id = 7 }) return table.concat(pulsed, " ") end
+order("money") after(0.7) assert(PulseText == gamePulse, "the game's own while the health is shown")
+order("health") after(0.7) assert(pulses() == "GunUI 7", "the hidden number does not pulse, others do")
+order("") after(0.7) assert(PulseText == gamePulse and pulses() == "HealthBack GunUI 7", "and the game has its own back")
+
 -- What the game draws or lights up again is gone by the next frame.
 order("money boons health")
 says(after(0.7), '"hidden":["money","boons","health"]')

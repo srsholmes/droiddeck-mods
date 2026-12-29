@@ -42,7 +42,7 @@ function game(port: number, { token = TOKEN as string | null, exe = "ff7_en.exe"
   if (token) env.DROIDDECK_COMPANION_TOKEN = token;
   const child: ChildProcess = spawn(join(dir, "link"), [exe, entry, String(checks)], { env });
   running.push(() => child.kill("SIGKILL"));
-  const run = { log: "", ended: once(child, "exit") };
+  const run = { log: "", ended: once(child, "close") };
   child.stdout!.on("data", (d) => (run.log += d));
   return run;
 }

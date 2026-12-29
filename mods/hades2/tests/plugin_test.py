@@ -331,17 +331,17 @@ def test_what_the_game_draws_by_other_ways(game):
 
 
 def test_flashes_beside_what_is_hidden(game):
-    hit = "FLASHES = {} CreateAnimation({ Name = 'HealthBarLowPulseA' }) CreateAnimation({ Name = 'HitFx' }) MapState.MoneyUI.Floating = 6 MoneyGainPresentation(11, 6)"
+    hit = "FLASHES = {} CreateAnimation({ Name = 'HealthBarLowPulseA' }) CreateAnimation({ Name = 'HitFx' }) MapState.MoneyUI.Floating = 6 MoneyGainPresentation(11, 6) PulseText({ Id = HUDScreen.Components.HealthBack.Id }) PulseText({ Id = 'other' })"
     flashes = lambda: game.value("table.concat(FLASHES, ' ')")
     game(hit)
-    assert flashes() == "HealthBarLowPulseA HitFx +6"
+    assert flashes() == "HealthBarLowPulseA HitFx +6 number text"
     game.says("health", "money")
     game(hit)
-    assert flashes() == "HitFx" and game.value("MapState.MoneyUI.Floating") == 0, "only what lies over the hidden parts is left out"
+    assert flashes() == "HitFx text" and game.value("MapState.MoneyUI.Floating") == 0, "only what lies over the hidden parts is left out"
     assert game.value("CreateAnimation({ Name = 'HitFx' })") == "HitFx", "the game gets the answer it expects"
     game.says()
     game(hit)
-    assert flashes() == "HealthBarLowPulseA HitFx +6"
+    assert flashes() == "HealthBarLowPulseA HitFx +6 number text"
 
 
 def test_the_boon_list_keeps_its_icons(game):

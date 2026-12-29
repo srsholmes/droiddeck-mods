@@ -40,6 +40,7 @@ MapState = MapState or {}
 MapState.MoneyUI = { Floating = 0 }
 FLASHES = {}
 function CreateAnimation(a) FLASHES[#FLASHES + 1] = a.Name return a.Name end
+function PulseText(a) FLASHES[#FLASHES + 1] = a.Id == HUDScreen.Components.HealthBack.Id and "number" or "text" end
 function MoneyGainPresentation(amount, delta) CreateAnimation({ Name = "+" .. delta }) end
 function ShowRerollUI(args) if ShowingCombatUI then set("RerollIcon", (args or {}).Fraction or 1) end end
 function HideRerollUI() set("RerollIcon", 0) end
@@ -76,7 +77,7 @@ function ShowCombatUI(args)
 end
 function HideCombatUI() ShowingCombatUI = nil HideTraitUI() HideMoneyUI() HideRerollUI() set("ResourceBackingShadow", 0) HideManaMeter() HideHealthUI() end
 
-DISPLAY = { "ShowHealthUI", "UpdateHealthUI", "ShowManaMeter", "ShowMoneyUI", "ShowRerollUI", "ShowResourceUIs", "ShowTraitUI", "TraitUIAdd", "UpdateTraitNumber", "RecreateLifePips", "CreateLifePip", "MoneyGainPresentation", "CreateAnimation" }
+DISPLAY = { "ShowHealthUI", "UpdateHealthUI", "ShowManaMeter", "ShowMoneyUI", "ShowRerollUI", "ShowResourceUIs", "ShowTraitUI", "TraitUIAdd", "UpdateTraitNumber", "RecreateLifePips", "CreateLifePip", "MoneyGainPresentation", "CreateAnimation", "PulseText" }
 ORIGINAL = {}
 for _, name in ipairs(DISPLAY) do ORIGINAL[name] = _G[name] end
 function untouched() for _, name in ipairs(DISPLAY) do if _G[name] ~= ORIGINAL[name] then return false end end return true end

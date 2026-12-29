@@ -47,6 +47,7 @@ export const protocol = defineProtocol({
       time: share,
       dawn: share,
       dusk: share,
+      /** As the game writes it: the first is 1. */
       day: v.number(),
       /** The player reads a 12-hour clock in the game. */
       h12: v.boolean(),

@@ -2,14 +2,11 @@
 
 Bottom-screen companion for the Steam version of DREDGE (1562430).
 
-**Status: 0.1.0, never ran on the Thor or in the running game.** The page was tested on a Mac with made-up messages, the game side only outside the game. Whether it loads in the game, reads it right and copies the pictures is unproven, and the Hints switch has only been tried on the Mac.
-
-<!-- Taken on the Thor with the game running, no account names in them. "bun run companion both <top.png> <bottom.png>" makes the first; more of the bottom screen may follow:
+**Status: 0.1.0 ran on the Thor on 29 December 2026.** In a new game it connected on the first start, copied the game's pictures in seconds and held 59 frames a second. Hour, money, hull, the boat on the chart, the hold and the pursuits matched the game. The Fish page and the day were wrong; both are fixed, and the fixed build has not run on the Thor yet. Not tried in the game: the Hints button, night and panic, damage, docks, selling, long sessions.
 
 ## Screenshots
 
 <img src="docs/screenshots/both-screens.jpg" alt="DREDGE on both screens: the boat at sea above, the open chart below" width="480">
--->
 
 ## What it shows
 

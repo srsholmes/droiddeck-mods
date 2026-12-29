@@ -112,6 +112,19 @@ static class BoatReader
         else if (state.state == QuestState.COMPLETED && state.resolutionIndex > 0 && state.resolutionIndex < (data.resolutionKeys?.Length ?? 0)) Add(data.resolutionKeys![state.resolutionIndex], true);
     }
 
+    /// <summary>
+    /// What the game's GetDepthString says. That one also looks up a limit the fish does not have, and stops with an error when
+    /// what is stored there means nothing (Blue Mackerel).
+    /// </summary>
+    static string? Depth(HarvestableItemData fish)
+    {
+        var bands = Game.GameConfigData.DepthBands;
+        Vector2 from = default, to = default;
+        if ((fish.HasMinDepth && !bands.TryGetValue(fish.MinDepth, out from)) || (fish.HasMaxDepth && !bands.TryGetValue(fish.MaxDepth, out to))) return null;
+        string Say(float metres) => Game.ItemManager.GetFormattedDepthString(metres);
+        return fish.HasMinDepth ? fish.HasMaxDepth ? Say(from.x) + " - " + Say(to.y) : Say(from.x) + " +" : fish.HasMaxDepth ? "0 - " + Say(to.y) : null;
+    }
+
     /// <summary>Only fish the player has caught. Nothing tells how many there are.</summary>
     public static IEnumerable<string> Fish(Dictionary<string, Sprite> wanted, Action<Fishes> done)
     {
@@ -133,7 +146,7 @@ static class BoatReader
                     text = Words.Get(fish.itemDescriptionKey),
                     zone = GameReader.Zone(fish.zonesFoundIn),
                     water = fish.harvestableType is HarvestableType.NONE or HarvestableType.CRAB ? null : water,
-                    depth = fish.GetDepthString() is { Length: > 0 } depth ? depth : null,
+                    depth = Depth(fish),
                     tint = tint,
                     day = fish.Day,
                     night = fish.Night,

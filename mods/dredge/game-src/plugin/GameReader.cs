@@ -23,7 +23,7 @@ static class GameReader
         return new Now
         {
             time = Rules.Round(Game.Time.Time, 1 / 1440.0), // a minute
-            day = Game.Time.Day,
+            day = Game.Time.Day + 1, // the game counts from 0 and writes from 1
             dawn = Rules.Round(Game.Time.DawnTime, .001),
             dusk = Rules.Round(Game.Time.DuskTime, .001),
             h12 = Game.SettingsSaveData.clockStyle == 0,

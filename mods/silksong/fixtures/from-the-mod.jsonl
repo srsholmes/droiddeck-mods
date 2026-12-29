@@ -1,0 +1,8 @@
+{"t":"hello","v":1,"session":"mod","seq":1,"mod":"0.1.0","game":"1.1.33502","unity":"6000.0.61f1"}
+{"t":"status","v":1,"session":"mod","seq":2,"stage":"playing","parts":{"hornet":"ok","here":"ok","map":"ok","crest":"ok","tasks":"ok","pictures":"ok","hiding":"ok"},"slowestMs":2.0,"slowestArtMs":4.0,"hidden":["money"],"save":{"slot":4,"played":12,"load":1}}
+{"t":"art","v":1,"session":"mod","seq":3,"stamp":"1","done":false,"sheets":[],"pics":{}}
+{"t":"hornet","v":1,"session":"mod","seq":4,"health":4,"maxHealth":5,"blue":1,"silk":6,"silkMax":9,"rosaries":184,"shards":96,"resting":false,"cocoon":{"rosaries":90,"area":"Test Area","x":-8.2,"y":5.1}}
+{"t":"here","v":1,"session":"mod","seq":5,"zone":"MOSS_CAVE","area":"Test Area","scene":"Room_02","x":-1.0,"y":6.7,"compass":true,"mappable":true}
+{"t":"map","v":1,"session":"mod","seq":6,"hasMap":true,"quill":true,"zones":["MOSS_CAVE"],"rooms":[{"id":"Test/Room_02","zone":"MOSS_CAVE","pic":"room:Test/Room_02/1/9DBB7C","color":"#9DBB7C","x":-1.11,"y":6.61,"w":1.58,"h":0.75,"full":true}],"labels":[{"zone":"MOSS_CAVE","name":"Test Area"}],"pins":[{"kind":"marker_0","x":1.0,"y":6.2}]}
+{"t":"crest","v":1,"session":"mod","seq":7,"load":1,"name":"Test Crest","text":"What it is.","pic":"crest:test","w":4.0,"h":5.2,"slots":[{"x":0.0,"y":1.9,"kind":"skill","locked":false,"tool":"test"},{"x":0.0,"y":0.0,"kind":"blue","locked":false,"extra":true}],"tools":[{"id":"test","name":"Test Tool","text":"What it does.","kind":"red","pic":"tool:test","left":3,"most":9}]}
+{"t":"tasks","v":1,"session":"mod","seq":8,"load":1,"list":[{"id":"test","name":"Test Task","type":"Gather","color":"#9CC98B","text":"What is asked.","pic":"task:test","main":false,"done":false,"ready":false,"steps":[{"name":"Berries","have":2,"need":3}]}]}

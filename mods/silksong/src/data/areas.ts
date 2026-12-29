@@ -1,0 +1,21 @@
+/** The light of an area behind the page, by the game's own zone name. Our choice, not read from the game. An area without one gets the first. */
+export const GLOW: Record<string, string> = {
+  MOSS_CAVE: "92 128 84",
+  BONETOWN: "150 118 92",
+  PATH_OF_BONE: "150 96 72",
+  DOCKS: "190 92 52",
+  WILDS: "176 116 66",
+  HUNTERS_NEST: "160 84 58",
+  GREYMOOR: "98 112 138",
+  BELLTOWN: "176 136 82",
+  SHELLWOOD_THICKET: "128 142 104",
+  RED_CORAL_GORGE: "192 78 78",
+  CORAL_CAVERNS: "192 78 78",
+  JUDGE_STEPS: "184 130 82",
+  CITY_OF_SONG: "196 160 104",
+  THE_SLAB: "108 122 148",
+  PEAK: "132 158 186",
+  DUSTPENS: "134 120 84",
+  SWAMP: "96 116 82",
+  ABYSS: "74 74 96",
+};

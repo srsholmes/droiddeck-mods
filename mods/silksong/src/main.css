@@ -1,0 +1,96 @@
+@import "@mods/ui/base.css";
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("./fonts/Cinzel.ttf");
+  font-weight: 400 900;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("./fonts/CormorantGaramond.ttf");
+  font-weight: 300 700;
+}
+
+/* Pharloom: near-black red, warm white. --glow is the area's own light, set by the backdrop. */
+:root {
+  --ground: 14 7 9;
+  --panel: 44 24 26;
+  --ink: 252 244 236;
+  --muted: 208 188 176;
+  --accent: 255 214 170;
+  --danger: 190 44 50;
+  --glow: 150 72 62;
+  --font-display: "Cinzel", "Cormorant Garamond", serif;
+  --font-body: "Cormorant Garamond", "Noto Serif", serif;
+}
+
+body {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  line-height: 1.15;
+  text-shadow: 0 1px 3px rgb(8 3 4 / 0.9);
+}
+
+.fade-map {
+  -webkit-mask-image: linear-gradient(transparent, #000 17%, #000 80%, transparent), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-composite: source-in;
+}
+
+.fade-list {
+  -webkit-mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 18px), transparent);
+}
+
+@keyframes last-mask {
+  50% {
+    filter: drop-shadow(0 0 7px rgb(255 90 90));
+    transform: scale(1.12);
+  }
+}
+.last-mask {
+  animation: last-mask 1.4s ease-in-out infinite;
+}
+
+/* The line under the map and a tab that appears. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes swell {
+  50% {
+    transform: scale(1.5);
+  }
+}
+.line-in {
+  isolation: isolate;
+  animation: rise 240ms ease-out;
+}
+.tab-in {
+  animation: appear 400ms ease-out;
+}
+.halo {
+  position: relative;
+}
+.halo::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(var(--accent) / 0.6), transparent);
+  animation: swell 600ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .line-in {
+    animation-name: appear;
+  }
+  .halo::before {
+    animation: none;
+  }
+}

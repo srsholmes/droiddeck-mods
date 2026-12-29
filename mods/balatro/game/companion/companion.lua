@@ -218,14 +218,16 @@ local function read_score()
 
 	local sure, err = dry.once(ordered, false)
 	if not sure then error(err, 0) end
-	local lucky
-	lucky, err = dry.once(ordered, true)
-	if not lucky then error(err, 0) end
+	local lucky = sure
+	if sure.rolled then
+		lucky, err = dry.once(ordered, true)
+		if not lucky then error(err, 0) end
+	end
 	local low, high = sure, lucky
 	if high.score < low.score then low, high = high, low end
 
 	local level = G.GAME.hands[sure.hand]
-	local out = { cards = cards, hand = hand_name(sure.hand), level = level and whole(level.level) }
+	local out = { cards = cards, hand = hand_name(sure.hand), level = level and whole(level.level), have = whole(G.GAME.chips) }
 	number_or_endless(out, "low", low.score)
 	number_or_endless(out, "high", high.score)
 	out.chips, out.mult = high.chips, high.mult

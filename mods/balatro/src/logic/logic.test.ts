@@ -22,6 +22,9 @@ describe("what a hand means for the blind", () => {
   test("short counts from the best case", () => {
     expect(verdict({ low: 100, high: 300 }, table)).toMatchObject({ kind: "short", text: "500 short of the blind", high: 0.5 });
   });
+  test("stays put while the game adds the hand to what you have", () => {
+    expect(verdict({ have: 60, low: 284, high: 284 }, { have: 257, need: 300 })?.text).toBe("Beats the blind, 44 over");
+  });
   test("no promise while The Hook may take cards", () => {
     expect(verdict({ low: 900, high: 900, hook: true }, table)?.kind).toBe("chance");
   });

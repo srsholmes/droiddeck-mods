@@ -291,6 +291,7 @@ local function compare(index)
 		local left = marks(before)
 		before = nil
 		tally.tables = tally.tables + 1
+		if not lost.rolled and (lost.score ~= won.score or lost.dollars ~= won.dollars) then error("luck without a roll: " .. index) end
 		if lost.score ~= won.score then tally.chance = tally.chance + 1 end
 		local names = string.format("%d.%d %s %s [%s] %d cards, rolls %s", index, turn, about.back, about.blind, table.concat(about.jokers, ", "), #cards, rolls)
 		if #left > 0 then

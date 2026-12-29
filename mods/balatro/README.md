@@ -4,14 +4,14 @@
 
 A score calculator on the bottom screen: select cards, and see what they will score with everything counted, before you play them.
 
-**Status: 0.1.0, not yet tried on the Thor.** On a Mac the calculator was compared with the game's own code (1.0.1o): hundreds of hands with random jokers, decks, bosses, seals and editions were predicted, then played, and every one that could be known beforehand scored what we said.
-
-<!-- Taken on the Thor with the game running, no account names in them. "bun run companion both <top.png> <bottom.png>" makes the first; more of the bottom screen may follow:
+**Status: 0.1.0. It ran on the Thor on 29 December 2026** at 58 to 60 frames a second, with game version 1.0.1o. All four hands played there scored what the page said, two of them with jokers; the deck, the hand levels, continuing a run and turning the companion off worked too. On a Mac the calculator was compared with the game's own code: hundreds of hands with random jokers, decks, bosses, seals and editions were predicted, then played, and every one that could be known beforehand came true. Not tried on the Thor yet: a boss, a hand with luck in it, and a long run.
 
 ## Screenshots
 
-<img src="docs/screenshots/both-screens.jpg" alt="Balatro on both screens: the selected hand above, what it will score below" width="480">
--->
+<img src="docs/screenshots/both-screens.jpg" alt="Balatro on both screens: a selected flush above, what it will score with two jokers below" width="480">
+
+<img src="docs/screenshots/deck.jpg" alt="Deck: how many of each card are left" width="400">
+<img src="docs/screenshots/hands.jpg" alt="Hands: level, chips and mult of each poker hand" width="400">
 
 ## What it shows
 

@@ -4,7 +4,7 @@
 -- there is no list of jokers to keep up to date.
 --
 -- Chance: we never look at what the game's dice will say. The hand runs twice, once with every roll lost and once with every
--- roll won, and both scores are shown.
+-- roll won, and both scores are shown. `rolled` says whether there was any roll: without one, once is enough.
 
 local M = {}
 
@@ -138,6 +138,7 @@ local function quieten(run)
 	-- Lost rolls are just under 1, so that a chance that is certain (Oops! All 6s) still counts as won.
 	function pseudoseed() return 0.5 end
 	function pseudorandom(_, low, high)
+		run.rolled = true
 		if low and high then return run.lucky and high or low end
 		return run.lucky and 0 or 0.9999999
 	end

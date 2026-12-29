@@ -75,6 +75,8 @@ export const protocol = defineProtocol({
       /** The poker hand in the player's language, and its level. */
       hand: v.optional(v.string()),
       level: v.optional(v.number()),
+      /** Scored in this blind before this hand. The table's own `have` already goes up while the hand is counted. */
+      have: v.optional(v.number()),
       /** With every roll of chance lost, and with every roll won. The same without chance. */
       low: v.optional(v.number()),
       high: v.optional(v.number()),

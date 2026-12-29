@@ -12,8 +12,9 @@ export interface Verdict {
 }
 
 /** What the hand means for the blind you play. Undefined when either side is unknown. */
-export function verdict(score: Pick<Score, "low" | "high" | "endless" | "hook" | "unseen">, table: Pick<Table, "have" | "need">): Verdict | undefined {
-  const { have = 0, need } = table;
+export function verdict(score: Pick<Score, "have" | "low" | "high" | "endless" | "hook" | "unseen">, table: Pick<Table, "have" | "need">): Verdict | undefined {
+  const need = table.need;
+  const have = score.have ?? table.have ?? 0;
   const high = score.endless ? Infinity : score.high;
   const low = score.low ?? (score.endless ? Infinity : undefined);
   if (!need || low === undefined || high === undefined) return undefined;

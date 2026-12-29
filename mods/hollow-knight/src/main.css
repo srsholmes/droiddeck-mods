@@ -1,0 +1,52 @@
+@import "@mods/ui/base.css";
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("./fonts/Cinzel.ttf");
+  font-weight: 400 900;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("./fonts/CormorantGaramond.ttf");
+  font-weight: 300 700;
+}
+
+/* Hallownest: near-black blue, white ink. --glow is the area's own light, set by the backdrop. */
+:root {
+  --ground: 5 7 15;
+  --panel: 18 24 42;
+  --ink: 240 244 255;
+  --muted: 176 190 222;
+  --accent: 206 222 255;
+  --danger: 176 44 58;
+  --glow: 88 128 176;
+  --font-display: "Cinzel", "Cormorant Garamond", serif;
+  --font-body: "Cormorant Garamond", "Noto Serif", serif;
+}
+
+body {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  line-height: 1.15;
+  text-shadow: 0 1px 3px rgb(3 5 12 / 0.9);
+}
+
+.fade-map {
+  -webkit-mask-image: linear-gradient(transparent, #000 17%, #000 80%, transparent), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-composite: source-in;
+}
+
+.fade-list {
+  -webkit-mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 18px), transparent);
+}
+
+@keyframes last-mask {
+  50% {
+    filter: drop-shadow(0 0 7px rgb(255 90 90));
+    transform: scale(1.12);
+  }
+}
+.last-mask {
+  animation: last-mask 1.4s ease-in-out infinite;
+}

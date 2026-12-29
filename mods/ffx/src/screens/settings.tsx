@@ -1,0 +1,78 @@
+import type { ReactNode } from "react";
+import { Painting } from "../parts/art.tsx";
+import { Bar, Panel } from "../parts/bar.tsx";
+import { change, useSettings } from "../parts/settings.ts";
+
+export function SettingsScreen() {
+  const { hints, weakness, ahead } = useSettings();
+  return (
+    <main className="scroll absolute inset-0">
+      <div className="relative flex min-h-full flex-col gap-2 p-2">
+        <Painting place="bevelle" shade="linear-gradient(90deg,#070d24d0,#070d2488)" />
+        <Bar look="dark" dark={300} className="h-[46px] shrink-0">
+          <h1 className="say px-3 text-[26px]">Settings</h1>
+        </Bar>
+        <Choice
+          title="Hints"
+          text="Adds treasures, Primers and the way to the goal on the map, and enemies' weaknesses before Scan and who can hit them in battle."
+        >
+          <Option on={!hints} onClick={() => change({ hints: false })}>
+            Off
+          </Option>
+          <Option on={hints} onClick={() => change({ hints: true })}>
+            On
+          </Option>
+        </Choice>
+        {hints && (
+          <>
+            <Choice
+              title="Weaknesses in battle"
+              text={weakness === "always" ? "Health and weakness are shown straight away." : "Shown once you cast Scan or have Sensor, if it works on it."}
+            >
+              <Option on={weakness === "always"} onClick={() => change({ weakness: "always" })}>
+                Straight away
+              </Option>
+              <Option on={weakness === "scan"} onClick={() => change({ weakness: "scan" })}>
+                After Scan
+              </Option>
+            </Choice>
+            <Choice
+              title="Later in the story"
+              text={ahead ? "The map also names the next Primer you miss, wherever it is." : "Only the area you are in is talked about."}
+            >
+              <Option on={!ahead} onClick={() => change({ ahead: false })}>
+                Hidden
+              </Option>
+              <Option on={ahead} onClick={() => change({ ahead: true })}>
+                Shown
+              </Option>
+            </Choice>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function Choice({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+  return (
+    <Panel n={5} className="say relative shrink-0 px-3 py-2.5">
+      <h2 className="text-[22px]">{title}</h2>
+      <p className="mb-2 text-[17px] leading-[21px] text-muted">{text}</p>
+      <div className="flex gap-2">{children}</div>
+    </Panel>
+  );
+}
+
+function Option({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`min-h-[56px] flex-1 border text-[20px] ${on ? "border-accent bg-[linear-gradient(120deg,#fff_10%,#d3daf4_55%,#a9b5e2)] text-[#141c44] [text-shadow:none] shadow-[inset_0_3px_0_#ffcf5a]" : "border-[#6678c4] bg-[#0a1230b8] text-muted"}`}
+    >
+      {children}
+    </button>
+  );
+}

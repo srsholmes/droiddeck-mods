@@ -1,0 +1,4 @@
+{"t":"hello","v":1,"session":"unsupported-version","seq":1,"exporter":"0.1.0","build":"2023-07-26"}
+{"t":"steps","v":1,"session":"unsupported-version","seq":2,"attached":"ok","build":"failed","save":"waiting","screen":"waiting","battle":"waiting","note":"this version of the game is not known"}
+{"t":"scene","v":1,"session":"unsupported-version","seq":3,"at":"unsupported"}
+{"t":"art","v":1,"session":"unsupported-version","seq":4,"state":"waiting","ready":[]}

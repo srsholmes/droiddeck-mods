@@ -1,0 +1,9 @@
+{"t":"hello","v":1,"session":"preview-1","seq":1,"exporter":"0.1.4","build":"2026-09-10"}
+{"t":"steps","v":1,"session":"preview-1","seq":2,"attached":"ok","build":"ok","save":"ok","battle":"ok","map":"ok"}
+{"t":"scene","v":1,"session":"preview-1","seq":3,"at":"battle","room":247,"story":1000,"area":"Mushroom Rock Road"}
+{"t":"art","v":1,"session":"preview-1","seq":4,"state":"copying","ready":[]}
+{"t":"party","v":1,"session":"preview-1","seq":5,"primers":16383,"members":[{"slot":0,"name":"Tidus","front":true,"hp":1240,"maxHp":1520,"mp":61,"maxMp":74,"spells":[]},{"slot":2,"name":"Auron","front":true,"hp":2210,"maxHp":2350,"mp":20,"maxMp":31,"spells":[]},{"slot":3,"name":"Kimahri","front":false,"hp":1405,"maxHp":1890,"mp":55,"maxMp":60,"spells":[]}]}
+{"t":"battle","v":1,"session":"preview-1","seq":6,"active":true,"party":[{"slot":0,"name":"Tidus","hp":1240,"maxHp":1520,"mp":61,"status":[]},{"slot":2,"name":"Auron","hp":2210,"maxHp":2350,"mp":20,"status":[]}],"enemies":[{"slot":0,"hp":64000,"maxHp":64000,"absorbs":[],"immune":[],"resists":["water"],"weak":["fire"],"scanned":false,"status":[],"name":"Great Malboro"}],"sensor":false,"preview":false,"turns":[{"side":"party","slot":2},{"side":"party","slot":0},{"side":"enemy","slot":0}],"aim":0}
+{"tap":"Settings"}
+{"tap":"On"}
+{"tap":"Battle"}

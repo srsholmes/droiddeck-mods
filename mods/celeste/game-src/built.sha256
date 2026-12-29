@@ -1,4 +1,4 @@
-d76c2c25baca744f14d5b7ba703124cf9fe44fbcd422264e160b675a865d2901  game-link/csharp/CompanionLink.cs
+e95cb51d3a08ba5e024cc9f96e8d1fe36267b8da8a9821c228ebbfa2a200f3a2  game-link/csharp/CompanionLink.cs
 9ec24ccc0dbaac927845036bc654ebe7d626d7f4dcc234030f382f9818c04dbf  game-link/csharp/ModLog.cs
 d715be0bfe58b10e06849e9b3b9ca9fa390f084d4462858350429f1315fa6616  game-link/csharp/Part.cs
 25549c77a6ed2ca4091cb96a05e056aeb6c5fd7bcdc3c6e20610287206e676b9  mods/celeste/game-src/core/Compat.cs
@@ -8,4 +8,4 @@ a23a7a53b0f5e21e638b90fdaed6b26ee3b11390f2ca3f50915c96c22c040c02  mods/celeste/g
 ddb19599d516a31740ff9261a8e9c0c13d24d3f2fb423904d1708693d91adec7  mods/celeste/game-src/launcher/Program.cs
 f2e862aa18af2084b6115e99032e7b89e3cd93c4f98bf6207527b877adec9ef7  mods/celeste/game-src/launcher/Reader.cs
 e7c82f603e6dd5d19748cfa92ea5b45ce662c68afc31247d27f56882ce3e2f74  mods/celeste/game-src/launcher/Watcher.cs
-6fc1ad33201c725f96c605b4a89aefa0d82db901268fc9e5605c013d035b170f  mods/celeste/game/DroidDeckCeleste.exe
+eb390a785afd41aba317fd9b808fdb2d0913b2cefc50feb0a3028a0fe5752dfc  mods/celeste/game/DroidDeckCeleste.exe

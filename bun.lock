@@ -127,6 +127,18 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/hollow-knight": {
+      "name": "@mods/hollow-knight",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "packages/art": {
       "name": "@mods/art",
       "version": "0.1.0",
@@ -256,6 +268,8 @@
     "@mods/hades-shared": ["@mods/hades-shared@workspace:packages/hades"],
 
     "@mods/hades2": ["@mods/hades2@workspace:mods/hades2"],
+
+    "@mods/hollow-knight": ["@mods/hollow-knight@workspace:mods/hollow-knight"],
 
     "@mods/kit": ["@mods/kit@workspace:packages/kit"],
 

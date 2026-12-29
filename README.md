@@ -32,6 +32,7 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 | `mods/gta-vc` | Grand Theft Auto: Vice City - The Definitive Edition | the whole city with your target, status and guns, packages and jumps left | 0.1.0, 29.5 fps |
 | `mods/hades` | Hades | what each door and boon does for your build, the next boss | yes, 0.1.3 |
 | `mods/hades2` | Hades II | what each door and boon does for your build, the next boss | yes, 0.1.2 |
+| `mods/hollow-knight` | Hollow Knight | a map that follows you, charms, what is left to find | yes (0.1.0), same frame rate |
 <!-- prettier-ignore-end -->
 
 ## Working here

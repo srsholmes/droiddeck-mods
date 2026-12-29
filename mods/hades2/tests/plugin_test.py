@@ -24,6 +24,7 @@ class Game:
         self("_PLUGIN = { plugins_mod_folder_path = [[%s/Ship/ReturnOfModding/plugins/Test]] }" % folder)
         self.load("fake_rom", (HERE / "lua/fake_rom.lua").read_text(), self.take)
         self.load("made_up_game", (HERE / "lua/made_up_game.lua").read_text())
+        self.load("made_up_display", (HERE / "lua/made_up_display.lua").read_text())
         self.load("main.lua", (HERE.parent / "game/plugin/main.lua").read_text())
 
     def take(self, text):
@@ -38,6 +39,17 @@ class Game:
         lines = [x for x in lines if x != "test-token"]
         self.everything += "".join(x + "\n" for x in lines)
         return [json.loads(x) for x in lines]
+
+    def value(self, code):
+        return self.load("test", "return " + code)
+
+    def says(self, *parts, seconds=0.3):
+        """The page's wish, as the kit sends it, and the messages that came out after it."""
+        line = json.dumps({"c": "hide", "v": 1, "id": 1, "args": {"parts": parts}}, separators=(",", ":"))
+        return self(f"INBOX = INBOX .. [[{line}]] .. '\\n'", seconds)
+
+    def seen(self):
+        return set(self.value("visible()").split(",")) - {""}
 
     def log(self):
         file = self.folder / "Ship/ReturnOfModding/HadesDS-log.txt"
@@ -264,6 +276,129 @@ def test_reconnect_repeats_everything(game):
     topics = [m["t"] for m in messages if m["t"] != "beat"]
     assert topics[:2] == ["hello", "rules"], topics
     assert {m["t"] for m in messages} >= {"hello", "rules", "gods", "context", "run", "doors", "offer", "boss"}
+
+
+MONEY = {"MoneyIcon", "RerollIcon", "ResourceBackingShadow"}
+HEALTH = {"HealthBack", "HealthBuffer", "ManaMeterBack", "Life"}
+BOONS = {"ZeusA", "ZeusA number", "AttackSlotIcon"}
+REST = {"ArtemisA", "ArtemisA number"}  # an icon in the row at the bottom, which the page does not show
+ALL = MONEY | HEALTH | BOONS | REST
+STEP = "HideCombatUI() ShowCombatUI()"
+
+
+def test_nothing_is_touched_before_the_first_wish(game):
+    game('run() take("ZeusA") take("ArtemisA") HideCombatUI() ShowCombatUI()', 1)
+    game.says()
+    assert game.value("untouched()") and game.seen() == ALL, game.seen()
+    assert "hidden" not in json.dumps(game("ActiveScreenOrder = { 'X' }", 1))
+    game("ActiveScreenOrder = {}", 1)
+
+
+def test_each_part_is_hidden_alone_and_comes_back(game):
+    for part, gone in [("money", MONEY), ("boons", BOONS), ("health", HEALTH)]:
+        said = game.says(part, seconds=1)
+        assert last(said, "context")["hidden"] == [part], said
+        assert game.seen() == ALL - gone, (part, game.seen())
+        game(STEP)
+        assert game.seen() == ALL - gone, ("after a step", part, game.seen())
+        assert "hidden" not in last(game.says(seconds=1), "context")
+        assert game.seen() == ALL, (part, game.seen())
+        game(STEP)
+        assert game.seen() == ALL
+    game.says("money", "boons", "health")
+    game(STEP)
+    assert game.seen() == REST, game.seen()
+    # Nothing appears by itself while the game hides everything, and the game brings it back with the next step.
+    game("HideCombatUI()")
+    game.says()
+    assert game.seen() == set()
+    game("ShowCombatUI()")
+    assert game.seen() == ALL
+
+
+def test_what_the_game_draws_by_other_ways(game):
+    game.says("money", "boons", "health")
+    game("coroutine.wrap(UpdateHealthUI)()")
+    assert "HealthBuffer" not in game.seen(), "new armour"
+    game("RecreateLifePips() CreateLifePip()")
+    assert "Life" not in game.seen(), "one more Death Defiance"
+    game('take("ZeusB") TraitUIAdd(CurrentRun.Hero.Traits[3], { Show = true }) UpdateTraitNumber(CurrentRun.Hero.Traits[1])')
+    assert game.seen() == REST, "a new boon and a new number"
+    game("SetAlpha({ Id = HUDScreen.Components.MoneyIcon.Id, Fraction = 1 })", 1.2)
+    assert game.seen() == REST, "found by the look once a second"
+    game("CurrentRun.Hero.Traits[3] = nil HUDScreen.SlottedTraitComponents = {} CurrentRun.Hero.Traits[1].AnchorId = nil")
+    game.says("boons")
+
+
+def test_the_boon_list_keeps_its_icons(game):
+    game.says("boons")
+    game("ShowTraitUI({ Fraction = 1 }) ActiveScreens.TraitTrayScreen = {} ShowTraitUI({ ForceShow = true, Fraction = 1 })", 3)
+    game.says("boons", seconds=2)
+    assert BOONS <= game.seen(), game.seen()
+    game("ActiveScreens.TraitTrayScreen.Closing = true ShowTraitUI({ FadeDuration = 0.3 }) ActiveScreens.TraitTrayScreen = nil")
+    assert not BOONS & game.seen(), game.seen()
+    game.says()
+
+
+def test_shown_again_when_the_page_is_silent(game):
+    game.says("health", "money")
+    for _ in range(4):
+        game("", 5)
+        game.says("health", "money")
+    game(STEP)
+    assert not (HEALTH | MONEY) & game.seen(), "it keeps saying so"
+    game("", 14)
+    assert not (HEALTH | MONEY) & game.seen()
+    assert "hidden" not in last(game("", 2), "context")
+    assert game.seen() == ALL
+    # Also when the plugin itself no longer runs.
+    game.says("health")
+    game("REAL_FRAMES, FRAMES = FRAMES, {} CLOCK = CLOCK + 16 " + STEP)
+    assert game.seen() == ALL
+    # A pause of the game: the wishes of that time are read first, and what came back is hidden once more.
+    game("FRAMES = REAL_FRAMES")
+    game.says("health", seconds=1)
+    assert not HEALTH & game.seen(), game.seen()
+    game.says()
+
+
+def test_shown_again_when_the_link_is_lost(game):
+    game.says("health", "boons")
+    game("OPEN = false", 1)
+    assert game.seen() == ALL
+    game("OPEN = true", 6)
+    assert game.seen() == ALL, "and stays so until the page asks again"
+
+
+def test_only_known_words(game):
+    game("INBOX = [[hello\n{\"c\":\"hide\",\"args\":{\"parts\":[\"os.exit()\",\"boss\"]}}\n{\"c\":\"run\",\"args\":{\"parts\":[\"money\"]}}\n\n{\"c\":\"hide\"}\n]]", 1)
+    assert game.seen() == ALL
+    game("INBOX = ('x'):rep(5000) .. '{\"c\":\"hide\",\"args\":{\"parts\":[\"money\"]}}\\n'", 4)
+    assert game.seen() == ALL and game.value("#INBOX") == 0, "a line that is too long is dropped whole"
+    game.says("boss", "money")
+    assert game.seen() == ALL - MONEY
+    game.says()
+
+
+def test_a_hidden_health_is_not_sent(game):
+    game("CurrentRun.Hero.HealthBuffer = 7 IsHealthHidden = function() return true end")
+    secret = last(game("", 1), "run")
+    assert secret["hpHidden"] is True and secret["armor"] == 7 and "hp" not in secret and "maxHp" not in secret, secret
+    shown = last(game("IsHealthHidden = function() return false end", 1), "run")
+    assert shown["hp"] == 50 and "hpHidden" not in shown, shown
+
+
+def test_three_failures_stop_only_the_hiding(game):
+    game.says("boons", "money")
+    game("BROKEN_ICONS = true ShowTraitUI() ShowMoneyUI() ShowTraitUI()")
+    assert not MONEY & game.seen()
+    game("ShowTraitUI()")
+    game("BROKEN_ICONS = nil HUDScreen.SlottedTraitComponents.bad = nil", 0.1)
+    assert "hiding is off" in game.log()
+    game.says("money", "boons", seconds=1)
+    game(STEP)
+    assert game.seen() == ALL, game.seen()
+    assert last(game("CurrentRun.Hero.Health = 3", 1), "run")["hp"] == 3, "the rest goes on"
 
 
 def test_three_failures_stop_it(game):

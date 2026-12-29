@@ -40,7 +40,7 @@ def texts(folder):
     return out
 
 
-def run(game_dir, scenario):
+def run(game_dir, scenario, display=False):
     rt = lua.LuaRuntime(unpack_returned_tuples=True)
     load = rt.eval("function(name, s, ...) return assert(load(s, '@' .. name))(...) end")
     names = texts(game_dir / "Game/Text/en")
@@ -50,6 +50,10 @@ def run(game_dir, scenario):
     load("fake_rom", (ROOT / "tests/lua/fake_rom.lua").read_text(), lambda s: sent.append(s))
     load("main.lua", PLUGIN.read_text())
     load("scenario", scenario)
+    if display:
+        wrong = load("real_display", (ROOT / "tests/lua/real_display.lua").read_text())
+        assert not wrong, wrong
+        print("the game's own display functions: each part hides alone and comes back")
     return rt, b"".join(x if isinstance(x, bytes) else x.encode() for x in sent).decode()
 
 
@@ -58,7 +62,7 @@ def main():
     p.add_argument("game")
     p.add_argument("--out")
     a = p.parse_args()
-    rt, text = run(pathlib.Path(a.game), (ROOT / "tests/lua/scenario.lua").read_text())
+    rt, text = run(pathlib.Path(a.game), (ROOT / "tests/lua/scenario.lua").read_text(), display=True)
     lines = text.splitlines()
     assert lines[0] == "test-token", lines[0]
     messages = [json.loads(x) for x in lines[1:]]

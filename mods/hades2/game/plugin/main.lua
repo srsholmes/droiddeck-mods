@@ -1,7 +1,8 @@
 -- Hades II companion for DroidDeck: sends what is happening in the run to the page on the bottom screen.
--- It only reads the game's tables. Messages: packages/hades/src/protocol.ts in the companion's repository. MIT licence.
+-- It changes nothing in the save. If the player chose it in Setup, it hides parts of the game's own display while the page is there.
+-- Messages: packages/hades/src/protocol.ts in the companion's repository. MIT licence.
 
-local VERSION = "0.1.5"
+local VERSION = "0.1.6"
 local TESTED_BUILD = "25481925" -- Steam build the field names were read from
 local HOST, PORT = "127.0.0.1", tonumber(os.getenv("DROIDDECK_COMPANION_PORT") or "") or 27452
 local TOKEN = os.getenv("DROIDDECK_COMPANION_TOKEN")
@@ -126,8 +127,12 @@ local conn, connecting, connectedAt, retryAt = nil, nil, 0, 0
 local pending, offset, queue, queueAt, queueEnd = nil, 0, {}, 1, 0
 local rulesReady = false
 local connects, refused = 0, false
+local inbox, skipping, listenAt = "", false, 0
+local showAll -- brings back what is hidden on the game's screen; defined below
 
 local function drop(wait)
+	showAll()
+	inbox, skipping = "", false
 	if conn then
 		pcall(conn.close, conn)
 		log("connection closed")
@@ -205,9 +210,18 @@ local function pump()
 	end
 end
 
-local function peerClosed()
-	local _, err = conn:receive(1)
-	return err == "closed"
+-- What the page says: whole lines, at most 512 bytes per call. A line that never ends is thrown away.
+local function listen(hear)
+	local data, err, partial = conn:receive(512)
+	inbox = inbox .. (data or partial or "")
+	local at = inbox:find("\n", 1, true)
+	while at do
+		if not skipping then hear(inbox:sub(1, at - 1)) end
+		inbox, skipping = inbox:sub(at + 1), false
+		at = inbox:find("\n", 1, true)
+	end
+	if #inbox > 1024 then inbox, skipping = "", true end
+	return err ~= "closed"
 end
 
 -- ------------------------------------------------------------------ names
@@ -386,6 +400,176 @@ local function refreshGods()
 	if rulesReady then publish("gods", { gods = godsPart() }) end
 end
 
+-- ------------------------------------------------------------------ hiding what the page shows
+-- The page can ask to hide the money, the boons or the health on the game's own screen, with these words and no others.
+-- The game shows its display again at every step of the player, so the functions that do it get one of ours in front. That
+-- happens at the first such wish, never before. The game's own state stays as it is: the parts are only drawn with opacity 0.
+-- Saves hold a fixed list of names (SaveLogic.lua), so none of this can get into one.
+local PARTS = L({ "money", "boons", "health" })
+local SILENCE = 15 -- seconds without a word from the page, then everything is shown again
+local KEEP = 1 -- seconds between looks at what the game may have drawn by another way
+local wished, heardAt, hidingOff, failures = {}, 0, false, {}
+local inFront = {} -- part to true once its functions have ours in front, false when this game lacks one of them
+
+-- Asks for the time too: if this plugin should ever stop running, the game gets its display back without it.
+local function hides(part) return wished[part] and now() - heardAt < SILENCE or false end
+
+-- Counted for each function, so that one that works does not cover up for one that never does.
+local function hidingWent(what, ok, err)
+	if ok then failures[what] = 0; return end
+	failures[what] = (failures[what] or 0) + 1
+	log("hiding failed in " .. what .. ": " .. tostring(err), true)
+	if failures[what] >= 3 and not hidingOff then
+		hidingOff = true
+		log("hiding is off until the next start", true)
+		showAll()
+	end
+end
+
+-- The game's boon list uses the icons of the display, so they stay while it is open.
+local function boonListOpen()
+	local screen = G().ActiveScreens and G().ActiveScreens.TraitTrayScreen
+	return screen and not screen.Closing
+end
+
+-- Takes a part away that is being shown, with the game's own functions.
+local HIDE = {
+	money = function(g)
+		g.HideMoneyUI()
+		g.HideRerollUI()
+		g.SetAlpha({ Id = g.HUDScreen.Components.ResourceBackingShadow.Id, Fraction = 0, Duration = 0 })
+	end,
+	-- Only the column on the left, as the game does it at the Crossroads. Keepsake, Hex and running curses are not on the page.
+	boons = function(g) if not boonListOpen() then g.HideTraitUI({ KeepActiveComponents = true, FadeOutDuration = 0 }) end end,
+	health = function(g) g.HideHealthUI(); g.HideManaMeter() end,
+}
+local SHOW = { money = { "ShowResourceUIs" }, boons = { "ShowTraitUI" }, health = { "ShowHealthUI", "ShowManaMeter" } }
+
+local function hideNow(part)
+	local g = G()
+	if g.ShowingCombatUI and g.HUDScreen then hidingWent(part, pcall(HIDE[part], g)) end
+end
+-- While the game hides its whole display, it brings the part back itself with the next step.
+local function showNow(part)
+	local g = G()
+	if not g.ShowingCombatUI or not g.HUDScreen then return end
+	for _, name in ipairs(SHOW[part]) do
+		local ok, err = pcall(g.thread, g[name])
+		if not ok then log("showing again failed: " .. tostring(err), true) end
+	end
+end
+
+-- These draw with the opacity they are given.
+local function faint(more)
+	return function(name, game)
+		return function(args, ...)
+			local quiet = {}
+			for k, v in pairs(type(args) == "table" and args or {}) do quiet[k] = v end
+			quiet.Fraction = 0
+			for k, v in pairs(more or {}) do quiet[k] = v end
+			-- This one can wait in the middle, so nothing stands around it.
+			if name == "UpdateHealthUI" then return game(quiet, ...) end
+			local ok, err = pcall(game, quiet, ...)
+			hidingWent(name, ok, err)
+			if not ok then return game(args, ...) end
+		end
+	end
+end
+-- These do not, so the part is taken away right after, before anything is drawn.
+local function after(undo)
+	return function(name, game)
+		return function(...)
+			game(...)
+			hidingWent(name, pcall(undo, G(), ...))
+		end
+	end
+end
+local function hideBoon(g, trait)
+	if trait and trait.AnchorId and not boonListOpen() and g.GetIndex(g.HUDScreen.SlottedTraitOrder, trait.Slot) > 0 then
+		g.HUDHideTrait(trait, { FadeOutDuration = 0 })
+	end
+end
+local FRONT = {
+	money = {
+		ShowMoneyUI = faint(),
+		ShowRerollUI = faint(),
+		ShowResourceUIs = after(HIDE.money),
+	},
+	boons = {
+		-- With ForceShow or full opacity it is for the boon list.
+		ShowTraitUI = after(function(g, args) if not args or not args.ForceShow and args.Fraction ~= 1 then HIDE.boons(g) end end),
+		-- A place of its own is for the short show of a new boon, beside the number of boons.
+		TraitUIAdd = after(function(g, trait, args) if not args or not args.LocationX then hideBoon(g, trait) end end),
+		UpdateTraitNumber = after(function(g, trait) hideBoon(g, g.GetExistingUITrait(trait)) end),
+	},
+	health = {
+		ShowHealthUI = faint({ IgnoreLifePips = true }),
+		UpdateHealthUI = faint(), -- draws the armour again when it changes
+		ShowManaMeter = faint(),
+		-- The game too destroys the Death Defiances to hide them, and makes new ones to show them.
+		RecreateLifePips = after(function(g) g.Destroy({ Ids = g.ScreenAnchors.LifePipIds }) end),
+		CreateLifePip = after(function(g) g.Destroy({ Id = g.ScreenAnchors.LifePipIds[#g.ScreenAnchors.LifePipIds] }) end),
+	},
+}
+local function goInFront(part)
+	if inFront[part] ~= nil then return inFront[part] end
+	local g = G()
+	for name in pairs(FRONT[part]) do
+		if type(g[name]) ~= "function" then
+			log("cannot hide " .. part .. ": this game has no " .. name, true)
+			inFront[part] = false
+			return false
+		end
+	end
+	for name, make in pairs(FRONT[part]) do
+		local game = g[name]
+		local ours = make(name, game)
+		g[name] = function(...)
+			if hides(part) then return ours(...) end
+			return game(...)
+		end
+	end
+	inFront[part] = true
+	return true
+end
+
+local function wish(parts)
+	for _, part in ipairs(PARTS) do
+		local want = parts[part] and not hidingOff and goInFront(part) or nil
+		if want ~= wished[part] then
+			wished[part] = want
+			log((want and "hiding " or "showing ") .. part)
+			if want then hideNow(part) else showNow(part) end
+		end
+	end
+end
+function showAll()
+	local ok, err = pcall(wish, {})
+	if not ok then log("showing again failed: " .. tostring(err), true); wished = {} end
+end
+
+-- {"c":"hide","v":1,"id":7,"args":{"parts":["money"]}}. The whole choice every time; anything else is ignored.
+local function hear(text)
+	if state ~= "ok" or not text:match('^%s*{.*"c"%s*:%s*"hide"') then return end
+	local list = text:match('"parts"%s*:%s*%[([^%[%]]*)%]')
+	if not list then return end
+	local parts = {}
+	for word in list:gmatch('"([^"]*)"') do parts[word] = true end
+	heardAt = now()
+	wish(parts)
+end
+
+-- The "+5" beside the money, a number on a boon, icons left behind by the boon list over another screen.
+local function keepHidden()
+	for _, part in ipairs({ "money", "boons" }) do if hides(part) then hideNow(part) end end
+end
+
+local function hiddenParts()
+	local out = L()
+	for _, part in ipairs(PARTS) do if hides(part) then out[#out + 1] = part end end
+	return #out > 0 and out or nil
+end
+
 -- ------------------------------------------------------------------ what is happening
 local function inHub() return G().CurrentHubRoom ~= nil end
 local function inRun()
@@ -400,7 +584,7 @@ local function readContext()
 	local g = G()
 	local where = inHub() and "house" or inRun() and "run" or "menu"
 	local screen = g.ActiveScreenOrder and g.ActiveScreenOrder[#g.ActiveScreenOrder]
-	publish("context", { where = where, screen = type(screen) == "string" and screen or nil })
+	publish("context", { where = where, screen = type(screen) == "string" and screen or nil, hidden = hiddenParts() })
 end
 
 local function held(t)
@@ -474,6 +658,12 @@ local function nextBoss(biome, room)
 	return (entered[biome .. "_Boss01"] or entered[biome .. "_Boss02"]) and BOSSES[biome] or nil
 end
 
+-- A boon of Dionysus hides the player's health: the game then draws a full bar and no number.
+local function healthIsSecret()
+	local ok, secret = pcall(G().IsHealthHidden)
+	return ok and secret and true or nil
+end
+
 local function readRun()
 	local g, run = G(), inRun()
 	if not run then publish("run", { active = false }); return end
@@ -499,6 +689,7 @@ local function readRun()
 	for _, p in ipairs(g.GameState and g.GameState.StoreItemPins or {}) do if p.StoreName == "TraitData" then pins[#pins + 1] = p.Name end end
 	local biome = type(room.RoomSetName) == "string" and room.RoomSetName or nil
 	if biome and biome:match("^%u_") then biome = biome:sub(1, 1) end
+	local secret = healthIsSecret()
 	local lives, hex = count(hero.LastStands), hexCharge(run, spell)
 	if not sawRun then
 		sawRun = true
@@ -506,7 +697,7 @@ local function readRun()
 	end
 	publish("run", {
 		active = true,
-		hp = whole(hero.Health), maxHp = whole(hero.MaxHealth),
+		hp = not secret and whole(hero.Health) or nil, maxHp = not secret and whole(hero.MaxHealth) or nil, hpHidden = secret,
 		armor = (hero.HealthBuffer or 0) > 0 and whole(hero.HealthBuffer) or nil,
 		mana = whole(hero.Mana), maxMana = whole(hero.MaxMana),
 		hex = hex and floor(hex * 50 + 0.5) / 50 or nil,
@@ -798,12 +989,14 @@ local JOBS = {
 	{ name = "context", every = 0.5, run = readContext },
 	{ name = "run", every = 0.5, run = readRun },
 	{ name = "gods", every = 5, run = refreshGods },
+	{ name = "hiding", every = KEEP, run = keepHidden, when = function() return next(wished) ~= nil end },
 }
 local turn, lastBeat = 0, 0
 
 local function stop(reason)
 	state, stateReason = "stopped", tostring(reason):sub(1, 200)
 	log("stopped: " .. stateReason, true)
+	showAll()
 	if conn then push(hello()) end
 end
 
@@ -825,13 +1018,24 @@ local function reportCost(t)
 	newCost(t)
 end
 
+local steppedAt = 0
 local function step(t)
 	if not conn then connect(t); timed("connecting", t); return end
+	local pause = t - steppedAt
+	steppedAt = t
+	if t >= listenAt then
+		listenAt = t + 0.25
+		if not listen(hear) then drop(1); timed("listening", t); return end
+		if next(wished) then
+			if t - heardAt >= SILENCE then log("nothing from the page for a while"); showAll()
+			-- After a pause of the game its display may have come back before the page was heard again.
+			elseif pause > SILENCE / 2 then for part in pairs(wished) do hideNow(part) end end
+		end
+		t = timed("listening", t)
+	end
 	if t - lastBeat >= 2 then
 		lastBeat = t
-		if peerClosed() then drop(1); timed("connection check", t); return end
 		if queueEnd - queueAt < 40 then push(line("beat", {})) end
-		t = timed("connection check", t)
 	end
 	if state == "ok" and G().TraitData then
 		for _ = 1, #JOBS do

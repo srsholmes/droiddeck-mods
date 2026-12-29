@@ -30,7 +30,16 @@ static class JournalReader
         return entries = from.list.Where(e => e != null).Select(e => e.GetComponent<JournalEntryStats>()).Where(e => e != null && !string.IsNullOrEmpty(e.playerDataName) && !string.IsNullOrEmpty(e.convoName)).Select(e => new Entry(e)).ToArray();
     }
 
-    static string Words(string key) => Language.Has(key, "Journal") ? Rules.Plain(Language.Get(key, "Journal")) : "";
+    static readonly Dictionary<string, string> words = new();
+    static LanguageCode spoken;
+
+    /// <summary>Kept once looked up: every first kill sends all of them again, in the middle of a fight.</summary>
+    static string Words(string key)
+    {
+        if (spoken != Language.CurrentLanguage()) { words.Clear(); spoken = Language.CurrentLanguage(); }
+        if (!words.TryGetValue(key, out var text)) words[key] = text = Language.Has(key, "Journal") ? Rules.Plain(Language.Get(key, "Journal")) : "";
+        return text;
+    }
 
     public static Journal? Journal(GameManager gm, long load)
     {

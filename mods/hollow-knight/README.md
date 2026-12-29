@@ -19,7 +19,7 @@ In the last picture, taken with an earlier version, masks, soul and Geo are only
 ## What it shows
 
 - **Map:** always open and following you, in the game's own drawings. Only what your own map shows. Masks, soul and Geo above it, your shade marked. Drag it, pinch it, or use the button to zoom out.
-- **Your own marks:** hold a finger on the map to leave a quill, tap it to take it away. They are kept for each save slot, only on this screen, not in the game's map.
+- **Your own marks:** zoomed in, hold a finger on the map to leave a quill, tap it to take it away. They are kept for each save slot, only on this screen, not in the game's map.
 - **One line under the map:** a charm, mask shard or vessel fragment you just got, or where your shade is and what it holds. Tap it to go there.
 - **Charms:** what you wear, your notches, what each charm you own does and whether it fits.
 - **Found:** the grubs, mask shards, vessel fragments and charms you have found, by area.

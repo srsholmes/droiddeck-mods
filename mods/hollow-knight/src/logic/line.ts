@@ -1,7 +1,8 @@
 import type { Charms, Finds, Journal, Knight } from "../protocol.ts";
 
 /** Something that just happened. */
-export type News = { kind: "charm"; charm: Charms["owned"][number] } | { kind: "shard" | "vessel"; pieces: number };
+export type News =
+  { kind: "charm"; charm: Charms["owned"][number] } | { kind: "shard" | "vessel"; /** Carried now, 0 when it became a whole one. */ pieces: number };
 
 /** What the one line under the map says. A tap goes where `to` says; without it there is nothing to go to. */
 export interface Line {
@@ -21,11 +22,16 @@ export function newCharm(_: Charms, now: Charms, isNew: (id: string) => boolean)
   const fresh = now.owned.filter((c) => isNew(String(c.id)));
   return fresh.length > 0 && fresh.length <= 2 ? { kind: "charm", charm: fresh[0]! } : undefined;
 }
-/** A mask shard or vessel fragment more. */
+/** A mask shard or vessel fragment more. Told by what is carried: which one it was, the game only writes down when the room is left. */
 export function newPiece(was: Finds, now: Finds): News | undefined {
-  if (now.shards.length === was.shards.length + 1) return { kind: "shard", pieces: now.shardPieces };
-  if (now.vessels.length === was.vessels.length + 1) return { kind: "vessel", pieces: now.vesselPieces };
-  return undefined;
+  const more = (before: number, after: number, whole: number) => {
+    if (after > before) return after >= whole ? 0 : after;
+    return before === whole - 1 && after === 0 ? 0 : undefined;
+  };
+  const shard = more(was.shardPieces, now.shardPieces, 4);
+  if (shard !== undefined) return { kind: "shard", pieces: shard };
+  const vessel = more(was.vesselPieces, now.vesselPieces, 3);
+  return vessel === undefined ? undefined : { kind: "vessel", pieces: vessel };
 }
 
 export const charmIds = (charms: Charms) => charms.owned.map((c) => String(c.id));

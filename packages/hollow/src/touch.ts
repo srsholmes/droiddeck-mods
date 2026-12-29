@@ -1,4 +1,4 @@
-import { useRef, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 
 export interface Touch {
   /** One finger moved, in CSS px since the last call. */
@@ -24,7 +24,10 @@ export function useTouch(touch: Touch) {
   const latest = useRef(touch);
   latest.current = touch;
   const handlers = useRef<ReturnType<typeof touchHandlers>>(undefined);
-  return (handlers.current ??= touchHandlers(() => latest.current));
+  handlers.current ??= touchHandlers(() => latest.current);
+  // A finger may still rest on it when it is taken off the page.
+  useEffect(() => handlers.current!.letGo, []);
+  return handlers.current.on;
 }
 
 export function touchHandlers(options: () => Touch) {
@@ -46,7 +49,7 @@ export function touchHandlers(options: () => Touch) {
     const [a, b] = [...fingers.values()] as [{ x: number; y: number }, { x: number; y: number }];
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, apart: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) };
   };
-  return {
+  const on = {
     onPointerDown(e: Finger) {
       if (fingers.size === 0) moved = held = false;
       if (fingers.size < 2) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -100,4 +103,5 @@ export function touchHandlers(options: () => Touch) {
       e.preventDefault();
     },
   };
+  return { on, letGo };
 }

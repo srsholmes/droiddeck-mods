@@ -8,7 +8,8 @@ export function TitleScreen() {
 }
 
 /** In place of a tab that has nothing to show. off: the mod gave up on that part. */
-export function NotRead({ off }: { off: boolean }) {
+export function NotRead({ off, old = false }: { off: boolean; old?: boolean }) {
+  if (old) return <Quiet title="Start the game again" text="The companion was updated while it ran." />;
   if (off) return <Quiet title="Not in this version" text="The mod could not read this from your version of the game. Setup has the details." />;
   return <Quiet title="One moment" text="Reading your save." />;
 }

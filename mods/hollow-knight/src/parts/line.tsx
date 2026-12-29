@@ -19,7 +19,7 @@ function Row({ line, onClick }: { line: Line; onClick: () => void }) {
       type="button"
       disabled={!line.to}
       onClick={onClick}
-      className={`line-in pointer-events-auto flex h-11 min-w-[280px] max-w-[520px] items-center justify-center gap-2.5 px-4 ${line.kind === "tip" ? "text-accent" : "text-ink"}`}
+      className={`line-in flex h-11 min-w-[280px] max-w-[520px] items-center justify-center gap-2.5 px-4 ${line.to ? "pointer-events-auto" : ""} ${line.kind === "tip" ? "text-accent" : "text-ink"}`}
       style={{ background: "radial-gradient(closest-side, rgb(var(--ground) / .9), rgb(var(--ground) / .72) 55%, transparent)" }}
     >
       {line.pic && (

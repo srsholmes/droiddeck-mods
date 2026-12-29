@@ -103,7 +103,7 @@ function Screens() {
     if (tab === "finds" && finds) return <FindsScreen finds={finds} map={live(read, "map", topics.map)} zone={zone} />;
     if (tab === "journal" && journal)
       return <JournalScreen key={journal.load} journal={journal} kills={live(read, "kills", topics.kills)} fresh={seen.inside} />;
-    return <NotRead off={status?.parts[tab] === "off"} />;
+    return <NotRead off={status?.parts[tab] === "off"} old={status !== undefined && !(tab in status.parts)} />;
   };
   return (
     <LinkGate link={link} game="Hollow Knight">

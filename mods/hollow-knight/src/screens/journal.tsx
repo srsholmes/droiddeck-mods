@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pic } from "../art/pictures.tsx";
 import { firstShown } from "../logic/journal.ts";
 import { Quiet } from "../parts/frame.tsx";
@@ -11,12 +11,15 @@ let last: string | undefined;
 
 /** The Hunter's Journal: who the player has met, in the game's words. Nothing about who is missing. */
 export function JournalScreen({ journal, kills, fresh }: { journal: Journal; kills: Kills | undefined; fresh: ReadonlySet<string> }) {
-  const [chosen, choose] = useState(() => firstShown(journal, fresh, last));
+  const [chosen, choose] = useState<string>();
+  // Until the player picks one, the newest: what is new is only known a moment after the screen opened.
+  const first = chosen ?? firstShown(journal, fresh, last);
+  const at = useRef<HTMLButtonElement>(null);
+  useEffect(() => at.current?.scrollIntoView({ block: "nearest" }), [first]);
   if (!journal.has) return <Quiet title="No journal yet" text="Creatures you defeat are written down in it." />;
   const { list } = journal;
-  const shown = list.find((c) => c.id === chosen) ?? list.at(-1);
+  const shown = list.find((c) => c.id === first) ?? list.at(-1);
   if (!shown) return <Quiet title="Nothing written yet" text="Creatures you defeat are written down here." />;
-  last = shown.id;
   const left = kills?.load === journal.load ? kills?.left[shown.id] : undefined;
   if (list.length === 1)
     return (
@@ -37,7 +40,8 @@ export function JournalScreen({ journal, kills, fresh }: { journal: Journal; kil
               type="button"
               aria-label={c.name}
               aria-pressed={c.id === shown.id}
-              onClick={() => choose(c.id)}
+              ref={c.id === shown.id ? at : undefined}
+              onClick={() => choose((last = c.id))}
               className={`relative grid h-[58px] w-[58px] place-items-center rounded-full ${c.note === undefined ? "" : "shadow-[inset_0_0_0_1px_rgb(var(--accent)/.55)]"} ${c.id === shown.id ? "bg-[radial-gradient(closest-side,rgb(var(--accent)/.7),transparent)]" : ""}`}
             >
               <Portrait creature={c} size={50} />
@@ -58,7 +62,11 @@ function Portrait({ creature, size }: { creature: Creature; size: number }) {
       className="grid place-items-center rounded-full bg-[radial-gradient(closest-side,rgb(var(--glow)/.85),transparent)]"
       style={{ width: size, height: size }}
     >
-      <Pic name={creature.pic} size={size * 0.9} />
+      <Pic name={creature.pic} size={size * 0.9}>
+        <span className="font-display text-muted" style={{ fontSize: size * 0.4 }}>
+          {creature.name[0]}
+        </span>
+      </Pic>
     </span>
   );
 }
@@ -75,7 +83,7 @@ function Page({ creature, left, picture = false }: { creature: Creature; left: n
       <div key={creature.id} className="fade-list min-h-0 flex-1 overflow-y-auto pb-4 pt-2 text-[17px] leading-snug">
         <p>{creature.text}</p>
         <Fleur className="mx-auto my-2 w-36" />
-        {creature.note !== undefined ? (
+        {creature.note ? (
           <>
             <p className="text-muted">Hunter’s note</p>
             <p className="italic">{creature.note}</p>

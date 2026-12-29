@@ -1,6 +1,6 @@
 import { readStored, writeStored } from "@mods/kit";
 import { useState } from "react";
-import { forSave, type Save } from "./seen.ts";
+import { sameGame, type Save } from "./seen.ts";
 
 export interface Mark {
   x: number;
@@ -29,7 +29,11 @@ export function marksOf(folder: string, save: Save): Mark[] {
   const key = `${folder}.marks.${save.slot}`;
   const kept = readStored(key, check);
   if (!kept) return [];
-  if (Object.keys(forSave({ played: kept.played, topics: { same: [] } }, save).topics).length) return kept.list;
+  if (sameGame(kept.played, save.played)) {
+    // So that a new game is told from this one, also when no mark was left for a long time.
+    if (save.played > kept.played) writeStored(key, { ...kept, played: save.played });
+    return kept.list;
+  }
   writeStored(`${key}.old`, kept);
   writeStored(key, { played: save.played, list: [] });
   return [];

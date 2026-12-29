@@ -42,7 +42,7 @@ export function SetupScreen() {
         onClick={() => change({ hints: !settings.hints })}
       />
       <p className="py-1.5 text-base text-muted">
-        Your own marks: hold a finger on the map to leave one, tap it to take it away. They are only on this screen, not in the game’s map.
+        Your own marks: zoom in and hold a finger on the map to leave one, tap it to take it away. They are only on this screen, not in the game’s map.
       </p>
       <Fleur className="mx-auto my-2 w-44" />
       <Where />

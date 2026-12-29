@@ -4,8 +4,7 @@ import { creatureIds, lineFor, newCharm, newPiece } from "./line.ts";
 
 const charm = (id: number) => ({ id, cost: 1, name: `Charm ${id}`, text: "", pic: `charm:${id}`, broken: false });
 const charms = (...ids: number[]): Charms => ({ load: 1, slots: 3, used: 0, over: false, equipped: [], owned: ids.map(charm) });
-const finds = (shards: number, shardPieces: number, vessels = 0, vesselPieces = 0) =>
-  ({ shards: Array.from({ length: shards }, String), shardPieces, vessels: Array.from({ length: vessels }, String), vesselPieces }) as Finds;
+const finds = (shardPieces: number, vesselPieces = 0) => ({ shardPieces, vesselPieces }) as Finds;
 const isNew = (id: string) => Number(id) > 10;
 
 test("one new charm is news, three at once are not", () => {
@@ -15,10 +14,14 @@ test("one new charm is news, three at once are not", () => {
 });
 
 test("pieces, and what they make", () => {
-  expect(lineFor(undefined, newPiece(finds(2, 2), finds(3, 3)), undefined, undefined)).toMatchObject({ name: "Mask shard", after: "3 of 4" });
-  expect(lineFor(undefined, newPiece(finds(3, 3), finds(4, 0)), undefined, undefined)).toMatchObject({ name: "A new mask" });
-  expect(lineFor(undefined, newPiece(finds(0, 0, 1, 1), finds(0, 0, 2, 2)), undefined, undefined)).toMatchObject({ name: "Vessel fragment", after: "2 of 3" });
-  expect(newPiece(finds(3, 3), finds(3, 3))).toBeUndefined();
+  const line = (was: Finds, now: Finds) => lineFor(undefined, newPiece(was, now), undefined, undefined);
+  expect(line(finds(2), finds(3))).toMatchObject({ name: "Mask shard", after: "3 of 4" });
+  expect(line(finds(3), finds(0))).toMatchObject({ name: "A new mask" });
+  expect(line(finds(3), finds(4))).toMatchObject({ name: "A new mask" });
+  expect(line(finds(4), finds(0))).toBeUndefined(); // said already
+  expect(line(finds(0, 1), finds(0, 2))).toMatchObject({ name: "Vessel fragment", after: "2 of 3" });
+  expect(line(finds(0, 2), finds(0, 0))).toMatchObject({ name: "A new soul vessel" });
+  expect(newPiece(finds(3), finds(3))).toBeUndefined();
 });
 
 test("what the player does, then news, the shade, and tips last", () => {

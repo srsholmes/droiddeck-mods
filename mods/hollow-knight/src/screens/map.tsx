@@ -60,7 +60,7 @@ export function MapScreen({ line, onLine, marks, onAct }: Props) {
   useEffect(() => {
     if (!shade) setLook(undefined);
   }, [shade]);
-  const missing = useMemo(() => (settings.hints && finds && map ? spots(finds, map) : []), [settings.hints, finds, map]);
+  const missing = useMemo(() => (settings.hints && finds && said ? spots(finds, said) : []), [settings.hints, finds, said]);
   const why = noMap(here, map, status?.parts.map === "off", settings.hints);
   const title = here?.area ?? AREAS[here?.zone ?? ""];
 

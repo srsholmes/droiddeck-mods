@@ -33,6 +33,12 @@ test("a new game in the slot starts without them, and they are put aside", () =>
   expect(marksOf("game", save(20))).toEqual([]);
 });
 
+test("marks of the first minutes do not come back in another game played later", () => {
+  localStorage.setItem("game.marks.1", JSON.stringify({ played: 0, list: [{ x: 1, y: 2 }] }));
+  expect(marksOf("game", save(300))).toHaveLength(1);
+  expect(marksOf("game", save(0))).toEqual([]);
+});
+
 test("something odd in the storage is no problem", () => {
   localStorage.setItem("game.marks.1", JSON.stringify({ played: 1, list: [null, { x: "a" }, { x: 1, y: 2 }] }));
   expect(marksOf("game", save(2))).toEqual([{ x: 1, y: 2 }]);

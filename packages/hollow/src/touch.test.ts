@@ -3,14 +3,14 @@ import { HOLD_MS, SHOW_MS, touchHandlers, type Touch } from "./touch.ts";
 
 function hand(more: (said: (string | number)[][]) => Partial<Touch> = () => ({})) {
   const said: (string | number)[][] = [];
-  const on = touchHandlers(() => ({
+  const { on, letGo } = touchHandlers(() => ({
     onMove: (dx, dy) => said.push(["move", dx, dy]),
     onPinch: (f, x, y, dx, dy) => said.push(["pinch", Math.round(f * 100) / 100, x, y, dx, dy]),
     ...more(said),
   }));
   const currentTarget = { setPointerCapture() {}, getBoundingClientRect: () => ({ left: 10, top: 20 }) as DOMRect };
   const e = (pointerId: number, clientX: number, clientY: number) => ({ pointerId, clientX, clientY, currentTarget });
-  return { said, on, e };
+  return { said, on, e, letGo };
 }
 
 test("a tap stays a tap", () => {
@@ -104,4 +104,14 @@ test("a short touch is a tap, where it was", () => {
   on.onPointerDown(e(1, 100, 100));
   on.onPointerUp(e(1, 102, 101));
   expect(said).toContainEqual(["tap", 92, 81]);
+});
+
+test("taken off the page with a finger on it: no hold any more", () => {
+  vi.useFakeTimers();
+  const { said, on, e, letGo } = hand(holding);
+  on.onPointerDown(e(1, 100, 100));
+  letGo();
+  vi.advanceTimersByTime(HOLD_MS);
+  expect(said.map(([what]) => what)).not.toContain("hold");
+  vi.useRealTimers();
 });

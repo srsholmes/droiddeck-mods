@@ -116,7 +116,7 @@ export function MapView({ map, zone, me, shade, spots, marks, onHold, onTap, onM
     onTap: (x, y) => !far && onTap?.(at(x, y), FINGER / view.current.scale),
     onHolding: setResting,
     onMove: (dx, dy) => {
-      onMoved();
+      if (!far) onMoved(); // the tip that follows is of no use where a mark cannot be left
       view.current = kept(dragged({ ...view.current, scale }, dx, dy), map.rooms);
       if (free) requestAnimationFrame(() => draw.current());
       else setFree(true);

@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version (1546970).
 
-**Status: 0.1.2, not yet run on the Thor.** It shows the flamethrower's fuel as the game does, hides rampages during a mission, and says when values can't be read or have gone quiet. 0.1.0 ran there on 2026-12-28: the Rockstar launcher accepted the helper; in a new game the map, mission target, money, health and clock were those of the game, at 30 fps. Not seen there yet: driving, waypoints, wanted stars, picking up a package and long sessions. Counts and money were all zero, so they prove little.
+**Status: 0.1.2. Played on the Thor on 28 December 2026** without problems. In an earlier version the map, mission target, money, health and clock were compared with the game and match, at 30 fps. Not compared yet: wanted stars, waypoints and picking up a package. Long sessions are untried.
 
 ## Screenshots
 

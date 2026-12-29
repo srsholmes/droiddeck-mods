@@ -13,38 +13,38 @@ curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/
 curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- hades2
 ```
 
-Then open **More > Companions** in DroidDeck, scroll to the end and tap **Import** next to the file. No terminal? Download the `.ddcompanion` file from the [latest release](https://github.com/srsholmes/droiddeck-mods/releases/latest) and pick it there with **Browse**.
-
-Each companion's README in `mods/<id>` has pictures, what it needs and how to undo it.
+The install names are in the [table below](#the-companions). Then open **More > Companions** in DroidDeck, scroll to the end and tap **Import** next to the file. No terminal? Download the `.ddcompanion` file from the [latest release](https://github.com/srsholmes/droiddeck-mods/releases/latest) and pick it there with **Browse**.
 
 ## The companions
 
-<!-- One line each, sorted by folder. The formatter leaves this table alone, so that a new row changes nothing else. -->
+Each picture shows both screens: the game on top, its companion below. Tap a game for more pictures, what it needs and how to undo it. Several companions also have a **Hints** switch, for advice and for things you have not found yet.
+
+<!-- Sorted by folder. The formatter leaves this table alone, so that a new row changes nothing else. -->
 <!-- prettier-ignore-start -->
-| Folder | Game | Shows | Tried on the Thor |
-| --- | --- | --- | --- |
-| `mods/celeste` | Celeste | the map as you explored it, strawberries found, your journal; with Hints on the ones left | yes, 59.9 fps (0.1.0) |
-| `mods/chrono-trigger` | Chrono Trigger | weaknesses and the tech for them, chests left, what each learns next | 0.1.1, a new game to the first fight, 59 fps |
-| `mods/dead-cells` | Dead Cells | run and gear, a map that fills in, timed doors | yes, 60 fps (0.1.3) |
-| `mods/dont-starve` | Don't Starve | meters, clock, food, what to craft; with Hints on what to do next and the crock pot | yes, 60 fps |
-| `mods/dredge` | DREDGE | the chart always open with your boat on it, the hold and its worth, pursuits, fish caught | not yet |
-| `mods/ff6` | Final Fantasy VI | the room with its shut chests, enemy weaknesses, steals, what espers teach | 0.1.1 yes, 60 fps |
-| `mods/ff7` | FINAL FANTASY VII | the painted map with exits and things to take, fight advice | yes, 0.1.5 |
-| `mods/ff9` | Final Fantasy IX | steals, weaknesses and the best move, abilities still to learn | yes, 0.1.4 |
-| `mods/fft` | FINAL FANTASY TACTICS | who to attack and from where, the next turns, each job tree | 0.1.1, one story battle, 59.7 fps |
-| `mods/ffx` | Final Fantasy X | turn order, weaknesses and who can hit them, a map with the way to go and the chests | 0.1.1 to 0.1.3, the first areas |
-| `mods/gta-3` | Grand Theft Auto III - The Definitive Edition | the map at night with the way to your target, health and car, what is left to find | 0.1.0, 30 fps |
-| `mods/gta-sa` | Grand Theft Auto: San Andreas - The Definitive Edition | the whole map with your target, status and guns, what is left to collect | 0.1.0, 30 fps |
-| `mods/gta-vc` | Grand Theft Auto: Vice City - The Definitive Edition | the whole city with your target, status and guns, packages and jumps left | 0.1.0, 29.5 fps |
-| `mods/hades` | Hades | what each door and boon does for your build, the next boss | yes, 0.1.3 |
-| `mods/hades2` | Hades II | what each door and boon does for your build, the next boss | yes, 0.1.2 |
-| `mods/half-life-2` | Half-Life 2 | health, all ammo at once, lambda caches found; with Hints on how many are left | yes, 60 fps |
-| `mods/hollow-knight` | Hollow Knight | a map that follows you, charms, what is left to find | yes (0.1.0), same frame rate |
-| `mods/ori-bf` | Ori and the Blind Forest | the game's painted map with Ori on it, what is left in the area, the skill tree | not yet |
-| `mods/ori-wotw` | Ori and the Will of the Wisps | the painted map always open, what is left nearby, buttons, shards, quests | 0.1.0 yes, 58 fps |
-| `mods/outer-wilds` | Outer Wilds | the ship log always open, a live map of known planets, ship and suit | yes (0.1.1) |
-| `mods/terraria` | Terraria | the explored map always open, bag, crafting, bosses met; with Hints on the next boss | yes, 57 to 59.5 fps (0.1.0) |
-| `mods/vampire-survivors` | Vampire Survivors | what your build can evolve into, where each level-up choice leads, the next chest | 0.1.1 yes, 60 fps |
+| Both screens | Game | Install name |
+| --- | --- | --- |
+| <a href="mods/celeste"><img src="mods/celeste/docs/screenshots/both-screens.jpg" alt="Celeste on both screens" width="220"></a> | **[Celeste](mods/celeste)**<br>A map of each chapter as you explore it, your strawberries, and a journal | `celeste`<!-- `mods/celeste` --> |
+| <a href="mods/chrono-trigger"><img src="mods/chrono-trigger/docs/screenshots/both-screens.jpg" alt="Chrono Trigger on both screens" width="220"></a> | **[Chrono Trigger](mods/chrono-trigger)**<br>Fights, your journey and your party | `chrono-trigger`<!-- `mods/chrono-trigger` --> |
+| <a href="mods/dead-cells"><img src="mods/dead-cells/docs/screenshots/both-screens.jpg" alt="Dead Cells on both screens" width="220"></a> | **[Dead Cells](mods/dead-cells)**<br>Your run, a map that fills in as you explore, and timed doors | `dead-cells`<!-- `mods/dead-cells` --> |
+| <a href="mods/dont-starve"><img src="mods/dont-starve/docs/screenshots/both-screens.jpg" alt="Don't Starve on both screens" width="220"></a> | **[Don't Starve](mods/dont-starve)**<br>Your meters, the clock, your food, and what you can make | `dont-starve`<!-- `mods/dont-starve` --> |
+| <a href="mods/dredge"><img src="mods/dredge/docs/screenshots/both-screens.jpg" alt="DREDGE on both screens" width="220"></a> | **[DREDGE](mods/dredge)**<br>The chart with your boat on it, your hold and what it is worth | `dredge`<!-- `mods/dredge` --> |
+| <a href="mods/ff6"><img src="mods/ff6/docs/screenshots/both-screens.jpg" alt="Final Fantasy VI Pixel Remaster on both screens" width="220"></a> | **[Final Fantasy VI Pixel Remaster](mods/ff6)**<br>The room around you, fights, and what your espers teach | `ff6`<!-- `mods/ff6` --> |
+| <a href="mods/ff7"><img src="mods/ff7/docs/screenshots/both-screens.jpg" alt="Final Fantasy VII (with 7th Heaven) on both screens" width="220"></a> | **[Final Fantasy VII (with 7th Heaven)](mods/ff7)**<br>The painted map, fights and your party | `ff7-ds`<!-- `mods/ff7` --> |
+| <a href="mods/ff9"><img src="mods/ff9/docs/screenshots/both-screens.jpg" alt="Final Fantasy IX (with Memoria) on both screens" width="220"></a> | **[Final Fantasy IX (with Memoria)](mods/ff9)**<br>Fights, and the abilities your party is learning | `ff9`<!-- `mods/ff9` --> |
+| <a href="mods/fft"><img src="mods/fft/docs/screenshots/both-screens.jpg" alt="Final Fantasy Tactics - The Ivalice Chronicles on both screens" width="220"></a> | **[Final Fantasy Tactics - The Ivalice Chronicles](mods/fft)**<br>Both sides of the battle, the next turns, and job trees | `fft`<!-- `mods/fft` --> |
+| <a href="mods/ffx"><img src="mods/ffx/docs/screenshots/both-screens.jpg" alt="Final Fantasy X on both screens" width="220"></a> | **[Final Fantasy X](mods/ffx)**<br>The turn order in battle, and the area map | `ffx`<!-- `mods/ffx` --> |
+| <a href="mods/gta-3"><img src="mods/gta-3/docs/screenshots/both-screens.jpg" alt="GTA III - The Definitive Edition on both screens" width="220"></a> | **[GTA III - The Definitive Edition](mods/gta-3)**<br>A live city map, your status, and what is left to find | `gta-3`<!-- `mods/gta-3` --> |
+| <a href="mods/gta-sa"><img src="mods/gta-sa/docs/screenshots/both-screens.jpg" alt="GTA: San Andreas - The Definitive Edition on both screens" width="220"></a> | **[GTA: San Andreas - The Definitive Edition](mods/gta-sa)**<br>A live map, your status, and what is left to find | `gta-sa`<!-- `mods/gta-sa` --> |
+| <a href="mods/gta-vc"><img src="mods/gta-vc/docs/screenshots/both-screens.jpg" alt="GTA: Vice City - The Definitive Edition on both screens" width="220"></a> | **[GTA: Vice City - The Definitive Edition](mods/gta-vc)**<br>A live city map, your status, and what is left to find | `gta-vc`<!-- `mods/gta-vc` --> |
+| <a href="mods/hades"><img src="mods/hades/docs/screenshots/both-screens.jpg" alt="Hades on both screens" width="220"></a> | **[Hades](mods/hades)**<br>Doors, boon offers, your build and the next boss | `hades`<!-- `mods/hades` --> |
+| <a href="mods/hades2"><img src="mods/hades2/docs/screenshots/both-screens.jpg" alt="Hades II on both screens" width="220"></a> | **[Hades II](mods/hades2)**<br>Doors, boon offers, your build and the next boss | `hades2`<!-- `mods/hades2` --> |
+| <a href="mods/half-life-2"><img src="mods/half-life-2/docs/screenshots/both-screens.jpg" alt="Half-Life 2 on both screens" width="220"></a> | **[Half-Life 2](mods/half-life-2)**<br>Health, ammo and where you are | `half-life-2`<!-- `mods/half-life-2` --> |
+| <a href="mods/hollow-knight"><img src="mods/hollow-knight/docs/screenshots/both-screens.jpg" alt="Hollow Knight on both screens" width="220"></a> | **[Hollow Knight](mods/hollow-knight)**<br>Your map, always open, and your charms | `hollow-knight`<!-- `mods/hollow-knight` --> |
+| <a href="mods/ori-bf"><img src="mods/ori-bf/docs/screenshots/both-screens.jpg" alt="Ori and the Blind Forest on both screens" width="220"></a> | **[Ori and the Blind Forest](mods/ori-bf)**<br>The game's painted map with Ori on it, and the skill tree | `ori-bf`<!-- `mods/ori-bf` --> |
+| <a href="mods/ori-wotw"><img src="mods/ori-wotw/docs/screenshots/both-screens.jpg" alt="Ori and the Will of the Wisps on both screens" width="220"></a> | **[Ori and the Will of the Wisps](mods/ori-wotw)**<br>The painted map, always open | `ori-wotw`<!-- `mods/ori-wotw` --> |
+| <a href="mods/outer-wilds"><img src="mods/outer-wilds/docs/screenshots/both-screens.jpg" alt="Outer Wilds on both screens" width="220"></a> | **[Outer Wilds](mods/outer-wilds)**<br>Your ship log, live planets, ship and suit | `outer-wilds`<!-- `mods/outer-wilds` --> |
+| <a href="mods/terraria"><img src="mods/terraria/docs/screenshots/both-screens.jpg" alt="Terraria on both screens" width="220"></a> | **[Terraria](mods/terraria)**<br>Your explored map, bag, crafting, and the next boss | `terraria`<!-- `mods/terraria` --> |
+| <a href="mods/vampire-survivors"><img src="mods/vampire-survivors/docs/screenshots/both-screens.jpg" alt="Vampire Survivors on both screens" width="220"></a> | **[Vampire Survivors](mods/vampire-survivors)**<br>What your build can evolve into | `vampire-survivors`<!-- `mods/vampire-survivors` --> |
 <!-- prettier-ignore-end -->
 
 ## Working here

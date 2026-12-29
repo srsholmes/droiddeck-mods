@@ -39,6 +39,7 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 | `mods/hades2` | Hades II | what each door and boon does for your build, the next boss | yes, 0.1.2 |
 | `mods/half-life-2` | Half-Life 2 | health, all ammo at once, lambda caches found; with Hints on how many are left | yes, 60 fps |
 | `mods/hollow-knight` | Hollow Knight | a map that follows you, charms, what is left to find | yes (0.1.0), same frame rate |
+| `mods/ori-wotw` | Ori and the Will of the Wisps | the painted map always open, what is left nearby, buttons, shards, quests | 0.1.0 yes, 58 fps |
 | `mods/outer-wilds` | Outer Wilds | the ship log always open, a live map of known planets, ship and suit | yes (0.1.1) |
 | `mods/terraria` | Terraria | the explored map always open, bag, crafting, bosses met; with Hints on the next boss | yes, 57 to 59.5 fps (0.1.0) |
 | `mods/vampire-survivors` | Vampire Survivors | what your build can evolve into, where each level-up choice leads, the next chest | 0.1.1 yes, 60 fps |

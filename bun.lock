@@ -216,6 +216,19 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/ori-wotw": {
+      "name": "@mods/ori-wotw",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/outer-wilds": {
       "name": "@mods/outer-wilds",
       "dependencies": {
@@ -399,6 +412,8 @@
     "@mods/kit": ["@mods/kit@workspace:packages/kit"],
 
     "@mods/my-game": ["@mods/my-game@workspace:template"],
+
+    "@mods/ori-wotw": ["@mods/ori-wotw@workspace:mods/ori-wotw"],
 
     "@mods/outer-wilds": ["@mods/outer-wilds@workspace:mods/outer-wilds"],
 

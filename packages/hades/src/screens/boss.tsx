@@ -1,9 +1,11 @@
 import { fightView, guideRows, nextBoss } from "../logic/bosses.ts";
 import { words } from "../logic/words.ts";
 import { Backdrop, Figure } from "../parts/pictures.tsx";
+import { Vitals } from "../parts/vitals.tsx";
 import type { Boss, BossState } from "../protocol.ts";
+import { useDisplay } from "../display.ts";
 import { useRunView } from "./context.ts";
-import { Slots, Vitals } from "./run.tsx";
+import { Slots } from "./run.tsx";
 
 const number = (n: number) => n.toLocaleString("en-US");
 const percents = (marks: number[]) =>
@@ -64,6 +66,7 @@ export function NextBossScreen() {
 /** During the fight: big, few words, and what comes next. Without hints only the names and bars that the game shows, and your own state. */
 export function FightScreen({ boss }: { boss: Boss }) {
   const { game, build, hints } = useRunView();
+  const { shows } = useDisplay();
   const fight = fightView(game, boss, hints);
   if (!fight) return null;
   return (
@@ -92,7 +95,7 @@ export function FightScreen({ boss }: { boss: Boss }) {
         </dl>
         {!hints && (
           <div className="space-y-4">
-            <Slots />
+            {shows.boons && <Slots />}
             <Vitals run={build.run} />
           </div>
         )}

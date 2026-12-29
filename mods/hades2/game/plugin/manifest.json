@@ -3,6 +3,6 @@
   "name": "Companion",
   "version_number": "0.1.6",
   "website_url": "",
-  "description": "Sends read-only run state to DroidDeck's bottom screen on this device.",
+  "description": "Sends the state of the run to DroidDeck's bottom screen on this device, and hides parts of the display if the player asks for it.",
   "dependencies": []
 }

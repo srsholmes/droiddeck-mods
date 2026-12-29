@@ -209,9 +209,11 @@ function Panel({
   grid: boolean;
 }) {
   const art = useArt();
+  const { strip } = useRunView();
+  const tight = grid && strip;
   const colours = tint(verdict.god);
   const several = exit.also.length > 0;
-  const size = grid ? 72 : small ? 104 : 150;
+  const size = tight ? 56 : grid ? 72 : small ? 104 : 150;
   return (
     <section
       className={`relative min-h-0 min-w-0 ${grid ? "border-rim border-b-2 border-r-2" : `flex-1 portrait:pr-16 ${last ? "landscape:grow-[1.36] landscape:pr-16" : ""} ${first ? "" : "border-rim landscape:border-l-2 portrait:border-t-2"}`}`}
@@ -223,18 +225,30 @@ function Panel({
         className="absolute inset-0"
         style={{ background: "linear-gradient(0deg, rgb(var(--ground)) 16%, rgb(var(--ground) / 0.75) 36%, transparent 64%)" }}
       />
-      <div className="relative flex h-full flex-col items-center justify-end px-1 pb-3 text-center">
+      <div className={`relative flex h-full flex-col items-center justify-end px-1 text-center ${tight ? "pb-1" : "pb-3"}`}>
         {verdict.best && <em className="tag mb-1 bg-accent text-[17px] not-italic leading-[22px] text-ground">Best pick</em>}
         {several ? (
-          <div className="mb-2 flex items-center gap-1">
-            {[exit, ...exit.also].map((r, i) => (r.god ? <Symbol key={i} god={r.god} size={44} /> : <Sprite key={i} name={rewardPicture(art, r)} size={44} />))}
+          <div className={`flex items-center gap-1 ${tight ? "" : "mb-2"}`}>
+            {[exit, ...exit.also].map((r, i) =>
+              r.god ? <Symbol key={i} god={r.god} size={tight ? 32 : 44} /> : <Sprite key={i} name={rewardPicture(art, r)} size={tight ? 32 : 44} />,
+            )}
           </div>
         ) : verdict.god ? (
-          <Symbol god={verdict.god} size={50} />
+          <Symbol god={verdict.god} size={tight ? 36 : 50} />
         ) : (
           <Sprite name={rewardPicture(art, exit)} size={size} className="mb-2 portrait:hidden" />
         )}
-        <h2 className={grid ? "!text-[26px] !leading-8" : small ? "!text-[22px] !leading-7 portrait:!text-[26px]" : "!text-[34px] !leading-10"}>
+        <h2
+          className={
+            tight
+              ? "!text-[22px] !leading-[26px]"
+              : grid
+                ? "!text-[26px] !leading-8"
+                : small
+                  ? "!text-[22px] !leading-7 portrait:!text-[26px]"
+                  : "!text-[34px] !leading-10"
+          }
+        >
           {verdict.title}
         </h2>
         <p className={`text-[21px] font-extrabold leading-6 ${verdict.tone === "good" ? "text-good" : ""}`}>{verdict.text}</p>

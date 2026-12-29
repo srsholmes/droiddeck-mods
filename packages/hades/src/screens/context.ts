@@ -11,6 +11,8 @@ export interface RunView {
   goal: Goal | undefined;
   /** Whether the player asked for advice. Without, a screen shows only what the game shows itself. */
   hints: boolean;
+  /** The strip stands below the screen, so there is less height. */
+  strip: boolean;
 }
 export const RunContext = createContext<RunView | null>(null);
 export function useRunView(): RunView {

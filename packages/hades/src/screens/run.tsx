@@ -1,9 +1,10 @@
 import { reason } from "../logic/combos.ts";
 import { slotName } from "../logic/offer.ts";
 import { words } from "../logic/words.ts";
-import { Backdrop, Figure, Sprite } from "../parts/pictures.tsx";
-import type { Run } from "../protocol.ts";
+import { Backdrop, Figure } from "../parts/pictures.tsx";
+import { Vitals } from "../parts/vitals.tsx";
 import { useArt } from "../art/react.ts";
+import { useDisplay } from "../display.ts";
 import { Boon } from "./boon.tsx";
 import { useRunView } from "./context.ts";
 
@@ -11,6 +12,11 @@ import { useRunView } from "./context.ts";
 export function RunScreen() {
   const { game, build, goal, hints } = useRunView();
   const run = build.run;
+  const { shows } = useDisplay();
+  // What stands only on the game's screen leaves its place to the goal.
+  const size = 140 + (shows.boons ? 0 : 60) + (shows.health ? 0 : 30);
+  const more = size > 140;
+  const last = run.traits.at(-1);
   const gods = goal ? goal.gods.map((g) => build.godName(g)) : [];
   const slots = goal && !goal.met ? goal.slots.map((s) => slotName(game, s)).filter((s): s is string => s !== undefined) : [];
   return (
@@ -25,8 +31,8 @@ export function RunScreen() {
       />
       <main className="absolute inset-y-0 left-0 right-16 flex flex-col justify-between px-3 pb-3 pt-2">
         {goal ? (
-          <section className="flex items-center gap-3">
-            <Boon id={goal.id} size={140} className="portrait:!h-24 portrait:!w-24" />
+          <section className={`flex items-center gap-3 ${shows.boons ? "" : "flex-1"}`}>
+            <Boon id={goal.id} size={size} className={more ? "portrait:!h-36 portrait:!w-36" : "portrait:!h-24 portrait:!w-24"} />
             <div className="min-w-0">
               <h4>{reason(build, goal).title}</h4>
               <h2 className="!text-[30px] !leading-9">{build.name(goal.id)}</h2>
@@ -38,9 +44,18 @@ export function RunScreen() {
           <section className="py-4">
             <h2>{run.weaponName ?? "A new run"}</h2>
             <p className="text-[22px] font-extrabold leading-7">{hints ? "Take a boon to see what it opens" : run.aspectName}</p>
+            {!shows.boons && !hints && last && (
+              <div className="flex items-center gap-3 pt-5">
+                <Boon id={last.id} size={size - 40} />
+                <p className="min-w-0 text-[26px] font-extrabold leading-8">
+                  <span className="block text-lg font-bold leading-6 text-muted">Your last boon</span>
+                  {build.name(last.id)}
+                </p>
+              </div>
+            )}
           </section>
         )}
-        <Slots />
+        {shows.boons && <Slots />}
         <Vitals run={run} />
       </main>
     </>
@@ -73,61 +88,5 @@ export function Slots() {
         );
       })}
     </ul>
-  );
-}
-
-/** What stands beside the Death Defiance icon: "x3", nothing for the last one, and undefined, so no icon either, when none is left. */
-export const besideLife = (lives: number | undefined): string | undefined => (lives ? (lives > 1 ? `x${lives}` : "") : undefined);
-
-export function Vitals({ run }: { run: Run }) {
-  const art = useArt();
-  const lives = besideLife(run.lives);
-  return (
-    <section className="flex items-center gap-2">
-      {run.hex !== undefined && (
-        <div data-clip className="moon relative h-14 w-14 shrink-0 overflow-hidden" role="meter" aria-label="Hex" aria-valuenow={Math.round(run.hex * 100)}>
-          <div className="absolute inset-0 rounded-full" style={{ background: "#0b1626f0", transform: `translateX(${-run.hex * 104}%)` }} />
-        </div>
-      )}
-      <div className="min-w-0 flex-1 space-y-1">
-        {run.hp !== undefined && run.maxHp !== undefined && <Vital label="Health" kind="bar-health" value={run.hp} max={run.maxHp} extra={run.armor} />}
-        {run.mana !== undefined && run.maxMana !== undefined && <Vital label="Magick" kind="bar-magick" value={run.mana} max={run.maxMana} />}
-        {run.call !== undefined && (
-          <div role="meter" aria-label="Call" aria-valuenow={Math.round(run.call * 100)} className="bar h-3 !border">
-            <div className="bar-call h-full" style={{ width: `${run.call * 100}%` }} />
-          </div>
-        )}
-      </div>
-      {lives !== undefined && (
-        <span className="flex items-center text-xl font-extrabold">
-          <Sprite name={art.plan.life} size={40} instead={<span className="mr-1 text-bad">♥</span>} />
-          {lives}
-        </span>
-      )}
-      <div className="text-[19px] font-bold leading-[23px]">
-        <p>{run.biomeName ?? (run.depth !== undefined ? `Chamber ${run.depth}` : "")}</p>
-        {run.gold !== undefined && (
-          <p className="flex items-center gap-1">
-            <Sprite name={art.plan.coin} size={22} instead={<span className="h-4 w-4 rounded-full bg-[#e3b34a]" />} />
-            {run.gold}
-          </p>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function Vital({ label, kind, value, max, extra }: { label: string; kind: string; value: number; max: number; extra?: number }) {
-  const low = label === "Health" && max > 0 && value / max < 0.3;
-  return (
-    <div role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} className="bar h-[30px]">
-      <div className={`absolute inset-y-0 left-0 ${kind}`} style={{ width: `${max > 0 ? Math.min(100, (value / max) * 100) : 0}%` }} />
-      <b className="absolute inset-y-0 left-2.5 flex items-center whitespace-nowrap text-[22px] font-extrabold leading-none">
-        {value}
-        <small className="ml-1 text-[17px]">/ {max}</small>
-        {extra !== undefined && <small className="ml-1 text-[17px]">+{extra}</small>}
-        {low && <small className="ml-2 bg-white px-1 text-[17px] text-black [text-shadow:none]">Low</small>}
-      </b>
-    </div>
   );
 }

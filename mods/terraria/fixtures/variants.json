@@ -1,0 +1,90 @@
+{
+  "no-map": {
+    "store": {
+      "terraria.places": {
+        "map": "top"
+      }
+    },
+    "fixtures": [
+      "map-day",
+      "map-blood-moon-low-life",
+      "map-dead",
+      "map-goblin-army",
+      "map-new-world",
+      "map-underground",
+      "map-joined-server",
+      "bag-usual",
+      "map-stopped",
+      "map-switched-off",
+      "map-place-off"
+    ]
+  },
+  "no-health": {
+    "store": {
+      "terraria.places": {
+        "health": "top"
+      }
+    },
+    "fixtures": [
+      "map-day",
+      "map-blood-moon-low-life",
+      "map-dead",
+      "map-goblin-army",
+      "map-new-world",
+      "map-underground",
+      "map-joined-server",
+      "bag-usual",
+      "craft-usual",
+      "next-eye",
+      "nohints-world-usual",
+      "map-place-off"
+    ]
+  },
+  "nothing-here": {
+    "store": {
+      "terraria.places": {
+        "map": "top",
+        "health": "top"
+      }
+    },
+    "fixtures": [
+      "map-day",
+      "map-blood-moon-low-life",
+      "map-dead",
+      "map-goblin-army",
+      "map-new-world",
+      "map-underground",
+      "map-joined-server",
+      "bag-usual",
+      "craft-usual",
+      "next-eye",
+      "setup-usual",
+      "title-screen"
+    ]
+  },
+  "only-map-here": {
+    "store": {
+      "terraria.places": {
+        "map": "bottom"
+      }
+    },
+    "fixtures": ["map-day", "setup-usual"]
+  },
+  "only-health-here": {
+    "store": {
+      "terraria.places": {
+        "health": "bottom"
+      }
+    },
+    "fixtures": ["map-blood-moon-low-life", "bag-usual", "setup-usual"]
+  },
+  "all-only-here": {
+    "store": {
+      "terraria.places": {
+        "map": "bottom",
+        "health": "bottom"
+      }
+    },
+    "fixtures": ["map-day", "map-dead", "bag-usual", "craft-usual", "next-eye", "nohints-setup-usual", "setup-usual"]
+  }
+}

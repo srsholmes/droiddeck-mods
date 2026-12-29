@@ -1,0 +1,80 @@
+@import "@mods/ui/base.css";
+
+@font-face {
+  font-family: "GTA Title Stand-in";
+  src: url("./fonts/unifrakturcook-bold.ttf");
+}
+@font-face {
+  font-family: "GTA Bank Stand-in";
+  src: url("./fonts/michroma.ttf");
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-weight: 600;
+  src: url("./fonts/barlow-semi-condensed-600.ttf");
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-weight: 700;
+  src: url("./fonts/barlow-semi-condensed-700.ttf");
+}
+
+/* The colours of the game's loading paintings. "GTA Title" and "GTA Bank" are the game's own letters, loaded while it runs. */
+:root {
+  --ground: 240 240 210;
+  --panel: 246 227 181;
+  --ink: 27 24 18;
+  --muted: 84 76 56;
+  --accent: 224 169 52;
+  --danger: 163 58 42;
+  --sage: 185 207 154;
+  --water: 127 163 166;
+  --font-display: "GTA Title", "GTA Title Stand-in", serif;
+  --font-number: "GTA Bank", "GTA Bank Stand-in", sans-serif;
+  --font-body: "Barlow Semi Condensed", sans-serif;
+}
+#app {
+  font-weight: 600;
+}
+
+/* Letters over the map: an ink outline and no box. Chromium 109 can't put a text stroke behind the letters, so these are shadows. */
+.outlined {
+  color: rgb(255 253 240);
+  text-shadow:
+    2.5px 0px 0 rgb(var(--ink)),
+    2.3px 1px 0 rgb(var(--ink)),
+    1.8px 1.8px 0 rgb(var(--ink)),
+    1px 2.3px 0 rgb(var(--ink)),
+    0px 2.5px 0 rgb(var(--ink)),
+    -1px 2.3px 0 rgb(var(--ink)),
+    -1.8px 1.8px 0 rgb(var(--ink)),
+    -2.3px 1px 0 rgb(var(--ink)),
+    -2.5px 0px 0 rgb(var(--ink)),
+    -2.3px -1px 0 rgb(var(--ink)),
+    -1.8px -1.8px 0 rgb(var(--ink)),
+    -1px -2.3px 0 rgb(var(--ink)),
+    -0px -2.5px 0 rgb(var(--ink)),
+    1px -2.3px 0 rgb(var(--ink)),
+    1.8px -1.8px 0 rgb(var(--ink)),
+    2.3px -1px 0 rgb(var(--ink));
+}
+/* Dark letters on paper over a painting */
+.on-paper {
+  text-shadow:
+    2.5px 0px 0 rgb(var(--ground)),
+    2.3px 1px 0 rgb(var(--ground)),
+    1.8px 1.8px 0 rgb(var(--ground)),
+    1px 2.3px 0 rgb(var(--ground)),
+    0px 2.5px 0 rgb(var(--ground)),
+    -1px 2.3px 0 rgb(var(--ground)),
+    -1.8px 1.8px 0 rgb(var(--ground)),
+    -2.3px 1px 0 rgb(var(--ground)),
+    -2.5px 0px 0 rgb(var(--ground)),
+    -2.3px -1px 0 rgb(var(--ground)),
+    -1.8px -1.8px 0 rgb(var(--ground)),
+    -1px -2.3px 0 rgb(var(--ground)),
+    -0px -2.5px 0 rgb(var(--ground)),
+    1px -2.3px 0 rgb(var(--ground)),
+    1.8px -1.8px 0 rgb(var(--ground)),
+    2.3px -1px 0 rgb(var(--ground));
+}

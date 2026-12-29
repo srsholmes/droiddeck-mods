@@ -1,0 +1,2 @@
+{"t":"hello","v":1,"session":"title-screen","seq":1,"mod":"0.1.0","game":"1.4.6.2"}
+{"t":"status","v":1,"session":"title-screen","seq":2,"stage":"title","multiplayer":false,"parts":{"me":"waiting","world":"waiting","map":"waiting","bag":"waiting","craft":"waiting","town":"waiting","bosses":"waiting"},"slowestMs":0.0}

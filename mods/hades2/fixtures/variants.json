@@ -1,0 +1,128 @@
+{
+  "money-top": {
+    "store": {
+      "hades2.places": {
+        "money": "top"
+      }
+    },
+    "fixtures": ["run", "nohints-run", "nohints-fight"]
+  },
+  "boons-top": {
+    "store": {
+      "hades2.places": {
+        "boons": "top"
+      }
+    },
+    "fixtures": ["run", "nohints-run", "nohints-fight"]
+  },
+  "health-top": {
+    "store": {
+      "hades2.places": {
+        "health": "top"
+      }
+    },
+    "fixtures": ["run", "nohints-run", "nohints-fight"]
+  },
+  "all-top": {
+    "store": {
+      "hades2.places": {
+        "money": "top",
+        "boons": "top",
+        "health": "top"
+      }
+    },
+    "fixtures": ["run", "nohints-run", "nohints-fight", "setup", "run-just-started", "nohints-run-just-started"]
+  },
+  "all-bottom": {
+    "store": {
+      "hades2.places": {
+        "money": "bottom",
+        "boons": "bottom",
+        "health": "bottom"
+      }
+    },
+    "fixtures": [
+      "doors",
+      "doors-chaos",
+      "doors-chaos-not-met",
+      "doors-city",
+      "doors-countdown",
+      "doors-five",
+      "doors-four",
+      "doors-four-long-names",
+      "doors-long-names",
+      "doors-low-health",
+      "doors-one",
+      "doors-only-ways",
+      "doors-resources",
+      "doors-seven",
+      "doors-several-rewards",
+      "doors-shop-and-two-gods",
+      "doors-small",
+      "doors-ten",
+      "doors-three",
+      "fight",
+      "fight-group",
+      "fight-two-without-tips",
+      "health-hidden",
+      "next-boss",
+      "next-boss-no-tips",
+      "nohints-doors",
+      "nohints-doors-chaos",
+      "nohints-doors-chaos-not-met",
+      "nohints-doors-city",
+      "nohints-doors-countdown",
+      "nohints-doors-five",
+      "nohints-doors-four",
+      "nohints-doors-four-long-names",
+      "nohints-doors-long-names",
+      "nohints-doors-one",
+      "nohints-doors-only-ways",
+      "nohints-doors-resources",
+      "nohints-doors-seven",
+      "nohints-doors-several-rewards",
+      "nohints-doors-shop-and-two-gods",
+      "nohints-doors-small",
+      "nohints-doors-ten",
+      "nohints-doors-three",
+      "nohints-fight",
+      "nohints-fight-group",
+      "nohints-fight-two-without-tips",
+      "nohints-next-boss",
+      "nohints-next-boss-no-tips",
+      "nohints-offer",
+      "nohints-offer-chaos",
+      "nohints-offer-four",
+      "nohints-offer-hammer",
+      "nohints-offer-pom",
+      "nohints-run",
+      "nohints-run-just-started",
+      "nohints-run-without-boon-list",
+      "offer",
+      "offer-chaos",
+      "offer-four",
+      "offer-hammer",
+      "offer-health-hidden",
+      "offer-pom",
+      "run",
+      "run-just-started",
+      "run-without-boon-list"
+    ]
+  },
+  "health-bottom": {
+    "store": {
+      "hades2.places": {
+        "health": "bottom"
+      }
+    },
+    "fixtures": ["run", "doors-low-health", "fight"]
+  },
+  "money-bottom": {
+    "store": {
+      "hades2.places": {
+        "money": "bottom"
+      }
+    },
+    "fixtures": ["run", "doors-low-health", "fight"]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "DeadCellsCompanion",
+  "version": "0.1.6",
+  "type": "mod",
+  "main": "DeadCellsCompanion.CompanionMod",
+  "assemblies": ["DeadCellsCompanion.dll"],
+  "dccmversion": "35.17.4",
+  "license": "MIT"
+}

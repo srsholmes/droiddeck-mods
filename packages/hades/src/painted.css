@@ -1,0 +1,237 @@
+/* What Tailwind cannot say: fonts, masks, shapes and light. Colours come from each mod's main.css. */
+@font-face {
+  font-family: "Alegreya Sans SC";
+  font-weight: 500;
+  src: url("./fonts/alegreya-sans-sc-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Alegreya Sans SC";
+  font-weight: 700;
+  src: url("./fonts/alegreya-sans-sc-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Alegreya Sans SC";
+  font-weight: 800;
+  src: url("./fonts/alegreya-sans-sc-800.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Spectral SC";
+  font-weight: 500;
+  src: url("./fonts/spectral-sc-500.woff2") format("woff2");
+}
+
+.painted {
+  font-variant-numeric: lining-nums;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 6px #000;
+}
+.painted h1,
+.painted h2 {
+  font:
+    500 33px/38px "Spectral SC",
+    serif;
+  letter-spacing: 0.5px;
+  color: rgb(var(--title));
+  text-shadow:
+    0 2px 8px #000,
+    0 0 2px #000;
+}
+.painted h3 {
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 28px;
+}
+.painted h4 {
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 22px;
+  color: rgb(var(--muted));
+}
+
+.text-good {
+  color: rgb(var(--good));
+}
+.text-bad {
+  color: rgb(var(--danger));
+}
+.text-tab {
+  color: rgb(var(--tab));
+}
+.border-rim {
+  border-color: rgb(var(--rim));
+}
+.tag {
+  display: inline-block;
+  padding: 0 9px 2px;
+  border-radius: 3px;
+  font-weight: 800;
+  text-shadow: none;
+}
+[data-game="hades2"] .tag {
+  border-radius: 11px;
+}
+
+/* A picture that melts into the page towards the text. */
+.fade-left {
+  -webkit-mask-image: linear-gradient(90deg, transparent 38%, #000 64%);
+}
+/* The small portraits have a frame of their own. */
+.fade-edges {
+  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent);
+}
+.fade-below {
+  -webkit-mask-image: linear-gradient(#000 26%, transparent 42%), linear-gradient(90deg, transparent 52%, #000 70%);
+  -webkit-mask-composite: source-in;
+}
+.fade-corner {
+  -webkit-mask-image: linear-gradient(#000 40%, transparent 58%), linear-gradient(90deg, transparent 50%, #000 70%);
+  -webkit-mask-composite: source-in;
+}
+
+/* One row of an offer or a list, on the game's own panel. */
+.slab {
+  position: relative;
+  isolation: isolate;
+}
+.slab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--slab, linear-gradient(90deg, #000, rgb(var(--panel)))) 0 0 / 104% 100% no-repeat;
+  opacity: 0.93;
+  -webkit-mask-image: linear-gradient(90deg, #000 55%, #0008 76%, transparent 94%);
+}
+.slab.best::before {
+  background:
+    linear-gradient(90deg, rgb(var(--glow) / 0.72), rgb(var(--glow) / 0.3) 58%, transparent 90%),
+    var(--slab, linear-gradient(90deg, #000, rgb(var(--panel)))) 0 0 / 104% 100% no-repeat;
+  opacity: 1;
+}
+[data-game="hades"] .slab.best::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(var(--accent)), transparent) 0 0 / 100% 2px no-repeat,
+    linear-gradient(90deg, rgb(var(--accent)), transparent) 0 100% / 100% 2px no-repeat;
+}
+
+.next-glow {
+  filter: drop-shadow(0 0 10px rgb(var(--accent)));
+}
+
+/* Two doors in Hades: the panels meet in a slanted golden line. */
+@media (orientation: landscape) {
+  [data-game="hades"] .slash > :first-child {
+    flex: 0 0 266px;
+    padding-right: 58px;
+    z-index: 1;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 58px) 100%, 0 100%);
+  }
+  [data-game="hades"] .slash > :last-of-type {
+    flex: 1;
+    margin-left: -58px;
+    border-left: 0;
+  }
+  [data-game="hades"] .slash::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(180deg, #ffe39a, #b9771e);
+    clip-path: polygon(264px 0, 268px 0, 210px 100%, 206px 100%);
+  }
+}
+
+/* The tabs keep their own dark ground, whatever the picture behind them. */
+.rail {
+  background: linear-gradient(90deg, transparent, rgb(var(--ground) / 0.8) 24%, rgb(var(--ground) / 0.92) 60%);
+  pointer-events: none;
+}
+/* What was true a while ago. */
+.old {
+  filter: brightness(0.5) saturate(0.35);
+}
+
+/* The lit tab: a red diamond in Hades, a green moon in Hades II. */
+.tab-lit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: -1;
+}
+[data-game="hades"] .tab-lit::before {
+  /* Wider than the rail on the left, and cut by the edge of the screen on the right. */
+  left: -6px;
+  margin: auto 0;
+  height: 78px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 78'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23a51f17'/%3E%3Cstop offset='1' stop-color='%234a0c08'/%3E%3C/linearGradient%3E%3Cpath d='M38 2 75 39 38 76 1 39z' fill='url(%23g)' stroke='%23d8a544' stroke-width='2'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+[data-game="hades2"] .tab-lit::before {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #3f8f7b, #0f3a35 70%);
+  border: 2px solid #9fe8cb;
+  box-shadow: 0 0 16px #3fd6a055;
+}
+
+/* Drawn by us, for a boon whose picture has not arrived. */
+.glyph {
+  border: 3px solid var(--rarity);
+  box-shadow:
+    0 0 0 3px #0b0b10,
+    inset 0 0 14px #000;
+}
+[data-game="hades2"] .glyph {
+  border-radius: 24%;
+}
+[data-game="hades"] .glyph {
+  transform: rotate(45deg) scale(0.74);
+}
+[data-game="hades"] .glyph > * {
+  transform: rotate(-45deg);
+}
+
+.bar {
+  position: relative;
+  overflow: hidden;
+  background: #0a0a0de0;
+  border: 2px solid rgb(var(--rim));
+}
+[data-game="hades2"] .bar {
+  border-radius: 4px 16px 16px 4px;
+}
+.bar-health {
+  background: linear-gradient(180deg, #ff6148, #b3160f 55%, #6d0a08);
+}
+.bar-magick {
+  background: linear-gradient(180deg, #7fd0ff, #2266b8 60%, #143c80);
+}
+.bar-call {
+  background: linear-gradient(180deg, #ffe39a, #d08a1e 60%, #7a4a0a);
+}
+.bar-immune {
+  background: repeating-linear-gradient(135deg, #b9b4a8 0 10px, #6f6b62 10px 20px);
+}
+
+/* The Hex as a moon that fills with charge. */
+.moon {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #cfdcf2 45%, #8fa3cf);
+  box-shadow: 0 0 18px #a9c3ff88;
+}
+
+.scrolls {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.scrolls::-webkit-scrollbar {
+  display: none;
+}

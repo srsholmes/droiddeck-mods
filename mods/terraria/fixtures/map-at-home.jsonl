@@ -1,0 +1,9 @@
+{"t":"hello","v":1,"session":"from-the-mod","seq":1,"mod":"0.1.4","game":"1.4.6.2"}
+{"t":"status","v":1,"session":"from-the-mod","seq":2,"stage":"playing","multiplayer":false,"parts":{"me":"ok","world":"ok","map":"ok","bag":"ok","craft":"ok","town":"ok","bosses":"ok","hiding":"ok"},"slowestMs":1.0,"slowestMapMs":30.0,"hidden":["map"]}
+{"t":"me","v":1,"session":"from-the-mod","seq":3,"life":80,"lifeMax":100,"mana":20,"manaMax":20,"defense":4,"painting":1,"dead":false,"underground":false,"x":2101.5,"y":301.0,"biome":"forest","buffs":[{"id":87,"name":"Cozy Fire","bad":false},{"id":20,"name":"Poisoned","seconds":7,"bad":true}]}
+{"t":"world","v":1,"session":"from-the-mod","seq":4,"name":"Test world","w":4200,"h":1200,"watch":1,"moon":0,"minutes":500,"surface":320.0,"rock":460.0,"day":true,"hard":false,"events":[],"home":{"x":2100.0,"y":300.0}}
+{"t":"map","v":1,"session":"from-the-mod","seq":5,"size":600,"columns":14,"pieces":{}}
+{"t":"bag","v":1,"session":"from-the-mod","seq":6,"slots":[{"s":0,"id":3507,"c":1,"r":0,"n":"Copper Shortsword","k":"weapon","fav":true},{"s":1,"id":39,"c":1,"r":0,"n":"Wooden Bow","k":"weapon","ammo":{"c":0}}],"selected":0,"free":48,"coins":1234,"best":{"pick":0,"axe":0,"hammer":0,"head":0,"body":0,"legs":0}}
+{"t":"craft","v":1,"session":"from-the-mod","seq":7,"total":2,"items":[{"id":8,"r":0,"c":3,"times":2,"n":"item 8","k":"block","needs":[{"id":23,"c":1,"have":2,"n":"need 23"},{"id":9,"c":1,"have":11,"n":"need 1000000"}]},{"id":36,"r":0,"c":1,"times":1,"n":"item 36","k":"block","needs":[{"id":9,"c":10,"have":11,"n":"need 1000000"}]}]}
+{"t":"town","v":1,"session":"from-the-mod","seq":8,"people":[{"type":22,"head":1,"name":"Andrew","role":"Guide","homeless":true,"x":2098.0,"y":300.0}],"waiting":[{"type":17,"head":2,"role":"Merchant"}]}
+{"t":"bosses","v":1,"session":"from-the-mod","seq":9,"beaten":[],"met":["eye"],"crimson":false}

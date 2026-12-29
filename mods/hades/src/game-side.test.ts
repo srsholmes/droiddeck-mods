@@ -24,12 +24,14 @@ interface Line {
   exits?: { reward?: string; god?: string; kind?: string }[];
 }
 const fixtures = new URL("../fixtures/", import.meta.url);
-const lines = readdirSync(fixtures).flatMap((file) =>
-  readFileSync(new URL(file, fixtures), "utf8")
-    .trim()
-    .split("\n")
-    .map((line) => JSON.parse(line) as Line),
-);
+const lines = readdirSync(fixtures)
+  .filter((file) => file.endsWith(".jsonl"))
+  .flatMap((file) =>
+    readFileSync(new URL(file, fixtures), "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as Line),
+  );
 
 test("every picture the page asks for is kept when the game's package is read", () => {
   const wanted = [

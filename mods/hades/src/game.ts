@@ -8,6 +8,7 @@ export const game: Game = {
   name: "Hades",
   home: "the House",
   slots: { Melee: "Attack", Secondary: "Special", Ranged: "Cast", Rush: "Dash", Shout: "Call" },
+  healthWords: "Health and Call",
   bosses,
   combos,
   art,

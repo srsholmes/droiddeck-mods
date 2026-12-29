@@ -71,6 +71,23 @@ void relay_rewind(relay_cursor *c, uint64_t now_ms);
 /* The next line to send, with its newline, in memory the caller frees. NULL = nothing to send now. */
 char *relay_next(relay_store *s, relay_cursor *c, uint64_t now_ms, size_t *len);
 
+/* What the page may ask for: parts of the game's own display to hide. Nothing else it sends means anything. */
+enum { HIDE_MONEY = 1, HIDE_BOONS = 2, HIDE_HEALTH = 4 };
+#define RELAY_EAR 1024 /* bytes; a longer line from DroidDeck is dropped */
+
+typedef struct {
+  char line[RELAY_EAR];
+  size_t used;
+  int skipping;
+} relay_ear;
+
+/* Takes any piece of what DroidDeck sends. Returns 1 when that completed a wish, with all parts wished for in *parts. */
+int relay_hear(relay_ear *e, const char *data, size_t n, unsigned *parts);
+
+/* The wish as the exporter reads it from a file: a line of Lua that is only a text, such as `return "7 money"`.
+ * The number tells it that the page is still there. Returns the length. */
+size_t relay_order(unsigned parts, unsigned long number, char *out, size_t cap);
+
 /* Where the arguments begin in a Windows command line: just past the program's own name. */
 const wchar_t *relay_args(const wchar_t *command_line);
 #endif

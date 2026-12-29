@@ -11,6 +11,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 TOKEN = "a-secret-token"
@@ -28,6 +29,17 @@ def with_build(text):
     return text[:-1] + ',"build":"4711"}'
 
 
+def until(true, what):
+    for _ in range(200):
+        try:
+            if true():
+                return
+        except FileNotFoundError:
+            pass  # between two looks
+        time.sleep(0.05)
+    raise AssertionError(f"waited in vain for {what}")
+
+
 class Game:
     """One start of the launcher in a Steam-like folder."""
 
@@ -37,6 +49,7 @@ class Game:
         (root / "steamapps/appmanifest_1145360.acf").write_text('"AppState"\n{\n\t"buildid"\t\t"4711"\n}\n')
         shutil.copy(mod / "game/bin/HadesDS.exe", self.bin)
         shutil.copy(root.parent / "fake.exe", self.bin / "Hades.exe")
+        (self.bin.parent / "HadesDS-hide.lua").write_text('return "9 money"\n')
         self.feed = (self.bin / "feed.txt").open("a")
         self.process = subprocess.Popen(["wine", str(self.bin / "HadesDS.exe"), *args], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -80,6 +93,9 @@ class Page:
                 got.append(text)
         return got
 
+    def hide(self, *parts):
+        self.socket.sendall((json.dumps({"c": "hide", "v": 1, "id": 1, "args": {"parts": parts}}, separators=(",", ":")) + "\n").encode())
+
     def close(self):
         self.lines.close()
         self.socket.close()
@@ -99,6 +115,24 @@ def linked(root, mod, env, server):
     expected = [with_build(hello(1)), line("context", 2, where="run"), line("run", 4, hp=9), line("doors", 5, exits=[])]
     got = page.until(expected[-1])
     assert got == expected, f"after a reconnect: {got}"
+
+    # What the page wants hidden ends up in one small file, in known words only.
+    order = game.bin.parent / "HadesDS-hide.lua"
+    assert not order.exists(), "a file left from an earlier run is removed, and none is made unasked"
+    page.hide("money", "boss", "Health")
+    game.say(line("run", 6, hp=8))
+    page.until(line("run", 6, hp=8))
+    until(lambda: order.exists() and order.read_text() == 'return "1 money"\n', "the order")
+    page.socket.sendall(b"x" * 5000 + b"\n")
+    page.hide("money", "health")
+    until(lambda: order.read_text() == 'return "2 money health"\n', "the second order")
+    page.hide()
+    until(lambda: not order.exists(), "nothing to hide, no file")
+    page.hide("boons")
+    until(order.exists, "the file again")
+    page.close()
+    until(lambda: not order.exists(), "the link is lost, no file")
+    page = Page(server)
 
     for seq in range(10, 40):
         game.say(hello(seq))

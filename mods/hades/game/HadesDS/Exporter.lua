@@ -1,19 +1,20 @@
 -- Hades bottom-screen companion: tells the second screen what is happening in the game.
 --
--- Read-only. It changes no game function, no run and no save, and works by looking, ten times a second.
+-- It changes no game function, no run and no save, and works by looking, ten times a second. If the player chose
+-- it in Setup, it also makes parts of the game's own display invisible while the page is there: see "Hiding".
 -- What it finds is printed as one line of JSON per topic; HadesDS.exe passes those lines on. A long one is
 -- printed in pieces, which HadesDS.exe joins.
 -- packages/hades/src/protocol.ts describes the messages.
 --
 -- Three rules hold everywhere in this file:
 --   * Only locals. The game saves every global it does not know, so one stray name would end up in the save.
---   * Everything that runs later goes through guard(), so a mistake here can never stop the game.
+--   * Everything that runs later goes through guard() or a pcall of its own, so a mistake here can never stop the game.
 --   * Only plain reads and a few of the game's own look-ups. Nothing that rolls dice, caches or spawns.
 --
 -- The sampling loop, the menu tracking and the restart after a load follow ThorLive.lua from Underworld
 -- Companion, Copyright (c) 2026 gbppimentel-dev, MIT licence: see licenses/underworld-companion-MIT.txt.
 
-local VERSION = "0.1.6"
+local VERSION = "0.1.7"
 local TESTED_BUILD = "10929685" -- the Steam build whose scripts this was written against
 local PREFIX = "HADESDS:"
 local TICK = 0.1 -- seconds of screen time between looks
@@ -294,13 +295,161 @@ local function openScreen()
 	return result[1]
 end
 
+---------------------------------------------------------------------------------------------------
+-- Hiding parts of the game's own display. The game draws and moves them as ever; we only make what it drew
+-- invisible, again and again, because the game shows them again after every pause, hit and gain. So nothing that
+-- reads them misses anything, and showing them again is one step.
+-- HadesDS.exe says what to hide in a small file that names known words only, and removes it when the link is lost.
+
+local ORDERS = { "HadesDS-hide.lua", "../HadesDS-hide.lua" } -- the game's folder, seen from there and from x64
+local PARTS = { "money", "boons", "health" }
+local SILENCE = 110 -- looks without a new order, then everything is shown again: 11 to 15 s, as a look can take a third longer
+local wished, invisible = {}, {} -- part -> true
+local order, orderAt, hideErrors, hidingOff, hideSerial, hiding = nil, 0, 0, false, 0, false
+
+-- The file is one text in Lua's own writing. It gets nothing to call, and its words are compared, never run.
+local function readOrder()
+	if type(loadfile) ~= "function" then return nil end
+	for _, path in ipairs(ORDERS) do
+		local chunk = loadfile(path, "t", {})
+		if chunk then
+			local ok, words = pcall(chunk)
+			return ok and type(words) == "string" and #words < 100 and words or nil
+		end
+	end
+end
+
+-- What the part is drawn with now: things, and those among them with text. `showing` leaves out what the game itself hides.
+local DRAWN = {
+	money = function(things, texts, showing)
+		local a = ScreenAnchors
+		for _, key in ipairs({ "MoneyIcon", "Reroll" }) do
+			things[#things + 1] = a[key]
+			texts[#texts + 1] = a[key]
+		end
+		for name, id in pairs(a.ResourceAnchorIds or {}) do
+			if not showing or a.ResourceShowing[name] then things[#things + 1] = id end -- their text goes with them
+		end
+		if showing then return end -- the "+5" beside a number comes back with the next one
+		texts[#texts + 1] = a.MoneyDelta
+		for _, id in pairs(a.ResourceDeltaIds or {}) do texts[#texts + 1] = id end
+	end,
+	-- The column of slots. The keepsake, a companion, and boons without a slot, some of which run out, are not all on the page.
+	boons = function(things, texts)
+		local a = ScreenAnchors
+		things[#things + 1] = a.TraitBacking
+		for i, id in pairs(a.TraitPlaceholderIcons or {}) do
+			things[#things + 1] = id
+			things[#things + 1] = (a.TraitPlaceholderFrames or {})[i]
+		end
+		for _, trait in pairs(CurrentRun.Hero.Traits or {}) do
+			if type(trait) == "table" and trait.AnchorId and SLOTS[trait.Slot] then
+				for _, key in ipairs({ "AnchorId", "TraitIconOverlay", "TraitActiveOverlay", "TraitInfoCardId" }) do things[#things + 1] = trait[key] end
+				texts[#texts + 1] = trait.AnchorId
+				texts[#texts + 1] = trait.TraitInfoCardId
+			end
+		end
+	end,
+	health = function(things, texts)
+		local a = ScreenAnchors
+		for _, key in ipairs({ "HealthBack", "HealthRally", "HealthFill", "HealthFlash", "BadgeId", "SuperMeterIcon", "SuperMeterCap", "SuperMeterHint" }) do
+			things[#things + 1] = a[key]
+		end
+		for _, key in ipairs({ "LifePipIds", "SuperPipIds", "SuperPipBackingIds" }) do
+			for _, id in pairs(a[key] or {}) do things[#things + 1] = id end
+		end
+		texts[#texts + 1] = a.HealthBack
+		texts[#texts + 1] = a.SuperMeterIcon
+	end,
+}
+
+local function paint(part, opacity)
+	local things, texts = {}, {}
+	DRAWN[part](things, texts, opacity == 1)
+	if #things > 0 then SetAlpha({ Ids = things, Fraction = opacity, Duration = 0 }) end
+	for _, id in ipairs(texts) do ModifyTextBox({ Id = id, FadeTarget = opacity, FadeDuration = 0, AutoSetDataProperties = false }) end
+end
+
+-- The game's boon list lies over the column and belongs with it.
+local function hides(part)
+	return wished[part] and not (part == "boons" and ActiveScreens and ActiveScreens.TraitTrayScreen) or false
+end
+
+local function repaint()
+	for _, part in ipairs(PARTS) do
+		if hides(part) then
+			invisible[part] = true
+			paint(part, 0)
+		elseif invisible[part] then
+			invisible[part] = nil
+			paint(part, 1)
+		end
+	end
+end
+
+local function showAll()
+	wished = {}
+	for _, part in ipairs(PARTS) do
+		if invisible[part] then pcall(paint, part, 1) end
+		invisible[part] = nil
+	end
+end
+
+-- Has its own count of errors: three in a row turn off the hiding, not the page.
+local function tryRepaint()
+	if hidingOff then return end
+	if pcall(repaint) then
+		hideErrors = 0
+		return
+	end
+	hideErrors = hideErrors + 1
+	if hideErrors >= MAX_FAILURES then
+		hidingOff = true
+		showAll()
+	end
+end
+
+-- Every frame, or a number would blink with every hit. Runs only while something is hidden.
+local function keepHidden(serial)
+	while live() and serial == hideSerial and next(wished) do
+		tryRepaint()
+		waitScreenTime(0.01)
+	end
+	if serial == hideSerial then hiding = false end
+end
+
+local function follow()
+	local words = readOrder()
+	if words ~= order then order, orderAt = words, ticks end
+	local parts = {}
+	if words and not hidingOff and inRun() and ticks - orderAt < SILENCE then
+		for _, part in ipairs(PARTS) do
+			if (words .. " "):find(" " .. part .. " ", 1, true) then parts[part] = true end
+		end
+	end
+	wished = parts
+	tryRepaint()
+	if next(wished) and not hiding then
+		hiding, hideSerial = true, hideSerial + 1
+		thread(keepHidden, hideSerial)
+	end
+end
+
+local function hidden()
+	local result = {}
+	for _, part in ipairs(PARTS) do
+		if wished[part] then result[#result + 1] = part end
+	end
+	return #result > 0 and strings(result) or nil
+end
+
 local function context()
 	local paused = false
 	for _, name in ipairs(menus) do
 		if name == "PauseScreen" then paused = true end
 	end
 	sendIfNew("context", fields("where", str(inMenu() and "menu" or inRun() and "run" or "house"), "paused", flag(paused),
-		"screen", str(openScreen())))
+		"screen", str(openScreen()), "hidden", hidden()))
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -786,6 +935,7 @@ local function look(n)
 		checked = true
 		if not ok then stopped = true end
 	end
+	if n % 5 == 1 and not pcall(follow) then showAll() end
 	guard("context", context)
 	guard("offer", offer)
 	if n % 2 == 0 then guard("doors", doors) end
@@ -804,12 +954,14 @@ local function loop(serial)
 		guard("look", look, n)
 		waitScreenTime(TICK)
 	end
+	if not live() then showAll() end
 end
 
 -- The game may drop waiting threads when it loads a map, so every load starts the loop again; the old
 -- loop, if it is still there, sees a newer serial and ends.
 local function restart()
 	loopSerial = loopSerial + 1
+	hiding, hideSerial = false, hideSerial + 1
 	thread(loop, loopSerial)
 end
 

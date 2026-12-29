@@ -243,6 +243,39 @@ static void stress(void) {
   printf("relay: stress sent %d of 60000 lines, the rest were replaced by newer ones\n", count);
 }
 
+static unsigned heard(const char *text) {
+  static relay_ear ear;
+  unsigned parts = 99, last = 99;
+  for (const char *p = text; *p; p++) /* one byte at a time, the hardest way */
+    if (relay_hear(&ear, p, 1, &parts)) last = parts;
+  return last;
+}
+
+static void what_the_page_says(void) {
+#define HIDE(parts) "{\"c\":\"hide\",\"v\":1,\"id\":7,\"args\":{\"parts\":[" parts "]}}\n"
+  const unsigned nothing = 99;
+  assert(heard(HIDE("\"money\"")) == HIDE_MONEY);
+  assert(heard(HIDE("\"money\",\"health\", \"boons\"")) == (HIDE_MONEY | HIDE_BOONS | HIDE_HEALTH));
+  assert(heard(HIDE("")) == 0);
+  assert(heard("{ \"c\" : \"hide\", \"args\" : { \"parts\" : [ \"boons\" ] } }\r\n") == HIDE_BOONS);
+  assert(heard(HIDE("\"boss\",\"Money\",\"moneybag\",\"\",\"health\"")) == HIDE_HEALTH);
+  assert(heard(HIDE("\"money")) == nothing);
+  assert(heard("{\"c\":\"other\",\"args\":{\"parts\":[\"money\"]}}\n") == nothing);
+  assert(heard("{\"c\":\"hide\",\"args\":{\"parts\":[\"money\"\n") == nothing);
+  assert(heard("{\"c\":\"hide\"}\n\n{\n\"parts\":[]\n") == nothing);
+  char junk[4000];
+  memset(junk, ' ', sizeof junk);
+  memcpy(junk, HIDE("\"money\""), sizeof HIDE("\"money\"") - 2); /* too long, however it begins */
+  junk[sizeof junk - 2] = '\n';
+  junk[sizeof junk - 1] = 0;
+  assert(heard(junk) == nothing);
+  assert(heard(HIDE("\"money\"")) == HIDE_MONEY);
+
+  char out[64];
+  assert(relay_order(HIDE_MONEY | HIDE_HEALTH, 12, out, sizeof out) && strcmp(out, "return \"12 money health\"\n") == 0);
+  assert(relay_order(HIDE_BOONS, 1, out, 8) == 0);
+}
+
 int main(void) {
   relay_init(&s);
   order_and_replay();
@@ -255,6 +288,7 @@ int main(void) {
   one_byte_at_a_time();
   beats();
   arguments();
+  what_the_page_says();
   stress();
   relay_free(&s);
   puts("relay: ok");

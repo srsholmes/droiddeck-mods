@@ -242,6 +242,66 @@ char *relay_next(relay_store *s, relay_cursor *c, uint64_t now_ms, size_t *len) 
   return n > 0 && (size_t)n < sizeof beat ? with_newline(beat, (size_t)n, len) : NULL;
 }
 
+static const struct {
+  const char *word;
+  unsigned part;
+} PARTS[] = {{"money", HIDE_MONEY}, {"boons", HIDE_BOONS}, {"health", HIDE_HEALTH}};
+
+static const char *past(const char *at, char wanted) {
+  if (!at) return NULL;
+  at += strspn(at, " \t");
+  return *at == wanted ? at + 1 + strspn(at + 1, " \t") : NULL;
+}
+
+/* Just past "key" and its colon. */
+static const char *value_of(const char *line, const char *key) {
+  const char *at = strstr(line, key);
+  return at ? past(at + strlen(key), ':') : NULL;
+}
+
+/* {"c":"hide","v":1,"id":7,"args":{"parts":["money"]}}. The whole wish every time; words it does not know are left out. */
+static int wish(const char *line, unsigned *parts) {
+  const char *command = value_of(line, "\"c\"");
+  const char *at = past(value_of(line, "\"parts\""), '[');
+  if (line[0] != '{' || !command || strncmp(command, "\"hide\"", 6) != 0 || !at) return 0;
+  const char *end = strchr(at, ']');
+  if (!end) return 0;
+  unsigned found = 0;
+  while ((at = memchr(at, '"', (size_t)(end - at)))) {
+    at++;
+    const char *close = memchr(at, '"', (size_t)(end - at));
+    if (!close) return 0;
+    for (size_t i = 0; i < sizeof PARTS / sizeof *PARTS; i++)
+      if ((size_t)(close - at) == strlen(PARTS[i].word) && memcmp(at, PARTS[i].word, (size_t)(close - at)) == 0) found |= PARTS[i].part;
+    at = close + 1;
+  }
+  *parts = found;
+  return 1;
+}
+
+int relay_hear(relay_ear *e, const char *data, size_t n, unsigned *parts) {
+  int heard = 0;
+  for (size_t i = 0; i < n; i++) {
+    if (data[i] == '\n') {
+      e->line[e->used] = 0;
+      if (!e->skipping && wish(e->line, parts)) heard = 1;
+      e->used = 0;
+      e->skipping = 0;
+    } else if (e->used + 1 < sizeof e->line && data[i]) {
+      e->line[e->used++] = data[i];
+    } else {
+      e->skipping = 1;
+    }
+  }
+  return heard;
+}
+
+size_t relay_order(unsigned parts, unsigned long number, char *out, size_t cap) {
+  int n = snprintf(out, cap, "return \"%lu%s%s%s\"\n", number, parts & HIDE_MONEY ? " money" : "", parts & HIDE_BOONS ? " boons" : "",
+                   parts & HIDE_HEALTH ? " health" : "");
+  return n > 0 && (size_t)n < cap ? (size_t)n : 0;
+}
+
 const wchar_t *relay_args(const wchar_t *p) {
   /* The program name follows its own simple rule: quotes toggle, backslashes mean nothing. */
   int quoted = 0;

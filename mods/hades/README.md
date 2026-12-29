@@ -1,8 +1,8 @@
 # Hades
 
-Your boons, health, doors and offers on the bottom screen while you play. It also says which door, which boon, what you are building towards and what the boss does; a switch turns these hints off. It only reads the game.
+Your boons, health, doors and offers on the bottom screen while you play. It also says which door, which boon, what you are building towards and what the boss does; a switch turns these hints off. It changes nothing in your save. If you choose it in Setup, it hides parts of the game's own display while the companion is connected.
 
-**Status: 0.1.6 ran on the Thor on 28 December 2026, a short run.** It connected, and the title screen, House, run, boon list, doors, a hammer offer and pause matched the game with **Hints** off, at 60 fps. Hints on brought the advice back at once, and the choice was still there after a restart. Turning the old version off first left all 107 checked game files as they were. Not seen there yet: a god's boon offer with hints off, a boss fight, the way on after a boss, and that a beaten boss is no longer named as the next one. Boss tips have not been checked there either.
+**Status: 0.1.7 has not run on the Thor yet.** New in it is **Where to show it**: hiding parts of the game's own display was tried only outside the game, against its scripts. **0.1.6 ran on the Thor on 28 December 2026, a short run.** It connected, and the title screen, House, run, boon list, doors, a hammer offer and pause matched the game with **Hints** off, at 60 fps. Hints on brought the advice back at once, and the choice was still there after a restart. Turning the old version off first left all 107 checked game files as they were. Not seen there yet: a god's boon offer with hints off, a boss fight, the way on after a boss, and that a beaten boss is no longer named as the next one. Boss tips have not been checked there either.
 
 ## Screenshots
 
@@ -20,7 +20,7 @@ Taken with **Hints** on.
 - **Offer:** the three choices in the game's order, with rarity, slot and what one would replace.
 - **Boons**, in place of Build with hints off: everything you hold, with rarity and level. Also shown when you pause.
 - **Boss:** during the fight, the name and health bar, with your own state below.
-- **Setup:** how far the connection got, and the switch for hints.
+- **Setup:** how far the connection got, the switch for hints, and where to show things.
 
 **Hints** are on. Turn them off in Setup to see only what the game itself shows. They add:
 
@@ -29,6 +29,14 @@ Taken with **Hints** on.
 - **Build:** the Duo or Legendary boon to aim for and what is still missing. Also shown when you pause.
 - **Boss:** its health as a number and where the fight changes, with tips for Megaera. Before the fight it names a boss only if you have met it; which Fury it is shows once her door is open.
 - **Run:** the boon to look for next.
+
+**Where to show it**, in Setup, is for money, boons, and health with the Call. Each starts on **Both**.
+
+- **Top** leaves it out of this page.
+- **Bottom** hides it on the game's own screen during a run. Health and money then stay in view here, in a strip below every other screen. Everything comes back within 15 seconds when the page or DroidDeck goes away.
+- **Money** takes the other resources and the rerolls with it.
+- **Boons** is the column of slots on the left. The keepsake, a companion and boons without a slot stay, and so does the game's own boon list.
+- **Health** takes armour, Death Defiances and the Call with it. Cast ammo stays.
 
 ## Needs
 
@@ -56,7 +64,7 @@ The waiting screen shows which step is missing. Open an issue with a picture of 
 
 ## Undo
 
-Close the game, then Hades' settings, **Bottom-screen companion**, **Off**. That puts the game's own `RoomManager.lua` back. `HadesDS.log` may stay in the game's folder and can be deleted.
+Close the game, then Hades' settings, **Bottom-screen companion**, **Off**. That puts the game's own `RoomManager.lua` back. `HadesDS.log` may stay in the game's folder and can be deleted, as can `HadesDS-hide.lua` after a crash.
 
 ## Updates
 
@@ -73,8 +81,9 @@ Close the game, then Hades' settings, **Bottom-screen companion**, **Off**. That
 ## How it works
 
 1. DroidDeck copies the game's `Content/Scripts/RoomManager.lua` aside and puts a two-line stub in its place, which loads that copy and then `Exporter.lua`.
-2. `Exporter.lua` looks at the game ten times a second and prints one line of JSON per topic when it changes, and again about every ten seconds in case a line got lost. It replaces no game function, uses only locals (the game saves stray globals), and stops for good after three errors in a row.
+2. `Exporter.lua` looks at the game ten times a second and prints one line of JSON per topic when it changes, and again about every ten seconds in case a line got lost. It replaces no game function and uses only locals (the game saves stray globals). After three errors in a row it stops for good.
 3. `HadesDS.exe` starts the untouched `Hades.exe` beside it, reads what it prints and passes our lines to DroidDeck. One thread only empties the pipe, so the game never waits for the network. It writes `HadesDS.log` in the game's folder.
+4. The other way round, `HadesDS.exe` puts the parts you want on the bottom only into `HadesDS-hide.lua` in the game's folder: known words, nothing else. `Exporter.lua` looks at it twice a second and makes those parts invisible; the game goes on drawing them. The file goes when the page or the link does. After three errors in a row only the hiding stops, and everything is shown again.
 
 The page, the advice and the messages are shared with Hades II: [`packages/hades`](../../packages/hades).
 

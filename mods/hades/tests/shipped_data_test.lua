@@ -195,6 +195,67 @@ for _, line in ipairs(all) do
 	E.avg, E.max = math.max(E.avg or 0, tonumber(avg or 0)), math.max(E.max or 0, tonumber(max or 0))
 end
 real("NOTE\tslowest average look " .. E.avg .. " ms, slowest single look " .. E.max .. " ms on this computer")
+
+-- The game's own functions draw their display; each part goes away alone, stays away through what they do, and comes back.
+do
+	local D = (function()
+		local file = assert(open(here .. "/tests/display.lua", "rb"))
+		local source = file:read("*a")
+		file:close()
+		return assert((loadstring or load)(source, "@display.lua"))()
+	end)()
+	-- The game's own thread() has hooks of the engine in it.
+	thread = function(fn, ...) if fn ~= HideAfterDelay then keepThread(fn, ...) end end
+	wait = keepWait
+	ActiveScreens, ActiveEnemies = {}, {}
+	ScreenAnchors = { ResourceAnchorIds = {}, ResourceDeltaIds = {}, ResourceShowing = { Gems = true }, ResourceOffsetYCache = {} }
+	ScreenPresentationData = { ResourceRunningThreads = {}, ResourceFloating = {} }
+	UIScriptsDeferred, ConfigOptionCache = {}, { ShowUIAnimations = true }
+	GameState.Resources, GameState.Cosmetics, GameState.BadgeRank, GameState.Flags = { Gems = 5, MetaPoints = 7 }, {}, 1, {}
+	GameState.HealthUI, GameState.SpentShrinePointsCache = {}, 0
+	CurrentRun.EnemyUpgrades, CurrentRun.LootTypeHistory = {}, {}
+	hero.RallyHealth, hero.SuperMeter, hero.SuperMeterLimit, hero.SuperCost = { Store = 0 }, 60, 100, 25
+	hero.LastStands, hero.Traits, hero.TraitDictionary, hero.RecentTraits = { { Icon = "A" } }, {}, {}, {}
+	ScreenHeight, ScreenWidth = 1080, 1920
+	for _, name in ipairs({ "IsSuperValid", "HasUnlockedWrath", "HasUnlockedKeepsakes" }) do _G[name] = function() return true end end
+	for _, name in ipairs({ "SetAnimation", "SetScale", "SetScaleX", "SetAnimationFrameTarget", "Attach", "AttachLua", "Move", "Teleport", "CreateAnimation", "SetColor", "SetThingProperty",
+		"UpdateActiveShrinePoints", "ShowObjectivesUI", "UnzeroMouseTether", "ShowAmmoUI", "ShowGunUI", "IsSuperAvailable" }) do _G[name] = nothing end
+	for _, id in ipairs({ "ZeusWeaponTrait", "PoseidonRangedTrait", "ZeusShoutTrait" }) do
+		local t = {}
+		for k, v in pairs(TraitData[id]) do t[k] = v end
+		t.Name, t.Rarity = id, "Epic"
+		hero.Traits[#hero.Traits + 1], hero.TraitDictionary[id] = t, { t }
+	end
+	local parts = { "money", "boons", "health" }
+	local n = 0
+	local function order(words) n = n + 1 D.order(n .. " " .. words) E.run(0.8) end
+	ShowCombatUI()
+	E.run(1)
+	local before = {}
+	for _, part in ipairs(parts) do before[part] = D.shown(part) assert(before[part] > 2, part .. " was not drawn: " .. before[part]) end
+	for _, part in ipairs(parts) do
+		order(part)
+		local function check(when)
+			for _, other in ipairs(parts) do
+				local want = other == part and 0 or before[other]
+				assert(D.shown(other) == want, part .. " hidden, " .. when .. ": " .. other .. " shows " .. D.shown(other) .. ", not " .. want)
+			end
+		end
+		check("at once")
+		ShowResourceUIs({ CombatOnly = true }) RecreateLifePips() UpdateHealthUI() UpdateSuperMeterUIReal() UpdateTraitNumber(hero.Traits[1])
+		E.run(0.05)
+		check("after changes")
+		thread(PulseText, { ScreenAnchorReference = "HealthBack", ScaleTarget = 1.25, ScaleDuration = 0.1, HoldDuration = 0, PulseBias = 0.5 })
+		thread(MoneyGainPresentation, 5, 5)
+		E.run(0.4)
+		check("after a hit and a gain")
+		order("")
+		for _, other in ipairs(parts) do assert(D.shown(other) >= before[other], part .. " back: " .. other .. " shows " .. D.shown(other) .. " of " .. before[other]) end
+		ScreenAnchors.MoneyDelta = nil -- the "+5" of this round
+	end
+	real("NOTE\tthe game's own display: money " .. before.money .. ", boons " .. before.boons .. ", health " .. before.health .. " things; each part hides alone and comes back")
+	take()
+end
 local file = assert(open(output, "w"))
 file:write(table.concat(all, "\n"), "\n")
 file:close()

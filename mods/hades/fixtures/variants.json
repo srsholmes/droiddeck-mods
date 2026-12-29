@@ -1,0 +1,113 @@
+{
+  "money-top": {
+    "store": {
+      "hades.places": {
+        "money": "top"
+      }
+    },
+    "fixtures": ["run", "nohints-run", "nohints-fight"]
+  },
+  "boons-top": {
+    "store": {
+      "hades.places": {
+        "boons": "top"
+      }
+    },
+    "fixtures": ["run", "nohints-run", "nohints-fight"]
+  },
+  "health-top": {
+    "store": {
+      "hades.places": {
+        "health": "top"
+      }
+    },
+    "fixtures": ["run", "nohints-run", "nohints-fight"]
+  },
+  "all-top": {
+    "store": {
+      "hades.places": {
+        "money": "top",
+        "boons": "top",
+        "health": "top"
+      }
+    },
+    "fixtures": ["run", "nohints-run", "nohints-fight", "setup", "run-just-started", "nohints-run-just-started"]
+  },
+  "all-bottom": {
+    "store": {
+      "hades.places": {
+        "money": "bottom",
+        "boons": "bottom",
+        "health": "bottom"
+      }
+    },
+    "fixtures": [
+      "doors",
+      "doors-chaos",
+      "doors-chaos-not-met",
+      "doors-four",
+      "doors-gems",
+      "doors-rewards",
+      "doors-story",
+      "doors-three",
+      "doors-two-gods",
+      "fight",
+      "fight-last-boss",
+      "fight-two-bosses",
+      "next-boss",
+      "next-boss-fury",
+      "next-boss-last",
+      "next-boss-not-met",
+      "nohints-doors",
+      "nohints-doors-chaos",
+      "nohints-doors-chaos-not-met",
+      "nohints-doors-four",
+      "nohints-doors-gems",
+      "nohints-doors-rewards",
+      "nohints-doors-story",
+      "nohints-doors-three",
+      "nohints-doors-two-gods",
+      "nohints-fight",
+      "nohints-fight-last-boss",
+      "nohints-fight-two-bosses",
+      "nohints-next-boss",
+      "nohints-next-boss-fury",
+      "nohints-next-boss-last",
+      "nohints-next-boss-not-met",
+      "nohints-offer",
+      "nohints-offer-chaos",
+      "nohints-offer-hammer",
+      "nohints-offer-trade",
+      "nohints-run",
+      "nohints-run-just-started",
+      "nohints-run-last-life",
+      "nohints-run-no-lives",
+      "nohints-run-without-boon-list",
+      "offer",
+      "offer-chaos",
+      "offer-hammer",
+      "offer-trade",
+      "run",
+      "run-just-started",
+      "run-last-life",
+      "run-no-lives",
+      "run-without-boon-list"
+    ]
+  },
+  "health-bottom": {
+    "store": {
+      "hades.places": {
+        "health": "bottom"
+      }
+    },
+    "fixtures": ["run", "doors", "fight"]
+  },
+  "money-bottom": {
+    "store": {
+      "hades.places": {
+        "money": "bottom"
+      }
+    },
+    "fixtures": ["run", "doors", "fight"]
+  }
+}

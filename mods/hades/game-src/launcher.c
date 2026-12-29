@@ -4,6 +4,9 @@
  * empty that pipe, so the game can never wait inside print. Another thread owns the socket. They share
  * only the store in relay.c, which keeps the newest line of each topic.
  *
+ * The other way there is one small file, HadesDS-hide.lua, in the game's folder. It names the parts of the game's
+ * own display that the page wants hidden, and is there only while the page wants that and the link is up.
+ *
  * It writes a short log, HadesDS.log, in the game's folder: how far things got, never the token.
  *
  * Starting the game and capturing its output is adapted from live/launcher.c in Underworld Companion,
@@ -27,6 +30,8 @@ static relay_store store;
 static CRITICAL_SECTION lock;
 static HANDLE news; /* set when a line arrives */
 static HANDLE pipe_read;
+
+static wchar_t *order_file, *order_draft; /* what the exporter reads, and where it is written first */
 
 static HANDLE log_file = INVALID_HANDLE_VALUE;
 static volatile LONG log_lines;
@@ -132,25 +137,52 @@ static int send_all(SOCKET s, const char *data, size_t len) {
   return 1;
 }
 
-/* DroidDeck closes the link whenever the page goes away. Nothing it sends is used in this version. */
-static int still_open(SOCKET s) {
-  char junk[512];
-  for (;;) {
+/* Written beside it and then swapped in, so the game never reads half a file. */
+static void pass_on(unsigned parts) {
+  static unsigned long number;
+  static unsigned told;
+  char text[64];
+  DWORD written = 0;
+  if (!order_file) return;
+  if (parts != told) note("the page wants hidden: money 1, boons 2, health 4", parts);
+  told = parts;
+  if (!parts) {
+    DeleteFileW(order_file);
+    return;
+  }
+  size_t len = relay_order(parts, ++number, text, sizeof text);
+  HANDLE file = CreateFileW(order_draft, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+  if (file == INVALID_HANDLE_VALUE) return;
+  BOOL ok = WriteFile(file, text, (DWORD)len, &written, NULL) && written == len;
+  CloseHandle(file);
+  /* The game may have the old one open for a moment. */
+  for (int i = 0; ok && i < 5 && !MoveFileExW(order_draft, order_file, MOVEFILE_REPLACE_EXISTING); i++) Sleep(5);
+}
+
+/* DroidDeck closes the link whenever the page goes away. A little is read at a time, so that sending always gets its turn. */
+static int still_open(SOCKET s, relay_ear *ear) {
+  char piece[512];
+  unsigned parts;
+  for (int i = 0; i < 8; i++) {
     fd_set readable;
     struct timeval now = {0, 0};
     FD_ZERO(&readable);
     FD_SET(s, &readable);
     int ready = select(0, &readable, NULL, NULL, &now);
     if (ready == 0) return 1;
-    if (ready < 0 || recv(s, junk, sizeof junk, 0) <= 0) return 0;
+    int n = ready < 0 ? 0 : recv(s, piece, sizeof piece, 0);
+    if (n <= 0) return 0;
+    if (relay_hear(ear, piece, (size_t)n, &parts)) pass_on(parts);
   }
+  return 1;
 }
 
 static void talk(SOCKET s, const char *token) {
   relay_cursor cursor;
+  relay_ear ear = {0};
   if (!send_all(s, token, strlen(token))) return;
   relay_rewind(&cursor, GetTickCount64());
-  while (still_open(s)) {
+  while (still_open(s, &ear)) {
     size_t len = 0;
     EnterCriticalSection(&lock);
     char *line = relay_next(&store, &cursor, GetTickCount64(), &len);
@@ -197,6 +229,7 @@ static DWORD WINAPI link_up(LPVOID arg) {
         note("connected to DroidDeck, port", (unsigned long)port);
         told = 0;
         talk(s, token);
+        pass_on(0);
         note("the link closed; trying again", 0);
       } else if (!told) {
         told = 1;
@@ -206,6 +239,19 @@ static DWORD WINAPI link_up(LPVOID arg) {
     }
     Sleep(RETRY_MS);
   }
+}
+
+/* A file left over from a crash would hide things nobody asked for. */
+static void prepare_order(const wchar_t *folder) {
+  size_t room = wcslen(folder) + 32;
+  order_draft = malloc(room * sizeof *order_draft);
+  wchar_t *file = malloc(room * sizeof *file);
+  if (!order_draft || !file) return;
+  wcscat(wcscpy(order_draft, folder), L"..\\HadesDS-hide.tmp");
+  wcscat(wcscpy(file, folder), L"..\\HadesDS-hide.lua");
+  DeleteFileW(order_draft);
+  DeleteFileW(file);
+  order_file = file;
 }
 
 static DWORD fail(const char *what) {
@@ -228,7 +274,8 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE previous, PWSTR arguments, int sho
   log_file = CreateFileW(game, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
   slash[1] = 0;
   read_build(game);
-  note("HadesDS 0.1.6; installed game build", strtoul(store.build, NULL, 10));
+  prepare_order(game);
+  note("HadesDS 0.1.7; installed game build", strtoul(store.build, NULL, 10));
   wcscpy(slash + 1, L"Hades.exe");
   const wchar_t *args = relay_args(GetCommandLineW());
   if (wcslen(game) + wcslen(args) + 3 > PATH_CAP) return (int)fail("the command line is too long");
@@ -275,6 +322,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE previous, PWSTR arguments, int sho
   WaitForSingleObject(child.hProcess, INFINITE);
   DWORD code = 1;
   GetExitCodeProcess(child.hProcess, &code);
+  if (order_file) DeleteFileW(order_file);
   write_note("Hades.exe ended with", code); /* always, however full the log is */
   ExitProcess(code); /* ends both threads, whatever they are waiting for */
 }

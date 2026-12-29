@@ -38,8 +38,11 @@ def in_lua(version, script, out, *args):
 
 
 def exporter(version, tmp):
-    lines = tmp / f"{version}.txt"
-    return in_lua(version, "exporter_test.lua", lines, MOD) + "\n" + shell("bun", HERE / "check-lines.ts", lines)
+    said = []
+    for script in ("exporter_test.lua", "hiding_test.lua"):
+        lines = tmp / f"{version}-{script}.txt"
+        said += [in_lua(version, script, lines, MOD), shell("bun", HERE / "check-lines.ts", lines)]
+    return "\n".join(said)
 
 
 def shipped(tmp, scripts, rules):

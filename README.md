@@ -17,18 +17,27 @@ Then open **More > Companions** in DroidDeck, scroll to the end and tap **Import
 
 Each companion's README in `mods/<id>` has pictures, what it needs and how to undo it.
 
+## The companions
+
+<!-- One line each, sorted by folder. The formatter leaves this table alone, so that a new row changes nothing else. -->
+<!-- prettier-ignore-start -->
+| Folder | Game | Shows | Tried on the Thor |
+| --- | --- | --- | --- |
+<!-- prettier-ignore-end -->
+
 ## Working here
 
 **Stack:** Bun workspaces, TypeScript, React 19, Tailwind 3, vitest. (Tailwind 4 needs Chromium 111 or newer; DroidDeck pages must run on 109.)
 
-| Folder         | Holds                                                              |
-| -------------- | ------------------------------------------------------------------ |
-| `packages/kit` | the typed message format, the connection to DroidDeck, React hooks |
-| `packages/ui`  | shared React parts and the Tailwind preset                         |
-| `packages/cli` | the `companion` command: preview, check, screenshots, packing      |
-| `game-link/`   | code the game-side mods share (C# client for now)                  |
-| `template/`    | what a new mod starts from                                         |
-| `mods/<id>`    | one companion per game                                             |
+| Folder         | Holds                                                                                |
+| -------------- | ------------------------------------------------------------------------------------ |
+| `packages/kit` | the typed message format, the connection to DroidDeck, React hooks, stored settings  |
+| `packages/ui`  | shared React parts, the words for the link, size and drag hooks, the Tailwind preset |
+| `packages/art` | decoders for the game's own pictures, and a shelf that makes them one at a time      |
+| `packages/cli` | the `companion` command: preview, check, screenshots, packing; test helpers for mods |
+| `game-link/`   | code the game-side mods share, a folder for each language                            |
+| `template/`    | what a new mod starts from                                                           |
+| `mods/<id>`    | one companion per game                                                               |
 
 ```sh
 bun install

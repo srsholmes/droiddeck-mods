@@ -64,7 +64,7 @@ function Screens() {
     },
     tab,
   );
-  const [pinned, pin] = usePin(read?.save?.slot);
+  const [pinned, pin] = usePin(read?.save);
   const line = lineFor(
     news?.value,
     cocoon,

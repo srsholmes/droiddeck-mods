@@ -1,6 +1,6 @@
 import { live } from "@mods/hollow/live";
 import { useBlank } from "../art/pictures.tsx";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTopic } from "../companion.ts";
 import { Hud } from "../parts/hud.tsx";
 import type { Line } from "../logic/line.ts";
@@ -28,6 +28,9 @@ export function MapScreen({ line, onLine }: { line: Line | undefined; onLine: (l
   const me = useMemo(() => (seen ? { x: here!.x!, y: here!.y! } : undefined), [seen, here?.x, here?.y]);
   const at = hornet?.cocoon;
   const cocoon = useMemo(() => (at?.x !== undefined && at.y !== undefined ? { x: at.x, y: at.y } : undefined), [at?.x, at?.y]);
+  useEffect(() => {
+    if (!cocoon) setLook(undefined);
+  }, [cocoon]);
   const why = noMap(here, map, status?.parts.map === "off");
   const title = here?.area;
 
@@ -35,7 +38,9 @@ export function MapScreen({ line, onLine }: { line: Line | undefined; onLine: (l
     <div className={`flex h-full flex-col ${hornet && (shown.health || shown.money) ? "" : "pt-2"}`}>
       {hornet && <Hud hornet={hornet} {...shown} />}
       <div className="relative min-h-0 flex-1">
-        {map?.hasMap && !why?.instead && <MapView map={map} zone={here?.zone} me={me} cocoon={cocoon} onWhole={setWhole} look={look} />}
+        {map?.hasMap && !why?.instead && (
+          <MapView map={map} zone={here?.zone} me={me} cocoon={cocoon} onWhole={setWhole} look={look} onBack={() => setLook(undefined)} />
+        )}
         <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center">
           {title && !whole && <h1 className="px-3 pt-1 text-center font-display text-[27px] font-semibold leading-tight">{title}</h1>}
           {title && !whole && <Fleur className="w-40" />}

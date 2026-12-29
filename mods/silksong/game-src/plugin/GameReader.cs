@@ -73,7 +73,8 @@ static class GameReader
             var tool = d.ExtraToolEquips.GetData(id).EquippedTool;
             crest.slots.Add(new Slot { kind = Kind(type), extra = true, tool = string.IsNullOrEmpty(tool) ? null : tool });
         }
-        foreach (var tool in ToolItemManager.GetAllTools())
+        // Once everything was taken from Hornet, the game shows no tools either.
+        foreach (var tool in MapReader.Bare(gm) ? Array.Empty<ToolItem>() : ToolItemManager.GetAllTools())
         {
             if (tool == null || !tool.IsUnlockedNotHidden) continue;
             var limited = tool.DisplayAmountText; // where the game shows a number too
@@ -93,6 +94,7 @@ static class GameReader
     {
         var d = gm.playerData;
         stamp.Add((int)Language.CurrentLanguage());
+        stamp.Add(MapReader.Bare(gm));
         if (d.ToolEquips.GetData(d.Text("CurrentCrestID")).Slots is { } slots)
             foreach (var slot in slots) { stamp.Add(slot.EquippedTool); stamp.Add(slot.IsUnlocked); }
         foreach (var (id, _, _) in Extra) stamp.Add(d.ExtraToolEquips.GetData(id).EquippedTool);
@@ -128,16 +130,30 @@ static class GameReader
             // The game shows a count only for some, and hides the total of others.
             if (full != null && !done && full.ListCounterType != FullQuestBase.ListCounterTypes.None)
                 foreach (var (target, count) in full.TargetsAndCounters)
-                    if (target.Count > 0) task.steps.Add(Rules.Step(TargetName(target), count, target.Count, full.HideMax, target.Counter is QuestTargetCurrency));
+                    if (target.Count > 0) task.steps.Add(Rules.Step(TargetName(target, count), count, target.Count, full.HideMax, target.Counter is QuestTargetCurrency));
+            // The steps of a main task are tasks of their own, which the game lists below it.
+            if (quest is MainQuest main && !done && !main.IsAnyAltTargetsComplete)
+                foreach (var part in main.SubQuests ?? Array.Empty<SubQuest>())
+                    if (part != null && part.GetCurrent() is { } now) task.steps.Add(Rules.Step(Text(now.DisplayName), now.IsCompleted ? 1 : 0, 1, false));
             tasks.list.Add(task);
         }
         return tasks;
     }
 
-    /// <summary>The game also calls a task complete that asks for nothing it counts, like going somewhere.</summary>
-    static bool Ready(FullQuestBase? quest) => quest != null && !quest.IsCompleted && quest.TargetsAndCounters.Any(t => t.target.Count > 0) && quest.CanComplete;
+    /// <summary>Only for what the game counts in its own list. It also calls a task complete that asks for nothing it counts, like going somewhere.</summary>
+    static bool Ready(FullQuestBase? quest) => quest != null && !quest.IsCompleted && MapReader.Private<FullQuestBase.ListCounterTypes>(quest, "listCounterType") != FullQuestBase.ListCounterTypes.None && quest.TargetsAndCounters.Any(t => t.target.Count > 0) && quest.CanComplete;
 
-    static string TargetName(FullQuestBase.QuestTarget target) => !target.ItemName.IsEmpty ? Text(target.ItemName) : target.Counter == null ? "" : Rules.Plain(target.Counter.GetUIMsgName());
+    /// <summary>The name of a thing the player has none of yet may be news to them. Counters without a name of their own complain in the game's log when asked.</summary>
+    static string TargetName(FullQuestBase.QuestTarget target, int count) =>
+        !target.ItemName.IsEmpty ? Text(target.ItemName) : target.Counter == null || count == 0 || !HasName(target.Counter.GetType()) ? "" : Rules.Plain(target.Counter.GetPopupName());
+
+    static readonly Dictionary<Type, bool> named = new();
+
+    static bool HasName(Type counter)
+    {
+        if (!named.TryGetValue(counter, out var has)) named[counter] = has = counter.GetMethod("GetPopupName", Type.EmptyTypes)?.DeclaringType != typeof(SavedItem);
+        return has;
+    }
 
     public static void TasksStamp(GameManager gm, Stamp stamp)
     {
@@ -149,7 +165,15 @@ static class GameReader
             stamp.Add(full.IsCompleted);
             stamp.Add(full.CanComplete);
             foreach (var count in full.Counters) stamp.Add(count);
+            if (quest is MainQuest { SubQuests: { } parts }) foreach (var part in parts) if (part != null) { stamp.Add(part.GetCurrent().name); stamp.Add(part.GetCurrent().IsCompleted); }
         }
+    }
+
+    /// <summary>Without them the page draws its own. A display that has changed must not cost all the other pictures.</summary>
+    static (string, tk2dBaseSprite?)[] HudIcons()
+    {
+        try { return Hud.Icons().ToArray(); }
+        catch (Exception) { return Array.Empty<(string, tk2dBaseSprite?)>(); }
     }
 
     // Pictures. What matters most comes first, in case the sheets fill up; then area by area, because the page only loads the sheets it draws from.
@@ -161,7 +185,7 @@ static class GameReader
             if (sprite != null && sprite.texture != null && !found.ContainsKey(key)) found[key] = new Picture(key, sprite, tint ?? Color.white, rank, Tight: tight);
         }
         MapReader.Pictures(gm, (area, key, sprite, tint) => Add(2 + area, key, sprite, tint, true), (key, sprite) => Add(0, key, sprite));
-        foreach (var (key, icon) in Hud.Icons().Append(("ui:hornet", MapReader.Compass(gm))))
+        foreach (var (key, icon) in HudIcons().Append(("ui:hornet", MapReader.Compass(gm))))
             if (icon != null && icon.GetCurrentSpriteDef() is { } shape && shape.Valid) found[key] = new Picture(key, null, Color.white, 0, shape);
         foreach (var crest in ToolItemManager.GetAllCrests()) if (crest != null) Add(1, "crest:" + crest.name, crest.CrestSprite);
         foreach (var tool in ToolItemManager.GetAllTools()) if (tool != null) Add(1, ToolKey(tool), tool.InventorySpriteBase);

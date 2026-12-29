@@ -62,7 +62,7 @@ static class MapReader
 
     static readonly Dictionary<(Type, string), FieldInfo> fields = new();
 
-    static T Private<T>(object from, string name)
+    public static T Private<T>(object from, string name)
     {
         var type = from.GetType();
         if (!fields.TryGetValue((type, name), out var field))
@@ -135,13 +135,14 @@ static class MapReader
         return (gm.playerData.BaySubEnteredFromScene ?? FastTravelScenes.GetSceneName(gm.playerData.BaySubmersibleLocation)) + "_sub";
     }
 
+    /// <summary>The Slab takes everything away, tools and other maps too.</summary>
+    public static bool Bare(GameManager gm) => gm.hero_ctrl != null && gm.hero_ctrl.Config != null && gm.hero_ctrl.Config.ForceBareInventory;
+
     static View Now(GameManager gm)
     {
         byScene.TryGetValue(Scene(gm), out var current);
         var island = current is { Island: not null, Drawn: not null } && Owned(gm.playerData, current.Sheet) ? current.Island : null;
-        var hero = gm.hero_ctrl;
-        var bare = hero != null && hero.Config != null && hero.Config.ForceBareInventory; // the Slab takes everything away, other maps too
-        return new View(current, island, map!.IsLostInAbyssPreMap(), bare, map.IsLostInAbyssPostMap());
+        return new View(current, island, map!.IsLostInAbyssPreMap(), Bare(gm), map.IsLostInAbyssPostMap());
     }
 
     static bool Shown(PlayerData d, View view, MapRoom room) =>
@@ -150,7 +151,7 @@ static class MapReader
     static bool Known(PlayerData d, HashSet<string> mapped, MapRoom room, int depth = 0)
     {
         if (d.Flag("mapAllRooms") || mapped.Contains(room.Scene) || room.Drawn != null && room.Drawn.IsOtherMapped(mapped)) return true;
-        return depth < 4 && room.Follows != null && byDrawn.TryGetValue(room.Follows, out var parent) && Known(d, mapped, parent, depth + 1);
+        return depth < 4 && room.Follows != null && byDrawn.TryGetValue(room.Follows, out var parent) && (room.Follows.InitialState == GameMapScene.States.Full || Known(d, mapped, parent, depth + 1));
     }
 
     static Look First(GameMapScene drawn, SpriteRenderer renderer)

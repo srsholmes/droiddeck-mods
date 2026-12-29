@@ -1,3 +1,4 @@
+import { sameGame, type Save } from "@mods/hollow/seen";
 import { readStored, writeStored } from "@mods/kit";
 import { createPlaces, createSettings } from "@mods/kit/react";
 import { useState } from "react";
@@ -11,17 +12,23 @@ export const { useSettings, change } = createSettings<Settings>("silksong.settin
 /** What the game's own display and this page both show. health: masks and silk. money: rosaries and shell shards. */
 export const places = createPlaces("silksong.places", { health: ["both", "top", "bottom"], money: ["both", "top", "bottom"] });
 
-/** The one task shown under the map, by its id, for each save slot. */
-export function usePin(slot: number | undefined): [pinned: string | undefined, pin: ((id: string | undefined) => void) | undefined] {
-  const key = slot !== undefined && slot >= 1 && slot <= 4 ? `silksong.pin.${slot}` : undefined;
-  const [all, set] = useState<Record<string, string | null>>({});
-  if (!key) return [undefined, undefined];
-  const pinned = key in all ? all[key] : readStored(key, (v) => (typeof v === "string" ? v : undefined));
+interface Pin {
+  played: number;
+  id: string;
+}
+const isPin = (v: unknown): Pin | undefined => (typeof (v as Pin)?.id === "string" && typeof (v as Pin).played === "number" ? (v as Pin) : undefined);
+
+/** The one task shown under the map, by its id, for each save slot. Another game in the slot starts without it. */
+export function usePin(save: Save | undefined): [pinned: string | undefined, pin: ((id: string | undefined) => void) | undefined] {
+  const key = save && save.slot >= 1 && save.slot <= 4 ? `silksong.pin.${save.slot}` : undefined;
+  const [now, set] = useState<{ load?: number; id?: string }>({});
+  if (!save || !key) return [undefined, undefined];
+  const kept = now.load === save.load ? undefined : readStored(key, isPin);
   return [
-    pinned ?? undefined,
+    now.load === save.load ? now.id : kept && sameGame(kept.played, save.played) ? kept.id : undefined,
     (id) => {
-      writeStored(key, id ?? null);
-      set({ ...all, [key]: id ?? null });
+      writeStored(key, id === undefined ? null : { played: save.played, id });
+      set({ load: save.load, id });
     },
   ];
 }

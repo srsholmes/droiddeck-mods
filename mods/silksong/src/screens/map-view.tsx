@@ -28,14 +28,16 @@ interface Props {
   cocoon: { x: number; y: number } | undefined;
   /** The whole map is shown, so the area's big title would be in the way. */
   onWhole: (whole: boolean) => void;
-  /** A place to go and look at, a new object for every time. */
+  /** A place to look at instead of the player. A new object goes there again. */
   look: { x: number; y: number } | undefined;
+  /** The player wants to be followed again. */
+  onBack: () => void;
 }
 /** The closest a pinch goes, CSS px per map unit. */
 const CLOSEST = 150;
 
 /** The map, drawn on a canvas: it follows the player until a finger moves it. */
-export function MapView({ map, zone, me, cocoon, onWhole, look }: Props) {
+export function MapView({ map, zone, me, cocoon, onWhole, look, onBack }: Props) {
   const find = usePictures();
   const box = useRef<HTMLDivElement>(null);
   const measured = useSize(box);
@@ -43,20 +45,18 @@ export function MapView({ map, zone, me, cocoon, onWhole, look }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [chosen, choose] = useState<number>();
   const [free, setFree] = useState(false);
-  const [away, setAway] = useState<Props["look"]>();
   const steps = scales(map.rooms, size);
   const least = steps.at(-1)!;
   const scale = Math.max(least, chosen ?? steps[0]!);
   const far = scale <= least * 1.02;
   const all = far ? fitted(map.rooms, size) : undefined;
-  const home = all ?? away ?? me ?? resting(map.rooms, zone) ?? { x: 0, y: 0 };
+  const home = all ?? look ?? me ?? resting(map.rooms, zone) ?? { x: 0, y: 0 };
   useEffect(() => {
     onWhole(far);
     return () => onWhole(false);
   }, [far]);
   useEffect(() => {
     if (!look) return;
-    setAway(look);
     setFree(false);
     if (far) choose(undefined);
   }, [look]);
@@ -109,12 +109,12 @@ export function MapView({ map, zone, me, cocoon, onWhole, look }: Props) {
     <div ref={box} data-clip className="absolute inset-0">
       <canvas ref={canvas} role="img" aria-label="Map" className="fade-map h-full w-full touch-none" {...touch} />
       <div className="absolute bottom-[52px] right-2 flex flex-col gap-2">
-        {(free || away) && (
+        {(free || look) && (
           <RoundButton
             label="Back to me"
             onClick={() => {
               setFree(false);
-              setAway(undefined);
+              onBack();
             }}
           >
             <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" />
@@ -149,7 +149,7 @@ function paint(
   g: CanvasRenderingContext2D,
   view: View,
   size: { w: number; h: number },
-  { map, zone, me, cocoon, whole }: Omit<Props, "onWhole" | "look"> & { whole: boolean },
+  { map, zone, me, cocoon, whole }: Omit<Props, "onWhole" | "look" | "onBack"> & { whole: boolean },
   find: (name: string) => Picture | undefined,
 ) {
   g.clearRect(0, 0, size.w, size.h);

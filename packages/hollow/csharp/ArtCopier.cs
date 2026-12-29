@@ -81,7 +81,6 @@ sealed class ArtCopier
 
     void Plan()
     {
-        planned = true;
         var items = new List<Item>();
         foreach (var picture in list())
         {
@@ -102,6 +101,7 @@ sealed class ArtCopier
             current.Items.Add(item);
         }
         added |= items.Count > 0;
+        planned = true; // not before: a list that fails is asked for again, and in the end the part turns itself off
         log($"pictures to copy: {items.Count} on {jobs.Count} sheets");
     }
 

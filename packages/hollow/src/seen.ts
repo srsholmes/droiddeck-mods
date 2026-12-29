@@ -17,9 +17,12 @@ export interface Kept {
 /** Below this many minutes after more than that: the slot holds another game now. */
 const YOUNG = 10;
 
+/** Whether what was kept after `kept` minutes belongs to the game that has been played for `now`, and not to an earlier one in its slot. */
+export const sameGame = (kept: number, now: number) => !(kept >= YOUNG && now < YOUNG);
+
 /** What was kept for the slot, or an empty start when it belongs to another game. */
 export const forSave = (kept: Kept | undefined, save: Save): Kept =>
-  kept && !(kept.played >= YOUNG && save.played < YOUNG) ? { ...kept, played: save.played } : { played: save.played, topics: {} };
+  kept && sameGame(kept.played, save.played) ? { ...kept, played: save.played } : { played: save.played, topics: {} };
 
 /** What the player has not looked at yet. A list nobody kept before counts as looked at: after an update not everything is new. */
 export const unseen = (kept: Kept, topic: string, ids: readonly string[]): string[] => {

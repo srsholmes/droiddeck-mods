@@ -1,7 +1,10 @@
 {
   "pinned": {
     "store": {
-      "silksong.pin.1": "oil"
+      "silksong.pin.1": {
+        "played": 90,
+        "id": "oil"
+      }
     },
     "fixtures": ["moss-grotto", "tasks", "late-game"]
   },

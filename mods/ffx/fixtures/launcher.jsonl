@@ -1,0 +1,4 @@
+{"t":"hello","v":1,"session":"preview-1","seq":1,"exporter":"0.1.4","build":"2026-09-10"}
+{"t":"steps","v":1,"session":"preview-1","seq":2,"attached":"waiting","build":"waiting","save":"waiting","battle":"waiting","map":"waiting"}
+{"t":"scene","v":1,"session":"preview-1","seq":3,"at":"launcher"}
+{"t":"art","v":1,"session":"preview-1","seq":4,"state":"waiting","ready":[]}

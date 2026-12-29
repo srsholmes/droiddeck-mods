@@ -49,6 +49,19 @@
         "happy-dom": "20",
       },
     },
+    "mods/ffx": {
+      "name": "@mods/ffx",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/gta-3": {
       "name": "@mods/gta-3",
       "dependencies": {
@@ -227,6 +240,8 @@
     "@mods/ff7": ["@mods/ff7@workspace:mods/ff7"],
 
     "@mods/ff9": ["@mods/ff9@workspace:mods/ff9"],
+
+    "@mods/ffx": ["@mods/ffx@workspace:mods/ffx"],
 
     "@mods/gta-3": ["@mods/gta-3@workspace:mods/gta-3"],
 

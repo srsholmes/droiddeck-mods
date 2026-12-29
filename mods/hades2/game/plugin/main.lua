@@ -484,6 +484,18 @@ local function after(undo)
 		end
 	end
 end
+-- The pulse at low health and the like are pictures of their own, laid over the bar, and do not follow its opacity.
+local PULSES = { HealthBarLowPulseA = true, HealthBarLowPulseB = true, LastStandHealthBarRefillFlare = true, ManaBarLowPulseA = true }
+local function withoutPulses(_, game)
+	return function(args, ...)
+		if type(args) == "table" and PULSES[args.Name] then return end
+		return game(args, ...)
+	end
+end
+-- The "+5" beside the money. The game skips it in the same way while its own display is hidden.
+local function noGain()
+	return function() G().MapState.MoneyUI.Floating = 0 end
+end
 local function hideBoon(g, trait)
 	if trait and trait.AnchorId and not boonListOpen() and g.GetIndex(g.HUDScreen.SlottedTraitOrder, trait.Slot) > 0 then
 		g.HUDHideTrait(trait, { FadeOutDuration = 0 })
@@ -494,6 +506,7 @@ local FRONT = {
 		ShowMoneyUI = faint(),
 		ShowRerollUI = faint(),
 		ShowResourceUIs = after(HIDE.money),
+		MoneyGainPresentation = noGain, -- the game uses it for a loss too
 	},
 	boons = {
 		-- With ForceShow or full opacity it is for the boon list.
@@ -506,6 +519,7 @@ local FRONT = {
 		ShowHealthUI = faint({ IgnoreLifePips = true }),
 		UpdateHealthUI = faint(), -- draws the armour again when it changes
 		ShowManaMeter = faint(),
+		CreateAnimation = withoutPulses,
 		-- The game too destroys the Death Defiances to hide them, and makes new ones to show them.
 		RecreateLifePips = after(function(g) g.Destroy({ Ids = g.ScreenAnchors.LifePipIds }) end),
 		CreateLifePip = after(function(g) g.Destroy({ Id = g.ScreenAnchors.LifePipIds[#g.ScreenAnchors.LifePipIds] }) end),
@@ -559,7 +573,7 @@ local function hear(text)
 	wish(parts)
 end
 
--- The "+5" beside the money, a number on a boon, icons left behind by the boon list over another screen.
+-- A number on a boon, a "+5" from just before, icons left behind by the boon list over another screen.
 local function keepHidden()
 	for _, part in ipairs({ "money", "boons" }) do if hides(part) then hideNow(part) end end
 end

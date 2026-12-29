@@ -2,7 +2,7 @@
 
 Your meters, the clock, your food and what you can make, always open on the second screen. It also says what to deal with next and what to cook; a switch turns these hints off.
 
-**Status: 0.1.0 ran on the Thor on 28 December 2026, on the first day of a new world, at the same 60 fps as without it; 0.1.3 and the Hints switch have not yet.** New in 0.1.3: meters that round as the game's do, no warning of the dark under a full moon, and the days left in the first season of worlds that end in one season. Night, later seasons, the crock pot, spoiled food and long worlds are not tested yet.
+**Status: 0.1.0 ran on the Thor on 28 December 2026, on the first day of a new world, at the same 60 fps as without it; later versions, the Hints switch and Where to show it (0.1.4) have not yet.** New in 0.1.3: meters that round as the game's do, no warning of the dark under a full moon, and the days left in the first season of worlds that end in one season. Night, later seasons, the crock pot, spoiled food and long worlds are not tested yet.
 
 ## Screenshots
 
@@ -16,7 +16,7 @@ Your meters, the clock, your food and what you can make, always open on the seco
 - **Now**: health, hunger and sanity, the clock, day, season and what you hold or wear. The moon while it is up, and the cold once the game shows it.
 - **Food**: the food in your bags and how fresh each is, as on the game's own slots.
 - **Craft**: what you can make this moment, and exactly what the rest is short of.
-- **Setup** (the gear): the Hints switch, versions and the log.
+- **Setup** (the gear): the Hints switch, what shows where, versions and the log.
 
 **Hints** are on. Turn them off in Setup to see only what the game itself shows; the choice is kept. They add:
 
@@ -25,7 +25,11 @@ Your meters, the clock, your food and what you can make, always open on the seco
 - on Food, how many days you can live on it, when each thing rots, and the best crock pot dishes from it
 - tap the season for a **packing list** for the next one. A season new to this world is not named until you ask
 
-Read only: no item, world or save is changed. For the base game (Steam 219740). With an expansion on, the crock pot helper (Hints) says it knows only the base game's dishes, and no next season is announced. Don't Starve Together is a different game and is not supported.
+**Where to show it**, in Setup: the clock, and the three meters, can each be on both screens, only on top or only here. Both start on both. What is only here is on every page, as a slim strip above it.
+
+It changes nothing in your items, world or save. If you choose it in Setup, it hides those parts of the game's own display while the companion is connected. They come back by themselves within 15 seconds when the page is gone. The red edge of the screen when you are hurt always stays, and so do Woodie's log meter and, in the expansions, how wet you are. In the caves the game has no clock of its own to hide.
+
+For the base game (Steam 219740). With an expansion on, the crock pot helper (Hints) says it knows only the base game's dishes, and no next season is announced. Don't Starve Together is a different game and is not supported.
 
 ## Needs
 
@@ -58,7 +62,7 @@ Turn the companion off in DroidDeck. That removes `mods/droiddeck-companion` fro
 
 ## Working on it
 
-A small Lua mod in the game's `mods` folder listens on `127.0.0.1:27475`, and DroidDeck connects to it. It never reads anything from a connection, and with nobody connected it reads nothing in the game either. Three errors in a row in the dishes, recipes or bags turn off that part; in anything else it stops for good; the game goes on. Its messages are in the game's own log, `Documents/Klei/DoNotStarve/log.txt` in the game's own Windows folder (Steam's `compatdata/219740/pfx/drive_c/users/steamuser`).
+A small Lua mod in the game's `mods` folder listens on `127.0.0.1:27475`, and DroidDeck connects to it. Of what comes in, only one short command counts: which of the two parts to hide. With nobody connected it reads nothing in the game either. Three errors in a row in the dishes, recipes, bags or the hiding turn off that part; in anything else it stops for good; the game goes on. Its messages are in the game's own log, `Documents/Klei/DoNotStarve/log.txt` in the game's own Windows folder (Steam's `compatdata/219740/pfx/drive_c/users/steamuser`).
 
 ```sh
 bun run check                                     # types, manifest, fixtures, page

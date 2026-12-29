@@ -2,9 +2,9 @@
   "format": 1,
   "id": "dont-starve",
   "name": "Don't Starve",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "author": "Simon Holmes",
-  "description": "Your meters, the clock, your food and what you can make, always open. With Hints on also what to deal with next and what to cook.",
+  "description": "Your meters, the clock, your food and what you can make, always open. With Hints on also what to deal with next and what to cook. It changes nothing in your save. If you choose it in Setup, it hides the clock or the meters on the game's own screen while the companion is connected.",
   "games": [{ "steam": 219740 }],
   "page": "page/index.html",
   "link": { "connect": "tcp://127.0.0.1:27475", "framing": "lines" },
@@ -14,5 +14,5 @@
       { "from": "game/mods/modsettings.lua", "to": "mods/modsettings.lua" }
     ]
   },
-  "permissions": ["game-files:read"]
+  "permissions": ["game-files:read", "commands"]
 }

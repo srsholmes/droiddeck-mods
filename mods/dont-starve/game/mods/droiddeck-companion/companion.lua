@@ -1,20 +1,25 @@
 -- Reads your character, the clock and your bags, and sends them to DroidDeck on this device.
--- Every message is described in src/protocol.ts of the companion. This file only reads game state.
+-- Every message is described in src/protocol.ts of the companion. The one thing it changes is what the player chose on the page:
+-- the clock and the meters are not drawn while the companion is there. Nothing of that goes into a save.
 --
--- DroidDeck connects to us (127.0.0.1 only). We never read from a connection, so nothing can come in.
+-- DroidDeck connects to us (127.0.0.1 only). The port has no secret, so of what comes in only one short command counts, and in it
+-- only the words of HIDES. Everything else is dropped unread.
 -- All of it runs on the game's own thread: sockets never wait, and with nobody connected nothing is read.
 
 local G = GLOBAL
-local pcall, rawget = G.pcall, G.rawget
+local pcall, rawget, next = G.pcall, G.rawget, G.next
 local floor = math.floor
 
-local EXPORTER = "0.1.3"
+local EXPORTER = "0.1.4"
 local PROTOCOL = 1
 local HOST, PORT = "127.0.0.1", 27475
 local LOG_FILE = "../droiddeck-companion.log"
 local LOG_LIMIT = 64 * 1024
 local MAX_BEHIND = 256 * 1024
 local SLOW_MS = 8
+local HIDES = { "clock", "meters" }
+local MAX_WORD = 512 -- bytes of one line from the page, and of one look at a connection
+local FORGET = 15 -- seconds without a word from the page until everything shows again
 local DAY = 480 -- seconds in a game day; replaced by the game's own number at start
 
 local C = {}
@@ -164,6 +169,8 @@ local function cook_tags(prefab)
 	return tags:json(), as ~= prefab and as or nil
 end
 
+local hidden = {} -- what the game does not draw now, for the page
+
 local function read_hello()
 	local p = player()
 	local o = object():str("exporter", EXPORTER):str("game", global("APP_VERSION")):str("stage", p and "world" or "menu")
@@ -176,6 +183,11 @@ local function read_hello()
 				break
 			end
 		end
+	end
+	if #hidden > 0 then
+		local names = {}
+		for i, name in ipairs(hidden) do names[i] = quote(name) end
+		o:raw("hidden", array(names))
 	end
 	return o:json()
 end
@@ -395,6 +407,55 @@ local function read_dishes()
 end
 
 ---------------------------------------------------------------------------------------------------
+-- Hiding parts of the game's own screen, with the Hide and Show of its widgets.
+
+-- The three meters one by one, not the panel they sit in: Woodie's beaver hides and shows that panel itself, and in the
+-- expansions it also holds how wet you are and the state of your boat, which the page does not show.
+-- The clock is left alone under the ground, where the base game hides it itself.
+local function widgets_of(name)
+	local p = player()
+	local controls = p and p.HUD and p.HUD.controls
+	if not controls then return {} end
+	if name == "clock" then return world():IsCave() and {} or { controls.clock } end
+	local status = controls.status
+	return { status.heart, status.stomach, status.brain }
+end
+
+local ours = {} -- widgets that we hid. One that the game had hidden already is not ours, so it is not ours to show either.
+
+local function show(widget)
+	ours[widget] = nil
+	pcall(function()
+		if widget.inst:IsValid() and not widget.shown then widget:Show() end
+	end)
+end
+
+local function show_all()
+	for widget in pairs(ours) do show(widget) end -- clearing the entry you are at is allowed in Lua
+	hidden = {}
+end
+
+local function hide(names)
+	if #names == 0 and next(ours) == nil and #hidden == 0 then return end
+	local wanted, done = {}, {}
+	for _, name in ipairs(names) do
+		local widgets = widgets_of(name)
+		for _, widget in ipairs(widgets) do
+			wanted[widget] = true
+			if widget.shown then
+				ours[widget] = true
+				widget:Hide()
+			end
+		end
+		if #widgets > 0 then done[#done + 1] = name end
+	end
+	for widget in pairs(ours) do
+		if not wanted[widget] then show(widget) end
+	end
+	hidden = done
+end
+
+---------------------------------------------------------------------------------------------------
 -- Sending
 
 local ORDER = { "hello", "me", "time", "dishes", "book", "bag" }
@@ -402,6 +463,7 @@ local latest = {} -- topic -> JSON of its fields
 local clients = {}
 local server, socket, session, seq = nil, nil, nil, 0
 local quiet = 0
+local asked = nil -- the page's last choice: { client, names, age }
 
 local function line_for(topic, json)
 	seq = seq + 1
@@ -416,6 +478,7 @@ local function drop(client, why)
 			break
 		end
 	end
+	if asked and asked.client == client then asked = nil end
 	pcall(client.sock.close, client.sock)
 	log("connection closed: " .. why)
 end
@@ -435,6 +498,34 @@ local function flush(client)
 			return drop(client, tostring(err))
 		end
 	end
+end
+
+-- Exactly what the page kit's send() writes, or nothing.
+local function read_command(line)
+	local version, parts = line:match('^{"c":"hide","v":(%d+),"id":%d+,"args":{"parts":%[([%a",]*)%]}}\r?$')
+	if version ~= tostring(PROTOCOL) then return nil end
+	local names = {}
+	for _, name in ipairs(HIDES) do
+		if parts:find('"' .. name .. '"', 1, true) then names[#names + 1] = name end
+	end
+	return names
+end
+
+-- One small look, which never waits. A line that is too long is skipped up to its end. Returns false when the connection is gone.
+local function listen(client)
+	local data, err, partial = client.sock:receive(MAX_WORD)
+	data = data or partial or ""
+	for piece, ending in data:gmatch("([^\n]*)(\n?)") do
+		if client.heard then
+			client.heard = #client.heard + #piece <= MAX_WORD and client.heard .. piece or nil
+		end
+		if ending == "\n" then
+			local names = client.heard and read_command(client.heard)
+			if names then asked = { client = client, names = names, age = 0 } end
+			client.heard = ""
+		end
+	end
+	return err == nil or err == "timeout", err
 end
 
 local function push(client, line)
@@ -457,7 +548,7 @@ local function accept()
 	sock:settimeout(0)
 	pcall(sock.setoption, sock, "tcp-nodelay", true)
 	if #clients >= 2 then drop(clients[1], "a newer one took its place") end
-	local client = { sock = sock, queue = {}, first = 1, last = 0, offset = 0, behind = 0 }
+	local client = { sock = sock, queue = {}, first = 1, last = 0, offset = 0, behind = 0, heard = "" }
 	clients[#clients + 1] = client
 	log("DroidDeck connected")
 	return client
@@ -479,6 +570,8 @@ local function open_port()
 end
 
 local function close_all()
+	asked = nil
+	show_all()
 	for i = #clients, 1, -1 do pcall(clients[i].sock.close, clients[i].sock) end
 	clients = {}
 	if server then pcall(server.close, server) end
@@ -488,7 +581,7 @@ end
 ---------------------------------------------------------------------------------------------------
 -- The loop, on the game's wall clock: it also runs while the game is paused or the map is open.
 
-local since = { accept = 0, fast = 0, slow = 0, port = 0 }
+local since = { listen = 0, accept = 0, hide = 0, fast = 0, slow = 0, port = 0 }
 local pace, port_tries, book_was, last_stage = 1, 0, nil, nil
 local closing = false
 local forget = false -- a topic that was sent went off: the page must not show the last one for ever
@@ -559,6 +652,41 @@ local function read_slow()
 	end)
 end
 
+local NOTHING = {}
+
+-- A part is only hidden while the page can show it itself.
+local function can_show(name)
+	local json = name == "clock" and latest.time or latest.me
+	if last_stage ~= "world" or not json then return false end
+	for _, field in ipairs(name == "clock" and { "day", "phase", "left" } or { "health", "hunger", "sanity" }) do
+		if not json:find('"' .. field .. '":', 1, true) then return false end
+	end
+	return true
+end
+
+local hiding_was = NOTHING
+
+-- Twice a second, and at once when the choice changes.
+local function update_hiding(dt)
+	if asked then
+		asked.age = asked.age + dt
+		if asked.age >= FORGET then asked = nil end
+	end
+	local names = asked and asked.names or NOTHING
+	if table.concat(names, " ") == table.concat(hiding_was, " ") and since.hide < 0.5 then return end
+	since.hide, hiding_was = 0, names
+	local wanted = {}
+	for _, name in ipairs(names) do
+		if can_show(name) then wanted[#wanted + 1] = name end
+	end
+	local done = false
+	part("hiding", function()
+		hide(wanted)
+		done = true
+	end)
+	if not done then show_all() end
+end
+
 -- Returns true when it really read the game, so an idle frame does not count as a success.
 local function step(dt)
 	if closing then return end
@@ -586,6 +714,15 @@ local function step(dt)
 			since.fast, since.slow = 60, 60
 		end
 	end
+	if since.listen >= 0.1 then
+		since.listen = 0
+		for i = #clients, 1, -1 do
+			local client = clients[i]
+			local open, err = listen(client)
+			if not open then drop(client, tostring(err)) end
+		end
+	end
+	update_hiding(dt)
 	if #clients == 0 then return end
 	quiet = quiet + dt
 	local slow, worked

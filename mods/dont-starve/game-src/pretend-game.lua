@@ -103,7 +103,14 @@ function Net:library()
 				function c:setoption() return 1 end
 				function c:settimeout() return 1 end
 				function c:close() peer.open = false return 1 end
-				function c:receive() error("the mod must never read") end
+				function c:receive(most)
+					assert(type(most) == "number" and most <= 512, "a bounded look")
+					net.looks = (net.looks or 0) + 1
+					local part = (peer.says or ""):sub(1, most)
+					peer.says = (peer.says or ""):sub(#part + 1)
+					if #part == most then return part end
+					return nil, peer.gone and "closed" or "timeout", part
+				end
 				function c:send(data, from)
 					if not peer.open then return nil, "closed", from - 1 end
 					local part = data:sub(from, from - 1 + math.min(peer.room, #data))
@@ -175,6 +182,18 @@ local function game(o)
 		for _, known in ipairs(self.recipes) do if known == name then return true end end
 		return rawget(G, "Recipes")[name].level.SCIENCE == 0
 	end
+	-- The top right corner of the screen: shown and hidden as the game's widgets are.
+	local function widget()
+		local w = { shown = true, calls = 0, inst = { valid = true } }
+		function w.inst:IsValid() return self.valid end
+		function w:Hide() if self.broken then error("changed in an update") end self.shown, self.calls = false, self.calls + 1 end
+		function w:Show() assert(self.inst.valid, "it is gone") self.shown, self.calls = true, self.calls + 1 end
+		return w
+	end
+	local status = widget()
+	status.heart, status.stomach, status.brain = widget(), widget(), widget()
+	player.HUD = { controls = { clock = widget(), status = status } }
+	if o.time and o.time.place == "caves" then player.HUD.controls.clock.shown = false end
 	local recipes = {}
 	for i, r in ipairs(RECIPES) do
 		local needs, ids = {}, {}
@@ -294,8 +313,8 @@ local SITUATIONS = {
 	end,
 	["dlc-on"] = function() return { bag = camp_bag(), dlc = true, time = { day = 3, phase = "day", left = 220, season = "autumn", seasonLeft = 17, seasonDay = 3 } } end,
 	["dead"] = function() return { bag = {}, me = { health = 0, hunger = 0, sanity = 60 }, time = { day = 23, phase = "night", left = 30 } } end,
-	["second-year"] = function()
-		return { bag = camp_bag(), learned = LEARNED, pack = { thing("heatrock", {}), thing("cutgrass", { n = 20 }), thing("beefalowool", { n = 5 }), thing("horn", { n = 1 }) },
+	["second-year"] = function() -- with the clock hidden on top
+		return { says = '{"c":"hide","v":1,"id":1,"args":{"parts":["clock"]}}\n', bag = camp_bag(), learned = LEARNED, pack = { thing("heatrock", {}), thing("cutgrass", { n = 20 }), thing("beefalowool", { n = 5 }), thing("horn", { n = 1 }) },
 			time = { day = 50, phase = "day", left = 200, seasonLeft = 5.6, seasonDay = 14.4 } }
 	end,
 }
@@ -465,6 +484,180 @@ local function selftest()
 	g.run(3)
 	check(g.logged("no sockets"), "it needs sockets to load")
 
+	-- What the player chose on the page. The screen as text: clock, health, hunger, sanity; x is hidden.
+	local function screen(pretend)
+		local c, text = pretend.player.HUD.controls, ""
+		for _, w in ipairs({ c.clock, c.status.heart, c.status.stomach, c.status.brain }) do text = text .. (w.shown and "." or "x") end
+		return text
+	end
+	local function calls(pretend)
+		local c = pretend.player.HUD.controls
+		return c.clock.calls + c.status.calls + c.status.heart.calls + c.status.stomach.calls + c.status.brain.calls
+	end
+	local function same(got, want, what) if got ~= want then error(what .. ": " .. tostring(got) .. ", not " .. want, 2) end end
+	local function choose(...)
+		local parts = {}
+		for i, name in ipairs({ ... }) do parts[i] = '"' .. name .. '"' end
+		return '{"c":"hide","v":1,"id":7,"args":{"parts":[' .. table.concat(parts, ",") .. ']}}\n'
+	end
+	local function open(options)
+		local pretend = game(options or SITUATIONS.day())
+		local page = pretend.net:connect()
+		pretend.run(2)
+		return pretend, page
+	end
+
+	g, peer = open()
+	for _ = 1, 10 do
+		peer.says = choose()
+		g.run(5)
+	end
+	check(calls(g) == 0 and not peer.got:find("hidden"), "everything on both: the screen was touched")
+
+	peer.says = choose("meters")
+	g.run(1)
+	same(screen(g), ".xxx", "the meters only")
+	check(peer.got:find('"t":"hello"[^\n]*"hidden":%["meters"%]'), "the page is not told")
+	peer.says = choose("clock", "meters")
+	g.run(1)
+	same(screen(g), "xxxx", "both")
+	same(g.player.HUD.controls.status.calls, 0, "the panel around the meters is the game's")
+	local before_calls = calls(g)
+	peer.says = choose("clock", "meters")
+	g.run(5)
+	same(calls(g), before_calls, "hidden again and again")
+	g.player.HUD.controls.status.heart:Show()
+	g.run(1)
+	same(screen(g), "xxxx", "the game showed one")
+	peer.says = choose("clock")
+	g.run(1)
+	same(screen(g), "x...", "the meters are back")
+	peer.says = choose()
+	g.run(1)
+	same(screen(g), "....", "all back")
+	check(peer.got:match('"t":"hello"[^\n]*\n[^\n]*$') and not peer.got:match('.*("t":"hello"[^\n]*)'):find("hidden"), "the page still thinks it is hidden")
+
+	-- Silence, a lost link, a closed link.
+	peer.says = choose("clock", "meters")
+	g.run(14)
+	same(screen(g), "xxxx", "14 seconds")
+	g.run(2)
+	same(screen(g), "....", "16 seconds of silence")
+	peer.says = choose("clock", "meters")
+	g.run(1)
+	peer.gone = true
+	g.run(1)
+	same(screen(g), "....", "the page has gone")
+	check(g.logged("connection closed: closed"), "nothing in the log about it")
+	peer = g.net:connect()
+	g.run(2)
+	same(screen(g), "....", "a new page starts anew")
+	peer.says = choose("meters")
+	g.run(1)
+	local other = g.net:connect()
+	g.run(2)
+	other.gone = true
+	g.run(1)
+	same(screen(g), ".xxx", "another page that goes takes nothing with it")
+
+	-- Only the command itself, in one piece or many, and only known words.
+	g, peer = open()
+	for _, words in ipairs({ "hello", "", "{}", '{"c":"hide"}', choose("clock"):gsub("hide", "show"), choose("clock"):gsub('"v":1', '"v":2'), " " .. choose("clock"),
+		choose("inv", "crafttabs", "Clock", "clock2"), choose("clock"):gsub("}}", "}}x"), (choose("clock"):gsub("clock", ("a"):rep(600) .. '","clock')), ("x"):rep(5000) }) do
+		peer.says = words .. "\n"
+		g.run(2)
+		same(screen(g), "....", "this counted: " .. words:sub(1, 60))
+	end
+	peer.says = choose("inv", "clock", "status")
+	g.run(1)
+	same(screen(g), "x...", "the known word among others")
+	peer.says = ("x"):rep(700) .. choose("meters") .. choose("meters")
+	g.run(1)
+	same(screen(g), ".xxx", "after a line that is too long the next one counts")
+	local text = choose("clock")
+	peer.says = text:sub(1, 20)
+	g.run(1)
+	peer.says = text:sub(21)
+	g.run(1)
+	same(screen(g), "x...", "a line in two pieces")
+	g.net.looks = 0
+	peer.says = ("\n"):rep(100000)
+	g.run(1)
+	check(g.net.looks <= 11, "it looks at a flood more than ten times a second")
+
+	-- Caves: the game hides the clock there itself, so it never comes from us.
+	g, peer = open(SITUATIONS.caves())
+	same(screen(g), "x...", "the caves")
+	peer.says = choose("clock", "meters")
+	g.run(1)
+	same(screen(g), "xxxx", "hidden in the caves")
+	check(peer.got:find('"hidden":%["meters"%]'), "the clock in the caves is not ours")
+	peer.gone = true
+	g.run(1)
+	same(screen(g), "x...", "back in the caves, without the clock")
+
+	-- Woodie: the game hides and shows the panel around the meters, and we never touch it.
+	g, peer = open()
+	peer.says = choose("meters")
+	g.run(1)
+	g.player.HUD.controls.status:Hide()
+	peer.says = choose()
+	g.run(1)
+	check(not g.player.HUD.controls.status.shown and g.player.HUD.controls.status.calls == 1, "the beaver got his meters back")
+	same(screen(g), "....", "under the hidden panel all is ready for Woodie")
+
+	-- A meter that the game itself had hidden is not ours to show.
+	g, peer = open()
+	g.player.HUD.controls.status.stomach.shown = false
+	peer.says = choose("meters")
+	g.run(1)
+	peer.says = choose()
+	g.run(1)
+	same(screen(g), "..x.", "a meter of the game's own choice")
+
+	-- Something the page cannot show is not taken away.
+	options = SITUATIONS.day()
+	g = game(options)
+	g.player.components.sanity = nil
+	peer = g.net:connect()
+	g.run(2)
+	peer.says = choose("clock", "meters")
+	g.run(1)
+	same(screen(g), "x...", "sanity cannot be read")
+
+	-- Errors: all of it comes back, only the hiding goes off, and the rest goes on.
+	g, peer = open()
+	g.player.HUD.controls.status.brain.broken = true
+	peer.says = choose("clock", "meters")
+	g.run(0.4)
+	same(screen(g), "....", "an error brings everything back")
+	g.run(5)
+	same(screen(g), "....", "three errors")
+	check(g.logged("hiding is off") and not g.stopped(), "the hiding does not go off by itself")
+	g.player.HUD.controls.status.brain.broken = nil
+	peer.says = choose("clock")
+	before = #peer.got
+	g.run(5)
+	same(screen(g), "....", "off is off")
+	check(#peer.got > before, "it took the rest with it")
+
+	-- The companion stops, or its widgets are gone.
+	g, peer = open()
+	peer.says = choose("clock", "meters")
+	g.run(1)
+	g.G.GetPlayer = function() error("broken") end
+	g.run(5)
+	check(g.stopped(), "it does not stop")
+	same(screen(g), "....", "stopped")
+	g, peer = open()
+	peer.says = choose("clock", "meters")
+	g.run(1)
+	g.player.HUD.controls.clock.inst.valid = false
+	peer.says = choose()
+	g.run(1)
+	same(screen(g), "x...", "a widget that is gone is left alone")
+	check(not g.stopped() and not g.logged("error"), "it stumbles over a widget that is gone")
+
 	print("ok")
 end
 
@@ -476,8 +669,10 @@ elseif arg[1] == "list" then
 	table.sort(names)
 	print(table.concat(names, "\n"))
 else
-	local g = game(assert(SITUATIONS[arg[2]], "no such situation")())
+	local options = assert(SITUATIONS[arg[2]], "no such situation")()
+	local g = game(options)
 	local peer = g.net:connect()
+	peer.says = options.says
 	g.run(2)
 	io.write((peer.got:gsub('{"t":"beat"[^\n]*\n', "")))
 end

@@ -1,7 +1,7 @@
 name = "DroidDeck Companion"
-description = "Shows your meters, food and recipes on the second screen. Read only: it changes nothing in the game."
+description = "Shows your meters, food and recipes on the second screen. It changes nothing in your save; it can hide the clock and the meters here if you choose that on the second screen."
 author = "srsholmes"
-version = "0.1.3"
+version = "0.1.4"
 forumthread = ""
 api_version = 6
 dont_starve_compatible = true

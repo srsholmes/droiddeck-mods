@@ -1,8 +1,11 @@
 import { usePicture } from "../art/library.ts";
 import { Lettering } from "./lettering.tsx";
 
-const COLOUR = { health: "#a92a20", hunger: "#d3a92c", sanity: "#cc7a1e" } as const;
-const LABEL = { health: "Health", hunger: "Hunger", sanity: "Sanity" } as const;
+export const COLOUR = { health: "#a92a20", hunger: "#d3a92c", sanity: "#cc7a1e" } as const;
+export const LABEL = { health: "Health", hunger: "Hunger", sanity: "Sanity" } as const;
+
+/** 1 when it is unknown, so nothing warns about it. */
+export const share = (value: number | undefined, max: number | undefined) => (value === undefined || !max ? 1 : value / max);
 
 interface Props {
   kind: keyof typeof COLOUR;

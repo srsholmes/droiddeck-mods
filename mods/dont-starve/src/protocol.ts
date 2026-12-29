@@ -67,6 +67,8 @@ export const protocol = defineProtocol({
       stage: v.picklist(["menu", "world"]),
       /** A paid expansion is switched on. The crock pot helper only knows the base game's dishes. */
       dlc: v.optional(v.boolean()),
+      /** Parts of the game's own screen that it does not draw now, as asked with "hide". Missing: it draws everything. */
+      hidden: v.optional(v.array(v.string())),
     }),
     /** You. At most twice a second. */
     me: v.object({
@@ -124,6 +126,13 @@ export const protocol = defineProtocol({
       dishes: v.array(dish),
       fetch: v.array(v.object({ id: v.string(), name: v.optional(v.string()), cook })),
     }),
+  },
+  commands: {
+    /**
+     * What the game should not draw on its own screen; "meters" is health, hunger and sanity. The whole choice every time, an empty
+     * list shows everything. The game forgets it after 15 seconds of silence and when the link drops.
+     */
+    hide: v.object({ parts: v.array(v.picklist(["clock", "meters"])) }),
   },
 });
 

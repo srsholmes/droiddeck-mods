@@ -9,6 +9,7 @@
 #include <string.h>
 
 #define FORMAT 1u
+#define ART_FORMAT (FORMAT + (uint32_t)GAME.art_more) /* another number: art.bin is made again */
 #define MAX_FILE (16u << 20)
 Asset MAP, ART;
 
@@ -333,7 +334,7 @@ static int piece(const Pkg *k, Out *o, const float *add_, const float *times, ui
     }
     return 0;
 }
-static void header(Out *o, const char *magic) { add(o, magic, 8), add32(o, FORMAT), add32(o, (uint32_t)pak_size), add32(o, (uint32_t)(pak_size >> 32)); }
+static void header(Out *o, const char *magic, uint32_t format) { add(o, magic, 8), add32(o, format), add32(o, (uint32_t)pak_size), add32(o, (uint32_t)(pak_size >> 32)); }
 
 static const char *make_map(void) {
     float plus[2], times[2];
@@ -353,7 +354,7 @@ static const char *make_map(void) {
     }
     if (!ncolour) return "the map's colours could not be read";
     Out o = { 0 };
-    header(&o, "\0\0\0\0\0\0\0\0");
+    header(&o, "\0\0\0\0\0\0\0\0", FORMAT);
     add32(&o, (uint32_t)ncolour);
     for (int i = 0; i < ncolour; i++) { add(&o, colour[i].name, sizeof colour->name); for (int j = 0; j < 4; j++) addf(&o, colour[i].rgba[j]); }
     size_t count = o.n;
@@ -381,6 +382,88 @@ static const char *make_map(void) {
     return why;
 }
 
+/* ---- the roads: the game's own network for the line on its radar, a cooked list of tagged values. Every entry of a
+ * list has the same length, so the places of its fields are looked up once, in the first one. */
+typedef struct { uint32_t name, kind, of, at, size, next; } Tag; /* names as numbers; of: what a list holds; at: the value */
+static int tag(const Pkg *k, uint32_t o, Tag *t) {
+    if ((uint64_t)o + 25 > k->en) return 0;
+    const uint8_t *p = k->e + o;
+    memset(t, 0, sizeof *t);
+    t->name = g32(p), t->kind = g32(p + 8), t->size = g32(p + 16), o += 24;
+    if (t->name >= k->names || t->kind >= k->names || !strcmp(name_of(k, t->name), "None")) return 0;
+    const char *kind = name_of(k, t->kind);
+    if (!strcmp(kind, "StructProperty")) o += 24;
+    else if (!strcmp(kind, "BoolProperty")) t->at = o, o += 1; /* its value stands in the tag */
+    else if (!strcmp(kind, "ByteProperty") || !strcmp(kind, "ArrayProperty")) t->of = g32(p + 24), o += 8;
+    if ((uint64_t)o + 1 > k->en || k->e[o]) return 0;
+    if (!t->at) t->at = o + 1;
+    if (t->size > k->en || (uint64_t)o + 1 + t->size > k->en) return 0;
+    t->next = o + 1 + t->size;
+    return 1;
+}
+typedef struct { const char *name; uint32_t size, at; } Field; /* size 0: yes or no */
+static int list_of(const Pkg *k, const char *name, Field *field, int nfield, const uint8_t **first, uint32_t *n, uint32_t *step) {
+    Tag t, f;
+    uint32_t id = name_id(k, name), o = 0;
+    int got = 0;
+    while (tag(k, o, &t) && t.name != id) o = t.next;
+    if (id == ~0u || t.name != id || strcmp(name_of(k, t.kind), "ArrayProperty") || strcmp(name_of(k, t.of), "StructProperty") || t.size < 53) return 0;
+    *n = g32(k->e + t.at), o = t.at + 53; /* the number, then a tag for all entries */
+    if (!*n || *n > 60000 || (t.size - 53) % *n) return 0;
+    *step = (t.size - 53) / *n, *first = k->e + o;
+    for (uint32_t end = o + *step; o < end && tag(k, o, &f); o = f.next)
+        for (int i = 0; i < nfield; i++)
+            if (!strcmp(name_of(k, f.name), field[i].name) && f.size == field[i].size && f.next <= end) field[i].at = f.at - (t.at + 53), got++;
+    for (uint32_t i = 1; i < *n; i++) if (memcmp(*first + i * *step, *first, 25)) return 0;
+    return got == nfield;
+}
+/* Places x, y, z in decimetres and what they are; then every way between two of them once, with its lanes there and back.
+ * Format: readRoads in packages/gta-de/src/files.ts. */
+static int roads(Out *o, const char *path) {
+    enum { WATER = 1, OFF = 2 };
+    Field node[] = { { "Position", 12, 0 }, { "IndexAdjacentNodes", 4, 0 }, { "NumAdjacentNodes", 1, 0 }, { "bWaterNode", 0, 0 }, { "bSwitchedOff", 0, 0 }, { "NodeIndex", 4, 0 } };
+    Field link[] = { { "Node1Index", 4, 0 }, { "LanesTo", 1, 0 }, { "LanesFrom", 1, 0 } };
+    Field next[] = { { "AdjNodeIndex", 4, 0 }, { "LinkIndex", 2, 0 } };
+    const uint8_t *p[2], *l, *a;
+    uint32_t n[2] = { 0, 0 }, step, nl, sl, na, sa, first[2] = { 0, 0 }, ways = 0;
+    Pkg k;
+    if (!pkg_open(&k, path)) return 0;
+    int good = list_of(&k, "CarNodes", node, 6, &p[0], &n[0], &step) && list_of(&k, "Links", link, 3, &l, &nl, &sl) && list_of(&k, "Adjacents", next, 2, &a, &na, &sa);
+    /* a few more places only the radar has; they close gaps between the roads. Their numbers go on behind the footpaths */
+    if (good && list_of(&k, "RadarNodes", node, 6, &p[1], &n[1], &step)) first[1] = g32(p[1] + node[5].at);
+    if (good && n[0] + n[1] > 65535) good = 0;
+    size_t head = o->n;
+    if (good) add32(o, n[0] + n[1]), add32(o, 0);
+    for (int part = 0; good && part < 2; part++)
+        for (uint32_t i = 0; i < n[part]; i++) {
+            const uint8_t *q = p[part] + i * step;
+            for (int j = 0; j < 3; j++) {
+                float w = gf(q + node[0].at + 4 * j) / 10;
+                add16(o, (uint32_t)(int32_t)lroundf(fmaxf(-32000, fminf(32000, j == 1 ? -w : w))) & 0xFFFF);
+            }
+            add16(o, (q[node[3].at] ? WATER : 0) | (q[node[4].at] ? OFF : 0));
+        }
+    for (int part = 0; good && part < 2; part++)
+        for (uint32_t i = 0; i < n[part]; i++) {
+            const uint8_t *q = p[part] + i * step;
+            uint32_t from = g32(q + node[1].at), me = first[part] + i;
+            for (uint32_t j = from; j < from + q[node[2].at] && j < na; j++) {
+                uint32_t to = g32(a + j * sa + next[0].at), by = g16(a + j * sa + next[1].at), at;
+                if (to <= me || by >= nl) continue; /* the way back is in the list too */
+                if (to < n[0]) at = to;
+                else if (n[1] && to - first[1] < n[1]) at = n[0] + (to - first[1]);
+                else continue;
+                const uint8_t *w = l + by * sl;
+                int there = g32(w + link[0].at) == to; /* "to" is towards the node the link names */
+                add16(o, part ? n[0] + i : i), add16(o, at), add16(o, w[link[there ? 1 : 2].at] | (uint32_t)w[link[there ? 2 : 1].at] << 8), ways++;
+            }
+        }
+    if (good && !o->bad) for (int i = 0; i < 4; i++) o->p[head + 4 + (size_t)i] = (uint8_t)(ways >> 8 * i);
+    pkg_free(&k);
+    plat_log("roads: %u places, %u ways", n[0] + n[1], ways);
+    return good && ways;
+}
+
 /* ---- pictures and fonts */
 enum { PIC_BGRA, PIC_DXT1, PIC_DXT5, PIC_INK, PIC_RAW };
 static int picture(Out *o, const Art *a) {
@@ -393,6 +476,13 @@ static int picture(Out *o, const Art *a) {
         add16(o, (uint32_t)ln), add16(o, PIC_RAW), add16(o, 0), add16(o, 0), add32(o, n), add(o, name, ln), add(o, p, n);
         free(p);
         return 1;
+    }
+    if (a->ink == ART_ROADS) {
+        Out r = { 0 };
+        int got = roads(&r, a->path) && !r.bad;
+        if (got) add16(o, 5), add16(o, PIC_RAW), add16(o, 0), add16(o, 0), add32(o, (uint32_t)r.n), add(o, "roads", 5), add(o, r.p, r.n);
+        free(r.p);
+        return got;
     }
     Pkg k;
     if (!pkg_open(&k, a->path)) return 0;
@@ -429,7 +519,7 @@ static int picture(Out *o, const Art *a) {
 static const char *make_art(void) {
     Out o = { 0 };
     uint32_t got = 0;
-    header(&o, "\0\0\0\0\0\0\0\0");
+    header(&o, "\0\0\0\0\0\0\0\0", ART_FORMAT);
     size_t count = o.n;
     add32(&o, 0);
     for (int i = 0; i < GAME.nart; i++) {
@@ -448,9 +538,9 @@ static const char *make_art(void) {
     return why;
 }
 
-static int made(const char *name, const char *magic, uint64_t size) {
+static int made(const char *name, const char *magic, uint32_t format, uint64_t size) {
     uint8_t h[20];
-    return plat_own(name, 0, h, sizeof h) && !memcmp(h, magic, 8) && g32(h + 8) == FORMAT && g64(h + 12) == size;
+    return plat_own(name, 0, h, sizeof h) && !memcmp(h, magic, 8) && g32(h + 8) == format && g64(h + 12) == size;
 }
 static void done(Asset *a, const char *what, const char *why) {
     a->state = why ? ASSET_FAILED : ASSET_READY, a->stamp = (uint32_t)pak_size;
@@ -463,8 +553,8 @@ void assets_make(int skip) {
     int64_t size = f ? plat_file_size(f) : -1;
     if (f) plat_file_close(f);
     pak_size = size > 0 ? (uint64_t)size : 0;
-    if (GAME.radar && f && made("map.bin", "GTADEMAP", pak_size)) done(&MAP, "map", NULL);
-    if (GAME.nart && f && made("art.bin", "GTADEART", pak_size)) done(&ART, "art", NULL);
+    if (GAME.radar && f && made("map.bin", "GTADEMAP", FORMAT, pak_size)) done(&MAP, "map", NULL);
+    if (GAME.nart && f && made("art.bin", "GTADEART", ART_FORMAT, pak_size)) done(&ART, "art", NULL);
     if (MAP.state == ASSET_READY && ART.state == ASSET_READY) return;
     const char *why = skip ? "unpacking ended the helper before; start the game again to retry" : !GAME.pak ? "this game has no list of map files yet" : pak_open();
     if (MAP.state != ASSET_READY) done(&MAP, "map", why ? why : GAME.radar ? make_map() : "this game's map files are not known yet");

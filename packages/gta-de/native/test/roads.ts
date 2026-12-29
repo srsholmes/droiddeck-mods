@@ -1,0 +1,73 @@
+// A made-up cooked road network, laid out as the game's: NODES0.uasset holds the names, NODES0.uexp tagged values.
+interface Place {
+  x: number;
+  y: number;
+  z: number;
+  water: boolean;
+  off: boolean;
+}
+interface Link {
+  from: number;
+  /** The place the link names; lanes[0] lead there, lanes[1] away from it. */
+  to: number;
+  lanes: [number, number];
+}
+
+const i32 = (...n: number[]) => Buffer.from(Int32Array.from(n).buffer);
+
+/** Numbers of places: the cars' first, then the people's, then the radar's. */
+export function cookedRoads({ cars, people, radar, links }: { cars: Place[]; people: number; radar: Place[]; links: Link[] }) {
+  const names: string[] = [];
+  const name = (s: string) => i32(names.includes(s) ? names.indexOf(s) : names.push(s) - 1, 0);
+  const none = Buffer.alloc(1);
+  const tag = (key: string, kind: string, value: Buffer, extra = Buffer.alloc(0)) =>
+    Buffer.concat([name(key), name(kind), i32(value.length, 0), extra, none, value]);
+  const int = (key: string, n: number) => tag(key, "IntProperty", i32(n));
+  const short = (key: string, n: number) => tag(key, "Int16Property", Buffer.from(Int16Array.of(n).buffer));
+  const byte = (key: string, n: number) => tag(key, "ByteProperty", Buffer.of(n), name("None"));
+  const bool = (key: string, on: boolean) => Buffer.concat([name(key), name("BoolProperty"), i32(0, 0), Buffer.of(+on, 0)]);
+  const vector = (key: string, ...v: number[]) =>
+    tag(key, "StructProperty", Buffer.from(Float32Array.from(v).buffer), Buffer.concat([name("Vector"), Buffer.alloc(16)]));
+  const list = (key: string, kind: string, entries: Buffer[]) => {
+    const all = Buffer.concat(entries.map((e) => Buffer.concat([e, name("None")])));
+    const inner = Buffer.concat([name(key), name("StructProperty"), i32(all.length, 0), name(kind), Buffer.alloc(17)]);
+    return tag(key, "ArrayProperty", Buffer.concat([i32(entries.length), inner, all]), name("StructProperty"));
+  };
+
+  const next: Buffer[] = [];
+  const node = (p: Place, me: number) => {
+    const from = next.length;
+    links.forEach((l, i) => {
+      const to = l.from === me ? l.to : l.to === me ? l.from : undefined;
+      if (to !== undefined) next.push(Buffer.concat([int("AdjNodeIndex", to), short("LinkIndex", i)]));
+    });
+    return Buffer.concat([
+      vector("Position", p.x * 100, -p.y * 100, p.z * 100),
+      int("IndexAdjacentNodes", from),
+      int("NodeIndex", me),
+      byte("NumAdjacentNodes", next.length - from),
+      bool("bSwitchedOff", p.off),
+      bool("bWaterNode", p.water),
+    ]);
+  };
+  const lists = [list("CarNodes", "PathNode", cars.map(node))];
+  lists.push(
+    list(
+      "RadarNodes",
+      "PathNode",
+      radar.map((p, i) => node(p, cars.length + people + i)),
+    ),
+  );
+  const ways = links.map((l) => Buffer.concat([int("Node1Index", l.to), byte("LanesTo", l.lanes[0]), byte("LanesFrom", l.lanes[1])]));
+  lists.push(list("Links", "PathLink", ways), list("Adjacents", "PathAdjacent", next));
+  const uexp = Buffer.concat([...lists, name("None"), i32(0)]);
+
+  const texts = Buffer.concat(names.map((s) => Buffer.concat([i32(s.length + 1), Buffer.from(`${s}\0`), i32(0)])));
+  const start = 200;
+  const exports = start + texts.length;
+  const head = Buffer.alloc(start);
+  head.writeUInt32LE(0x9e2a83c1);
+  // from 24: size of this file, an empty folder name, flags; then number and place of names, texts, exports, imports, and the end
+  i32(exports + 104, 0, 0, names.length, start, 0, 0, 1, exports, 0, exports, exports + 104).copy(head, 24);
+  return { uasset: Buffer.concat([head, texts, Buffer.alloc(104)]), uexp };
+}

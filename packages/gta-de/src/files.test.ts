@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { pixels, readArt, readMap, settle } from "./files.ts";
+import { pixels, readArt, readMap, readRoads, settle } from "./files.ts";
 
 const bytes = (...parts: (Uint8Array | Int16Array | Uint16Array | Uint32Array | Float32Array)[]) =>
   new Uint8Array(Buffer.concat(parts.map((p) => Buffer.from(p.buffer, p.byteOffset, p.byteLength)))).buffer;
@@ -32,6 +32,20 @@ test("a file that is empty, cut short or from another version is refused", () =>
   expect(() => readArt(bytes(...head("GTADEART"), new Uint32Array([1]), new Uint16Array([1, 1, 4, 4]), new Uint32Array([800]), name("a", 1)))).toThrow(
     "cut short",
   );
+});
+
+test("reads the roads", () => {
+  const file = (...ways: number[]) =>
+    new Uint8Array(bytes(new Uint32Array([2, 1]), new Int16Array([10, -20, 35, 1, 0, 5, 0, 2]), new Uint16Array(ways), new Uint8Array([1, 0])));
+  expect(readRoads(file(0, 1))).toEqual({
+    places: [
+      { x: 1, y: -2, z: 3.5, water: true, off: false },
+      { x: 0, y: 0.5, z: 0, water: false, off: true },
+    ],
+    ways: [{ from: 0, to: 1, there: 1, back: 0 }],
+  });
+  expect(() => readRoads(file(0, 2))).toThrow("nowhere");
+  expect(() => readRoads(file(0, 1).slice(0, 20))).toThrow("cut short");
 });
 
 test("a big ground plate far above the rest goes to the bottom, a roof stays", () => {

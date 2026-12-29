@@ -14,7 +14,7 @@ Bottom-screen companion for the Steam version (1546990).
 
 ## What it shows
 
-- **Map:** the whole city with you on it, the game's own markers, the name of the district, and one place to go with its distance: your waypoint, or the mission's marker.
+- **Map:** the whole city with you on it, the game's own markers, the name of the district, and the way by road to one place, with its distance: your waypoint, or the mission's marker. The roads are those of the game's own radar. In the air, at sea or far from any road the line is straight.
 - **Tommy:** money, health, armour, wanted level, time, and every weapon with its bullets.
 - **Left:** hidden packages, rampages and stunt jumps found.
 - **Setup:** how far the start got, what works, and three switches that are off at the start: **Hints** (with the police after you the way to the nearest Pay 'n' Spray, what to do in danger, and what the next ten packages bring), how far the nearest package is, and all packages on the map.

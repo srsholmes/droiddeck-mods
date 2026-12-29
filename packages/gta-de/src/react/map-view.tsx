@@ -28,6 +28,8 @@ export interface MapViewProps {
   blips: readonly Marker[];
   finds: readonly Marker[];
   target?: Spot & { colour: string };
+  /** The way there by road, from beside you to beside the target. Without it the line is straight. */
+  route?: readonly Spot[];
   labels: readonly MapLabel[];
   sketch: Sketch;
   /** CSS pixels to a metre. */
@@ -42,6 +44,8 @@ export interface MapViewProps {
 const KEEP = 60;
 /** Messages come twice a second; the glide takes a little longer, so it never stands still between two. */
 const GLIDE_MS = 600;
+/** Metres beside the road up to which you still count as on it. */
+const OFF_ROAD = 25;
 /** About 30 pictures a second: the game needs the rest. */
 const FRAME_MS = 25;
 
@@ -230,21 +234,27 @@ function overlay(g: CanvasRenderingContext2D, view: View, p: MapViewProps & { as
 
   const mine = pose && toScreen(view, pose);
   if (p.target && mine) {
-    const t = toScreen(view, p.target);
-    g.lineCap = "round";
-    g.setLineDash([2 * dpr, 11 * dpr]);
-    for (const [colour, width] of [
-      [ink, 9],
-      [p.target.colour, 5],
-    ] as const) {
+    const colour = p.target.colour;
+    const line = (points: readonly Spot[], dash: number[], outer: number, inner: number) => {
       g.beginPath();
-      g.moveTo(mine.x, mine.y);
-      g.lineTo(t.x, t.y);
-      g.strokeStyle = colour;
-      g.lineWidth = width * dpr;
-      g.stroke();
-    }
-    g.setLineDash([]);
+      points.forEach((s, i) => (i ? g.lineTo(s.x, s.y) : g.moveTo(s.x, s.y)));
+      g.setLineDash(dash);
+      ((g.strokeStyle = ink), (g.lineWidth = outer * dpr), g.stroke());
+      ((g.strokeStyle = colour), (g.lineWidth = inner * dpr), g.stroke());
+      g.setLineDash([]);
+    };
+    const t = toScreen(view, p.target);
+    const dots = [2 * dpr, 11 * dpr];
+    g.lineCap = g.lineJoin = "round";
+    const way = p.route?.map((s) => toScreen(view, s));
+    if (way?.length) {
+      const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y) > OFF_ROAD * view.scale;
+      const last = way.at(-1)!;
+      const joined = !far(mine, way[0]!);
+      if (!joined) line([mine, way[0]!], dots, 9, 5);
+      if (far(last, t)) line([last, t], dots, 9, 5);
+      line(joined ? [mine, ...way] : way, [], 12, 7);
+    } else line([mine, t], dots, 9, 5);
   }
   for (const m of [...p.finds, ...p.blips]) {
     const s = toScreen(view, m);

@@ -2,7 +2,8 @@
 import { join } from "node:path";
 import { test } from "vitest";
 import { build, program, readTable, startGame, until, World } from "../native/test/world.ts";
-import { readArt } from "./files.ts";
+import { cookedRoads } from "../native/test/roads.ts";
+import { readArt, readRoads } from "./files.ts";
 
 const table = readTable(join(import.meta.dirname, "../native/test/table.c"));
 build(table); // here, so that no test's time limit includes the compiler
@@ -153,6 +154,38 @@ test.concurrent("takes files out of the pak, and says why when it can't", async 
   expect(Buffer.from(art.get("Test.ufont")!.data)).toEqual(font);
   const none = await startGame(table, onTestFinished);
   await until(() => expect(none.newest("files")).toMatchObject({ map: "failed", art: "failed", artWhy: "the game's pak is not there" }));
+});
+
+test.concurrent("takes the road network out of the pak: places, ways once, lanes, and the radar's own places", async ({ expect, onTestFinished }) => {
+  const place = (x: number, y: number, more = {}) => ({ x, y, z: 10, water: false, off: false, ...more });
+  // 3 places for cars, 7 for people that are left out, 1 only the radar has. Ways name the place their first lanes lead to
+  const { uasset, uexp } = cookedRoads({
+    cars: [place(1, 2), place(-30.5, 40), place(60, 7, { water: true, off: true })],
+    people: 7,
+    radar: [place(5, 6)],
+    links: [
+      { from: 0, to: 1, lanes: [2, 1] },
+      { from: 2, to: 1, lanes: [1, 0] },
+      { from: 2, to: 10, lanes: [0, 3] },
+    ],
+  });
+  const at = "Gameface/Content/Radar/Pathfinding/NODES0";
+  const run = async (exp: Buffer) => {
+    const g = await startGame(table, onTestFinished, {
+      files: { [`${at}.uasset`]: uasset, [`${at}.uexp`]: exp, "Gameface/Content/Common/Fonts/Test.ufont": Buffer.from("OTTO") },
+    });
+    await until(() => expect(g.newest("files")).toMatchObject({ art: "ready" }));
+    return readArt(new Uint8Array(g.own("art.bin")!).buffer).get("roads");
+  };
+  expect(readRoads((await run(uexp))!.data)).toEqual({
+    places: [place(1, 2), place(-30.5, 40), place(60, 7, { water: true, off: true }), place(5, 6)],
+    ways: [
+      { from: 0, to: 1, there: 2, back: 1 },
+      { from: 1, to: 2, there: 0, back: 1 },
+      { from: 2, to: 3, there: 0, back: 3 },
+    ],
+  });
+  expect(await run(uexp.subarray(0, 900))).toBeUndefined();
 });
 
 test.concurrent("a helper that starts again leaves the unpacking out and still reads the game", async ({ expect, onTestFinished }) => {

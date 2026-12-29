@@ -20,6 +20,7 @@ static const Collect COLLECT[] = {
 #define WON UI "Textures/Achievements/"
 static const Art ART_LIST[] = {
     { "Gameface/Content/Common/Fonts/BankGothicMdBT.ufont", 0, 0 },
+    { "Gameface/Content/GTA3/Radar/Pathfinding/NODES", 0, ART_ROADS },
     { ICON "asuka_BC", 64, 0 }, { ICON "bomb_BC", 64, 0 }, { ICON "cat_BC", 64, 0 }, { ICON "centre_BC", 64, 0 }, { ICON "copcar_BC", 64, 0 },
     { ICON "don_BC", 64, 0 }, { ICON "eight_BC", 64, 0 }, { ICON "el_BC", 64, 0 }, { ICON "ice_BC", 64, 0 }, { ICON "joey_BC", 64, 0 },
     { ICON "kenji_BC", 64, 0 }, { ICON "liz_BC", 64, 0 }, { ICON "luigi_BC", 64, 0 }, { ICON "north_BC", 64, 0 }, { ICON "ray_BC", 64, 0 },
@@ -70,5 +71,5 @@ const Game GAME = {
     .pak = "Gameface/Content/Paks/pakchunk0-WindowsNoEditor.pak",
     .oodle = "Engine/Binaries/ThirdParty/Oodle/Win64/oo2core_8_win64.dll",
     .radar = "Gameface/Content/GTA3/Radar/", .radar_blueprint = "BP_Radar_GTA3",
-    .art = ART_LIST, .nart = sizeof ART_LIST / sizeof *ART_LIST,
+    .art = ART_LIST, .nart = sizeof ART_LIST / sizeof *ART_LIST, .art_more = 1,
 };

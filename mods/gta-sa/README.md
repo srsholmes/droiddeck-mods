@@ -8,14 +8,14 @@ Bottom-screen companion for the Steam version (1547000).
 
 ## Screenshots
 
-<img src="docs/screenshots/both-screens.jpg" alt="Grand Theft Auto: San Andreas - The Definitive Edition on both screens: Grove Street above, the map below" width="480">
+<img src="docs/screenshots/both-screens.jpg" alt="Grand Theft Auto: San Andreas - The Definitive Edition on both screens: cycling through Los Santos above, the map with the way by road to a waypoint below" width="480">
 
 <img src="docs/screenshots/status.jpg" alt="Money, health, armour and weapon" width="400">
 <img src="docs/screenshots/hunt.jpg" alt="Tags, snapshots, horseshoes and oysters left" width="400">
 
 ## What it shows
 
-- **Map:** the whole of San Andreas with you on it, the game's own markers, and one place to go with its distance: your waypoint, or the mission's marker. Mission contacts are hidden during a mission, as in the game.
+- **Map:** the whole of San Andreas with you on it, the game's own markers, and the way by road to one place, with its distance: your waypoint, or the mission's marker. The roads are those of the game's own radar. In the air, at sea or far from any road the line is straight. Mission contacts are hidden during a mission, as in the game.
 - **Status:** money, health, armour, wanted level, time, and every weapon with its bullets.
 - **Hunt:** how many tags, snapshots, horseshoes and oysters are left. Their places stay hidden until you turn on "Show me where".
 - **Setup:** how far the start got, what works, what the reading costs, and **Hints**, a switch that is off at the start: with the police after you, the map then points to the nearest Pay 'n' Spray.

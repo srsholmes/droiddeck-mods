@@ -1,5 +1,5 @@
 import { distance, dollars, metres, target, type Blip, type Group, type Player, type Road, type Status } from "@mods/gta-de";
-import { MapView, Stars, useAssets } from "@mods/gta-de/react";
+import { MapView, Stars, useAssets, useRoute } from "@mods/gta-de/react";
 import { useMemo, useState } from "react";
 import { picture, SPRAY } from "../data/blips.ts";
 import { ammo } from "../data/weapons.ts";
@@ -33,7 +33,9 @@ export function MapScreen({ me, status, blips, finds, road, hints }: Props) {
   const districts = useMemo(() => readDistricts(list), [list]);
   const shown = status?.mission ? blips.filter((b) => b.kind !== CONTACT) : blips;
   const goal = target(shown, me, status?.wanted, SPRAY, hints);
-  const away = goal ? distance(me, goal) : 0;
+  const route = useRoute(me, goal);
+  const near = !!goal && distance(me, goal) < 20;
+  const away = goal ? (route?.metres ?? distance(me, goal)) : 0;
   const place = me.inside ? "Inside" : districtAt(districts, look ?? me);
   const alarm = road.live ? warning(me, status, hints) : undefined;
   const now = road.live ? status : undefined; // old numbers must not look live
@@ -49,6 +51,7 @@ export function MapScreen({ me, status, blips, finds, road, hints }: Props) {
           blips={shown.filter((b) => !b.waypoint || b !== goal?.blip).map((b) => ({ x: b.x, y: b.y, icon: picture(b.icon), colour: PINK }))}
           finds={finds.map(([x, y]) => ({ x, y, colour: "#ffd257", small: true }))}
           target={goal && { x: goal.x, y: goal.y, colour: goal.why === "spray" ? "#7cc8ff" : PINK }}
+          route={route?.points}
           labels={namesThatFit(
             districts.filter((d) => d.name !== place),
             ZOOMS[zoom]!,
@@ -86,8 +89,8 @@ export function MapScreen({ me, status, blips, finds, road, hints }: Props) {
         <div className="min-w-0">
           {goal && road.live && (
             <p className="leading-none">
-              <span className="edged text-[50px] leading-none">{away < 20 ? "You are there" : metres(away)}</span>
-              {away >= 20 && <span className="edged ml-2 whitespace-nowrap text-[19px] portrait:ml-0 portrait:block portrait:pt-1">{GOAL[goal.why]}</span>}
+              <span className="edged text-[50px] leading-none">{near ? "You are there" : metres(Math.max(20, away))}</span>
+              {!near && <span className="edged ml-2 whitespace-nowrap text-[19px] portrait:ml-0 portrait:block portrait:pt-1">{GOAL[goal.why]}</span>}
             </p>
           )}
           {place && <p className="script mt-1 whitespace-nowrap text-[46px] leading-[1.15]">{place}</p>}

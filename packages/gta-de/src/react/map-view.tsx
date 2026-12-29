@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { glide, type Pose, type Spot } from "../logic/geo.ts";
+import { drawn as parts } from "../logic/route.ts";
 import { edgeOf, levelFor, tileBox, tilesIn, toScreen, toWorld, type Tile, type View } from "../logic/tiles.ts";
 import { useAssets } from "./assets.tsx";
 import { paintTile, type MapStyle } from "./map-paint.ts";
@@ -28,6 +29,8 @@ export interface MapViewProps {
   blips: readonly Marker[];
   finds: readonly Marker[];
   target?: Spot & { colour: string };
+  /** The way there by road, from beside you to beside the target. Without it the line is straight. */
+  route?: readonly Spot[];
   labels: readonly MapLabel[];
   sketch: Sketch;
   /** CSS pixels to a metre. */
@@ -230,21 +233,24 @@ function overlay(g: CanvasRenderingContext2D, view: View, p: MapViewProps & { as
 
   const mine = pose && toScreen(view, pose);
   if (p.target && mine) {
-    const t = toScreen(view, p.target);
-    g.lineCap = "round";
-    g.setLineDash([2 * dpr, 11 * dpr]);
-    for (const [colour, width] of [
-      [ink, 9],
-      [p.target.colour, 5],
-    ] as const) {
+    const colour = p.target.colour;
+    const line = (points: readonly Spot[], dash: number[], outer: number, inner: number) => {
       g.beginPath();
-      g.moveTo(mine.x, mine.y);
-      g.lineTo(t.x, t.y);
-      g.strokeStyle = colour;
-      g.lineWidth = width * dpr;
-      g.stroke();
-    }
-    g.setLineDash([]);
+      points.forEach((s, i) => (i ? g.lineTo(s.x, s.y) : g.moveTo(s.x, s.y)));
+      g.setLineDash(dash);
+      ((g.strokeStyle = ink), (g.lineWidth = outer * dpr), g.stroke());
+      ((g.strokeStyle = colour), (g.lineWidth = inner * dpr), g.stroke());
+      g.setLineDash([]);
+    };
+    const t = toScreen(view, p.target);
+    const dots = [2 * dpr, 11 * dpr];
+    g.lineCap = g.lineJoin = "round";
+    if (p.route?.length) {
+      const { road, off } = parts(p.me ?? pose, p.route, p.target, pose);
+      const seen = (points: Spot[]) => points.map((s) => toScreen(view, s));
+      for (const bit of off) line(seen(bit), dots, 9, 5);
+      line(seen(road), [], 12, 7);
+    } else line([mine, t], dots, 9, 5);
   }
   for (const m of [...p.finds, ...p.blips]) {
     const s = toScreen(view, m);

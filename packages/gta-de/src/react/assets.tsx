@@ -1,11 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { pixels, readArt, readMap, type MapFile, type Picture as Raw } from "../files.ts";
+import { pixels, readArt, readMap, readRoads, type MapFile, type Picture as Raw } from "../files.ts";
+import { network, type Network } from "../logic/route.ts";
 import { retry } from "../logic/retry.ts";
 import type { Files } from "../protocol.ts";
 
 /** What the helper made from the player's own files. Everything is undefined until it is there, and may stay so. */
 export interface Assets {
   map?: MapFile;
+  /** The roads, for finding the way. Not every game lists them. */
+  roads?: Network;
   /** A picture, unpacked the first time it is asked for. */
   picture(name: string): HTMLCanvasElement | undefined;
   /** A text file, such as the list of districts. */
@@ -46,10 +49,20 @@ export function AssetsProvider({
         ); // the bundled font stays
     }
   });
+  const roads = useMemo(() => {
+    const raw = art?.get("roads");
+    try {
+      return raw && network(readRoads(raw.data));
+    } catch (e) {
+      console.warn(`[companion] roads: ${e}`); // the straight line stays
+      return undefined;
+    }
+  }, [art]);
   const assets = useMemo<Assets>(() => {
     const made = new Map<string, HTMLCanvasElement>();
     return {
       map,
+      roads,
       text(name) {
         const raw = art?.get(name);
         return raw?.kind === "raw" ? new TextDecoder().decode(raw.data) : undefined;
@@ -68,7 +81,7 @@ export function AssetsProvider({
         return canvas;
       },
     };
-  }, [map, art]);
+  }, [map, art, roads]);
   return <Context value={assets}>{children}</Context>;
 }
 

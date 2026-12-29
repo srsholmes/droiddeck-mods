@@ -21,10 +21,19 @@ export interface MapFile {
   pieces: Piece[];
 }
 
-function reader(bytes: ArrayBuffer, magic: string, what: string) {
+/** The road network the game's own radar uses. */
+export interface Roads {
+  /** Metres. */
+  places: { x: number; y: number; z: number; water: boolean; /** Closed for traffic: alleys, drives, car parks. */ off: boolean }[];
+  /** Every way between two places once, with its lanes there and back. */
+  ways: { from: number; to: number; there: number; back: number }[];
+}
+
+function reader(bytes: ArrayBuffer, magic: string, what: string, newest = 1) {
   const view = new DataView(bytes);
   if (bytes.byteLength < 24 || text(bytes, 0, 8) !== magic) throw new Error(`${what} is not ready`);
-  if (view.getUint32(8, true) !== 1) throw new Error(`${what} is from another version of the helper`);
+  const format = view.getUint32(8, true);
+  if (format < 1 || format > newest) throw new Error(`${what} is from another version of the helper`);
   return { view, at: 20 };
 }
 function text(bytes: ArrayBuffer, at: number, n: number): string {
@@ -103,7 +112,7 @@ export interface Picture {
 
 /** Everything in art.bin by its name, such as "T_radar_police_BC" or "BankGothicMdBT.ufont". Nothing is decoded yet. */
 export function readArt(bytes: ArrayBuffer): Map<string, Picture> {
-  const r = reader(bytes, "GTADEART", "art.bin");
+  const r = reader(bytes, "GTADEART", "art.bin", 2);
   const found = new Map<string, Picture>();
   let n = r.view.getUint32(r.at, true);
   for (r.at += 4; n--;) {
@@ -116,6 +125,31 @@ export function readArt(bytes: ArrayBuffer): Map<string, Picture> {
     r.at += size;
   }
   return found;
+}
+
+/** The entry "roads" of art.bin. */
+export function readRoads(data: Uint8Array): Roads {
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const n = view.getUint32(0, true);
+  const m = view.getUint32(4, true);
+  if (data.byteLength !== 8 + 8 * n + 6 * m) throw new Error("the roads are cut short");
+  const places = Array.from({ length: n }, (_, i) => {
+    const at = 8 + 8 * i;
+    const flags = view.getUint16(at + 6, true);
+    return {
+      x: view.getInt16(at, true) / 10,
+      y: view.getInt16(at + 2, true) / 10,
+      z: view.getInt16(at + 4, true) / 10,
+      water: (flags & 1) > 0,
+      off: (flags & 2) > 0,
+    };
+  });
+  const ways = Array.from({ length: m }, (_, i) => {
+    const at = 8 + 8 * n + 6 * i;
+    return { from: view.getUint16(at, true), to: view.getUint16(at + 2, true), there: data[at + 4]!, back: data[at + 5]! };
+  });
+  if (ways.some((w) => w.from >= n || w.to >= n)) throw new Error("the roads lead nowhere");
+  return { places, ways };
 }
 
 /** Points of a picture, red green blue alpha. */

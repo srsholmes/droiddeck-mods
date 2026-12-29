@@ -69,6 +69,7 @@ typedef struct {
 
 /* ---- pictures and fonts taken from the player's own pak for the page */
 typedef struct { const char *path; int max_width; int ink; } Art; /* without ending; ink 1: grey picture, stored small */
+enum { ART_ROADS = 2 };                        /* as ink: no picture but the road network of the game's radar, in files path0, path1 ..., stored as "roads" */
 
 typedef struct {
     const char *id, *title, *exe;              /* "gta-sa", for the log, "SanAndreas.exe" */
@@ -86,6 +87,7 @@ typedef struct {
     const char *radar;                         /* folder of the flat map's pieces, with the slash */
     const char *radar_blueprint;               /* in it: says where the pieces lie in the world */
     const Art *art; int nart;
+    int art_more;                              /* raise it by one when something is added to the list, for players who have an art.bin already; readArt in files.ts has the most it takes */
 } Game;
 extern const Game GAME;
 

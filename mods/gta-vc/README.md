@@ -8,7 +8,7 @@ Bottom-screen companion for the Steam version (1546990).
 
 ## Screenshots
 
-<img src="docs/screenshots/both-screens.jpg" alt="Grand Theft Auto: Vice City - The Definitive Edition on both screens: driving above, the map with the way to the next place below" width="480">
+<img src="docs/screenshots/both-screens.jpg" alt="Grand Theft Auto: Vice City - The Definitive Edition on both screens: riding through Ocean Beach above, the map with the way by road to a mark below" width="480">
 
 <img src="docs/screenshots/map.jpg" alt="The map of Vice City at Washington Beach" width="400">
 

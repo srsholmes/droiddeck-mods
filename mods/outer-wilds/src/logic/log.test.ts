@@ -1,4 +1,6 @@
 import { expect, test } from "vitest";
+import { parseLine } from "@mods/kit";
+import { protocol } from "../protocol.ts";
 import type { Entry, Log } from "../protocol.ts";
 import { cardsOn, connected, looseEnds, newest } from "./log.ts";
 
@@ -52,4 +54,11 @@ test("a planet's cards, small ones after the one they hang under, none lost", ()
     card("tiny", { body: "p", parent: "small" }),
   ];
   expect(cardsOn(all, "p").map((e) => e.id)).toEqual(["big", "small", "tiny", "lost"]);
+});
+
+test("the game's marks for colour do not reach the page", () => {
+  const facts = ["A <color=orange>strange</color> signal, x < 5 > y."];
+  const sent = { t: "log", v: protocol.version, session: "a", seq: 1, entries: [], bodies: [], moreText: "<color=orange>There's more.</color>" };
+  const read = parseLine(protocol, JSON.stringify({ ...sent, links: [{ from: "a", to: "b", facts }] }));
+  expect(read.ok && read.data).toMatchObject({ moreText: "There's more.", links: [{ facts: ["A strange signal, x < 5 > y."] }] });
 });

@@ -107,38 +107,56 @@ export function wanderers(seen: Map<string, [number, number]>, sky: Sky): Set<st
   return new Set([...seen].filter(([, [low, high]]) => high - low > 0.04 * high + 300).map(([id]) => id));
 }
 
+/** x: where the name starts; y: its middle. */
 export interface Label extends Point {
   id: string;
-  align: "left" | "right" | "center";
 }
 
-/** A name beside each planet, on the side with the most room: away from other planets and inside the panel. */
+const HIGH = 18;
+/** Where a name can go, best first: below, beside, above, then the corners. In half widths and heights away from the planet. */
+const SPOTS = [
+  [0, 1],
+  [1, 0],
+  [-1, 0],
+  [0, -1],
+  [0.6, 1],
+  [-0.6, 1],
+  [0.6, -1],
+  [-0.6, -1],
+  [0, 1.9],
+  [0, -1.9],
+] as const;
+
+interface Box extends Point {
+  w: number;
+  h: number;
+}
+const shared = (a: Box, b: Box) =>
+  Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+
+/**
+ * A name beside each planet, clear of planets, marks and other names, and always inside the panel. When planets line up,
+ * names placed early can stand in the way of later ones, so every name gets a few more turns to find a better place.
+ */
 export function labels(globes: readonly Globe[], widths: Record<string, number>, size: Size, avoid: readonly Point[] = []): Label[] {
-  const taken = globes.map((g) => ({ x: g.x - g.r, y: g.y - g.r, w: g.r * 2, h: g.r * 2 }));
-  taken.push({ x: size.w / 2 - SUN, y: size.h / 2 - SUN, w: SUN * 2, h: SUN * 2 }, ...avoid.map((p) => ({ x: p.x - 10, y: p.y - 10, w: 20, h: 20 })));
-  const out: Label[] = [];
-  const HIGH = 18;
-  for (const g of globes) {
-    const w = widths[g.id] ?? 60;
-    const gap = g.r + 5;
-    const spots: { box: { x: number; y: number }; label: Label }[] = [
-      { box: { x: g.x - w / 2, y: g.y + gap - 2 }, label: { id: g.id, x: g.x, y: g.y + gap + HIGH / 2 - 2, align: "center" } },
-      { box: { x: g.x + gap, y: g.y - HIGH / 2 }, label: { id: g.id, x: g.x + gap, y: g.y, align: "left" } },
-      { box: { x: g.x - gap - w, y: g.y - HIGH / 2 }, label: { id: g.id, x: g.x - gap, y: g.y, align: "right" } },
-      { box: { x: g.x - w / 2, y: g.y - gap - HIGH + 2 }, label: { id: g.id, x: g.x, y: g.y - gap - HIGH / 2 + 2, align: "center" } },
-    ];
-    const cost = ({ box }: (typeof spots)[number]) => {
-      const out = Math.max(0, -box.x) + Math.max(0, box.x + w - size.w) + Math.max(0, -box.y) + Math.max(0, box.y + HIGH - size.h);
-      const over = taken.reduce(
-        (sum, t) =>
-          sum + Math.max(0, Math.min(box.x + w, t.x + t.w) - Math.max(box.x, t.x)) * Math.max(0, Math.min(box.y + HIGH, t.y + t.h) - Math.max(box.y, t.y)),
-        0,
-      );
-      return out * 100 + over;
-    };
-    const best = spots.reduce((a, b) => (cost(b) < cost(a) ? b : a));
-    taken.push({ ...best.box, w, h: HIGH });
-    out.push(best.label);
-  }
-  return out;
+  const things: Box[] = globes.map((g) => ({ x: g.x - g.r, y: g.y - g.r, w: g.r * 2, h: g.r * 2 }));
+  things.push({ x: size.w / 2 - SUN, y: size.h / 2 - SUN, w: SUN * 2, h: SUN * 2 }, ...avoid.map((p) => ({ x: p.x - 10, y: p.y - 10, w: 20, h: 20 })));
+  const boxes: (Box | undefined)[] = globes.map(() => undefined);
+  const inside = (at: number, long: number, room: number) => Math.max(2, Math.min(at, room - long - 2));
+  for (let turn = 0; turn < 4; turn++)
+    globes.forEach((g, i) => {
+      const w = widths[g.id] ?? 60;
+      let least = Infinity;
+      SPOTS.forEach(([dx, dy], n) => {
+        const middle = { x: g.x + dx * (dy ? w / 2 : w / 2 + g.r + 5), y: g.y + dy * (g.r + HIGH / 2 + 3) };
+        const box = { x: inside(middle.x - w / 2, w, size.w), y: inside(middle.y - HIGH / 2, HIGH, size.h), w, h: HIGH };
+        const cost =
+          things.reduce((sum, t) => sum + shared(box, t), 0) +
+          // two names on each other are worse than a name on a planet
+          boxes.reduce((sum, b, j) => sum + (b && j !== i ? shared(box, b) * 3 : 0), 0) +
+          n * 4;
+        if (cost < least) [least, boxes[i]] = [cost, box];
+      });
+    });
+  return globes.map((g, i) => ({ id: g.id, x: boxes[i]!.x, y: boxes[i]!.y + HIGH / 2 }));
 }

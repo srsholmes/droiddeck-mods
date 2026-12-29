@@ -78,7 +78,7 @@ export function SkyScreen({ sky: sent, log, onPlanet }: { sky: Sky; log: Log; on
     };
     g.font = FONT;
     const widths = Object.fromEntries(scene.globes.map((o) => [o.id, width(name(o.id))]));
-    for (const l of labels(scene.globes, widths, { w, h }, marks)) write(name(l.id), l.x, l.y, l.align, "#F3EBDD");
+    for (const l of labels(scene.globes, widths, { w, h }, marks)) write(name(l.id), l.x, l.y, "left", "#F3EBDD");
   };
 
   return (

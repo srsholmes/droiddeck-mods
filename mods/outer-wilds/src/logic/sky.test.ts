@@ -64,10 +64,21 @@ test("names stay inside the panel", () => {
   const { globes } = layout(sky, size);
   const widths = Object.fromEntries(globes.map((g) => [g.id, 110]));
   for (const l of labels(globes, widths, size)) {
-    const left = l.align === "left" ? l.x : l.align === "right" ? l.x - 110 : l.x - 55;
-    expect(left).toBeGreaterThanOrEqual(0);
-    expect(left + 110).toBeLessThanOrEqual(size.w);
+    expect(l.x).toBeGreaterThanOrEqual(0);
+    expect(l.x + 110).toBeLessThanOrEqual(size.w);
   }
+});
+
+test("names keep clear of each other when planets line up", () => {
+  // as seen on the device: four planets in a row at the left, two more below the sun
+  const at = (id: string, x: number, y: number, r = 23) => ({ id, x, y, r });
+  const row = [at("Dark Bramble", 60, 245), at("Brittle Hollow", 123, 259), at("Ash Twin", 142, 255), at("Ember Twin", 184, 239)];
+  const globes = [...row, at("The Attlerock", 265, 279, 11), at("Timber Hearth", 304, 288), at("Giant's Deep", 377, 93)];
+  const widths = Object.fromEntries(globes.map((g) => [g.id, g.id.length * 9]));
+  const boxes = labels(globes, widths, { w: 538, h: 354 }, [{ x: 318, y: 258 }]);
+  for (const a of boxes)
+    for (const b of boxes)
+      if (a.id < b.id) expect(Math.abs(a.y - b.y) >= 18 || a.x + widths[a.id]! <= b.x || b.x + widths[b.id]! <= a.x, `${a.id} and ${b.id}`).toBe(true);
 });
 
 test("a planet the log does not name is not drawn", () => {

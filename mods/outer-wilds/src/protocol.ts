@@ -4,6 +4,12 @@ import { defineProtocol, v, type TopicData } from "@mods/kit";
 const share = v.pipe(v.number(), v.minValue(0), v.maxValue(1));
 /** Game metres from the sun, seen from above. x grows to the right, y grows upwards. The outermost planet is near 20000. */
 const spot = v.object({ x: v.number(), y: v.number() });
+/** Text from the game, without its own marks for colour and size, such as <color=orange>. */
+const words = v.pipe(
+  v.string(),
+  v.transform((text) => text.replace(/<\/?(?:color|size|b|i|material|quad)\b[^>]*>/gi, "")),
+);
+
 /** heard: known from a rumour only. visited: the player was there. */
 const known = v.picklist(["heard", "visited"]);
 
@@ -41,7 +47,7 @@ export const protocol = defineProtocol({
         v.object({
           id: v.string(),
           /** In the player's language. Can change once the place is visited. */
-          name: v.string(),
+          name: words,
           state: known,
           /** Middle of the card on the rumour map. A card of size 1 is 110 wide and 145 high; y grows upwards. */
           x: v.number(),
@@ -61,17 +67,17 @@ export const protocol = defineProtocol({
           /** Grows with every discovery: the highest is the newest. Missing when the game does not say. */
           order: v.optional(v.number()),
           /** The notes, in the game's order. */
-          facts: v.array(v.string()),
+          facts: v.array(words),
           /** Its photo in art. Missing for a place only heard of. */
           pic: v.optional(v.string()),
         }),
       ),
       /** Arrows between cards; both ends are always in entries. facts: what the arrow says. */
-      links: v.array(v.object({ from: v.string(), to: v.string(), facts: v.array(v.string()) })),
+      links: v.array(v.object({ from: v.string(), to: v.string(), facts: v.array(words) })),
       /** Planets with at least one card, in the order of the game's planet page. */
-      bodies: v.array(v.object({ id: v.string(), name: v.string(), state: known, unread: v.boolean(), pic: v.optional(v.string()) })),
+      bodies: v.array(v.object({ id: v.string(), name: words, state: known, unread: v.boolean(), pic: v.optional(v.string()) })),
       /** The game's own sentence for "more to explore", in the player's language. */
-      moreText: v.optional(v.string()),
+      moreText: v.optional(words),
     }),
 
     /** Every 2 seconds, empty at the title screen. Planets the log knows, never the ones the game keeps off its planet page. */
@@ -103,7 +109,7 @@ export const protocol = defineProtocol({
       fuel: v.optional(share),
       oxygen: v.optional(share),
       /** Broken parts, named by the game. repaired: how far the repair is. */
-      damaged: v.array(v.object({ name: v.string(), kind: v.picklist(["hull", "part"]), repaired: v.optional(share) })),
+      damaged: v.array(v.object({ name: words, kind: v.picklist(["hull", "part"]), repaired: v.optional(share) })),
     }),
 
     /** seconds since the player woke up. Missing while time stands still. */

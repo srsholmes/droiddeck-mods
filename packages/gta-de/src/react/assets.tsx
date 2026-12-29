@@ -7,7 +7,7 @@ import type { Files } from "../protocol.ts";
 /** What the helper made from the player's own files. Everything is undefined until it is there, and may stay so. */
 export interface Assets {
   map?: MapFile;
-  /** The roads, for finding the way. Not every game's table lists them. */
+  /** The roads, for finding the way. Not every game lists them. */
   roads?: Network;
   /** A picture, unpacked the first time it is asked for. */
   picture(name: string): HTMLCanvasElement | undefined;

@@ -1,0 +1,5 @@
+{"t":"hello","v":1,"session":"start-2-title-screen","seq":1,"exporter":"0.1.0","game":"1096284","stamp":"715acb83c1ba"}
+{"t":"status","v":1,"session":"start-2-title-screen","seq":2,"stage":"menu","off":[],"slowMs":1,"slowWhat":"icons"}
+{"t":"place","v":1,"session":"start-2-title-screen","seq":3,"doing":"title"}
+{"tap":"Setup"}
+{"tap":"Map"}

@@ -228,6 +228,19 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/ori-bf": {
+      "name": "@mods/ori-bf",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/ori-wotw": {
       "name": "@mods/ori-wotw",
       "dependencies": {
@@ -426,6 +439,8 @@
     "@mods/kit": ["@mods/kit@workspace:packages/kit"],
 
     "@mods/my-game": ["@mods/my-game@workspace:template"],
+
+    "@mods/ori-bf": ["@mods/ori-bf@workspace:mods/ori-bf"],
 
     "@mods/ori-wotw": ["@mods/ori-wotw@workspace:mods/ori-wotw"],
 

@@ -25,11 +25,11 @@
       return r.arrayBuffer();
     },
   };
-  /** Presses a button by its text, once the messages before it are on screen. */
+  /** Presses a button by its text or its aria-label, once the messages before it are on screen. */
   const tap = async (text) => {
     for (let frame = 0; frame < 60; frame++) {
       await new Promise((r) => requestAnimationFrame(r));
-      const button = [...document.querySelectorAll("button")].find((b) => b.innerText.trim() === text);
+      const button = [...document.querySelectorAll("button")].find((b) => b.innerText.trim() === text || b.getAttribute("aria-label") === text);
       if (button) return void button.click();
     }
     console.error(`fixture: no button "${text}"`);

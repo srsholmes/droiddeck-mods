@@ -1,0 +1,12 @@
+5cdeef606fa63def964fcaf58ce4f91e576286536aff56ecf6744cad5712683d  game-link/csharp35/CompanionLink35.cs
+9ec24ccc0dbaac927845036bc654ebe7d626d7f4dcc234030f382f9818c04dbf  game-link/csharp/ModLog.cs
+d715be0bfe58b10e06849e9b3b9ca9fa390f084d4462858350429f1315fa6616  game-link/csharp/Part.cs
+6c559b1cb787b29afaea84c4cfe48bd5c77fa4833065881262fa7f3a1ae64881  mods/ori-bf/game-src/core/PictureFile.cs
+bb5e0e1a8773e45b4670e36bfd72ced5effe4d35cd9ea5d4510650d846495911  mods/ori-bf/game-src/core/PictureNames.cs
+3576ffbb6a0fb8793e7c22fc7596497298bd1d784434aef4a8b400bf5d513e54  mods/ori-bf/game-src/core/PictureThread.cs
+c2737d4c3e2c5469b58f6d9c6352d4f7da6a97ae30d005c2ea09bb0111d8fa2c  mods/ori-bf/game-src/core/UnityFile.cs
+ee3c5bc382d509a74cca334a3c44e32265c7d82d64ffd2d7778ed9a7562d3ca2  mods/ori-bf/game-src/plugin/GameReader.cs
+48a8df6cb1cff6bc070fd041bc96e794ef5cbb2ddec40555e2be94d5192f7bbd  mods/ori-bf/game-src/plugin/Plugin.cs
+942532df69de54cd07266a2522bfbc54f384b88370a4cc170fa5bd75c852c60a  mods/ori-bf/game-src/plugin/ValueTuple.cs
+bf312b4ed34cb9b398cc95fd100500a87b726a871180d414a9bae1776deb66ae  mods/ori-bf/game-src/plugin/Watcher.cs
+5f401169ce7d372f6b76f68381439a70f89c4696eea3c4f06feaaf977592d73b  mods/ori-bf/game-src/../game/BepInEx/plugins/DroidDeckOri/DroidDeckOri.dll

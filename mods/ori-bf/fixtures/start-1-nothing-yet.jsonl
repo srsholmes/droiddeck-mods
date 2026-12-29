@@ -1,0 +1,2 @@
+{"t":"hello","v":1,"session":"start-1-nothing-yet","seq":1,"exporter":"0.1.0","game":"1096284","stamp":"715acb83c1ba"}
+{"t":"status","v":1,"session":"start-1-nothing-yet","seq":2,"stage":"starting","off":[],"slowMs":1,"slowWhat":"icons"}

@@ -133,13 +133,98 @@ Same("the second step gave up", Part.Both(looks, works), "off");
 // Furniture that opens the player's own stores.
 Same("stores", string.Join(" ", new[] { 29, 97, 463, 491, 21, 0 }.Select(Rules.Bank)), "1 2 3 4 0 0");
 
+// Hiding a part of the game's screen. The place is the number behind the game's Map Style key: 0 off, 1 small, 2 large.
+{
+    int style = 1, seen = 0, writes = 0;
+    var allowed = true;
+    Exception? broken = null;
+    var told = new List<string>();
+    Cover<int> New(bool yields) => new("hiding", () => allowed, () => 0, () => { seen++; return broken != null ? throw broken : style; }, to => { writes++; style = to; }, yields, told.Add);
+    string Now(Cover<int> c) => $"{style} {(c.Hidden ? "hidden" : "shown")} {c.State}";
+
+    var cover = New(true);
+    for (var i = 0; i < 5; i++) cover.Look(false, i);
+    cover.Show();
+    Same("nobody asked: not even looked at", $"{seen} {writes} {Now(cover)}", "0 0 1 shown waiting");
+    cover.Look(true, 0); cover.Look(true, 1);
+    Same("hidden, written once", $"{writes} {Now(cover)}", "1 0 hidden ok");
+    cover.Look(false, 2); cover.Look(false, 3);
+    Same("and back", $"{writes} {Now(cover)}", "2 1 shown ok");
+    style = 2;
+    cover.Look(true, 4); cover.Show(); cover.Show();
+    Same("what the player had comes back, not the usual", Now(cover), "2 shown ok");
+    style = 0;
+    cover.Look(true, 5);
+    Same("the player had it off", Now(cover), "0 hidden ok");
+    cover.Look(false, 6);
+    Same("then it stays off", Now(cover), "0 shown ok");
+
+    style = 1;
+    cover.Look(true, 7);
+    style = 1; // the player's own key
+    cover.Look(true, 8); cover.Look(true, 9);
+    Same("called back by the player's key: it stays", Now(cover), "1 shown ok");
+    style = 2;
+    cover.Look(true, 10);
+    Same("and so does the next style", Now(cover), "2 shown ok");
+    style = 0;
+    cover.Look(true, 11);
+    Same("switched off by the player", Now(cover), "0 hidden ok");
+    cover.Look(false, 12);
+    Same("is not ours to bring back", Now(cover), "0 shown ok");
+    style = 1;
+    cover.Look(true, 13);
+    Same("the next time it is asked for", Now(cover), "0 hidden ok");
+    cover.Show();
+
+    var life = New(false);
+    life.Look(true, 0);
+    style = 5; // the game made its styles anew
+    life.Look(true, 1);
+    Same("covered again", Now(life), "0 hidden ok");
+    allowed = false;
+    life.Look(true, 2);
+    Same("options open: the newest one is back", Now(life), "5 shown ok");
+    allowed = true;
+    life.Look(true, 3);
+    Same("options closed", Now(life), "0 hidden ok");
+
+    broken = new MissingFieldException("gone");
+    life.Look(true, 4);
+    broken = null;
+    Check("a failure ends the hiding", !life.Hidden);
+    seen = 0;
+    life.Look(true, 5);
+    Same("not again at once", seen, 0);
+    style = 5;
+    life.Look(true, 1000);
+    Same("but soon", Now(life), "0 hidden ok");
+    life.Show();
+    allowed = true;
+    Cover<int> fails = new("hiding", () => throw new MissingFieldException("gone"), () => 0, () => style, to => style = to, false, told.Add);
+    for (var at = 0; at < 5000; at += 1000) fails.Look(true, at);
+    Same("three failures turn it off, with the part on the screen", Now(fails), "5 shown off");
+    var count = told.Count;
+    fails.Look(true, 9000);
+    Check("for good, and the log says why once", told.Count == count && told.Last().StartsWith("hiding is off: MissingFieldException"));
+
+    var late = 0;
+    Cover<int> later = new("hiding", () => late < 1 ? true : throw new Exception("no"), () => 0, () => style, to => style = to, false, told.Add);
+    later.Look(true, 0);
+    Same("works at first", Now(later), "0 hidden ok");
+    late = 1;
+    later.Look(true, 1);
+    Same("a failure later brings the part back at once", Now(later), "5 shown ok");
+}
+
 // Real messages through the shared link: they become a fixture, so the page's own check reads them against src/protocol.ts.
 var listener = new TcpListener(IPAddress.Loopback, 0);
 listener.Start();
 var link = new CompanionLink(((IPEndPoint)listener.LocalEndpoint).Port, 1, "hello", "status", "me", "world", "map", "bag", "craft", "town", "bosses");
 var status = new Status { stage = "playing", slowestMs = 1, slowestMapMs = 30 };
-foreach (var name in new[] { "me", "world", "map", "bag", "craft", "town", "bosses" }) status.parts[name] = "ok";
-link.Publish("hello", new Hello { mod = "0.1.3", game = "1.4.6.2" });
+foreach (var name in new[] { "me", "world", "map", "bag", "craft", "town", "bosses", "hiding" }) status.parts[name] = "ok";
+status.hidden = new[] { "map" };
+link.Publish("hello", new Hello { mod = "0.1.4", game = "1.4.6.2" });
 link.Publish("status", status);
 link.Publish("me", new Me { life = 80, lifeMax = 100, mana = 20, manaMax = 20, defense = 4, x = 2101.5, y = 301, buffs = { new Buff { id = 87, name = "Cozy Fire", bad = Rules.Harmful(87, true) }, new Buff { id = 20, name = "Poisoned", seconds = 7, bad = Rules.Harmful(20, true) } } });
 link.Publish("world", new World { name = "Test world", w = 4200, h = 1200, surface = 320, rock = 460, day = true, minutes = 500, watch = 1, home = new Place { x = 2100, y = 300 } });

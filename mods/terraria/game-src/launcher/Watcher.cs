@@ -9,7 +9,7 @@ namespace TerrariaCompanion;
 
 /// <summary>
 /// The game's thread copies numbers out (Tick); a worker thread turns them into messages, works out what can be crafted and
-/// draws the map pieces.
+/// draws the map pieces. The one thing it changes is what the player chose on the page: see Screen.cs.
 /// </summary>
 static class Watcher
 {
@@ -20,6 +20,8 @@ static class Watcher
     static ModLog log = null!;
     static CompanionLink link = null!;
     static MapWriter map = null!;
+    static Cover<int> mapCover = null!;
+    static Cover<object> healthCover = null!;
     static readonly Dictionary<string, Part> parts = new();
     static readonly Part recipes = new("craft", Failed); // the worker's half of "craft"; the game's thread has the other
     static readonly Stopwatch clock = Stopwatch.StartNew();
@@ -29,6 +31,8 @@ static class Watcher
     static Reach? reach;
     static volatile bool playing, multiplayer, stopped;
     static volatile string lastError = "";
+    static readonly string[] Nothing = new string[0];
+    static volatile string[] hidden = Nothing;
     static long nextTick;
     static int turn, failures;
     static double slowest;
@@ -65,6 +69,8 @@ static class Watcher
         foreach (var name in Topics.Skip(2)) parts[name] = new Part(name, Failed);
         map = new MapWriter(Path.Combine(folder, "DroidDeckTerraria", "map"));
         link = new CompanionLink(Port, ProtocolVersion, log.Line, Topics);
+        link.AllowHiding(Screen.Map, Screen.Health);
+        (mapCover, healthCover) = (Screen.MapCover(Failed), Screen.HealthCover(Failed));
         link.Publish("hello", new Hello { mod = Program.Version, game = Reader.GameVersion(), files = Directory.Exists(Path.Combine(folder, "Content", "Images")) ? true : null });
         new Thread(Work) { IsBackground = true, Name = "Companion work", Priority = ThreadPriority.BelowNormal }.Start();
         Listen();
@@ -79,10 +85,36 @@ static class Watcher
         log.Line(text);
     }
 
-    /// <summary>On the game's thread, every frame. Copies only; twice a second at most.</summary>
+    /// <summary>On the game's thread, every frame.</summary>
     static void Tick()
     {
         var now = clock.ElapsedMilliseconds;
+        Look(now);
+        Hide(now);
+    }
+
+    /// <summary>Each part only while the page shows it itself: in a world, and as long as it can be read.</summary>
+    static void Hide(long now)
+    {
+        var asked = playing && !stopped ? link.Hidden : Nothing;
+        mapCover.Look(Asks(asked, Screen.Map, "map"), now);
+        healthCover.Look(Asks(asked, Screen.Health, "me"), now);
+        if (mapCover.Hidden == Array.IndexOf(hidden, Screen.Map) >= 0 && healthCover.Hidden == Array.IndexOf(hidden, Screen.Health) >= 0) return;
+        hidden = (mapCover.Hidden, healthCover.Hidden) switch
+        {
+            (true, true) => new[] { Screen.Map, Screen.Health },
+            (true, false) => new[] { Screen.Map },
+            (false, true) => new[] { Screen.Health },
+            _ => Nothing,
+        };
+        wake.Set();
+    }
+
+    static bool Asks(string[] asked, string part, string topic) => Array.IndexOf(asked, part) >= 0 && parts[topic].State == "ok";
+
+    /// <summary>Copies only; twice a second at most.</summary>
+    static void Look(long now)
+    {
         if (stopped || now < nextTick) return;
         nextTick = now + TickMs;
         try
@@ -209,6 +241,8 @@ static class Watcher
             slowestMapMs = map.SlowestMs > 0 ? Math.Ceiling(map.SlowestMs) : null, error = lastError.Length == 0 ? null : lastError,
         };
         foreach (var part in parts) status.parts[part.Key] = State(part.Value);
+        status.parts["hiding"] = mapCover.State == "off" || healthCover.State == "off" ? "off" : mapCover.State == "ok" || healthCover.State == "ok" ? "ok" : "waiting";
+        if (hidden is { Length: > 0 } now) status.hidden = now;
         link.Publish("status", status);
     }
 }

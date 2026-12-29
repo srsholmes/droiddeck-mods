@@ -11,7 +11,7 @@ namespace TerrariaCompanion;
 #nullable enable
 
 /// <summary>
-/// Reads the game, never writes. Every method stands alone: if a game update removes something one of them needs, only that one fails.
+/// This class reads the game and never writes. Every method stands alone: if a game update removes something one of them needs, only that one fails.
 /// Game methods called here were read first and change nothing.
 /// </summary>
 static class Reader

@@ -2,16 +2,17 @@ import type { Me, World } from "../protocol.ts";
 import { BIOMES } from "../data/words.ts";
 import { clockText } from "../logic/clock.ts";
 import { Pic } from "../art/pictures.tsx";
-import { useSettings } from "../settings.ts";
+import { places, useSettings } from "../settings.ts";
 
-/** Hearts and stars as in the game, the place, and the time of day. Always on screen. */
+/** Hearts and stars as in the game, the place, and the time of day. On every tab, and lower without life and mana. */
 export function Hud({ me, world }: { me: Me | undefined; world: World | undefined }) {
   const settings = useSettings();
   const clock = world && clockText(world, settings.hints && settings.clock);
-  const low = me && !me.dead && me.life <= me.lifeMax * 0.3;
+  const health = places.useOnPage("health");
+  const low = health && me && !me.dead && me.life <= me.lifeMax * 0.3;
   return (
-    <header className={`panel ${low ? "red" : ""} flex h-[54px] shrink-0 items-center gap-2 px-2.5`}>
-      {me && (
+    <header className={`panel ${low ? "red" : ""} flex ${health ? "h-[54px]" : "h-[46px]"} shrink-0 items-center gap-2 px-2.5`}>
+      {me && health && (
         <>
           <Units name="Heart" plain="#e0343c" value={me.life} max={me.lifeMax} worth={20} label="Life" beat={low === true} />
           <strong className="w-[4.4ch] text-center font-display text-[27px] leading-none">{me.life}</strong>
@@ -21,7 +22,8 @@ export function Hud({ me, world }: { me: Me | undefined; world: World | undefine
           </div>
         </>
       )}
-      <div className="min-w-0 flex-1 text-center">
+      {me && !health && <Row pic="Item_156" plain="#9fb2d8" text={me.defense} label="Defence" large />}
+      <div className={`min-w-0 flex-1 text-center ${health ? "" : "flex items-baseline justify-center gap-3"}`}>
         <p className="truncate font-display text-[19px] leading-tight">{me ? (BIOMES[me.biome] ?? "Somewhere new") : (world?.name ?? "")}</p>
         {clock && <p className="text-base leading-none text-accent">{clock}</p>}
         {!clock && world && <p className="text-[15px] leading-none text-accent">{world.day ? "Day" : "Night"}</p>}
@@ -31,9 +33,9 @@ export function Hud({ me, world }: { me: Me | undefined; world: World | undefine
   );
 }
 
-const Row = ({ pic, plain, text, label }: { pic: string; plain: string; text: number; label: string }) => (
-  <span role="img" aria-label={`${label} ${text}`} className="flex items-center gap-1">
-    <Pic name={pic} size={17}>
+const Row = ({ pic, plain, text, label, large = false }: { pic: string; plain: string; text: number; label: string; large?: boolean }) => (
+  <span role="img" aria-label={`${label} ${text}`} className={`flex items-center gap-1 ${large ? "min-w-[70px] text-[20px]" : ""}`}>
+    <Pic name={pic} size={large ? 24 : 17}>
       <i className="h-3 w-3 rotate-45 rounded-sm" style={{ background: plain }} />
     </Pic>
     {text}

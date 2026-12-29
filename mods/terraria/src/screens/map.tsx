@@ -2,6 +2,7 @@ import { useDrag, useSize } from "@mods/ui";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useGameFile, useTopic } from "../companion.ts";
 import { EVENTS } from "../data/words.ts";
+import { eventText } from "../logic/events.ts";
 import { useLive } from "../parts/live.ts";
 import { clampCenter, isNewMap, piecesInView, USUAL_ZOOM, wayTo, within, ZOOMS, type Point } from "../logic/map.ts";
 import { Pic, useFilesOpen } from "../art/pictures.tsx";
@@ -73,10 +74,7 @@ export function MapScreen({ me, world }: { me: Me | undefined; world: World | un
             .filter((e) => EVENTS[e] && !EVENTS[e].quiet)
             .map((e) => (
               <p key={e} className={`panel ${EVENTS[e]!.bad ? "red" : ""} px-3 py-1 font-display text-[18px]`}>
-                {EVENTS[e]!.name}
-                {world.invasionLeft !== undefined &&
-                  ["goblins", "frost-legion", "pirates", "martians"].includes(e) &&
-                  `: ${Math.round(world.invasionLeft)}% left`}
+                {eventText(e, world)}
               </p>
             ))}
         </div>

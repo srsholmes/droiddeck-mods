@@ -2,7 +2,7 @@
 
 Your explored map, always open on the bottom screen, with your bag, what you can craft here, and the bosses and people of your world. It also says what the next boss takes and what is better than yours to craft; a switch turns these hints off.
 
-**Status: 0.1.0 ran on the Thor on 28 December 2026**, with a new character on a large world, at 57 to 59.5 fps. 0.1.3 has new code for the link, names a boss you fought and lost to, no longer marks helpful effects as harmful and keeps the map around you moving while a world is first drawn; it has only been checked on a Mac and has not run on the Thor. The Hints switch has not run there either. Not tried yet: crafting with real materials, underground, bosses, multiplayer and long sessions.
+**Status: 0.1.0 ran on the Thor on 28 December 2026**, with a new character on a large world, at 57 to 59.5 fps. 0.1.3 has new code for the link, names a boss you fought and lost to, no longer marks helpful effects as harmful and keeps the map around you moving while a world is first drawn; it has only been checked on a Mac and has not run on the Thor. The Hints switch and Where to show it (0.1.4) have not run there either. Not tried yet: crafting with real materials, underground, bosses, multiplayer and long sessions.
 
 ## What it shows
 
@@ -12,7 +12,7 @@ Your explored map, always open on the bottom screen, with your bag, what you can
 | **Bag**   | hotbar and bag as in the game, what runs low, coins, ammo. Tap a thing for its name                                                              |
 | Craft     | from Bag: everything you can make at this very place, by kind                                                                                    |
 | **Next**  | the next boss and which are done, who lives here and who needs a room. With hints off this is **World**: the bosses you have met, and the people |
-| **Setup** | the wrench: the hints switch, and how far the link got                                                                                           |
+| **Setup** | the wrench: the hints switch, what shows where, and how far the link got                                                                         |
 
 **Hints** are on. Turn them off in Setup to see only what the game has shown you; the choice is kept. They add:
 
@@ -20,7 +20,13 @@ Your explored map, always open on the bottom screen, with your bag, what you can
 - in Craft, what is better than yours comes first, with the difference
 - two finer switches, both off at first: **Show what is ahead** names bosses and people you have not met; **Always show the time** needs no watch
 
-It only reads. Nothing in your world, bag or save changes, and it presses nothing for you.
+**Where to show it**, in Setup: the map, and life with mana, can each be on both screens, only on top or only here. Both start on both. Without the map here, its tab becomes **Now**: your effects, events and the way home.
+
+It changes nothing in your world, bag, save or the game's settings, and it presses nothing for you. If you choose it in Setup, it hides those parts of the game's own display while the companion is connected. They come back by themselves within 15 seconds when the page is gone.
+
+- The game's Map Style key still works: a map you call back with it stays, until you choose Both and then Bottom again.
+- While the game's own options are open, life and mana show, so you can pick another style for them.
+- Breath, effects and the hotbar always stay on top.
 
 - A boss you fought and lost to is known until you close the game.
 - **On a server**: only your own life, bag, crafting and explored map. No bosses, no townsfolk, no chests.

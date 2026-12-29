@@ -28,6 +28,11 @@ cp "$OUT" "$T/Newtonsoft.Json.dll" "$T/stand-in/"
 net472 -target:exe -nowarn:CS8632 "-r:$T/Newtonsoft.Json.dll" "-out:$T/stand-in/tests.exe" tests/Program.cs core/*.cs ../../../game-link/csharp/*.cs
 "$MONO" "$T/stand-in/tests.exe" "$PWD/../fixtures/map-at-home.jsonl"
 
+# Life and mana with the game's own classes: hidden, saved meanwhile, and back.
+net472 -target:exe -platform:x86 -nullable:enable "-r:$G/Terraria.exe" "-r:$T/ReLogic.dll" "-out:$T/bars.exe" tests/bars/Program.cs core/Usings.cs core/Cover.cs launcher/Bars.cs ../../../game-link/csharp/*.cs "-r:$T/Newtonsoft.Json.dll"
+cp "$G/Terraria.exe" "$T/"
+"$MONO" "$T/bars.exe" "$T/settings.json"
+
 # The launcher itself, with a stand-in for the game.
 net472 -target:library "-out:$T/stand-in/ReLogic.dll" stand-in/ReLogic.cs
 net472 -target:exe -platform:x86 "-out:$T/stand-in/Terraria.exe" stand-in/Terraria.cs

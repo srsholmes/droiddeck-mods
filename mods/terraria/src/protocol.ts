@@ -31,12 +31,14 @@ export const protocol = defineProtocol({
       stage: v.picklist(["title", "playing", "stopped"]),
       /** On a server: only what the player's own screen could show is sent. */
       multiplayer: v.boolean(),
-      /** One entry per topic below. off: it failed three times, or this game version lacks something it needs. */
+      /** One entry per topic below, and "hiding", which waits until there was something to hide. off: it failed three times, or this game version lacks something it needs. */
       parts: v.record(v.string(), part),
       /** Slowest read so far on the game's own thread, ms. */
       slowestMs: v.number(),
       /** Slowest map piece so far, on a background thread, ms. */
       slowestMapMs: v.optional(v.number()),
+      /** Parts of the game's own screen that it does not draw now, as asked with "hide". Missing: it draws everything. */
+      hidden: v.optional(v.array(v.string())),
       /** The last thing that went wrong. */
       error: v.optional(v.string()),
     }),
@@ -176,6 +178,13 @@ export const protocol = defineProtocol({
       /** The world has crimson instead of corruption. */
       crimson: v.boolean(),
     }),
+  },
+  commands: {
+    /**
+     * What the game should not draw on its own screen; "health" is life and mana, "map" the small map or the one over the whole screen.
+     * The whole choice every time, an empty list shows everything. The game forgets it after 15 seconds of silence and when the link drops.
+     */
+    hide: v.object({ parts: v.array(v.picklist(["map", "health"])) }),
   },
 });
 

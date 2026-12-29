@@ -1,8 +1,8 @@
 import { useOtherVersion } from "@mods/kit/react";
 import { SilenceNote } from "@mods/ui";
 import { useState } from "react";
-import { PicturesProvider } from "./art/pictures.tsx";
-import { useLink, useTopic } from "./companion.ts";
+import { PicturesProvider, useFilesOpen } from "./art/pictures.tsx";
+import { useLink, useTellGame, useTopic } from "./companion.ts";
 import { Quiet } from "./parts/frame.tsx";
 import { Hud } from "./parts/hud.tsx";
 import { useLive } from "./parts/live.ts";
@@ -12,10 +12,11 @@ import { BagScreen } from "./screens/bag.tsx";
 import { CraftScreen } from "./screens/craft.tsx";
 import { MapScreen } from "./screens/map.tsx";
 import { NextScreen } from "./screens/next.tsx";
+import { NowScreen } from "./screens/now.tsx";
 import { SetupScreen } from "./screens/setup.tsx";
 import { WaitingScreen } from "./screens/waiting.tsx";
 import { WorldScreen } from "./screens/world.tsx";
-import { useSettings } from "./settings.ts";
+import { places, useSettings } from "./settings.ts";
 
 type Screen = "map" | "bag" | "craft" | "next" | "setup";
 
@@ -36,6 +37,10 @@ function Stage() {
   const world = useLive("world");
   const { hints } = useSettings();
   const [screen, show] = useState<Screen>("map");
+  const map = places.useOnPage("map");
+  const files = useFilesOpen();
+  // Without the game's folder this page has no map, so the one on top is not taken away.
+  useTellGame("hide", { parts: places.useHiddenAbove().filter((part) => part !== "map" || files) });
 
   if (link === "waiting" || link === "port_busy" || otherVersion || !status)
     return (
@@ -74,7 +79,7 @@ function Stage() {
       <div className="flex h-full flex-col gap-2 p-2">
         <Hud me={me} world={world} />
         <main className={`relative min-h-0 flex-1 ${link === "stale" ? "opacity-60 saturate-50" : ""}`}>
-          {screen === "map" && <MapScreen me={me} world={world} />}
+          {screen === "map" && (map ? <MapScreen me={me} world={world} /> : <NowScreen me={me} world={world} />)}
           {screen === "bag" && <BagScreen onCraft={() => show("craft")} />}
           {screen === "craft" && <CraftScreen onBack={() => show("bag")} />}
           {screen === "next" && (hints ? <NextScreen me={me} world={world} /> : <WorldScreen />)}
@@ -82,7 +87,7 @@ function Stage() {
         </main>
         <SilenceNote link={link} className="panel red absolute left-1/2 top-[74px] -translate-x-1/2 whitespace-nowrap px-4 py-1.5" />
         <nav className="flex h-[46px] shrink-0 gap-2">
-          <Tab label="Map" pic="Item_1315" on={screen === "map"} onClick={() => show("map")} wide />
+          <Tab label={map ? "Map" : "Now"} pic={map ? "Item_1315" : "Item_17"} on={screen === "map"} onClick={() => show("map")} wide />
           <Tab label="Bag" pic="Item_48" on={screen === "bag" || screen === "craft"} onClick={() => show("bag")} wide />
           <Tab label={hints ? "Next" : "World"} pic="Item_43" on={screen === "next"} onClick={() => show("next")} wide />
           <Tab label="Setup" pic="Item_509" on={screen === "setup"} onClick={() => show("setup")} />

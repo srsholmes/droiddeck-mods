@@ -1,12 +1,15 @@
-import type { ReactNode } from "react";
+import { PlacePicker } from "@mods/ui";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLink, useTopic } from "../companion.ts";
 import { usePictureCount } from "../art/pictures.tsx";
-import { change, useSettings } from "../settings.ts";
+import { stillAbove } from "../logic/places.ts";
+import { change, places, useSettings } from "../settings.ts";
 
 const PARTS: Record<string, string> = { me: "Life and place", world: "World", map: "Map", bag: "Bag", craft: "Crafting", town: "Townsfolk", bosses: "Bosses" };
+const LABELS = { map: "Map", health: "Life and mana" };
 const STATE = { ok: "working", waiting: "waiting", off: "off" } as const;
 
-/** The hints switch with its two finer ones, and how far the connection got: one look tells what broke. */
+/** The hints switch with its two finer ones, what shows where, and how far the connection got: one look tells what broke. */
 export function SetupScreen() {
   const settings = useSettings();
   const hello = useTopic("hello");
@@ -38,7 +41,8 @@ export function SetupScreen() {
             />
           </>
         )}
-        <h2 className="mt-2 font-display text-xl text-accent">Setup</h2>
+        <Where />
+        <h2 className="mt-3 font-display text-xl text-accent">Setup</h2>
         <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5">
           <Fact name="Game">{hello ? `${hello.game ?? "unknown version"}, ${link === "stale" ? "no signal" : "talking"}` : "nothing heard yet"}</Fact>
           <Fact name="Companion">{hello?.mod ?? "unknown"}</Fact>
@@ -69,10 +73,37 @@ export function SetupScreen() {
           <Fact name="Log">DroidDeckTerraria/companion.log</Fact>
         </dl>
         <p className="mt-2 text-base text-muted">
-          {settings.hints ? "Suggested numbers and tips for bosses are our opinion." : "It only reads. Nothing in your world changes."}
+          {settings.hints ? "Suggested numbers and tips for bosses are our opinion." : "It changes nothing in your world, your bag or your save."}
         </p>
       </div>
     </div>
+  );
+}
+
+function Where() {
+  const above = stillAbove(places.useHiddenAbove(), useTopic("status"));
+  return (
+    <section className="mt-2">
+      <h2 className="font-display text-xl text-accent">Where to show it</h2>
+      <p className="mb-2 mt-0.5 text-base text-muted">Bottom hides it on the game’s screen while this page is connected.</p>
+      <PlacePicker places={places} labels={LABELS} label="text-[19px]" button={(on) => `panel ${on ? "gold" : ""} font-display text-[17px]`} />
+      {above.length > 0 && <Still key={above.join()} map={above.includes("map")} text={above.map((part) => LABELS[part]).join(", ")} />}
+    </section>
+  );
+}
+
+/** Said only after a moment: the game needs one to do it. */
+function Still({ text, map }: { text: string; map: boolean }) {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setLate(true), 2000);
+    return () => clearTimeout(timer);
+  }, []);
+  if (!late) return null;
+  return (
+    <p className="mt-2 text-base text-accent">
+      The game still shows this on top too: {text}.{map && " If you called the map back in the game, choose Both and then Bottom."}
+    </p>
   );
 }
 

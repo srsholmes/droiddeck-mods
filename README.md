@@ -23,6 +23,7 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 <!-- prettier-ignore-start -->
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
+| `mods/chrono-trigger` | Chrono Trigger | weaknesses and the tech for them, chests left, what each learns next | 0.1.1, a new game to the first fight, 59 fps |
 | `mods/dead-cells` | Dead Cells | run and gear, a map that fills in, timed doors | yes, 60 fps (0.1.3) |
 | `mods/ff6` | Final Fantasy VI | the room with its shut chests, enemy weaknesses, steals, what espers teach | 0.1.1 yes, 60 fps |
 | `mods/ff7` | FINAL FANTASY VII | the painted map with exits and things to take, fight advice | yes, 0.1.5 |

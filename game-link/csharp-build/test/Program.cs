@@ -1,4 +1,4 @@
-// Both links against a stand-in for DroidDeck, then Part and ModLog. Ends with an error at the first thing that is wrong.
+// Both links against a stand-in for DroidDeck, what the page may ask for (args: a line of the page kit), then Part and ModLog. Ends with an error at the first thing that is wrong.
 #nullable enable
 using System.Net;
 using System.Net.Sockets;
@@ -94,6 +94,80 @@ Link("CompanionLink35", (port, log) =>
     return ((topic, state) => link.Publish(topic, JObject.FromObject(state, how).ToString(Newtonsoft.Json.Formatting.None)), () => link.Connected, link.Close);
 });
 
+// The page says what to hide. Only for a mod that asked for it.
+{
+    var deck = new Deck();
+    var link = new CompanionLink(deck.Port, 3, order);
+    link.Publish("hello", new { });
+    string Now() => string.Join(" ", link.Hidden);
+    void Hide(params string[] parts) => deck.Say("{\"c\":\"hide\",\"v\":3,\"id\":12,\"args\":{\"parts\":[" + string.Join(",", parts.Select(p => $"\"{p}\"")) + "]}}");
+
+    Until(() => deck.Has("hello"), "hide: connected");
+    Hide("health");
+    Until(() => deck.Has("beat"), "hide: a link that takes no commands goes on as before");
+    Same("", Now(), "hide: not asked for, not heard");
+    deck.HangUp();
+    Until(() => deck.Connections == 2 && link.Connected, "hide: a new connection");
+
+    link.AllowHiding("health", "geo", "map"); // also when the link is up already
+    Same("", Now(), "hide: nothing before the page speaks");
+    Hide("geo", "health", "geo");
+    Until(() => Now() == "health geo", "hide: two parts, in the mod's own order");
+    var same = link.Hidden;
+
+    // None of these is a choice, so the last one stands.
+    foreach (var junk in new[]
+    {
+        "", "hello", "{", "[]", "null", new string('[', 900), "\0\u00ff", @"{""c"":""hide""}", @"{""c"":""hide"",""v"":3,""id"":1,""args"":[]}",
+        @"{""c"":""hide"",""v"":3,""id"":1,""args"":{""parts"":""map""}}", @"{""c"":""hide"",""v"":3,""id"":1,""args"":{""parts"":[7,null]}}",
+        @"{""c"":""hide"",""v"":2,""id"":1,""args"":{""parts"":[""map""]}}", @"{""c"":""show"",""v"":3,""id"":1,""args"":{""parts"":[""map""]}}",
+        @"{""c"":""hide"",""v"":99999999999,""id"":1,""args"":{""parts"":[""map""]}}",
+    }) deck.Say(junk);
+    Hide("map", new string('x', 1000)); // too long
+    deck.Say(new string('y', 200_000)); // far too long, and what follows still counts
+    Hide("geo", "health");
+    Thread.Sleep(300);
+    Same(true, ReferenceEquals(same, link.Hidden), "hide: junk changes nothing, and neither does the same choice again");
+    Hide("map", "save.exe", "Geo", "geo health", "");
+    Until(() => Now() == "map", "hide: only words it knows");
+    Hide();
+    Until(() => Now() == "", "hide: show everything");
+    deck.Say(args[0][..20], end: "");
+    Thread.Sleep(100);
+    deck.Say(args[0][20..], end: "\r\n");
+    Until(() => Now() == "health geo", "hide: the page kit's own line, in two pieces");
+
+    // The link drops: everything back at once, and the next connection starts with nothing hidden.
+    var before = deck.Connections;
+    deck.HangUp();
+    Until(() => Now() == "", "hide: shown again when the link drops", 1500);
+    Until(() => deck.Connections > before && link.Connected, "hide: connects again");
+    Same("", Now(), "hide: a new link has no choice yet");
+    Hide("geo");
+    Until(() => Now() == "geo", "hide: heard on the new link");
+    before = deck.Connections;
+    deck.End();
+    Until(() => Now() == "", "hide: shown again when DroidDeck closes in order", 1500);
+    Until(() => deck.Connections > before && link.Connected, "hide: and again");
+
+    // Silence. The page repeats itself, so a choice that is repeated stays.
+    Same(15000, link.ForgetMs, "hide: 15 seconds");
+    link.ForgetMs = 1000;
+    for (var i = 0; i < 6; i++)
+    {
+        Hide("geo");
+        Thread.Sleep(300);
+        Same("geo", Now(), "hide: repeated, so it stays");
+    }
+    Until(() => Now() == "", "hide: forgotten after silence", 1500);
+    Same(true, link.Connected, "hide: forgotten while the link is up");
+    Hide("health");
+    Until(() => Now() == "health", "hide: heard again after silence");
+    link.Close();
+    Same("", Now(), "hide: nothing after closing");
+    Console.WriteLine("ok hide");
+}
+
 var json = new JsonText().Open().Add("a", "x\"\n").Add("n", 3).Add("b", true).Add("l", new[] { "1", "2" }).Open("o").Add("c", -1).Close().Close().ToString();
 Same("""{"a":"x\"\u000a","n":3,"b":true,"l":["1","2"],"o":{"c":-1}}""", json, "JsonText");
 
@@ -168,6 +242,8 @@ sealed class Deck
         catch (IOException) { }
         catch (ObjectDisposedException) { }
     }
+    public void Say(string text, string end = "\n") => client!.Client.Send(System.Text.Encoding.UTF8.GetBytes(text + end));
+    public void End() => client!.Close();
     public void HangUp() { client!.Client.LingerState = new(true, 0); client.Close(); }
     public List<string> Lines() { lock (lines) return [.. lines]; }
     IEnumerable<string> Of(string topic) => Lines().Where(l => l.StartsWith($"{{\"t\":\"{topic}\""));

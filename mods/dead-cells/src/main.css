@@ -1,0 +1,52 @@
+@import "@mods/ui/base.css";
+
+@font-face {
+  font-family: "Nova Flat";
+  src: url("./fonts/nova-flat.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IM Fell DW Pica";
+  src: url("./fonts/im-fell-dw-pica.woff2") format("woff2");
+}
+
+:root {
+  --ground: 10 8 20;
+  --panel: 23 32 74;
+  --ink: 243 236 221;
+  --muted: 193 182 196;
+  --accent: 255 212 107;
+  --danger: 192 57 43;
+  --font-display: "IM Fell DW Pica", serif;
+  --font-body: "Nova Flat", system-ui, sans-serif;
+  --copper: 224 163 94;
+}
+
+@layer components {
+  .copper {
+    color: rgb(var(--copper));
+  }
+  .outlined {
+    text-shadow:
+      0 2px 0 #000,
+      0 0 8px #000;
+  }
+  .pixel {
+    image-rendering: pixelated;
+  }
+  /* The game's own frames when its art is there, plain copper lines when not. */
+  .frame,
+  .slot {
+    border: 2px solid rgb(166 88 60);
+    background-color: rgb(var(--panel));
+    background-clip: padding-box;
+  }
+  .painted .frame {
+    border: 5px solid transparent;
+    border-image: var(--frame) 5 / 6px;
+  }
+  .painted .slot {
+    border: 4px solid transparent;
+    background: none;
+    border-image: var(--slot) 5 fill / 5px;
+  }
+}

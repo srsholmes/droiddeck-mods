@@ -1,0 +1,22 @@
+{
+  "name": "@mods/ff6",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun scripts/stand-in.ts && companion dev",
+    "check": "bun scripts/stand-in.ts && companion check && bun scripts/render.ts --stand-in",
+    "typecheck": "tsc --noEmit",
+    "shots": "bun scripts/stand-in.ts && companion shots && bun scripts/render.ts --stand-in",
+    "pack": "companion pack"
+  },
+  "dependencies": {
+    "@mods/art": "workspace:*",
+    "@mods/kit": "workspace:*",
+    "@mods/ui": "workspace:*",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@mods/cli": "workspace:*",
+    "@types/react": "^19.0.0"
+  }
+}

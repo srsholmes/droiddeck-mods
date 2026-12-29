@@ -1,0 +1,7 @@
+{"t": "hello", "v": 1, "session": "fixture", "seq": 1, "game": "gta-3", "helper": "0.1.0", "build": "1.0.120.30000", "missing": ["hour", "minute", "vehicles", "rampage-model", "jumps", "jumps-total", "rampages", "rampages-total"]}
+{"t": "stage", "v": 1, "session": "fixture", "seq": 2, "at": "playing", "calls": 212, "kb": 96, "slowest": 0.4}
+{"t": "files", "v": 1, "session": "fixture", "seq": 3, "map": "waiting", "art": "waiting"}
+{"t": "player", "v": 1, "session": "fixture", "seq": 4, "x": 1198, "y": -431, "z": 24}
+{"t": "status", "v": 1, "session": "fixture", "seq": 5, "health": 84, "money": -120}
+{"t": "blips", "v": 1, "session": "fixture", "seq": 6, "list": [{"id": 1, "x": 900, "y": -300, "z": 10, "icon": 33, "kind": 4, "colour": 0}]}
+{"t": "collect", "v": 1, "session": "fixture", "seq": 7, "groups": [{"kind": "packages", "total": 100, "left": 61, "items": []}]}

@@ -1,5 +1,5 @@
 # Every pull request: tests, the companions' own checks, and a test build of all packages.
-# Every push to main: the same, then a new version of each mod whose package changed (scripts/release.ts).
+# Every push to main: the same for what that push changed, then a new version of each mod whose package changed (scripts/release.ts).
 name: check
 on:
   push: { branches: [main] }
@@ -24,7 +24,8 @@ jobs:
   companions:
     name: companions and packages
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60 # one takes 1 to 5 minutes, and a change to shared code checks them all
+    permissions: { contents: read, actions: read } # actions: to find the last run that passed
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -33,10 +34,15 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: sudo apt-get update && sudo apt-get install -y libnss3 libatk-bridge2.0-0 libcups2 libgbm1 libxkbcommon0 libpango-1.0-0 libasound2t64
       - run: scripts/get-chromium-109.sh "$RUNNER_TEMP/c109"
-      - name: check the companions (in a pull request, those it can affect)
-        run: bun run check --mods ${BASE:+--since "origin/$BASE"}
+      - name: check the companions that this change can affect
+        # On main that is everything since its last run that passed, so what a failed run left is checked before a release.
+        run: |
+          since=${BASE:+origin/$BASE}
+          since=${since:-$(gh run list --workflow check.yml --branch main --event push --status success --limit 1 --json headSha --jq '.[0].headSha // ""')}
+          bun run check --mods ${since:+--since "$since"}
         env:
           BASE: ${{ github.base_ref }}
+          GH_TOKEN: ${{ github.token }}
           CHROMIUM_109: ${{ runner.temp }}/c109/chrome-linux/chrome
       - name: pack everything, and say in the summary what a merge releases
         run: bun run release:build
@@ -49,9 +55,39 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  hades-game-side:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: python3 -m venv "$RUNNER_TEMP/lua" && "$RUNNER_TEMP/lua/bin/pip" install lupa==2.9
+      # The thread checker cannot start with the runner's wider address randomisation.
+      - run: sudo sysctl -w vm.mmap_rnd_bits=28
+      - run: '"$RUNNER_TEMP/lua/bin/python" mods/hades/tests/run.py'
+  hades-launcher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends wine wine64 gcc-mingw-w64-x86-64
+      - run: python3 mods/hades/tests/launcher_test.py mods/hades
+  hades2-plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: python3 -m venv "$RUNNER_TEMP/lua" && "$RUNNER_TEMP/lua/bin/pip" install lupa==2.9
+      - run: '"$RUNNER_TEMP/lua/bin/python" mods/hades2/tests/plugin_test.py'
+
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [tests, companions]
+    needs: [tests, companions, hades-game-side, hades-launcher, hades2-plugin]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions: { contents: write }

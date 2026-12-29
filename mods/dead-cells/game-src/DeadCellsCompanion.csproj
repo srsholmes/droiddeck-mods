@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- LoaderDlls: the assemblies the pinned loader makes on its first start (see README.md). Not in this repo. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CS8632;MSB3277</NoWarn>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs;core/*.cs;../../../game-link/csharp/*.cs" />
+    <Reference Include="$(LoaderDlls)/GameProxy.dll;$(LoaderDlls)/ModCore.dll;$(LoaderDlls)/ModCore.Common.dll;$(LoaderDlls)/HaxeProxy.dll;$(LoaderDlls)/HashlinkSharp.dll;$(LoaderDlls)/Newtonsoft.Json.dll;$(LoaderDlls)/Serilog.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -20,6 +20,16 @@ test("affected: a mod's files only affect that mod, shared code affects all", ()
   expect(affected(["mods/hades2/src/app.tsx", "README.md"], folders)).toEqual(["hades2"]);
   expect(affected(["mods/hades2/src/app.tsx", "packages/ui/src/tabs.tsx"], folders)).toEqual(folders);
   expect(affected(["mods/deleted/README.md"], folders)).toEqual([]);
+  expect(affected(["mods/hades2/package.json", ".github/workflows/check.yml"], folders)).toEqual(["hades2"]);
+});
+
+test("affected: a lockfile that only grew is a new mod's, any other change affects all", () => {
+  const folders = ["hades2", "ff7"];
+  const files = ["mods/ff7/package.json", "bun.lock"];
+  const head = "--- a/bun.lock\n+++ b/bun.lock\n@@ -1 +1,2 @@\n";
+  expect(affected(files, folders, `${head} "a": 1,\n+"mods/ff7": {},\n`)).toEqual(["ff7"]);
+  expect(affected(files, folders, `${head}-"react": "19.0.0",\n+"react": "19.1.0",\n`)).toEqual(folders);
+  expect(affected(files, folders)).toEqual(folders);
   expect(affected(["bun.lock"], folders)).toEqual(folders);
 });
 

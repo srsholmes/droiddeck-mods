@@ -24,6 +24,185 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/dead-cells": {
+      "name": "@mods/dead-cells",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/ff6": {
+      "name": "@mods/ff6",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/ff7": {
+      "name": "@mods/ff7",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+        "happy-dom": "20",
+      },
+    },
+    "mods/ff9": {
+      "name": "@mods/ff9",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+        "happy-dom": "20",
+      },
+    },
+    "mods/fft": {
+      "name": "@mods/fft",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/ffx": {
+      "name": "@mods/ffx",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/gta-3": {
+      "name": "@mods/gta-3",
+      "dependencies": {
+        "@mods/gta-de": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/gta-sa": {
+      "name": "@mods/gta-sa",
+      "dependencies": {
+        "@mods/gta-de": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/gta-vc": {
+      "name": "@mods/gta-vc",
+      "dependencies": {
+        "@mods/gta-de": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/hades": {
+      "name": "@mods/hades",
+      "dependencies": {
+        "@mods/hades-shared": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/hades2": {
+      "name": "@mods/hades2",
+      "dependencies": {
+        "@mods/hades-shared": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/half-life-2": {
+      "name": "@mods/half-life-2",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/hollow-knight": {
+      "name": "@mods/hollow-knight",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/terraria": {
+      "name": "@mods/terraria",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "packages/art": {
       "name": "@mods/art",
       "version": "0.1.0",
@@ -58,6 +237,19 @@
       },
       "devDependencies": {
         "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "packages/hades": {
+      "name": "@mods/hades-shared",
+      "version": "0.1.0",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
         "@types/react": "^19.0.0",
       },
     },
@@ -121,11 +313,41 @@
 
     "@mods/cli": ["@mods/cli@workspace:packages/cli"],
 
+    "@mods/dead-cells": ["@mods/dead-cells@workspace:mods/dead-cells"],
+
+    "@mods/ff6": ["@mods/ff6@workspace:mods/ff6"],
+
+    "@mods/ff7": ["@mods/ff7@workspace:mods/ff7"],
+
+    "@mods/ff9": ["@mods/ff9@workspace:mods/ff9"],
+
+    "@mods/fft": ["@mods/fft@workspace:mods/fft"],
+
+    "@mods/ffx": ["@mods/ffx@workspace:mods/ffx"],
+
+    "@mods/gta-3": ["@mods/gta-3@workspace:mods/gta-3"],
+
     "@mods/gta-de": ["@mods/gta-de@workspace:packages/gta-de"],
+
+    "@mods/gta-sa": ["@mods/gta-sa@workspace:mods/gta-sa"],
+
+    "@mods/gta-vc": ["@mods/gta-vc@workspace:mods/gta-vc"],
+
+    "@mods/hades": ["@mods/hades@workspace:mods/hades"],
+
+    "@mods/hades-shared": ["@mods/hades-shared@workspace:packages/hades"],
+
+    "@mods/hades2": ["@mods/hades2@workspace:mods/hades2"],
+
+    "@mods/half-life-2": ["@mods/half-life-2@workspace:mods/half-life-2"],
+
+    "@mods/hollow-knight": ["@mods/hollow-knight@workspace:mods/hollow-knight"],
 
     "@mods/kit": ["@mods/kit@workspace:packages/kit"],
 
     "@mods/my-game": ["@mods/my-game@workspace:template"],
+
+    "@mods/terraria": ["@mods/terraria@workspace:mods/terraria"],
 
     "@mods/ui": ["@mods/ui@workspace:packages/ui"],
 

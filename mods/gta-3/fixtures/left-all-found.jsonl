@@ -1,0 +1,8 @@
+{"t": "hello", "v": 1, "session": "fixture", "seq": 1, "game": "gta-3", "helper": "0.1.0", "build": "1.0.113.21181", "missing": []}
+{"t": "stage", "v": 1, "session": "fixture", "seq": 2, "at": "playing", "calls": 212, "kb": 96, "slowest": 0.4}
+{"t": "files", "v": 1, "session": "fixture", "seq": 3, "map": "waiting", "art": "waiting"}
+{"t": "player", "v": 1, "session": "fixture", "seq": 4, "x": 1005, "y": -420, "z": 14, "heading": 40}
+{"t": "status", "v": 1, "session": "fixture", "seq": 5, "health": 84, "armour": 0, "maxHealth": 100, "maxArmour": 100, "money": 1250, "wanted": 0, "clock": {"h": 22, "m": 47, "day": 3}, "mission": false, "slot": 0, "weapons": [{"slot": 0, "type": 0}, {"slot": 2, "type": 2, "clip": 9, "total": 70}, {"slot": 3, "type": 3, "clip": 27, "total": 210}]}
+{"t": "blips", "v": 1, "session": "fixture", "seq": 6, "list": [{"id": 1, "x": 892, "y": -308, "z": 10, "icon": 17, "kind": 4, "colour": 0}, {"id": 2, "x": 925, "y": -359, "z": 10, "icon": 18, "kind": 4, "colour": 0}, {"id": 3, "x": 1068, "y": -400, "z": 10, "icon": 20, "kind": 4, "colour": 0}, {"id": 4, "x": 892, "y": -425, "z": 10, "icon": 13, "kind": 5, "colour": 0}, {"id": 5, "x": 1191, "y": -870, "z": 10, "icon": 10, "kind": 5, "colour": 0}, {"id": 6, "x": 1272, "y": -92, "z": 10, "icon": 7, "kind": 5, "colour": 0}]}
+{"t": "collect", "v": 1, "session": "fixture", "seq": 7, "groups": [{"kind": "packages", "total": 100, "left": 0, "found": 100, "items": []}, {"kind": "rampages", "total": 20, "left": 0, "found": 20, "items": []}, {"kind": "jumps", "total": 20, "found": 20, "items": [], "left": 0}]}
+{"tap": "Left to find"}

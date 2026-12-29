@@ -24,6 +24,7 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
 | `mods/dead-cells` | Dead Cells | run and gear, a map that fills in, timed doors | yes, 60 fps (0.1.3) |
+| `mods/ff7` | FINAL FANTASY VII | the painted map with exits and things to take, fight advice | yes, 0.1.5 |
 | `mods/gta-3` | Grand Theft Auto III - The Definitive Edition | the map at night with the way to your target, health and car, what is left to find | 0.1.0, 30 fps |
 | `mods/gta-sa` | Grand Theft Auto: San Andreas - The Definitive Edition | the whole map with your target, status and guns, what is left to collect | 0.1.0, 30 fps |
 | `mods/gta-vc` | Grand Theft Auto: Vice City - The Definitive Edition | the whole city with your target, status and guns, packages and jumps left | 0.1.0, 29.5 fps |

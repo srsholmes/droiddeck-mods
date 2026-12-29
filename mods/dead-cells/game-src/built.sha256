@@ -1,4 +1,4 @@
-d76c2c25baca744f14d5b7ba703124cf9fe44fbcd422264e160b675a865d2901  game-link/csharp/CompanionLink.cs
+e95cb51d3a08ba5e024cc9f96e8d1fe36267b8da8a9821c228ebbfa2a200f3a2  game-link/csharp/CompanionLink.cs
 9ec24ccc0dbaac927845036bc654ebe7d626d7f4dcc234030f382f9818c04dbf  game-link/csharp/ModLog.cs
 d715be0bfe58b10e06849e9b3b9ca9fa390f084d4462858350429f1315fa6616  game-link/csharp/Part.cs
 92e72dadd1afb73a0617dbc53405aedea9afe8f84453df68e4107d8e8a225656  mods/dead-cells/game-src/src/CompanionMod.cs
@@ -13,5 +13,5 @@ a041788620be917aca606269df4e78702692a37c73d14cf094b513e19ad00d5e  mods/dead-cell
 44f02feba7f129d2689a6f8676c06f862ef84b8398d2d4251ca9eb52980e432b  mods/dead-cells/game-src/core/Snapshot.cs
 4ae47f99eb5a036b811fd19837cd238fef45f4ca63ae7d8a1e2913173dfbe2d8  mods/dead-cells/game-src/DeadCellsCompanion.csproj
 eceb7e4b510703e5c626a7f1644020ac25a75a9c44ccbd1af45548c6e5d8d68b  mods/dead-cells/game-src/modinfo.json
-d258f94b022e8af211c636ddb37a3b70c2be72f1ec14752a08ff878e7b100c75  mods/dead-cells/game/coremod/mods/DeadCellsCompanion/DeadCellsCompanion.dll
+ee9126bb0d6433041afdbdc7cb937ebe6ddce455e784d6188a3b2bb48293963a  mods/dead-cells/game/coremod/mods/DeadCellsCompanion/DeadCellsCompanion.dll
 eceb7e4b510703e5c626a7f1644020ac25a75a9c44ccbd1af45548c6e5d8d68b  mods/dead-cells/game/coremod/mods/DeadCellsCompanion/modinfo.json

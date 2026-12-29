@@ -1,7 +1,10 @@
+import { PlacePicker } from "@mods/ui";
+import { useEffect, useState } from "react";
 import { useLink, useTopic } from "../companion.ts";
 import { usePictures } from "../art/pictures.tsx";
-import { change, useSettings } from "../settings.ts";
+import { stillAbove } from "../logic/places.ts";
 import { Fleur } from "../parts/ornaments.tsx";
+import { change, places, useSettings } from "../settings.ts";
 
 const PARTS: Record<string, string> = {
   knight: "Masks and Geo",
@@ -11,9 +14,10 @@ const PARTS: Record<string, string> = {
   finds: "Found",
   pictures: "Pictures",
 };
+const LABELS = { health: "Masks and soul", geo: "Geo" };
 const STATE = { ok: "working", waiting: "waiting", off: "off" } as const;
 
-/** Two switches, and how far the connection got: one look tells what broke. */
+/** Two switches, what shows where, and how far the connection got: one look tells what broke. */
 export function SetupScreen() {
   const settings = useSettings();
   const hello = useTopic("hello");
@@ -35,6 +39,8 @@ export function SetupScreen() {
         on={settings.hints}
         onClick={() => change({ hints: !settings.hints })}
       />
+      <Fleur className="mx-auto my-2 w-44" />
+      <Where />
       <Fleur className="mx-auto my-2 w-44" />
       <h2 className="font-display text-xl">Connection</h2>
       <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[17px]">
@@ -63,6 +69,34 @@ export function SetupScreen() {
       <p className="mt-2 text-base text-muted [overflow-wrap:anywhere]">Log: BepInEx/plugins/DroidDeckHollowKnight/companion.log</p>
     </div>
   );
+}
+
+function Where() {
+  const above = stillAbove(places.useHiddenAbove(), useTopic("status"));
+  return (
+    <section>
+      <h2 className="font-display text-xl">Where to show it</h2>
+      <p className="mb-2 mt-0.5 text-base text-muted">Bottom hides it on the game’s screen while this page is connected.</p>
+      <PlacePicker
+        places={places}
+        labels={LABELS}
+        label="text-xl"
+        button={(on) => `border font-display text-base ${on ? "border-accent bg-accent/40 text-ink" : "border-accent/30 bg-ground/60 text-muted"}`}
+      />
+      {above.length > 0 && <Still key={above.join()} text={`The game still shows this on top too: ${above.map((part) => LABELS[part]).join(", ")}.`} />}
+      <p className="mt-2 text-base text-muted">To hide all of the game’s display, use its own menu: Options, Game, HUD Appearance.</p>
+    </section>
+  );
+}
+
+/** Said only after a moment: the game needs one to do it. */
+function Still({ text }: { text: string }) {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setLate(true), 2000);
+    return () => clearTimeout(timer);
+  }, []);
+  return late && <p className="mt-2 text-base text-accent">{text}</p>;
 }
 
 function Switch({ label, note, on, onClick }: { label: string; note: string; on: boolean; onClick: () => void }) {

@@ -6,7 +6,7 @@ namespace HollowKnightCompanion;
 #nullable enable
 
 /// <summary>
-/// Copies what the page needs out of the running game. Reads only: it calls no game method that changes something, which rules out
+/// Copies what the page needs out of the running game. This class only reads: it calls no game method that changes something, which rules out
 /// GameMap.SetupMap, PlayerData.CountGameCompletion and the "instance" properties that create what is missing.
 /// </summary>
 sealed class GameReader

@@ -2,7 +2,7 @@
 
 A DroidDeck bottom-screen companion for the Steam version (app 367520). Not for Silksong.
 
-**Status: 0.1.3 ran on the Thor on 2026-12-28.** With nearly every area on the map, all 540 pictures were copied in about two seconds; the shapes of 464 of them, all room drawings included, were compared with the game's own and match. The map agrees with the game's own map around Dirtmouth, King's Pass and Howling Cliffs, Void Heart has its own picture, and the game holds 60 fps. Masks, soul, Geo, shade and damage were checked with 0.1.0. Not tested yet: picking up Geo, charms put on at a bench, a bench save, new finds showing up, changing rooms with 0.1.3, long sessions, the Hints switch and the Found tab.
+**Status: 0.1.3 ran on the Thor on 2026-12-28.** With nearly every area on the map, all 540 pictures were copied in about two seconds; the shapes of 464 of them, all room drawings included, were compared with the game's own and match. The map agrees with the game's own map around Dirtmouth, King's Pass and Howling Cliffs, Void Heart has its own picture, and the game holds 60 fps. Masks, soul, Geo, shade and damage were checked with 0.1.0. **0.1.4 has not run on the Thor yet:** hiding parts of the game's display is new in it and was only tested on a Mac, without the game. Also not tested yet: picking up Geo, charms put on at a bench, a bench save, new finds showing up, changing rooms with 0.1.3, long sessions, the Hints switch and the Found tab.
 
 ## Screenshots
 
@@ -16,7 +16,9 @@ A DroidDeck bottom-screen companion for the Steam version (app 367520). Not for 
 - **Hints**, a switch that is off at the start, adds what the game keeps to itself: completion and totals, what is left in each area you have been to and where, dots for it on the map, what overcharming does, and tips such as a nail upgrade you can pay for.
 - **Setup:** the switches (Hints; follow only with Wayward Compass, the game's own rule) and how the connection is doing.
 
-It only reads. Saves, achievements and the game's own files are never changed.
+- **Where to show it**, in Setup: masks with soul, and Geo, can each be on both screens, only on top or only here. All start on both.
+
+It changes nothing in your save, your achievements or the game's own files. If you choose it in Setup, it hides those parts of the game's own display while the companion is connected. They come back by themselves within 15 seconds when the page is gone. The dark edge of the screen at your last mask always stays, and so do the icons below the soul vessel, such as the Dream Nail's.
 
 ## Needs
 

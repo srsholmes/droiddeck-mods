@@ -7,7 +7,7 @@ import { live } from "../logic/live.ts";
 import { spots } from "../logic/finds.ts";
 import { Fleur } from "../parts/ornaments.tsx";
 import type { Here, MapState } from "../protocol.ts";
-import { useSettings } from "../settings.ts";
+import { places, useSettings } from "../settings.ts";
 import { MapView } from "./map-view.tsx";
 
 export function MapScreen() {
@@ -18,6 +18,7 @@ export function MapScreen() {
   const finds = live(status, "finds", useTopic("finds"));
   const charms = live(status, "charms", useTopic("charms"));
   const settings = useSettings();
+  const shown = { health: places.useOnPage("health"), geo: places.useOnPage("geo") };
   const [whole, setWhole] = useState(false);
 
   const seen = here?.x !== undefined && here.y !== undefined && (here.compass || !settings.compassOnly);
@@ -30,8 +31,8 @@ export function MapScreen() {
   const title = here?.area ?? AREAS[here?.zone ?? ""];
 
   return (
-    <div className="flex h-full flex-col">
-      {knight && <Hud knight={knight} />}
+    <div className={`flex h-full flex-col ${knight && (shown.health || shown.geo) ? "" : "pt-2"}`}>
+      {knight && <Hud knight={knight} {...shown} />}
       <div className="relative min-h-0 flex-1">
         {map?.hasMap && !why?.instead && <MapView map={map} zone={here?.zone} me={me} shade={shade} spots={marks} onWhole={setWhole} />}
         <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center">

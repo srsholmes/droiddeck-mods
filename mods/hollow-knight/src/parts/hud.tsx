@@ -1,16 +1,51 @@
 import { Pic } from "../art/pictures.tsx";
-import { Geo, Mask, Vessel } from "./ornaments.tsx";
+import { useTopic } from "../companion.ts";
+import { live } from "../logic/live.ts";
 import type { Knight } from "../protocol.ts";
+import { places } from "../settings.ts";
+import { Geo, Mask, Vessel } from "./ornaments.tsx";
 
 const VESSEL = 33;
 
+/** For the tabs without a Hud of their own: what the game does not show above has to be on every one of them. */
+export function Strip() {
+  const knight = live(useTopic("status"), "knight", useTopic("knight"));
+  const hidden = places.useHiddenAbove();
+  return knight && <Hud knight={knight} health={hidden.includes("health")} geo={hidden.includes("geo")} slim />;
+}
+
+interface HudProps {
+  knight: Knight;
+  /** Which parts to show. */
+  health: boolean;
+  geo: boolean;
+  slim?: boolean;
+}
+
 /** Masks, soul and Geo, readable from the corner of the eye. */
-export function Hud({ knight }: { knight: Knight }) {
+export function Hud({ knight, health, geo, slim = false }: HudProps) {
+  if (!health && !geo) return null;
+  return (
+    <header className={`flex shrink-0 items-center gap-2 px-3 ${slim || !health ? "pt-1.5" : "pt-2"} ${health ? "" : "justify-end"}`}>
+      {health && <Health knight={knight} slim={slim} />}
+      {geo && (
+        <p className="flex shrink-0 items-center gap-1.5 font-display text-2xl font-semibold leading-8 tabular-nums" aria-label={`${knight.geo} Geo`}>
+          <Pic name="ui:geo" size={28}>
+            <Geo size={26} />
+          </Pic>
+          {knight.geo.toLocaleString("en")}
+        </p>
+      )}
+    </header>
+  );
+}
+
+function Health({ knight, slim }: { knight: Knight; slim: boolean }) {
   const last = knight.health === 1 && knight.blue === 0;
   const many = knight.maxHealth + knight.blue;
   const size = many > 11 ? 23 : many > 9 ? 27 : 32;
   return (
-    <header className="flex items-center gap-2 px-3 pt-2">
+    <>
       <div
         role="meter"
         aria-label="Soul"
@@ -19,7 +54,7 @@ export function Hud({ knight }: { knight: Knight }) {
         aria-valuemax={knight.soulMax + knight.reserveMax}
         className="flex shrink-0 items-center"
       >
-        <Vessel size={52} part={knight.soul / 99} />
+        <Vessel size={slim ? 40 : 52} part={knight.soul / 99} />
         <span className="flex flex-col gap-0.5">
           {Array.from({ length: Math.round(knight.reserveMax / VESSEL) }, (_, i) => {
             const part = Math.min(1, Math.max(0, knight.reserve / VESSEL - i));
@@ -60,12 +95,6 @@ export function Hud({ knight }: { knight: Knight }) {
           </span>
         ))}
       </div>
-      <p className="flex shrink-0 items-center gap-1.5 font-display text-2xl font-semibold tabular-nums" aria-label={`${knight.geo} Geo`}>
-        <Pic name="ui:geo" size={28}>
-          <Geo size={26} />
-        </Pic>
-        {knight.geo.toLocaleString("en")}
-      </p>
-    </header>
+    </>
   );
 }

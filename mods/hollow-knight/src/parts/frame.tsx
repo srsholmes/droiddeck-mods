@@ -62,14 +62,17 @@ interface FrameProps {
   strong: boolean;
   tab: TabKey;
   onTab: (key: TabKey) => void;
+  /** Above the screen: what the player must see on every tab. */
+  top?: ReactNode;
   children: ReactNode;
 }
 
 /** A screen in front of the cave, with the tabs below it. */
-export function Frame({ zone, strong, tab, onTab, children }: FrameProps) {
+export function Frame({ zone, strong, tab, onTab, top, children }: FrameProps) {
   return (
     <Backdrop zone={zone} strong={strong}>
       <div className="flex h-full flex-col">
+        {top}
         <main className="min-h-0 flex-1">{children}</main>
         <Nav active={tab} onChange={onTab} />
       </div>

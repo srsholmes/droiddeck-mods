@@ -2,7 +2,7 @@
   "format": 1,
   "id": "ff6",
   "name": "Final Fantasy VI",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "author": "Simon Holmes",
   "description": "The part of the room around you, your party in a fight, and what your espers teach. Hints, off by default, add the whole room, chests still shut, a warning before a place closes for good, weaknesses, what to steal and the best move.",
   "games": [{ "steam": 1173820 }],

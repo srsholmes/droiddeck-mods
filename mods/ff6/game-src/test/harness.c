@@ -183,9 +183,12 @@ static void build(void) {
     num(plug, 0x10, 1);
     set(plug, 0x60, master(439));
     void *control = make(&Control), *info = make(&Info), *thief = make(&Thief);
-    void *fighter = unit(&Fighter, parameter(100, 7));
-    set(fighter, 0x60, a);
-    set(info, 0x10, LIST(fighter));
+    // Copies, as in the game: the party's own objects are not in the fight. Listed the other way round to show that the id counts.
+    void *hurt = parameter(100, 7), *other = parameter(55, 90);
+    void *fighter = unit(&Fighter, hurt), *second = unit(&Fighter, other);
+    set(fighter, 0x60, character(11, 2, text(6, locke), 62, hurt, LIST(master(10)), LIST(skill(372, 60))));
+    set(second, 0x60, character(12, 7, NULL, 0, other, LIST(master(7)), LIST(skill(371, 100))));
+    set(info, 0x10, LIST(fighter, second));
     void *boss = unit(&Enemy, parameter(2410, 0)), *helper = unit(&Enemy, parameter(0, 0));
     set(boss, 0x60, master(264));
     num(boss, 0x68, 1);

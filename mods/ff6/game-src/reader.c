@@ -285,12 +285,13 @@ static void put_member(struct text *out, void *character) {
         put_string(out, name);
         put(out, "\"");
     }
-    // In a fight the numbers that count are the fight's own copy.
+    // A fight has its own copies of the characters (GetOwnedCharactersClone): the same id, another object.
     void *parameter = PTR(character, "parameter");
     if (fighting()) {
         struct list players = battle_units("battlePlayer");
-        for (int i = 0; i < players.count; i++)
-            if (PTR(players.items[i], AUTO("ownedCharacterData")) == character && unit_parameter(players.items[i])) parameter = unit_parameter(players.items[i]);
+        int32_t own = INT(save, "id");
+        for (int i = 0; own > 0 && i < players.count; i++)
+            if (INT(PTR(PTR(players.items[i], AUTO("ownedCharacterData")), "saveData"), "id") == own && unit_parameter(players.items[i])) parameter = unit_parameter(players.items[i]);
     }
     if (parameter) {
         int32_t level = call_int(parameter, "ConfirmedLevel");

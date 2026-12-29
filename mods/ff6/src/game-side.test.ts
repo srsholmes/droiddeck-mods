@@ -68,7 +68,10 @@ describe("reader.c speaks the protocol", () => {
 
   test("in a fight: the fight's own HP, live weaknesses, what was stolen", () => {
     const { topics } = play("battle");
-    expect(topics.party.members[1]).toMatchObject({ hp: 100, mp: 7 });
+    expect(topics.party.members).toMatchObject([
+      { id: 7, hp: 55, mp: 90 },
+      { id: 2, hp: 100, mp: 7 },
+    ]);
     expect(topics.battle).toEqual({
       on: true,
       party: 439,

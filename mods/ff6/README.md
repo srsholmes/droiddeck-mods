@@ -2,7 +2,7 @@
 
 A bottom-screen companion for FINAL FANTASY VI Pixel Remaster (Steam 1173820).
 
-**Status: 0.1.4. Version 0.1.1 ran on the Thor on 28 December 2026**: the map follows the party, a fight shows HP, weaknesses and what can be stolen, and the map comes back after a win; 59.6 frames a second with it on. 0.1.2 to 0.1.4 have not run there yet; 0.1.4 says so when it cannot read the game, instead of waiting for ever. The **Hints** switch has not run there. Not tried in the game: opening a chest, stealing, espers, bosses, long sessions.
+**Status: 0.1.5. Version 0.1.4 ran on the Thor on 29 December 2026**: the map follows the party, a fight shows the enemies' HP and weaknesses, the **Hints** switch works both ways, and the game keeps 59 frames a second. That run showed the party's HP from before the fight while fighting; 0.1.5 corrects it. Not tried in the game: opening a chest, stealing, espers, bosses, long sessions.
 
 ## Screenshots
 

@@ -2,7 +2,15 @@
 
 Your explored map, always open on the bottom screen, with your bag, what you can craft here, and the bosses and people of your world. It also says what the next boss takes and what is better than yours to craft; a switch turns these hints off.
 
-**Status: 0.1.0 ran on the Thor on 28 December 2026**, with a new character on a large world, at 57 to 59.5 fps. 0.1.3 has new code for the link, names a boss you fought and lost to, no longer marks helpful effects as harmful and keeps the map around you moving while a world is first drawn; it has only been checked on a Mac and has not run on the Thor. The Hints switch and Where to show it (0.1.4) have not run there either. Not tried yet: crafting with real materials, underground, bosses, multiplayer and long sessions.
+**Status: 0.1.4. It ran on the Thor on 29 December 2026**, with a new character, at 59.5 to 60 frames a second: map, bag, hearts, mana, the next boss and the way back to where you died match the game. Hiding the map, life and mana on the game's own screen works through hits, death, the inventory, the full map and leaving the world, they come back when asked, and the game's own settings stay as they were. Not tested yet: crafting with real materials, underground, bosses, multiplayer and long sessions.
+
+## Screenshots
+
+<img src="docs/screenshots/both-screens.jpg" alt="Terraria on both screens: a forest by day above, its map with hearts and mana below" width="480">
+
+<img src="docs/screenshots/clean-screen.jpg" alt="The same place with the map, life and mana only on the bottom screen" width="480">
+
+In the second picture, the map, life and mana are only on the bottom screen. You choose that in Setup.
 
 ## What it shows
 

@@ -1,0 +1,34 @@
+# Tells Lovely where our code goes: three modules of our own, and one line at the end of the game's main.lua.
+# Nothing in the game's own code is replaced, and nothing is written into its files.
+[manifest]
+version = "1.0.0"
+priority = 100
+
+[[patches]]
+[patches.module]
+source = "dry-run.lua"
+before = "main.lua"
+name = "droiddeck.dry-run"
+
+[[patches]]
+[patches.module]
+source = "link.lua"
+before = "main.lua"
+name = "droiddeck.link"
+
+[[patches]]
+[patches.module]
+source = "companion.lua"
+before = "main.lua"
+name = "droiddeck.companion"
+
+[[patches]]
+[patches.copy]
+target = "main.lua"
+position = "append"
+payload = '''
+do -- DroidDeck companion
+	local ok, err = pcall(function() require("droiddeck.companion").start() end)
+	if not ok then print("[droiddeck-companion] did not start: " .. tostring(err)) end
+end
+'''

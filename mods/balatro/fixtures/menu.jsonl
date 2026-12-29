@@ -1,0 +1,6 @@
+{"t":"hello","v":1,"session":"1","seq":1,"exporter":"0.1.0","game":"1.0.1o-FULL"}
+{"t":"status","v":1,"session":"1","seq":2,"score":true,"stage":"menu"}
+{"t":"table","v":1,"session":"1","seq":3,"active":false}
+{"t":"hands","v":1,"session":"1","seq":4,"list":[]}
+{"t":"deck","v":1,"session":"1","seq":5,"left":0,"suits":[],"total":0}
+{"t":"score","v":1,"session":"1","seq":6,"cards":[]}

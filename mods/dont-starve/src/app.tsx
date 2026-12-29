@@ -58,7 +58,8 @@ function World({ hello, me, time, page, setPage }: WorldProps) {
   const season = seasonView(time, hello.dlc);
   const onSeason = hints && page === "season" && season?.next;
   const seen = !!season?.nextSeen || told;
-  const danger = !!me.dead || (places.useOnPage("meters") && lowHealth(me));
+  const metersHere = places.useOnPage("meters");
+  const danger = !!me.dead || (metersHere && lowHealth(me));
   const onNow = page === "now" || (page === "season" && !onSeason);
   return (
     <Stage mood={onSeason && seen ? (season.next === "winter" ? "winter" : "day") : moodOf(time)} danger={danger}>

@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "celeste",
+  "name": "Celeste",
+  "version": "0.1.2",
+  "author": "Simon Holmes",
+  "description": "The chapter map as you explored it, painted from your own game. The strawberries you found, deaths in this room, and your journal at a glance. With Hints on also the strawberries left.",
+  "games": [
+    {
+      "steam": 504230
+    }
+  ],
+  "page": "page/index.html",
+  "link": {
+    "listen": "tcp://127.0.0.1:27479",
+    "framing": "lines",
+    "token": true
+  },
+  "install": {
+    "files": [
+      {
+        "from": "game/DroidDeckCeleste.exe",
+        "to": "DroidDeckCeleste.exe"
+      },
+      {
+        "from": "game/DroidDeckCeleste",
+        "to": "DroidDeckCeleste"
+      }
+    ],
+    "exe": {
+      "replace": "Celeste.exe",
+      "with": "DroidDeckCeleste.exe"
+    }
+  },
+  "permissions": ["game-files:read"]
+}

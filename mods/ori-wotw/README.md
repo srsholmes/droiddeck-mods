@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version of the game (1057090).
 
-**Status: 0.1.2. Version 0.1.0 ran on the Thor on 28 December 2026** in a new game: the painted map opens with Ori on it, at 58 frames a second. 0.1.1 and 0.1.2 have not run there yet. The Hints switch has not run on the Thor at all. 0.1.2 forgets the last save at the title screen, says when newly found rooms cannot be read, and still gets going after a very slow start. Not tried in the game: other areas, shards, quests, a second save, long sessions.
+**Status: 0.1.2. It ran on the Thor on 29 December 2026** in a new game: the painted map follows Ori, the Hints switch works both ways, Ori's page and the quests are right, and quitting to the title clears the page, at 59 frames a second. Not tried in the game: areas after the first, shards, a second save, long sessions.
 
 ## Screenshots
 
@@ -29,6 +29,10 @@ Taken with Hints on: by default the numbers are only of what your own map shows.
 Counts, places and quest words are read from the running game. What a shard does is written by us. It gives no other advice.
 
 It only reads. It changes nothing in the game, your save or your achievements. If DroidDeck is not listening, the game goes on as always.
+
+## A cleaner game screen
+
+The game can hide its own health, energy and buttons until they matter: look for **HUD** in its settings and choose the dynamic one. Turning it off altogether also hides health and energy, which this page does not show.
 
 ## Needs
 

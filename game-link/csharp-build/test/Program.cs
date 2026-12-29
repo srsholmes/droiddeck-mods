@@ -94,6 +94,55 @@ Link("CompanionLink35", (port, log) =>
     return ((topic, state) => link.Publish(topic, JObject.FromObject(state, how).ToString(Newtonsoft.Json.Formatting.None)), () => link.Connected, link.Close);
 });
 
+// The page asks an old Unity game for something. Only for a mod that said what may be asked.
+{
+    var deck = new Deck();
+    var link = new CompanionLink35(deck.Port, 3, null!, order, null!);
+    link.Publish("hello", "{}");
+    const string Fast = @"boost {""name"":""speed"",""on"":true}", Slow = @"boost {""name"":""speed"",""on"":false}";
+    string Line(string command, int v = 3) => $$"""{"c":"{{command.Split(' ', 2)[0]}}","v":{{v}},"id":7,"args":{{command.Split(' ', 2)[1]}}}""";
+    string Next(int ms = 1500)
+    {
+        for (var until = Environment.TickCount64 + ms; Environment.TickCount64 < until; Thread.Sleep(10)) if (link.NextCommand() is { } c) return c;
+        return "none";
+    }
+
+    Until(() => deck.Has("hello"), "commands: connected");
+    deck.Say(Line(Fast));
+    Until(() => deck.Has("beat"), "commands: a link that takes none goes on as before");
+    Same("none", Next(200), "commands: not asked for, not heard");
+    deck.HangUp();
+    Until(() => deck.Connections == 2 && link.Connected, "commands: a new connection");
+
+    link.AllowCommands(Fast, Slow); // also when the link is up already
+    Thread.Sleep(2200);
+    foreach (var junk in new[] { "", "{", "null", "\0\u00ff", Line(Fast, 2), Line(@"boost {""name"":""gil"",""on"":true}"), Line(@"hide {""name"":""speed"",""on"":true}"), Line(Fast) + "x", new string('y', 200_000) }) deck.Say(junk);
+    deck.Say(args[1][..20], end: "");
+    Thread.Sleep(100);
+    deck.Say(args[1][20..], end: "\r\n");
+    deck.Say(Line(Slow));
+    Same($"{Fast}|{Slow}|none", $"{Next()}|{Next()}|{Next(200)}", "commands: the page kit's own line in two pieces, then another, in order, and no junk");
+
+    for (var i = 0; i < 50; i++) deck.Say(Line(Fast));
+    Thread.Sleep(300);
+    var held = 0;
+    while (link.NextCommand() != null) held++;
+    Same(16, held, "commands: a flood is cut short");
+
+    deck.Say(Line(Fast));
+    Thread.Sleep(300);
+    var before = deck.Connections;
+    deck.HangUp();
+    Until(() => deck.Connections > before && link.Connected, "commands: connects again");
+    Same("none", Next(200), "commands: nothing is left over from the old link");
+    Thread.Sleep(2200);
+    deck.Say(Line(Slow));
+    Same(Slow, Next(), "commands: heard on the new link");
+    link.Close();
+    Same(null, link.NextCommand(), "commands: nothing after closing");
+    Console.WriteLine("ok commands");
+}
+
 // The page says what to hide. Only for a mod that asked for it.
 {
     var deck = new Deck();

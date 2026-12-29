@@ -8,7 +8,9 @@ export function HandsScreen({ hands }: { hands: readonly Hand[] }) {
       <ul className="space-y-1.5 text-[22px] leading-none">
         {hands.map((hand) => (
           <li key={hand.key} className="flex items-center gap-2 rounded-lg bg-black/25 px-2 py-1.5">
-            <span className={`w-16 shrink-0 rounded px-1.5 py-0.5 text-center ${hand.level > 1 ? "bg-accent text-ground" : "bg-panel text-muted"}`}>
+            <span
+              className={`w-[76px] shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 text-center ${hand.level > 1 ? "bg-accent text-ground" : "bg-panel text-muted"}`}
+            >
               lvl {hand.level}
             </span>
             <span className="min-w-0 flex-1 truncate">{hand.name}</span>

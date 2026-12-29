@@ -27,7 +27,7 @@ local function encode(v)
 	if kind == "number" then
 		if v ~= v or v == math.huge or v == -math.huge then return nil end
 		if v == floor(v) and v > -1e15 and v < 1e15 then return string.format("%d", v) end
-		return (string.format("%.10g", v):gsub(",", "."))
+		return (string.format(math.abs(v) < 1e15 and "%.10g" or "%.17g", v):gsub(",", "."))
 	end
 	if kind ~= "table" then return nil end
 	local out = {}
@@ -48,11 +48,11 @@ M.encode = encode
 
 ---------------------------------------------------------------------------------------------------
 
--- options: port, token, topics (the order for a newcomer, hello first), log, clock, socket
+-- options: port, token, topics (the order for a newcomer, hello first), log, clock, socket, session (new at every start)
 function M.new(options)
 	local socket, now, log = options.socket, options.clock, options.log
 	local self = { connected = false }
-	local session, seq = tostring(floor(now() * 1000)), 0
+	local session, seq = options.session, 0
 	local text, changed = {}, {}
 	local conn, trying, since, retry_at = nil, nil, 0, 0
 	local pending, offset, beat_at = nil, 0, 0

@@ -51,7 +51,7 @@ local function base_card(code, effect)
 	return setmetatable({
 		base = { id = rank, suit = SUIT[code:sub(2, 2)], nominal = rank == 14 and 11 or math.min(rank, 10), times_played = 0 },
 		ability = { set = "Default", effect = effect or "Base", name = effect or "Default Base", perma_bonus = 0 },
-		config = { center = { key = "c_base" } }, T = { x = 0 }, facing = "front",
+		config = { center = { key = "c_base" } }, T = { x = 0 }, states = { visible = true }, facing = "front",
 	}, Card)
 end
 local function joker(key, extra)
@@ -105,13 +105,14 @@ local function evaluate_play()
 		hand_chips, mult = 0, 0
 		return
 	end
-	hand_chips, mult = record.chips, record.mult
+	mult, hand_chips = G.GAME.blind:modify_hand(G.play.cards, {}, name, record.mult, record.chips)
 	for _, j in ipairs(G.jokers.cards) do
 		if j.ability.name == "Green Joker" then
 			j.ability.mult = j.ability.mult + 1
 			card_eval_status_text(j, "extra", nil, nil, nil, { message = "+1 Mult" })
 		elseif j.ability.name == "DNA" and G.GAME.current_round.hands_played == 0 and #G.play.cards == 1 then
 			local copy = copy_card(G.play.cards[1])
+			copy.states.visible = nil
 			copy:add_to_deck()
 			G.hand:emplace(copy)
 			card_eval_status_text(j, "jokers", nil, nil, nil, { message = "Copied!" })
@@ -159,9 +160,9 @@ local function new_game()
 	G = {
 		VERSION = "1.0.1o-FULL", STAGES = { MAIN_MENU = 1, RUN = 2 },
 		STATES = { SELECTING_HAND = 1, HAND_PLAYED = 2, DRAW_TO_HAND = 3, SHOP = 5, BLIND_SELECT = 7, ROUND_EVAL = 8, NEW_ROUND = 19 },
-		STAGE = 1, STATE = 11, handlist = {}, BLIND_NAMES = { bl_small = "Small Blind", bl_big = "Big Blind", bl_hook = "The Hook", bl_psychic = "The Psychic", bl_tooth = "The Tooth" },
+		STAGE = 1, STATE = 11, handlist = {}, BLIND_NAMES = { bl_small = "Small Blind", bl_big = "Big Blind", bl_hook = "The Hook", bl_psychic = "The Psychic", bl_tooth = "The Tooth", bl_flint = "The Flint" },
 		E_MANAGER = setmetatable({}, { __index = { add_event = function() side_effects = side_effects + 1 end } }),
-		FUNCS = { evaluate_play = evaluate_play, get_poker_hand_info = poker_hand },
+		FUNCS = { evaluate_play = evaluate_play, get_poker_hand_info = function(cards) local name = poker_hand(cards) return name, name end },
 	}
 end
 
@@ -182,6 +183,10 @@ local function run(o)
 			name = o.blind and G.BLIND_NAMES[o.blind] or "Small Blind", chips = o.need or 300, boss = o.rule and {} or nil, loc_debuff_text = o.rule or "",
 			config = { blind = { key = o.blind or "bl_small" } }, disabled = false,
 			debuff_hand = function(self, cards) return self.name == "The Psychic" and #cards < 5 end,
+			modify_hand = function(self, _, _, _, m, chips)
+				if self.name ~= "The Flint" then return m, chips, false end
+				return math.floor(m * 0.5 + 0.5), math.floor(chips * 0.5 + 0.5), true
+			end,
 		},
 	}
 	local held, all = {}, {}
@@ -258,6 +263,12 @@ local SCENES = {
 	["held-face-down"] = { down = "9D 7C", jokers = { joker("j_baron") } },
 	["psychic"] = { blind = "bl_psychic", rule = "Must play 5 cards", need = 600, ante = 2, jokers = { joker("j_joker") } },
 	["hook"] = { blind = "bl_hook", rule = "Discards 2 random cards per hand played", held = "AS*AD*KH KC 7C 5D 4H 2S", jokers = { joker("j_baron") }, off = "AD", need = 600 },
+	["flint"] = { blind = "bl_flint", rule = "Base Chips and Mult are halved", held = "AH*KH*JH*8H*3H*KS KD 4C", need = 600, jokers = { joker("j_joker") } },
+	["luck-and-money"] = {
+		blind = "bl_tooth", rule = "Lose $1 per card played", held = "AH*KH*JH*8H*3H*KS KD 4C", effects = { AH = "Lucky Card" }, need = 9000, have = 2150, money = 23,
+		jokers = { joker("j_photograph"), joker("j_baron"), joker("j_joker") }, levels = { Flush = 4 },
+	},
+	["endless"] = { jokers = { joker("j_green_joker", { mult = 1e308 }) }, need = 3e30, ante = 16, round = 48, money = 214 },
 	["huge"] = { jokers = { joker("j_green_joker", { mult = 4.2e12 }) }, need = 1.1e15, have = 3e14, ante = 14, round = 41, levels = { Pair = 38 }, money = 214 },
 }
 
@@ -283,6 +294,25 @@ local function record(name)
 	start(net)
 	frames(40)
 	return (net.got:gsub("^secret\n", ""):gsub('"session":"%d+"', '"session":"1"'):gsub('[^\n]*"t":"beat"[^\n]*\n', ""))
+end
+
+-- Presses Play and lets the hand be counted. `during` runs while it is.
+local function play_for_real(during)
+	local rest = {}
+	G.play.cards = G.hand.highlighted
+	for _, card in ipairs(G.hand.cards) do
+		local chosen = false
+		for _, c in ipairs(G.play.cards) do chosen = chosen or c == card end
+		if not chosen then rest[#rest + 1] = card end
+	end
+	G.hand.cards, G.hand.highlighted, G.STATE = rest, {}, 2
+	G.GAME.current_round.hands_left = G.GAME.current_round.hands_left - 1
+	frames(20)
+	if during then during() end
+	G.FUNCS.evaluate_play()
+	G.GAME.chips = G.GAME.chips + math.floor(hand_chips * mult)
+	G.play.cards, G.STATE = {}, 3
+	frames(20)
 end
 
 local function selftest()
@@ -312,24 +342,51 @@ local function selftest()
 		net = network()
 		start(net)
 		frames(40)
-		local rest = {}
-		G.play.cards = G.hand.highlighted
-		for _, card in ipairs(G.hand.cards) do
-			local chosen = false
-			for _, c in ipairs(G.play.cards) do chosen = chosen or c == card end
-			if not chosen then rest[#rest + 1] = card end
-		end
-		G.hand.cards, G.hand.highlighted, G.STATE = rest, {}, 2
-		G.GAME.current_round.hands_left = G.GAME.current_round.hands_left - 1
-		frames(20)
-		G.FUNCS.evaluate_play()
-		G.GAME.chips = G.GAME.chips + math.floor(hand_chips * mult)
-		G.STATE = 3
-		frames(20)
+		play_for_real()
 		assert(net.got:find('"last":{"right":true', 1, true), name .. ": the played hand was not what we said")
 	end
-	-- DNA's copy counts while it is held, and is gone afterwards.
+	-- Whoever plays right after a tap plays other cards than we counted: nothing was promised about those.
+	run(SCENES.pair)
+	net = network()
+	start(net)
+	frames(40)
+	net.got = ""
+	G.hand.highlighted[3] = G.hand.cards[1]
+	frames(3)
+	play_for_real(function() assert(net.got:find('"cards":[]', 1, true), "the page still shows the score of other cards") end)
+	assert(net.got:find('"last":{"score"', 1, true) and not net.got:find('"right"', 1, true), "a promise about other cards")
+	-- Nor after the connection was gone for a while.
+	run(SCENES.pair)
+	net = network()
+	start(net)
+	frames(40)
+	play_for_real(function()
+		net.open = false
+		frames(10)
+		G.GAME.chips = G.GAME.chips + 1000
+		net.open, net.got = true, ""
+		frames(300)
+	end)
+	assert(net.got:find('"t":"table"', 1, true) and not net.got:find('"last"', 1, true), "a hand we did not see was judged")
+	-- Rising chips are a message twice a second, not at every look.
+	run(SCENES.pair)
+	net = network()
+	start(net)
+	frames(40)
+	play_for_real(function()
+		net.got = ""
+		for _ = 1, 120 do
+			G.GAME.chips = G.GAME.chips + 1
+			frames(1)
+		end
+		local _, sent = net.got:gsub('"t":"table"', "")
+		assert(sent >= 3 and sent <= 5, sent .. " messages about the table in 2 seconds")
+	end)
+	-- DNA's copy counts while it is held, and is gone afterwards. The card it came from can still be seen.
 	run({ held = "KS*AS 2D 3C", jokers = { joker("j_dna"), joker("j_baron") } })
+	before = everything()
+	assert(require("droiddeck.dry-run").once({ G.hand.cards[1] }, false))
+	assert(everything() == before, "DNA left something behind")
 	local result = assert(require("droiddeck.dry-run").once({ G.hand.cards[1] }, false))
 	assert(result.mult == 1.5 and #G.hand.cards == 4, "DNA's copy: " .. result.mult)
 	-- The Tooth takes its money before Bull counts it.

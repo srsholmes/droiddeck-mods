@@ -1,4 +1,4 @@
-import { number } from "../logic/number.ts";
+import { dollars, number } from "../logic/number.ts";
 import { caution, verdict, type Verdict } from "../logic/verdict.ts";
 import { PlayingCard } from "../parts/playing-card.tsx";
 import { Steps } from "../parts/steps.tsx";
@@ -17,7 +17,7 @@ export function ScoreScreen({ score, table }: { score: Score; table: Table }) {
   const note = caution(score);
   return (
     <main className="flex h-full flex-col gap-3 p-3 landscape:flex-row">
-      <section className="flex min-w-0 shrink-0 flex-col justify-between gap-2 landscape:flex-1 landscape:shrink">
+      <section className="flex min-w-0 shrink-0 flex-col justify-between gap-2 landscape:flex-1 landscape:shrink landscape:gap-1 [&>*]:shrink-0">
         <div className="flex items-center gap-1.5">
           {score.cards.map((card, i) => (
             <PlayingCard key={i} card={card} />
@@ -57,14 +57,18 @@ function Sum({ score }: { score: Score }) {
 function Total({ score }: { score: Score }) {
   const { low, high, money, moneyHigh } = score;
   const most = high === undefined ? "naneinf" : number(high);
-  const text = low === undefined || low === high ? most : `${number(low)} to ${most}`;
+  const text = low === undefined || low === high ? most : `${number(low, 1e9)} to ${number(high ?? Infinity, 1e9)}`;
   const size = text.length <= 9 ? "text-[64px]" : text.length <= 13 ? "text-[48px]" : text.length <= 18 ? "text-[36px]" : "text-[26px]";
   const earned =
-    money !== moneyHigh && moneyHigh !== undefined ? `$${money ?? 0} to $${moneyHigh}` : money ? `${money < 0 ? "-" : "+"}$${Math.abs(money)}` : undefined;
+    money !== moneyHigh && moneyHigh !== undefined
+      ? `${dollars(money ?? 0)} to ${dollars(moneyHigh)}`
+      : money
+        ? `${money > 0 ? "+" : ""}${dollars(money)}`
+        : undefined;
   return (
     <p className="flex flex-wrap items-baseline gap-x-3 leading-none">
       <strong className={`whitespace-nowrap font-normal leading-[0.85] ${size}`}>{text}</strong>
-      {earned && <span className="text-[26px] text-[#f3b958]">{earned}</span>}
+      {earned && <span className="text-[22px] text-[#f3b958]">{earned}</span>}
     </p>
   );
 }
@@ -79,7 +83,7 @@ function Means({ means }: { means: Verdict }) {
         <i className="absolute inset-y-0 left-0 bg-[#6fe39a]" style={width(means.low)} />
         <i className="absolute inset-y-0 left-0 bg-white" style={width(means.now)} />
       </div>
-      <p className={`mt-1 text-[21px] leading-tight ${TONES[means.kind]}`}>{means.text}</p>
+      <p className={`mt-1 text-[20px] leading-tight ${TONES[means.kind]}`}>{means.text}</p>
     </div>
   );
 }

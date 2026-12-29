@@ -53,6 +53,7 @@ local function keep_card(keep, card)
 	keep:flat(card)
 	for _, key in ipairs({ "ability", "base", "edition", "T" }) do keep:deep(card[key]) end
 	keep:flat(card.config)
+	keep:flat(card.states)
 end
 
 local function keep_all()
@@ -97,7 +98,8 @@ local function paper_copy(card)
 	end
 	local new = setmetatable({}, getmetatable(card))
 	for k, v in next, card do new[k] = v end
-	for _, key in ipairs({ "ability", "base", "edition", "T" }) do new[key] = copy(card[key]) end
+	-- Its own `states` too: DNA makes its copy invisible first, and that must not reach the real card.
+	for _, key in ipairs({ "ability", "base", "edition", "T", "states" }) do new[key] = copy(card[key]) end
 	new.config = {}
 	for k, v in next, card.config or {} do new.config[k] = v end
 	new.children, new.area, new.highlighted = {}, nil, false
@@ -179,6 +181,7 @@ local function play(cards, run)
 	-- What pressing Play does before the count.
 	local round, blind = G.GAME.current_round, G.GAME.blind
 	round.hands_left = round.hands_left - 1
+	if blind then blind.triggered = false end
 	if blind and not blind.disabled then
 		if blind.name == "The Tooth" then
 			G.GAME.dollars = G.GAME.dollars - #playing
@@ -215,7 +218,7 @@ local function play(cards, run)
 		end
 	end
 
-	run.hand = G.FUNCS.get_poker_hand_info(playing)
+	run.hand, run.shown = G.FUNCS.get_poker_hand_info(playing) -- `shown` is translated, and tells a royal flush apart
 	G.FUNCS.evaluate_play()
 	run.chips, run.mult = hand_chips, mult
 	run.score = floor(hand_chips * mult)

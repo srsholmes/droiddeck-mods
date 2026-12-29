@@ -9,6 +9,8 @@ test("numbers read as in the game", () => {
   expect(number(99999999999)).toBe("99,999,999,999");
   expect(number(1.2344e12)).toBe("1.234e12");
   expect(number(9.99999e13)).toBe("1.000e14");
+  expect(number(12345678901, 1e9)).toBe("1.235e10");
+  expect(number(Infinity)).toBe("naneinf");
 });
 
 describe("what a hand means for the blind", () => {
@@ -17,7 +19,7 @@ describe("what a hand means for the blind", () => {
     expect(verdict({ low: 800, high: 800 }, table)).toMatchObject({ kind: "beats", text: "Beats the blind, 0 over", low: 1 });
   });
   test("only with luck", () => {
-    expect(verdict({ low: 300, high: 900 }, table)).toMatchObject({ kind: "chance", text: "Wins with luck, 500 short without", now: 0.2 });
+    expect(verdict({ low: 300, high: 900 }, table)).toMatchObject({ kind: "chance", text: "Wins with luck, or 500 short", now: 0.2 });
   });
   test("short counts from the best case", () => {
     expect(verdict({ low: 100, high: 300 }, table)).toMatchObject({ kind: "short", text: "500 short of the blind", high: 0.5 });
@@ -27,10 +29,11 @@ describe("what a hand means for the blind", () => {
   });
   test("no promise while The Hook may take cards", () => {
     expect(verdict({ low: 900, high: 900, hook: true }, table)?.kind).toBe("chance");
+    expect(verdict({ low: 300, high: 300, hook: true }, table)?.text).toBe("500 short as counted");
   });
   test("more than the game can count", () => {
-    expect(verdict({ endless: true }, table)?.kind).toBe("beats");
-    expect(verdict({ low: 10, endless: true }, table)?.kind).toBe("chance");
+    expect(verdict({ endless: true }, table)).toMatchObject({ kind: "beats", text: "Beats the blind", low: 1 });
+    expect(verdict({ low: 10, endless: true }, table)).toMatchObject({ kind: "chance", text: "Wins with luck, or 790 short" });
   });
   test("nothing without a blind or a score", () => {
     expect(verdict({ low: 1, high: 1 }, {})).toBeUndefined();

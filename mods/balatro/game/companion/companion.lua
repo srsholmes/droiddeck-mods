@@ -5,6 +5,7 @@ local VERSION = "0.1.0"
 local PORT = 27487
 local TOPICS = { "hello", "status", "table", "score", "hands", "deck" }
 local EVERY = 0.1 -- seconds between two looks
+local COUNTING = 0.5 -- seconds between two messages about the table while the game adds up the chips
 local MAX_STEPS = 80
 local LOG_FILE = "droiddeck-companion.log" -- in the game's folder
 
@@ -192,7 +193,20 @@ local function steps_of(sure, lucky)
 	return out, more > 0 and more or nil
 end
 
-local said_before -- the last answer, to compare with what the hand really scores
+local said_before -- the last answer and what it was about, to compare with what the hand really scores
+
+local function same_list(a, b)
+	if #a ~= #b then return false end
+	for i = 1, #a do
+		if a[i] ~= b[i] then return false end
+	end
+	return true
+end
+local function jokers_now()
+	local out = {}
+	for i, card in ipairs(G.jokers.cards) do out[i] = card end
+	return out
+end
 
 -- A score too big for the game itself comes as `endless`, since a message cannot hold infinity.
 local function number_or_endless(out, key, value)
@@ -227,7 +241,7 @@ local function read_score()
 	if high.score < low.score then low, high = high, low end
 
 	local level = G.GAME.hands[sure.hand]
-	local out = { cards = cards, hand = hand_name(sure.hand), level = level and whole(level.level), have = whole(G.GAME.chips) }
+	local out = { cards = cards, hand = clean(sure.shown) or hand_name(sure.hand), level = level and whole(level.level), have = whole(G.GAME.chips) }
 	number_or_endless(out, "low", low.score)
 	number_or_endless(out, "high", high.score)
 	out.chips, out.mult = high.chips, high.mult
@@ -237,7 +251,7 @@ local function read_score()
 	if sure.unseen then out.unseen = true end
 	if sure.hook then out.hook = true end
 	out.steps, out.more = steps_of(sure, lucky)
-	said_before = { low = low.score, high = high.score, sure = not (sure.hook or sure.unseen) }
+	said_before = { low = low.score, high = high.score, sure = not (sure.hook or sure.unseen), cards = chosen, count = #ordered, jokers = jokers_now() }
 	return out
 end
 
@@ -266,24 +280,49 @@ end
 -- Did it come true? Every hand that is played is checked, and a difference goes to the page and the log.
 
 local watching
+local before_hand = false -- we saw the table before this hand, so we know what it had scored by then
+
+-- Whoever plays right after a tap plays other cards than those we counted. They come to the middle one by one.
+local function look_at_played()
+	local said = watching.said
+	if not said then return end
+	for _, card in ipairs(G.play.cards) do
+		if not watching.cards[card] then watching.cards[card], watching.count = true, watching.count + 1 end
+		if not said.cards[card] then watching.other = true end
+	end
+end
+
 local function watch_hand()
 	local where = in_run() and place() or "menu"
 	if where == "scoring" then
-		if not watching then watching = { from = G.GAME.chips, said = said_before } end
-	elseif watching then
-		local got, promise = whole(G.GAME.chips - watching.from), watching.said
-		watching = nil
+		if not watching then
+			watching = { from = before_hand and G.GAME.chips or nil, said = said_before, cards = {}, count = 0 }
+			watching.other = not said_before or not same_list(said_before.jokers, jokers_now())
+		end
+		look_at_played()
+		return
+	end
+	before_hand = where ~= "menu"
+	if watching then
+		local from, promise = watching.from, watching.said
+		if promise and (watching.other or watching.count ~= promise.count) then promise = nil end
+		watching, said_before = nil, nil
+		if not from then last_hand = nil return end
+		local got = whole(G.GAME.chips - from)
 		if where == "menu" or not got or got ~= got or got == math.huge or got < 0 then last_hand = nil return end
 		last_hand = { score = got }
 		if promise and promise.sure then
 			-- Big numbers lose their last digits when the game adds them up.
 			local slack = math.abs(G.GAME.chips) * 1e-9 + 0.5
 			last_hand.right = got >= promise.low - slack and got <= promise.high + slack
-			log(string.format("hand scored %.0f, we said %.0f to %.0f: %s", got, promise.low, promise.high, last_hand.right and "right" or "WRONG"))
+			if not last_hand.right then log(string.format("hand scored %.0f, we said %.0f to %.0f: WRONG", got, promise.low, promise.high)) end
 		end
 	end
 	if where == "menu" then last_hand = nil end
 end
+
+-- Without a connection nobody looks, so what we saw before it is no use afterwards.
+local function forget() watching, said_before, last_hand, before_hand = nil, nil, nil, false end
 
 ---------------------------------------------------------------------------------------------------
 -- The loop. Three failures in a row turn off the part that fails; the game goes on.
@@ -313,6 +352,7 @@ local function part(name, fn)
 end
 
 local key_was, key_new, unsupported, looked_at = nil, nil, nil, 0
+local place_sent, table_at = nil, 0
 
 local function look()
 	if unsupported == nil then
@@ -324,11 +364,19 @@ local function look()
 	if unsupported then return link.publish("status", { stage = "unsupported" }) end
 	part("the played hand", watch_hand)
 	link.publish("status", { stage = in_run() and "playing" or "menu", score = failed.score ~= "off" })
-	part("table", function() link.publish("table", read_table()) end)
+	part("table", function()
+		local now = read_table()
+		if now.place == "scoring" and place_sent == "scoring" and clock() - table_at < COUNTING then return end
+		place_sent, table_at = now.place, clock()
+		link.publish("table", now)
+	end)
 	part("hands", function() link.publish("hands", read_hands()) end)
 	part("deck", function() link.publish("deck", read_deck()) end)
 	part("score", function()
-		if G.STATE == G.STATES.HAND_PLAYED then return "idle" end -- the page keeps what it said while the hand is counted
+		if G.STATE == G.STATES.HAND_PLAYED then -- the page keeps what it said while the hand is counted, unless other cards were played
+			if watching and watching.other then link.publish("score", { cards = list() }) end
+			return "idle"
+		end
 		local key = table_key()
 		local settled = key == key_new
 		key_new = key
@@ -345,7 +393,7 @@ function M.step()
 	link.step()
 	if not link.connected then
 		key_was = nil
-		return
+		return forget()
 	end
 	local t = clock()
 	if t - looked_at < EVERY then return end
@@ -356,11 +404,12 @@ end
 function M.start(with)
 	with = with or {}
 	local socket = with.socket or require("socket")
-	clock = with.clock or socket.gettime
+	clock = with.clock or love.timer.getTime -- not the time of day, which can be set back
 	log("version " .. VERSION .. ", port " .. PORT)
 	local token = with.token or os.getenv("DROIDDECK_COMPANION_TOKEN")
 	if not token then return log("not started by DroidDeck with this companion on: nothing to do") end
-	link = link_part.new({ port = PORT, token = token, topics = TOPICS, log = log, clock = clock, socket = socket })
+	link = link_part.new({ port = PORT, token = token, topics = TOPICS, log = log, clock = clock, socket = socket,
+		session = tostring(floor(socket.gettime() * 1000)) })
 
 	local update, broken = love.update, 0
 	function love.update(...)

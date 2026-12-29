@@ -252,11 +252,23 @@ local function table_of(index)
 	if one_in(3) then ease_hands_played(1 - game.current_round.hands_left, true) end
 	game.blind.chips = 1e300
 	tick(5)
+	-- Sold Luchador after the boss did its thing.
+	if game.blind.boss and one_in(5) then
+		game.blind.triggered = true
+		game.blind:disable()
+		game.blind.chips = 1e300
+		tick(20)
+	end
 	return about
 end
 
 local function choose()
 	local cards, chosen = G.hand.cards, {}
+	-- DNA only copies a card that is played alone, in the first hand.
+	if G.GAME.current_round.hands_played == 0 and next(find_joker("DNA")) then
+		for _, card in ipairs(cards) do if card.ability.forced_selection then return { card } end end
+		return { cards[dice(#cards)] }
+	end
 	local by = one_in(2) and "suit" or "id"
 	local first = cards[dice(#cards)]
 	for _, card in ipairs(cards) do

@@ -6,12 +6,11 @@ import type { Table } from "../protocol.ts";
 export function TopLine({ table }: { table: Table }) {
   return (
     <header className="flex min-h-9 shrink-0 flex-wrap items-center gap-2 bg-black/25 px-3 py-1 text-[20px] leading-none">
-      <span className="min-w-0 flex-1 truncate portrait:basis-full">
-        {table.blind ?? (table.ante !== undefined ? `Ante ${table.ante}` : "")}
+      <span className="flex min-w-0 flex-1 gap-2 portrait:basis-full">
+        <span className="min-w-0 truncate">{table.blind ?? (table.ante !== undefined ? `Ante ${table.ante}` : "")}</span>
         {table.need !== undefined && (
-          <span className="text-danger">
-            {" "}
-            {number(table.have ?? 0)} / {number(table.need)}
+          <span className="shrink-0 text-danger">
+            {number(table.have ?? 0, 1e9)} / {number(table.need, 1e9)}
           </span>
         )}
       </span>

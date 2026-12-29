@@ -15,6 +15,15 @@ test("the game side says the version of the package", () => {
   expect(readFileSync(at("../game/companion/companion.lua"), "utf8")).toContain(`local VERSION = "${version}"`);
 });
 
+test.each(["deck", "hands", "setup"])("%s is what the game sends for a flush, and a tap on a tab", (name) => {
+  const read = (of: string) =>
+    readFileSync(at(`../fixtures/${of}.jsonl`), "utf8")
+      .trim()
+      .split("\n");
+  expect(read(name).slice(0, -1)).toEqual(read("flush-beats"));
+  expect(read(name).at(-1)).toContain('"tap"');
+});
+
 describe.skipIf(missing)("the mod in a pretend game", () => {
   test("a dry run changes nothing, and what it says comes true", () => expect(lua("selftest").trim()).toBe("ok"));
   const names = missing ? [] : lua("list").trim().split("\n");

@@ -25,15 +25,17 @@ test("glides between messages, turns the short way, jumps over a teleport", () =
   expect(glide({ x: 0, y: 0, heading: 5 }, { x: 10, y: 0 }, 0.5)).toEqual({ x: 5, y: 0 });
 });
 
-test("one target: spray shop when wanted, then the waypoint, then the mission", () => {
+test("one target: the waypoint, then the mission; with stars the spray shop, only when asked", () => {
   const mission = blip(10, 0);
   const way = blip(500, 41, { waypoint: true });
   const [far, near] = [blip(-900, 63), blip(300, 63)];
   const all = [mission, way, far, near];
-  expect(target(all, me, 1, 63)).toMatchObject({ why: "spray", blip: near });
-  expect(target(all, me, 0, 63)).toMatchObject({ why: "waypoint", blip: way });
-  expect(target(all, me, undefined, 63)?.why).toBe("waypoint");
-  expect(target([mission, way], me, 3, 63)?.why).toBe("waypoint");
+  expect(target(all, me, 1, 63, true)).toMatchObject({ why: "spray", blip: near });
+  expect(target(all, me, 1, 63)).toMatchObject({ why: "waypoint", blip: way });
+  expect(target([mission, far, near], me, 5, 63)).toMatchObject({ why: "mission", blip: mission });
+  expect(target(all, me, 0, 63, true)).toMatchObject({ why: "waypoint", blip: way });
+  expect(target(all, me, undefined, 63, true)?.why).toBe("waypoint");
+  expect(target([mission, way], me, 3, 63, true)?.why).toBe("waypoint");
   expect(target([mission, blip(5, 25)], me, 0, 63)).toMatchObject({ why: "mission", blip: mission });
   expect(target([blip(5, 25)], me, 0, 63)).toBeUndefined();
 });

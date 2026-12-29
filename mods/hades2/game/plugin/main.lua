@@ -492,6 +492,13 @@ local function withoutPulses(_, game)
 		return game(args, ...)
 	end
 end
+-- The number's own pulse, at low health and with healing, lights it up whatever its opacity.
+local function withoutNumberPulse(_, game)
+	return function(args, ...)
+		if type(args) == "table" and args.Id == G().HUDScreen.Components.HealthBack.Id then return end
+		return game(args, ...)
+	end
+end
 -- The "+5" beside the money. The game skips it in the same way while its own display is hidden.
 local function noGain()
 	return function() G().MapState.MoneyUI.Floating = 0 end
@@ -520,6 +527,7 @@ local FRONT = {
 		UpdateHealthUI = faint(), -- draws the armour again when it changes
 		ShowManaMeter = faint(),
 		CreateAnimation = withoutPulses,
+		PulseText = withoutNumberPulse,
 		-- The game too destroys the Death Defiances to hide them, and makes new ones to show them.
 		RecreateLifePips = after(function(g) g.Destroy({ Ids = g.ScreenAnchors.LifePipIds }) end),
 		CreateLifePip = after(function(g) g.Destroy({ Id = g.ScreenAnchors.LifePipIds[#g.ScreenAnchors.LifePipIds] }) end),

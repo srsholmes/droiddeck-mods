@@ -13,7 +13,7 @@ curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/
 curl -fsSL https://github.com/srsholmes/droiddeck-mods/releases/latest/download/install.sh | sh -s -- hades2
 ```
 
-The install names are in the [table below](#the-companions). Then open **More > Companions** in DroidDeck, scroll to the end and tap **Import** next to the file. No terminal? Download the `.ddcompanion` file from the [latest release](https://github.com/srsholmes/droiddeck-mods/releases/latest) and pick it there with **Browse**.
+The install names are in the [table below](#the-companions). Then open **More > Companions** in DroidDeck, scroll to the end and tap **Import** next to the file. The first time, also open the companion in that list and tap **Turn on**. No terminal? Download the `.ddcompanion` file from the [latest release](https://github.com/srsholmes/droiddeck-mods/releases/latest) and pick it there with **Browse**.
 
 ## The companions
 

@@ -406,9 +406,9 @@ typedef struct { const char *name; uint32_t size, at; } Field; /* size 0: yes or
 static int list_of(const Pkg *k, const char *name, Field *field, int nfield, const uint8_t **first, uint32_t *n, uint32_t *step) {
     Tag t, f;
     uint32_t id = name_id(k, name), o = 0;
-    int got = 0;
-    while (tag(k, o, &t) && t.name != id) o = t.next;
-    if (id == ~0u || t.name != id || strcmp(name_of(k, t.kind), "ArrayProperty") || strcmp(name_of(k, t.of), "StructProperty") || t.size < 53) return 0;
+    int got = 0, ok;
+    while ((ok = tag(k, o, &t)) && t.name != id) o = t.next;
+    if (!ok || id == ~0u || strcmp(name_of(k, t.kind), "ArrayProperty") || strcmp(name_of(k, t.of), "StructProperty") || t.size < 53) return 0;
     *n = g32(k->e + t.at), o = t.at + 53; /* the number, then a tag for all entries */
     if (!*n || *n > 60000 || (t.size - 53) % *n) return 0;
     *step = (t.size - 53) / *n, *first = k->e + o;
@@ -437,13 +437,15 @@ static int roads(Out *o, const char *path) {
     add32(o, 0), add32(o, 0);
     for (; good && parts < MAX_PARTS; parts++) {
         const uint8_t *p[2], *l, *a;
-        uint32_t n[2] = { 0, 0 }, step, nl, sl, na, sa, radar_from = 0;
+        uint32_t n[2] = { 0, 0 }, step, nl, sl, na, sa, radar_step, radar_from = 0;
         char s[200];
         Pkg k;
+        Field same[6];
         snprintf(s, sizeof s, "%s%u", path, parts);
         if (!pkg_open(&k, s)) break;
         good = list_of(&k, "CarNodes", node, 6, &p[0], &n[0], &step) && list_of(&k, "Links", link, 4, &l, &nl, &sl) && list_of(&k, "Adjacents", next, 4, &a, &na, &sa);
-        if (good && list_of(&k, "RadarNodes", node, 6, &p[1], &n[1], &step)) radar_from = g32(p[1] + node[5].at);
+        memcpy(same, node, sizeof same); /* both lists are read with the places of the cars' fields, so the radar's must be the same */
+        if (good && list_of(&k, "RadarNodes", same, 6, &p[1], &n[1], &radar_step) && radar_step == step && !memcmp(same, node, sizeof same)) radar_from = g32(p[1] + node[5].at);
         else n[1] = 0;
         if (places + n[0] + n[1] > 65535) good = 0;
         in[parts].at = places, in[parts].cars = n[0], in[parts].radar = n[1], in[parts].radar_from = radar_from;

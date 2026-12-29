@@ -187,6 +187,26 @@ test.concurrent("takes the road network out of the pak: places, ways once, lanes
   t.expect(await roadsOf([{ ...file, uexp: file.uexp.subarray(0, 900) }], t)).toBeUndefined();
 });
 
+test.concurrent("damaged roads: a list longer than the file gives none, a radar list of other entries is left out", async (t) => {
+  const cars = [place(1, 2), place(3, 4)];
+  const radar = [5, 6, 7, 8, 9].map((x) => place(x, 0));
+  const file = cookedRoads(0, { cars, radar }, [
+    { from: [0, 0], to: [0, 1], lanes: [1, 1], file: 0 },
+    { from: [0, 1], to: [0, 2], lanes: [1, 1], file: 0 },
+  ]);
+  const SIZE = 16; // where a list's tag has its length; its number of entries comes first in the value
+  const VALUE = 33;
+  const damaged = (at: number, n: number) => {
+    const uexp = Buffer.from(file.uexp);
+    uexp.writeUInt32LE(n, at);
+    return roadsOf([{ ...file, uexp }], t);
+  };
+  t.expect(await damaged(SIZE, 0x7fffffff)).toBeUndefined();
+  const second = VALUE + file.uexp.readUInt32LE(SIZE);
+  t.expect(file.uexp.readUInt32LE(second + VALUE)).toBe(radar.length);
+  t.expect(await damaged(second + VALUE, 1)).toEqual({ places: cars, ways: [{ from: 0, to: 1, there: 1, back: 1 }] });
+});
+
 test.concurrent("joins the roads of a map in several files, also where a third file has the lanes", async (t) => {
   const links: Link[] = [
     { from: [0, 0], to: [0, 1], lanes: [1, 1], file: 0 },

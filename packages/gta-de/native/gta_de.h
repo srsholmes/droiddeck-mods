@@ -87,7 +87,7 @@ typedef struct {
     const char *radar;                         /* folder of the flat map's pieces, with the slash */
     const char *radar_blueprint;               /* in it: says where the pieces lie in the world */
     const Art *art; int nart;
-    int art_more;                              /* raise it by one when something is added to the list, for players who have an art.bin already */
+    int art_more;                              /* raise it by one when something is added to the list, for players who have an art.bin already; readArt in files.ts has the most it takes */
 } Game;
 extern const Game GAME;
 

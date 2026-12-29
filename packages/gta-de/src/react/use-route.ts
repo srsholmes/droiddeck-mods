@@ -18,7 +18,7 @@ export function useRoute(me: (Pose & { z?: number }) | undefined, goal: Spot | u
   const k = known.current;
   const same = k && k.roads === roads && distance(k.goal, goal) < SAME;
   if (same && k.me.x === me.x && k.me.y === me.y) return k.route;
-  const route = (same && k.route && follow(k.route, me)) || findRoute(roads, me, goal);
+  const route = (same && k.route && follow(k.route, me, goal)) || findRoute(roads, me, goal);
   known.current = { roads, goal: same && k.route ? k.goal : goal, me: { x: me.x, y: me.y }, route };
   return route;
 }

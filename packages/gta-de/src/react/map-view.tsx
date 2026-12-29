@@ -246,7 +246,7 @@ function overlay(g: CanvasRenderingContext2D, view: View, p: MapViewProps & { as
     const dots = [2 * dpr, 11 * dpr];
     g.lineCap = g.lineJoin = "round";
     if (p.route?.length) {
-      const { road, off } = parts(pose, p.route, p.target);
+      const { road, off } = parts(p.me ?? pose, p.route, p.target, pose);
       const seen = (points: Spot[]) => points.map((s) => toScreen(view, s));
       for (const bit of off) line(seen(bit), dots, 9, 5);
       line(seen(road), [], 12, 7);

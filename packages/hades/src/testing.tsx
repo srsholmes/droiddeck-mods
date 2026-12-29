@@ -2,13 +2,19 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BridgeStatus, DroidDeckBridge } from "@mods/kit";
 import { act } from "react";
-import { expect, test, vi } from "vitest";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import type { Game } from "./game.ts";
 import { start } from "./start.tsx";
 
 /** What only advice says. A title such as "Hades" or a boon's name can be a fact, so each test looks for its own names too. */
 const ADVICE =
   /toward |can finish|can offer|can now|best pick|most useful|unlocks|completes|goes well|look for|needs |closest|good start|suits|aim for|one boon away|after that|get this|part of|avoid|fills your|no duo|rare to be|levels? up|for this run|next boss|you will see|changes|at \d+%|tips|bar \d/i;
+
+/** Pages are left open, so their timers must not run by themselves: one that fires after the last test finds no window. */
+function withStillClock(): void {
+  beforeAll(() => void vi.useFakeTimers());
+  afterAll(() => void vi.useRealTimers());
+}
 
 /** Every start is a new page as it is installed, also where the test has storage, unless `store` holds choices. The text leaves out the switch, which has to say what it adds. */
 function open(game: Game, fixtures: string, name: string, store: Record<string, unknown> = {}) {
@@ -47,6 +53,7 @@ function open(game: Game, fixtures: string, name: string, store: Record<string, 
 /** For a mod's own test: plays every fixture through the real page, once with hints off and once as it is installed. */
 export function testHints(game: Game, fixtures: string): void {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  withStillClock();
   const names = readdirSync(fixtures)
     .filter((f) => f.endsWith(".jsonl") && !f.startsWith("nohints-"))
     .map((f) => f.replace(".jsonl", ""));
@@ -119,6 +126,7 @@ export function testHints(game: Game, fixtures: string): void {
 /** For a mod's own test: what the page draws and what it asks the game to hide, for each choice in Setup. */
 export function testDisplay(game: Game, fixtures: string): void {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  withStillClock();
   const at = (choice: object) => ({ [`${game.id}.places`]: choice });
   const asked = (page: ReturnType<typeof open>) => (JSON.parse(page.sent.at(-1)!) as { c: string; args: { parts: string[] } }).args.parts;
   const health = () => document.querySelector('[aria-label="Health"]');
@@ -163,7 +171,6 @@ export function testDisplay(game: Game, fixtures: string): void {
   });
 
   test("Setup changes it, and says so when the game did not do it", () => {
-    vi.useFakeTimers();
     const page = open(game, fixtures, "run");
     page.tap("Setup");
     const press = (label: string) => act(() => document.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!.click());
@@ -178,7 +185,6 @@ export function testDisplay(game: Game, fixtures: string): void {
     expect(page.read()).not.toContain("could not hide");
     press("Money: Both");
     expect(asked(page)).toEqual([]);
-    vi.useRealTimers();
   });
 
   test("health that the game hides itself has no number here", () => {

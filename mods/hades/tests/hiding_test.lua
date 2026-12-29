@@ -69,10 +69,17 @@ end
 local pulsed = {}
 local function gamePulse(a) pulsed[#pulsed + 1] = a.ScreenAnchorReference or a.Id end
 PulseText = gamePulse
+local gameAnimation = CreateAnimation
 local function pulses() pulsed = {} PulseText({ ScreenAnchorReference = "HealthBack" }) PulseText({ ScreenAnchorReference = "GunUI" }) PulseText({ Id = 7 }) return table.concat(pulsed, " ") end
 order("money") after(0.7) assert(PulseText == gamePulse, "the game's own while the health is shown")
 order("health") after(0.7) assert(pulses() == "GunUI 7", "the hidden number does not pulse, others do")
 order("") after(0.7) assert(PulseText == gamePulse and pulses() == "HealthBack GunUI 7", "and the game has its own back")
+
+-- The bar's pulse is never made, not even for a frame; the same picture elsewhere is.
+order("health") after(0.7)
+CreateAnimation({ Name = "HealthBarLowPulseA", DestinationId = ScreenAnchors.HealthBack }) assert(not D.playing.HealthBarLowPulseA, "not for a frame")
+CreateAnimation({ Name = "HealthBarLowPulseA", DestinationId = -5 }) assert(D.playing.HealthBarLowPulseA == -5, "elsewhere")
+order("") after(0.7) assert(CreateAnimation == gameAnimation, "the game has its own back") D.playing = {}
 
 -- What the game draws or lights up again is gone by the next frame.
 order("money boons health")

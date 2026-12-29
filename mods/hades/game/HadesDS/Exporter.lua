@@ -383,18 +383,26 @@ local function hides(part)
 	return wished[part] and not (part == "boons" and ActiveScreens and ActiveScreens.TraitTrayScreen) or false
 end
 
--- The number's own pulse lights it up for a frame at low health and with every healing, too late for us in that frame.
--- So while the health is hidden, and only then, the game's PulseText leaves that one number out.
-local gamePulse
-local function quietPulse(args)
-	if invisible.health and type(args) == "table" and args.ScreenAnchorReference == "HealthBack" then return end
-	return gamePulse(args)
+-- At low health and with every healing the game makes those pictures and lights the number up, for a frame before we
+-- can take them away. So while the health is hidden, and only then, it leaves out just these.
+local skips = {
+	PulseText = function(args) return args.ScreenAnchorReference == "HealthBack" end,
+	CreateAnimation = function(args) return PULSES[args.Name] and args.DestinationId and args.DestinationId == ScreenAnchors[PULSES[args.Name]] end,
+}
+local games, ours = {}, {}
+for name, skip in pairs(skips) do
+	ours[name] = function(args, ...)
+		if invisible.health and type(args) == "table" and skip(args) then return end
+		return games[name](args, ...)
+	end
 end
 local function quieten(on)
-	if on and PulseText ~= quietPulse and type(PulseText) == "function" then
-		gamePulse, PulseText = PulseText, quietPulse
-	elseif not on and PulseText == quietPulse then
-		PulseText = gamePulse
+	for name, quiet in pairs(ours) do
+		if on and _G[name] ~= quiet and type(_G[name]) == "function" then
+			games[name], _G[name] = _G[name], quiet
+		elseif not on and _G[name] == quiet then
+			_G[name] = games[name]
+		end
 	end
 end
 

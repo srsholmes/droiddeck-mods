@@ -1,6 +1,6 @@
 # droiddeck-mods
 
-Bottom-screen companions for PC games running in [DroidDeck](https://github.com/Droid-Deck/DroidDeck) on the AYN Thor. One repo, one folder per game, shared packages underneath.
+Bottom-screen companions for PC games running in [DroidDeck](https://gitlab.com/droiddeck/DroidDeck) on the AYN Thor. One repo, one folder per game, shared packages underneath.
 
 ## Install a companion
 
@@ -73,4 +73,4 @@ cd mods/my-game && bun run pack                   # makes dist/<id>-<version>.dd
 
 How to build a mod, and the rules: [AGENTS.md](AGENTS.md).
 
-Started from [DroidDeck's companion template](https://github.com/Droid-Deck/DroidDeck-Companion-Template) (MIT). Shared code is MIT; a mod with its own `LICENSE` follows that one.
+Started from [DroidDeck's companion template](https://gitlab.com/droiddeck/DroidDeck-Companion-Template) (MIT). Shared code is MIT; a mod with its own `LICENSE` follows that one.

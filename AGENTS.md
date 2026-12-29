@@ -193,4 +193,4 @@ Share behaviour, not looks: each game draws its own tabs, maps and waiting scree
 - Say what was tested where: on the Mac with fixtures, or on the device in the real game. They are not the same.
 - Back up saves before the first run with a mod loader, test in a spare slot, and put the game back afterwards.
 
-Package format and page API: https://github.com/Droid-Deck/DroidDeck/blob/main/docs/development/bottom-screen-companion-api.md
+Package format and page API: https://gitlab.com/droiddeck/DroidDeck/-/blob/main/docs/development/bottom-screen-companion-api.md

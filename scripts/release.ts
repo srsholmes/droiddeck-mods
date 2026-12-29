@@ -39,7 +39,7 @@ export interface Released {
 
 export const tagOf = (m: Pick<Manifest, "id" | "version">) => `${m.id}-${m.version}`;
 
-/** An entry as DroidDeck's catalog wants it (github.com/Droid-Deck/DroidDeck-Companions, CONTRIBUTING.md), but for the screenshot. */
+/** An entry as DroidDeck's catalog wants it (gitlab.com/droiddeck/DroidDeck-Companions, CONTRIBUTING.md), but for the screenshot. */
 export function catalogEntry({ manifest: m, sha256, size }: Released, repo = REPO) {
   return {
     id: m.id,

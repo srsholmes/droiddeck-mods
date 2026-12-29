@@ -1,0 +1,12 @@
+{"t":"hello","v":1,"session":"preview-1","seq":1,"exporter":"0.1.4","build":"2026-09-10"}
+{"t":"steps","v":1,"session":"preview-1","seq":2,"attached":"ok","build":"ok","save":"ok","battle":"waiting","map":"ok","calls":64,"kb":590,"slowest":3}
+{"t":"scene","v":1,"session":"preview-1","seq":3,"at":"field","room":288,"story":20,"area":"Salvage Ship - Underwater"}
+{"t":"art","v":1,"session":"preview-1","seq":4,"state":"copying","ready":[]}
+{"t":"party","v":1,"session":"preview-1","seq":5,"primers":67108863,"members":[{"slot":0,"name":"Tidus","front":true,"hp":1240,"maxHp":1520,"mp":61,"maxMp":74,"spells":[]},{"slot":5,"name":"Lulu","front":true,"hp":802,"maxHp":1010,"mp":142,"maxMp":188,"spells":[65,66,67,68,69,70,71,72]},{"slot":2,"name":"Auron","front":true,"hp":2210,"maxHp":2350,"mp":20,"maxMp":31,"spells":[]},{"slot":1,"name":"Yuna","front":false,"hp":1105,"maxHp":1105,"mp":201,"maxMp":240,"spells":[]},{"slot":4,"name":"Wakka","front":false,"hp":0,"maxHp":1700,"mp":40,"maxMp":52,"spells":[]},{"slot":3,"name":"Kimahri","front":false,"hp":1405,"maxHp":1890,"mp":55,"maxMp":60,"spells":[]},{"slot":6,"name":"Rikku","front":false,"hp":930,"maxHp":930,"mp":64,"maxMp":64,"spells":[]}]}
+{"t":"map","v":1,"session":"preview-1","seq":6,"room":288,"ready":true,"angle":0,"points":[54.0,0.0,63.3,49.7,62.9,91.9,53.0,120.1,35.0,130.0,11.7,120.1,-13.4,91.9,-36.5,49.7,-54.0,0.0,-63.3,-49.7,-62.9,-91.9,-53.0,-120.1,-35.0,-130.0,-11.7,-120.1,13.4,-91.9,36.5,-49.7],"triangles":[0,1,2,0,2,3,0,3,4,0,4,5,0,5,6,0,6,7,0,7,8,0,8,9,0,9,10,0,10,11,0,11,12,0,12,13,0,13,14,0,14,15]}
+{"t":"here","v":1,"session":"preview-1","seq":7,"room":288,"marks":[{"kind":"you","who":0,"x":-8,"z":-25,"face":1.1},{"kind":"goal","x":25,"z":105}]}
+{"t":"chests","v":1,"session":"preview-1","seq":8,"room":288,"list":[]}
+{"t":"battle","v":1,"session":"preview-1","seq":9,"active":false}
+{"tap":"Settings"}
+{"tap":"On"}
+{"tap":"Map"}

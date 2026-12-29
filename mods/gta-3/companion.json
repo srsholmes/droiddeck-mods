@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "gta-3",
+  "name": "Grand Theft Auto III - The Definitive Edition",
+  "version": "0.1.2",
+  "author": "Simon Holmes",
+  "description": "A live map of Liberty City with your place, the game's own markers and the way to your target; health, car, stars, weapon and money; and how many packages, rampages and jumps are left.",
+  "games": [{ "steam": 1546970 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27478", "framing": "lines", "token": true },
+  "install": {
+    "files": [{ "from": "game/GTA3DS", "to": "GTA3DS" }],
+    "exe": { "replace": "PlayGTA3.exe", "with": "GTA3DS/GTA3DS.exe" }
+  },
+  "permissions": ["game-files:read"]
+}

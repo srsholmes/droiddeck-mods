@@ -1,0 +1,7 @@
+{"t": "hello", "v": 1, "session": "fixture", "seq": 1, "game": "gta-3", "helper": "0.1.0", "build": "1.0.113.21181", "missing": []}
+{"t": "stage", "v": 1, "session": "fixture", "seq": 2, "at": "playing", "calls": 212, "kb": 96, "slowest": 0.4}
+{"t": "files", "v": 1, "session": "fixture", "seq": 3, "map": "failed", "art": "failed", "mapWhy": "the list of the game's pak could not be read", "artWhy": "the list of the game's pak could not be read"}
+{"t": "player", "v": 1, "session": "fixture", "seq": 4, "x": -400, "y": 40, "z": 70, "heading": 215}
+{"t": "status", "v": 1, "session": "fixture", "seq": 5, "health": 84, "armour": 50, "maxHealth": 100, "maxArmour": 100, "money": 48250, "wanted": 0, "clock": {"h": 22, "m": 47, "day": 3}, "mission": false, "slot": 2, "weapons": [{"slot": 0, "type": 0}, {"slot": 2, "type": 2, "clip": 9, "total": 70}, {"slot": 3, "type": 3, "clip": 27, "total": 210}]}
+{"t": "blips", "v": 1, "session": "fixture", "seq": 6, "list": []}
+{"t": "collect", "v": 1, "session": "fixture", "seq": 7, "groups": [{"kind": "packages", "total": 100, "left": 0, "found": 100, "items": []}, {"kind": "rampages", "total": 20, "left": 0, "found": 20, "items": []}, {"kind": "jumps", "total": 20, "found": 20, "items": []}]}

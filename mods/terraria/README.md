@@ -41,14 +41,6 @@ It changes nothing in your world, bag, save or the game's settings, and it press
 - A boss you fought and lost to is known until you close the game.
 - **On a server**: only your own life, bag, crafting and explored map. No bosses, no townsfolk, no chests.
 
-## Screenshots
-
-<!-- Taken on the Thor with the game running, no account names in them:
-![Your explored map, around you](docs/screenshots/map.png)
-![Hotbar and bag as in the game](docs/screenshots/bag.png)
-![The next boss, your numbers against suggested ones, with Hints on](docs/screenshots/next.png)
--->
-
 ## Needs
 
 - DroidDeck on a handheld with two screens, such as the AYN Thor.

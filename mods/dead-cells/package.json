@@ -1,0 +1,21 @@
+{
+  "name": "@mods/dead-cells",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "companion dev",
+    "check": "companion check",
+    "typecheck": "tsc --noEmit",
+    "shots": "companion shots",
+    "pack": "companion pack"
+  },
+  "dependencies": {
+    "@mods/kit": "workspace:*",
+    "@mods/ui": "workspace:*",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@mods/cli": "workspace:*",
+    "@types/react": "^19.0.0"
+  }
+}

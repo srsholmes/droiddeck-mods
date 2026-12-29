@@ -1,0 +1,65 @@
+@import "@mods/ui/base.css";
+
+@font-face {
+  font-family: Signika;
+  src: url("./fonts/signika.woff2") format("woff2");
+  font-weight: 300 700;
+}
+@font-face {
+  font-family: "EB Garamond";
+  src: url("./fonts/eb-garamond.woff2") format("woff2");
+  font-weight: 400 800;
+}
+
+/* FF7's menu: blue windows with a silver edge, white words, cyan names, yellow for tips. */
+:root {
+  --ground: 2 3 14;
+  --panel: 14 24 110;
+  --ink: 255 255 255;
+  --muted: 211 218 234;
+  --accent: 255 227 82;
+  --danger: 255 122 92;
+  --font-display: "EB Garamond", serif;
+  --font-body: Signika, system-ui, sans-serif;
+  --window: linear-gradient(155deg, #2a45c8 0%, #132282 38%, #060a45 70%, #02021f 100%);
+}
+
+@layer base {
+  body {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-shadow:
+      0 1px 0 #000,
+      1px 2px 2px #000c,
+      0 0 8px #0007;
+  }
+}
+
+@layer components {
+  .window {
+    @apply rounded-lg border-[3px];
+    background: var(--window);
+    border-color: #f4f6fb #aab1c2 #7d8598 #dfe4ee;
+    box-shadow:
+      inset 0 0 0 1.5px #0007,
+      inset 0 1px 0 2px #ffffff30,
+      0 0 0 1.5px #0009,
+      0 8px 22px #000a;
+  }
+  .gauge {
+    @apply h-2 overflow-hidden rounded-full bg-black/60;
+    border: 1.5px solid #dfe4ee;
+    box-shadow: 0 2px 4px #000a;
+  }
+  .gauge > i {
+    @apply block h-full;
+    transition: width 480ms linear;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

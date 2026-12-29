@@ -2,7 +2,7 @@
 
 A bottom-screen companion for FINAL FANTASY VI Pixel Remaster (Steam 1173820).
 
-**Status: 0.1.5. Version 0.1.4 ran on the Thor on 29 December 2026**: the map follows the party, a fight shows the enemies' HP and weaknesses, the **Hints** switch works both ways, and the game keeps 59 frames a second. That run showed the party's HP from before the fight while fighting; 0.1.5 corrects it. Not tried in the game: opening a chest, stealing, espers, bosses, long sessions.
+**Status: 0.1.5. It ran on the Thor on 29 December 2026**: the map follows the party, a fight shows the party's HP as it changes and, with **Hints** on, the enemies' HP and weaknesses, and the game keeps 59 frames a second. Not tried in the game: opening a chest, stealing, espers, bosses, long sessions.
 
 ## Screenshots
 
@@ -24,6 +24,10 @@ The picture shows what the page tells with **Hints** on.
 - **Magic**: who is closest to learning a spell.
 
 It only reads. It changes nothing in the game, the save or the settings, and sends nothing anywhere except to DroidDeck on the same device.
+
+## A cleaner game screen
+
+The game can hide its own small map: press Start (Menu) on the map. It is "Mini-map On/Off" in **Configuration > Gamepad Settings > Gamepad Controls**. The map on this page stays.
 
 ## Needs
 

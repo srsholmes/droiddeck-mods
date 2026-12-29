@@ -1,13 +1,15 @@
 import { useSize } from "@mods/ui";
 import { type PointerEvent, type RefObject, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { Art } from "../art/use-art.ts";
-import { type Camera, drag, fit, glide, hold, toScreen, WALKING, zoom } from "../logic/camera.ts";
+import { type Camera, drag, fit, fitNearest, glide, hold, type Size, toScreen, WALKING, zoom } from "../logic/camera.ts";
 import { boxAround, type Shape } from "../logic/geometry.ts";
 import { Icon } from "./icon.tsx";
 import { drawPins, drawRooms, type Pins, type Point, type Rooms } from "./map-canvas.ts";
 
 /** What lies over the map at each edge, so that nothing important is put under it. */
-const EDGE = { top: 48, right: 84, bottom: 128, left: 30 };
+const LYING = { top: 48, right: 84, bottom: 128, left: 30 };
+const STANDING = { top: 48, right: 30, bottom: 185, left: 30 };
+const edgeOf = (size: Size) => (size.height > size.width ? STANDING : LYING);
 
 export interface MapControls {
   follow(): void;
@@ -40,25 +42,30 @@ export function MapView({ art, area, pictures, uncovered, ori, pins, dim, contro
   const [own, setOwn] = useState<Camera>();
   const [scratch] = useState(() => document.createElement("canvas"));
   const home = useMemo(() => boxAround(uncovered), [uncovered]);
-  /** The map can be dragged over everything that is on it. */
-  const world = useMemo(() => boxAround(pictures.map(({ box }) => [box.left, box.bottom, box.right, box.top])), [pictures]);
   const { icons, chosen } = pins;
+  /** The map can be dragged over everything that is on it, also places beyond the rooms. */
+  const world = useMemo(
+    () => boxAround([...pictures.map(({ box }) => [box.left, box.bottom, box.right, box.top]), ...icons.map(({ icon }) => [icon.x, icon.y])]),
+    [pictures, icons],
+  );
 
   useEffect(() => setOwn(undefined), [area, chosen]);
   useEffect(() => onFollow(!own), [own, onFollow]);
   useImperativeHandle(controls, () => ({ follow: () => setOwn(undefined) }), []);
 
   const lit = icons.filter((i) => i.lit).map(({ icon }) => [icon.x, icon.y]);
-  const wide = chosen && lit.length > 0 ? JSON.stringify(ori ? [...lit, [ori.x, ori.y]] : lit) : "";
+  const wide = chosen && lit.length > 0 ? JSON.stringify(lit) : "";
   const target = useMemo((): Camera | undefined => {
     if (!size) return undefined;
     if (own) return own;
     if (wide) {
-      const box = boxAround(JSON.parse(wide))!;
-      return fit({ left: box.left - 15, right: box.right + 15, bottom: box.bottom - 15, top: box.top + 15 }, size, EDGE);
+      const places: number[][] = JSON.parse(wide);
+      if (ori) return fitNearest(places, ori, size, edgeOf(size));
+      const box = boxAround(places)!;
+      return fit({ left: box.left - 15, right: box.right + 15, bottom: box.bottom - 15, top: box.top + 15 }, size, edgeOf(size));
     }
     if (ori) return { x: ori.x, y: ori.y - 12 / WALKING, scale: WALKING };
-    return home && fit(home, size, EDGE);
+    return home && fit(home, size, edgeOf(size));
   }, [size, own, wide, ori?.x, ori?.y, home]);
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import type { Box } from "./geometry.ts";
+import { type Box, boxAround } from "./geometry.ts";
 
 /** What the map shows: the middle in game units, and how many CSS pixels one unit takes. */
 export interface Camera {
@@ -13,6 +13,8 @@ export interface Size {
 
 /** CSS pixels per game unit while following Ori: about as sharp as the painting. */
 export const WALKING = 2.2;
+/** The furthest the view moves away by itself: smaller rooms are lost behind the icons and Ori. */
+const READABLE = 1.1;
 const FAR = 0.25;
 const NEAR = 5;
 
@@ -21,8 +23,10 @@ export const toScreen = (c: Camera, s: Size, x: number, y: number) => ({
   y: (c.y - y) * c.scale + s.height / 2,
 });
 
+type Edge = { top: number; right: number; bottom: number; left: number };
+
 /** Shows the whole box, with room at the edges for what lies over the map; never closer than walking. */
-export function fit(box: Box, s: Size, edge: { top: number; right: number; bottom: number; left: number }): Camera {
+export function fit(box: Box, s: Size, edge: Edge): Camera {
   const width = Math.max(1, s.width - edge.left - edge.right);
   const height = Math.max(1, s.height - edge.top - edge.bottom);
   const scale = clamp(Math.min(width / Math.max(1, box.right - box.left), height / Math.max(1, box.top - box.bottom)), FAR, WALKING);
@@ -31,6 +35,23 @@ export function fit(box: Box, s: Size, edge: { top: number; right: number; botto
     y: (box.bottom + box.top) / 2 + (edge.top - edge.bottom) / 2 / scale,
     scale,
   };
+}
+
+/** Shows Ori and the nearest of these places, and as many more as fit while the rooms stay readable. */
+export function fitNearest(places: number[][], ori: { x: number; y: number }, s: Size, edge: Edge): Camera {
+  const away = ([x, y]: number[]) => Math.hypot(x! - ori.x, y! - ori.y);
+  const view = (some: number[][]) => {
+    const box = boxAround([...some, [ori.x, ori.y]])!;
+    return fit({ left: box.left - 15, right: box.right + 15, bottom: box.bottom - 15, top: box.top + 15 }, s, edge);
+  };
+  const sorted = [...places].sort((a, b) => away(a) - away(b));
+  let best = view(sorted.slice(0, 1));
+  for (let count = 2; count <= sorted.length; count++) {
+    const next = view(sorted.slice(0, count));
+    if (next.scale < READABLE) break;
+    best = next;
+  }
+  return best;
 }
 
 /** Dragging by some pixels. */

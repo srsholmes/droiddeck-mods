@@ -2,7 +2,11 @@
 
 Bottom-screen companion for the Steam version of Ori and the Blind Forest: Definitive Edition (387290).
 
-**Status: 0.1.0, never ran on the Thor.** The game side was built against the game's own files and tested on a Mac with a made-up game; the page was tested there with made-up messages and the game's real maps. That the mod loader starts under DroidDeck is unproven, and the Hints switch has only been tried on the Mac.
+**Status: 0.1.0 ran on the Thor on 29 December 2026.** It connected on the first start, about 12 seconds after a save loaded, and copied the game's map pictures. Map, Ori's place, area, objective, completion, life, energy, skills and spirit light matched the game, the Hints switch worked both ways, and the game held 58 frames a second with and without the page. With **Show the rest** the view went so far out that the rooms were hard to see; that is fixed, and the fixed build has not run on the Thor yet. Not tried in the game: moving between areas, finding things, long sessions.
+
+## Screenshots
+
+<img src="docs/screenshots/both-screens.jpg" alt="Ori and the Blind Forest on both screens: the Ginso Tree above, its open map with Ori below" width="480">
 
 ## What it shows
 
@@ -15,7 +19,7 @@ Bottom-screen companion for the Steam version of Ori and the Blind Forest: Defin
 **Hints** are off until you turn them on in **Setup**, and the choice is kept. They add what you have not found:
 
 - the numbers count everything left in the area, also what your map does not show yet
-- after tapping a kind, **Show the rest** shows those places too
+- after tapping a kind, **Show the rest** shows those places too, the nearest first; drag or pinch to see the ones further away
 - it says when nothing is left in the area
 
 The totals on Ori's page (such as 12 life cells) are there without hints: the game's own inventory shows them.

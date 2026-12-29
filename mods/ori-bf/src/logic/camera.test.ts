@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { type Camera, drag, fit, glide, hold, toScreen, WALKING, zoom } from "./camera.ts";
+import { type Camera, drag, fit, fitNearest, glide, hold, toScreen, WALKING, zoom } from "./camera.ts";
 import { boxAround, inside } from "./geometry.ts";
 
 const size = { width: 500, height: 400 };
@@ -54,4 +54,25 @@ test("shapes", () => {
     ]),
   ).toEqual({ left: 0, right: 9, bottom: -2, top: 3 });
   expect(boxAround([])).toBeUndefined();
+});
+
+test("a view of far places stays near enough to read the rooms, with Ori and the nearest place in it", () => {
+  const edge = { top: 48, right: 84, bottom: 128, left: 30 };
+  const page = { width: 538, height: 405 };
+  const ori = { x: 500, y: 0 };
+  const places = [
+    [500, 420],
+    [490, 60],
+    [510, 90],
+  ];
+  const seen = (c: Camera, x: number, y: number) => {
+    const at = toScreen(c, page, x, y);
+    return at.x >= edge.left && at.x <= page.width - edge.right && at.y >= edge.top && at.y <= page.height - edge.bottom;
+  };
+  const view = fitNearest(places, ori, page, edge);
+  expect(view.scale).toBeGreaterThan(1.1);
+  expect([seen(view, 500, 0), seen(view, 490, 60), seen(view, 510, 90), seen(view, 500, 420)]).toEqual([true, true, true, false]);
+  // A single place is always shown, however far.
+  const alone = fitNearest([[500, 420]], ori, page, edge);
+  expect([seen(alone, 500, 0), seen(alone, 500, 420)]).toEqual([true, true]);
 });

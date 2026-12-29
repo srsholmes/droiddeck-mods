@@ -23,6 +23,7 @@ const HINTS_ON = [ORI, 'button:has-text("Setup")', "[role=switch]", "nav button:
 const TAPS: [string, string[]][] = [
   ["-light", ['[aria-label^="Spirit light"]']],
   ["-light-all", [...HINTS_ON, '[aria-label^="Spirit light"]', "text=Show the rest"]],
+  ["-keys-all", [...HINTS_ON, '[aria-label^="Keystones"]', "text=Show the rest"]],
   ["-skills", [SKILLS]],
   ["-skill", [SKILLS, ".branch:nth-of-type(2) button:nth-of-type(8)"]],
   ["-ori", [ORI]],

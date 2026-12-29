@@ -1,20 +1,15 @@
-import { existsSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { build } from "./build.ts";
+import { chromiumPath } from "./chromium.ts";
 import { fixtureNames, variants } from "./fixtures.ts";
 import { loading } from "./loading.ts";
+import { FIND_OVERLAPS } from "./overlaps.ts";
 import { serve } from "./serve.ts";
 
 /** The Thor's bottom panel under DroidDeck's bar, in CSS px (1240x932 real pixels), and a portrait box. */
 const SIZES = { thor: { width: 538, height: 405 }, portrait: { width: 405, height: 538 } };
 const DENSITY = 1240 / 538;
-
-/** Chromium 109, the version on the Thor. scripts/get-chromium-109.sh installs it. */
-const CHROMIUM_109 = [process.env.CHROMIUM_109 ?? "", join(homedir(), "Work/personal/toolchains/chromium-109/chrome-mac/Chromium.app/Contents/MacOS/Chromium")];
-
-export const chromiumPath = () => CHROMIUM_109.find((p) => p && existsSync(p));
 
 /** Elements whose content is cut off by hidden overflow. Scrolling lists are fine; mark deliberate crops with data-clip. */
 const FIND_CLIPPED = `[...document.querySelectorAll("*")].filter((el) => {
@@ -23,42 +18,6 @@ const FIND_CLIPPED = `[...document.querySelectorAll("*")].filter((el) => {
   const cutY = (root || css.overflowY === "hidden" || css.overflowY === "clip") && el.scrollHeight > el.clientHeight + 1;
   return (cutX || cutY) && el.clientWidth > 0 && css.textOverflow !== "ellipsis" && !el.closest("[data-clip]");
 }).map((el) => "<" + el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.getAttribute("class") ? "." + el.getAttribute("class").trim().replace(/ +/g, ".") : "") + ">")`;
-
-/**
- * For pages that mark their pictures with data-icon: pictures over text, texts over each other, and anything outside the
- * screen that no list can scroll to. Letters inside a picture belong to it; data-over marks something laid on a picture on
- * purpose. Lines are taken a little smaller than their boxes, which are taller than the letters.
- */
-const FIND_OVERLAPS = `(() => {
-  const icons = [...document.querySelectorAll("[data-icon]")];
-  if (!icons.length) return [];
-  const seen = (el) => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
-  const scrolls = (el) => { for (; el; el = el.parentElement) if (/auto|scroll/.test(getComputedStyle(el).overflowY)) return true; return false; };
-  const things = icons.filter(seen).map((el) => { const r = el.getBoundingClientRect(); return { el, icon: true, name: "a picture", l: r.left, t: r.top, r: r.right, b: r.bottom }; });
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let node; (node = walk.nextNode()); ) {
-    const el = node.parentElement, text = node.data.trim();
-    if (!text || !seen(el) || el.closest("[data-over], script, style")) continue;
-    const range = document.createRange();
-    range.selectNodeContents(node);
-    for (const r of range.getClientRects()) {
-      const cut = r.height * 0.22;
-      things.push({ el, node, name: '"' + text.slice(0, 40) + '"', l: r.left + 1, t: r.top + cut, r: r.right - 1, b: r.bottom - cut });
-    }
-  }
-  const out = new Set();
-  things.forEach((a, i) => {
-    if (a.r <= a.l || a.b <= a.t) return;
-    const beside = scrolls(a.el);
-    if (a.l < -1 || a.r > innerWidth + 1 || (!beside && (a.t < -1 || a.b > innerHeight + 1))) out.add(a.name + " is partly outside the screen");
-    for (const b of things.slice(i + 1)) {
-      if (a.node && a.node === b.node) continue;
-      if (a.el.contains(b.el) && a.icon || b.el.contains(a.el) && b.icon) continue;
-      if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2) out.add(a.name + " and " + b.name + " overlap");
-    }
-  });
-  return [...out];
-})()`;
 
 /** Opens every fixture in Chromium 109, writes dist/shots/*.png, returns the problems seen. */
 export async function shots(dir: string): Promise<string[]> {

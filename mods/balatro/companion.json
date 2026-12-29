@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "balatro",
+  "name": "Balatro",
+  "version": "0.1.0",
+  "author": "Simon Holmes",
+  "description": "What the cards you select will score, with every joker, boss and card counted by the game's own rules, before you play them. Also what is left in your deck and your hand levels. It changes nothing in your run.",
+  "games": [{ "steam": 2379780 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27487", "framing": "lines", "token": true },
+  "install": {
+    "downloads": [
+      {
+        "url": "https://github.com/ethangreen-dev/lovely-injector/releases/download/v0.10.0/lovely-x86_64-pc-windows-msvc.zip",
+        "sha256": "7f481f984ab8ee633c90ce18220c88a2da8f93ca86b6c3e3ff70a725c05807ab",
+        "unzip": true
+      }
+    ],
+    "files": [{ "from": "game/companion", "to": "droiddeck-companion/Mods/droiddeck" }],
+    "args": ["--disable-console"],
+    "env": { "WINEDLLOVERRIDES": "winmm=n,b", "LOVELY_MOD_DIR": "droiddeck-companion/Mods" }
+  },
+  "permissions": []
+}

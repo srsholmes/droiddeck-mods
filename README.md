@@ -23,6 +23,7 @@ Each picture shows both screens: the game on top, its companion below. Tap a gam
 <!-- prettier-ignore-start -->
 | Both screens | Game | Install name |
 | --- | --- | --- |
+| <a href="mods/balatro"><img src="mods/balatro/docs/screenshots/both-screens.jpg" alt="Balatro on both screens" width="220"></a> | **[Balatro](mods/balatro)**<br>What the cards you select will score, with everything counted, and what is left in your deck | `balatro` |
 | <a href="mods/celeste"><img src="mods/celeste/docs/screenshots/both-screens.jpg" alt="Celeste on both screens" width="220"></a> | **[Celeste](mods/celeste)**<br>A map of each chapter as you explore it, your strawberries, and a journal | `celeste` |
 | <a href="mods/chrono-trigger"><img src="mods/chrono-trigger/docs/screenshots/both-screens.jpg" alt="Chrono Trigger on both screens" width="220"></a> | **[Chrono Trigger](mods/chrono-trigger)**<br>Fights, your journey and your party | `chrono-trigger` |
 | <a href="mods/dead-cells"><img src="mods/dead-cells/docs/screenshots/both-screens.jpg" alt="Dead Cells on both screens" width="220"></a> | **[Dead Cells](mods/dead-cells)**<br>Your run, a map that fills in as you explore, and timed doors | `dead-cells` |

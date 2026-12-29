@@ -1,0 +1,1 @@
+{ "no-calculator": { "store": { "balatro.settings": { "calculator": false } }, "fixtures": ["pair", "setup"] } }

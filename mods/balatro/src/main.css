@@ -1,0 +1,25 @@
+@import "@mods/ui/base.css";
+
+@font-face {
+  font-family: "VT323";
+  src: url("./fonts/VT323-Regular.ttf");
+}
+
+/* The game's look: colours as "r g b", and bundled fonts. */
+:root {
+  --ground: 31 52 46;
+  --panel: 47 66 70;
+  --ink: 255 255 255;
+  --muted: 176 200 192;
+  --accent: 255 178 66;
+  --danger: 254 95 85;
+  --font-display: "VT323", monospace;
+  --font-body: "VT323", monospace;
+}
+
+@layer components {
+  /* A raised block with a hard shadow below, as the game draws its buttons and boxes. */
+  .block-shadow {
+    box-shadow: 0 3px 0 rgb(0 0 0 / 0.35);
+  }
+}

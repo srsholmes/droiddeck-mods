@@ -162,6 +162,14 @@ def without_droiddeck(root, mod, env):
     assert any("no companion token" in x for x in log), log
 
 
+def many_ends(tmp, mod, env):
+    """The exit code got lost in about one end out of five, so one end proves little."""
+    for i in range(40):
+        game = Game(tmp / f"end{i}", mod, env)
+        until(lambda: any("started Hades.exe" in x for x in game.log()), "the start")
+        game.end()
+
+
 def main():
     mod = pathlib.Path(sys.argv[1]).resolve()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder, socket.create_server(("127.0.0.1", 0)) as server:
@@ -172,6 +180,7 @@ def main():
         subprocess.run(["wineboot", "-i"], env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         linked(tmp / "one", mod, env, server)
         without_droiddeck(tmp / "two", mod, env)
+        many_ends(tmp, mod, env)
     print("launcher: ok under Wine")
 
 

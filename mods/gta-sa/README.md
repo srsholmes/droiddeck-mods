@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version (1547000).
 
-**Status: 0.1.2, not yet run on the Thor.** New in it: the bars for health and armour end at the most you can have, and tags are counted within seconds of loading a save. 0.1.0 ran there on 2026-12-28: the Rockstar launcher accepted the helper; place, direction, money, clock and health were those of the game; map and pictures were read; 30 fps. Not seen there yet: missions, driving, buildings, wanted stars, waypoints and long sessions.
+**Status: 0.1.2. Played on the Thor on 28 December 2026** without problems. In an earlier version place, direction, money, clock and health were compared with the game and match, at 30 fps. Not compared yet: buildings, wanted stars and waypoints. Long sessions are untried.
 
 ## Screenshots
 
@@ -13,10 +13,10 @@ Bottom-screen companion for the Steam version (1547000).
 
 ## What it shows
 
-- **Map:** the whole of San Andreas with you on it, the game's own markers, and one place to go with its distance: your waypoint, or the mission's marker. With the police after you it points to the nearest Pay 'n' Spray.
+- **Map:** the whole of San Andreas with you on it, the game's own markers, and one place to go with its distance: your waypoint, or the mission's marker. Mission contacts are hidden during a mission, as in the game.
 - **Status:** money, health, armour, wanted level, time, and every weapon with its bullets.
 - **Hunt:** how many tags, snapshots, horseshoes and oysters are left. Their places stay hidden until you turn on "Show me where".
-- **Setup:** how far the start got, what works, and what the reading costs.
+- **Setup:** how far the start got, what works, what the reading costs, and **Hints**, a switch that is off at the start: with the police after you, the map then points to the nearest Pay 'n' Spray.
 
 Map, icons, paintings and letters come from your own game's files. If they can't be read, the page draws its own simpler ones and Setup says why.
 

@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "id": "hades2",
+  "name": "Hades II",
+  "version": "0.1.6",
+  "author": "Simon Holmes",
+  "description": "Shows your boons, health, doors and offers. With Hints on: boon combos, what each door and offer does for your build, and what the next boss does. It changes nothing in your save. If you choose it in Setup, it hides parts of the game's own display while the companion is connected.",
+  "games": [
+    {
+      "steam": 1145350
+    }
+  ],
+  "page": "page/index.html",
+  "link": {
+    "listen": "tcp://127.0.0.1:27452",
+    "framing": "lines",
+    "token": true
+  },
+  "install": {
+    "downloads": [
+      {
+        "url": "https://thunderstore.io/package/download/Hell2Modding/Hell2Modding/1.0.125/",
+        "sha256": "0ce5a9c2cc4f227f1eae7081a12e9e44b639fa372371f40ba4b1002d1b4a1ef1",
+        "to": "Ship",
+        "unzip": true,
+        "from": "ReturnOfModdingPack",
+        "ifMissing": "Ship/d3d12.dll"
+      }
+    ],
+    "files": [
+      {
+        "from": "game/plugin",
+        "to": "Ship/ReturnOfModding/plugins/HadesDS-Companion"
+      },
+      {
+        "from": "game/config",
+        "to": "Ship/ReturnOfModding/config"
+      }
+    ],
+    "env": {
+      "WINEDLLOVERRIDES": "d3d12=n,b"
+    }
+  },
+  "permissions": ["game-files:read", "commands"]
+}

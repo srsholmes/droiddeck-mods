@@ -14,7 +14,7 @@ Bottom-screen companion for the Steam version (1546970).
 
 ## What it shows
 
-- **Map:** Liberty City at night with you on it, the game's own markers, and the way and distance to your waypoint, the marker you tap, or the nearest mission marker. Also stars, health, armour, the car's health, the weapon in your hand, money and clock.
+- **Map:** Liberty City at night with you on it, the game's own markers, and the way by road, with its distance, to your waypoint, the marker you tap, or the nearest mission marker. The roads are those of the game's own radar. In the air, at sea or far from any road the line is straight. Also stars, health, armour, the car's health, the weapon in your hand, money and clock.
 - **Left to find:** how many hidden packages, rampages and stunt jumps are left. Numbers only.
 - **Setup:** the values beside where the game shows the same ones, what works, and two switches that are off at the start: packages and rampages on the map.
 

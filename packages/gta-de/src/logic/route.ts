@@ -10,6 +10,9 @@ const TURN = 60;
 /** Farther from any road than this, or higher above it, the way by road says nothing. */
 const FAR = 120;
 const HIGH = 25;
+/** A goal this near is walked to when the way by road is this many times longer: a car across the street, not round the block. */
+const NEAR = 60;
+const ROUND = 3;
 /** Metres beside the known way that still count as being on it. */
 const BESIDE = 25;
 /** How far along the known way to look for you, and how far once you were found on it: it may come back past here later. */
@@ -154,7 +157,9 @@ export function findRoute(net: Network, me: Pose & { z?: number }, goal: Spot): 
   for (let i = last; i >= 0; i = before[i]!) points.push({ x: places[i]!.x, y: places[i]!.y });
   points.push({ x: start.x, y: start.y });
   points.reverse();
-  return { points, metres: start.off + long(points) + end.off, beyond: end.off };
+  const metres = start.off + long(points) + end.off;
+  const straight = distance(me, goal);
+  return straight < NEAR && metres > ROUND * straight ? undefined : { points, metres, beyond: end.off };
 }
 
 const long = (points: readonly Spot[]) => points.reduce((sum, p, i) => (i ? sum + distance(points[i - 1]!, p) : 0), 0);

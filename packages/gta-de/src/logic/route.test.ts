@@ -50,6 +50,11 @@ test("stays on the bridge or under it", () => {
   expect(start(12, { x: 50, y: 290 })).toEqual([50, 3]);
   expect(start(0, { x: 200, y: 50 })).toEqual([51, 0]);
 });
+test("a goal across the street is not a way round the block", () => {
+  const twoSides = network({ places: [place(0, 0), place(200, 0), place(200, 20), place(0, 20)], ways: [way(0, 1, 1, 0), way(1, 2), way(2, 3, 1, 0)] });
+  expect(findRoute(twoSides, { x: 50, y: 0 }, { x: 50, y: 20 })).toBeUndefined();
+  expect(findRoute(twoSides, { x: 50, y: 0 }, { x: 120, y: 20 })!.metres).toBeCloseTo(150 + 20 + 80);
+});
 test("both on one street", () => {
   expect(spots(findRoute(net, { x: 20, y: 0 }, { x: 80, y: 0 }))).toEqual([
     [20, 0],

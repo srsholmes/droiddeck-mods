@@ -40,6 +40,9 @@ if (Directory.Exists(managed))
     var names = Assembly.LoadFrom($"{package}/{RealPath}").GetType("FF9Companion.Names")!.GetFields(BindingFlags.Static | BindingFlags.Public).SelectMany(f => (string[])f.GetValue(null)!).Distinct().ToList();
     var bad = names.Where(n => n.Split('|') is var p && game.Members(p[0], p[1]) is var (data, methods) && data == 0 && methods != 1).ToList();
     Expect(bad.Count == 0, $"{names.Count} members read by name exist once in the installed game {string.Join(", ", bad)}");
+    Expect(new[] { "ShowWaringDialog", "ShowWarningDialog" }.Sum(n => game.Members("BoosterSlider", n).Methods) == 1, "the game's own question exists under one of its two names");
+    foreach (var (type, value) in new[] { ("BattleAssistance", 0), ("HighSpeedMode", 1), ("Attack9999", 3), ("NoRandomEncounter", 4), ("MasterSkill", 7), ("LvMax", 8), ("GilMax", 9) })
+        Expect(game.EnumValue("BoosterType", type) == value, $"BoosterType.{type} is {value}");
     Expect(Open("Memoria.Prime")!.Members("Memoria.Prime.GameLoopManager", "add_Update").Methods == 1, "Memoria's frame event exists");
 }
 else Console.WriteLine($"skip the game's own libraries: {managed} not found");
@@ -111,8 +114,8 @@ if (args.Length > 2)
 using (var client = Accept())
 {
     var reader = new StreamReader(client.GetStream());
-    var replay = Enumerable.Range(0, 7).Select(_ => reader.ReadLine()!).ToList();
-    Expect(replay[0] == "secret" && replay.Skip(1).Select(Topic).SequenceEqual(["hello", "status", "art", "party", "battle", "turn"]), "a new connection gets everything again, in order");
+    var replay = Enumerable.Range(0, 8).Select(_ => reader.ReadLine()!).ToList();
+    Expect(replay[0] == "secret" && replay.Skip(1).Select(Topic).SequenceEqual(["hello", "status", "art", "party", "battle", "turn", "boosters"]), "a new connection gets everything again, in order");
     Thread.Sleep(200);
     _ = Task.Run(() => { try { while (reader.ReadLine() is { } line) lock (lines) lines.Add(line); } catch (IOException) { } });
     FakeGame.Mage!.CurrentStatus = BattleStatus.Silence;
@@ -273,15 +276,103 @@ using (var client = Accept())
     FF9TextTool.SlowMs = 0;
     Expect(Log().Contains("slowest read so far") && Log().Contains("average") && Log().Contains("reads: slowest"), "the log tells a one-off from a habit");
 
+    // The boosters, asked for by the page.
+    PersistentMode(1);
+    Application.loadedLevelName = "FieldMap";
+    var ui = new UIManager { State = UIManager.UIState.FieldHUD };
+    PersistenSingleton<UIManager>.Set(ui);
+    Thread.Sleep(2200); // the link listens from its next beat on
+    float at = 93;
+    string Boosted() { var b = JsonDocument.Parse(Got("boosters").Last()).RootElement; return string.Join(" ", b.GetProperty("on").EnumerateArray()) + " | " + string.Join(" ", b.GetProperty("can").EnumerateArray()); }
+    string Tap(string command)
+    {
+        SettingsState.Calls.Clear();
+        if (command.Length > 0) client.Client.Send(System.Text.Encoding.UTF8.GetBytes($"{{\"c\":\"{command.Split(' ', 2)[0]}\",\"v\":1,\"id\":1,\"args\":{command.Split(' ', 2)[1]}}}\n"));
+        Thread.Sleep(100);
+        Run(at, at += 0.7f);
+        return string.Join(", ", SettingsState.Calls);
+    }
+    string Boost(string name, bool on = true) => Tap($"boost {{\"name\":\"{name}\",\"on\":{(on ? "true" : "false")}}}");
+    string Ask(string name) => Tap($"ask {{\"name\":\"{name}\"}}");
+    void Same(string want, string got, string what) => Expect(want == got, want == got ? what : $"{what}: \"{got}\" instead of \"{want}\"");
+
+    Tap("");
+    Same(" | speed assist damage calm rapid friendly ragtime abilities level gil", Boosted(), "nothing is on by itself; no dialog booster while Memoria's setting is off");
+    Same("HighSpeedMode True, icon HighSpeedMode True, button HighSpeedMode True", Boost("speed"), "speed, with the game's own icon and panel");
+    Same("", Boost("speed"), "asking again does nothing");
+    Same("HighSpeedMode False, icon HighSpeedMode False, button HighSpeedMode False", Boost("speed", false), "and off");
+    Boost("rapid");
+    Expect(SettingsState.IsRapidEncounter && Boosted().StartsWith("rapid |"), "constant fights");
+    Same("NoRandomEncounter True, icon NoRandomEncounter True, button NoRandomEncounter True", Boost("calm"), "no fights");
+    Expect(!SettingsState.IsRapidEncounter && Boosted().StartsWith("calm |"), "ends constant fights");
+    Same("NoRandomEncounter False, icon NoRandomEncounter False, button NoRandomEncounter False", Boost("rapid"), "and the other way round");
+    Boost("rapid", false);
+    Boost("friendly");
+    Expect(SettingsState.IsFriendlyBattleOnly == 1, "friendly monsters only");
+    Boost("ragtime");
+    Expect(SettingsState.IsFriendlyBattleOnly == 2 && Boosted().StartsWith("ragtime |"), "Ragtime Mouse only, in its place");
+    Boost("ragtime", false);
+    Expect(SettingsState.IsFriendlyBattleOnly == 0, "all monsters again");
+    Boost("dialog");
+    Expect(!UIManager.Input.Turbo, "no quick dialogs while Memoria's setting is off");
+    Memoria.Configuration.Control.TurboDialog = true;
+    Boost("dialog");
+    Expect(UIManager.Input.Turbo && Boosted().StartsWith("dialog |"), "quick dialogs");
+    Boost("dialog", false);
+
+    foreach (var (name, type) in new[] { ("abilities", "MasterSkill"), ("level", "LvMax"), ("gil", "GilMax") })
+    {
+        Same($"question {type}", Ask(name), $"{name}: the game asks, nothing else happens");
+        Same("", Boost(name), $"{name}: cannot be switched on without the question");
+    }
+    ui.IsPlayerControlEnable = false;
+    Same("", Ask("gil"), "no question during a conversation");
+    Expect(!Boosted().Contains("gil"), "and the page knows");
+    ui.IsPlayerControlEnable = true;
+    EventHUD.CurrentHUD = MinigameHUD.Chanbara;
+    Same("", Ask("level"), "nor in a small game");
+    EventHUD.CurrentHUD = MinigameHUD.None;
+    FF9StateSystem.Settings.IsBoosterButtonActive[7] = true;
+    Same("", Ask("abilities"), "no second question while it is on");
+    Expect(Boosted().StartsWith("abilities |"), "the page sees what was switched in the game");
+    Same("MasterSkill False, icon MasterSkill False", Boost("abilities", false), "that one can be switched off");
+
+    MBG.Film = new();
+    Same("", Boost("speed"), "nothing during a film");
+    Same(" | ", Boosted(), "and the page knows");
+    MBG.Film = null!;
+    ui.State = UIManager.UIState.Title;
+    Same("", Boost("damage"), "nothing on the title screen");
+    ui.State = UIManager.UIState.MainMenu;
+    Same("", Boost("calm"), "random fights stay as they are in a menu");
+    ui.State = UIManager.UIState.BattleHUD;
+    PersistentMode(2);
+    Application.loadedLevelName = "BattleMap";
+    FF9StateSystem.Battle.Boss = true;
+    Same("", Boost("assist"), "no help where the game forbids it");
+    FF9StateSystem.Battle.Boss = false;
+    FF9StateSystem.Battle.FF9Battle.btl_escape_fade = 30;
+    Same("", Boost("assist"), "nor while the party runs away");
+    FF9StateSystem.Battle.FF9Battle.btl_escape_fade = 32;
+    Expect(Boost("assist").StartsWith("BattleAssistance True"), "help in an ordinary fight");
+    Tap("boost {\"name\":\"everything\",\"on\":true}");
+    Expect(Boosted().StartsWith("assist |"), "an unknown name changes nothing");
+    SettingsState.Broken = true;
+    for (int i = 0; i < 4; i++) Boost("speed");
+    Expect(Got("boosters").Last().Contains("\"state\":\"ok\"") && Log().Contains("boosters error 1 of 3"), "a switch that fails is written down");
+    SettingsState.Broken = false;
+    Boost("assist", false);
+    Expect(!FF9StateSystem.Settings.IsBoosterButtonActive.Where((_, i) => i != 2).Any(b => b), "everything is off again");
+
     PersistentMode(2);
     Application.loadedLevelName = "BattleMap";
     FakeGame.Fighter!.Broken = true;
-    Run(93, 97);
+    Run(at, at += 4);
     Expect(GameLoopManager.Listeners == 1 && Log().Contains("battle error 3 of 3") && !Log().Contains("battle error 4"), "a broken topic stops alone after three errors");
     typeof(PersistenSingleton<FF9StateSystem>).GetField("instance", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null, new FF9StateSystem());
     FF9StateSystem.Common.FF9 = null!;
     Memoria.Assets.Localization.CurrentSymbol = null!;
-    Run(97, 102);
+    Run(at, at += 5);
     Expect(GameLoopManager.Listeners == 1, "a game without state does not throw into Memoria's frame");
     GameLoopManager.End();
 }

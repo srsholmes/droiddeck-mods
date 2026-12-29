@@ -13,11 +13,13 @@ afterEach(() => void vi.useRealTimers());
 function open() {
   let onMessage = (_: string) => {};
   let onStatus = (_: BridgeStatus) => {};
+  const sent: { c: string; args: object }[] = [];
   const bridge = {
     info: { gameFiles: false },
     onMessage: (fn: typeof onMessage) => (onMessage = fn),
     onStatus: (fn: typeof onStatus) => (onStatus = fn),
     gameFileUrl: (p: string) => `/game/${p}`,
+    send: (line: string) => sent.push(JSON.parse(line)) > 0,
   };
   window.droiddeck = bridge as unknown as DroidDeckBridge;
   document.body.innerHTML = '<div id="app"></div>';
@@ -27,6 +29,8 @@ function open() {
     say: (t: string, fields: object = {}, version = 1) => act(() => onMessage(JSON.stringify({ t, v: version, session: "one", seq: ++seq, ...fields }))),
     status: (s: BridgeStatus) => act(() => onStatus(s)),
     wait: (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms)),
+    sent: () => sent.splice(0).map(({ c, args }) => `${c} ${JSON.stringify(args)}`),
+    press: (start: string) => act(() => [...document.querySelectorAll("button")].find((b) => b.textContent!.startsWith(start))!.click()),
     text: () => document.body.textContent!,
     tap: (label: string) => act(() => [...document.querySelectorAll("button")].find((b) => b.textContent === label)!.click()),
   };
@@ -71,4 +75,30 @@ test("reading the party stopped for good: the old one is not shown as if it were
   page.say("status", { ...status, party: "off", error: "party: broken" });
   expect(page.text()).not.toContain("Vivi");
   expect(page.text()).toContain("Party unknown");
+});
+
+test("boosters: nothing is sent before a tap, and the game says what is on", () => {
+  const page = open();
+  page.status("connected");
+  page.say("hello", { mod: "0.1.8" });
+  page.tap("Boost");
+  expect(page.text()).toContain("One moment");
+  const can = ["speed", "calm", "abilities", "level"];
+  page.say("boosters", { state: "ok", speed: 3, on: [], can });
+  expect(page.sent()).toEqual([]);
+  page.press("Speed x3");
+  page.press("Level 99");
+  page.press("9999 damage"); // not possible now
+  expect(page.sent()).toEqual(['boost {"name":"speed","on":true}', 'ask {"name":"level"}']);
+  expect(document.querySelector('[aria-pressed="true"]')).toBeNull(); // not before the game says so
+  page.say("boosters", { state: "ok", speed: 3, on: ["speed", "abilities"], can });
+  expect(document.querySelectorAll('[aria-pressed="true"]')).toHaveLength(2);
+  page.press("Speed x3");
+  page.press("Abilities");
+  expect(page.sent()).toEqual(['boost {"name":"speed","on":false}', 'boost {"name":"abilities","on":false}']);
+  page.tap("Party");
+  expect(page.text()).toContain("On"); // the tab keeps saying it
+  page.say("boosters", { state: "off", on: [], can: [] });
+  page.tap("Boost");
+  expect(page.text()).toContain("No boosters");
 });

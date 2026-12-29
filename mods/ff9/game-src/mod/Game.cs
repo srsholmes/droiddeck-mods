@@ -63,6 +63,22 @@ namespace FF9Companion
 
         public static object Static(string type, string name) { return Read(T(type), null, name); }
 
+        static void Write(Type type, object target, string name, object value)
+        {
+            MemberInfo member = Need(type, name);
+            FieldInfo field = member as FieldInfo;
+            if (field != null) field.SetValue(target, value);
+            else ((PropertyInfo)member).SetValue(target, value, null);
+        }
+
+        public static void Set(object target, string name, object value)
+        {
+            if (target == null) throw new NullReferenceException("No object to write " + name + " to");
+            Write(target.GetType(), target, name, value);
+        }
+
+        public static void SetStatic(string type, string name, object value) { Write(T(type), null, name, value); }
+
         /// <summary>A static method that has one overload in the game (all the ones used here do).</summary>
         public static object Call(string type, string method, params object[] args) { return ((MethodInfo)Need(T(type), method)).Invoke(null, args); }
 
@@ -171,6 +187,16 @@ namespace FF9Companion
         };
 
         public static readonly string[] Turn = { "UIManager|Battle", "BattleHUD|CurrentPlayerIndex" };
+
+        /// <summary>The question for the ones that stay is not here: it has two names, see Boosters.Question.</summary>
+        public static readonly string[] Boosters =
+        {
+            "FF9StateSystem|Settings", "FF9StateSystem|Battle", "BattleStateSystem|FF9Battle", "BattleStateSystem|isNoBoosterMap", "FF9StateBattleSystem|btl_escape_fade",
+            "SettingsState|IsBoosterButtonActive", "SettingsState|CallBoosterButtonFuntion", "SettingsState|FastForwardGameSpeed", "SettingsState|IsRapidEncounter", "SettingsState|IsFriendlyBattleOnly",
+            "UIManager|State", "UIManager|Booster", "UIManager|Input", "UIManager|IsPlayerControlEnable", "UIManager|IsWarningDialogEnable",
+            "BoosterSlider|SetBoosterHudIcon", "BoosterSlider|SetBoosterButton", "UIKeyTrigger|TurboKey", "Memoria.Configuration+Control|TurboDialog",
+            "MBG|IsNull", "MBG|Instance", "MBG|IsFinishedForDisableBooster", "EventHUD|CurrentHUD", "Assets.Scripts.Common.SceneDirector|IsBattleScene",
+        };
 
         public static readonly string[] Art =
         {

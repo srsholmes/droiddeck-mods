@@ -10,7 +10,14 @@ function client:setoption() end
 function client:close() self.dead = true end
 function client:connect() return nil, "timeout" end
 function client:getpeername() if OPEN then return "127.0.0.1", 27452 end end
-function client:receive() if OPEN then return nil, "timeout" end return nil, "closed" end
+INBOX = "" -- what the page has said and nobody has read yet
+function client:receive(n)
+	if not OPEN then return nil, "closed", "" end
+	local got = INBOX:sub(1, n)
+	INBOX = INBOX:sub(n + 1)
+	if #got == n then return got end
+	return nil, "timeout", got
+end
 function client:send(s, i)
 	if not OPEN then return nil, "closed", i - 1 end
 	local last = math.min(#s, i + math.min(ACCEPT, BUDGET or ACCEPT) - 1)

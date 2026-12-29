@@ -1,8 +1,8 @@
 # Hades II
 
-Your boons, health, doors and offers on the bottom screen while you play. It also says which door, which boon, what you are building towards and what the next boss does; a switch turns these hints off. It only reads the game.
+Your boons, health, doors and offers on the bottom screen while you play. It also says which door, which boon, what you are building towards and what the next boss does; a switch turns these hints off. It changes nothing in your save. If you choose it in Setup, it hides parts of the game's own display while the companion is connected.
 
-**Status: 0.1.5, tested on a Mac only.** 0.1.2 was tested on the Thor. What changed since is new there: one bar for group fights, the texts of Chaos curses, names after a language change, how the game's pictures are unpacked, doors under the Chaos curse that hides rewards, no "Next boss" once it is beaten, and the **Hints** switch.
+**Status: 0.1.6, tested on a Mac only.** Hiding parts of the game's own display has not been tried in the running game yet, only against its scripts. 0.1.2 was tested on the Thor. What changed since is new there: one bar for group fights, the texts of Chaos curses, names after a language change, how the game's pictures are unpacked, doors under the Chaos curse that hides rewards, no "Next boss" once it is beaten, and the **Hints** switch.
 
 ## Screenshots
 
@@ -20,7 +20,7 @@ Taken with **Hints** on.
 - **Offer:** the choices in the game's order, with rarity, slot, what one replaces, and what a Chaos curse does.
 - **Boons**, in place of Build with hints off: everything you hold, with rarity and level.
 - **Boss:** during the fight, its name and health bar, with your own state below.
-- **Setup:** how far the connection got, and the switch for hints.
+- **Setup:** how far the connection got, the switch for hints, and where to show things.
 
 **Hints** are on. Turn them off in Setup to see only what the game itself shows. They add:
 
@@ -29,6 +29,14 @@ Taken with **Hints** on.
 - **Build:** the Duo or Legendary boon to aim for and what is still missing. The combo follows the boons you hold. The guide's combo for your weapon leads only at the start, or when it is about as near as the nearest one. A pin in the game always wins.
 - **Boss:** its health as a number and where the fight changes, with tips for Hecate. A boss is named before the fight only if you have met it.
 - **Run:** the boon to look for next.
+
+**Where to show it**, in Setup, is for money, boons, and health with Magick. Each starts on **Both**.
+
+- **Top** leaves it out of this page.
+- **Bottom** hides it on the game's own screen during a run. Health and money then stay in view here, in a strip below every other screen. Everything comes back within 15 seconds when the page or DroidDeck goes away.
+- **Money** takes the other resources and the rerolls with it.
+- **Boons** is the column of slots on the left. Keepsake, Hex and curses stay, and so does the game's own boon list. The recharge clocks on that column go with it, and this page does not show them.
+- While a boon hides your health from you, this page does not tell either.
 
 ## Needs
 

@@ -8,6 +8,8 @@ export interface Game {
   home: string;
   /** Slot id to the word on the page, in the order they are shown. */
   slots: Record<string, string>;
+  /** What stands with the health on the game's screen, for the choice where to show it: "Health, Magick". */
+  healthWords: string;
   bosses: readonly BossGuide[];
   combos: readonly Combo[];
   art: ArtPlan;

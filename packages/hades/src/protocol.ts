@@ -125,6 +125,10 @@ const bossState = v.object({
   immune: v.optional(v.boolean(), false),
 });
 
+/** What the page can ask the game to hide on its own screen. The game side knows these words and no others. */
+const part = v.picklist(["money", "boons", "health"]);
+export type Part = v.InferOutput<typeof part>;
+
 export const protocol = defineProtocol({
   version: 1,
   topics: {
@@ -152,12 +156,16 @@ export const protocol = defineProtocol({
       paused: v.optional(v.boolean(), false),
       /** The game's name of the open menu, "TraitTrayScreen" for its boon list. */
       screen: text,
+      /** What is really hidden on the game's own screen now. Missing: nothing. */
+      hidden: v.optional(v.array(v.string())),
     }),
     /** At most twice a second. {"active": false} between runs. */
     run: v.object({
       active: v.boolean(),
       hp: number,
       maxHp: number,
+      /** Hades II: a boon hides the player's health, also on the game's own screen. Then hp and maxHp are missing. */
+      hpHidden: v.optional(v.boolean()),
       armor: number,
       /** Hades II. */
       mana: number,
@@ -210,6 +218,10 @@ export const protocol = defineProtocol({
     }),
     /** At most twice a second, most important first. Empty when the fight is over. */
     boss: v.object({ list: list(bossState) }),
+  },
+  commands: {
+    /** All that is to be hidden, every time; an empty list shows everything. The game side forgets it after 15 seconds of silence. */
+    hide: v.object({ parts: v.array(part) }),
   },
 });
 

@@ -8,6 +8,7 @@ export const game: Game = {
   name: "Hades II",
   home: "the Crossroads",
   slots: { Melee: "Attack", Secondary: "Special", Ranged: "Cast", Rush: "Sprint", Mana: "Magick", Spell: "Hex" },
+  healthWords: "Health and Magick",
   bosses,
   combos,
   art,

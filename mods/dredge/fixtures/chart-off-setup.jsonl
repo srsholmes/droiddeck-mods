@@ -1,0 +1,4 @@
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0","game":"1.5.4","unity":"2021.3.5f1"}
+{"t":"status","v":1,"session":"a","seq":2,"stage":"playing","parts":{"now":"ok","boat":"ok","chart":"off","marks":"off","hold":"ok","quests":"ok","fish":"ok","pictures":"off"},"slowest":{"now":1,"boat":1,"chart":4,"marks":2,"hold":3,"quests":3,"fish":4,"pictures":6},"error":"chart, try 3 of 3: System.MissingFieldException"}
+{"t":"now","v":1,"session":"a","seq":3,"time":0.9028,"dawn":0.25,"dusk":0.75,"day":12,"h12":false,"calm":0.55,"hull":4,"damage":1,"money":1284.5,"place":"Home Waters"}
+{"tap":"Setup"}

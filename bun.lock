@@ -61,6 +61,18 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/dredge": {
+      "name": "@mods/dredge",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/ff6": {
       "name": "@mods/ff6",
       "dependencies": {
@@ -380,6 +392,8 @@
     "@mods/dead-cells": ["@mods/dead-cells@workspace:mods/dead-cells"],
 
     "@mods/dont-starve": ["@mods/dont-starve@workspace:mods/dont-starve"],
+
+    "@mods/dredge": ["@mods/dredge@workspace:mods/dredge"],
 
     "@mods/ff6": ["@mods/ff6@workspace:mods/ff6"],
 

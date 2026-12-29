@@ -2,13 +2,17 @@
 
 Your boons, health, doors and offers on the bottom screen while you play. It also says which door, which boon, what you are building towards and what the boss does; a switch turns these hints off. It changes nothing in your save. If you choose it in Setup, it hides parts of the game's own display while the companion is connected.
 
-**Status: 0.1.7 has not run on the Thor yet.** New in it is **Where to show it**: hiding parts of the game's own display was tried only outside the game, against its scripts. **0.1.6 ran on the Thor on 28 December 2026, a short run.** It connected, and the title screen, House, run, boon list, doors, a hammer offer and pause matched the game with **Hints** off, at 60 fps. Hints on brought the advice back at once, and the choice was still there after a restart. Turning the old version off first left all 107 checked game files as they were. Not seen there yet: a god's boon offer with hints off, a boss fight, the way on after a boss, and that a beaten boss is no longer named as the next one. Boss tips have not been checked there either.
+**Status: 0.1.7. It ran on the Thor on 28 and 29 December 2026** at 59 to 60 frames a second. Hiding money, boons, health and the call on the game's own screen works through rooms, a fight, Death Defiance, death, the House, pause and quitting to the title, and each part comes back when asked. The House, run, boon list, doors, a hammer offer and pause matched the game, with **Hints** on and off. Not tested yet: a god's boon offer with hints off, a boss fight and its tips, and the way on after a boss.
 
 ## Screenshots
 
 Taken with **Hints** on.
 
 <img src="docs/screenshots/both-screens.jpg" alt="Hades on both screens: a chamber above, what each door can do for your build below" width="480">
+
+<img src="docs/screenshots/clean-screen.jpg" alt="Hades with money, boons, health and the call only on the bottom screen" width="480">
+
+In the second picture, money, boons, health and the call are only on the bottom screen. You choose that in Setup.
 
 <img src="docs/screenshots/run.jpg" alt="The run: your boons and which gods to look for" width="400">
 <img src="docs/screenshots/build.jpg" alt="The recommended combo and the boon to get next" width="400">

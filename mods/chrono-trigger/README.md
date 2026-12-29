@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version of Chrono Trigger (613830).
 
-**Status: 0.1.4. 0.1.1 had its first run on the Thor on 2026-12-28; what 0.1.2 to 0.1.4 changed has only been tested on a Mac.** New in 0.1.4: going back to the title clears the last save from the screen, boss fights with several parts show the part to hit, and Party gives less away. In the run of 0.1.1, from a new game to the first fight, the place, era, chests, party, enemies and health matched the game, at the same frame rate as without it. Weaknesses, techs, later eras, bosses, saves from later in the story, long sessions and the **Hints** switch are not tested there yet.
+**Status: 0.1.4. It ran on the Thor on 29 December 2026**, in the Middle of a saved game in 1000 A.D.: place, party, health, magic and levels match the game, the **Hints** switch works both ways, and the game keeps 60 frames a second. In an earlier run of 0.1.1 the first fight, its enemies and the chests matched too. Not tested there yet: later eras, bosses (those with several parts too), weaknesses and techs, long sessions.
 
 ## Screenshots
 

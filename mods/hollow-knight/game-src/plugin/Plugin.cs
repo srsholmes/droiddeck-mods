@@ -7,11 +7,14 @@ namespace HollowKnightCompanion;
 
 #nullable enable
 
-/// <summary>Started by BepInEx. Patches nothing: it only looks at the game twice a second and tells DroidDeck what changed.</summary>
+/// <summary>
+/// Started by BepInEx. Patches nothing: it looks at the game twice a second and tells DroidDeck what changed. The one thing it
+/// changes is what the player chose on the page: parts of the game's display are not drawn while the companion is there. See Hud.cs.
+/// </summary>
 [BepInPlugin("droiddeck.hollowknight", "DroidDeck companion", Version)]
 public sealed class Plugin : BaseUnityPlugin
 {
-    public const string Version = "0.1.3";
+    public const string Version = "0.1.4";
     static ModLog? log;
 
     void Awake()
@@ -41,13 +44,16 @@ sealed class Watcher : MonoBehaviour
     static string folder = "", lastError = "";
     static Part[] parts = Array.Empty<Part>();
     static Part pictures = null!;
+    static Hiding<Renderer> hiding = null!;
+    static string[] wanted = Array.Empty<string>();
+    static int masks;
     static ArtCopier? copier;
     static readonly FirstReads first = new(WaitForAll);
     static readonly List<OnChange> kept = new();
-    static float nextRead, playingSince = -1;
+    static float nextRead, nextLook, playingSince = -1;
     static double slowest, slowestArt;
     static int turn;
-    static bool said;
+    static bool said, playing;
     static GameManager gm = null!;
 
     public static void Start(string companionFolder, ModLog companionLog)
@@ -55,6 +61,8 @@ sealed class Watcher : MonoBehaviour
         (folder, log) = (companionFolder, companionLog);
         log.Line("2/3 waiting for DroidDeck, secret " + (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN")) ? "MISSING: was the game started from DroidDeck?" : "found"));
         link = new CompanionLink(Port, ProtocolVersion, log.Line, Topics);
+        link.AllowHiding(Hud.Health, Hud.Geo);
+        hiding = Hud.Hiding(Failed);
         Application.quitting += link.Close;
         parts = new[]
         {
@@ -131,19 +139,46 @@ sealed class Watcher : MonoBehaviour
         }
     }
 
+    /// <summary>After everything that moves the game's display, so that a new mask is hidden before it was ever drawn.</summary>
+    void LateUpdate()
+    {
+        try { Hide(); }
+        catch (Exception e)
+        {
+            Failed("stopped, the game goes on without it: " + e);
+            enabled = false;
+        }
+    }
+
+    /// <summary>Also when the game clears this object away: nobody would be left to bring the display back.</summary>
+    void OnDisable() => hiding.ShowAll();
+
+    /// <summary>Only while the page shows masks and Geo itself: not at the title screen, and not when they can't be read.</summary>
+    static void Hide()
+    {
+        var parts = playing && Watcher.parts[0].State == "ok" ? link.Hidden : Array.Empty<string>();
+        if (parts.Length == 0 && hiding.Now.Length == 0) return;
+        var now = Time.realtimeSinceStartup;
+        if (ReferenceEquals(parts, wanted) && now < nextLook && masks == Hud.Masks) return;
+        var watch = Stopwatch.StartNew();
+        hiding.Look(parts);
+        (wanted, nextLook, masks) = (parts, now + ReadEvery, Hud.Masks);
+        slowest = Math.Max(slowest, watch.Elapsed.TotalMilliseconds);
+    }
+
     static void Tick()
     {
         var now = Time.realtimeSinceStartup;
         var drawing = copier != null && playingSince >= 0 && now - playingSince > SettleSeconds;
         if (now < nextRead && !drawing) return;
-        var playing = GameReader.Playing();
-        if (playing == null)
+        var game = GameReader.Playing();
+        if (game == null)
         {
             playingSince = -1;
             if (now >= nextRead) { nextRead = now + ReadEvery; Tell("title"); }
             return;
         }
-        gm = playing;
+        gm = game;
         if (playingSince < 0)
         {
             playingSince = now;
@@ -183,10 +218,13 @@ sealed class Watcher : MonoBehaviour
 
     static void Tell(string stage)
     {
+        playing = stage == "playing";
         var status = new Status { stage = stage, slowestMs = Math.Ceiling(slowest), error = lastError.Length == 0 ? null : lastError };
         if (slowestArt > 0) status.slowestArtMs = Math.Ceiling(slowestArt);
         foreach (var part in parts) status.parts[part.Name] = part.State;
         status.parts["pictures"] = pictures.State;
+        status.parts["hiding"] = hiding.State;
+        if (hiding.Now.Length > 0) status.hidden = hiding.Now;
         link.Publish("status", status);
     }
 }

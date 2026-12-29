@@ -1,8 +1,9 @@
-d76c2c25baca744f14d5b7ba703124cf9fe44fbcd422264e160b675a865d2901  game-link/csharp/CompanionLink.cs
+e95cb51d3a08ba5e024cc9f96e8d1fe36267b8da8a9821c228ebbfa2a200f3a2  game-link/csharp/CompanionLink.cs
 9ec24ccc0dbaac927845036bc654ebe7d626d7f4dcc234030f382f9818c04dbf  game-link/csharp/ModLog.cs
 d715be0bfe58b10e06849e9b3b9ca9fa390f084d4462858350429f1315fa6616  game-link/csharp/Part.cs
 c58abd2c91df4c6a9d74f3fb84b122f1f17c7b58b4da72065a89901d705d6e41  mods/hollow-knight/game-src/core/FirstReads.cs
-60ea85437da6509d5e139d13ae016aa6af641ecd28bfcf2dc5acc119a63ee3bf  mods/hollow-knight/game-src/core/Messages.cs
+2f76d0e05152a62f48f75a8ae7c86bafb59eef6b2f5b4ae99f00995b8afeed5a  mods/hollow-knight/game-src/core/Hiding.cs
+4045a717ac34b63f977dd3d5a5916290ca0a28d27c8a581bb7c6fc9db267943a  mods/hollow-knight/game-src/core/Messages.cs
 dbe04a3ddd180063f4d36e0fd624d2ce2810fce9024ea2da92461f4b5a4222c3  mods/hollow-knight/game-src/core/OnChange.cs
 1818fd208835764919fdb56648954fdd3412802139fbaa3111810c163d1fba92  mods/hollow-knight/game-src/core/Pictures.cs
 686adfeb00fb6563b6bfc719436c324111e57d386e762dbc0f27e2ec8be7a6dc  mods/hollow-knight/game-src/core/Rules.cs
@@ -10,5 +11,6 @@ dbe04a3ddd180063f4d36e0fd624d2ce2810fce9024ea2da92461f4b5a4222c3  mods/hollow-kn
 876a113b9250b47d87b423d246aab94a448ddb0669e807aeaf5b0a3946c7a50a  mods/hollow-knight/game-src/plugin/ArtCopier.cs
 772f74cbdad214fbf030d0d8575a734fe84ee67ace6dcc5dcbb613fcb38ee1af  mods/hollow-knight/game-src/plugin/Fields.cs
 3f2fe38b3f84925d246c88bb4a5a5afb733e71c5f23faab510fe99547677c383  mods/hollow-knight/game-src/plugin/GameReader.cs
-9295c0e027c86ea3f1bf54756c6236df5feca79b71eb6f19a214ea984ec9783c  mods/hollow-knight/game-src/plugin/Plugin.cs
-b1a304d409f9d25b588a1c30f5e22033cf85a728f57129fccd0c18cc6ce28cd8  mods/hollow-knight/game-src/../game/BepInEx/plugins/DroidDeckHollowKnight/DroidDeckHollowKnight.dll
+875fba15abe137347cae3043d55227e21fdc6a76092821f17b168ad991c1922f  mods/hollow-knight/game-src/plugin/Hud.cs
+e2d7ff678146e0c9a2f5bcbbf88578b9fa6b3f7390cafddffbad2abd7e84b81d  mods/hollow-knight/game-src/plugin/Plugin.cs
+9c76c6158a92020a624b35f26c6b5f141ad04ade686e4b3177db57b5dcf507c0  mods/hollow-knight/game-src/../game/BepInEx/plugins/DroidDeckHollowKnight/DroidDeckHollowKnight.dll

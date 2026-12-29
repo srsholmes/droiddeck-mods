@@ -15,6 +15,7 @@ public sealed class Status
     public Dictionary<string, string> parts = new(); // part -> waiting, ok, off
     public double slowestMs;
     public double? slowestArtMs;
+    public string[]? hidden; // health, geo: not drawn by the game now
     public string? error;
 }
 

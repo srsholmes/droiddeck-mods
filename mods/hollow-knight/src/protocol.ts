@@ -18,11 +18,13 @@ export const protocol = defineProtocol({
     /** How the mod itself is doing. */
     status: v.object({
       stage: v.picklist(["title", "playing"]),
-      /** One entry per topic below, and "pictures". off: it failed three times or the game version lacks something it needs. */
+      /** One entry per topic below, "pictures", and "hiding", which waits until there was something to hide. off: it failed three times or the game version lacks something it needs. */
       parts: v.record(v.string(), v.picklist(["waiting", "ok", "off"])),
       /** Slowest read so far on the game's own thread, ms. */
       slowestMs: v.number(),
       slowestArtMs: v.optional(v.number()),
+      /** Parts of the game's own display that it does not draw now, as asked with "hide". Missing: it draws everything. */
+      hidden: v.optional(v.array(v.string())),
       /** The last thing that went wrong, for the log. */
       error: v.optional(v.string()),
     }),
@@ -116,6 +118,13 @@ export const protocol = defineProtocol({
       sheets: v.array(v.object({ file: v.string(), w: count, h: count })),
       pics: v.record(v.string(), v.pipe(v.array(v.number()), v.length(5))),
     }),
+  },
+  commands: {
+    /**
+     * What the game should not draw on its own screen; "health" is masks and soul. The whole choice every time, an empty list
+     * shows everything. The game forgets it after 15 seconds of silence and when the link drops.
+     */
+    hide: v.object({ parts: v.array(v.picklist(["health", "geo"])) }),
   },
 });
 

@@ -178,14 +178,68 @@ first.Begin(200, new[] { "here", "map" });
 Check("the next save starts over", !first.Done(201));
 Check("a silent topic does not hold it up for ever", first.Done(210));
 
+// Hiding parts of the game's display. A drawing is a box here; the game may throw one away or hide one itself.
+{
+    var hud = new Dictionary<string, List<Drawing>> { ["health"] = new() { new(), new(), new() { Off = true } }, ["geo"] = new() { new() } };
+    var told = new List<string>();
+    var looked = 0;
+    Exception? broken = null;
+    Hiding<Drawing> New() => new((name, to) => { looked++; if (broken != null) throw broken; to.AddRange(hud[name]); }, d => !d.Off && (d.Off = true), d => { if (d.Gone) throw new Exception("gone"); d.Off = false; }, told.Add);
+    string Off(string name) => string.Concat(hud[name].Select(d => d.Off ? "x" : "."));
+    var hiding = New();
+    void Look(params string[] parts) => hiding.Look(parts);
+
+    Look(); Look();
+    Same("nothing chosen: not even looked at", $"{looked} {hiding.State} {Off("health")}{Off("geo")}", "0 waiting ..x.");
+    Look("geo");
+    Same("one part leaves the other alone", $"{hiding.State} {Off("health")} {Off("geo")} {string.Join(",", hiding.Now)}", "ok ..x x geo");
+    Look("health", "geo");
+    hud["health"].Add(new());
+    Look("health", "geo");
+    Same("a new mask", Off("health"), "xxxx");
+    var lost = hud["health"][0];
+    hud["health"].RemoveAt(0);
+    Look("health", "geo");
+    Check("a drawing that left the part is shown", !lost.Off);
+    Look("health");
+    Same("Geo back, masks not", $"{Off("health")} {Off("geo")}", "xxx .");
+    hud["health"][0].Gone = true;
+    Look();
+    Same("all back, but not what the game itself had hidden", $"{Off("health")[1..]} {hiding.Now.Length} {hiding.State}", "x. 0 ok");
+    hud["health"].RemoveAt(0);
+
+    Look("health", "geo");
+    broken = new Exception("no");
+    Look("health", "geo");
+    Same("a failure brings everything back at once", $"{Off("health")} {Off("geo")} {hiding.Now.Length} {hiding.State}", "x. . 0 ok");
+    broken = null;
+    Look("health", "geo");
+    Same("and it tries again", $"{Off("health")} {Off("geo")} {hiding.State}", "xx x ok");
+    broken = new Exception("no");
+    for (var i = 0; i < 3; i++) Look("health", "geo");
+    Same("off after three in a row, with everything back", $"{Off("health")} {Off("geo")} {hiding.Now.Length} {hiding.State}", "x. . 0 off");
+    (broken, looked) = (null, 0);
+    Look("health");
+    Same("and stays off", $"{looked} {Off("health")}", "0 x.");
+    Check("the log says why", told[^1].StartsWith("hiding is off: Exception: no"));
+
+    hiding = New();
+    hud["geo"].Clear();
+    Look("health", "geo");
+    Same("a part that is not there fails, and the other comes back too", $"{Off("health")} {hiding.Now.Length}", "x. 0");
+    Look("health");
+    hiding.ShowAll(); hiding.ShowAll();
+    Same("stopped", $"{Off("health")} {hiding.Now.Length}", "x. 0");
+}
+
 // What the plugin sends, over a real socket. `bun run check` holds these lines against src/protocol.ts.
 var listener = new TcpListener(IPAddress.Loopback, 0);
 listener.Start();
 Environment.SetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN", "secret");
 var topics = new[] { "hello", "status", "art", "knight", "here", "map", "charms", "finds" };
 var link = new CompanionLink(((IPEndPoint)listener.LocalEndpoint).Port, 1, topics);
-link.Publish("hello", new Hello { mod = "0.1.3", game = "1.5.12620", unity = "6000.0.61f1" });
-link.Publish("status", new Status { stage = "playing", slowestMs = 2, slowestArtMs = 4, parts = topics.Skip(2).Append("pictures").ToDictionary(t => t, _ => "ok") });
+link.Publish("hello", new Hello { mod = "0.1.4", game = "1.5.12620", unity = "6000.0.61f1" });
+link.Publish("status", new Status { stage = "playing", slowestMs = 2, slowestArtMs = 4, parts = topics.Skip(2).Append("pictures").Append("hiding").ToDictionary(t => t, _ => "ok"), hidden = new[] { "geo" } });
 link.Publish("art", new Art { stamp = "1", done = false });
 link.Publish("knight", new Knight { health = 4, maxHealth = 6, blue = 1, soul = 66, soulMax = 99, reserve = 0, reserveMax = 33, geo = 512, shade = new Shade { geo = 90, area = "Greenpath", x = -8.2, y = 5.1 } });
 link.Publish("here", new Here { zone = "CROSSROADS", area = "Forgotten Crossroads", scene = "Crossroads_01", x = -1, y = 6.7, mappable = true });
@@ -213,3 +267,5 @@ using (var reader = new StreamReader(client.GetStream()))
 
 Console.WriteLine(failed == 0 ? "game side: all checks passed" : $"game side: {failed} failed");
 return failed == 0 ? 0 : 1;
+
+sealed class Drawing { public bool Off, Gone; }

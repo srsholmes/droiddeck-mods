@@ -24,6 +24,7 @@ export function App() {
   const collect = useTopic("collect");
   const [tab, setTab] = useState<TabKey>("map");
   const [show, setShow] = useSwitch("gta-sa.show-places");
+  const [hints, setHints] = useSwitch("gta-sa.hints");
   const way = worded(road(link, stage, "San Andreas"), link, stage, useOtherVersion());
   const me = useLastOutside(player, link, stage);
   const groups = collect?.groups ?? [];
@@ -36,9 +37,11 @@ export function App() {
           hello={hello}
           stage={stage}
           checks={checks(hello, stage, files, { player: !!player, status: !!status, blips: !!blips, collect: !!groups.length })}
+          hints={hints}
+          onHints={setHints}
         />
       );
-    if (tab === "map" && player) return <MapScreen me={me} status={status} blips={blips?.list ?? []} finds={show ? groups : []} road={way} />;
+    if (tab === "map" && player) return <MapScreen me={me} status={status} blips={blips?.list ?? []} finds={show ? groups : []} road={way} hints={hints} />;
     if (tab === "status" && status && way.live) return <StatusScreen status={status} />;
     if (tab === "hunt" && collect && way.live) return <HuntScreen groups={groups} missing={hello?.missing ?? []} me={me} show={show} onShow={setShow} />;
     return <WaitScreen road={way} />;

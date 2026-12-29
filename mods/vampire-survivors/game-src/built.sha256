@@ -1,0 +1,5 @@
+83e9425e4221b1d7d4ccf5bded4f6108200f903a75099da3e7920e341072f899  mods/vampire-survivors/game-src/main.c
+afa0f6aa4a423e79edc1dd635d10bae6dc03aa05e6ddc1ec52e01468facde141  mods/vampire-survivors/game-src/reader.c
+adb3d3d8cd3d9a88f1aa942147294463b3f723fa581f9a31325b5de4d2ab790e  mods/vampire-survivors/game-src/reader.h
+3182ee1520462d582a05975828f6c38a2657e8c9c830189e3c00fc587b039d3d  mods/vampire-survivors/game-src/version.def
+b9ba0df3da00c1beac7ffc69e832b974e8bd12db7f1c3ef8e028c2989d20e616  mods/vampire-survivors/game/version.dll

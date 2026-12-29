@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { build } from "./build.ts";
-import { fixtureNames } from "./fixtures.ts";
+import { fixtureNames, variants } from "./fixtures.ts";
 import { loading } from "./loading.ts";
 import { serve } from "./serve.ts";
 
@@ -70,12 +70,17 @@ export async function shots(dir: string): Promise<string[]> {
   const problems: string[] = [];
   try {
     if (!browser.version().startsWith("109.")) problems.push(`browser is ${browser.version()}, need 109`);
-    for (const name of ["__waiting", ...(await fixtureNames(dir))]) {
+    const asInstalled = ["__waiting", ...(await fixtureNames(dir))].map((name) => ({ name, shot: name, store: {} as Record<string, unknown> }));
+    const chosen = (await variants(dir)).variants.flatMap((v) => v.fixtures.map((name) => ({ name, shot: `${name}--${v.name}`, store: v.store })));
+    for (const { name, shot, store } of [...asInstalled, ...chosen]) {
       for (const [label, viewport] of Object.entries(SIZES)) {
-        const where = `${name} (${label})`;
+        const where = `${shot} (${label})`;
         const page = await browser.newPage({ viewport, deviceScaleFactor: DENSITY });
         page.on("pageerror", (e) => problems.push(`${where}: ${e.message}`));
         page.on("console", (m) => m.type() === "error" && problems.push(`${where}: ${m.text()}`));
+        await page.addInitScript((kept) => {
+          for (const [key, value] of Object.entries(kept)) localStorage.setItem(key, JSON.stringify(value));
+        }, store);
         const loaded = loading(page);
         await page.goto(`${server.url}page/index.html?fixture=${name}&speed=0&noreload`);
         await page.waitForFunction("window.__replayed === true", undefined, { timeout: 10_000 });
@@ -85,7 +90,7 @@ export async function shots(dir: string): Promise<string[]> {
         for (const clipped of (await page.evaluate(FIND_CLIPPED)) as string[]) problems.push(`${where}: content is cut off in ${clipped}`);
         for (const overlap of (await page.evaluate(FIND_OVERLAPS)) as string[]) problems.push(`${where}: ${overlap}`);
         if (!(await page.evaluate("document.body.innerText.trim().length"))) problems.push(`${where}: blank page`);
-        await page.screenshot({ path: join(dir, "dist/shots", `${name}-${label}.png`) });
+        await page.screenshot({ path: join(dir, "dist/shots", `${shot}-${label}.png`) });
         await page.close();
       }
     }

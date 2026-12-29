@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-const char *const TOPIC_NAMES[T_COUNT] = {"hello", "mode", "kernel", "party", "vars", "field", "battle", "sceneA", "sceneB"};
+const char *const TOPIC_NAMES[T_COUNT] = {"hello", "mode", "kernel", "party", "vars", "field", "battle", "sceneA", "sceneB", "boosters"};
 
 #define BODY_MAX (1024 * 1024 - 512) // DroidDeck drops lines over 1 MiB
 #define FILE_MAX (4u * 1024 * 1024)

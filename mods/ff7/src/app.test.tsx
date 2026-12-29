@@ -35,9 +35,15 @@ afterEach(() => {
 
 type Fields = Record<string, unknown>;
 function open() {
+  const sent: string[] = [];
   let onMessage = (_: string) => {};
   let onStatus = (_: BridgeStatus) => {};
-  const bridge: Partial<DroidDeckBridge> = { onMessage: (fn) => (onMessage = fn), onStatus: (fn) => (onStatus = fn), gameFileUrl: (p) => `/game/${p}` };
+  const bridge: Partial<DroidDeckBridge> = {
+    onMessage: (fn) => (onMessage = fn),
+    onStatus: (fn) => (onStatus = fn),
+    gameFileUrl: (p) => `/game/${p}`,
+    send: (line) => sent.push(line) > 0,
+  };
   window.droiddeck = bridge as DroidDeckBridge;
   document.body.innerHTML = '<div id="app"></div>';
   act(() => mount(<App />));
@@ -45,6 +51,7 @@ function open() {
   const say = (t: string, fields: Fields = {}, session = "one") => act(() => onMessage(JSON.stringify({ t, v: 1, session, seq: ++seq, ...fields })));
   return {
     say,
+    sent: () => sent.splice(0).map((l) => (({ c, args }) => `${c} ${JSON.stringify(args)}`)(JSON.parse(l) as { c: string; args: object })),
     raw: (line: object) => act(() => onMessage(JSON.stringify(line))),
     status: (s: BridgeStatus) => act(() => onStatus(s)),
     wait: (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms)),
@@ -310,4 +317,30 @@ test("as it opens the page tells nothing the game has not shown; Hints brings it
   page.tap("On");
   page.tap("Map");
   expect(words()).not.toMatch(/left to take/);
+});
+
+test("boosters: nothing is sent before a tap, the game says what is on, and a reset wants two taps", async () => {
+  const page = playing();
+  page.tap("Boost");
+  expect(page.text()).toContain("One moment");
+  page.say("boosters", { state: "ok", speed: 1, on: ["voice"], can: ["speed", "calm", "attack", "voice", "reset"] });
+  expect(page.sent()).toEqual([]);
+  page.tap("x1.5");
+  page.tap("No fights");
+  page.tap("Voices go on");
+  page.tap("Skip film"); // not possible now
+  expect(page.sent()).toEqual(['speed {"times":1.5}', 'boost {"name":"calm","on":true}', 'boost {"name":"voice","on":false}']);
+  page.tap("Title screen");
+  await page.wait(4100);
+  page.tap("Title screen");
+  expect(page.sent()).toEqual([]);
+  page.tap("Tap again");
+  expect(page.sent()).toEqual(['press {"what":"reset"}']);
+  expect(page.text()).not.toContain("Boost on");
+  page.say("boosters", { state: "ok", speed: 1.5, on: [], can: ["speed"] });
+  page.tap("Map");
+  expect(page.text()).toContain("Boost on");
+  page.say("boosters", { state: "off", on: [], can: [] });
+  page.tap("Boost");
+  expect(page.text()).toContain("No boosters");
 });

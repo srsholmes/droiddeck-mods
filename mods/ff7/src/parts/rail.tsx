@@ -1,7 +1,8 @@
-export type TabKey = "map" | "fight" | "about";
+export type TabKey = "map" | "fight" | "boost" | "about";
 const TABS: { key: TabKey; label: string }[] = [
   { key: "map", label: "Map" },
   { key: "fight", label: "Fight" },
+  { key: "boost", label: "Boost" },
   { key: "about", label: "Setup" },
 ];
 
@@ -9,8 +10,8 @@ export const RAIL_WIDTH = 104;
 /** What the longest name takes with the hand before it: more than the rail. */
 export const HAND_WIDTH = 128;
 
-/** FF7's menu on the right. The hand says "here", and nothing else on the page uses it. */
-export function Rail({ active, onChange }: { active: TabKey; onChange: (key: TabKey) => void }) {
+/** @param boosted A booster is on: its tab says so, whichever screen is open. FF7's menu on the right. The hand says "here", and nothing else on the page uses it. */
+export function Rail({ active, boosted, onChange }: { active: TabKey; boosted: boolean; onChange: (key: TabKey) => void }) {
   return (
     <nav
       className="absolute inset-y-0 right-0 z-10 flex flex-col justify-around bg-gradient-to-r from-transparent via-black/60 to-black/80"
@@ -18,16 +19,17 @@ export function Rail({ active, onChange }: { active: TabKey; onChange: (key: Tab
     >
       {TABS.map((tab) => {
         const on = tab.key === active;
+        const lit = tab.key === "boost" && boosted;
         return (
           <button
             key={tab.key}
             type="button"
             aria-current={on ? "page" : undefined}
             onClick={() => onChange(tab.key)}
-            className={`flex min-h-[72px] items-center justify-end gap-1 pr-3 ${on ? "text-2xl font-bold" : "text-lg text-muted"}`}
+            className={`flex min-h-[72px] items-center justify-end gap-1 pr-3 ${on ? "text-2xl font-bold" : "text-lg"} ${lit ? "text-accent" : on ? "" : "text-muted"}`}
           >
             {on && <Hand />}
-            {tab.label}
+            {lit && !on ? "Boost on" : tab.label}
           </button>
         );
       })}

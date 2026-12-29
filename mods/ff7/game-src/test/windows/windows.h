@@ -7,8 +7,9 @@
 typedef unsigned long DWORD;
 typedef long LONG;
 typedef int BOOL;
+typedef unsigned short WORD;
 typedef size_t SIZE_T;
-typedef void *HANDLE, *HINSTANCE, *LPVOID;
+typedef void *HANDLE, *HINSTANCE, *LPVOID, *HWND;
 #define WINAPI
 #define TRUE 1
 #define MAX_PATH 260
@@ -25,6 +26,11 @@ typedef void *HANDLE, *HINSTANCE, *LPVOID;
 
 typedef struct { unsigned short wYear, wMonth, wDay, wHour, wMinute, wSecond; } SYSTEMTIME;
 typedef struct { DWORD dwLowDateTime, dwHighDateTime; } FILETIME;
+typedef struct { DWORD type; struct { WORD wVk, wScan; DWORD dwFlags; } ki; } INPUT;
+#define INPUT_KEYBOARD 1
+#define KEYEVENTF_KEYUP 2
+#define MAPVK_VK_TO_VSC 0
+#define VK_CONTROL 0x11
 typedef struct { long long QuadPart; } LARGE_INTEGER;
 typedef struct { char cFileName[MAX_PATH]; } WIN32_FIND_DATAA;
 typedef struct { uint16_t e_magic; int32_t e_lfanew; } IMAGE_DOS_HEADER;
@@ -47,6 +53,11 @@ BOOL CloseHandle(HANDLE h);
 HANDLE CreateThread(void *security, SIZE_T stack, DWORD (*run)(LPVOID), void *arg, DWORD flags, DWORD *id);
 HANDLE GetCurrentThread(void);
 HANDLE GetCurrentProcess(void);
+HWND GetForegroundWindow(void);
+DWORD GetWindowThreadProcessId(HWND window, DWORD *process);
+DWORD GetCurrentProcessId(void);
+unsigned MapVirtualKeyA(unsigned key, unsigned how);
+unsigned SendInput(unsigned count, INPUT *in, int size);
 BOOL SetThreadPriority(HANDLE thread, int priority);
 BOOL DisableThreadLibraryCalls(HINSTANCE module);
 BOOL ReadProcessMemory(HANDLE process, const void *from, void *to, SIZE_T size, SIZE_T *done);

@@ -6,6 +6,12 @@ const int = v.pipe(v.number(), v.integer());
 /** [section number, its length in bytes]: the sections of FF7's field file that follow each other in `data`. */
 const sections = v.array(v.tuple([uint, uint]));
 
+/** "calm": no random fights. "attack": the party attacks by itself. "voice": lines with a recorded voice go on alone; FFNx has this on from the start. */
+const switches = ["calm", "attack", "voice"] as const;
+/** What FFNx does once: skip the film that plays, stop or start the music while a fight is paused, soft reset. */
+const keys = ["film", "music", "reset"] as const;
+export const SPEEDS = [1, 1.5, 2, 3, 4, 8] as const;
+
 /** Half of the field file the game has in memory. Both halves together are one painted scene with its floor, doors and scripts. */
 const scenePart = v.object({
   /** Goes up by one for each scene sent. Halves belong together when `rev` is the same. */
@@ -156,5 +162,26 @@ export const protocol = defineProtocol({
         }),
       ),
     }),
+    /** The boosters of FFNx, the game's graphics driver: what is on, whoever switched it, and what can be asked for now. */
+    boosters: v.object({
+      /** "waiting": FFNx has not started yet. "off": it is not there, or it is not the one we know. */
+      state: v.picklist(["waiting", "ok", "off"]),
+      /** How many times faster the game runs, 1 when it does not. */
+      speed: v.optional(v.number()),
+      on: v.array(v.picklist(switches)),
+      /** The keys are missing while another window is in front of the game. */
+      can: v.array(v.picklist(["speed", ...switches, ...keys])),
+    }),
+  },
+  /** The game side knows exactly these, see boosters_do in game-src/boosters.c. The order of the fields counts. */
+  commands: {
+    speed: v.object({ times: v.picklist(SPEEDS) }),
+    boost: v.object({ name: v.picklist(switches), on: v.boolean() }),
+    /** Presses FFNx's own key once. "reset" goes back to the title screen and loses what was not saved. */
+    press: v.object({ what: v.picklist(keys) }),
   },
 });
+
+export type Boosters = v.InferOutput<(typeof protocol)["topics"]["boosters"]>;
+export type Switch = (typeof switches)[number];
+export type Key = (typeof keys)[number];

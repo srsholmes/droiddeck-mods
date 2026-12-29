@@ -1,0 +1,4 @@
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0","loader":"35.17.4.0","game":35,"tested":true}
+{"t":"status","v":1,"session":"a","seq":2,"stage":"menu"}
+{"t":"art","v":1,"session":"a","seq":3,"ready":false,"problem":"FileNotFoundException: res.pak"}
+{"t":"run","v":1,"session":"a","seq":4,"active":false}

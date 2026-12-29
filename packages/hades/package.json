@@ -1,0 +1,23 @@
+{
+  "name": "@mods/hades-shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./protocol": "./src/protocol.ts",
+    "./companion": "./src/companion.ts",
+    "./start": "./src/start.tsx",
+    "./painted.css": "./src/painted.css"
+  },
+  "dependencies": {
+    "@mods/art": "workspace:*",
+    "@mods/kit": "workspace:*",
+    "@mods/ui": "workspace:*",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0"
+  }
+}

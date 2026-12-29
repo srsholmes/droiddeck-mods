@@ -1,0 +1,4 @@
+{"t": "hello", "v": 1, "session": "fixture", "seq": 1, "game": "gta-3", "helper": "0.1.0", "missing": []}
+{"t": "stage", "v": 1, "session": "fixture", "seq": 2, "at": "unsupported", "why": "the game's program file could not be read"}
+{"t": "files", "v": 1, "session": "fixture", "seq": 3, "map": "waiting", "art": "waiting"}
+{"tap": "Setup"}

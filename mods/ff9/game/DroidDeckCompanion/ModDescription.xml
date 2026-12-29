@@ -1,0 +1,8 @@
+<Mod>
+	<Name>DroidDeck Companion</Name>
+	<Version>0.1.7</Version>
+	<InstallationPath>DroidDeckCompanion</InstallationPath>
+	<Author>Simon Holmes</Author>
+	<Category>Utility</Category>
+	<Description>Shows steals, weaknesses and abilities on DroidDeck's bottom screen. Reads the game only: no saves or game files are changed. Installed and removed by DroidDeck.</Description>
+</Mod>

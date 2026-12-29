@@ -1,0 +1,9 @@
+{"t":"hello","v":1,"session":"preview-1","seq":1,"exporter":"0.1.4","build":"2026-09-10"}
+{"t":"steps","v":1,"session":"preview-1","seq":2,"attached":"ok","build":"ok","save":"ok","battle":"ok","map":"ok","calls":64,"kb":590,"slowest":3}
+{"t":"scene","v":1,"session":"preview-1","seq":3,"at":"battle","room":241,"story":1000,"area":"Macalania Woods"}
+{"t":"art","v":1,"session":"preview-1","seq":4,"state":"copying","ready":[]}
+{"t":"party","v":1,"session":"preview-1","seq":5,"primers":16383,"members":[{"slot":0,"name":"Tidus","front":true,"hp":1240,"maxHp":1520,"mp":61,"maxMp":74,"spells":[]},{"slot":6,"name":"????","front":true,"hp":930,"maxHp":930,"mp":64,"maxMp":64,"spells":[]}]}
+{"t":"battle","v":1,"session":"preview-1","seq":6,"active":true,"party":[{"slot":0,"name":"Tidus","hp":1240,"maxHp":1520,"mp":61,"status":[]},{"slot":6,"name":"????","hp":802,"maxHp":1010,"mp":142,"status":[]}],"enemies":[{"slot":0,"hp":91,"maxHp":150,"absorbs":[],"immune":[],"resists":[],"weak":["thunder"],"scanned":false,"status":[],"name":"Piranha"},{"slot":1,"hp":150,"maxHp":150,"absorbs":[],"immune":[],"resists":[],"weak":["thunder"],"scanned":false,"status":[],"name":"Piranha"}],"sensor":false,"preview":false,"turns":[{"side":"party","slot":0},{"side":"enemy","slot":0},{"side":"enemy","slot":1},{"side":"party","slot":6},{"side":"party","slot":0},{"side":"enemy","slot":0},{"side":"enemy","slot":1},{"side":"party","slot":6}],"aim":1}
+{"tap":"Settings"}
+{"tap":"On"}
+{"tap":"Battle"}

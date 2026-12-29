@@ -1,0 +1,83 @@
+{
+  "no-clock": {
+    "store": {
+      "dont-starve.places": {
+        "clock": "top"
+      }
+    },
+    "fixtures": ["day", "dusk-no-light", "night", "in-trouble", "caves", "winter-freezing", "dead", "empty-bag", "nohints-day", "nohints-caves"]
+  },
+  "no-meters": {
+    "store": {
+      "dont-starve.places": {
+        "meters": "top"
+      }
+    },
+    "fixtures": ["day", "dusk-no-light", "night", "in-trouble", "caves", "winter-freezing", "dead", "empty-bag", "nohints-day", "nohints-caves"]
+  },
+  "nothing-here": {
+    "store": {
+      "dont-starve.places": {
+        "clock": "top",
+        "meters": "top"
+      }
+    },
+    "fixtures": [
+      "day",
+      "dusk-no-light",
+      "night",
+      "in-trouble",
+      "caves",
+      "winter-freezing",
+      "dead",
+      "empty-bag",
+      "nohints-day",
+      "nohints-caves",
+      "food-day",
+      "craft-day",
+      "season-new",
+      "setup"
+    ]
+  },
+  "only-clock-here": {
+    "store": {
+      "dont-starve.places": {
+        "clock": "bottom"
+      }
+    },
+    "fixtures": ["food-day", "craft-day", "setup"]
+  },
+  "only-meters-here": {
+    "store": {
+      "dont-starve.places": {
+        "meters": "bottom"
+      }
+    },
+    "fixtures": ["food-day", "food-one-more", "craft-day", "setup"]
+  },
+  "all-only-here": {
+    "store": {
+      "dont-starve.places": {
+        "clock": "bottom",
+        "meters": "bottom"
+      }
+    },
+    "fixtures": [
+      "day",
+      "food-day",
+      "food-one-more",
+      "craft-day",
+      "season-new",
+      "season-seen",
+      "setup",
+      "food-none",
+      "food-expansion",
+      "craft-machine",
+      "craft-nothing",
+      "season-summer",
+      "nohints-food-day",
+      "nohints-food-one-more",
+      "nohints-setup"
+    ]
+  }
+}

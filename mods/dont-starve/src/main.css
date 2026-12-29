@@ -1,0 +1,47 @@
+@import "@mods/ui/base.css";
+
+/* Ink, walnut and bone. Colours as "r g b". The clock's three are the game's own. */
+:root {
+  --ground: 15 11 9;
+  --panel: 40 29 21;
+  --ink: 243 231 206;
+  --muted: 205 187 155;
+  --accent: 236 190 98;
+  --danger: 178 44 30;
+  --font-display: "Noto Serif", Charter, Georgia, serif;
+  --font-body: "Noto Serif", Charter, Georgia, serif;
+  --day: rgb(254 212 86);
+  --dusk: rgb(165 91 82);
+  --night: rgb(63 78 118);
+}
+
+@layer components {
+  /* Lies over the painting so small text stays readable. */
+  .inked {
+    text-shadow:
+      0 1px 0 rgb(0 0 0 / 0.95),
+      0 0 5px rgb(0 0 0 / 0.95),
+      0 0 12px rgb(0 0 0 / 0.7);
+  }
+  /* A dark plate with a thin bone line, for numbers. */
+  .plate {
+    background: rgb(12 8 6 / 0.88);
+    border: 1px solid rgb(150 128 92 / 0.75);
+    border-radius: 5px;
+    box-shadow:
+      0 0 0 2px rgb(0 0 0 / 0.85),
+      0 4px 8px rgb(0 0 0 / 0.6);
+  }
+  /* A sawn board with a nail at each end. */
+  .plank {
+    background:
+      radial-gradient(circle at 9px 50%, rgb(190 170 140) 0 1.5px, rgb(20 12 8) 2px 4px, transparent 4.5px),
+      radial-gradient(circle at calc(100% - 9px) 50%, rgb(190 170 140) 0 1.5px, rgb(20 12 8) 2px 4px, transparent 4.5px),
+      repeating-linear-gradient(1.2deg, transparent 0 5px, rgb(0 0 0 / 0.22) 5px 6px, transparent 6px 11px, rgb(255 210 150 / 0.07) 11px 12px),
+      repeating-linear-gradient(-0.8deg, transparent 0 13px, rgb(0 0 0 / 0.25) 13px 14.5px), linear-gradient(rgb(112 76 45), rgb(58 38 22));
+    box-shadow:
+      inset 0 1px 0 rgb(255 214 150 / 0.35),
+      inset 0 -3px 6px rgb(0 0 0 / 0.5),
+      0 2px 6px rgb(0 0 0 / 0.7);
+  }
+}

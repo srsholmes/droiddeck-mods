@@ -1,4 +1,5 @@
-import { bearing, type Blip, distance, type Files, type Group, metres, type Player, type Spot, type Status } from "@mods/gta-de";
+import { bearing, type Blip, distance, type Files, type Group, metres, type Player, drawn, type Spot, type Status } from "@mods/gta-de";
+import { useRoute } from "@mods/gta-de/react";
 import type { LinkState } from "@mods/kit";
 import { SilenceNote } from "@mods/ui";
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
@@ -61,6 +62,7 @@ export function MapScreen({ player: me, status, blips = NONE, files, hunted, mis
   const kept = stillTapped(tapped, list, mission);
   if (kept !== tapped) setTapped(kept);
   const target = pickTarget(list, me, kept?.id);
+  const route = useRoute(me, target);
   const colour = target?.waypoint ? "var(--waypoint)" : "#f2a81d";
   const edge = { left: 26, top: 92, right: w - 78, bottom: h - 26 };
   const place = (b: Blip) => atEdge({ x: w / 2, y: Math.max(h / 2, 96) }, screen(b), edge);
@@ -113,12 +115,14 @@ export function MapScreen({ player: me, status, blips = NONE, files, hunted, mis
               );
             }),
           )}
-          {goal && (
+          {goal && target && route ? (
+            <Way {...drawn(me, route.points, target)} at={middle} scale={scale} slide={slide} colour={colour} />
+          ) : goal ? (
             <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
               <path d={`M${here.x} ${here.y}L${goal.x} ${goal.y}`} className="stroke-ground" strokeWidth="8" />
               <path d={`M${here.x} ${here.y}L${goal.x} ${goal.y}`} style={{ stroke: colour }} strokeWidth="4" strokeDasharray="11 7" />
             </svg>
-          )}
+          ) : null}
           {list.map((b) => {
             const own = screen(b);
             const at = isShop(b) && b !== target ? { ...own, off: false } : place(b);
@@ -167,7 +171,7 @@ export function MapScreen({ player: me, status, blips = NONE, files, hunted, mis
           <div className="flex items-center gap-2">
             <Arrow colour={colour} size={44} turn={bearing(me, target)} />
             <div className="whitespace-nowrap">
-              <p className="inked text-[40px] leading-[46px]">{metres(distance(me, target))}</p>
+              <p className="inked text-[40px] leading-[46px]">{metres(route?.metres ?? distance(me, target))}</p>
               <p className="inked-s -mt-0.5 text-lg leading-6" style={{ color: target.waypoint ? "#ff9fcb" : "#ffd27a" }}>
                 {nameOf(target, mission)}
               </p>
@@ -197,6 +201,28 @@ export function MapScreen({ player: me, status, blips = NONE, files, hunted, mis
         )}
       </div>
     </div>
+  );
+}
+
+/** The way by road. It moves with the map underneath, not on its own. */
+function Way({ road, off, at, scale, slide, colour }: ReturnType<typeof drawn> & { at: Spot; scale: number; slide: string; colour: string }) {
+  const d = (points: readonly Spot[]) => `M${points.map((p) => `${(p.x * scale).toFixed(1)} ${(-p.y * scale).toFixed(1)}`).join("L")}`;
+  const bits = off.map(d).join("");
+  return (
+    <svg
+      width="1"
+      height="1"
+      className="pointer-events-none absolute left-1/2 top-1/2 overflow-visible fill-none"
+      style={{ transform: `translate(${-at.x * scale}px, ${at.y * scale}px)`, transition: slide }}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      aria-label="The way by road"
+      role="img"
+    >
+      <path d={bits + d(road)} className="stroke-ground" strokeWidth="11" />
+      <path d={bits} style={{ stroke: colour }} strokeWidth="4" strokeDasharray="4 9" />
+      <path d={d(road)} style={{ stroke: colour }} strokeWidth="6" />
+    </svg>
   );
 }
 

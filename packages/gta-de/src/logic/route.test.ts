@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Roads } from "../files.ts";
 import type { Spot } from "./geo.ts";
-import { findRoute, follow, network } from "./route.ts";
+import { drawn, findRoute, follow, network } from "./route.ts";
 
 /**
  *   0 --- 1 --- 2        y 100     3: a one-way street from 4 to 1
@@ -75,4 +75,35 @@ test("what is left gets shorter, and is given up when you leave it", () => {
   expect(later.metres).toBeCloseTo(4 + 80 + 95);
   expect(follow(later, { x: 200, y: 50 })!.metres).toBeCloseTo(45);
   expect(follow(r, { x: 100, y: 60 })).toBeUndefined();
+});
+test("a way that comes back past you doesn't lose the loop in between", () => {
+  const loop = [
+    [0, 0],
+    [100, 0],
+    [100, 40],
+    [0, 40],
+    [0, 4],
+    [50, 4],
+  ].map(([x, y]) => ({ x: x!, y: y! }));
+  const left = follow({ points: loop, metres: 0, beyond: 0 }, { x: 20, y: 3 })!;
+  expect(left.points[0]).toEqual({ x: 20, y: 0 });
+  expect(left.points).toHaveLength(6);
+});
+test("draws from you when you are on the road, and dots to and from it when not", () => {
+  const way = [
+    { x: 0, y: 0 },
+    { x: 100, y: 0 },
+  ];
+  expect(drawn({ x: 0, y: 5 }, way, { x: 100, y: 5 })).toEqual({ road: [{ x: 0, y: 5 }, ...way], off: [] });
+  const [me, goal] = [
+    { x: 0, y: 60 },
+    { x: 100, y: 70 },
+  ];
+  expect(drawn(me, way, goal)).toEqual({
+    road: way,
+    off: [
+      [me, way[0]],
+      [way[1], goal],
+    ],
+  });
 });

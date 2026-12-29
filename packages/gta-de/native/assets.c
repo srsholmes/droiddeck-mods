@@ -6,6 +6,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <ctype.h>
 #include <string.h>
 
 #define FORMAT 1u
@@ -54,7 +55,7 @@ static int wanted(const char *dir, const char *name) {
     for (int i = 0; i < GAME.nart; i++) {
         const char *w = GAME.art[i].path;
         size_t l = strlen(w);
-        if (l > n && !strncmp(w, dir, n) && !strncmp(w + n, name, l - n) && (k == l - n || name[l - n] == '.')) return 1;
+        if (l > n && !strncmp(w, dir, n) && !strncmp(w + n, name, l - n) && (k == l - n || name[l - n] == '.' || (GAME.art[i].ink == ART_ROADS && isdigit((unsigned char)name[l - n])))) return 1;
     }
     return 0;
 }
@@ -418,49 +419,74 @@ static int list_of(const Pkg *k, const char *name, Field *field, int nfield, con
     return got == nfield;
 }
 /* Places x, y, z in decimetres and what they are; then every way between two of them once, with its lanes there and back.
- * Format: readRoads in packages/gta-de/src/files.ts. */
+ * Format: readRoads in packages/gta-de/src/files.ts. The network lies in files path0, path1 ...: San Andreas has one for
+ * each of 64 squares of the state, the others have one. A place is known by its file and its number there. */
+#define MAX_PARTS 100
 static int roads(Out *o, const char *path) {
     enum { WATER = 1, OFF = 2 };
     Field node[] = { { "Position", 12, 0 }, { "IndexAdjacentNodes", 4, 0 }, { "NumAdjacentNodes", 1, 0 }, { "bWaterNode", 0, 0 }, { "bSwitchedOff", 0, 0 }, { "NodeIndex", 4, 0 } };
-    Field link[] = { { "Node1Index", 4, 0 }, { "LanesTo", 1, 0 }, { "LanesFrom", 1, 0 } };
-    Field next[] = { { "AdjNodeIndex", 4, 0 }, { "LinkIndex", 2, 0 } };
-    const uint8_t *p[2], *l, *a;
-    uint32_t n[2] = { 0, 0 }, step, nl, sl, na, sa, first[2] = { 0, 0 }, ways = 0;
-    Pkg k;
-    if (!pkg_open(&k, path)) return 0;
-    int good = list_of(&k, "CarNodes", node, 6, &p[0], &n[0], &step) && list_of(&k, "Links", link, 3, &l, &nl, &sl) && list_of(&k, "Adjacents", next, 2, &a, &na, &sa);
-    /* a few more places only the radar has; they close gaps between the roads. Their numbers go on behind the footpaths */
-    if (good && list_of(&k, "RadarNodes", node, 6, &p[1], &n[1], &step)) first[1] = g32(p[1] + node[5].at);
-    if (good && n[0] + n[1] > 65535) good = 0;
+    Field link[] = { { "Node1Region", 4, 0 }, { "Node1Index", 4, 0 }, { "LanesTo", 1, 0 }, { "LanesFrom", 1, 0 } };
+    Field next[] = { { "AdjNodeRegion", 4, 0 }, { "AdjNodeIndex", 4, 0 }, { "LinkRegion", 2, 0 }, { "LinkIndex", 2, 0 } };
+    /* of each file: where its places begin in our list, how many are for cars, how many only the radar has. Those close
+     * gaps between the roads; their numbers go on behind the footpaths */
+    struct { uint32_t at, cars, radar, radar_from, links, nlinks; } in[MAX_PARTS];
+    Out way = { 0 }, lane = { 0 }; /* way: from (ours), to (file, number there), its lanes (file, number there). lane: towards (file, number), lanes */
     size_t head = o->n;
-    if (good) add32(o, n[0] + n[1]), add32(o, 0);
-    for (int part = 0; good && part < 2; part++)
-        for (uint32_t i = 0; i < n[part]; i++) {
-            const uint8_t *q = p[part] + i * step;
-            for (int j = 0; j < 3; j++) {
-                float w = gf(q + node[0].at + 4 * j) / 10;
-                add16(o, (uint32_t)(int32_t)lroundf(fmaxf(-32000, fminf(32000, j == 1 ? -w : w))) & 0xFFFF);
-            }
-            add16(o, (q[node[3].at] ? WATER : 0) | (q[node[4].at] ? OFF : 0));
+    uint32_t places = 0, parts = 0, ways = 0;
+    int good = 1;
+    add32(o, 0), add32(o, 0);
+    for (; good && parts < MAX_PARTS; parts++) {
+        const uint8_t *p[2], *l, *a;
+        uint32_t n[2] = { 0, 0 }, step, nl, sl, na, sa, radar_from = 0;
+        char s[200];
+        Pkg k;
+        snprintf(s, sizeof s, "%s%u", path, parts);
+        if (!pkg_open(&k, s)) break;
+        good = list_of(&k, "CarNodes", node, 6, &p[0], &n[0], &step) && list_of(&k, "Links", link, 4, &l, &nl, &sl) && list_of(&k, "Adjacents", next, 4, &a, &na, &sa);
+        if (good && list_of(&k, "RadarNodes", node, 6, &p[1], &n[1], &step)) radar_from = g32(p[1] + node[5].at);
+        else n[1] = 0;
+        if (places + n[0] + n[1] > 65535) good = 0;
+        in[parts].at = places, in[parts].cars = n[0], in[parts].radar = n[1], in[parts].radar_from = radar_from;
+        in[parts].links = (uint32_t)(lane.n / 12), in[parts].nlinks = good ? nl : 0;
+        for (uint32_t i = 0; good && i < nl; i++) {
+            const uint8_t *w = l + i * sl;
+            add(&lane, w + link[0].at, 4), add(&lane, w + link[1].at, 4), add16(&lane, w[link[2].at]), add16(&lane, w[link[3].at]);
         }
-    for (int part = 0; good && part < 2; part++)
-        for (uint32_t i = 0; i < n[part]; i++) {
-            const uint8_t *q = p[part] + i * step;
-            uint32_t from = g32(q + node[1].at), me = first[part] + i;
-            for (uint32_t j = from; j < from + q[node[2].at] && j < na; j++) {
-                uint32_t to = g32(a + j * sa + next[0].at), by = g16(a + j * sa + next[1].at), at;
-                if (to <= me || by >= nl) continue; /* the way back is in the list too */
-                if (to < n[0]) at = to;
-                else if (n[1] && to - first[1] < n[1]) at = n[0] + (to - first[1]);
-                else continue;
-                const uint8_t *w = l + by * sl;
-                int there = g32(w + link[0].at) == to; /* "to" is towards the node the link names */
-                add16(o, part ? n[0] + i : i), add16(o, at), add16(o, w[link[there ? 1 : 2].at] | (uint32_t)w[link[there ? 2 : 1].at] << 8), ways++;
+        for (int kind = 0; good && kind < 2; kind++)
+            for (uint32_t i = 0; i < n[kind]; i++, places++) {
+                const uint8_t *q = p[kind] + i * step;
+                for (int j = 0; j < 3; j++) {
+                    float w = gf(q + node[0].at + 4 * j) / 10;
+                    add16(o, (uint32_t)(int32_t)lroundf(fmaxf(-32000, fminf(32000, j == 1 ? -w : w))) & 0xFFFF);
+                }
+                add16(o, (q[node[3].at] ? WATER : 0) | (q[node[4].at] ? OFF : 0));
+                uint32_t from = g32(q + node[1].at), me = kind ? radar_from + i : i;
+                for (uint32_t j = from; j < from + q[node[2].at] && j < na; j++) {
+                    const uint8_t *b = a + j * sa;
+                    uint32_t there = g32(b + next[0].at), to = g32(b + next[1].at);
+                    if (there < parts || (there == parts && to <= me)) continue; /* both ends list the way: taken at the first */
+                    add32(&way, places), add32(&way, there), add32(&way, to), add32(&way, g16(b + next[2].at)), add32(&way, g16(b + next[3].at));
+                }
             }
+        pkg_free(&k);
+        reader_busy(), plat_sleep(1);
+    }
+    if (o->bad || way.bad || lane.bad) good = 0;
+    for (size_t i = 0; good && i < way.n; i += 20) {
+        uint32_t there = g32(way.p + i + 4), to = g32(way.p + i + 8), by = g32(way.p + i + 12), l = g32(way.p + i + 16), at = to;
+        if (there >= parts || by >= parts) { good = 0; break; } /* a file is missing */
+        if (to >= in[there].cars) {
+            if (to < in[there].radar_from || to - in[there].radar_from >= in[there].radar) continue; /* a footpath */
+            at = in[there].cars + (to - in[there].radar_from);
         }
-    if (good && !o->bad) for (int i = 0; i < 4; i++) o->p[head + 4 + (size_t)i] = (uint8_t)(ways >> 8 * i);
-    pkg_free(&k);
-    plat_log("roads: %u places, %u ways", n[0] + n[1], ways);
+        if (l >= in[by].nlinks) continue;
+        const uint8_t *w = lane.p + 12 * (size_t)(in[by].links + l);
+        int towards = g32(w) == there && g32(w + 4) == to; /* its first lanes lead to the place it names */
+        add16(o, g32(way.p + i)), add16(o, in[there].at + at), add16(o, w[towards ? 8 : 10] | (uint32_t)w[towards ? 10 : 8] << 8), ways++;
+    }
+    if (good && !o->bad) for (int i = 0; i < 4; i++) o->p[head + (size_t)i] = (uint8_t)(places >> 8 * i), o->p[head + 4 + (size_t)i] = (uint8_t)(ways >> 8 * i);
+    free(way.p), free(lane.p);
+    plat_log("roads: %u places, %u ways, %u files", places, ways, parts);
     return good && ways;
 }
 

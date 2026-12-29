@@ -19,6 +19,7 @@ static const Collect COLLECT[] = {
 #define LOAD "Gameface/Content/SanAndreas/UI/Textures/Loading/T_SA-LOADING-"
 static const Art ART_LIST[] = {
     { "Gameface/Content/Common/Fonts/BankGothicMdBT.ufont", 0, 0 }, { "Gameface/Content/Common/Fonts/Beckett.ufont", 0, 0 },
+    { "Gameface/Content/SanAndreas/Radar/Pathfinding/NODES", 0, ART_ROADS },
     { TXD "BIGSMOKE_BC", 64, 0 }, { TXD "CATALINAPINK_BC", 64, 0 }, { TXD "CESARVIAPANDO_BC", 64, 0 }, { TXD "CJ_BC", 64, 0 },
     { TXD "CRASH1_BC", 64, 0 }, { TXD "Flag_BC", 64, 0 }, { TXD "LocoSyndicate_BC", 64, 0 }, { TXD "MADDOG_BC", 64, 0 },
     { TXD "MCSTRAP_BC", 64, 0 }, { TXD "OGLOC_BC", 64, 0 }, { TXD "RYDER_BC", 64, 0 }, { TXD "SWEET_BC", 64, 0 },
@@ -88,5 +89,5 @@ const Game GAME = {
     .pak = "Gameface/Content/Paks/pakchunk0-WindowsNoEditor.pak",
     .oodle = "Engine/Binaries/ThirdParty/Oodle/Win64/oo2core_8_win64.dll",
     .radar = "Gameface/Content/SanAndreas/Radar/", .radar_blueprint = "BP_Radar_SA",
-    .art = ART_LIST, .nart = sizeof ART_LIST / sizeof *ART_LIST,
+    .art = ART_LIST, .nart = sizeof ART_LIST / sizeof *ART_LIST, .art_more = 1,
 };

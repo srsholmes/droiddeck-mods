@@ -12,8 +12,10 @@ const FAR = 120;
 const HIGH = 25;
 /** Metres beside the known way that still count as being on it. */
 const BESIDE = 25;
-/** How far along the known way to look for you: not on a part that comes back past here later. */
+/** How far along the known way to look for you, and how far once you were found on it: it may come back past here later. */
 const AHEAD = 300;
+const ON = 10;
+const NEXT = 60;
 
 interface Step {
   to: number;
@@ -159,15 +161,25 @@ const long = (points: readonly Spot[]) => points.reduce((sum, p, i) => (i ? sum 
 
 /** What is left of a known way, or undefined when you have left it. Saves searching, and keeps the line from jumping between two equal ways. */
 export function follow({ points, beyond }: Route, me: Spot): Route | undefined {
-  let best: { i: number; spot: Spot; off: number } | undefined;
+  let best: { i: number; spot: Spot; off: number; at: number } | undefined;
   for (let i = 1, gone = 0; i < points.length && gone < AHEAD; i++) {
+    if (best && best.off <= ON && gone > best.at + NEXT) break;
     const { off, x, y } = nearest(me, points[i - 1]!, points[i]!);
-    if (!best || off < best.off) best = { i, off, spot: { x, y } };
+    if (!best || off < best.off) best = { i, off, spot: { x, y }, at: gone };
     gone += distance(points[i - 1]!, points[i]!);
   }
   if (!best || best.off > BESIDE) return undefined;
   const rest = [best.spot, ...points.slice(best.i)];
   return { points: rest, metres: best.off + long(rest) + beyond, beyond };
+}
+
+/** What to draw: the way itself from you on, and the bits off the road at its ends, where nobody says how to go. */
+export function drawn(me: Spot, way: readonly Spot[], goal: Spot): { road: Spot[]; off: [Spot, Spot][] } {
+  const [first, last] = [way[0]!, way.at(-1)!];
+  const beside = distance(me, first) <= BESIDE;
+  const off: [Spot, Spot][] = beside ? [] : [[me, first]];
+  if (distance(last, goal) > BESIDE) off.push([last, goal]);
+  return { road: beside ? [me, ...way] : [...way], off };
 }
 
 /** A binary heap: the lowest rank first. */

@@ -1,8 +1,8 @@
 // The helper of a made-up game (native/test/table.c), built for this machine and run against made-up memory.
 import { join } from "node:path";
-import { test } from "vitest";
+import { test, type TestContext } from "vitest";
 import { build, program, readTable, startGame, until, World } from "../native/test/world.ts";
-import { cookedRoads } from "../native/test/roads.ts";
+import { cookedRoads, type Link } from "../native/test/roads.ts";
 import { readArt, readRoads } from "./files.ts";
 
 const table = readTable(join(import.meta.dirname, "../native/test/table.c"));
@@ -156,36 +156,56 @@ test.concurrent("takes files out of the pak, and says why when it can't", async 
   await until(() => expect(none.newest("files")).toMatchObject({ map: "failed", art: "failed", artWhy: "the game's pak is not there" }));
 });
 
-test.concurrent("takes the road network out of the pak: places, ways once, lanes, and the radar's own places", async ({ expect, onTestFinished }) => {
-  const place = (x: number, y: number, more = {}) => ({ x, y, z: 10, water: false, off: false, ...more });
+const place = (x: number, y: number, more = {}) => ({ x, y, z: 10, water: false, off: false, ...more });
+const NODES = "Gameface/Content/Radar/Pathfinding/NODES";
+/** The roads the helper makes of these files. */
+async function roadsOf(files: ReturnType<typeof cookedRoads>[], { expect, onTestFinished }: TestContext) {
+  const pak: Record<string, Buffer> = { "Gameface/Content/Common/Fonts/Test.ufont": Buffer.from("OTTO") };
+  files.forEach((f, i) => ((pak[`${NODES}${i}.uasset`] = f.uasset), (pak[`${NODES}${i}.uexp`] = f.uexp)));
+  const g = await startGame(table, onTestFinished, { files: pak });
+  await until(() => expect(g.newest("files")).toMatchObject({ art: "ready" }));
+  const made = readArt(new Uint8Array(g.own("art.bin")!).buffer).get("roads");
+  return made && readRoads(made.data);
+}
+
+test.concurrent("takes the road network out of the pak: places, ways once, lanes, and the radar's own places", async (t) => {
   // 3 places for cars, 7 for people that are left out, 1 only the radar has. Ways name the place their first lanes lead to
-  const { uasset, uexp } = cookedRoads({
-    cars: [place(1, 2), place(-30.5, 40), place(60, 7, { water: true, off: true })],
-    people: 7,
-    radar: [place(5, 6)],
-    links: [
-      { from: 0, to: 1, lanes: [2, 1] },
-      { from: 2, to: 1, lanes: [1, 0] },
-      { from: 2, to: 10, lanes: [0, 3] },
-    ],
-  });
-  const at = "Gameface/Content/Radar/Pathfinding/NODES0";
-  const run = async (exp: Buffer) => {
-    const g = await startGame(table, onTestFinished, {
-      files: { [`${at}.uasset`]: uasset, [`${at}.uexp`]: exp, "Gameface/Content/Common/Fonts/Test.ufont": Buffer.from("OTTO") },
-    });
-    await until(() => expect(g.newest("files")).toMatchObject({ art: "ready" }));
-    return readArt(new Uint8Array(g.own("art.bin")!).buffer).get("roads");
-  };
-  expect(readRoads((await run(uexp))!.data)).toEqual({
-    places: [place(1, 2), place(-30.5, 40), place(60, 7, { water: true, off: true }), place(5, 6)],
+  const cars = [place(1, 2), place(-30.5, 40), place(60, 7, { water: true, off: true })];
+  const file = cookedRoads(0, { cars, people: 7, radar: [place(5, 6)] }, [
+    { from: [0, 0], to: [0, 1], lanes: [2, 1], file: 0 },
+    { from: [0, 2], to: [0, 1], lanes: [1, 0], file: 0 },
+    { from: [0, 2], to: [0, 10], lanes: [0, 3], file: 0 },
+  ]);
+  t.expect(await roadsOf([file], t)).toEqual({
+    places: [...cars, place(5, 6)],
     ways: [
       { from: 0, to: 1, there: 2, back: 1 },
       { from: 1, to: 2, there: 0, back: 1 },
       { from: 2, to: 3, there: 0, back: 3 },
     ],
   });
-  expect(await run(uexp.subarray(0, 900))).toBeUndefined();
+  t.expect(await roadsOf([{ ...file, uexp: file.uexp.subarray(0, 900) }], t)).toBeUndefined();
+});
+
+test.concurrent("joins the roads of a map in several files, also where a third file has the lanes", async (t) => {
+  const links: Link[] = [
+    { from: [0, 0], to: [0, 1], lanes: [1, 1], file: 0 },
+    { from: [0, 1], to: [1, 0], lanes: [2, 0], file: 1 },
+    { from: [2, 0], to: [1, 0], lanes: [0, 1], file: 0 },
+  ];
+  const files = [[place(0, 0), place(10, 0)], [place(20, 0)], [place(30, 0), place(40, 0)]].map((cars, i) =>
+    cookedRoads(i, { cars }, [...links, { from: [2, 0], to: [2, 1], lanes: [1, 2], file: 2 }]),
+  );
+  t.expect(await roadsOf(files, t)).toEqual({
+    places: [0, 10, 20, 30, 40].map((x) => place(x, 0)),
+    ways: [
+      { from: 0, to: 1, there: 1, back: 1 },
+      { from: 1, to: 2, there: 2, back: 0 },
+      { from: 2, to: 3, there: 1, back: 0 },
+      { from: 3, to: 4, there: 1, back: 2 },
+    ],
+  });
+  t.expect(await roadsOf(files.slice(0, 2), t)).toBeUndefined(); // a road leads to a file that is not there
 });
 
 test.concurrent("a helper that starts again leaves the unpacking out and still reads the game", async ({ expect, onTestFinished }) => {

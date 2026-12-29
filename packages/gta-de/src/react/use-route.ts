@@ -8,10 +8,10 @@ import { useAssets } from "./assets.tsx";
 const SAME = 15;
 
 /** The way by road from you to the goal. Searched again only when you leave it or the goal changes. */
-export function useRoute(me: Pose & { z?: number }, goal: Spot | undefined): Route | undefined {
+export function useRoute(me: (Pose & { z?: number }) | undefined, goal: Spot | undefined): Route | undefined {
   const { roads } = useAssets();
   const known = useRef<{ roads: unknown; goal: Spot; me: Spot; route: Route | undefined } | undefined>(undefined);
-  if (!roads || !goal) {
+  if (!roads || !me || !goal) {
     known.current = undefined;
     return undefined;
   }

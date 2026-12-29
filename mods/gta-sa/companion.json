@@ -2,7 +2,7 @@
   "format": 1,
   "id": "gta-sa",
   "name": "Grand Theft Auto: San Andreas - The Definitive Edition",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "author": "Simon Holmes",
   "description": "A live map of San Andreas with your place, the game's own markers and your waypoint; health, money, wanted level and weapons; and what is left to collect.",
   "games": [{ "steam": 1547000 }],

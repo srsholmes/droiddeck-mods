@@ -69,7 +69,7 @@ typedef struct {
 
 /* ---- pictures and fonts taken from the player's own pak for the page */
 typedef struct { const char *path; int max_width; int ink; } Art; /* without ending; ink 1: grey picture, stored small */
-enum { ART_ROADS = 2 };                        /* as ink: no picture but the road network of the game's radar, stored as "roads" */
+enum { ART_ROADS = 2 };                        /* as ink: no picture but the road network of the game's radar, in files path0, path1 ..., stored as "roads" */
 
 typedef struct {
     const char *id, *title, *exe;              /* "gta-sa", for the log, "SanAndreas.exe" */

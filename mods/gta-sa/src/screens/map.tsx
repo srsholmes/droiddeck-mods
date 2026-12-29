@@ -1,5 +1,5 @@
 import { bearing, compass, dollars, metres, distance, target, time, type Blip, type Group, type Player, type Road, type Status } from "@mods/gta-de";
-import { Bar, MapView, Stars } from "@mods/gta-de/react";
+import { Bar, MapView, Stars, useRoute } from "@mods/gta-de/react";
 import { useState } from "react";
 import { SPRAY } from "../data/blips.ts";
 import { LABELS, SKETCH, STYLE } from "../data/world.ts";
@@ -26,6 +26,7 @@ export function MapScreen({ me, status, blips, finds, road, hints }: Props) {
   const [look, setLook] = useState<{ x: number; y: number }>();
   const shown = status?.mission ? blips.filter((b) => b.kind !== CONTACT) : blips;
   const goal = me && target(shown, me, status?.wanted, SPRAY, hints);
+  const route = useRoute(me, goal);
   const now = road.live ? status : undefined; // old numbers must not look live
   const wanted = now?.wanted ?? 0;
   return (
@@ -38,6 +39,7 @@ export function MapScreen({ me, status, blips, finds, road, hints }: Props) {
           blips={shown.map(marker)}
           finds={finds.flatMap((g) => g.items.map(([x, y]) => findMarker({ kind: g.kind, x, y })))}
           target={goal && { x: goal.x, y: goal.y, colour: targetColour(goal) }}
+          route={route?.points}
           labels={LABELS}
           sketch={SKETCH}
           zoom={me ? ZOOMS[zoom]! : ZOOMS.at(-1)!}
@@ -69,7 +71,9 @@ export function MapScreen({ me, status, blips, finds, road, hints }: Props) {
           <Note title="Inside" text="The map shows where you went in." />
         ) : goal ? (
           <p>
-            <span className="outlined block font-number text-[58px] leading-none tracking-tight portrait:text-[44px]">{metres(distance(me, goal))}</span>
+            <span className="outlined block font-number text-[58px] leading-none tracking-tight portrait:text-[44px]">
+              {metres(route?.metres ?? distance(me, goal))}
+            </span>
             <span className="outlined mt-1.5 block text-lg font-bold leading-none">
               {targetName(goal)}, {compass(bearing(me, goal))}
             </span>

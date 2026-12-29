@@ -216,6 +216,18 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/outer-wilds": {
+      "name": "@mods/outer-wilds",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/terraria": {
       "name": "@mods/terraria",
       "dependencies": {
@@ -387,6 +399,8 @@
     "@mods/kit": ["@mods/kit@workspace:packages/kit"],
 
     "@mods/my-game": ["@mods/my-game@workspace:template"],
+
+    "@mods/outer-wilds": ["@mods/outer-wilds@workspace:mods/outer-wilds"],
 
     "@mods/terraria": ["@mods/terraria@workspace:mods/terraria"],
 

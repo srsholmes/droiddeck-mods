@@ -2,15 +2,23 @@
 
 Bottom-screen companion for the Steam version of Ori and the Blind Forest: Definitive Edition (387290).
 
-**Status: 0.1.0, never ran on the Thor.** The game side was built against the game's own files and tested on a Mac with a made-up game; the page was tested there with made-up messages and the game's real maps. That the mod loader starts under DroidDeck is unproven.
+**Status: 0.1.0, never ran on the Thor.** The game side was built against the game's own files and tested on a Mac with a made-up game; the page was tested there with made-up messages and the game's real maps. That the mod loader starts under DroidDeck is unproven, and the Hints switch has only been tried on the Mac.
 
 ## What it shows
 
 - **Map:** the game's own painted map, always open. It follows Ori through all areas; drag and pinch to look around. You see the rooms your map has uncovered, the soul link, lit spirit wells, and the line the game's map says about where the story goes on.
-- **What is left here:** life, energy and ability cells, keystones, map stones and spirit light still to be picked up in this area, as numbers. Tap one to light up those on your map. The places your map does not show appear only after **Show the rest**.
+- **On your map:** life, energy and ability cells, keystones, map stones and spirit light that your own map shows in this area and you have not taken yet, as numbers. Tap one and its places light up.
 - **Skills:** the three branches of the skill tree, your points, and what a tapped skill does, costs and needs, in the game's own words.
 - **Ori:** level, cells and stones, what Ori has learned, story items found, completion, wells, deaths and time.
-- **Setup** (the wheel on Ori's page): how far the link got, versions, what could not be read, and the log file.
+- **Setup** (the wheel on Ori's page): the Hints switch, how far the link got, versions, what could not be read, and the log file.
+
+**Hints** are off until you turn them on in **Setup**, and the choice is kept. They add what you have not found:
+
+- the numbers count everything left in the area, also what your map does not show yet
+- after tapping a kind, **Show the rest** shows those places too
+- it says when nothing is left in the area
+
+The totals on Ori's page (such as 12 life cells) are there without hints: the game's own inventory shows them.
 
 It only reads. Saves, achievements and the game's own files are never changed, and it gives no advice.
 

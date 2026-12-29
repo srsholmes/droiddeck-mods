@@ -11,12 +11,14 @@ interface Props {
   pictures: Topic<"pictures">;
   /** The map has arrived. */
   map: boolean;
+  hints: boolean;
+  onHints(on: boolean): void;
 }
 
-/** How far the connection got, which versions run, and what is missing. */
-export function SetupScreen({ link, hello, status, pictures, map }: Props) {
+/** The hints switch, how far the connection got, which versions run, and what is missing. */
+export function SetupScreen({ link, hello, status, pictures, map, hints, onHints }: Props) {
   const row = (name: string, value: ReactNode) => (
-    <div className="flex justify-between gap-4 border-b border-ink/10 py-1.5">
+    <div className="flex justify-between gap-4 border-b border-ink/10 py-1">
       <dt className="shrink-0 text-muted">{name}</dt>
       <dd className="min-w-0 break-words text-right">{value}</dd>
     </div>
@@ -29,9 +31,20 @@ export function SetupScreen({ link, hello, status, pictures, map }: Props) {
   ];
   const failed = pictures?.failed.length ?? 0;
   return (
-    <div className="scroll page px-4 py-4">
+    <div className="scroll page px-4 pb-2 pt-3">
       <h1 className="name shade">Setup</h1>
-      <ol className="shade my-3 grid gap-1.5">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={hints}
+        onClick={() => onHints(!hints)}
+        className="shade flex min-h-touch w-full items-center justify-between text-[20px] font-extrabold"
+      >
+        Hints
+        <span className={`switch ${hints ? "switch-on" : ""}`} />
+      </button>
+      <p className="shade text-[16px] text-muted">Counts all that is still to be found in an area, on your map or not, and can show where it is.</p>
+      <ol className="shade my-2 grid gap-1">
         {stages.map(([stage, done]) => (
           <li key={stage} className={`flex items-center gap-3 ${done ? "" : "text-muted"}`}>
             <span className={`medal h-[18px] w-[18px] ${done ? "medal-gold" : "medal-empty"}`} />
@@ -56,7 +69,6 @@ export function SetupScreen({ link, hello, status, pictures, map }: Props) {
         {status?.error && row("Last trouble", status.error)}
         {row("Log", LOG)}
       </dl>
-      <p className="shade mt-3 text-[16px] text-muted">Reads only. Everything here comes from the running game.</p>
     </div>
   );
 }

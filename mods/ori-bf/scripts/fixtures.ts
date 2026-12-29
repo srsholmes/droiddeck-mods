@@ -151,12 +151,16 @@ write("start-1-nothing-yet", hello, status("starting"));
 write("start-2-title-screen", hello, status("menu"), { t: "place", doing: "title" }, { tap: "Setup" }, { tap: "Map" });
 write("start-3-first-scene", hello, status("menu"), { t: "place", doing: "scene" });
 write("start-4-loading-a-save", hello, status("menu"), { t: "place", doing: "loading" });
+/** From the map: turn the hints on in Setup and come back. */
+const hintsOn = [{ tap: "Ori" }, { tap: "Setup" }, { tap: "Hints" }, { tap: "Map" }];
 write("map", ...game);
-write("map-life-cells", ...game, { tap: "Life cells: 1 left" });
-write("map-show-the-rest", ...game, { tap: "Spirit light: 7 left" }, { tap: "Show the rest" });
-write("map-without-markers", ...but(icons(110, things, false)), { tap: "Keystones: 2 left" });
+write("map-hints-on", ...game, ...hintsOn);
+write("map-life-cells", ...game, ...hintsOn, { tap: "Life cells: 1 left" });
+write("map-show-the-rest", ...game, ...hintsOn, { tap: "Spirit light: 7 left" }, { tap: "Show the rest" });
+write("map-without-markers", ...but(icons(110, things, false)), ...hintsOn, { tap: "Keystones: 2 left" });
 write("map-few-rooms", ...but(seen(20, 2), icons(20), have([15], 0, []), { ...place, soulX: undefined, soulY: undefined }));
 write("map-nothing-left", ...but(seen(999, 100), icons(999, [[17, 4, 4]])));
+write("map-hints-on-nothing-left", ...but(seen(999, 100), icons(999, [[17, 4, 4]])), ...hintsOn);
 write("map-loading-another-save", ...game, { tap: "Map" }, { t: "place", doing: "loading" });
 write("map-outside", ...game, { tap: "Map" }, { t: "place", doing: "play" });
 write("map-only-the-place", hello, status("playing"), place, pictures);
@@ -178,4 +182,6 @@ write("ori-a-move", ...game, { tap: "Ori" }, { tap: "Bounce" });
 write("ori-at-the-start", ...but({ t: "ori", maxHealth: 12, keystones: 0, mapstones: 0, points: 0, cells: 0, level: 0, xp: 5, xpNext: 25, deaths: 0, minutes: 3, done: 0 }, have([], 0, [])), { tap: "Ori" }); // prettier-ignore
 write("ori-unknown", ...without("ori", "have"), { tap: "Ori" });
 write("setup", ...but({ ...pictures, art: false, maps: [], failed: ["art"] }), { tap: "Ori" }, { tap: "Setup" });
+write("setup-hints-on", ...game, { tap: "Ori" }, { tap: "Setup" }, { tap: "Hints" });
 write("setup-something-missing", { ...hello, game: undefined }, ...without("hello"), status("playing", { off: ["icons", "skill tree"], slowMs: 14, error: "icons is off: MissingFieldException: Field not found: RuntimeWorldMapIcon.Icon" }), { tap: "Ori" }, { tap: "Setup" }); // prettier-ignore
+write("map-nothing-known", ...but(icons(-61)));

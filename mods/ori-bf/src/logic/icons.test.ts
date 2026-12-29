@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { leftHere, readIcons, shown, withWells } from "./icons.ts";
+import { leftHere, readIcons, shown, withoutHints, withWells } from "./icons.ts";
 
 const icons = readIcons([
   [0, 10, 20, 2],
@@ -37,3 +37,5 @@ test("wells: lit ones once and always, the others dark and only when the map has
   const none = shown(withWells(icons, []), undefined, false).filter((s) => s.icon.kind === 13);
   expect(none.map((w) => [w.icon.x, w.icon.dark])).toEqual([[100, true]]);
 });
+
+test("without hints only what the game's map shows is left", () => expect(withoutHints(icons).map((i) => i.kind)).toEqual([0, 2, 13]));

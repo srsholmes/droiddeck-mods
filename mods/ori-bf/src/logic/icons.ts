@@ -40,6 +40,9 @@ export function withWells(icons: MapIcon[], lit: Lit[]): MapIcon[] {
   return [...rest, ...wells];
 }
 
+/** Without hints: only what the game's own map shows now. */
+export const withoutHints = (icons: MapIcon[]): MapIcon[] => icons.filter((i) => i.known);
+
 export interface Left {
   kind: number;
   many: string;

@@ -3,7 +3,7 @@ import { type ReactNode, useMemo, useRef, useState } from "react";
 import type { Art, Paintings } from "../art/use-art.ts";
 import { lightOf } from "../data/areas.ts";
 import { pickups } from "../data/kinds.ts";
-import { leftHere, readIcons, shown, withWells } from "../logic/icons.ts";
+import { leftHere, readIcons, shown, withoutHints, withWells } from "../logic/icons.ts";
 import { plain } from "../logic/words.ts";
 import { Ground } from "../parts/forest.tsx";
 import { Icon } from "../parts/icon.tsx";
@@ -23,6 +23,9 @@ interface Props {
   icons: Topic<"icons">;
   goal: Topic<"goal">;
   have: Topic<"have">;
+  /** Off: nothing here says more than the game's own map. */
+  hints: boolean;
+  onHints(on: boolean): void;
   /** One line of news over the map: a pause, silence, an unknown version. */
   note: ReactNode;
   /** The map's rooms can't be read in this version. */
@@ -32,8 +35,8 @@ interface Props {
 
 const point = (x: number | undefined, y: number | undefined) => (x === undefined || y === undefined ? undefined : { x: x / 10, y: y / 10 });
 
-/** The game's own map around Ori, and what is left to pick up in the area Ori is in. */
-export function MapScreen({ art, paintings, area, place, world, seen, icons, goal, have, note, broken, dim }: Props) {
+/** The game's own map around Ori, and what is on it to pick up in the area Ori is in; with hints, all that is left there. */
+export function MapScreen({ art, paintings, area, place, world, seen, icons, goal, have, hints, onHints, note, broken, dim }: Props) {
   const sheets = useMemo(
     () =>
       (world?.areas ?? []).flatMap(({ id, box: [left, bottom, right, top], rooms }) => {
@@ -59,9 +62,9 @@ export function MapScreen({ art, paintings, area, place, world, seen, icons, goa
   }, [sheets, area]);
 
   const [here, elsewhere] = useMemo(() => {
-    const areas = icons?.areas.map(({ id, list }) => ({ id, icons: readIcons(list) })) ?? [];
+    const areas = icons?.areas.map(({ id, list }) => ({ id, icons: hints ? readIcons(list) : withoutHints(readIcons(list)) })) ?? [];
     return [areas.find((a) => a.id === area)?.icons, areas.flatMap((a) => (a.id === area ? [] : a.icons))];
-  }, [icons, area]);
+  }, [icons, area, hints]);
   const left = useMemo(() => here && leftHere(here), [here]);
   const [choice, setChoice] = useState<{ area: string; kind: number; all: boolean }>();
   const now = choice?.area === area ? left?.find((l) => l.kind === choice.kind) : undefined;
@@ -111,8 +114,9 @@ export function MapScreen({ art, paintings, area, place, world, seen, icons, goa
             <div className="relative flex min-h-touch items-center justify-between gap-2 px-2">
               <p className="shade">
                 <b className="font-extrabold">{now.many}</b> ·{" "}
-                {now.known === now.left ? "all on your map" : `${now.known || "none"} of ${now.left} on your map`}
+                {!hints ? "on your map" : now.known === now.left ? "all on your map" : `${now.known || "none"} of ${now.left} on your map`}
               </p>
+              {!hints && <HintsOff onHints={onHints} />}
               {now.known < now.left && (
                 <button
                   type="button"
@@ -125,10 +129,15 @@ export function MapScreen({ art, paintings, area, place, world, seen, icons, goa
               )}
             </div>
           )}
-          {left && left.length === 0 && <p className="name relative grid h-[54px] place-items-center text-accent">Nothing left here</p>}
+          {left && left.length === 0 && !hints && (
+            <div className="relative grid h-[54px] place-items-center">
+              <HintsOff onHints={onHints} />
+            </div>
+          )}
+          {left && left.length === 0 && hints && <p className="name relative grid h-[54px] place-items-center text-accent">Nothing left here</p>}
           {left && left.length > 0 && (
             <div className={`relative flex items-center ${now ? "others" : ""}`}>
-              <p className="w-[44px] shrink-0 pl-1 text-[16px] font-extrabold leading-[1.05] text-muted">Left here</p>
+              <p className="w-[44px] shrink-0 pl-1 text-[16px] font-extrabold leading-[1.05] text-muted">{hints ? "Left here" : "On map"}</p>
               {pickups.map(({ kind, many, glyph, texture }) => {
                 // Every kind keeps its place, so that a glance finds it again.
                 const count = left.find((l) => l.kind === kind)?.left ?? 0;
@@ -137,7 +146,7 @@ export function MapScreen({ art, paintings, area, place, world, seen, icons, goa
                     key={kind}
                     type="button"
                     disabled={!count}
-                    aria-label={`${many}: ${count} left`}
+                    aria-label={`${many}: ${count} ${hints ? "left" : "on your map"}`}
                     aria-pressed={now?.kind === kind}
                     onClick={() => setChoice(now?.kind === kind ? undefined : { area, kind, all: false })}
                     className={`kind text-[22px] font-extrabold ${count ? "" : "kind-none"}`}
@@ -152,5 +161,14 @@ export function MapScreen({ art, paintings, area, place, world, seen, icons, goa
         </Ground>
       </footer>
     </>
+  );
+}
+
+/** The same words whether or not there is more to find, so that they give nothing away. */
+function HintsOff({ onHints }: { onHints(on: boolean): void }) {
+  return (
+    <button type="button" onClick={() => onHints(true)} className="shade min-h-touch px-2 text-[15px] text-muted">
+      Hints are off. <span className="underline underline-offset-2">Turn on</span>
+    </button>
   );
 }

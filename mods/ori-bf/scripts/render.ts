@@ -18,10 +18,11 @@ const HEIGHT = Number(process.env.HEIGHT ?? 405);
 mkdirSync(out, { recursive: true });
 
 const [SKILLS, ORI] = ["nav button:nth-child(2)", "nav button:nth-child(3)"];
+const HINTS_ON = [ORI, 'button:has-text("Setup")', "[role=switch]", "nav button:nth-child(1)"];
 /** What to press in the fixtures with the game's own rooms, besides showing each as it is. */
 const TAPS: [string, string[]][] = [
   ["-light", ['[aria-label^="Spirit light"]']],
-  ["-light-all", ['[aria-label^="Spirit light"]', "text=Show the rest"]],
+  ["-light-all", [...HINTS_ON, '[aria-label^="Spirit light"]', "text=Show the rest"]],
   ["-skills", [SKILLS]],
   ["-skill", [SKILLS, ".branch:nth-of-type(2) button:nth-of-type(8)"]],
   ["-ori", [ORI]],

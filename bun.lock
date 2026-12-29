@@ -11,6 +11,19 @@
         "vitest": "^4.1.0",
       },
     },
+    "mods/gta-3": {
+      "name": "@mods/gta-3",
+      "dependencies": {
+        "@mods/gta-de": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/gta-sa": {
       "name": "@mods/gta-sa",
       "dependencies": {
@@ -170,6 +183,8 @@
     "@mods/art": ["@mods/art@workspace:packages/art"],
 
     "@mods/cli": ["@mods/cli@workspace:packages/cli"],
+
+    "@mods/gta-3": ["@mods/gta-3@workspace:mods/gta-3"],
 
     "@mods/gta-de": ["@mods/gta-de@workspace:packages/gta-de"],
 

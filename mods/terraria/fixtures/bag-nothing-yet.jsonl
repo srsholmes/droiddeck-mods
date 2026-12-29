@@ -1,0 +1,8 @@
+{"t":"hello","v":1,"session":"bag-nothing-yet","seq":1,"mod":"0.1.0","game":"1.4.6.2"}
+{"t":"status","v":1,"session":"bag-nothing-yet","seq":2,"stage":"playing","multiplayer":false,"parts":{"me":"ok","world":"ok","map":"ok","bag":"ok","craft":"ok","town":"ok","bosses":"ok"},"slowestMs":1.4,"slowestMapMs":38.0}
+{"t":"me","v":1,"session":"bag-nothing-yet","seq":3,"life":160,"lifeMax":200,"mana":60,"manaMax":60,"defense":9,"dead":false,"x":2242.5,"y":291.0,"biome":"forest","underground":false,"painting":1,"buffs":[{"id":5,"name":"Ironskin","seconds":212,"bad":false},{"id":2,"name":"Regeneration","seconds":96,"bad":false}],"death":{"x":2318.0,"y":402.0}}
+{"t":"world","v":1,"session":"bag-nothing-yet","seq":4,"name":"Green Hollow","w":4200,"h":1200,"surface":338.0,"rock":470.0,"day":true,"minutes":1032,"watch":3,"moon":2,"hard":false,"events":[],"home":{"x":2180.0,"y":290.0},"bed":{"x":2196.0,"y":287.0}}
+{"t":"map","v":1,"session":"bag-nothing-yet","seq":5,"size":600,"columns":14,"pieces":{"2":3,"3":3,"4":3,"17":3,"18":3}}
+{"t":"town","v":1,"session":"bag-nothing-yet","seq":6,"people":[{"type":22,"head":1,"name":"Andrew","role":"Guide","homeless":false,"x":2164.0,"y":290.0},{"type":17,"head":2,"name":"Walter","role":"Merchant","homeless":false,"x":2150.0,"y":290.0},{"type":18,"head":3,"name":"Emily","role":"Nurse","homeless":true,"x":2214.0,"y":290.0}],"waiting":[{"type":38,"role":"Demolitionist","head":4},{"type":20,"role":"Dryad","head":5}]}
+{"t":"bosses","v":1,"session":"bag-nothing-yet","seq":7,"beaten":["king-slime"],"met":["king-slime","eye"],"crimson":false}
+{"tap":"Bag"}

@@ -1,0 +1,8 @@
+{"t": "hello", "v": 1, "session": "preview", "seq": 0, "source": "console.log"}
+{"t": "reading", "v": 1, "session": "preview", "seq": 1, "loop": true, "player": true}
+{"t": "place", "v": 1, "session": "preview", "seq": 2, "map": "d1_town_01"}
+{"t": "vitals", "v": 1, "session": "preview", "seq": 3, "health": 78, "suit": true}
+{"t": "ammo", "v": 1, "session": "preview", "seq": 4, "clip": 32, "type": "SMG1", "altType": "SMG1_Grenade", "reloading": false, "stock": {"Pistol": 96, "SMG1": 135}}
+{"tap": "Setup"}
+{"tap": "Hints"}
+{"tap": "Chapter"}

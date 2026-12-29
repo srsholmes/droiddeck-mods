@@ -1,0 +1,4 @@
+{"t":"hello","v":1,"session":"preview-1","seq":1,"exporter":"0.1.4","build":"2026-09-10"}
+{"t":"steps","v":1,"session":"preview-1","seq":2,"attached":"ok","build":"ok","save":"waiting","battle":"ok","map":"ok"}
+{"t":"scene","v":1,"session":"preview-1","seq":3,"at":"battle","room":9999,"story":1000}
+{"t":"battle","v":1,"session":"preview-1","seq":4,"active":true,"party":[{"slot":0,"name":"Tidus","hp":1240,"maxHp":1520,"mp":61,"status":[]},{"slot":5,"name":"Lulu","hp":802,"maxHp":1010,"mp":142,"status":[]},{"slot":2,"name":"Auron","hp":2210,"maxHp":2350,"mp":20,"status":[]}],"enemies":[{"slot":0,"hp":90,"maxHp":120,"absorbs":[],"immune":[],"resists":[],"weak":["fire"],"scanned":false,"status":[]}],"sensor":false,"preview":false,"turns":[]}

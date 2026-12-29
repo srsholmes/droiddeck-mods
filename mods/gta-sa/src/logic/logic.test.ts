@@ -1,0 +1,50 @@
+import type { Blip } from "@mods/gta-de";
+import { expect, test } from "vitest";
+import { ICONS, SPRAY, WAYPOINT } from "../data/blips.ts";
+import { KINDS } from "../data/hunt.ts";
+import { readTable } from "@mods/gta-de/testing";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { hasBullets, WEAPONS } from "../data/weapons.ts";
+import { findMarker, marker, targetName } from "./markers.ts";
+import { START, step, ZOOMS } from "./zoom.ts";
+
+const blip = (icon: number, kind = 4): Blip => ({ id: 1, x: 1, y: 2, z: 3, icon, kind, colour: 0 });
+
+test("markers take the game's picture, else a dot", () => {
+  expect(marker(blip(SPRAY)).icon).toBe("T_radar_spray_BC");
+  expect(marker(blip(0))).toMatchObject({ icon: undefined, colour: "#e0a934" });
+  expect(marker(blip(0, 2)).colour).not.toBe(marker(blip(0)).colour);
+  expect(marker(blip(999)).icon).toBeUndefined();
+  expect(findMarker({ x: 1, y: 2, kind: "tags" }).colour).toBe(KINDS.tags!.colour);
+});
+test("the target says what it is", () => {
+  expect(targetName({ why: "spray", blip: blip(SPRAY), x: 0, y: 0 })).toContain("Spray");
+});
+test("zoom stays on its scale", () => {
+  expect([step(0, -1), step(START, 1), step(ZOOMS.length - 1, 1)]).toEqual([0, START + 1, ZOOMS.length - 1]);
+});
+
+test("every picture the page names is one the helper takes along", () => {
+  const file = join(import.meta.dirname, "../../game-src/game.c");
+  const c = readFileSync(file, "utf8");
+  for (const { art } of Object.values(ICONS)) if (art) expect(c).toContain(`TXD "${art}_BC"`);
+  for (const { art } of Object.values(WEAPONS)) expect(c).toContain(`GUN "${art}_BC"`);
+  // in the game's files the wooden shotgun is the "chromegun", the folding combat shotgun the "pumpshotgun"
+  expect([WEAPONS[25], WEAPONS[27]]).toMatchObject([
+    { art: "CHROMEGUN", name: "Shotgun" },
+    { art: "PUMPSHOTGUN", name: "Combat shotgun" },
+  ]);
+  for (const kind of Object.keys(KINDS)) expect(c).toContain(`.kind = "${kind}"`);
+  for (const id of WAYPOINT) expect(ICONS[id]!.art).toBe("waypoint");
+  expect(Object.keys(readTable(file).place)).toHaveLength(14);
+});
+
+test("only guns, throwables, sprays and the camera have bullets to show", () => {
+  const none = Object.entries(WEAPONS).filter(([type]) => !hasBullets(+type));
+  expect(none.map(([, w]) => w.name)).toEqual(
+    "Fists,Brass knuckles,Golf club,Nightstick,Knife,Baseball bat,Shovel,Pool cue,Katana,Chainsaw,Toy,Toy,Toy,Toy,Flowers,Cane,Trigger,Night vision,Heat vision,Chute".split(
+      ",",
+    ),
+  );
+});

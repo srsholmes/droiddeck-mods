@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "ori-wotw",
+  "name": "Ori and the Will of the Wisps",
+  "version": "0.1.2",
+  "author": "Simon Holmes",
+  "description": "The game's own painted map, always open, with Ori on it and what is left to find nearby. Also your buttons, shards and quests.",
+  "games": [{ "steam": 1057090 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27482", "framing": "lines", "token": true },
+  "install": {
+    "files": [
+      { "from": "game/version.dll", "to": "version.dll" },
+      { "from": "game/ori-wotw-companion.log", "to": "ori-wotw-companion.log" },
+      { "from": "game/ori-wotw-companion", "to": "ori-wotw-companion" }
+    ],
+    "env": { "WINEDLLOVERRIDES": "version=n,b" }
+  },
+  "permissions": ["game-files:read"]
+}

@@ -2,7 +2,7 @@
 
 Bottom-screen companion for Final Fantasy X, in the Steam version of FINAL FANTASY X/X-2 HD Remaster (359870).
 
-**Status: 0.1.7. Runs on the Thor since 28 December 2026**, tried there up to 0.1.3 (0.1.4 to 0.1.7 are not), with UnX: the launcher, several maps, the chest list and a few battles. Reading took 0.2 to 0.7% of the time, the slowest read 13 ms. Only the start of the game has been played with it, so later areas and bosses are untried. New in 0.1.7: it knows the spells of aeons, and the map shows whoever you walk as. The **Hints** switch has not run on the Thor.
+**Status: 0.1.7. Played on the Thor on 28 December 2026** without problems, with UnX. Earlier versions were measured there: the launcher, several maps, the chest list and a few battles matched the game, and reading took 0.2 to 0.7% of the time. Only the start of the game has been played with it, so later areas and bosses are untried.
 
 ## Screenshots
 

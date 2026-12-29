@@ -41,7 +41,9 @@ export function ChartScreen({ chart, boat, marks }: { chart: Chart; boat: Boat |
           {...drag}
         >
           {view && (
+            // A sheet of its own for each step: one that was kept would glide in from where it lay at the old size.
             <div
+              key={step}
               className={`absolute will-change-transform ${glide}`}
               style={{ left: view.width / 2, top: view.height / 2, transform: `translate(${-at.x * scale}px, ${at.y * scale}px)` }}
             >

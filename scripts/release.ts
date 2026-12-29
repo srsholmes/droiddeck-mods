@@ -72,7 +72,7 @@ export function rollingNotes(all: readonly Released[]): string {
 ${installLine("<name>")}
 \`\`\`
 
-Then import it in DroidDeck under **More > Companions**. Or download a \`.ddcompanion\` file below and pick it there with **Browse**.
+Then import it in DroidDeck under **More > Companions**, and the first time open it there and tap **Turn on**. Or download a \`.ddcompanion\` file below and pick it there with **Browse**.
 
 | Game | Version | Name |
 | --- | --- | --- |

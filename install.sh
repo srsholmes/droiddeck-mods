@@ -86,6 +86,7 @@ main() {
   fi
   echo
   echo "Now in DroidDeck: More > Companions, scroll to Import at the end, and tap Import next to the file."
+  echo "The first time, also open the companion in that list and tap Turn on."
 }
 
 main "$@"

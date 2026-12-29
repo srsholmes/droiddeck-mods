@@ -16,7 +16,8 @@ let wanted = positionals;
 let dirs = ["template", ...mods.map((id) => `mods/${id}`)];
 if (only.since) {
   const files = (await Bun.$`git diff --name-only ${only.since}...HEAD`.cwd(root).text()).split("\n").filter(Boolean);
-  wanted = affected(files, mods);
+  const lockfile = await Bun.$`git diff ${only.since}...HEAD -- bun.lock`.cwd(root).text();
+  wanted = affected(files, mods, lockfile);
   dirs = ["template", ...wanted.map((id) => `mods/${id}`)];
 } else if (wanted.length) dirs = wanted.map((id) => `mods/${id}`);
 const missing = wanted.filter((id) => !mods.includes(id));
@@ -29,6 +30,7 @@ const repo: Job[] = [
   { name: "unit tests", cmd: ["bun", "run", "test"], dir: "." },
 ];
 const own: Job[] = dirs.map((dir) => ({ name: dir, cmd: ["bun", "run", "check"], dir }));
+if (only.since) console.log(`mods to check: ${wanted.join(", ") || "none"}`);
 const jobs = [...(only.mods ? [] : repo), ...(only.repo ? [] : own)];
 
 /** Each mod check starts a browser, so only a few run at once. */

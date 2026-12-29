@@ -36,6 +36,19 @@
         "happy-dom": "20",
       },
     },
+    "mods/ff9": {
+      "name": "@mods/ff9",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+        "happy-dom": "20",
+      },
+    },
     "mods/gta-3": {
       "name": "@mods/gta-3",
       "dependencies": {
@@ -212,6 +225,8 @@
     "@mods/dead-cells": ["@mods/dead-cells@workspace:mods/dead-cells"],
 
     "@mods/ff7": ["@mods/ff7@workspace:mods/ff7"],
+
+    "@mods/ff9": ["@mods/ff9@workspace:mods/ff9"],
 
     "@mods/gta-3": ["@mods/gta-3@workspace:mods/gta-3"],
 

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <ProjectReference Include="fake/unity/unity.csproj" />
+    <ProjectReference Include="fake/game/game.csproj" />
+    <ProjectReference Include="fake/prime/prime.csproj" />
+  </ItemGroup>
+</Project>

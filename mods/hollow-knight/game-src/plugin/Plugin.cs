@@ -36,7 +36,7 @@ sealed class Watcher : MonoBehaviour
 {
     const int Port = 27472, ProtocolVersion = 1;
     const float ReadEvery = 0.5f, SettleSeconds = 3f, WaitForAll = 10f;
-    static readonly string[] Topics = { "hello", "status", "art", "knight", "here", "map", "charms", "finds" };
+    static readonly string[] Topics = { "hello", "status", "art", "knight", "here", "map", "charms", "finds", "journal", "kills" };
 
     static Watcher? alive;
     static CompanionLink link = null!;
@@ -48,11 +48,14 @@ sealed class Watcher : MonoBehaviour
     static string[] wanted = Array.Empty<string>();
     static int masks;
     static ArtCopier? copier;
+    static Task telling = Task.CompletedTask;
     static readonly FirstReads first = new(WaitForAll);
     static readonly List<OnChange> kept = new();
     static float nextRead, nextLook, playingSince = -1;
     static double slowest, slowestArt;
     static int turn;
+    static long load; // goes up with every save that is opened, also in the next run of the game
+    static Save? save;
     static bool said, playing;
     static GameManager gm = null!;
 
@@ -69,8 +72,10 @@ sealed class Watcher : MonoBehaviour
             Make("knight", GameReader.KnightFields, () => GameReader.Knight(gm)),
             Make("here", GameReader.HereFields, () => GameReader.Here(gm)),
             Make("map", GameReader.MapFields, () => GameReader.MapState(gm), GameReader.MapStamp),
-            Make("charms", GameReader.CharmFields, () => GameReader.Charms(gm), GameReader.CharmsStamp),
-            Make("finds", GameReader.FindsFields, () => GameReader.Finds(gm), GameReader.FindsStamp),
+            Make("charms", GameReader.CharmFields, () => GameReader.Charms(gm, load), GameReader.CharmsStamp),
+            Make("finds", GameReader.FindsFields, () => GameReader.Finds(gm, load), GameReader.FindsStamp),
+            Make("journal", JournalReader.Fields, () => JournalReader.Journal(gm, load), JournalReader.JournalStamp),
+            Make("kills", JournalReader.Fields, () => JournalReader.Kills(gm, load), JournalReader.KillsStamp),
         };
         pictures = new Part("pictures", CopyPictures, Failed);
         link.Publish("hello", new Hello { mod = Plugin.Version, game = GameVersion(), unity = Application.unityVersion });
@@ -182,6 +187,8 @@ sealed class Watcher : MonoBehaviour
         if (playingSince < 0)
         {
             playingSince = now;
+            load = Math.Max(load + 1, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+            save = new Save { slot = gm.profileID, load = load, played = (int)(gm.playerData.playTime / 60) };
             first.Begin(now, parts.Select(p => p.Name));
             foreach (var changes in kept) changes.Forget();
             copier?.LookAgain();
@@ -190,17 +197,17 @@ sealed class Watcher : MonoBehaviour
         {
             nextRead = now + ReadEvery;
             var watch = Stopwatch.StartNew();
-            // Health and place every time; one of the three bigger ones each time.
-            parts[0].Run();
-            parts[1].Run();
-            parts[2 + turn++ % 3].Run();
+            // Health and place every time; one of the bigger ones each time.
+            Timed(parts[0]);
+            Timed(parts[1]);
+            Timed(parts[2 + turn++ % (parts.Length - 2)]);
             slowest = Math.Max(slowest, watch.Elapsed.TotalMilliseconds);
             if (!said && parts.All(p => p.State != "waiting"))
             {
                 said = true;
                 log.Line("3/3 first data read: " + string.Join(", ", parts.Select(p => p.Name + " " + p.State)) + $"; slowest read {slowest:0.0} ms");
             }
-            copier ??= new ArtCopier(Path.Combine(folder, "art"), GameVersion(), log.Line);
+            copier ??= new ArtCopier(Path.Combine(folder, "art"), GameVersion(), () => GameReader.Pictures(gm), log.Line);
             foreach (var part in parts) if (part.State == "off") first.Got(part.Name);
             Tell(first.Done(now) ? "playing" : "title");
             return; // pictures get their own frames
@@ -208,18 +215,40 @@ sealed class Watcher : MonoBehaviour
         pictures.Run();
     }
 
+    /// <summary>Longer than this is worth a line in the log: a frame has 16 ms for everything.</summary>
+    const double Slow = 8;
+    static readonly Dictionary<string, double> longest = new();
+
+    static void Timed(Part part)
+    {
+        var watch = Stopwatch.StartNew();
+        part.Run();
+        Took(part.Name, watch.Elapsed.TotalMilliseconds);
+    }
+
+    static void Took(string what, double ms)
+    {
+        // The first reads also compile this code, so they have a record of their own.
+        if (Time.realtimeSinceStartup - playingSince > 10) what += ", in play,";
+        if (ms < Slow || longest.TryGetValue(what, out var before) && ms < before * 1.5) return;
+        longest[what] = ms;
+        log.Line($"{what} took {ms:0} ms in {gm.sceneName}, {Time.realtimeSinceStartup - playingSince:0.0} s after loading");
+    }
+
     static void CopyPictures()
     {
         var watch = Stopwatch.StartNew();
-        var news = copier!.Step(gm);
+        var news = copier!.Step();
+        Took("pictures", watch.Elapsed.TotalMilliseconds);
         slowestArt = Math.Max(slowestArt, watch.Elapsed.TotalMilliseconds);
-        if (news) link.Publish("art", copier.State());
+        // A long list: put into words away from the game's own thread, one after the other so the newest goes last.
+        if (news) telling = telling.ContinueWith(_ => link.Publish("art", copier.State()));
     }
 
     static void Tell(string stage)
     {
         playing = stage == "playing";
-        var status = new Status { stage = stage, slowestMs = Math.Ceiling(slowest), error = lastError.Length == 0 ? null : lastError };
+        var status = new Status { stage = stage, slowestMs = Math.Ceiling(slowest), error = lastError.Length == 0 ? null : lastError, save = playing ? save : null };
         if (slowestArt > 0) status.slowestArtMs = Math.Ceiling(slowestArt);
         foreach (var part in parts) status.parts[part.Name] = part.State;
         status.parts["pictures"] = pictures.State;

@@ -29,6 +29,22 @@ export function Cave() {
   );
 }
 
+/** Something new: the stone of the fleur, lit. */
+export function Diamond({ className = "" }: { className?: string }) {
+  return <i data-over aria-hidden className={`block h-[9px] w-[9px] rotate-45 bg-ink shadow-[0_0_8px_2px_rgb(var(--accent))] ${className}`} />;
+}
+
+/** The player's own mark, until the game's quill is copied. Its tip is at the lower left. */
+export function Quill({ size }: { size: number }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" width={size} height={size} strokeLinejoin="round">
+      <path d={QUILL} fill="#cfdcff" stroke="#05070f" strokeWidth="1.200" />
+      <path d="M2 22L17 7" stroke="#05070f" strokeWidth="1.200" strokeLinecap="round" />
+    </svg>
+  );
+}
+export const QUILL = "M2 22C5 12 12 4 22 2 21 11 15 17 6 18z";
+
 export function Mask({ size, state }: { size: number; state: "full" | "empty" | "blue" }) {
   const fill = state === "full" ? "#eef2fb" : state === "blue" ? "#7fd0ff" : "rgb(12 18 36 / .7)";
   return (

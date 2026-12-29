@@ -1,6 +1,8 @@
 import { defineProtocol, v, type TopicData } from "@mods/kit";
 
 const count = v.pipe(v.number(), v.integer(), v.minValue(0));
+/** status.save.load of the save a topic belongs to. Only two messages with the same one may be compared. */
+const load = v.optional(count);
 /** Map units: 1 is 100 pixels of the game's own drawing. x grows to the right, y grows upwards. The whole map is about x -20..21, y -14..13. */
 const unit = v.number();
 
@@ -27,6 +29,8 @@ export const protocol = defineProtocol({
       hidden: v.optional(v.array(v.string())),
       /** The last thing that went wrong, for the log. */
       error: v.optional(v.string()),
+      /** The open save. load: another number every time one is opened. played: minutes, at that moment. Missing at the title screen. */
+      save: v.optional(v.object({ slot: count, load: count, played: count })),
     }),
 
     knight: v.object({
@@ -77,6 +81,7 @@ export const protocol = defineProtocol({
     }),
 
     charms: v.object({
+      load,
       /** Notches owned and filled. */
       slots: count,
       used: count,
@@ -89,6 +94,7 @@ export const protocol = defineProtocol({
     }),
 
     finds: v.object({
+      load,
       /** The game's completion, 0 to 112, counted from the same fields. */
       percent: v.number(),
       groups: v.array(v.object({ id: v.string(), got: v.number(), of: v.number() })),
@@ -111,7 +117,17 @@ export const protocol = defineProtocol({
       grubfather: v.boolean(),
     }),
 
-    /** Pictures the mod copied from the running game. pics: name to [sheet, x, y, width, height] in pixels from the top left. */
+    /** The Hunter's Journal: only creatures the player has beaten, in the game's order. Empty until it is carried. */
+    journal: v.object({
+      load,
+      has: v.boolean(),
+      /** Texts in the player's language. note: the hunter's own words, only once they were earned. */
+      list: v.array(v.object({ id: v.string(), name: v.string(), text: v.string(), pic: v.string(), note: v.optional(v.string()) })),
+    }),
+    /** How many more of a creature it takes until its note. Apart from the texts, because it changes with every fight. */
+    kills: v.object({ load, left: v.record(v.string(), count) }),
+
+    /** Pictures the mod copied from the running game. pics: name to [sheet, x, y, width, height] in pixels from the top left. Width 0: the game has an empty picture there. */
     art: v.object({
       stamp: v.string(),
       done: v.boolean(),
@@ -135,4 +151,6 @@ export type Here = TopicData<P, "here">;
 export type MapState = TopicData<P, "map">;
 export type Charms = TopicData<P, "charms">;
 export type Finds = TopicData<P, "finds">;
+export type Journal = TopicData<P, "journal">;
+export type Kills = TopicData<P, "kills">;
 export type Art = TopicData<P, "art">;

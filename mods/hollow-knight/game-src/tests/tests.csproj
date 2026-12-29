@@ -8,7 +8,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Program.cs;../core/*.cs;../../../../game-link/csharp/*.cs" />
+    <Compile Include="Program.cs;../core/*.cs;../../../../packages/hollow/csharp/core/*.cs;../../../../game-link/csharp/*.cs" />
     <Reference Include="$(Managed)/Newtonsoft.Json.dll" />
   </ItemGroup>
 </Project>

@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import type { Charms, Finds, Knight } from "../protocol.ts";
 import * as rules from "./advice.ts";
 
-const advice = (k?: Knight, f?: Finds, c?: Charms) => rules.advice(k, f, c, true);
+const advice = (k?: Knight, f?: Finds, c?: Charms) => rules.advice(k, f, c);
 const wearing = (charms: Charms, id: number) => rules.wearing(charms, id, true);
 const knight: Knight = { health: 5, maxHealth: 5, blue: 0, soul: 0, soulMax: 99, reserve: 0, reserveMax: 0, geo: 300, resting: false };
 const finds: Finds = {
@@ -29,31 +29,25 @@ test("nothing known, nothing said", () => {
   expect(advice(knight, finds, charms)).toBeUndefined();
 });
 
-test("the shade comes before everything", () => {
-  const tip = advice({ ...knight, shade: { geo: 90, area: "Greenpath" } }, { ...finds, shardPieces: 3 }, charms);
-  expect(tip).toEqual({ tone: "danger", text: "Your shade waits in Greenpath. It holds 90 Geo. Dying first loses it." });
-  expect(advice({ ...knight, shade: { geo: 3 } }, finds, charms)?.text).toBe("Your shade waits. Dying first loses it.");
-});
-
 test("a free notch is only mentioned at a bench, and only when something fits", () => {
-  expect(advice({ ...knight, resting: true }, finds, charms)?.text).toBe("1 notch free. Another charm fits.");
+  expect(advice({ ...knight, resting: true }, finds, charms)).toBe("1 notch free. Another charm fits.");
   expect(advice({ ...knight, resting: true }, finds, { ...charms, owned: [charm(1, 2), charm(3, 3)] })).toBeUndefined();
 });
 
 test("the nail upgrade needs the smith, the Geo and the ore", () => {
   const met = { ...finds, nailsmith: true };
-  expect(advice(knight, met, undefined)?.text).toContain("nail upgrade");
+  expect(advice(knight, met, undefined)).toContain("nail upgrade");
   expect(advice({ ...knight, geo: 249 }, met, undefined)).toBeUndefined();
   expect(advice({ ...knight, geo: 900 }, { ...met, nail: 1 }, undefined)).toBeUndefined();
-  expect(advice({ ...knight, geo: 900 }, { ...met, nail: 1, ore: 1 }, undefined)?.text).toContain("nail upgrade");
+  expect(advice({ ...knight, geo: 900 }, { ...met, nail: 1, ore: 1 }, undefined)).toContain("nail upgrade");
   expect(advice({ ...knight, geo: 9000 }, { ...met, nail: 4, ore: 9 }, undefined)).toBeUndefined();
 });
 
 test("rewards and pieces", () => {
   expect(advice(knight, { ...finds, grubGifts: 2 }, undefined)).toBeUndefined();
-  expect(advice(knight, { ...finds, grubGifts: 2, grubfather: true }, undefined)?.text).toBe("The Grubfather has 2 rewards for you.");
-  expect(advice(knight, { ...finds, shardPieces: 3 }, undefined)?.text).toContain("mask shard");
-  expect(advice(knight, { ...finds, vesselPieces: 2 }, undefined)?.text).toContain("vessel fragment");
+  expect(advice(knight, { ...finds, grubGifts: 2, grubfather: true }, undefined)).toBe("The Grubfather has 2 rewards for you.");
+  expect(advice(knight, { ...finds, shardPieces: 3 }, undefined)).toContain("mask shard");
+  expect(advice(knight, { ...finds, vesselPieces: 2 }, undefined)).toContain("vessel fragment");
 });
 
 test("what a charm needs", () => {
@@ -70,12 +64,6 @@ test("a White Fragment is never offered for wearing", () => {
   const owned = [charm(1, 2), { ...charm(36, 1), half: true }];
   expect(wearing({ ...charms, owned }, 36)).toBe("Only half a charm. It cannot be worn.");
   expect(advice({ ...knight, resting: true }, finds, { ...charms, owned })).toBeUndefined();
-});
-
-test("without hints only the shade is mentioned, and what to do about it is not", () => {
-  const much = { ...finds, nailsmith: true, grubfather: true, grubGifts: 2, shardPieces: 3, vesselPieces: 2 };
-  expect(rules.advice({ ...knight, resting: true }, much, charms, false)).toBeUndefined();
-  expect(rules.advice({ ...knight, shade: { geo: 90, area: "Greenpath" } }, much, charms, false)?.text).toBe("Your shade waits in Greenpath. It holds 90 Geo.");
 });
 
 test("without hints a charm that does not fit only says how many notches it needs", () => {

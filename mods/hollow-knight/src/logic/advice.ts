@@ -8,35 +8,16 @@ export const NAIL_PRICES = [
   { geo: 4000, ore: 3 },
 ] as const;
 
-/** Geo worth a warning when it lies with the shade. OPINION. */
-const MUCH_GEO = 50;
-
-export interface Tip {
-  tone: "danger" | "calm";
-  text: string;
-}
-
-/**
- * The one thing most worth saying now, or nothing. Only about people the player has met and things already carried.
- * Without hints only where the shade is.
- */
-export function advice(knight: Knight | undefined, finds: Finds | undefined, charms: Charms | undefined, hints: boolean): Tip | undefined {
+/** For players who want hints: the one thing most worth saying now, or nothing. Only about people the player has met and things already carried. */
+export function advice(knight: Knight | undefined, finds: Finds | undefined, charms: Charms | undefined): string | undefined {
   if (!knight) return undefined;
-  if (knight.shade) {
-    const where = knight.shade.area ? ` in ${knight.shade.area}` : "";
-    const carries = knight.shade.geo >= MUCH_GEO ? ` It holds ${knight.shade.geo} Geo.` : "";
-    return { tone: "danger", text: `Your shade waits${where}.${carries}${hints ? " Dying first loses it." : ""}` };
-  }
-  if (!hints) return undefined;
-  if (knight.resting && charms && charms.used < charms.slots && spareCharm(charms))
-    return { tone: "calm", text: `${notches(charms.slots - charms.used)} free. Another charm fits.` };
+  if (knight.resting && charms && charms.used < charms.slots && spareCharm(charms)) return `${notches(charms.slots - charms.used)} free. Another charm fits.`;
   if (finds) {
     const price = NAIL_PRICES[finds.nail];
-    if (finds.nailsmith && price && knight.geo >= price.geo && finds.ore >= price.ore) return { tone: "calm", text: "You can pay for the next nail upgrade." };
-    if (finds.grubfather && finds.grubGifts > 0)
-      return { tone: "calm", text: `The Grubfather has ${finds.grubGifts === 1 ? "a reward" : `${finds.grubGifts} rewards`} for you.` };
-    if (finds.shardPieces === 3) return { tone: "calm", text: "One more mask shard makes a mask." };
-    if (finds.vesselPieces === 2) return { tone: "calm", text: "One more vessel fragment makes a vessel." };
+    if (finds.nailsmith && price && knight.geo >= price.geo && finds.ore >= price.ore) return "You can pay for the next nail upgrade.";
+    if (finds.grubfather && finds.grubGifts > 0) return `The Grubfather has ${finds.grubGifts === 1 ? "a reward" : `${finds.grubGifts} rewards`} for you.`;
+    if (finds.shardPieces === 3) return "One more mask shard makes a mask.";
+    if (finds.vesselPieces === 2) return "One more vessel fragment makes a vessel.";
   }
   return undefined;
 }

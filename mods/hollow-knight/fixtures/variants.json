@@ -1,26 +1,70 @@
 {
+  "marks": {
+    "store": {
+      "hollow-knight.marks.1": {
+        "played": 90,
+        "list": [
+          {
+            "x": -3.8200000000000003,
+            "y": 5.88
+          },
+          {
+            "x": -0.9200000000000002,
+            "y": 4.9799999999999995
+          }
+        ]
+      }
+    },
+    "fixtures": ["crossroads", "shade-out"]
+  },
   "no-health": {
-    "store": { "hollow-knight.places": { "health": "top" } },
+    "store": {
+      "hollow-knight.places": {
+        "health": "top"
+      }
+    },
     "fixtures": ["crossroads", "late-game-at-bench", "low-health", "dream", "no-map-yet"]
   },
   "no-geo": {
-    "store": { "hollow-knight.places": { "geo": "top" } },
+    "store": {
+      "hollow-knight.places": {
+        "geo": "top"
+      }
+    },
     "fixtures": ["crossroads", "late-game-at-bench", "low-health", "dream", "no-map-yet"]
   },
   "nothing-here": {
-    "store": { "hollow-knight.places": { "health": "top", "geo": "top" } },
+    "store": {
+      "hollow-knight.places": {
+        "health": "top",
+        "geo": "top"
+      }
+    },
     "fixtures": ["crossroads", "late-game-at-bench", "low-health", "dream", "no-map-yet", "late-game-charms", "late-game-setup"]
   },
   "only-health-here": {
-    "store": { "hollow-knight.places": { "health": "bottom" } },
-    "fixtures": ["late-game-at-bench", "late-game-charms", "white-fragment", "late-game-found", "late-game-setup", "charms-reading-off"]
+    "store": {
+      "hollow-knight.places": {
+        "health": "bottom"
+      }
+    },
+    "fixtures": ["late-game-at-bench", "late-game-charms", "white-fragment", "late-game-found", "late-game-setup", "charms-reading-off", "late-game-journal"]
   },
   "only-geo-here": {
-    "store": { "hollow-knight.places": { "geo": "bottom" } },
-    "fixtures": ["late-game-charms", "late-game-found", "late-game-setup"]
+    "store": {
+      "hollow-knight.places": {
+        "geo": "bottom"
+      }
+    },
+    "fixtures": ["late-game-charms", "late-game-found", "late-game-setup", "late-game-journal"]
   },
   "all-only-here": {
-    "store": { "hollow-knight.places": { "health": "bottom", "geo": "bottom" } },
+    "store": {
+      "hollow-knight.places": {
+        "health": "bottom",
+        "geo": "bottom"
+      }
+    },
     "fixtures": [
       "late-game-at-bench",
       "low-health",
@@ -31,11 +75,21 @@
       "late-game-hints",
       "late-game-setup",
       "charms-reading-off",
-      "title-screen"
+      "title-screen",
+      "late-game-journal"
     ]
   },
   "all-only-here-with-hints": {
-    "store": { "hollow-knight.places": { "health": "bottom", "geo": "bottom" }, "hollow-knight.settings": { "compassOnly": false, "hints": true } },
+    "store": {
+      "hollow-knight.places": {
+        "health": "bottom",
+        "geo": "bottom"
+      },
+      "hollow-knight.settings": {
+        "compassOnly": false,
+        "hints": true
+      }
+    },
     "fixtures": ["low-health"]
   }
 }

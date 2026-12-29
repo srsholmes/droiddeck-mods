@@ -1,5 +1,5 @@
 import { readStored, writeStored } from "@mods/kit";
-import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useGameFile, useTopic } from "../companion.ts";
 import type { Art } from "../protocol.ts";
 
@@ -20,10 +20,14 @@ export interface Picture {
   h: number;
 }
 type Find = (name: string) => Picture | undefined;
+type Blank = (name: string) => boolean;
 
-const Pictures = createContext<Find>(() => undefined);
+const Pictures = createContext<{ find: Find; blank: Blank }>({ find: () => undefined, blank: () => false });
 
-/** Loads the sheets the mod wrote. A picture exists only once its sheet has loaded, so nothing ever shows as broken. */
+/**
+ * Loads the sheets the mod wrote, each one when something on it is first asked for: they are large, and most of the map is not known for
+ * most of the game. A picture exists only once its sheet has loaded, so nothing ever shows as broken.
+ */
 export function ArtProvider({ children }: { children: ReactNode }) {
   const live = useTopic("art");
   const base = useGameFile(`${FOLDER}/art/`);
@@ -36,28 +40,33 @@ export function ArtProvider({ children }: { children: ReactNode }) {
   }, [live]);
 
   const urls = art.sheets.map((s) => (s.file ? `${base}${s.file}?v=${art.stamp}` : "")).join("|");
-  useEffect(() => {
-    let on = true;
-    for (const url of urls.split("|").filter(Boolean)) {
-      const image = new Image();
-      image.onload = () => on && setLoaded((was) => (was[url] ? was : { ...was, [url]: image }));
-      image.src = url;
-    }
-    return () => void (on = false);
-  }, [urls]);
+  const asked = useRef(new Set<string>());
+  const load = useRef((url: string) => {
+    if (asked.current.has(url)) return;
+    asked.current.add(url);
+    const image = new Image();
+    image.onload = () => setLoaded((was) => ({ ...was, [url]: image }));
+    image.src = url;
+  });
 
-  const find = useMemo<Find>(() => {
+  const value = useMemo(() => {
     const list = urls.split("|");
-    return (name) => {
+    const find: Find = (name) => {
       const at = art.pics[name];
-      const image = at && loaded[list[at[0]!] ?? ""];
+      const url = at && list[at[0]!];
+      if (!url || at[3] === 0) return undefined;
+      const image = loaded[url];
+      if (!image) load.current(url);
       return image && at ? { image, x: at[1]!, y: at[2]!, w: at[3]!, h: at[4]! } : undefined;
     };
+    return { find, blank: (name: string) => art.pics[name]?.[3] === 0 };
   }, [art, loaded, urls]);
-  return <Pictures value={find}>{children}</Pictures>;
+  return <Pictures value={value}>{children}</Pictures>;
 }
 
-export const usePictures = () => useContext(Pictures);
+export const usePictures = () => useContext(Pictures).find;
+/** Whether the game itself has nothing to show under a name. */
+export const useBlank = () => useContext(Pictures).blank;
 
 /** One picture out of a sheet, scaled by `scale`. */
 function crop(p: Picture, scale: number): CSSProperties {

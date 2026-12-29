@@ -12,6 +12,8 @@ const PARTS: Record<string, string> = {
   map: "Map",
   charms: "Charms",
   finds: "Found",
+  journal: "Journal",
+  kills: "Journal counts",
   pictures: "Pictures",
 };
 const LABELS = { health: "Masks and soul", geo: "Geo" };
@@ -39,6 +41,9 @@ export function SetupScreen() {
         on={settings.hints}
         onClick={() => change({ hints: !settings.hints })}
       />
+      <p className="py-1.5 text-base text-muted">
+        Your own marks: hold a finger on the map to leave one, tap it to take it away. They are only on this screen, not in the game’s map.
+      </p>
       <Fleur className="mx-auto my-2 w-44" />
       <Where />
       <Fleur className="mx-auto my-2 w-44" />

@@ -50,3 +50,58 @@ body {
 .last-mask {
   animation: last-mask 1.4s ease-in-out infinite;
 }
+
+/* The line under the map and a tab that appears. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes swell {
+  50% {
+    transform: scale(1.5);
+  }
+}
+.line-in {
+  isolation: isolate;
+  animation: rise 240ms ease-out;
+}
+.tab-in {
+  animation: appear 400ms ease-out;
+}
+.halo {
+  position: relative;
+}
+.halo::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(var(--accent) / 0.6), transparent);
+  animation: swell 600ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .line-in {
+    animation-name: appear;
+  }
+  .halo::before {
+    animation: none;
+  }
+}
+
+/* The ring around a finger that is about to leave a mark: SHOW_MS after it came down, for the rest of HOLD_MS. */
+@keyframes fill-ring {
+  from {
+    stroke-dashoffset: 214;
+  }
+}
+.ring {
+  stroke-dasharray: 214;
+  animation: fill-ring 350ms linear;
+}

@@ -4,23 +4,29 @@
 
 A DroidDeck bottom-screen companion for the Steam version (app 367520). Not for Silksong.
 
-**Status: 0.1.4. It ran on the Thor on 29 December 2026**, at 58 to 60 frames a second: masks, soul, Geo, shade, charms, rooms and the map match the game, also after a death, at a bench and with lifeblood, and the **Hints** switch works both ways. Hiding masks, soul and Geo on the game's own screen works through hits, death, pause, inventory and quitting to the title, and they come back when asked. With nearly every area on the map, all 540 pictures are copied in about two seconds. Not tested yet: new finds showing up, charms changed at a bench, long sessions.
+**Status: it ran on the Thor on 29 December 2026** with game version 1.5.12620, at about 60 frames a second. Map, shade, line, your own marks and the Journal match the game. Masks, soul, Geo, charms, rooms, a death, a bench, lifeblood, the **Hints** switch and hiding parts of the game's own screen were tested with the version before this one. Loading a save can cost a few short hitches in its first seconds. Not tested yet: news of a new charm in the game itself, long sessions.
 
 ## Screenshots
 
-<img src="docs/screenshots/both-screens.jpg" alt="Hollow Knight on both screens: the Forgotten Crossroads above, their map below" width="480">
+<img src="docs/screenshots/both-screens.jpg" alt="Hollow Knight on both screens: the Forgotten Crossroads above, their map with a mark of your own below" width="480">
+
+<img src="docs/screenshots/journal.jpg" alt="Hollow Knight on both screens: the Hunter's Journal below" width="480">
 
 <img src="docs/screenshots/clean-screen.jpg" alt="Hollow Knight with masks, soul and Geo only on the bottom screen: nothing but the game itself above" width="480">
 
-In the second picture, masks, soul and Geo are only on the bottom screen. You choose that in Setup.
+In the last picture, taken with an earlier version, masks, soul and Geo are only on the bottom screen. You choose that in Setup.
 
 ## What it shows
 
-- **Map:** always open and following you, in the game's own drawings. Only what your own map shows. Masks, soul and Geo above it, your shade marked.
+- **Map:** always open and following you, in the game's own drawings. Only what your own map shows. Masks, soul and Geo above it, your shade marked. Drag it, pinch it, or use the button to zoom out.
+- **Your own marks:** hold a finger on the map to leave a quill, tap it to take it away. They are kept for each save slot, only on this screen, not in the game's map.
+- **One line under the map:** a charm, mask shard or vessel fragment you just got, or where your shade is and what it holds. Tap it to go there.
 - **Charms:** what you wear, your notches, what each charm you own does and whether it fits.
 - **Found:** the grubs, mask shards, vessel fragments and charms you have found, by area.
+- **Journal:** the creatures in your Hunter's Journal in the game's own words, and how many more it takes until the hunter's note. Nothing about who is missing.
+- A small lit stone on a tab says that something in it is new.
 - **Hints**, a switch that is off at the start, adds what the game keeps to itself: completion and totals, what is left in each area you have been to and where, dots for it on the map, what overcharming does, and tips such as a nail upgrade you can pay for.
-- **Setup:** the switches (Hints; follow only with Wayward Compass, the game's own rule) and how the connection is doing.
+- **Setup** (the wheel): the switches (Hints; follow only with Wayward Compass, the game's own rule) and how the connection is doing.
 - **Where to show it**, in Setup: masks with soul, and Geo, can each be on both screens, only on top or only here. All start on both.
 
 It changes nothing in your save, your achievements or the game's own files. If you choose it in Setup, it hides those parts of the game's own display while the companion is connected. They come back by themselves within 15 seconds when the page is gone. The dark edge of the screen at your last mask always stays, and so do the icons below the soul vessel, such as the Dream Nail's.

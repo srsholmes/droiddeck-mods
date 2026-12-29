@@ -1,6 +1,6 @@
+import { live } from "@mods/hollow/live";
 import { Pic } from "../art/pictures.tsx";
 import { useTopic } from "../companion.ts";
-import { live } from "../logic/live.ts";
 import type { Knight } from "../protocol.ts";
 import { places } from "../settings.ts";
 import { Geo, Mask, Vessel } from "./ornaments.tsx";

@@ -2,7 +2,7 @@ import { useSize } from "@mods/ui";
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { Cover } from "../art/pictures.tsx";
 import { GLOW } from "../data/areas.ts";
-import { Bench, Cave, Fleur } from "./ornaments.tsx";
+import { Bench, Cave, Diamond, Fleur } from "./ornaments.tsx";
 
 const STRIP = 116;
 
@@ -49,18 +49,20 @@ export function Quiet({ title, text, children }: { title: string; text: string; 
   );
 }
 
-export type TabKey = "map" | "charms" | "finds" | "setup";
-const TABS: { key: TabKey; label: string }[] = [
+export type TabKey = "map" | "charms" | "finds" | "journal" | "setup";
+const COLUMNS: { key: TabKey; label: string }[] = [
   { key: "map", label: "Map" },
   { key: "charms", label: "Charms" },
   { key: "finds", label: "Found" },
-  { key: "setup", label: "Setup" },
+  { key: "journal", label: "Journal" },
 ];
 
 interface FrameProps {
   zone: string | undefined;
   strong: boolean;
   tab: TabKey;
+  /** Tabs with something new in them. */
+  fresh: ReadonlySet<string>;
   onTab: (key: TabKey) => void;
   /** Above the screen: what the player must see on every tab. */
   top?: ReactNode;
@@ -68,38 +70,68 @@ interface FrameProps {
 }
 
 /** A screen in front of the cave, with the tabs below it. */
-export function Frame({ zone, strong, tab, onTab, top, children }: FrameProps) {
+export function Frame({ zone, strong, tab, fresh, onTab, top, children }: FrameProps) {
   return (
     <Backdrop zone={zone} strong={strong}>
       <div className="flex h-full flex-col">
         {top}
         <main className="min-h-0 flex-1">{children}</main>
-        <Nav active={tab} onChange={onTab} />
+        <Nav active={tab} fresh={fresh} onChange={onTab} />
       </div>
     </Backdrop>
   );
 }
 
-function Nav({ active, onChange }: { active: TabKey; onChange: (key: TabKey) => void }) {
+function Nav({ active, fresh, onChange }: Pick<FrameProps, "fresh"> & { active: TabKey; onChange: (key: TabKey) => void }) {
+  const gear = active === "setup";
   return (
-    <nav className="flex shrink-0 px-2 pb-1">
-      {TABS.map((tab) => {
-        const on = tab.key === active;
+    <nav className="grid shrink-0 px-2 pb-1" style={{ gridTemplateColumns: `repeat(${COLUMNS.length}, 1fr) 48px` }}>
+      {COLUMNS.map(({ key, label }) => {
+        const on = key === active;
+        const dot = fresh.has(key);
         return (
           <button
-            key={tab.key}
+            key={key}
             type="button"
             aria-current={on ? "page" : undefined}
-            onClick={() => onChange(tab.key)}
-            className={`flex h-12 min-w-touch flex-col items-center justify-center whitespace-nowrap font-display text-[17px] ${tab.key === "finds" ? "flex-[1.5]" : "flex-1"} ${on ? "text-ink" : "text-muted/80"}`}
+            aria-label={dot ? `${label}, something new` : undefined}
+            onClick={() => onChange(key)}
+            className={`flex h-12 min-w-0 flex-col items-center justify-center whitespace-nowrap font-display text-[17px] ${on ? "text-ink" : "text-muted/80"}`}
           >
-            {tab.label}
+            <span className="relative">
+              {label}
+              {dot && <Diamond className="absolute -right-3.5 top-0.5" />}
+            </span>
             <span className={on ? "" : "invisible"}>
               <Fleur className="w-20" />
             </span>
           </button>
         );
       })}
+      <button
+        type="button"
+        aria-label="Setup"
+        aria-current={gear ? "page" : undefined}
+        onClick={() => onChange("setup")}
+        className={`flex h-12 flex-col items-center justify-center ${gear ? "text-ink" : "text-muted/80"}`}
+      >
+        <Gear />
+        <span className={gear ? "" : "invisible"}>
+          <Fleur className="w-9" />
+        </span>
+      </button>
     </nav>
+  );
+}
+
+function Gear() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.600">
+      <circle cx="12" cy="12" r="3" />
+      <circle cx="12" cy="12" r="6.500" />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((turn) => (
+        <path key={turn} d="M10.500 5.500L11 2.200h2l.5 3.300" transform={`rotate(${turn} 12 12)`} />
+      ))}
+    </svg>
   );
 }

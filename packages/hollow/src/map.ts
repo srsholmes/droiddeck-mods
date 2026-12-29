@@ -120,3 +120,8 @@ export function zoomed(view: View, size: Size, factor: number, x: number, y: num
 export function nextStep(steps: readonly number[], scale: number): number {
   return steps.find((s) => s < scale * 0.93) ?? steps[0]!;
 }
+
+/** The place on the map under a point of the screen. */
+export function toMap(view: View, size: Size, x: number, y: number): { x: number; y: number } {
+  return { x: view.x + (x - size.w / 2) / view.scale, y: view.y - (y - size.h / 2) / view.scale };
+}

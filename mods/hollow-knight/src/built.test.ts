@@ -7,7 +7,7 @@ const mod = join(import.meta.dirname, "..");
 const plugin = "game-src/plugin/Plugin.cs";
 
 test("the shipped DLL was built from this source: run game-src/build.sh after changing it", () =>
-  checkBuilt(mod, { folders: ["game-src/core", "game-src/plugin"], shared: ["game-link/csharp"] }));
+  checkBuilt(mod, { folders: ["game-src/core", "game-src/plugin"], shared: ["game-link/csharp", "packages/hollow/csharp"] }));
 
 test("version and port are the same on both sides", () => {
   checkVersion(mod, { file: plugin, pattern: /Version = "([^"]+)"/ });

@@ -72,7 +72,10 @@ says(after(0.7), '"hidden":["money","boons","health"]')
 draw() after(0.05) is(without("money", "boons", "health"), "drawn anew")
 ModifyTextBox({ Id = ScreenAnchors.HealthBack, FadeTarget = 1 }) SetAlpha({ Id = ScreenAnchors.ResourceAnchorIds.Gems, Fraction = 1 })
 after(0.05) is(without("money", "boons", "health"), "after a hit and a gain")
-order("money boons health")
+local function pulse() for name, on in pairs({ HealthBarLowPulseA = "HealthBack", HealthBarFlash = "HealthFlash", HitFx = "HealthBack" }) do CreateAnimation({ Name = name, DestinationId = ScreenAnchors[on] }) end end
+pulse() after(0.05) assert(not D.playing.HealthBarLowPulseA and not D.playing.HealthBarFlash and D.playing.HitFx, "the pulse goes with the bar, and nothing else")
+order("money boons") after(0.7) pulse() after(0.1) assert(D.playing.HealthBarLowPulseA and D.playing.HealthBarFlash, "and comes back with it")
+order("money boons health") after(0.7)
 
 -- The game's boon list lies over the column and has it back while it is open.
 ActiveScreens.TraitTrayScreen = {} after(0.1) is(without("money", "health"), "the boon list")

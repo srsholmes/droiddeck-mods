@@ -22,6 +22,9 @@ function FadeObstacleIn(a)
 	SetAlpha({ Ids = a.Ids, Id = a.Id, Fraction = 1 })
 	if a.IncludeText then ModifyTextBox({ Ids = a.Ids, Id = a.Id, FadeTarget = 1 }) end
 end
+D.playing = {}
+function CreateAnimation(a) if a.DestinationId then D.playing[a.Name] = a.DestinationId end end
+function StopAnimation(a) if D.playing[a.Name] == a.DestinationId then D.playing[a.Name] = nil end end
 function HideObstacle(a)
 	SetAlpha({ Ids = a.Ids, Id = a.Id, Fraction = 0 })
 	if a.IncludeText then ModifyTextBox({ Ids = a.Ids, Id = a.Id, FadeTarget = 0 }) end

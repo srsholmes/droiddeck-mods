@@ -363,7 +363,15 @@ local DRAWN = {
 	end,
 }
 
+-- The pulse at low health and the flash of healing are pictures of their own, laid over the bar, and do not follow its opacity.
+local PULSES = { HealthBarLowPulseA = "HealthBack", HealthBarLowPulseB = "HealthBack", HealthBarFlash = "HealthFlash", LastStandHealthBarRefillFlare = "HealthFlash" }
+
 local function paint(part, opacity)
+	if part == "health" and opacity == 0 then
+		for name, key in pairs(PULSES) do
+			if ScreenAnchors[key] then StopAnimation({ Name = name, DestinationId = ScreenAnchors[key], PreventChain = true }) end
+		end
+	end
 	local things, texts = {}, {}
 	DRAWN[part](things, texts, opacity == 1)
 	if #things > 0 then SetAlpha({ Ids = things, Fraction = opacity, Duration = 0 }) end

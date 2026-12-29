@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version of Chrono Trigger (613830).
 
-**Status: 0.1.4. It ran on the Thor on 29 December 2026**, in the Middle of a saved game in 1000 A.D.: place, party, health, magic and levels match the game, the **Hints** switch works both ways, and the game keeps 60 frames a second. In an earlier run of 0.1.1 the first fight, its enemies and the chests matched too. Not tested there yet: later eras, bosses (those with several parts too), weaknesses and techs, long sessions.
+**Status: 0.1.4. It ran on the Thor on 29 December 2026**, in a saved game in 1000 A.D.: place, party, health, magic and levels match the game, the **Hints** switch works both ways, and the game keeps 60 frames a second. In an earlier run of 0.1.1 the first fight, its enemies and the chests matched too. Not tested there yet: later eras, bosses (those with several parts too), weaknesses and techs, long sessions.
 
 ## Screenshots
 

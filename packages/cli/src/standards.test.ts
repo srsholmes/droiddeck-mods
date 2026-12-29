@@ -12,7 +12,7 @@ function make(id: string) {
   cpSync(template, mod, { recursive: true, filter: (p) => !/\/(node_modules|dist)$/.test(p) });
   change(id, "companion.json", (t) => t.replaceAll("my-game", id));
   change(id, "package.json", (t) => t.replaceAll("my-game", id));
-  writeFileSync(join(repo, "README.md"), `| \`mods/${id}\` | A game |\n`);
+  writeFileSync(join(repo, "README.md"), `| [A game](mods/${id}) |\n`);
 }
 function change(id: string, file: string, how: (text: string) => string) {
   const path = join(repo, "mods", id, file);
@@ -48,7 +48,7 @@ test("identity: author, name, id, package name, a row in the README, a port of i
     'name is "Celeste companion"',
     'id is "other", should be "celeste"',
     '"@mods/celeste"',
-    "no row for `mods/celeste`",
+    "no row that links to mods/celeste",
     "also that of mods/second",
   ])
     expect(problems).toContain(part);

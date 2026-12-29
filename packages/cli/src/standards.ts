@@ -106,8 +106,8 @@ export function sourceProblems(file: string, text: string, folder: string): stri
 async function repoProblems(repo: string, folder: string): Promise<string[]> {
   const problems: string[] = [];
   const readme = join(repo, "README.md");
-  if (existsSync(readme) && !(await readFile(readme, "utf8")).includes(`mods/${folder}\``))
-    problems.push(`the README of the repo has no row for \`mods/${folder}\``);
+  if (existsSync(readme) && !(await readFile(readme, "utf8")).includes(`](mods/${folder})`))
+    problems.push(`the README of the repo has no row that links to mods/${folder}`);
   const port = async (id: string) => {
     const file = join(repo, "mods", id, "companion.json");
     if (!existsSync(file)) return undefined;

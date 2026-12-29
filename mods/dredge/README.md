@@ -1,5 +1,7 @@
 # DREDGE
 
+[← All companions](../../README.md#the-companions)
+
 Bottom-screen companion for the Steam version of DREDGE (1562430).
 
 **Status: 0.1.0 ran on the Thor on 29 December 2026.** In a new game it connected on the first start, copied the game's pictures in seconds and held 59 frames a second. Hour, money, hull, the boat on the chart, the hold and the pursuits matched the game. The Fish page and the day match too, and the **Hints** switch works both ways. Not tried in the game: what **These waters** adds on the Fish page, night and panic, damage, docks, selling, long sessions.
@@ -7,6 +9,9 @@ Bottom-screen companion for the Steam version of DREDGE (1562430).
 ## Screenshots
 
 <img src="docs/screenshots/both-screens.jpg" alt="DREDGE on both screens: the boat at sea above, the open chart below" width="480">
+
+<img src="docs/screenshots/fish.jpg" alt="The fish book: a cod, where and when it bites, how many you caught and the largest" width="400">
+<img src="docs/screenshots/hold.jpg" alt="The hold with a cod, the rod and the engine in it" width="400">
 
 ## What it shows
 

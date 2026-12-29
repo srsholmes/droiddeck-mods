@@ -1,5 +1,7 @@
 # FINAL FANTASY VII
 
+[← All companions](../../README.md#the-companions)
+
 A second screen for FINAL FANTASY VII on the AYN Thor, in DroidDeck.
 
 **Status: 0.1.7. It ran on the Thor on 29 December 2026:** it starts through 7th Heaven, the painted map and the world map follow you, and in a fight HP, MP and Limit match the game. The **Hints** switch works both ways. The game keeps about 56 frames a second over a change of rooms, 60 otherwise. The word Limit shows for whoever has a full bar and goes away once it is used. Longer play and boss fights are not tested yet.

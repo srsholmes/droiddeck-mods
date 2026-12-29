@@ -1,5 +1,7 @@
 # Half-Life 2
 
+[← All companions](../../README.md#the-companions)
+
 A page for the bottom screen while you play Half-Life 2 (Steam) in DroidDeck. There is no mod in the game.
 
 **Status: 0.1.3. It ran on the Thor on 29 December 2026**, in Water Hazard and on the coast road: health and every kind of ammo match the game, the Hints switch works and is remembered, and the game keeps 60 frames a second. Not tested yet: walking into the next area, finding a cache, Episodes, long sessions.
@@ -7,6 +9,8 @@ A page for the bottom screen while you play Half-Life 2 (Steam) in DroidDeck. Th
 ## Screenshots
 
 <img src="docs/screenshots/both-screens.jpg" alt="Half-Life 2 on both screens: the coast road above, health and all ammo below" width="480">
+
+<img src="docs/screenshots/chapter.jpg" alt="The chapter, and the lambda caches found in it, with Hints off" width="400">
 
 ## What it shows
 

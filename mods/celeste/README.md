@@ -1,5 +1,7 @@
 # Celeste
 
+[← All companions](../../README.md#the-companions)
+
 Celeste has no map. Now it does: the chapter as you explored it, drawn on the bottom screen from your own game, with the strawberries you found there.
 
 **Status: 0.1.2. It ran on the Thor on 29 December 2026**, at 59.9 fps: room, map, berries, deaths and journal match the game, large rooms open as you walk them, the **Hints** switch works both ways and is remembered, and the explored map survives a restart. Not tried yet: a second chapter in one session, B-sides, a crystal heart, long sessions, Farewell.

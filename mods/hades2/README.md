@@ -1,5 +1,7 @@
 # Hades II
 
+[← All companions](../../README.md#the-companions)
+
 Your boons, health, doors and offers on the bottom screen while you play. It also says which door, which boon, what you are building towards and what the next boss does; a switch turns these hints off. It changes nothing in your save. If you choose it in Setup, it hides parts of the game's own display while the companion is connected.
 
 **Status: 0.1.6. It ran on the Thor on 29 December 2026** at 60 frames a second. Hiding money, boons, health and Magick on the game's own screen works through rooms, a fight, Death Defiance, death, pause and quitting to the title, and each part comes back when asked. Hints, doors, boons and the next boss matched the game. Not tested yet: boons from Hermes and Chaos, what changes once a boss is beaten, and the doors with a countdown in Tartarus. For the first second after loading, a boon can read "Unknown boon".

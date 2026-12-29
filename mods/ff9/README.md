@@ -1,5 +1,7 @@
 # Final Fantasy IX
 
+[← All companions](../../README.md#the-companions)
+
 A DroidDeck bottom-screen companion for the Steam version (app 377840) with [Memoria](https://github.com/Albeoris/Memoria).
 
 **Status: 0.1.7. It ran on the Thor on 29 December 2026** with Memoria v2026.10.31, Moguri, the 2K videos and the HD chocographs: world map, party and story place match the game, the **Hints** and **Best move** switches work both ways, and the frame rate is the same as without it. Ordinary fights were tried there on 28 December. The first start copies the game's pictures, once. Not tried yet: boss fights, and the Blood Sword against the undead.

@@ -1,5 +1,7 @@
 # Hades
 
+[← All companions](../../README.md#the-companions)
+
 Your boons, health, doors and offers on the bottom screen while you play. It also says which door, which boon, what you are building towards and what the boss does; a switch turns these hints off. It changes nothing in your save. If you choose it in Setup, it hides parts of the game's own display while the companion is connected.
 
 **Status: 0.1.7. It ran on the Thor on 28 and 29 December 2026** at 59 to 60 frames a second. Hiding money, boons, health and the call on the game's own screen works through rooms, a fight, Death Defiance, death, the House, pause and quitting to the title, and each part comes back when asked. The House, run, boon list, doors, a hammer offer and pause matched the game, with **Hints** on and off. Not tested yet: a god's boon offer with hints off, a boss fight and its tips, and the way on after a boss.

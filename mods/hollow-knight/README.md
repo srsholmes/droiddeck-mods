@@ -1,5 +1,7 @@
 # Hollow Knight
 
+[← All companions](../../README.md#the-companions)
+
 A DroidDeck bottom-screen companion for the Steam version (app 367520). Not for Silksong.
 
 **Status: 0.1.4. It ran on the Thor on 29 December 2026**, at 58 to 60 frames a second: masks, soul, Geo, shade, charms, rooms and the map match the game, also after a death, at a bench and with lifeblood, and the **Hints** switch works both ways. Hiding masks, soul and Geo on the game's own screen works through hits, death, pause, inventory and quitting to the title, and they come back when asked. With nearly every area on the map, all 540 pictures are copied in about two seconds. Not tested yet: new finds showing up, charms changed at a bench, long sessions.

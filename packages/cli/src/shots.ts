@@ -34,7 +34,9 @@ const FIND_OVERLAPS = `(() => {
   if (!icons.length) return [];
   const seen = (el) => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
   const scrolls = (el) => { for (; el; el = el.parentElement) if (/auto|scroll/.test(getComputedStyle(el).overflowY)) return true; return false; };
-  const things = icons.filter(seen).map((el) => { const r = el.getBoundingClientRect(); return { el, icon: true, name: "a picture", l: r.left, t: r.top, r: r.right, b: r.bottom }; });
+  // What a list has scrolled out of view lies over nothing.
+  const inView = (el, t) => { for (let p = el; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) { const r = p.getBoundingClientRect(); t.t = Math.max(t.t, r.top); t.b = Math.min(t.b, r.bottom); } return t; };
+  const things = icons.filter(seen).map((el) => { const r = el.getBoundingClientRect(); return inView(el, { el, icon: true, name: "a picture", l: r.left, t: r.top, r: r.right, b: r.bottom }); });
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node; (node = walk.nextNode()); ) {
     const el = node.parentElement, text = node.data.trim();
@@ -43,7 +45,7 @@ const FIND_OVERLAPS = `(() => {
     range.selectNodeContents(node);
     for (const r of range.getClientRects()) {
       const cut = r.height * 0.22;
-      things.push({ el, node, name: '"' + text.slice(0, 40) + '"', l: r.left + 1, t: r.top + cut, r: r.right - 1, b: r.bottom - cut });
+      things.push(inView(el, { el, node, name: '"' + text.slice(0, 40) + '"', l: r.left + 1, t: r.top + cut, r: r.right - 1, b: r.bottom - cut }));
     }
   }
   const out = new Set();

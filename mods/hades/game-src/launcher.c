@@ -124,6 +124,9 @@ static DWORD WINAPI drain(LPVOID arg) {
     LeaveCriticalSection(&lock);
     if (ours) SetEvent(news);
   }
+  /* The pipe ends with the game, just as main leaves with the game's exit code. Under Wine a thread that returns at
+   * that moment can make the code 0, so this one waits for ExitProcess. */
+  Sleep(INFINITE);
   return 0;
 }
 

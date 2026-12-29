@@ -62,6 +62,19 @@
         "happy-dom": "20",
       },
     },
+    "mods/fft": {
+      "name": "@mods/fft",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/ffx": {
       "name": "@mods/ffx",
       "dependencies": {
@@ -267,6 +280,8 @@
     "@mods/ff7": ["@mods/ff7@workspace:mods/ff7"],
 
     "@mods/ff9": ["@mods/ff9@workspace:mods/ff9"],
+
+    "@mods/fft": ["@mods/fft@workspace:mods/fft"],
 
     "@mods/ffx": ["@mods/ffx@workspace:mods/ffx"],
 

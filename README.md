@@ -27,6 +27,7 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 | `mods/ff6` | Final Fantasy VI | the room with its shut chests, enemy weaknesses, steals, what espers teach | 0.1.1 yes, 60 fps |
 | `mods/ff7` | FINAL FANTASY VII | the painted map with exits and things to take, fight advice | yes, 0.1.5 |
 | `mods/ff9` | Final Fantasy IX | steals, weaknesses and the best move, abilities still to learn | yes, 0.1.4 |
+| `mods/fft` | FINAL FANTASY TACTICS | who to attack and from where, the next turns, each job tree | 0.1.1, one story battle, 59.7 fps |
 | `mods/ffx` | Final Fantasy X | turn order, weaknesses and who can hit them, a map with the way to go and the chests | 0.1.1 to 0.1.3, the first areas |
 | `mods/gta-3` | Grand Theft Auto III - The Definitive Edition | the map at night with the way to your target, health and car, what is left to find | 0.1.0, 30 fps |
 | `mods/gta-sa` | Grand Theft Auto: San Andreas - The Definitive Edition | the whole map with your target, status and guns, what is left to collect | 0.1.0, 30 fps |

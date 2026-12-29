@@ -23,6 +23,7 @@ Each companion's README in `mods/<id>` has pictures, what it needs and how to un
 <!-- prettier-ignore-start -->
 | Folder | Game | Shows | Tried on the Thor |
 | --- | --- | --- | --- |
+| `mods/hades` | Hades | what each door and boon does for your build, the next boss | yes, 0.1.3 |
 | `mods/hades2` | Hades II | what each door and boon does for your build, the next boss | yes, 0.1.2 |
 <!-- prettier-ignore-end -->
 

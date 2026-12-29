@@ -11,6 +11,18 @@
         "vitest": "^4.1.0",
       },
     },
+    "mods/dead-cells": {
+      "name": "@mods/dead-cells",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/gta-3": {
       "name": "@mods/gta-3",
       "dependencies": {
@@ -183,6 +195,8 @@
     "@mods/art": ["@mods/art@workspace:packages/art"],
 
     "@mods/cli": ["@mods/cli@workspace:packages/cli"],
+
+    "@mods/dead-cells": ["@mods/dead-cells@workspace:mods/dead-cells"],
 
     "@mods/gta-3": ["@mods/gta-3@workspace:mods/gta-3"],
 

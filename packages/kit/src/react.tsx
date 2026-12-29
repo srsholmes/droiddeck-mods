@@ -82,8 +82,11 @@ export function createCompanion<P extends Protocol>(protocol: P) {
   };
 }
 
-/** A crashed screen must not leave the bottom panel blank for the rest of the session. */
-class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+/**
+ * A crashed screen must not leave the bottom panel blank for the rest of the session. The page starts anew with what
+ * the store has: DroidDeck ignores location.reload(), and a tap that does nothing is worse than none.
+ */
+export class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   override state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) {
     return { error };
@@ -91,8 +94,8 @@ class Boundary extends Component<{ children: ReactNode }, { error: Error | null 
   override render() {
     if (!this.state.error) return this.props.children;
     return (
-      <button type="button" onClick={() => location.reload()} style={{ all: "unset", padding: 16 }}>
-        This screen hit a problem. Tap to reload.
+      <button type="button" onClick={() => this.setState({ error: null })} style={{ all: "unset", padding: 16 }}>
+        This screen hit a problem. Tap to try again.
       </button>
     );
   }

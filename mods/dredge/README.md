@@ -2,7 +2,7 @@
 
 Bottom-screen companion for the Steam version of DREDGE (1562430).
 
-**Status: 0.1.0 ran on the Thor on 29 December 2026.** In a new game it connected on the first start, copied the game's pictures in seconds and held 59 frames a second. Hour, money, hull, the boat on the chart, the hold and the pursuits matched the game. The Fish page and the day were wrong; both are fixed, and the fixed build has not run on the Thor yet. Not tried in the game: the Hints button, night and panic, damage, docks, selling, long sessions.
+**Status: 0.1.0 ran on the Thor on 29 December 2026.** In a new game it connected on the first start, copied the game's pictures in seconds and held 59 frames a second. Hour, money, hull, the boat on the chart, the hold and the pursuits matched the game. The Fish page and the day match too, and the **Hints** switch works both ways. Not tried in the game: what **These waters** adds on the Fish page, night and panic, damage, docks, selling, long sessions.
 
 ## Screenshots
 

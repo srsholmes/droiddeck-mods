@@ -153,6 +153,19 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/half-life-2": {
+      "name": "@mods/half-life-2",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/hollow-knight": {
       "name": "@mods/hollow-knight",
       "dependencies": {
@@ -298,6 +311,8 @@
     "@mods/hades-shared": ["@mods/hades-shared@workspace:packages/hades"],
 
     "@mods/hades2": ["@mods/hades2@workspace:mods/hades2"],
+
+    "@mods/half-life-2": ["@mods/half-life-2@workspace:mods/half-life-2"],
 
     "@mods/hollow-knight": ["@mods/hollow-knight@workspace:mods/hollow-knight"],
 

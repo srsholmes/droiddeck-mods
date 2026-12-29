@@ -12,9 +12,15 @@ Taken with **Hints** on.
 
 <img src="docs/screenshots/both-screens.jpg" alt="Hades II on both screens: Ephyra above, its doors on a small map below" width="480">
 
+**Choosing a door**, in the city of Ephyra: every reward at its place, and the three most useful ones numbered.
+
+<img src="docs/screenshots/boon-choice.jpg" alt="Hades II on both screens: a choice of three boons from Hestia above, the same three below with the best pick marked and why" width="480">
+
+**Choosing a boon**: the same three choices, the best pick, and what each one does for your build.
+
 <img src="docs/screenshots/clean-screen.jpg" alt="Hades II with money, boons, health and Magick only on the bottom screen" width="480">
 
-In the second picture, money, boons, health and Magick are only on the bottom screen. You choose that in Setup.
+**A clean game screen**: money, boons, health and Magick are only on the bottom screen. You choose that in Setup.
 
 <img src="docs/screenshots/run.jpg" alt="The run: your boons and which gods to look for" width="400">
 <img src="docs/screenshots/boss.jpg" alt="The next boss and when the fight changes" width="400">

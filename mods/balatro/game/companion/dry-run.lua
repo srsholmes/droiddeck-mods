@@ -128,8 +128,11 @@ local function quieten(run)
 		card.area = area
 	end
 
-	function ease_dollars(amount)
-		run.dollars = run.dollars + (tonumber(amount) or 0)
+	-- Money moves after the count, except when the game says at once: The Ox takes it all before the jokers look at it.
+	function ease_dollars(amount, at_once)
+		amount = tonumber(amount) or 0
+		run.dollars = run.dollars + amount
+		if at_once then G.GAME.dollars = G.GAME.dollars + amount end
 	end
 
 	-- Lost rolls are just under 1, so that a chance that is certain (Oops! All 6s) still counts as won.
@@ -190,6 +193,24 @@ local function play(cards, run)
 			local no = forbids(...)
 			run.forbidden = run.forbidden or (no and true or nil)
 			return no
+		end
+	end
+
+	-- Two rules change chips and mult without naming a card: a boss that halves them and the Plasma Deck. They get a step too.
+	local modify, back = blind and blind.modify_hand, G.GAME.selected_back
+	if modify then
+		blind.modify_hand = function(...)
+			local new_mult, new_chips, changed = modify(...)
+			if changed then run.steps[#run.steps + 1] = { rule = "blind" } end
+			return new_mult, new_chips, changed
+		end
+	end
+	local effect = back and back.trigger_effect
+	if effect then
+		back.trigger_effect = function(...)
+			local new_chips, new_mult = effect(...)
+			if new_chips or new_mult then run.steps[#run.steps + 1] = { rule = "deck" } end
+			return new_chips, new_mult
 		end
 	end
 

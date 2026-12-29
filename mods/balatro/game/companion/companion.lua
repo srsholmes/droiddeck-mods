@@ -34,7 +34,8 @@ end
 -- Names, in the player's language
 
 local function clean(text)
-	return type(text) == "string" and text ~= "" and text ~= "ERROR" and text or nil
+	text = type(text) == "string" and text:match("^%s*(.-)%s*$")
+	return text and text ~= "" and text ~= "ERROR" and text or nil
 end
 
 local function name_of(set, key)
@@ -135,6 +136,14 @@ end
 -- The score of the selected cards
 
 local function step_of(step)
+	if step.rule == "blind" then
+		local blind = G.GAME.blind
+		return { who = name_of("Blind", blind.config.blind.key) or clean(blind.name), text = clean(blind.loc_debuff_text) }
+	elseif step.rule == "deck" then
+		local ok, text = pcall(localize, "k_balanced")
+		local center = G.GAME.selected_back.effect.center
+		return { who = name_of("Back", center.key) or clean(G.GAME.selected_back.name), text = ok and clean(text) or nil }
+	end
 	local card, extra, amount, kind = step.card, step.extra or {}, step.amount, step.kind
 	local out = {}
 	local center = card and card.config and card.config.center

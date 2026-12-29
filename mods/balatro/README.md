@@ -4,7 +4,7 @@
 
 A score calculator on the bottom screen: select cards, and see what they will score with everything counted, before you play them.
 
-**Status: 0.1.0, never ran with the real game yet, neither on the Thor nor elsewhere.** On the Mac the page was tested with made-up runs, and the code inside the game with a small pretend Balatro.
+**Status: 0.1.0, not yet tried on the Thor.** On a Mac the calculator was compared with the game's own code (1.0.1o): hundreds of hands with random jokers, decks, bosses, seals and editions were predicted, then played, and every one that could be known beforehand scored what we said.
 
 <!-- Taken on the Thor with the game running, no account names in them. "bun run companion both <top.png> <bottom.png>" makes the first; more of the bottom screen may follow:
 
@@ -68,6 +68,7 @@ Turn the companion off in DroidDeck. That removes `winmm.dll` and our files from
 ```sh
 bun run check                                      # types, manifest, fixtures, page
 luajit game-src/pretend-game.lua selftest          # the Lua code against a pretend game
+luajit game-src/real-game.lua <lua folder>         # against the real game's own code, without a window; see the top of the file
 luajit game-src/pretend-game.lua fixture luck      # its own output, as in fixtures/luck.jsonl
 ```
 

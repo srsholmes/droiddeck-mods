@@ -166,6 +166,24 @@ test.concurrent("a quick second finish is compared with the first, also when the
   await until(() => expect(newest("result")).toEqual({ active: false }));
 });
 
+test.concurrent("the result stays through the replay and goes with the next attempt", slow, async ({ onTestFinished }) => {
+  const { newest, see, run } = await start(onTestFinished);
+  const m = begun();
+  m.screen(SCREEN.play);
+  await see(m, () => expect(newest("status")?.stage).toBe("playing"));
+  await until(() => expect(newest("progress")).toBeDefined());
+  m.time(8);
+  await see(m, () => expect(newest("result")).toMatchObject({ active: true, time: 8 }));
+  m.replay();
+  run(m);
+  await new Promise((r) => setTimeout(r, 600));
+  expect(newest("result")).toMatchObject({ active: true, time: 8 });
+  expect(newest("status").stage).toBe("finished");
+  m.time(NEVER);
+  await see(m, () => expect(newest("result")).toEqual({ active: false }));
+  await until(() => expect(newest("status").stage).toBe("playing"));
+});
+
 test.concurrent("what was before is left out when it is not known: a boss, and a save that cannot be read", slow, async ({ onTestFinished }) => {
   const { newest, see } = await start(onTestFinished);
   const m = begun();

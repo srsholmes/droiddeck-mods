@@ -194,13 +194,13 @@ static const char *screen(uint32_t menu, int shown) {
 static int look(void) {
     static uint32_t table_at;
     uint8_t globals[GLOBALS_N], m[8], r[4];
-    uint32_t data, menu, now = plat_ms(), world = 0;
+    uint32_t data, menu, pending, now = plat_ms(), world = 0;
     if (!mem_read(base + GLOBALS, globals, sizeof globals) || !mem_u32(base + MENU_PTR, &menu)) return 0;
     data = g32(globals + DATA_PTR);
     if (!data || !menu) { leave(), no_place(), status("menu"); return 1; } /* the game is still setting up */
     if (data & 3 || menu & 3) { refuse("a pointer", data & 3 ? data : menu); return 0; }
     uint8_t t[TAIL_N];
-    if (!mem_read(menu + MENU_LEVEL, m, 8) || !mem_read(base + RESULT, r, 4) || !mem_read(data + TAIL, t, sizeof t)) return 0;
+    if (!mem_read(menu + MENU_LEVEL, m, 8) || !mem_read(base + RESULT, r, 4) || !mem_u32(base + PENDING, &pending) || !mem_read(data + TAIL, t, sizeof t)) return 0;
 
     const char *at = screen(g32(m + 4), globals[SHOWN]);
     if (!at) at = visit.on ? where : !strcmp(where, "starting") || !where[0] ? "menu" : where;
@@ -233,7 +233,7 @@ static int look(void) {
         if (strcmp(at, "paused")) {
             if (!finished) visit.ms += now - visit.last;
             if (!done) {
-                if (finished) again();
+                if (finished && pending) again(); /* without that it is the replay, and the result stays */
                 visit.fresh = 1;
             } else if (visit.fresh && story(chapter, world, level) && (!finished || result != reached)) {
                 if (finished) again(); /* another attempt while nobody was looking */

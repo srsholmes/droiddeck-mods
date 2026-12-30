@@ -13,6 +13,7 @@
 #define DATA_PTR 0x1B8u     /* 0x30A380, the player's progress */
 #define MENU_PTR 0x30AC90u
 #define RESULT 0x2F6ABCu    /* float: the time when Bandage Girl was reached, 1e8 before that */
+#define PENDING 0x2F66FCu  /* 1 from a level's start until its time is recorded; stays 0 through the replay, checked in the game */
 #define CHAPTER 0x2F79ACu   /* the chapter picked; only compared with AT_CHAPTER, for the log */
 
 /* the menu object */

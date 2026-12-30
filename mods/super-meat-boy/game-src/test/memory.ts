@@ -14,6 +14,7 @@ export class Memory {
   private readonly menuPtr = Buffer.alloc(4);
   private readonly resultAt = Buffer.alloc(4);
   private readonly chapterAt = Buffer.alloc(4);
+  private readonly pendingAt = Buffer.alloc(4);
   private readonly menu = Buffer.alloc(0x900);
   private readonly data = Buffer.alloc(0x3a30);
 
@@ -52,6 +53,12 @@ export class Memory {
   /** What the clock said when Bandage Girl was reached; NEVER while playing. */
   time(seconds: number) {
     this.resultAt.writeFloatLE(seconds);
+    this.pendingAt.writeUInt32LE(seconds >= 0.05 && seconds < NEVER ? 0 : 1);
+  }
+  /** After the finish the game shows the attempt again: the clock is empty, but nothing is waiting to be recorded. */
+  replay() {
+    this.time(NEVER);
+    this.pendingAt.writeUInt32LE(0);
   }
   record(id: number, flags: number, time = NEVER) {
     this.data.writeFloatLE(time, 0x60 + 12 * id);
@@ -70,6 +77,7 @@ export class Memory {
       [BASE, this.header],
       [BASE + 0x30a1c8, this.globals],
       [BASE + 0x30ac90, this.menuPtr],
+      [BASE + 0x2f66fc, this.pendingAt],
       [BASE + 0x2f6abc, this.resultAt],
       [BASE + 0x2f79ac, this.chapterAt],
       [MENU, this.menu],

@@ -126,8 +126,8 @@ public static class Png
         Put(head, 4, (uint)height);
         head[8] = 8;
         head[9] = 6;
-        Chunk(file, "IHDR", head);
-        using var data = new MemoryStream();
+        Chunk(file, "IHDR", head, head.Length);
+        using var data = new Parts(file);
         data.WriteByte(0x78);
         data.WriteByte(0x01);
         uint a = 1, b = 0;
@@ -150,23 +150,58 @@ public static class Png
         var sum = new byte[4];
         Put(sum, 0, (b << 16) | a);
         data.Write(sum, 0, 4);
-        Chunk(file, "IDAT", data.ToArray());
-        Chunk(file, "IEND", Array.Empty<byte>());
+        data.Send();
+        Chunk(file, "IEND", head, 0);
     }
 
-    static void Chunk(Stream file, string type, byte[] data)
+    static void Chunk(Stream file, string type, byte[] data, int length)
     {
         var number = new byte[4];
-        var body = new byte[4 + data.Length];
-        for (var i = 0; i < 4; i++) body[i] = (byte)type[i];
-        Buffer.BlockCopy(data, 0, body, 4, data.Length);
-        Put(number, 0, (uint)data.Length);
+        var name = new byte[4];
+        for (var i = 0; i < 4; i++) name[i] = (byte)type[i];
+        Put(number, 0, (uint)length);
         file.Write(number, 0, 4);
-        file.Write(body, 0, body.Length);
+        file.Write(name, 0, 4);
+        file.Write(data, 0, length);
         var crc = 0xffffffff;
-        foreach (var v in body) crc = Table[(crc ^ v) & 255] ^ (crc >> 8);
+        foreach (var v in name) crc = Table[(crc ^ v) & 255] ^ (crc >> 8);
+        for (var i = 0; i < length; i++) crc = Table[(crc ^ data[i]) & 255] ^ (crc >> 8);
         Put(number, 0, ~crc);
         file.Write(number, 0, 4);
+    }
+
+    /// <summary>Passes the squeezed picture on in small parts, so the whole of it is never in memory.</summary>
+    sealed class Parts : Stream
+    {
+        readonly Stream file;
+        readonly byte[] part = new byte[1 << 16];
+        int used;
+
+        public Parts(Stream file) => this.file = file;
+
+        public override void Write(byte[] from, int offset, int count)
+        {
+            while (count > 0)
+            {
+                if (used == part.Length) Send();
+                var n = Math.Min(count, part.Length - used);
+                Buffer.BlockCopy(from, offset, part, used, n);
+                (used, offset, count) = (used + n, offset + n, count - n);
+            }
+        }
+
+        /// <summary>The packer calls Flush whenever it likes: only what is full goes out before Send.</summary>
+        public override void Flush() { }
+        public void Send() { if (used > 0) Chunk(file, "IDAT", part, used); used = 0; }
+
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override int Read(byte[] to, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin from) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
     }
 
     static void Put(byte[] to, int at, uint value)

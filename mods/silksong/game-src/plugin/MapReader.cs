@@ -46,6 +46,7 @@ static class MapReader
         /// <summary>The picture before the game changed it: it empties the drawing of a room that is not known.</summary>
         public Look First;
         public Sprite? Full;
+        public bool Vague;
         public PlayerDataTest? HideIf;
         public (Sprite? Sprite, PlayerDataTest If)[] OtherSprites = Array.Empty<(Sprite?, PlayerDataTest)>();
         public (Color Color, PlayerDataTest If)[] OtherColors = Array.Empty<(Color, PlayerDataTest)>();
@@ -113,6 +114,7 @@ static class MapReader
         {
             room.Follows = Private<GameMapScene>(room.Drawn, "mappedParent");
             room.Full = Private<Sprite>(room.Drawn, "fullSprite");
+            room.Vague = Private<bool>(room.Drawn, "unmappedNoBounds");
             room.HideIf = Private<PlayerDataTest>(room.Drawn, "hideCondition");
             room.OtherSprites = Choices<Sprite?>(room.Drawn, "altFullSprites", "Sprite");
             room.OtherColors = Choices<Color>(room.Drawn, "altColors", "Color");
@@ -206,9 +208,11 @@ static class MapReader
     }
 
     /// <summary>A place in a room, on the map. Follows GameMap.GetMapPosition: the whole room is the whole drawing.</summary>
-    static (double? X, double? Y) Spot(MapRoom room, Vector2 at, Vector2 scene)
+    static (double? X, double? Y) Spot(PlayerData d, MapRoom room, Vector2 at, Vector2 scene)
     {
-        var sprite = room.Drawn == null || room.Renderer == null ? null : room.Drawn.InitialState == GameMapScene.States.Rough && room.Full != null ? room.Full : room.First.Sprite;
+        // Some rooms the game only marks by their middle until they are drawn in.
+        var vague = room.Vague && !Known(d, d.Names("scenesMapped"), room);
+        var sprite = vague || room.Drawn == null || room.Renderer == null ? null : room.Drawn.InitialState == GameMapScene.States.Rough && room.Full != null ? room.Full : room.First.Sprite;
         var (x, y, w, h) = Box(room.At, sprite == null ? default : new Bounds(Vector3.zero, sprite.bounds.size));
         return (Rules.OnMap(x, w, at.x, scene.x), Rules.OnMap(y, h, at.y, scene.y));
     }
@@ -235,7 +239,7 @@ static class MapReader
         if (view.Current is not { } room || view.Nothing) return here;
         (here.zone, here.area, here.mappable) = (room.Sheet.Zone.Id.ToString(), OrNull(Named(room)) ?? here.area, true);
         var size = gm.tilemap;
-        if (size != null && Shown(gm.playerData, view, room)) (here.x, here.y) = Spot(room, gm.hero_ctrl.transform.position, new Vector2(size.width, size.height));
+        if (size != null && Shown(gm.playerData, view, room)) (here.x, here.y) = Spot(gm.playerData, room, gm.hero_ctrl.transform.position, new Vector2(size.width, size.height));
         return here;
     }
 
@@ -248,7 +252,7 @@ static class MapReader
         var cocoon = new Cocoon { rosaries = Math.Max(0, d.Number("HeroCorpseMoneyPool")) };
         if (!Ready(gm) || !byScene.TryGetValue(scene, out var room)) return cocoon;
         cocoon.area = OrNull(Named(room));
-        if (Shown(d, Now(gm), room)) (cocoon.x, cocoon.y) = Spot(room, d.HeroDeathScenePos, d.HeroDeathSceneSize);
+        if (Shown(d, Now(gm), room)) (cocoon.x, cocoon.y) = Spot(d, room, d.HeroDeathScenePos, d.HeroDeathSceneSize);
         return cocoon;
     }
 

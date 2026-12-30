@@ -27,6 +27,8 @@ sealed class ArtCopier
     readonly Queue<Job> jobs = new();
     Job? job;
     int next, busy;
+    byte[]? raw, pixels; // one sheet each, used again for the next: the game keeps the garbage collector off during play
+    readonly HashSet<string> needed = new(), asked = new();
     RenderTexture? sheet;
     Material? paint;
     bool planned, saved, again, added;
@@ -52,17 +54,51 @@ sealed class ArtCopier
     }
 
     /// <summary>A save was opened: once the copying in hand is done, copy what was not loaded before, like the rough rooms of a younger save.</summary>
-    public void LookAgain() => again = true;
+    public void LookAgain()
+    {
+        asked.Clear();
+        again = true;
+    }
+
+    /// <summary>The page is about to be told to show this one. One that was not there when the list was made is copied now, asked for once.</summary>
+    public void Need(string? picture)
+    {
+        if (!string.IsNullOrEmpty(picture)) needed.Add(picture!);
+    }
 
     /// <summary>Call every frame while playing. Returns true when there is something new to tell the page.</summary>
     public bool Step()
     {
+        try { return Next(); }
+        catch (Exception)
+        {
+            // Start the list over: what is on a finished sheet is not copied again.
+            if (sheet != null) { sheet.Release(); UnityEngine.Object.Destroy(sheet); }
+            (job, sheet, planned) = (null, null, false);
+            jobs.Clear();
+            throw;
+        }
+    }
+
+    bool Next()
+    {
         if (saved)
         {
+            if (needed.Count > 0)
+            {
+                lock (gate) needed.ExceptWith(art.pics.Keys);
+                foreach (var picture in needed) again |= asked.Add(picture);
+                needed.Clear();
+            }
             if (!again) return false;
             again = planned = saved = false;
         }
-        if (!planned) { Plan(); return true; }
+        if (!planned)
+        {
+            lock (gate) if (busy > 0) return false; // its pictures are not on the list yet
+            Plan();
+            return true;
+        }
         if (job == null)
         {
             if (jobs.Count == 0) return Finish();
@@ -89,13 +125,15 @@ sealed class ArtCopier
             var item = new Item { Key = picture.Key, Sprite = picture.Sprite, Shape = picture.Shape, Tint = picture.Tint, Tight = picture.Tight, Rank = picture.Rank, W = Mathf.CeilToInt(size.x), H = Mathf.CeilToInt(size.y) };
             if (item.W > 0 && item.H > 0 && item.W < Size - 8 && item.H < Size - 24) items.Add(item);
         }
+        // A sheet that failed leaves its number free.
+        var free = new Queue<int>(Enumerable.Range(0, MaxSheets).Where(n => n >= art.sheets.Count || art.sheets[n].file.Length == 0));
         Job? current = null;
         foreach (var item in items.OrderBy(i => i.Rank).ThenByDescending(i => i.H).ThenBy(i => i.Key, StringComparer.Ordinal))
         {
             if (current == null || !current.Packer.TryPlace(item.W, item.H, out item.X, out item.Y))
             {
-                if (art.sheets.Count + jobs.Count >= MaxSheets) { log("no room for more pictures"); break; }
-                jobs.Enqueue(current = new Job { Number = art.sheets.Count + jobs.Count });
+                if (free.Count == 0) { log("no room for more pictures"); break; }
+                jobs.Enqueue(current = new Job { Number = free.Dequeue() });
                 current.Packer.TryPlace(item.W, item.H, out item.X, out item.Y);
             }
             current.Items.Add(item);
@@ -185,12 +223,15 @@ sealed class ArtCopier
             paint.mainTexture = from;
             if (!paint.SetPass(0)) throw new InvalidOperationException("the shader to copy pictures with does not work");
             GL.Begin(GL.TRIANGLES);
-            foreach (var corner in triangles)
+            try
             {
-                GL.TexCoord2(uv[corner].x, uv[corner].y);
-                GL.Vertex3(places[corner].x, places[corner].y, 0);
+                foreach (var corner in triangles)
+                {
+                    GL.TexCoord2(uv[corner].x, uv[corner].y);
+                    GL.Vertex3(places[corner].x, places[corner].y, 0);
+                }
             }
-            GL.End();
+            finally { GL.End(); }
         }
         finally
         {
@@ -205,24 +246,34 @@ sealed class ArtCopier
         lock (gate) busy++;
         AsyncGPUReadback.Request(target, 0, TextureFormat.RGBA32, request =>
         {
-            byte[]? raw = null;
-            try { if (!request.hasError) raw = request.GetData<byte>().ToArray(); }
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var came = false;
+            try
+            {
+                if (!request.hasError)
+                {
+                    request.GetData<byte>().CopyTo(raw ??= new byte[Size * Size * 4]);
+                    came = true;
+                }
+            }
             catch (Exception e) { log("could not read a sheet: " + e.Message); }
             target.Release();
             UnityEngine.Object.Destroy(target);
-            if (raw == null) { log($"sheet {done.Number} did not come back"); lock (gate) busy--; return; }
-            Task.Run(() => Write(done, raw));
+            if (!came) { log($"sheet {done.Number} did not come back"); lock (gate) busy--; return; }
+            var ms = watch.Elapsed.TotalMilliseconds;
+            Task.Run(() => Write(done, raw!, ms));
         });
     }
 
-    void Write(Job done, byte[] raw)
+    void Write(Job done, byte[] raw, double ms)
     {
         try
         {
             var turned = Pixels.Turned(raw, Size) ?? throw new InvalidDataException("the test picture is not on the sheet");
             if (turned.Sheet) Pixels.FlipRows(raw, Size);
             var height = done.Packer.UsedHeight;
-            var pixels = new byte[Size * height * 4];
+            pixels ??= new byte[Size * Size * 4];
+            Array.Clear(pixels, 0, pixels.Length);
             // Rows now run from the bottom up unless each picture was turned.
             foreach (var i in done.Items) Pixels.Copy(raw, pixels, Size, i.X, i.Y, i.W, i.H, turned.Each, i.Tint.r, i.Tint.g, i.Tint.b, i.Tint.a);
             var name = $"sheet-{done.Number}.png";
@@ -230,10 +281,10 @@ sealed class ArtCopier
             lock (gate)
             {
                 while (art.sheets.Count <= done.Number) art.sheets.Add(new Sheet());
-                art.sheets[done.Number] = new Sheet { file = name, w = Size, h = height };
+                art.sheets[done.Number] = new Sheet { file = name, stamp = DateTime.UtcNow.Ticks.ToString("x"), w = Size, h = height };
                 foreach (var i in done.Items) art.pics[i.Key] = Pixels.Empty(pixels, Size, i.X, i.Y, i.W, i.H) ? new[] { done.Number, 0, 0, 0, 0 } : new[] { done.Number, i.X, i.Y, i.W, i.H };
             }
-            log($"sheet {done.Number}: {done.Items.Count} pictures, sheet turned {turned.Sheet}, pictures turned {turned.Each}");
+            log($"sheet {done.Number}: {done.Items.Count} pictures, sheet turned {turned.Sheet}, pictures turned {turned.Each}, fetched in {ms:0} ms");
         }
         catch (Exception e) { log($"sheet {done.Number} skipped: {e.Message}"); }
         finally { lock (gate) busy--; }
@@ -245,6 +296,7 @@ sealed class ArtCopier
         {
             if (busy > 0) return false;
             saved = art.done = true;
+            raw = pixels = null;
             log($"pictures ready: {art.pics.Count}");
             // Only whole sets are kept: a sheet that failed is tried again at the next start.
             if (!added || art.pics.Count == 0 || art.sheets.Any(s => s.file.Length == 0)) return true;

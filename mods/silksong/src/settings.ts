@@ -1,4 +1,4 @@
-import { sameGame, type Save } from "@mods/hollow/seen";
+import { sameGame, type From, type Save } from "@mods/hollow/seen";
 import { readStored, writeStored } from "@mods/kit";
 import { createPlaces, createSettings } from "@mods/kit/react";
 import { useState } from "react";
@@ -12,8 +12,7 @@ export const { useSettings, change } = createSettings<Settings>("silksong.settin
 /** What the game's own display and this page both show. health: masks and silk. money: rosaries and shell shards. */
 export const places = createPlaces("silksong.places", { health: ["both", "top", "bottom"], money: ["both", "top", "bottom"] });
 
-interface Pin {
-  played: number;
+interface Pin extends From {
   id: string;
 }
 const isPin = (v: unknown): Pin | undefined => (typeof (v as Pin)?.id === "string" && typeof (v as Pin).played === "number" ? (v as Pin) : undefined);
@@ -25,9 +24,9 @@ export function usePin(save: Save | undefined): [pinned: string | undefined, pin
   if (!save || !key) return [undefined, undefined];
   const kept = now.load === save.load ? undefined : readStored(key, isPin);
   return [
-    now.load === save.load ? now.id : kept && sameGame(kept.played, save.played) ? kept.id : undefined,
+    now.load === save.load ? now.id : kept && sameGame(kept, save) ? kept.id : undefined,
     (id) => {
-      writeStored(key, id === undefined ? null : { played: save.played, id });
+      writeStored(key, id === undefined ? null : { played: save.played, load: save.load, id });
       set({ load: save.load, id });
     },
   ];

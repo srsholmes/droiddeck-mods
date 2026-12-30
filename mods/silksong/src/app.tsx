@@ -1,5 +1,5 @@
 import { live } from "@mods/hollow/live";
-import { useForAWhile, useWatcher, Watcher } from "@mods/hollow/news";
+import { useForAWhile, useWatcher, Watcher, type Loaded } from "@mods/hollow/news";
 import { useSeen } from "@mods/hollow/seen";
 import { LinkGate } from "@mods/ui";
 import { useEffect, useState } from "react";
@@ -36,7 +36,9 @@ function Screens() {
   const read = playing ? status : undefined;
   const zone = live(status, "here", useTopic("here"))?.zone;
   const [hornet, crest, tasks] = [useTopic("hornet"), useTopic("crest"), useTopic("tasks")];
-  const now = { hornet: read && live(read, "hornet", hornet), crest: read && live(read, "crest", crest), tasks: read && live(read, "tasks", tasks) };
+  // What the page still holds of the save before this one is not shown.
+  const own = <T extends Loaded>(topic: T | undefined) => (!read?.save || topic?.load === read.save.load ? topic : undefined);
+  const now = { hornet: read && live(read, "hornet", hornet), crest: read && own(live(read, "crest", crest)), tasks: read && own(live(read, "tasks", tasks)) };
   useTellGame("hide", { parts: places.useHiddenAbove() });
 
   const [open, setTab] = useState<TabKey>("map");
@@ -47,6 +49,12 @@ function Screens() {
     setTab(to);
     setGoal(id);
   };
+  // The open tab has nothing in it any more, as in another save. For good, or the page would jump back to it by itself later.
+  const gone = playing && tab !== open && (open === "crest" ? now.crest : now.tasks) !== undefined;
+  useEffect(() => {
+    if (gone) go("map");
+  }, [gone]);
+  useEffect(() => setGoal(undefined), [read?.save?.load]);
 
   // What is new. Here and not in the map, which is taken off the page with every change of tab.
   const [news, tell] = useForAWhile<News>(NEWS_MS);

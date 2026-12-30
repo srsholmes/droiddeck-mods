@@ -28,9 +28,8 @@ export function MapScreen({ line, onLine }: { line: Line | undefined; onLine: (l
   const me = useMemo(() => (seen ? { x: here!.x!, y: here!.y! } : undefined), [seen, here?.x, here?.y]);
   const at = hornet?.cocoon;
   const cocoon = useMemo(() => (at?.x !== undefined && at.y !== undefined ? { x: at.x, y: at.y } : undefined), [at?.x, at?.y]);
-  useEffect(() => {
-    if (!cocoon) setLook(undefined);
-  }, [cocoon]);
+  // Fetched, or left somewhere else.
+  useEffect(() => setLook(undefined), [cocoon]);
   const why = noMap(here, map, status?.parts.map === "off");
   const title = here?.area;
 
@@ -46,7 +45,9 @@ export function MapScreen({ line, onLine }: { line: Line | undefined; onLine: (l
           {title && !whole && <Fleur className="w-40" />}
         </div>
         {why && (
-          <p className={`absolute inset-x-0 mx-auto max-w-[27ch] text-center text-xl text-ink ${why.instead ? "top-[42%]" : "top-16 text-muted"}`}>
+          <p
+            className={`pointer-events-none absolute inset-x-0 mx-auto max-w-[27ch] text-center text-xl text-ink ${why.instead ? "top-[42%]" : "top-16 text-muted"}`}
+          >
             {why.text}
           </p>
         )}

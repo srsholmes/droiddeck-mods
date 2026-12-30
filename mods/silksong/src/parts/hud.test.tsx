@@ -84,3 +84,22 @@ test("it says so, after a moment, when the game still draws what should be only 
   status({ hidden: ["health"] });
   expect(told()).toBeUndefined();
 });
+
+test("a tab that is empty in the next save is left for good", () => {
+  const tasks = (load: number, ids: string[]) => {
+    const line = fixture.map((l) => JSON.parse(l) as { t: string; list: object[] }).find((l) => l.t === "tasks")!;
+    act(() => say(JSON.stringify({ ...line, seq: 99, load, list: ids.map((id) => ({ ...line.list[0], id })) })));
+  };
+  const open = () => document.querySelector("nav [aria-current], nav [aria-selected=true]")?.textContent;
+  const save = (load: number) => ({ save: { slot: 1, load, played: 95 } });
+  status(save(7));
+  tap("Tasks");
+  expect(open()).toBe("Tasks");
+  status({ stage: "title" });
+  tasks(8, []);
+  status(save(8));
+  expect(open()).toBe("Map");
+  tasks(8, ["a"]);
+  expect(button("Tasks, something new")).toBeDefined();
+  expect(open()).toBe("Map");
+});

@@ -134,9 +134,40 @@ foreach (var each in new[] { false, true })
 Same("no test picture, no sheet", Pixels.Turned(new byte[32 * 32 * 4], 32), null);
 using (var png = new MemoryStream())
 {
-    Png.Write(png, Enumerable.Range(0, 7 * 5 * 4).Select(i => (byte)(i * 3)).ToArray(), 7, 5);
-    File.WriteAllBytes(Path.Combine(Path.GetTempPath(), "silksong-test.png"), png.ToArray());
-    Check("png", png.Length > 60);
+    // Noise, so that it does not fit in one part of the file.
+    const int W = 200, H = 150;
+    var picture = new byte[W * H * 4];
+    new Random(1).NextBytes(picture);
+    Png.Write(png, picture, W, H);
+    var bytes = png.ToArray();
+    uint Number(byte[] from, int at) => (uint)(from[at] << 24 | from[at + 1] << 16 | from[at + 2] << 8 | from[at + 3]);
+    var kinds = new List<string>();
+    var squeezed = new List<byte>();
+    for (var at = 8; at < bytes.Length;)
+    {
+        var length = (int)Number(bytes, at);
+        var kind = System.Text.Encoding.ASCII.GetString(bytes, at + 4, 4);
+        var crc = 0xffffffff;
+        for (var i = at + 4; i < at + 8 + length; i++)
+        {
+            crc ^= bytes[i];
+            for (var k = 0; k < 8; k++) crc = (crc & 1) != 0 ? 0xedb88320 ^ (crc >> 1) : crc >> 1;
+        }
+        Same("png: sum of " + kind, Number(bytes, at + 8 + length), ~crc);
+        if (kind == "IDAT") squeezed.AddRange(bytes.Skip(at + 8).Take(length));
+        kinds.Add(kind);
+        at += 12 + length;
+    }
+    Check("png: in several parts", kinds.Count > 3 && kinds[0] == "IHDR" && kinds[^1] == "IEND" && kinds.Skip(1).SkipLast(1).All(k => k == "IDAT"));
+    using var zlib = new System.IO.Compression.ZLibStream(new MemoryStream(squeezed.ToArray()), System.IO.Compression.CompressionMode.Decompress);
+    using var rows = new MemoryStream();
+    zlib.CopyTo(rows);
+    var back = rows.ToArray();
+    Same("png: size", back.Length, (W * 4 + 1) * H);
+    Check("png: the same picture comes back", Enumerable.Range(0, H).All(y => back[y * (W * 4 + 1)] == 0 && back.Skip(y * (W * 4 + 1) + 1).Take(W * 4).SequenceEqual(picture.Skip(y * W * 4).Take(W * 4))));
+    uint a = 1, b = 0;
+    foreach (var v in back) { a = (a + v) % 65521; b = (b + a) % 65521; }
+    Same("png: sum of all", Number(squeezed.ToArray(), squeezed.Count - 4), b << 16 | a);
 }
 
 // A part gives up after three failures in a row, not after three in all.

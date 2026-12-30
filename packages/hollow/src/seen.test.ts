@@ -25,5 +25,10 @@ test("a new game in the same slot starts over, the same game goes on", () => {
   expect(forSave(kept, save(0)).topics).toEqual({});
   expect(forSave(kept, save(95)).topics).toEqual(kept.topics);
   expect(forSave({ played: 2, topics: { crest: [] } }, save(4)).topics).toEqual({ crest: [] });
+  // A whole game in one sitting is kept as opened at 0, like the next one in the slot.
+  expect(forSave({ played: 0, load: 7, topics: kept.topics }, save(0)).topics).toEqual({});
+  expect(forSave({ played: 5, load: 7, topics: kept.topics }, save(2)).topics).toEqual({});
+  // The page was loaded again while it is played.
+  expect(forSave({ played: 0, load: 1, topics: kept.topics }, save(0)).topics).toEqual(kept.topics);
   expect(forSave(undefined, save(300)).topics).toEqual({});
 });

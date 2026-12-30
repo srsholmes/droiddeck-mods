@@ -91,10 +91,26 @@ test("a pinch keeps the point between the fingers in its place, within its limit
 });
 
 test("the zoom button goes on from where a pinch left off", () => {
-  expect(nextStep([84, 48, 20], 84)).toBe(48);
-  expect(nextStep([84, 48, 20], 110)).toBe(84);
-  expect(nextStep([84, 48, 20], 60)).toBe(48);
-  expect(nextStep([84, 48, 20], 20)).toBe(84);
+  expect(nextStep([84, 48, 20], 84, false)).toBe(48);
+  expect(nextStep([84, 48, 20], 110, false)).toBe(84);
+  expect(nextStep([84, 48, 20], 60, false)).toBe(48);
+  expect(nextStep([84, 48, 20], 20, true)).toBe(84);
+  // A pinch that ends just above everything: the button still goes further out, as it says.
+  expect(nextStep([84, 48, 22, 10], 10.5, false)).toBe(10);
+});
+
+test("labels at the top edge go below each other instead of out of sight", () => {
+  const all = spread(
+    [
+      { x: 0, y: 30, w: 100, h: 18 },
+      { x: 0, y: 29, w: 100, h: 18 },
+      { x: 0, y: 2, w: 100, h: 18 },
+    ],
+    18,
+  ).map((l) => l.y);
+  expect(Math.min(...all)).toBeGreaterThanOrEqual(18);
+  const sorted = [...all].sort((a, b) => a - b);
+  expect(Math.min(sorted[1]! - sorted[0]!, sorted[2]! - sorted[1]!)).toBeGreaterThanOrEqual(18);
 });
 
 test("from the screen to the map and back", () => {

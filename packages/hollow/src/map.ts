@@ -71,14 +71,22 @@ export function whole(rooms: readonly Box[], size: Size): View | undefined {
   return { x: (b.left + b.right) / 2, y: (b.bottom + b.top) / 2, scale };
 }
 
-/** Moves labels up until none covers another. Boxes are given by the middle of their lower edge. */
-export function spread<T extends Box>(labels: readonly T[]): T[] {
+/**
+ * Moves labels up until none covers another, or down where they would leave the top of the screen. Boxes are given by the middle of
+ * their lower edge.
+ * @param top The highest that edge may be.
+ */
+export function spread<T extends Box>(labels: readonly T[], top = -Infinity): T[] {
   const placed: T[] = [];
   for (const label of [...labels].sort((a, b) => b.y - a.y)) {
-    let y = label.y;
-    const hit = () => placed.find((p) => Math.abs(p.x - label.x) < (p.w + label.w) / 2 && Math.abs(p.y - y) < (p.h + label.h) / 2);
-    for (let other = hit(), n = 0; other && n < 20; other = hit(), n++) y = other.y - (other.h + label.h) / 2;
-    placed.push({ ...label, y });
+    const free = (from: number, way: 1 | -1) => {
+      let y = from;
+      const hit = () => placed.find((p) => Math.abs(p.x - label.x) < (p.w + label.w) / 2 && Math.abs(p.y - y) < (p.h + label.h) / 2);
+      for (let other = hit(), n = 0; other && n < 20; other = hit(), n++) y = other.y + (way * (other.h + label.h)) / 2;
+      return y;
+    };
+    const up = free(Math.max(top, label.y), -1);
+    placed.push({ ...label, y: up >= top ? up : free(Math.max(top, label.y), 1) });
   }
   return placed;
 }
@@ -116,9 +124,9 @@ export function zoomed(view: View, size: Size, factor: number, x: number, y: num
   return { x: view.x + dx / view.scale - dx / scale, y: view.y - dy / view.scale + dy / scale, scale };
 }
 
-/** What the zoom button does next: one step further out, or from the last one back to the closest. */
-export function nextStep(steps: readonly number[], scale: number): number {
-  return steps.find((s) => s < scale * 0.93) ?? steps[0]!;
+/** What the zoom button does next: one step further out, the last one being everything, or from there back to the closest. */
+export function nextStep(steps: readonly number[], scale: number, whole: boolean): number {
+  return whole ? steps[0]! : (steps.find((s) => s < scale * 0.93) ?? steps.at(-1)!);
 }
 
 /** The place on the map under a point of the screen. */

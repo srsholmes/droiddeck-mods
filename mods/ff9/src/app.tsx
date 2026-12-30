@@ -45,7 +45,7 @@ function Screens() {
 
   return (
     <div className="relative flex h-full">
-      <div className={`relative min-w-0 flex-1 ${link === "stale" ? "brightness-50 grayscale" : ""}`}>
+      <div className={`relative min-w-0 flex-1 ${link === "stale" ? `brightness-50 grayscale ${tab === "boost" ? "pointer-events-none" : ""}` : ""}`}>
         {tab === "setup" ? (
           <SetupScreen />
         ) : tab === "boost" ? (

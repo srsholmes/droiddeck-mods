@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useCommand } from "../companion.ts";
 import type { Painting } from "../logic/painting.ts";
 import { Backdrop } from "../parts/canvas.tsx";
@@ -17,7 +17,9 @@ export function BoostScreen({ boosters, painting }: { boosters: Boosters | undef
           {boosters?.state === "ok" ? (
             <Buttons {...boosters} />
           ) : boosters?.state === "off" ? (
-            <Note title="No boosters">This version of FFNx, the graphics driver of 7th Heaven, is not one the companion knows. The rest works as always.</Note>
+            <Note title="No boosters">
+              FFNx, the graphics driver of 7th Heaven, is not there, or this version is not one the companion knows. The rest works as always.
+            </Note>
           ) : (
             <Note title="One moment">The game has not said yet what is on.</Note>
           )}
@@ -67,18 +69,22 @@ function Buttons({ speed = 1, on, can }: Boosters) {
   );
 }
 
-/** How long the second tap counts. */
+/** How long the second tap counts, and how soon: a double tap is not an answer. */
 const SURE_MS = 4000;
+const READ_MS = 500;
 
 function Reset({ can, reset }: { can: boolean; reset: () => void }) {
   const [asked, setAsked] = useState(false);
+  const since = useRef(0);
   useEffect(() => {
     if (!asked) return;
     const wait = setTimeout(() => setAsked(false), SURE_MS);
     return () => clearTimeout(wait);
   }, [asked]);
   const tap = () => {
-    if (asked) reset();
+    if (!asked) since.current = performance.now();
+    else if (performance.now() - since.current < READ_MS) return;
+    else reset();
     setAsked(!asked);
   };
   return <Button title={asked ? "Tap again" : "Title screen"} text={asked ? "Loses what is not saved" : "Soft reset"} can={can} danger={asked} tap={tap} />;

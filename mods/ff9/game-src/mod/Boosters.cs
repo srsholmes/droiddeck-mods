@@ -151,12 +151,12 @@ namespace FF9Companion
         public static string Read()
         {
             List<string> on = new List<string>(), can = new List<string>();
-            bool ready = Ready();
-            if (ready)
+            // They stay on during a film and on the title screen, where the game takes no switching.
+            if (Settings() != null && Game.Singleton("UIManager") != null)
             {
                 foreach (Booster b in Switches) { if (On(b)) on.Add(b.Name); if (Allowed(b)) can.Add(b.Name); }
-                bool ask = CanAsk();
-                foreach (Booster b in ForGood) { bool active = On(b); if (active) on.Add(b.Name); if (active || ask) can.Add(b.Name); }
+                bool ask = CanAsk(), ready = Ready();
+                foreach (Booster b in ForGood) { bool active = On(b); if (active) on.Add(b.Name); if (active ? ready : ask) can.Add(b.Name); }
             }
             return new JsonText().Open().Add("state", "ok").Add("speed", Game.Int(Game.Static("SettingsState", "FastForwardGameSpeed")))
                 .Add("on", on).Add("can", can).Close().ToString();

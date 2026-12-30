@@ -22,6 +22,7 @@ static uint8_t *load(const char *path, uint32_t *base) {
         memcpy(head, file + pe + 24 + (file[pe + 20] | file[pe + 21] << 8) + 40 * i + 8, 16);
         memcpy(m + head[1], file + head[3], head[2] < head[0] ? head[2] : head[0]);
     }
+    free(file), fclose(f);
     return m;
 }
 
@@ -51,5 +52,6 @@ int main(int argc, char **argv) {
         else if (!strncmp(line, "do ", 3)) printf("%d\n", boosters_do(&b, line + 3));
         else if (!strcmp(line, "raw")) { for (int i = 0; i < 20; i++) printf("%02x", b.hacks[i]); puts(""); }
     }
+    free(image);
     return 0;
 }

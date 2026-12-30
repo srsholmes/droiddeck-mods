@@ -333,7 +333,9 @@ test("boosters: nothing is sent before a tap, the game says what is on, and a re
   page.tap("Title screen");
   await page.wait(4100);
   page.tap("Title screen");
+  page.tap("Tap again"); // a double tap
   expect(page.sent()).toEqual([]);
+  await page.wait(600);
   page.tap("Tap again");
   expect(page.sent()).toEqual(['press {"what":"reset"}']);
   expect(page.text()).not.toContain("Boost on");

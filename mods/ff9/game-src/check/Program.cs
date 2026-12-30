@@ -337,12 +337,16 @@ using (var client = Accept())
     Expect(Boosted().StartsWith("abilities |"), "the page sees what was switched in the game");
     Same("MasterSkill False, icon MasterSkill False", Boost("abilities", false), "that one can be switched off");
 
+    Boost("speed");
     MBG.Film = new();
-    Same("", Boost("speed"), "nothing during a film");
-    Same(" | ", Boosted(), "and the page knows");
+    Same("", Boost("speed", false), "no switching during a film");
+    Same("speed | ", Boosted(), "and the page knows, also what is still on");
     MBG.Film = null!;
     ui.State = UIManager.UIState.Title;
     Same("", Boost("damage"), "nothing on the title screen");
+    Same("speed | ", Boosted(), "where it is still on too");
+    ui.State = UIManager.UIState.FieldHUD;
+    Boost("speed", false);
     ui.State = UIManager.UIState.MainMenu;
     Same("", Boost("calm"), "random fights stay as they are in a menu");
     ui.State = UIManager.UIState.BattleHUD;

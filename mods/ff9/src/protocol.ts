@@ -210,7 +210,7 @@ export const protocol = defineProtocol({
     turn: v.object({ who: v.optional(v.number()) }),
     /** The boosters of the game and of Memoria: what is on, whoever switched it, and what the game would accept now. */
     boosters: v.object({
-      /** "off": this Memoria lacks something they need, or switching failed three times in a row. */
+      /** "off": this Memoria lacks something they need, or reading them failed three times in a row. */
       state: topicState,
       /** How many times faster "speed" is; set in Memoria.ini. */
       speed: v.optional(count),

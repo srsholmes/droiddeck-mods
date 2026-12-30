@@ -4,13 +4,14 @@
 
 Bottom-screen companion for Final Fantasy X, in the Steam version of FINAL FANTASY X/X-2 HD Remaster (359870).
 
-**Status: 0.1.8. Played on the Thor on 28 December 2026** (0.1.7) without problems, with UnX. Earlier versions were measured there: the launcher, several maps, the chest list and a few battles matched the game, and reading took 0.2 to 0.7% of the time. 0.1.8 was started there in three late areas from edited copies of a save, to see the treasures it adds; the story in between and the bosses are untried.
+**Status: 0.1.9. The Boost tab ran on the Thor on 30 December 2026**, with UnX, from edited copies of a save. Seen working: speed, no random fights and x10, Can't be hurt, Overdrive, Supercharge, Auto-battle, Play the enemies, Stop time, Free camera and Al Bhed, and all of it was off again after a restart. Critical, Sensor and Tough enemies switched on without a clear effect to see. Not tried: the damage of a hit, AP, gil and rare drops. Reading took 0.2 to 0.7% of the time. The rest was played there on 28 December without problems; the story between and the bosses are untried.
 
 ## Screenshots
 
 <img src="docs/screenshots/both-screens.jpg" alt="Final Fantasy X on both screens: a fight above, turn order and weaknesses below, with Hints on" width="480">
 
 <img src="docs/screenshots/map.jpg" alt="The map with Tidus and the save sphere" width="400">
+<img src="docs/screenshots/boost.jpg" alt="The Boost tab: speed, random fights and damage of a hit" width="400">
 
 The fight is shown with **Hints** on.
 
@@ -18,6 +19,7 @@ The fight is shown with **Hints** on.
 
 - **Battle:** the turn order, your party's HP and MP, and after Scan or with Sensor the target's health, weaknesses and the game's own text for it. Many enemies are immune to Sensor; of those it shows nothing.
 - **Map:** the paths of the game's own small map, you, the goal, save spheres and exits it marks, and the chests you have opened.
+- **Boost:** cheats as buttons, see below.
 - **Setup:** which parts work, and why one doesn't.
 - **Settings:** the Hints switch.
 
@@ -25,6 +27,20 @@ The fight is shown with **Hints** on.
 
 - **Battle:** the target's health and weaknesses straight away, or still only after Scan if you prefer, and who can cast the right spell and when.
 - **Map:** a dotted way to the goal, the treasures not taken yet, and Al Bhed Primers in the area. About 65 of the game's treasures can't be tracked: most are rewards, such as Belgemine's and the Monster Arena's, and four appear by themselves in the temples. Where a chest can hold one of several things, as in the Omega Ruins, the map says only that it is there. There, opening one chest ticks all of its group, as the game itself does. A second setting also names the next Primer elsewhere, which can be later in the story.
+
+## Boost
+
+Final Fantasy X has boosters behind the F keys of a keyboard, and its makers left more switches inside. **Boost** has them as buttons. Nothing happens without a tap, the tab says **Boost on** while something is on, and after each start of the game all of it is off again. They change the running game, not your save; what you win with them is saved with the rest. **Steam achievements count as always:** in the tests a big hit with several of these on unlocked Power Strike (9,999 damage).
+
+- **Speed:** normal, x2 or x4. Films stay as they are.
+- **Random fights:** none, normal, or x10. Fights of the story come as always.
+- **Damage of a hit:** normal, 1, 10,000 or 99,999. Whatever the weapon.
+- **The game's own:** Auto-battle, Supercharge (HP, MP and Overdrive are full at each turn), Al Bhed in your language without the Primers, which stay as they are, and Stop time.
+- **Your party:** hits take no HP, Overdrive always ready, every hit critical, Sensor on every weapon. Death and other states still work on a party that can't be hurt.
+- **After a fight:** AP for everybody, AP x100, gil x100, rare drops every time.
+- **For trying things out:** choose for the enemies, enemies that can't be hurt, and a camera the right stick turns.
+
+UnX has some of these too. The page shows what is on in the game, whoever switched it, except AP for all and speeds that UnX sets by itself.
 
 Final Fantasy X-2 is left alone.
 
@@ -50,7 +66,7 @@ Final Fantasy X-2 is left alone.
 
 To update, do steps 2 and 3 again.
 
-`FFXDS.exe` starts that launcher, then reads the running game from outside. It can't write to the game or your saves. Pictures, font and texts are copied from your own game into `FFXDS/cache/`; none are in the package.
+`FFXDS.exe` starts that launcher, then reads the running game from outside. It writes to the game only what you tap on Boost, and never to your saves or the game's files. Pictures, font and texts are copied from your own game into `FFXDS/cache/`; none are in the package.
 
 ## If something fails
 

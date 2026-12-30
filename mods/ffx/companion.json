@@ -2,9 +2,9 @@
   "format": 1,
   "id": "ffx",
   "name": "Final Fantasy X",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "author": "Simon Holmes",
-  "description": "Turn order and your party in battle, and the area's map everywhere else. Hints, off by default, add weaknesses and who can hit them, the way to go and the chests still shut.",
+  "description": "Turn order and your party in battle, and the area's map everywhere else. Hints, off by default, add weaknesses and who can hit them, the way to go and the chests still shut. Boost has the cheats the makers left in, all off until tapped.",
   "games": [
     {
       "steam": 359870
@@ -28,5 +28,5 @@
       "with": "FFXDS/FFXDS.exe"
     }
   },
-  "permissions": ["game-files:read"]
+  "permissions": ["commands", "game-files:read"]
 }

@@ -40,6 +40,28 @@ const step = v.picklist(["waiting", "ok", "failed"]);
 const partySlot = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(17));
 const enemySlot = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(7));
 
+/** The switches of the Boost page. "everyone" is ours, the others are the game's own; game-src/boost.c has them all. */
+export const SWITCHES = [
+  "auto",
+  "charge",
+  "albhed",
+  "stop",
+  "safe",
+  "sensor",
+  "overdrive",
+  "critical",
+  "rare",
+  "ap",
+  "gil",
+  "foes",
+  "foesSafe",
+  "camera",
+  "everyone",
+] as const;
+export const SPEEDS = [1, 2, 4] as const;
+export const FIGHTS = ["none", "normal", "often"] as const;
+export const DAMAGE = ["usual", "1", "10000", "99999"] as const;
+
 const area = {
   /** The game's room number, the key of src/data/rooms.ts. */
   room: count,
@@ -191,7 +213,25 @@ export const protocol = defineProtocol({
         aim: v.optional(enemySlot),
       }),
     ]),
+    /** What is on now, read from the game, whoever switched it. Missing while no save is loaded. */
+    boosters: v.object({
+      /** Missing when the game holds something else, here and in fights. */
+      speed: v.optional(v.picklist(SPEEDS)),
+      /** Random fights; "often" counts a step as ten. */
+      fights: v.optional(v.picklist(FIGHTS)),
+      /** What a hit takes. */
+      deal: v.picklist(DAMAGE),
+      on: v.array(v.picklist(SWITCHES)),
+    }),
+  },
+  /** The game side knows exactly these, see boost_do in game-src/boost.c. The order of the fields counts. */
+  commands: {
+    speed: v.object({ times: v.picklist(SPEEDS) }),
+    fights: v.object({ mode: v.picklist(FIGHTS) }),
+    deal: v.object({ damage: v.picklist(DAMAGE) }),
+    boost: v.object({ name: v.picklist(SWITCHES), on: v.boolean() }),
   },
 });
 
+export type Boosters = v.InferOutput<(typeof protocol)["topics"]["boosters"]>;
 export type Element = v.InferOutput<typeof element>;

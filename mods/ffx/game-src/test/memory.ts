@@ -55,6 +55,10 @@ export class Memory {
     this.region(at(0x01325ba0), 0x4c);
     this.region(at(0x0193bf80), 4);
     this.region(at(0x01869eb0), 4);
+    this.region(at(0x00c421d8), 4).writeUInt32LE(1);
+    for (const a of [0x00ce82b4, 0x0133d6e0, 0x018763e0]) this.region(at(a), 4);
+    this.region(at(0x012fb7cc), 0x130);
+    this.region(at(0x02310ea0), 0x2b);
     this.region(at(0x023cc08c), 8);
     this.region(at(0x0133c950), 0x8a6);
   }
@@ -237,6 +241,19 @@ export class Memory {
   file(): Buffer {
     return memoryFile(this.regions);
   }
+}
+
+/** The bytes that differ between two files of the same regions: their address in the game, in hex, and what is there now. */
+export function changed(before: Buffer, now: Buffer): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (let i = 0; i < before.length;) {
+    const start = Number(before.readBigUInt64LE(i));
+    const size = before.readUInt32LE(i + 8);
+    i += 12;
+    for (let k = 0; k < size; k++) if (before[i + k] !== now[i + k]) out[(start + k - BASE + 0x00400000).toString(16)] = now[i + k]!;
+    i += size;
+  }
+  return out;
 }
 
 /** The game's own letters. */

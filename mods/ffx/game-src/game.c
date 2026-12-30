@@ -1,4 +1,4 @@
-/* Reads Final Fantasy X from outside and tells the page about it. It only ever reads.
+/* Reads Final Fantasy X from outside and tells the page about it. Only boost.c writes to it.
  *
  * How the game keeps its battle, mini-map and treasures was learnt from RetroWave64's Recomp
  * (runtime/host/ffx_hud.c and ffx_map.c, MIT); worker(), marker(), the mesh walk and treasures()
@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define EXPORTER "0.1.8"
+#define EXPORTER "0.1.9"
 #ifndef SETTLE_MS
 #define SETTLE_MS 10000u     /* the game's start is left alone */
 #endif
@@ -59,13 +59,13 @@ static uint32_t at(uint32_t address) { return base + (address - IMAGE_BASE); }
 #define rd32 mem_u32
 
 /* ------------------------------------------------------------------ topics */
-enum { HELLO, STEPS, PLACE, ART, PARTY, MAP, CHESTS, HERE, SEEN, BATTLE, NTOPICS };
+enum { HELLO, STEPS, PLACE, ART, PARTY, MAP, CHESTS, HERE, SEEN, BATTLE, BOOST, NTOPICS };
 /* ------------------------------------------------------------------ what worked so far */
 enum { ATTACHED, BUILD, SAVE, FIGHT, MESH, NSTEPS };
 
 const Helper *helper(void) {
     static const char *const watch[] = { "FFX&X-2_LAUNCHER.exe", "FFX.exe", "FFX-2.exe", "FFX&X-2_Will.exe", NULL };
-    static const char *const topics[] = { "hello", "steps", "scene", "art", "party", "map", "chests", "here", "seen", "battle", NULL };
+    static const char *const topics[] = { "hello", "steps", "scene", "art", "party", "map", "chests", "here", "seen", "battle", "boosters", NULL };
     static const char *const names[] = { "attached", "build", "save", "battle", "map", NULL };
     static const Helper h = {
         .title = "Final Fantasy X", .version = EXPORTER, .starter = "FFX&X-2_LAUNCHER.exe", .game = "FFX.exe", .watch = watch,
@@ -762,6 +762,9 @@ static uint32_t tick(void) {
         fight_over();
         field(each_second);
     }
+    Buf b = begin();
+    if (boost_look(&b, base, fight)) set(BOOST, &b);
+    else forget(BOOST);
     scene(fight ? "battle" : s[MENU_OPEN - SCENE] == 1 ? "menu" : "field");
     return fight ? BATTLE_MS : FIELD_MS;
 }
@@ -772,7 +775,7 @@ static void new_session(void) {
     session_new();
     memset(map_id, 0, sizeof map_id), memset(battle_sig, 0, sizeof battle_sig);
     fails = stopped = battle_fails = 0, foes_logged = 0, area[0] = 0, room = 0;
-    steps_clear();
+    steps_clear(), boost_forget();
 }
 
 static int same_build(void) {
@@ -830,6 +833,8 @@ void helper_read(const char *game_dir, const char *own_dir, int again) {
                 }
             }
         }
+        for (char *line; (line = link_heard());)
+            if (live && !stopped && (!strcmp(where, "field") || !strcmp(where, "battle") || !strcmp(where, "menu")) && boost_do(line, base)) next = now;
         if (live && !stopped && (int32_t)(now - next) >= 0) {
             next = now + tick();
             const char *why = stopped ? NULL : too_slow_look(); /* tick() may have stopped it */

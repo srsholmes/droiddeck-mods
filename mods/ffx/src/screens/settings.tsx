@@ -64,13 +64,13 @@ function Choice({ title, text, children }: { title: string; text: string; childr
   );
 }
 
-function Option({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+export function Option({ on, onClick, className = "min-h-[56px]", children }: { on: boolean; onClick: () => void; className?: string; children: ReactNode }) {
   return (
     <button
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`min-h-[56px] flex-1 border text-[20px] ${on ? "border-accent bg-[linear-gradient(120deg,#fff_10%,#d3daf4_55%,#a9b5e2)] text-[#141c44] [text-shadow:none] shadow-[inset_0_3px_0_#ffcf5a]" : "border-[#6678c4] bg-[#0a1230b8] text-muted"}`}
+      className={`${className} flex-1 border text-[20px] ${on ? "border-accent bg-[linear-gradient(120deg,#fff_10%,#d3daf4_55%,#a9b5e2)] text-[#141c44] [text-shadow:none] shadow-[inset_0_3px_0_#ffcf5a]" : "border-[#6678c4] bg-[#0a1230b8] text-muted"}`}
     >
       {children}
     </button>

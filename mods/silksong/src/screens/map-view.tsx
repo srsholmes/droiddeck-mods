@@ -1,22 +1,8 @@
-import {
-  dragged,
-  edge,
-  glide,
-  inView,
-  kept,
-  labelSpot,
-  nextStep,
-  resting,
-  scales,
-  spread,
-  toScreen,
-  whole as fitted,
-  zoomed,
-  type View,
-} from "@mods/hollow/map";
+import { edge, inView, labelSpot, spread, toScreen, type View } from "@mods/hollow/map";
 import { useTouch } from "@mods/hollow/touch";
+import { useMapView } from "@mods/hollow/view";
 import { useSize } from "@mods/ui";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { usePictures, type Picture } from "../art/pictures.tsx";
 import type { MapState } from "../protocol.ts";
 
@@ -33,8 +19,6 @@ interface Props {
   /** The player wants to be followed again. */
   onBack: () => void;
 }
-/** The closest a pinch goes, CSS px per map unit. */
-const CLOSEST = 150;
 
 /** The map, drawn on a canvas: it follows the player until a finger moves it. */
 export function MapView({ map, zone, me, cocoon, onWhole, look, onBack }: Props) {
@@ -43,67 +27,29 @@ export function MapView({ map, zone, me, cocoon, onWhole, look, onBack }: Props)
   const measured = useSize(box);
   const size = useMemo(() => ({ w: measured?.width ?? 0, h: measured?.height ?? 0 }), [measured]);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [chosen, choose] = useState<number>();
-  const [free, setFree] = useState(false);
-  const steps = scales(map.rooms, size);
-  const least = steps.at(-1)!;
-  const scale = Math.max(least, chosen ?? steps[0]!);
-  const far = scale <= least * 1.02;
-  const all = far ? fitted(map.rooms, size) : undefined;
-  const home = all ?? look ?? me ?? resting(map.rooms, zone) ?? { x: 0, y: 0 };
-  useEffect(() => {
-    onWhole(far);
-    return () => onWhole(false);
-  }, [far]);
-  useEffect(() => {
-    if (!look) return;
-    setFree(false);
-    if (far) choose(undefined);
-  }, [look]);
-  const view = useRef<View>({ ...home, scale });
-  const draw = useRef(() => {});
-
-  draw.current = () => {
-    const el = canvas.current;
-    const g = el?.getContext("2d");
-    if (!el || !g || !size.w) return;
-    const dpr = window.devicePixelRatio || 1;
-    if (el.width !== Math.round(size.w * dpr)) el.width = Math.round(size.w * dpr);
-    if (el.height !== Math.round(size.h * dpr)) el.height = Math.round(size.h * dpr);
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    paint(g, { ...view.current, scale }, size, { map, zone, me, cocoon, whole: far }, find);
-  };
-
-  // Follow: glide to the player, then rest. Nothing runs while nothing moves.
-  useEffect(() => {
-    let frame = 0;
-    let before = performance.now();
-    const tick = (now: number) => {
-      if (!free) {
-        const next = glide(view.current, home, now - before);
-        view.current = { x: next.x, y: next.y, scale };
-        before = now;
-        if (!next.there) frame = requestAnimationFrame(tick);
-      } else view.current = { ...view.current, scale };
-      draw.current();
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [home.x, home.y, free, scale, size, map, zone, cocoon, find, me]);
-
-  const touch = useTouch({
-    onMove: (dx, dy) => {
-      view.current = kept(dragged({ ...view.current, scale }, dx, dy), map.rooms);
-      if (free) requestAnimationFrame(() => draw.current());
-      else setFree(true);
-    },
-    onPinch: (factor, x, y, dx, dy) => {
-      const now = zoomed(dragged(view.current, dx, dy), size, factor, x - dx, y - dy, least, CLOSEST);
-      view.current = kept(now, map.rooms);
-      setFree(true);
-      choose(now.scale);
+  const { view, free, whole, step, back, ...fingers } = useMapView({
+    rooms: map.rooms,
+    size,
+    zone,
+    me,
+    look,
+    shown: [map, zone, me, cocoon, find],
+    draw() {
+      const el = canvas.current;
+      const g = el?.getContext("2d");
+      if (!el || !g || !size.w) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (el.width !== Math.round(size.w * dpr)) el.width = Math.round(size.w * dpr);
+      if (el.height !== Math.round(size.h * dpr)) el.height = Math.round(size.h * dpr);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      paint(g, view.current, size, { map, zone, me, cocoon, whole }, find);
     },
   });
+  useEffect(() => {
+    onWhole(whole);
+    return () => onWhole(false);
+  }, [whole]);
+  const touch = useTouch(fingers);
 
   return (
     <div ref={box} data-clip className="absolute inset-0">
@@ -113,7 +59,7 @@ export function MapView({ map, zone, me, cocoon, onWhole, look, onBack }: Props)
           <RoundButton
             label="Back to me"
             onClick={() => {
-              setFree(false);
+              back();
               onBack();
             }}
           >
@@ -121,9 +67,9 @@ export function MapView({ map, zone, me, cocoon, onWhole, look, onBack }: Props)
             <path d="M12 2v5M12 17v5M2 12h5M17 12h5" />
           </RoundButton>
         )}
-        <RoundButton label={far ? "Closer" : "Further out"} onClick={() => choose(nextStep(steps, scale))}>
+        <RoundButton label={whole ? "Closer" : "Further out"} onClick={step}>
           <circle cx="10.500" cy="10.500" r="6.500" />
-          <path d={`M15.500 15.500L21 21M7.500 10.500h6${far ? "M10.500 7.500v6" : ""}`} />
+          <path d={`M15.500 15.500L21 21M7.500 10.500h6${whole ? "M10.500 7.500v6" : ""}`} />
         </RoundButton>
       </div>
     </div>
@@ -222,15 +168,16 @@ function paint(
       // The whole kingdom has no room for every name; closer by, this area's name is the title already.
       const wanted = label.zone === zone ? whole : view.scale > 16;
       const seen = p.x > 0 && p.x < size.w && p.y > (whole ? 0 : 60) && p.y < size.h;
-      return wanted && seen ? [{ ...label, ...p, w: g.measureText(label.name).width + 8, h: 18 }] : [];
+      if (!wanted || !seen) return [];
+      const w = g.measureText(label.name).width + 8;
+      return [{ ...label, x: Math.min(size.w - w / 2, Math.max(w / 2, p.x)), y: p.y, w, h: 18 }];
     });
-    for (const label of spread(names)) {
-      const p = { x: Math.min(size.w - label.w / 2, Math.max(label.w / 2, label.x)), y: Math.max(18, label.y) };
+    for (const label of spread(names, 18)) {
       g.lineWidth = 4;
       g.strokeStyle = "rgb(14 7 9 / .85)";
-      g.strokeText(label.name, p.x, p.y - 4);
+      g.strokeText(label.name, label.x, label.y - 4);
       g.fillStyle = label.zone === zone ? "#fff" : "#cdb8ac";
-      g.fillText(label.name, p.x, p.y - 4);
+      g.fillText(label.name, label.x, label.y - 4);
     }
   }
 

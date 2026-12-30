@@ -6,6 +6,8 @@ namespace HollowKit;
 public sealed class Sheet
 {
     public string file = "";
+    /// <summary>When it was made. A browser would keep an older picture under the same name.</summary>
+    public string stamp = "";
     public int w, h;
 }
 

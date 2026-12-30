@@ -9,20 +9,31 @@ export interface Save {
   /** Minutes, when it was opened. */
   played: number;
 }
-export interface Kept {
+/** Which opened game something was kept in. `load` is missing in what was kept by a version without it. */
+export interface From {
   played: number;
+  load?: number;
+}
+export interface Kept extends From {
   topics: Record<string, string[]>;
 }
 
-/** Below this many minutes after more than that: the slot holds another game now. */
+/** A game played for fewer minutes than this may be a new one in its slot. */
 const YOUNG = 10;
 
-/** Whether what was kept after `kept` minutes belongs to the game that has been played for `now`, and not to an earlier one in its slot. */
-export const sameGame = (kept: number, now: number) => !(kept >= YOUNG && now < YOUNG);
+/**
+ * Whether what was kept belongs to this game, and not to an earlier one in its slot. Minutes are those when a game was opened, so all
+ * that is kept in the first sitting of a game says 0, however long that was.
+ */
+export const sameGame = (kept: From, now: From) =>
+  (kept.load !== undefined && kept.load === now.load) || !(now.played < 1 || (now.played < YOUNG && now.played < kept.played));
 
 /** What was kept for the slot, or an empty start when it belongs to another game. */
-export const forSave = (kept: Kept | undefined, save: Save): Kept =>
-  kept && sameGame(kept.played, save.played) ? { ...kept, played: save.played } : { played: save.played, topics: {} };
+export const forSave = (kept: Kept | undefined, save: Save): Kept => ({
+  topics: kept && sameGame(kept, save) ? kept.topics : {},
+  played: save.played,
+  load: save.load,
+});
 
 /** What the player has not looked at yet. A list nobody kept before counts as looked at: after an update not everything is new. */
 export const unseen = (kept: Kept, topic: string, ids: readonly string[]): string[] => {

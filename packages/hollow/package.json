@@ -9,13 +9,16 @@
     "./map": "./src/map.ts",
     "./news": "./src/news.ts",
     "./seen": "./src/seen.ts",
-    "./touch": "./src/touch.ts"
+    "./touch": "./src/touch.ts",
+    "./view": "./src/view.ts"
   },
   "dependencies": {
     "@mods/kit": "workspace:*",
     "react": "^19.0.0"
   },
   "devDependencies": {
-    "@types/react": "^19.0.0"
+    "@types/react": "^19.0.0",
+    "happy-dom": "20",
+    "react-dom": "^19.0.0"
   }
 }

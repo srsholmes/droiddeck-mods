@@ -95,6 +95,8 @@ static class GameReader
         var d = gm.playerData;
         stamp.Add((int)Language.CurrentLanguage());
         stamp.Add(MapReader.Bare(gm));
+        var worn = ToolItemManager.GetCrestByName(d.Text("CurrentCrestID"));
+        stamp.Add(worn == null || worn.CrestSprite == null ? 0 : worn.CrestSprite.GetInstanceID());
         if (d.ToolEquips.GetData(d.Text("CurrentCrestID")).Slots is { } slots)
             foreach (var slot in slots) { stamp.Add(slot.EquippedTool); stamp.Add(slot.IsUnlocked); }
         foreach (var (id, _, _) in Extra) stamp.Add(d.ExtraToolEquips.GetData(id).EquippedTool);
@@ -102,8 +104,8 @@ static class GameReader
         {
             if (tool == null) continue;
             var data = tool.SavedData;
-            stamp.Add(data.IsUnlocked);
-            stamp.Add(data.IsHidden);
+            stamp.Add(tool.IsUnlockedNotHidden);
+            stamp.Add(tool.DisplayAmountText ? ToolItemManager.GetToolStorageAmount(tool) : -1);
             stamp.Add(data.AmountLeft);
             stamp.Add(tool.InventorySpriteBase == null ? 0 : tool.InventorySpriteBase.GetInstanceID());
         }
@@ -169,6 +171,24 @@ static class GameReader
         }
     }
 
+    /// <summary>How a tool looks empty, full or switched. Where that cannot be read, Need asks for a look once it is there.</summary>
+    static Sprite?[] Looks(ToolItem tool)
+    {
+        var names = tool switch
+        {
+            ToolItemStates => new[] { "fullState", "usableEmptyState", "emptyState" },
+            ToolItemToggleState => new[] { "offState", "onState" },
+            ToolItemCycleState => new[] { "states" },
+            _ => Array.Empty<string>(),
+        };
+        try
+        {
+            return names.Select(n => MapReader.Private<object>(tool, n)).SelectMany(s => s is Array all ? all.Cast<object>() : new[] { s })
+                .Where(s => s != null).Select(s => (Sprite?)MapReader.Private<Sprite>(s, "InventorySprite")).ToArray();
+        }
+        catch (Exception) { return Array.Empty<Sprite?>(); }
+    }
+
     /// <summary>Without them the page draws its own. A display that has changed must not cost all the other pictures.</summary>
     static (string, tk2dBaseSprite?)[] HudIcons()
     {
@@ -188,7 +208,11 @@ static class GameReader
         foreach (var (key, icon) in HudIcons().Append(("ui:hornet", MapReader.Compass(gm))))
             if (icon != null && icon.GetCurrentSpriteDef() is { } shape && shape.Valid) found[key] = new Picture(key, null, Color.white, 0, shape);
         foreach (var crest in ToolItemManager.GetAllCrests()) if (crest != null) Add(1, "crest:" + crest.name, crest.CrestSprite);
-        foreach (var tool in ToolItemManager.GetAllTools()) if (tool != null) Add(1, ToolKey(tool), tool.InventorySpriteBase);
+        foreach (var tool in ToolItemManager.GetAllTools()) if (tool != null)
+            {
+                Add(1, ToolKey(tool), tool.InventorySpriteBase);
+                foreach (var look in Looks(tool)) if (look != null) Add(1, "tool:" + look.name, look);
+            }
         foreach (var quest in QuestManager.GetAllQuests())
             if (quest != null && quest.QuestType is { } type && type != null && type.Icon != null) Add(1, "task:" + type.Icon.name, type.Icon);
         foreach (var list in Resources.FindObjectsOfTypeAll<SaveSlotBackgrounds>())

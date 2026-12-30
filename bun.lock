@@ -374,6 +374,8 @@
       },
       "devDependencies": {
         "@types/react": "^19.0.0",
+        "happy-dom": "20",
+        "react-dom": "^19.0.0",
       },
     },
     "packages/kit": {

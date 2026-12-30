@@ -4,7 +4,7 @@
 
 Bottom-screen companion for Final Fantasy X, in the Steam version of FINAL FANTASY X/X-2 HD Remaster (359870).
 
-**Status: 0.1.9. The Boost tab ran on the Thor on 30 December 2026**, with UnX, from edited copies of a save. Seen working: speed, no random fights and x10, Can't be hurt, Overdrive, Supercharge, Auto-battle, Play the enemies, Stop time, Free camera and Al Bhed, and all of it was off again after a restart. Critical, Sensor and Tough enemies switched on without a clear effect to see. Not tried: the damage of a hit, AP, gil and rare drops. Reading took 0.2 to 0.7% of the time. The rest was played there on 28 December without problems; the story between and the bosses are untried.
+**Status: 0.1.9. The Boost tab ran on the Thor on 30 December 2026**, with UnX, from edited copies of a save. Seen working: speed, no random fights and x10, Can't be hurt, Overdrive, Supercharge, Auto-battle, Play the enemies, Stop time, Free camera and Al Bhed, and all of it was off again after a restart. Critical, Sensor and Tough enemies switched on without a clear effect to see. Not tried: the damage of a hit, AP, gil and rare drops. Starting without the launcher worked, and so did going back. Reading took 0.2 to 0.7% of the time. The rest was played there on 28 December without problems; the story between and the bosses are untried.
 
 ## Screenshots
 

@@ -59,14 +59,14 @@ static uint32_t at(uint32_t address) { return base + (address - IMAGE_BASE); }
 #define rd32 mem_u32
 
 /* ------------------------------------------------------------------ topics */
-enum { HELLO, STEPS, PLACE, ART, PARTY, MAP, CHESTS, HERE, SEEN, BATTLE, BOOST, START, NTOPICS };
+enum { HELLO, STEPS, START, /* from here on: about one game, forgotten with it */ PLACE, ART, PARTY, MAP, CHESTS, HERE, SEEN, BATTLE, BOOST, NTOPICS };
 /* ------------------------------------------------------------------ what worked so far */
 enum { ATTACHED, BUILD, SAVE, FIGHT, MESH, NSTEPS };
 
 #define LAUNCHER "FFX&X-2_LAUNCHER.exe"
 const Helper *helper(void) {
     static const char *const watch[] = { "FFX&X-2_LAUNCHER.exe", "FFX.exe", "FFX-2.exe", "FFX&X-2_Will.exe", NULL };
-    static const char *const topics[] = { "hello", "steps", "scene", "art", "party", "map", "chests", "here", "seen", "battle", "boosters", "start", NULL };
+    static const char *const topics[] = { "hello", "steps", "start", "scene", "art", "party", "map", "chests", "here", "seen", "battle", "boosters", NULL };
     static const char *const names[] = { "attached", "build", "save", "battle", "map", NULL };
     static const Helper h = {
         .title = "Final Fantasy X", .version = EXPORTER, .starter = LAUNCHER, .game = "FFX.exe", .watch = watch,
@@ -755,6 +755,7 @@ static int fails, stopped;
 
 static void stop(const char *why) {
     stopped = 1;
+    boost_unfreeze(base);
     plat_log("stopped reading: %s", why);
     for (int i = PARTY; i < NTOPICS; i++) forget(i);
     snprintf(why_stopped, sizeof why_stopped, "%s", why);

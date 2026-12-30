@@ -248,7 +248,7 @@ test.concurrent(
     hangUp();
     await until(() => expect(newest("here")).toBeDefined());
     expect(lines[0]).toBe("secret");
-    expect(lines.slice(1, 9).map((l) => JSON.parse(l).t)).toEqual(["hello", "steps", "scene", "art", "party", "map", "chests", "here"]);
+    expect(lines.slice(1, 10).map((l) => JSON.parse(l).t)).toEqual(["hello", "steps", "start", "scene", "art", "party", "map", "chests", "here"]);
   },
   15_000,
 );
@@ -415,13 +415,19 @@ test.concurrent(
 test.concurrent(
   "slow reads: 10 ms each is a third of a battle's time, and the reading stops",
   async ({ onTestFinished }) => {
-    const { newest, run } = await start(onTestFinished, { slowMs: 10 });
+    const { newest, run, send, work } = await start(onTestFinished, { slowMs: 10 });
     const m = new Memory();
     m.field(241, "Macalania Woods", PARTY);
     m.battle([{ slot: 0, hp: 400, maxHp: 520 }], imp(100), [0, 20]);
     run(m);
     await until(() => expect(newest("battle")?.active).toBe(true));
+    const before = m.file();
+    await until(() => expect(newest("boosters")).toBeTruthy());
+    send('{"c":"boost","v":1,"id":1,"args":{"name":"stop","on":true}}\n{"c":"speed","v":1,"id":2,"args":{"times":2}}');
+    await until(() => expect(changed(before, readFileSync(join(work, "memory")))).toEqual({ "12fb8fb": 1, ce82b4: 1 }));
     await until(() => expect(newest("scene")).toEqual({ at: "stopped" }), 15_000);
+    // the page has no buttons any more: time runs again, the rest can stay
+    expect(changed(before, readFileSync(join(work, "memory")))).toEqual({ ce82b4: 1 });
     await until(() => expect(newest("steps").note).toMatch(/too slow/)); // a topic goes out twice a second at most
   },
   25_000,
@@ -740,9 +746,11 @@ test.concurrent(
 test.concurrent(
   "the launcher: kept in the helper's own file, also with no game running, and only for the page's own line",
   async ({ onTestFinished }) => {
-    const { newest, send, work } = await start(onTestFinished);
+    const { newest, send, work, run, quit } = await start(onTestFinished);
     const page = pageLines();
     onTestFinished(page.dispose);
+    const brought = readFileSync(join(mod, "game/FFXDS/start.txt"), "utf8");
+    writeFileSync(join(work, "start.txt"), brought);
     const file = () => readFileSync(join(work, "start.txt"), "utf8");
     await until(() => expect(newest("start")).toEqual({ launcher: true }));
     page.send("start", { launcher: false });
@@ -755,7 +763,29 @@ test.concurrent(
     page.send("start", { launcher: true });
     send(page.take());
     await until(() => expect(newest("start")).toEqual({ launcher: true }));
-    expect(file()).toBe(readFileSync(join(mod, "game/FFXDS/start.txt"), "utf8")); // what the package brings
+    expect(file()).toBe(brought);
+    // still told after the title, and once the game is closed: that is when somebody wants X-2
+    const m = new Memory();
+    m.title();
+    run(m);
+    await until(() => expect(newest("scene")).toEqual({ at: "title" }));
+    quit();
+    await until(() => expect(newest("scene")).toEqual({ at: "launcher" }));
+    page.send("start", { launcher: false });
+    send(page.take());
+    await until(() => expect(newest("start")).toEqual({ launcher: false }));
+  },
+  20_000,
+);
+
+test.concurrent(
+  "the launcher: without the file it stays, and nothing else is said",
+  async ({ onTestFinished }) => {
+    const { newest, send, log } = await start(onTestFinished);
+    await until(() => expect(newest("start")).toEqual({ launcher: true }));
+    send('{"c":"start","v":1,"id":1,"args":{"launcher":false}}');
+    await until(() => expect(log()).toContain("could not be kept"));
+    expect(newest("start")).toEqual({ launcher: true });
   },
   20_000,
 );

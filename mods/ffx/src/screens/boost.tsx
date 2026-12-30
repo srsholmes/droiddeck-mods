@@ -7,9 +7,6 @@ import { Option } from "./settings.tsx";
 
 type Switch = (typeof SWITCHES)[number];
 
-export const isBoosted = (b: Boosters | undefined) =>
-  b !== undefined && (b.on.length > 0 || b.deal !== "usual" || (b.speed ?? 1) !== 1 || (b.fights ?? "normal") !== "normal");
-
 const GROUPS: { title: string; list: { name: Switch; title: string; text: string }[] }[] = [
   {
     title: "The game's own",

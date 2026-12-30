@@ -1,5 +1,5 @@
 /* What the helpers written in C share: a program that starts the game the way Steam would, finds it by its name and
- * reads it from outside, read only. The game's own part is one table (helper()) and one function (helper_read()).
+ * reads it from outside, read only unless built with HELPER_WRITES. The game's own part is one table (helper()) and one function (helper_read()).
  * Everything but plat_win.c also builds on the Mac and on Linux, with test/plat_fake.c, for the tests.
  * How to use it: README.md. */
 #pragma once
@@ -29,7 +29,7 @@ typedef struct {
 #define TOP_64 0x7FFFFFFFFFFFull
 const Helper *helper(void);
 #ifdef HELPER_STARTER
-const char *helper_starter(void); /* asked once at the start: this instead of `starter`, when the player chose so */
+const char *helper_starter(void); /* asked once at the start: this instead of `starter`, when the player chose so; if that can't be started, `starter` is */
 #endif
 /* Reads until plat_quit(). Runs in a process of its own. The folders are UTF-8 and end without a slash. again: an earlier
  * one stopped by itself, so be careful with what may have been the reason. */

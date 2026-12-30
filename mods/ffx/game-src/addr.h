@@ -41,7 +41,7 @@
 #define TIME_STOP 0x012FB8FBu    /* u8; the makers' own, known from UnX */
 #define AUTO_BATTLE 0x0133D6E0u  /* 0 or 1; the game ends it itself where it must not be */
 #define AL_BHED 0x018763E0u      /* 0 as the Primers say, 1 all of it translated, -1 none; 0x906780 looks at it, no save has it */
-/* Switches the makers left in, a byte each. Known from Kaldaien's UnX (MIT, UnX/cheat.cpp). */
+/* Switches the makers left in, a byte each. Where they are and what they do is known from Kaldaien's UnX. */
 #define DEBUG_FLAGS 0x0112A8F8u
 #define DEBUG_N 0x1Eu
 #define PLY_STATE 0x01132088u   /* u8, 0x94 a character: 0 never met, 0x10 not here now, else in the party */

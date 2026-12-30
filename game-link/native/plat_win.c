@@ -258,6 +258,15 @@ int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) {
     command[32999] = 0;
     int started = start(command, game, &first);
     DWORD error = GetLastError();
+#ifdef HELPER_STARTER
+    if (!started && strcmp(what, h->starter)) { /* the player's choice must never keep the game from starting */
+        what = h->starter;
+        MultiByteToWideChar(CP_UTF8, 0, what, -1, starter, 260);
+        _snwprintf(command, 33000, L"\"%ls\\%ls\" %ls", game, starter, args);
+        command[32999] = 0;
+        started = start(command, game, &first), error = GetLastError();
+    }
+#endif
     log_clear();
 #ifdef HELPER_WRITES
     plat_log("%s companion %s. It reads the game, and changes what is tapped on Boost.", h->title, h->version);

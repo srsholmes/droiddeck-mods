@@ -213,7 +213,7 @@ export const protocol = defineProtocol({
         aim: v.optional(enemySlot),
       }),
     ]),
-    /** What is on now, read from the game, whoever switched it. Missing while no save is loaded. */
+    /** What is on now, read from the game, whoever switched it. Missing until a save is loaded; at the title it stays as last told. */
     boosters: v.object({
       /** Missing when the game holds something else, here and in fights. */
       speed: v.optional(v.picklist(SPEEDS)),

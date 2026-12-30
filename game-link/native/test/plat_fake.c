@@ -109,9 +109,10 @@ int plat_own(const char *name, uint64_t at, void *out, uint32_t n) {
     if (f) fclose(f);
     return good;
 }
+/* as on Windows, only a file that is there already */
 int plat_save(const char *name, const uint8_t *data, size_t n) {
-    FILE *f = in(own_dir, name, "wb");
-    int good = f && fwrite(data, 1, n, f) == n;
+    FILE *f = in(own_dir, name, "r+b");
+    int good = f && !ftruncate(fileno(f), 0) && fwrite(data, 1, n, f) == n;
     if (f) fclose(f);
     return good;
 }

@@ -1,6 +1,6 @@
 /* The Boost page: the game's own boosters, and switches its makers left in. They are numbers in the running game, so they are as usual again after each start. Nothing is written unless it was tapped, and what
- * is on is read back from the game, whoever switched it. What the switches do was learnt from Kaldaien's UnX
- * (MIT, UnX/cheat.cpp) and RetroWave64's Recomp (MIT, runtime/host/ffx_turbo.c). See NOTICES.md. */
+ * is on is read back from the game, whoever switched it. Where the switches are and what they do was learnt from
+ * Kaldaien's UnX, no code of it is used; AP for everybody follows RetroWave64's Recomp (MIT, runtime/host/ffx_turbo.c). See NOTICES.md. */
 #include "core.h"
 #include "addr.h"
 #include <stdio.h>
@@ -28,7 +28,9 @@ static const char *const FIGHTS[] = { "none", "normal", "often" };
 
 static int everyone; /* "everyone": those who did not act earn AP too. No switch of the game: kept up in each fight */
 
-void boost_forget(void) { everyone = 0; }
+static int frozen;   /* Stop time was tapped on */
+
+void boost_forget(void) { everyone = frozen = 0; }
 
 static uint64_t va(uint32_t base, uint32_t address) { return (uint64_t)base + (address - IMAGE_BASE); }
 
@@ -80,7 +82,10 @@ int boost_do(char *line, uint32_t base) {
         for (int on = 0; on < 2; on++) {
             for (unsigned i = 0; i < COUNT(SWITCH); i++) {
                 snprintf(is, sizeof is, "{\"name\":\"%s\",\"on\":%s}", SWITCH[i].name, on ? "true" : "false");
-                if (!strcmp(args, is)) good = flip(base, SWITCH[i].at, SWITCH[i].n, on);
+                if (!strcmp(args, is)) {
+                    good = flip(base, SWITCH[i].at, SWITCH[i].n, on);
+                    if (SWITCH[i].at == TIME_STOP) frozen = on;
+                }
             }
             snprintf(is, sizeof is, "{\"name\":\"everyone\",\"on\":%s}", on ? "true" : "false");
             if (!strcmp(args, is)) everyone = on, good = 1;
@@ -89,6 +94,10 @@ int boost_do(char *line, uint32_t base) {
     if (good < 0) return 0;
     plat_log("boost: %s%s", args, good ? "" : " could not be done");
     return 1;
+}
+
+void boost_unfreeze(uint32_t base) {
+    if (frozen) frozen = 0, plat_log("boost: time %s", flip(base, TIME_STOP, 1, 0) ? "runs again" : "could not be started again");
 }
 
 /* The game adds up a fight's AP for everybody and at its end takes it back from who did not act. */

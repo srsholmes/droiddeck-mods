@@ -1,7 +1,7 @@
 # Helpers in C
 
 For games that can't be modded from inside: a program of ours starts the game the way Steam would, finds it by name and reads
-it from outside, read only. This folder has everything but the game itself.
+it from outside; read only, unless it is built to write (below). This folder has everything but the game itself.
 
 | File               | What                                                                                   |
 | ------------------ | -------------------------------------------------------------------------------------- |

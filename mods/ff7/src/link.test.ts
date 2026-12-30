@@ -131,7 +131,10 @@ test("in another program from the same folder it does nothing at all", async () 
 });
 
 const command = (c: string, args: object) => `{"c":"${c}","v":1,"id":1,"args":${JSON.stringify(args)}}\n`;
-const newest = (lines: string[], t: string) => messages(lines).filter((m) => m.t === t).at(-1);
+const newest = (lines: string[], t: string) =>
+  messages(lines)
+    .filter((m) => m.t === t)
+    .at(-1);
 
 test("does what the page asks for, says what is on, and takes nothing else", async () => {
   const deck = await droidDeck();

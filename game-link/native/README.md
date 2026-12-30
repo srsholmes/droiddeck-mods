@@ -20,6 +20,9 @@ A game's own part, in `mods/<id>/game-src/`:
 3. `build.sh`: `../../../game-link/native/build.sh 32|64 ../game/<X>/<X>.exe game.c ...`
 4. Tests: `buildNative`, `memoryFile` and `startHelper` from `@mods/cli/testing`.
 
+A helper that changes something in the game when the player taps a button is built with `-DHELPER_WRITES`: it may use
+`plat_write`, and takes the page's lines with `link_heard()`. Without it the program is the same as before, byte for byte.
+
 The package must bring the log file, empty; the helper never creates files. A mod that uses this names
 [BaileyPillon/spira-companion-releases](https://github.com/BaileyPillon/spira-companion-releases) (MIT; how to find and open the game)
 in its `NOTICES.md`, for `game-link/native/plat_win.c`.

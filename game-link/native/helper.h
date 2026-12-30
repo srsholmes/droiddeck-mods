@@ -37,8 +37,11 @@ void plat_sleep(uint32_t ms);
 int plat_quit(void);                           /* the game is over, or whoever started us is gone */
 uint32_t plat_find(const char *exe);           /* the running program of this name, 0 if none */
 uint64_t plat_module(uint32_t pid, const char *name); /* where one of its modules starts, 0 if it is not there (yet) */
-int plat_open(uint32_t pid);                   /* for reading only */
+int plat_open(uint32_t pid);                   /* for reading only; with HELPER_WRITES also for plat_write */
 int plat_read(uint64_t va, void *out, uint32_t n); /* unlimited: use mem_read */
+#ifdef HELPER_WRITES
+int plat_write(uint64_t va, const void *in, uint32_t n); /* only what the player asked for, a few bytes at a time */
+#endif
 int plat_alive(void);
 void plat_close(void);
 int plat_thread(void (*fn)(void));             /* at the lowest priority */

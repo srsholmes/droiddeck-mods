@@ -46,6 +46,12 @@ void helper_read(const char *game_dir, const char *own_dir, int again) {
         uint32_t pid = live ? 0 : plat_find("Toy.exe"), stamp, size;
         if (pid && (base = (uint32_t)plat_module(pid, "Toy.exe")) && plat_open(pid))
             live = mem_program(base, &stamp, &size) && stamp == 0x1234 && size == 0x20000, step_to(ATTACHED, live ? 1 : 2, live ? NULL : "another build");
+#ifdef HELPER_WRITES
+        for (char *line; (line = link_heard());) {
+            const char *args = link_args(line, "name");
+            if (live && args && !strcmp(args, "{\"to\":\"new\"}")) plat_write(base + 0x1004, "new", 4);
+        }
+#endif
         if (live && !why_stopped[0]) {
             state(base);
             const char *why = too_slow_look();

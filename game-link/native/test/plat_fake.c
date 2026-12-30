@@ -68,6 +68,27 @@ int plat_read(uint64_t va, void *out, uint32_t n) {
     }
     return 0;
 }
+#ifdef HELPER_WRITES
+/* into the memory file too, so the test can look */
+int plat_write(uint64_t va, const void *in, uint32_t n) {
+    if (!load()) return 0;
+    for (size_t i = 0; i + 12 <= mem_n;) {
+        uint64_t at;
+        uint32_t size;
+        memcpy(&at, mem + i, 8), memcpy(&size, mem + i + 8, 4);
+        if (va >= at && va + n <= at + size) {
+            size_t to = i + 12 + (size_t)(va - at);
+            FILE *f = fopen(mem_file, "r+b");
+            int good = f && !fseek(f, (long)to, SEEK_SET) && fwrite(in, 1, n, f) == n;
+            if (f) fclose(f);
+            memcpy(mem + to, in, n);
+            return good;
+        }
+        i += 12 + (size_t)size;
+    }
+    return 0;
+}
+#endif
 int plat_alive(void) { return !access(mem_file, F_OK); }
 void plat_close(void) {}
 static void *run(void *fn) { ((void (*)(void))fn)(); return NULL; }

@@ -4,7 +4,7 @@
  * dies, this one and the game carry on. Finding and opening the game follows bridge.cpp of BaileyPillon's Spira (MIT), see
  * NOTICES.md.
  * The game is opened with PROCESS_VM_READ | PROCESS_QUERY_INFORMATION | SYNCHRONIZE: writing to it, stopping it or loading
- * anything into it is not possible with that handle.
+ * anything into it is not possible with that handle. Only a helper built with HELPER_WRITES may also write.
  * It lives in its own folder in the game's folder. Files it fills come with the package; none is created here. */
 #define WIN32_LEAN_AND_MEAN
 #include <winsock2.h>
@@ -97,7 +97,11 @@ uint64_t plat_module(uint32_t pid, const char *name) {
     return base;
 }
 int plat_open(uint32_t pid) {
+#ifdef HELPER_WRITES
+    target = OpenProcess(PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_VM_OPERATION | PROCESS_QUERY_INFORMATION | SYNCHRONIZE, FALSE, pid);
+#else
     target = OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_INFORMATION | SYNCHRONIZE, FALSE, pid);
+#endif
     if (!target) plat_log("game: can't be opened, error %lu", GetLastError());
     return target != NULL;
 }
@@ -105,6 +109,12 @@ int plat_read(uint64_t va, void *out, uint32_t n) {
     SIZE_T got = 0;
     return target && ReadProcessMemory(target, (const void *)(uintptr_t)va, out, n, &got) && got == n;
 }
+#ifdef HELPER_WRITES
+int plat_write(uint64_t va, const void *in, uint32_t n) {
+    SIZE_T done = 0;
+    return target && WriteProcessMemory(target, (void *)(uintptr_t)va, in, n, &done) && done == n;
+}
+#endif
 int plat_alive(void) { return target && WaitForSingleObject(target, 0) == WAIT_TIMEOUT; }
 void plat_close(void) { if (target) CloseHandle(target); target = NULL; }
 
@@ -244,7 +254,11 @@ int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) {
     int started = start(command, game, &first);
     DWORD error = GetLastError();
     log_clear();
+#ifdef HELPER_WRITES
+    plat_log("%s companion %s. It reads the game, and changes what is tapped on Boost.", h->title, h->version);
+#else
     plat_log("%s companion %s. It only reads the game.", h->title, h->version);
+#endif
     if (!started) { plat_log("FAILED: %s could not be started, error %lu", h->starter, error); return 1; }
     plat_log("%s is started%s%s", h->starter, h->late ? "; its launcher should now open " : "", h->late ? h->game : "");
     Stay stay = { .start = born };

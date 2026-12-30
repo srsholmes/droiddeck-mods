@@ -34,4 +34,17 @@
 #define TARGET_CHR 0x0133D1F4u  /* u16, 20 + enemy slot */
 #define YN_MAP_SYSTEM 0x0193BF80u /* -> +0 map (+8 scene), +4 guide (the mini-map) */
 #define ATEL_CTRL 0x01325BA0u   /* the area's script: +0xC.. worker counts, +0x1C workers, +0x48 event */
+#define ENCOUNT_MODE 0x00C421D8u /* u32, 0 no random fights, 1 normal, 2 a step counts as ten; the game draws an icon for 0 and 2 */
+/* The game's own boosters, u32 each, read off FFX.exe's code */
+#define SPEED 0x00CE82B4u        /* 0 normal, 1 twice, 2 four times; 0x6F7340 applies it, and not in films */
+#define SUPERCHARGE 0x012FB7CCu  /* 0 or 1: 0x784720 fills HP, MP and Overdrive at each turn */
+#define TIME_STOP 0x012FB8FBu    /* u8; the makers' own, known from UnX */
+#define AUTO_BATTLE 0x0133D6E0u  /* 0 or 1; the game ends it itself where it must not be */
+#define AL_BHED 0x018763E0u      /* 0 as the Primers say, 1 all of it translated, -1 none; 0x906780 looks at it, no save has it */
+/* Switches the makers left in, a byte each. Where they are and what they do is known from Kaldaien's UnX. */
+#define DEBUG_FLAGS 0x0112A8F8u
+#define DEBUG_N 0x1Eu
+#define PLY_STATE 0x01132088u   /* u8, 0x94 a character: 0 never met, 0x10 not here now, else in the party */
+#define AP_LISTED 0x02310EA0u   /* u8 a character: on the results of this fight; the game clears both before each */
+#define AP_EARNS 0x02310EC4u    /* u8 a character: acted, so earns AP */
 #define MACRO_DIC 0x01869EB0u   /* -> +0x2C -> the areas' names */

@@ -2,12 +2,13 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createStore, type DroidDeckBridge } from "@mods/kit";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { buildNative, checkBuilt, checkPort, checkVersion, replaceFile, startHelper, until } from "@mods/cli/testing";
 import { archive } from "../game-src/test/archive.ts";
-import { GAME, Memory } from "../game-src/test/memory.ts";
+import { changed, GAME, Memory } from "../game-src/test/memory.ts";
 import { readPack } from "./logic/pack.ts";
-import { protocol } from "./protocol.ts";
+import { protocol, SWITCHES } from "./protocol.ts";
 
 /** What goes into the exe: not the tests, not the stand-in platform. */
 const SHIPPED = /^(?!.*\/test\/).*\.[ch]$/;
@@ -17,8 +18,8 @@ let helperPath: string;
 
 beforeAll(() => {
   helperPath = buildNative(
-    ["game.c", "art.c"].map((f) => join(source, f)),
-    ["-DSETTLE_MS=100u"],
+    ["game.c", "art.c", "boost.c"].map((f) => join(source, f)),
+    ["-DSETTLE_MS=100u", "-DHELPER_WRITES", "-DHELPER_STARTER"],
   );
 }, 60_000);
 afterAll(() => rmSync(shared, { recursive: true, force: true }));
@@ -247,7 +248,7 @@ test.concurrent(
     hangUp();
     await until(() => expect(newest("here")).toBeDefined());
     expect(lines[0]).toBe("secret");
-    expect(lines.slice(1, 9).map((l) => JSON.parse(l).t)).toEqual(["hello", "steps", "scene", "art", "party", "map", "chests", "here"]);
+    expect(lines.slice(1, 10).map((l) => JSON.parse(l).t)).toEqual(["hello", "steps", "start", "scene", "art", "party", "map", "chests", "here"]);
   },
   15_000,
 );
@@ -414,13 +415,19 @@ test.concurrent(
 test.concurrent(
   "slow reads: 10 ms each is a third of a battle's time, and the reading stops",
   async ({ onTestFinished }) => {
-    const { newest, run } = await start(onTestFinished, { slowMs: 10 });
+    const { newest, run, send, work } = await start(onTestFinished, { slowMs: 10 });
     const m = new Memory();
     m.field(241, "Macalania Woods", PARTY);
     m.battle([{ slot: 0, hp: 400, maxHp: 520 }], imp(100), [0, 20]);
     run(m);
     await until(() => expect(newest("battle")?.active).toBe(true));
+    const before = m.file();
+    await until(() => expect(newest("boosters")).toBeTruthy());
+    send('{"c":"boost","v":1,"id":1,"args":{"name":"stop","on":true}}\n{"c":"speed","v":1,"id":2,"args":{"times":2}}');
+    await until(() => expect(changed(before, readFileSync(join(work, "memory")))).toEqual({ "12fb8fb": 1, ce82b4: 1 }));
     await until(() => expect(newest("scene")).toEqual({ at: "stopped" }), 15_000);
+    // the page has no buttons any more: time runs again, the rest can stay
+    expect(changed(before, readFileSync(join(work, "memory")))).toEqual({ ce82b4: 1 });
     await until(() => expect(newest("steps").note).toMatch(/too slow/)); // a topic goes out twice a second at most
   },
   25_000,
@@ -643,6 +650,180 @@ test.concurrent(
     expect(newest("battle").party[0]).not.toHaveProperty("name");
     await until(() => expect(newest("party")).toBeDefined());
     expect(newest("party").members[0]).not.toHaveProperty("name");
+  },
+  20_000,
+);
+
+/** The very lines the page writes. */
+function pageLines() {
+  const lines: string[] = [];
+  const { send, dispose } = createStore(protocol, {
+    onStatus() {},
+    onMessage() {},
+    send: (line: string) => lines.push(line) > 0,
+  } as unknown as DroidDeckBridge);
+  return { send, dispose, take: () => lines.splice(0).join("\n") };
+}
+
+test.concurrent(
+  "boosters: only what is tapped is written, and the game is asked what is on",
+  async ({ onTestFinished }) => {
+    const { newest, run, send, work } = await start(onTestFinished);
+    const page = pageLines();
+    onTestFinished(page.dispose);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    run(m);
+    await until(() => expect(newest("boosters")).toEqual({ speed: 1, fights: "normal", deal: "usual", on: [] }));
+    const before = m.file();
+    const now = () => changed(before, readFileSync(join(work, "memory")));
+    expect(now()).toEqual({});
+    for (const name of SWITCHES) page.send("boost", { name, on: true });
+    page.send("fights", { mode: "none" });
+    page.send("speed", { times: 2 });
+    page.send("speed", { times: 4 });
+    page.send("deal", { damage: "10000" });
+    page.send("deal", { damage: "99999" });
+    send(page.take());
+    await until(() => expect(newest("boosters")).toEqual({ speed: 4, fights: "none", deal: "99999", on: SWITCHES }));
+    const ones = [
+      0x2fb7cc, 0x2fb8fb, 0x33d6e0, 0x8763e0, 0x12a8f8, 0x12a8f9, 0x12a8fa, 0x12a8fc, 0x12a90c, 0x12a90d, 0x12a910, 0x12a911, 0x12a912, 0x12a913, 0x12a915,
+    ];
+    expect(now()).toEqual({ c421d8: 0, ce82b4: 2, ...Object.fromEntries(ones.map((a) => [(0x1000000 + a).toString(16), 1])) });
+    for (const name of SWITCHES) page.send("boost", { name, on: false });
+    page.send("fights", { mode: "often" });
+    page.send("speed", { times: 1 });
+    page.send("fights", { mode: "normal" });
+    page.send("deal", { damage: "usual" });
+    send(page.take());
+    await until(() => expect(newest("boosters")).toEqual({ speed: 1, fights: "normal", deal: "usual", on: [] }));
+    expect(now()).toEqual({});
+  },
+  20_000,
+);
+
+test.concurrent(
+  "boosters: a line that is not the page's changes nothing, nor does a tap at the title",
+  async ({ onTestFinished }) => {
+    const { newest, run, send, work, log } = await start(onTestFinished);
+    const m = new Memory();
+    m.title();
+    run(m);
+    await until(() => expect(newest("scene")).toEqual({ at: "title" }));
+    send('{"c":"fights","v":1,"id":1,"args":{"mode":"none"}}');
+    await new Promise((r) => setTimeout(r, 300));
+    expect(readFileSync(join(work, "memory"))).toEqual(m.file());
+    m.field(241, "Macalania Woods", PARTY);
+    run(m);
+    await until(() => expect(newest("boosters")).toBeTruthy());
+    const good = '"v":1,"id":2,"args"';
+    send(
+      [
+        "",
+        "{",
+        "fights",
+        '{"c":"fights","v":2,"id":1,"args":{"mode":"none"}}',
+        '{"c":"fights","v":1,"id":,"args":{"mode":"none"}}',
+        `{"c":"fights",${good}:{"mode":"none"}`,
+        `{"c":"fights",${good}:{"mode":"3"}}`,
+        `{"c":"deal",${good}:{"damage":"2"}}`,
+        `{"c":"speed",${good}:{"times":3}}`,
+        `{"c":"boost",${good}:{"name":"kill","on":true}}`,
+        `{"c":"boost",${good}:{"name":"gil","on":1}}`,
+        `{"c":"fights","v":1,"id":${"1".repeat(300)},"args":{"mode":"none"}}`,
+        "",
+      ].join("\n"),
+    );
+    await new Promise((r) => setTimeout(r, 700));
+    expect(readFileSync(join(work, "memory"))).toEqual(m.file());
+    expect(log()).not.toContain("boost:");
+    send(`{"c":"boost",${good}:{"name":"gil","on":true}}\r`);
+    await until(() => expect(newest("boosters").on).toEqual(["gil"]));
+  },
+  20_000,
+);
+
+test.concurrent(
+  "the launcher: kept in the helper's own file, also with no game running, and only for the page's own line",
+  async ({ onTestFinished }) => {
+    const { newest, send, work, run, quit } = await start(onTestFinished);
+    const page = pageLines();
+    onTestFinished(page.dispose);
+    const brought = readFileSync(join(mod, "game/FFXDS/start.txt"), "utf8");
+    writeFileSync(join(work, "start.txt"), brought);
+    const file = () => readFileSync(join(work, "start.txt"), "utf8");
+    await until(() => expect(newest("start")).toEqual({ launcher: true }));
+    page.send("start", { launcher: false });
+    send(page.take());
+    await until(() => expect(newest("start")).toEqual({ launcher: false }));
+    expect(file()).toBe("straight\n");
+    send('{"c":"start","v":1,"id":2,"args":{"launcher":1}}\n{"c":"start","v":2,"id":3,"args":{"launcher":true}}');
+    await new Promise((r) => setTimeout(r, 300));
+    expect(file()).toBe("straight\n");
+    page.send("start", { launcher: true });
+    send(page.take());
+    await until(() => expect(newest("start")).toEqual({ launcher: true }));
+    expect(file()).toBe(brought);
+    // still told after the title, and once the game is closed: that is when somebody wants X-2
+    const m = new Memory();
+    m.title();
+    run(m);
+    await until(() => expect(newest("scene")).toEqual({ at: "title" }));
+    quit();
+    await until(() => expect(newest("scene")).toEqual({ at: "launcher" }));
+    page.send("start", { launcher: false });
+    send(page.take());
+    await until(() => expect(newest("start")).toEqual({ launcher: false }));
+  },
+  20_000,
+);
+
+test.concurrent(
+  "the launcher: without the file it stays, and nothing else is said",
+  async ({ onTestFinished }) => {
+    const { newest, send, log } = await start(onTestFinished);
+    await until(() => expect(newest("start")).toEqual({ launcher: true }));
+    send('{"c":"start","v":1,"id":1,"args":{"launcher":false}}');
+    await until(() => expect(log()).toContain("could not be kept"));
+    expect(newest("start")).toEqual({ launcher: true });
+  },
+  20_000,
+);
+
+test.concurrent(
+  "boosters: a number the game does not have is not touched",
+  async ({ onTestFinished }) => {
+    const { newest, run, send, work, log } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    m.game(0x00ce82b4).writeUInt32LE(7);
+    m.game(0x018763e0).writeInt32LE(-1); // no Al Bhed at all, whatever the Primers say
+    run(m);
+    await until(() => expect(newest("boosters")).toEqual({ fights: "normal", deal: "usual", on: [] }));
+    send('{"c":"speed","v":1,"id":1,"args":{"times":2}}');
+    await until(() => expect(log()).toContain("could not be done"));
+    expect(readFileSync(join(work, "memory"))).toEqual(m.file());
+  },
+  20_000,
+);
+
+test.concurrent(
+  "AP for all: in a fight, whoever travels along counts as having acted, and nobody else",
+  async ({ onTestFinished }) => {
+    const { newest, run, send, work } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    for (const [slot, state] of [[0, 1], [3, 0x10], [5, 0x11]] as const) m.game(0x01132088 + slot * 0x94).writeUInt8(state); // prettier-ignore
+    run(m);
+    await until(() => expect(newest("boosters")).toBeTruthy());
+    send('{"c":"boost","v":1,"id":1,"args":{"name":"everyone","on":true}}');
+    await until(() => expect(newest("boosters").on).toEqual(["everyone"]));
+    expect(readFileSync(join(work, "memory"))).toEqual(m.file());
+    m.battle([{ slot: 0, name: "Tidus", hp: 500, maxHp: 520 }], [{ slot: 0, name: "Dingo", hp: 100, maxHp: 125 }], [0, 20]);
+    m.game(0x02310ea0).writeUInt8(1); // Tidus is on the results already
+    run(m);
+    const before = m.file();
+    await until(() => expect(changed(before, readFileSync(join(work, "memory")))).toEqual({ "2310ea5": 2, "2310ec4": 1, "2310ec9": 1 }));
   },
   20_000,
 );

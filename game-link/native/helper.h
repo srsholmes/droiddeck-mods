@@ -1,5 +1,5 @@
 /* What the helpers written in C share: a program that starts the game the way Steam would, finds it by its name and
- * reads it from outside, read only. The game's own part is one table (helper()) and one function (helper_read()).
+ * reads it from outside, read only unless built with HELPER_WRITES. The game's own part is one table (helper()) and one function (helper_read()).
  * Everything but plat_win.c also builds on the Mac and on Linux, with test/plat_fake.c, for the tests.
  * How to use it: README.md. */
 #pragma once
@@ -28,6 +28,9 @@ typedef struct {
 #define TOP_32 0xFFFFFFFFull
 #define TOP_64 0x7FFFFFFFFFFFull
 const Helper *helper(void);
+#ifdef HELPER_STARTER
+const char *helper_starter(void); /* asked once at the start: this instead of `starter`, when the player chose so; if that can't be started, `starter` is */
+#endif
 /* Reads until plat_quit(). Runs in a process of its own. The folders are UTF-8 and end without a slash. again: an earlier
  * one stopped by itself, so be careful with what may have been the reason. */
 void helper_read(const char *game_dir, const char *own_dir, int again);
@@ -37,8 +40,11 @@ void plat_sleep(uint32_t ms);
 int plat_quit(void);                           /* the game is over, or whoever started us is gone */
 uint32_t plat_find(const char *exe);           /* the running program of this name, 0 if none */
 uint64_t plat_module(uint32_t pid, const char *name); /* where one of its modules starts, 0 if it is not there (yet) */
-int plat_open(uint32_t pid);                   /* for reading only */
+int plat_open(uint32_t pid);                   /* for reading only; with HELPER_WRITES also for plat_write */
 int plat_read(uint64_t va, void *out, uint32_t n); /* unlimited: use mem_read */
+#ifdef HELPER_WRITES
+int plat_write(uint64_t va, const void *in, uint32_t n); /* only what the player asked for, a few bytes at a time */
+#endif
 int plat_alive(void);
 void plat_close(void);
 int plat_thread(void (*fn)(void));             /* at the lowest priority */

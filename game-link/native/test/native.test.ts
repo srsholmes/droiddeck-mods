@@ -21,19 +21,21 @@ const protocol = defineProtocol({
 });
 
 let program: string;
+let writer: string;
 let stay: string;
 beforeAll(() => {
   program = buildNative([join(here, "toy.c")], ["-DSLOW_WINDOW_MS=400u"]);
+  writer = buildNative([join(here, "toy.c")], ["-DHELPER_WRITES"]);
   stay = join(mkdtempSync(join(tmpdir(), "stay-")), "stay");
   execFileSync("cc", ["-Wall", "-Wextra", "-Werror", join(here, "stay.c"), join(here, "../stay.c"), "-o", stay]);
 }, 60_000);
 
-async function start(env: Record<string, string> = {}, refuse = false) {
+async function start(env: Record<string, string> = {}, refuse = false, built = program) {
   const work = mkdtempSync(join(tmpdir(), "toy-"));
   mkdirSync(join(work, "game/data"), { recursive: true });
   writeFileSync(join(work, "game/data/file.bin"), "seven b");
   const memory = join(work, "memory");
-  const helper = await startHelper({ program, args: (port) => [memory, join(work, "game"), work, String(port)], env, protocol, refuse });
+  const helper = await startHelper({ program: built, args: (port) => [memory, join(work, "game"), work, String(port)], env, protocol, refuse });
   onTestFinished(() => (helper.stop(), rmSync(work, { recursive: true, force: true })));
   return { ...helper, run: (n: number, options = {}) => replaceFile(memory, toy(n, options)), quit: () => rmSync(memory) };
 }
@@ -126,6 +128,28 @@ test("stays within the budget: ten reads in half a second", async () => {
   g.run(5);
   await until(() => expect(g.newest("steps")?.calls).toBeGreaterThan(0));
   expect(g.newest("steps").calls).toBeLessThanOrEqual(30); // two windows a second, and one that began before
+});
+
+const line = (name: string, args: string) => `{"c":"${name}","v":1,"id":1,"args":${args}}`;
+
+test("a helper built to write does what the page asks and nothing else", async () => {
+  const g = await start({}, false, writer);
+  g.run(5, { name: "old" });
+  await until(() => expect(g.newest("state")).toMatchObject({ name: "old" }));
+  g.send([line("other", '{"to":"new"}'), line("name", '{"to":"new!"}'), "x".repeat(300) + line("name", '{"to":"new"}'), "nonsense", ""].join("\n"));
+  await new Promise((r) => setTimeout(r, 300));
+  expect(g.newest("state")).toMatchObject({ name: "old" });
+  g.send(line("name", '{"to":"new"}'));
+  await until(() => expect(g.newest("state")).toMatchObject({ name: "new" }));
+});
+
+test("without that it hears nothing", async () => {
+  const g = await start();
+  g.run(5, { name: "old" });
+  await until(() => expect(g.newest("state")).toBeTruthy());
+  g.send(line("name", '{"to":"new"}'));
+  await new Promise((r) => setTimeout(r, 300));
+  expect(g.newest("state")).toMatchObject({ name: "old" });
 });
 
 test("a token that is refused is tried ever less often", async () => {

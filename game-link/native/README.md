@@ -1,7 +1,7 @@
 # Helpers in C
 
 For games that can't be modded from inside: a program of ours starts the game the way Steam would, finds it by name and reads
-it from outside, read only. This folder has everything but the game itself.
+it from outside; read only, unless it is built to write (below). This folder has everything but the game itself.
 
 | File               | What                                                                                   |
 | ------------------ | -------------------------------------------------------------------------------------- |
@@ -19,6 +19,10 @@ A game's own part, in `mods/<id>/game-src/`:
 2. `void helper_read(game_dir, own_dir, again)`: the loop. It must call `link_poll()` and `flush()` at least twice a second, `slow_from_now()` when a link comes back, `too_slow_look()` after reads, and `session_new()` when the game ends.
 3. `build.sh`: `../../../game-link/native/build.sh 32|64 ../game/<X>/<X>.exe game.c ...`
 4. Tests: `buildNative`, `memoryFile` and `startHelper` from `@mods/cli/testing`.
+
+A helper that changes something in the game when the player taps a button is built with `-DHELPER_WRITES`: it may use
+`plat_write`, and takes the page's lines with `link_heard()`. Without it the program is the same as before, byte for byte.
+With `-DHELPER_STARTER` the mod chooses at each start what is started (`helper_starter()`), as FFX does to skip its launcher.
 
 The package must bring the log file, empty; the helper never creates files. A mod that uses this names
 [BaileyPillon/spira-companion-releases](https://github.com/BaileyPillon/spira-companion-releases) (MIT; how to find and open the game)

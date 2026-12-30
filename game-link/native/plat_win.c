@@ -4,7 +4,7 @@
  * dies, this one and the game carry on. Finding and opening the game follows bridge.cpp of BaileyPillon's Spira (MIT), see
  * NOTICES.md.
  * The game is opened with PROCESS_VM_READ | PROCESS_QUERY_INFORMATION | SYNCHRONIZE: writing to it, stopping it or loading
- * anything into it is not possible with that handle.
+ * anything into it is not possible with that handle. Only a helper built with HELPER_WRITES may also write.
  * It lives in its own folder in the game's folder. Files it fills come with the package; none is created here. */
 #define WIN32_LEAN_AND_MEAN
 #include <winsock2.h>
@@ -97,7 +97,11 @@ uint64_t plat_module(uint32_t pid, const char *name) {
     return base;
 }
 int plat_open(uint32_t pid) {
+#ifdef HELPER_WRITES
+    target = OpenProcess(PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_VM_OPERATION | PROCESS_QUERY_INFORMATION | SYNCHRONIZE, FALSE, pid);
+#else
     target = OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_INFORMATION | SYNCHRONIZE, FALSE, pid);
+#endif
     if (!target) plat_log("game: can't be opened, error %lu", GetLastError());
     return target != NULL;
 }
@@ -105,6 +109,12 @@ int plat_read(uint64_t va, void *out, uint32_t n) {
     SIZE_T got = 0;
     return target && ReadProcessMemory(target, (const void *)(uintptr_t)va, out, n, &got) && got == n;
 }
+#ifdef HELPER_WRITES
+int plat_write(uint64_t va, const void *in, uint32_t n) {
+    SIZE_T done = 0;
+    return target && WriteProcessMemory(target, (void *)(uintptr_t)va, in, n, &done) && done == n;
+}
+#endif
 int plat_alive(void) { return target && WaitForSingleObject(target, 0) == WAIT_TIMEOUT; }
 void plat_close(void) { if (target) CloseHandle(target); target = NULL; }
 
@@ -235,18 +245,36 @@ int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) {
         return read_main(starter, wcsstr(more, L"again") != NULL);
     }
 
+#ifdef HELPER_STARTER
+    const char *what = helper_starter();
+#else
+#define what h->starter
+#endif
     static wchar_t command[33000];
     wchar_t starter[260] = L"";
     HANDLE first = NULL, reader = NULL;
-    MultiByteToWideChar(CP_UTF8, 0, h->starter, -1, starter, 260);
+    MultiByteToWideChar(CP_UTF8, 0, what, -1, starter, 260);
     _snwprintf(command, 33000, L"\"%ls\\%ls\" %ls", game, starter, args);
     command[32999] = 0;
     int started = start(command, game, &first);
     DWORD error = GetLastError();
+#ifdef HELPER_STARTER
+    if (!started && strcmp(what, h->starter)) { /* the player's choice must never keep the game from starting */
+        what = h->starter;
+        MultiByteToWideChar(CP_UTF8, 0, what, -1, starter, 260);
+        _snwprintf(command, 33000, L"\"%ls\\%ls\" %ls", game, starter, args);
+        command[32999] = 0;
+        started = start(command, game, &first), error = GetLastError();
+    }
+#endif
     log_clear();
+#ifdef HELPER_WRITES
+    plat_log("%s companion %s. It reads the game, and changes what is tapped on Boost.", h->title, h->version);
+#else
     plat_log("%s companion %s. It only reads the game.", h->title, h->version);
-    if (!started) { plat_log("FAILED: %s could not be started, error %lu", h->starter, error); return 1; }
-    plat_log("%s is started%s%s", h->starter, h->late ? "; its launcher should now open " : "", h->late ? h->game : "");
+#endif
+    if (!started) { plat_log("FAILED: %s could not be started, error %lu", what, error); return 1; }
+    plat_log("%s is started%s%s", what, h->late ? "; its launcher should now open " : "", h->late ? h->game : "");
     Stay stay = { .start = born };
     int readers = 0, first_gone = 0, seen = 0, verdict = STAY;
     while (verdict == STAY) {
@@ -265,7 +293,7 @@ int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) {
             DWORD code = 0;
             GetExitCodeProcess(first, &code);
             first_gone = 1;
-            plat_log("%s has ended with code %lu", h->starter, code);
+            plat_log("%s has ended with code %lu", what, code);
         }
         Sleep(2000);
         int chain, running;

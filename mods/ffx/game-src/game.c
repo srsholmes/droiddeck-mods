@@ -1,4 +1,4 @@
-/* Reads Final Fantasy X from outside and tells the page about it. It only ever reads.
+/* Reads Final Fantasy X from outside and tells the page about it. Only boost.c writes to it.
  *
  * How the game keeps its battle, mini-map and treasures was learnt from RetroWave64's Recomp
  * (runtime/host/ffx_hud.c and ffx_map.c, MIT); worker(), marker(), the mesh walk and treasures()
@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define EXPORTER "0.1.8"
+#define EXPORTER "0.1.9"
 #ifndef SETTLE_MS
 #define SETTLE_MS 10000u     /* the game's start is left alone */
 #endif
@@ -59,21 +59,52 @@ static uint32_t at(uint32_t address) { return base + (address - IMAGE_BASE); }
 #define rd32 mem_u32
 
 /* ------------------------------------------------------------------ topics */
-enum { HELLO, STEPS, PLACE, ART, PARTY, MAP, CHESTS, HERE, SEEN, BATTLE, NTOPICS };
+enum { HELLO, STEPS, START, /* from here on: about one game, forgotten with it */ PLACE, ART, PARTY, MAP, CHESTS, HERE, SEEN, BATTLE, BOOST, NTOPICS };
 /* ------------------------------------------------------------------ what worked so far */
 enum { ATTACHED, BUILD, SAVE, FIGHT, MESH, NSTEPS };
 
+#define LAUNCHER "FFX&X-2_LAUNCHER.exe"
 const Helper *helper(void) {
     static const char *const watch[] = { "FFX&X-2_LAUNCHER.exe", "FFX.exe", "FFX-2.exe", "FFX&X-2_Will.exe", NULL };
-    static const char *const topics[] = { "hello", "steps", "scene", "art", "party", "map", "chests", "here", "seen", "battle", NULL };
+    static const char *const topics[] = { "hello", "steps", "start", "scene", "art", "party", "map", "chests", "here", "seen", "battle", "boosters", NULL };
     static const char *const names[] = { "attached", "build", "save", "battle", "map", NULL };
     static const Helper h = {
-        .title = "Final Fantasy X", .version = EXPORTER, .starter = "FFX&X-2_LAUNCHER.exe", .game = "FFX.exe", .watch = watch,
+        .title = "Final Fantasy X", .version = EXPORTER, .starter = LAUNCHER, .game = "FFX.exe", .watch = watch,
         .linger_ms = 15000, /* closing the game opens the launcher again, with a gap between */
         .log = "FFXDS.log", .port = 27461,
         .topics = topics, .steps = names, .steps_topic = STEPS, .calls = 100, .bytes = 500000, .top = TOP_32,
     };
     return &h;
+}
+
+/* ------------------------------------------------------------------ with or without the launcher */
+/* The player's choice, in a file of the helper's own that the package brings. FFX.exe is what the launcher starts too,
+ * without arguments. Anything but the exact word means the launcher. */
+#define START_FILE "start.txt"
+static const char WITH[] = "launcher\n", WITHOUT[] = "straight\n";
+#define WORD_N (sizeof WITH - 1)
+_Static_assert(sizeof WITH == sizeof WITHOUT, "read with one length");
+
+static int straight(void) {
+    char is[WORD_N];
+    return plat_own(START_FILE, 0, is, WORD_N) && !memcmp(is, WITHOUT, WORD_N);
+}
+const char *helper_starter(void) { return straight() ? helper()->game : helper()->starter; }
+
+static void start_tell(void) {
+    Buf b = begin();
+    put(&b, "\"launcher\":%s", straight() ? "false" : "true");
+    set(START, &b);
+}
+/* a line of the page; 1 when it was this */
+static int start_do(char *line) {
+    const char *args = link_args(line, "start");
+    int with = args && !strcmp(args, "{\"launcher\":true}");
+    if (!args || (!with && strcmp(args, "{\"launcher\":false}"))) return 0;
+    int good = plat_save(START_FILE, (const uint8_t *)(with ? WITH : WITHOUT), WORD_N);
+    plat_log("start: %s the launcher from the next start%s", with ? "with" : "without", good ? "" : "; could not be kept");
+    start_tell();
+    return 1;
 }
 
 /* ------------------------------------------------------------------ the state that is copied */
@@ -724,6 +755,7 @@ static int fails, stopped;
 
 static void stop(const char *why) {
     stopped = 1;
+    boost_unfreeze(base);
     plat_log("stopped reading: %s", why);
     for (int i = PARTY; i < NTOPICS; i++) forget(i);
     snprintf(why_stopped, sizeof why_stopped, "%s", why);
@@ -762,6 +794,9 @@ static uint32_t tick(void) {
         fight_over();
         field(each_second);
     }
+    Buf b = begin();
+    if (boost_look(&b, base, fight)) set(BOOST, &b);
+    else forget(BOOST);
     scene(fight ? "battle" : s[MENU_OPEN - SCENE] == 1 ? "menu" : "field");
     return fight ? BATTLE_MS : FIELD_MS;
 }
@@ -772,7 +807,7 @@ static void new_session(void) {
     session_new();
     memset(map_id, 0, sizeof map_id), memset(battle_sig, 0, sizeof battle_sig);
     fails = stopped = battle_fails = 0, foes_logged = 0, area[0] = 0, room = 0;
-    steps_clear();
+    steps_clear(), boost_forget();
 }
 
 static int same_build(void) {
@@ -792,6 +827,7 @@ void helper_read(const char *game_dir, const char *own_dir, int again) {
     Buf b = begin();
     put(&b, "\"exporter\":\"" EXPORTER "\",\"build\":\"" BUILD_NAME "\"");
     set(HELLO, &b);
+    start_tell();
     if (link_token_missing()) plat_log("link: DroidDeck gave no token; is the companion turned on for this game?");
     while (!plat_quit()) {
         int link = link_poll();
@@ -830,6 +866,8 @@ void helper_read(const char *game_dir, const char *own_dir, int again) {
                 }
             }
         }
+        for (char *line; (line = link_heard());)
+            if (!start_do(line) && live && !stopped && (!strcmp(where, "field") || !strcmp(where, "battle") || !strcmp(where, "menu")) && boost_do(line, base)) next = now;
         if (live && !stopped && (int32_t)(now - next) >= 0) {
             next = now + tick();
             const char *why = stopped ? NULL : too_slow_look(); /* tick() may have stopped it */

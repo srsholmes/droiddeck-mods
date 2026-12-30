@@ -49,7 +49,7 @@ export function SetupScreen({ link, steps, art, hello }: { link: LinkState; step
       </Panel>
       <p className="say relative px-1 text-[16px] leading-[20px] text-muted">
         {steps?.calls === undefined
-          ? "Nothing is written to the game, it is only read."
+          ? "The game is only read, until you tap something on Boost."
           : `${steps.calls} reads and ${steps.kb ?? 0} KB a second, slowest ${steps.slowest ?? 0} ms.`}
         <br />
         Log: FFXDS/FFXDS.log{hello && ` · version ${hello.exporter}`}

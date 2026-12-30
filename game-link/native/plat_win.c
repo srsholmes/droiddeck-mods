@@ -245,10 +245,15 @@ int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) {
         return read_main(starter, wcsstr(more, L"again") != NULL);
     }
 
+#ifdef HELPER_STARTER
+    const char *what = helper_starter();
+#else
+#define what h->starter
+#endif
     static wchar_t command[33000];
     wchar_t starter[260] = L"";
     HANDLE first = NULL, reader = NULL;
-    MultiByteToWideChar(CP_UTF8, 0, h->starter, -1, starter, 260);
+    MultiByteToWideChar(CP_UTF8, 0, what, -1, starter, 260);
     _snwprintf(command, 33000, L"\"%ls\\%ls\" %ls", game, starter, args);
     command[32999] = 0;
     int started = start(command, game, &first);
@@ -259,8 +264,8 @@ int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) {
 #else
     plat_log("%s companion %s. It only reads the game.", h->title, h->version);
 #endif
-    if (!started) { plat_log("FAILED: %s could not be started, error %lu", h->starter, error); return 1; }
-    plat_log("%s is started%s%s", h->starter, h->late ? "; its launcher should now open " : "", h->late ? h->game : "");
+    if (!started) { plat_log("FAILED: %s could not be started, error %lu", what, error); return 1; }
+    plat_log("%s is started%s%s", what, h->late ? "; its launcher should now open " : "", h->late ? h->game : "");
     Stay stay = { .start = born };
     int readers = 0, first_gone = 0, seen = 0, verdict = STAY;
     while (verdict == STAY) {
@@ -279,7 +284,7 @@ int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) {
             DWORD code = 0;
             GetExitCodeProcess(first, &code);
             first_gone = 1;
-            plat_log("%s has ended with code %lu", h->starter, code);
+            plat_log("%s has ended with code %lu", what, code);
         }
         Sleep(2000);
         int chain, running;

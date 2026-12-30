@@ -19,7 +19,7 @@ let helperPath: string;
 beforeAll(() => {
   helperPath = buildNative(
     ["game.c", "art.c", "boost.c"].map((f) => join(source, f)),
-    ["-DSETTLE_MS=100u", "-DHELPER_WRITES"],
+    ["-DSETTLE_MS=100u", "-DHELPER_WRITES", "-DHELPER_STARTER"],
   );
 }, 60_000);
 afterAll(() => rmSync(shared, { recursive: true, force: true }));
@@ -733,6 +733,29 @@ test.concurrent(
     expect(log()).not.toContain("boost:");
     send(`{"c":"boost",${good}:{"name":"gil","on":true}}\r`);
     await until(() => expect(newest("boosters").on).toEqual(["gil"]));
+  },
+  20_000,
+);
+
+test.concurrent(
+  "the launcher: kept in the helper's own file, also with no game running, and only for the page's own line",
+  async ({ onTestFinished }) => {
+    const { newest, send, work } = await start(onTestFinished);
+    const page = pageLines();
+    onTestFinished(page.dispose);
+    const file = () => readFileSync(join(work, "start.txt"), "utf8");
+    await until(() => expect(newest("start")).toEqual({ launcher: true }));
+    page.send("start", { launcher: false });
+    send(page.take());
+    await until(() => expect(newest("start")).toEqual({ launcher: false }));
+    expect(file()).toBe("straight\n");
+    send('{"c":"start","v":1,"id":2,"args":{"launcher":1}}\n{"c":"start","v":2,"id":3,"args":{"launcher":true}}');
+    await new Promise((r) => setTimeout(r, 300));
+    expect(file()).toBe("straight\n");
+    page.send("start", { launcher: true });
+    send(page.take());
+    await until(() => expect(newest("start")).toEqual({ launcher: true }));
+    expect(file()).toBe(readFileSync(join(mod, "game/FFXDS/start.txt"), "utf8")); // what the package brings
   },
   20_000,
 );

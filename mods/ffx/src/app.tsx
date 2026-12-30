@@ -64,7 +64,7 @@ export function App() {
         {tab === "boost" ? (
           <BoostScreen boosters={boosters} />
         ) : tab === "settings" ? (
-          <SettingsScreen />
+          <SettingsScreen connected={link === "connected"} />
         ) : tab === "setup" ? (
           <SetupScreen link={link} steps={steps} art={art} hello={hello} />
         ) : tab === "battle" ? (

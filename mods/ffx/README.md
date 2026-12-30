@@ -21,7 +21,7 @@ The fight is shown with **Hints** on.
 - **Map:** the paths of the game's own small map, you, the goal, save spheres and exits it marks, and the chests you have opened.
 - **Boost:** cheats as buttons, see below.
 - **Setup:** which parts work, and why one doesn't.
-- **Settings:** the Hints switch.
+- **Settings:** the Hints switch, and **Launcher: Shown / Skipped**. With Skipped, starting the game from Steam opens Final Fantasy X straight away. It is Shown until you change it, and again after installing or updating the companion. For Final Fantasy X-2, or the launcher's own settings, set it back to Shown first.
 
 **Hints** are off until you turn them on, in Settings or by tapping "Hints are off". The choice is remembered. They add:
 
@@ -62,11 +62,11 @@ Final Fantasy X-2 is left alone.
    No terminal? Download [ffx.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/ffx.ddcompanion) on the handheld.
 
 3. Close the game. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for Final Fantasy X/X-2.
-4. Start the game from Steam as always. The usual launcher must appear. Choose FFX and load a save.
+4. Start the game from Steam as always. The usual launcher appears. Choose FFX and load a save. To go without the launcher from then on, tap **Settings > Launcher > Skipped**.
 
 To update, do steps 2 and 3 again.
 
-`FFXDS.exe` starts that launcher, then reads the running game from outside. It writes to the game only what you tap on Boost, and never to your saves or the game's files. Pictures, font and texts are copied from your own game into `FFXDS/cache/`; none are in the package.
+`FFXDS.exe` starts that launcher, or `FFX.exe` itself if you chose so, then reads the running game from outside. It writes to the game only what you tap on Boost, and never to your saves or the game's files. Pictures, font and texts are copied from your own game into `FFXDS/cache/`; none are in the package.
 
 ## If something fails
 

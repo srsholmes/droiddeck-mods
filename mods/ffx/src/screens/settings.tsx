@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
+import { useCommand, useTopic } from "../companion.ts";
 import { Painting } from "../parts/art.tsx";
 import { Bar, Panel } from "../parts/bar.tsx";
 import { change, useSettings } from "../parts/settings.ts";
 
-export function SettingsScreen() {
+export function SettingsScreen({ connected }: { connected: boolean }) {
   const { hints, weakness, ahead } = useSettings();
+  const start = useTopic("start");
+  const send = useCommand();
   return (
     <main className="scroll absolute inset-0">
       <div className="relative flex min-h-full flex-col gap-2 p-2">
@@ -48,6 +51,23 @@ export function SettingsScreen() {
               </Option>
             </Choice>
           </>
+        )}
+        {connected && start && (
+          <Choice
+            title="Launcher"
+            text={
+              start.launcher
+                ? "The game starts with the menu for X, X-2 and the rest."
+                : "From the next start, Final Fantasy X opens by itself. For X-2, or the launcher’s settings, set this to Shown first."
+            }
+          >
+            <Option on={start.launcher} onClick={() => send("start", { launcher: true })}>
+              Shown
+            </Option>
+            <Option on={!start.launcher} onClick={() => send("start", { launcher: false })}>
+              Skipped
+            </Option>
+          </Choice>
         )}
       </div>
     </main>

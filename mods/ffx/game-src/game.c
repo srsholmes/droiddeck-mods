@@ -59,21 +59,52 @@ static uint32_t at(uint32_t address) { return base + (address - IMAGE_BASE); }
 #define rd32 mem_u32
 
 /* ------------------------------------------------------------------ topics */
-enum { HELLO, STEPS, PLACE, ART, PARTY, MAP, CHESTS, HERE, SEEN, BATTLE, BOOST, NTOPICS };
+enum { HELLO, STEPS, PLACE, ART, PARTY, MAP, CHESTS, HERE, SEEN, BATTLE, BOOST, START, NTOPICS };
 /* ------------------------------------------------------------------ what worked so far */
 enum { ATTACHED, BUILD, SAVE, FIGHT, MESH, NSTEPS };
 
+#define LAUNCHER "FFX&X-2_LAUNCHER.exe"
 const Helper *helper(void) {
     static const char *const watch[] = { "FFX&X-2_LAUNCHER.exe", "FFX.exe", "FFX-2.exe", "FFX&X-2_Will.exe", NULL };
-    static const char *const topics[] = { "hello", "steps", "scene", "art", "party", "map", "chests", "here", "seen", "battle", "boosters", NULL };
+    static const char *const topics[] = { "hello", "steps", "scene", "art", "party", "map", "chests", "here", "seen", "battle", "boosters", "start", NULL };
     static const char *const names[] = { "attached", "build", "save", "battle", "map", NULL };
     static const Helper h = {
-        .title = "Final Fantasy X", .version = EXPORTER, .starter = "FFX&X-2_LAUNCHER.exe", .game = "FFX.exe", .watch = watch,
+        .title = "Final Fantasy X", .version = EXPORTER, .starter = LAUNCHER, .game = "FFX.exe", .watch = watch,
         .linger_ms = 15000, /* closing the game opens the launcher again, with a gap between */
         .log = "FFXDS.log", .port = 27461,
         .topics = topics, .steps = names, .steps_topic = STEPS, .calls = 100, .bytes = 500000, .top = TOP_32,
     };
     return &h;
+}
+
+/* ------------------------------------------------------------------ with or without the launcher */
+/* The player's choice, in a file of the helper's own that the package brings. FFX.exe is what the launcher starts too,
+ * without arguments. Anything but the exact word means the launcher. */
+#define START_FILE "start.txt"
+static const char WITH[] = "launcher\n", WITHOUT[] = "straight\n";
+#define WORD_N (sizeof WITH - 1)
+_Static_assert(sizeof WITH == sizeof WITHOUT, "read with one length");
+
+static int straight(void) {
+    char is[WORD_N];
+    return plat_own(START_FILE, 0, is, WORD_N) && !memcmp(is, WITHOUT, WORD_N);
+}
+const char *helper_starter(void) { return straight() ? helper()->game : helper()->starter; }
+
+static void start_tell(void) {
+    Buf b = begin();
+    put(&b, "\"launcher\":%s", straight() ? "false" : "true");
+    set(START, &b);
+}
+/* a line of the page; 1 when it was this */
+static int start_do(char *line) {
+    const char *args = link_args(line, "start");
+    int with = args && !strcmp(args, "{\"launcher\":true}");
+    if (!args || (!with && strcmp(args, "{\"launcher\":false}"))) return 0;
+    int good = plat_save(START_FILE, (const uint8_t *)(with ? WITH : WITHOUT), WORD_N);
+    plat_log("start: %s the launcher from the next start%s", with ? "with" : "without", good ? "" : "; could not be kept");
+    start_tell();
+    return 1;
 }
 
 /* ------------------------------------------------------------------ the state that is copied */
@@ -795,6 +826,7 @@ void helper_read(const char *game_dir, const char *own_dir, int again) {
     Buf b = begin();
     put(&b, "\"exporter\":\"" EXPORTER "\",\"build\":\"" BUILD_NAME "\"");
     set(HELLO, &b);
+    start_tell();
     if (link_token_missing()) plat_log("link: DroidDeck gave no token; is the companion turned on for this game?");
     while (!plat_quit()) {
         int link = link_poll();
@@ -834,7 +866,7 @@ void helper_read(const char *game_dir, const char *own_dir, int again) {
             }
         }
         for (char *line; (line = link_heard());)
-            if (live && !stopped && (!strcmp(where, "field") || !strcmp(where, "battle") || !strcmp(where, "menu")) && boost_do(line, base)) next = now;
+            if (!start_do(line) && live && !stopped && (!strcmp(where, "field") || !strcmp(where, "battle") || !strcmp(where, "menu")) && boost_do(line, base)) next = now;
         if (live && !stopped && (int32_t)(now - next) >= 0) {
             next = now + tick();
             const char *why = stopped ? NULL : too_slow_look(); /* tick() may have stopped it */

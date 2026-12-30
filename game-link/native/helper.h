@@ -28,6 +28,9 @@ typedef struct {
 #define TOP_32 0xFFFFFFFFull
 #define TOP_64 0x7FFFFFFFFFFFull
 const Helper *helper(void);
+#ifdef HELPER_STARTER
+const char *helper_starter(void); /* asked once at the start: this instead of `starter`, when the player chose so */
+#endif
 /* Reads until plat_quit(). Runs in a process of its own. The folders are UTF-8 and end without a slash. again: an earlier
  * one stopped by itself, so be careful with what may have been the reason. */
 void helper_read(const char *game_dir, const char *own_dir, int again);

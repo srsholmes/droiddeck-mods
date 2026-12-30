@@ -1,7 +1,7 @@
-830f3da389616d700aa8931773e0097c0779b781c5ee254ab13f393c2ed2e54e  game-link/native/helper.h
+7b79f228e7b9bfb12730b8b32c29db01730981726ce61852524b984dddd8bbd9  game-link/native/helper.h
 da272faf50987acef797c695c645e15788c192d43185f303106ef991ff3a83c5  game-link/native/link.c
 d20dcba175ae6c19212c876c7556369bfa62c551f257ab74d469dd9c398aea7d  game-link/native/link.h
-6ddf9fcc7035bdec75f44bda23cd0455791bec98574f7dbe0cb97593a4ca9d33  game-link/native/plat_win.c
+aa4fb069a1b5d05c086da77ab01480961629d80dbe2913bbb4ab316e424532a7  game-link/native/plat_win.c
 c0636192cd1d610fca07f18542e62ede9d1c26024c6e16b01df25a1c320dc528  game-link/native/reads.c
 1de6c5c6ffa7ad6940d265c61fe64a0f86ceda095f7d1b2c4c10f2b619b4d81a  game-link/native/stay.c
 5c86a57432ccbe466179a2b3a9a1fd17841fc0e9b7c2c7f817146700d196663c  game-link/native/steps.c
@@ -10,5 +10,5 @@ c27dc858ed9a575cf080ebe0fdba41633f330e92cee8b2306eb4d1a615123287  mods/ffx/game-
 6a5c970202e3d9f67af180735bc9e9e7b3ad782f6381ad277012671ff859f340  mods/ffx/game-src/art.c
 9b60ac2db21c64bf94914a05c2af55c6758bf1874d515e8e872e7e30ef398315  mods/ffx/game-src/boost.c
 b36c33f083390b9125701d5ac15dd4529dfbd3de0f2ef0461999361d48774296  mods/ffx/game-src/core.h
-7ecbdb980b46509407fa73b3df65a9479f73ec7b86158dfcef26c896a2e4b8e5  mods/ffx/game-src/game.c
-c411419b54995ff46cc9a7ea4b981907ef6f34534c683cf7be5f9370bd8216c2  mods/ffx/game/FFXDS/FFXDS.exe
+b36fece4e52f03a04aec153b1210d695d43d9732d504aad881f480591028797b  mods/ffx/game-src/game.c
+d8f6e79c2f23bc2351c0077acb981d60c1d3039b23620945ec75e51b18ff8dd0  mods/ffx/game/FFXDS/FFXDS.exe

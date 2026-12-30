@@ -22,6 +22,7 @@ A game's own part, in `mods/<id>/game-src/`:
 
 A helper that changes something in the game when the player taps a button is built with `-DHELPER_WRITES`: it may use
 `plat_write`, and takes the page's lines with `link_heard()`. Without it the program is the same as before, byte for byte.
+With `-DHELPER_STARTER` the mod chooses at each start what is started (`helper_starter()`), as FFX does to skip its launcher.
 
 The package must bring the log file, empty; the helper never creates files. A mod that uses this names
 [BaileyPillon/spira-companion-releases](https://github.com/BaileyPillon/spira-companion-releases) (MIT; how to find and open the game)

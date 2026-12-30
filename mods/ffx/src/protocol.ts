@@ -223,13 +223,16 @@ export const protocol = defineProtocol({
       deal: v.picklist(DAMAGE),
       on: v.array(v.picklist(SWITCHES)),
     }),
+    /** How the game is started next time: through the launcher, or straight away. */
+    start: v.object({ launcher: v.boolean() }),
   },
-  /** The game side knows exactly these, see boost_do in game-src/boost.c. The order of the fields counts. */
+  /** The game side knows exactly these, see boost_do in game-src/boost.c and start_do in game.c. The order of the fields counts. */
   commands: {
     speed: v.object({ times: v.picklist(SPEEDS) }),
     fights: v.object({ mode: v.picklist(FIGHTS) }),
     deal: v.object({ damage: v.picklist(DAMAGE) }),
     boost: v.object({ name: v.picklist(SWITCHES), on: v.boolean() }),
+    start: v.object({ launcher: v.boolean() }),
   },
 });
 

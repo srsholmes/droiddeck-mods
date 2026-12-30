@@ -61,4 +61,6 @@ test("the game's own percent, rounded up; 417 things are all of it", () => {
   expect(bandages(all)).toBe(100);
   all.chapters[5] = { ...end, flags: 4 };
   expect(percent(all)).toBe(100); // rounded up, as the game does
+  for (const i of [0, 1, 2, 3, 4, 5]) all.chapters[i] = { ...all.chapters[i]!, flags: all.chapters[i]!.flags | 32 };
+  expect(percent(all)).toBe(106);
 });

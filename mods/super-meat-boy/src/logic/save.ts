@@ -112,12 +112,12 @@ export function rowsOf(progress: Progress, facts: Facts | undefined): Row[] {
   });
 }
 
-/** All 417 things that make the game's 100%, rounded up as the game does. */
+/** All 417 things that make the game's 100%, rounded up as the game does, and 1% more for each glitch level: 106 at most. */
 export function percent(progress: Progress): number {
   const done = progress.chapters.reduce(
     (sum, c, i) => sum + c.light + c.dark + c.bandages + c.warpLevels + (c.flags & 4 ? 1 : 0) + (i === 5 && c.flags & 8 ? 1 : 0),
     0,
   );
-  return Math.ceil((done * 100) / 417);
+  return Math.ceil((done * 100) / 417) + progress.chapters.filter((c) => c.flags & 32).length;
 }
 export const bandages = (progress: Progress): number => progress.chapters.reduce((sum, c) => sum + c.bandages, 0);

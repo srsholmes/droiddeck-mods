@@ -14,7 +14,7 @@ const files = Object.fromEntries(
   CHAPTERS.map((c, i) => {
     const level = (kind: string, world: number, n: number, warp?: number) => {
       const id = recordOf({ chapter: c.number, world, level: n })!;
-      return `${kind}\r\n{\r\n\tname = "${FIRST[id % 10]} ${LAST[id % 7]}";\r\n\tpar = ${(8 + ((id * 37) % 90) / 5).toFixed(1)};\r\n\tid = ${id};\r\n${warp ? `\twarpid = ${warp};\r\n` : ""}}\r\n`;
+      return `${kind}\r\n{\r\n\tname = "${world < 2 ? `${FIRST[id % 10]} ${LAST[id % 7]}` : "some name"}";\r\n\tpar = ${world < 2 ? (8 + ((id * 37) % 90) / 5).toFixed(1) : "5.0"};\r\n\tid = ${id};\r\n${warp ? `\twarpid = ${warp};\r\n` : ""}}\r\n`;
     };
     const worlds = [0, 1].flatMap((world) =>
       Array.from({ length: c.size }, (_, n) =>
@@ -27,13 +27,13 @@ const files = Object.fromEntries(
 );
 
 const save = Buffer.alloc(7336);
-[0x53463031, 0, 0b11, 1873, 600].forEach((n, i) => save.writeUInt32LE(n, 4 * i));
-for (let id = 0; id < 600; id++) save.writeFloatLE(1e8, 140 + 12 * id);
-save.set([18, 3, 6, 0, 4, 0, 1], 32);
-save.set([7, 0, 1, 0], 44);
+[1, 0b11, 1873, 600].forEach((n, i) => save.writeUInt32LE(n, 4 * i));
+for (let id = 0; id < 600; id++) save.writeFloatLE(1e8, 136 + 12 * id);
+save.set([18, 3, 6, 0, 4, 0, 1], 28);
+save.set([7, 0, 1, 0], 40);
 for (const id of [...Array(18).keys(), 20, 21, 25, 52, 53, 54, 55, 56, 57, 58]) {
-  save.writeFloatLE(6 + ((id * 53) % 97) / 5, 140 + 12 * id);
-  save.writeUInt32LE(id % 3 ? 2 : 3, 144 + 12 * id);
+  save.writeFloatLE(6 + ((id * 53) % 97) / 5, 136 + 12 * id);
+  save.writeUInt32LE(id % 3 ? 2 : 3, 140 + 12 * id);
 }
 
 const out = join(import.meta.dirname, "../game-files");

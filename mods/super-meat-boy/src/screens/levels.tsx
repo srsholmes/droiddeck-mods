@@ -66,7 +66,11 @@ export function LevelsScreen({ chapter, world, here, progress, facts, hints, onW
             ))}
           </div>
         </div>
-        {!picked && here?.level === BOSS ? <Boss chapter={chapter} world={world} progress={progress} /> : <Side pad={picked} pads={pads} />}
+        {!picked && here?.level === BOSS && here.chapter === chapter && here.world === world ? (
+          <Boss chapter={chapter} world={world} progress={progress} />
+        ) : (
+          <Side pad={picked} pads={pads} />
+        )}
       </div>
     </>
   );

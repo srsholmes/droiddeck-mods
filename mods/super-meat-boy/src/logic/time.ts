@@ -8,6 +8,6 @@ export function seconds(time: number): string {
 /** Only a time under the A+ time counts; the same time does not. */
 export const isAPlus = (time: number, par: number): boolean => time < par;
 
-/** What a best time lacks to an A+, rounded up: never 0 while one is missing. */
+/** What a best time lacks to an A+: the difference of the two times as they are shown, never 0 while one is missing. */
 export const missing = (time: number, par: number): number | undefined =>
-  isAPlus(time, par) ? undefined : Math.max(1, Math.ceil(Math.round((time - par) * 1e4) / 100)) / 100;
+  isAPlus(time, par) ? undefined : Math.max(1, Math.round(time * 100) - Math.round(par * 100)) / 100;

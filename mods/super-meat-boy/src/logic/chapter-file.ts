@@ -6,9 +6,12 @@ export interface LevelFacts {
   /** The warp zone that is found in it, from 1. */
   warp?: number;
 }
-const LEVEL = /^(normlevel|altlevel|warp[1-4]level)$/;
+const LEVEL = /^(normlevel|altlevel)$/;
 
-/** The levels of one of the game's .chapter files, by record number: blocks such as `normlevel { name = "..."; par = 9.5; id = 3; }`. */
+/**
+ * The light and dark levels of one of the game's .chapter files, by record number: blocks such as
+ * `normlevel { name = "..."; par = 9.5; id = 3; }`. Levels of warp zones have only placeholders for a name and a time there.
+ */
 export function readChapterFile(text: string): Map<number, LevelFacts> {
   const levels = new Map<number, LevelFacts>();
   for (const [, block = "", body = ""] of text.replace(/[\r\n\t"]/g, "").matchAll(/([^{}]*)\{([^{}]*)\}/g)) {

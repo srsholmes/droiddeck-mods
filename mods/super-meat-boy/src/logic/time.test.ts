@@ -14,4 +14,5 @@ test("what is missing is never told as nothing", () => {
   expect(missing(10.001, 10)).toBe(0.01);
   expect(missing(12.5, 10)).toBe(2.5);
   expect(missing(10.3, 10)).toBe(0.3); // not 0.31 for want of a clean float
+  expect(missing(15.7131, 3)).toBe(12.71); // 15.71 and 3.00 are beside it
 });

@@ -22,7 +22,7 @@ export const resultHere = (result: TopicData<typeof protocol, "result"> | undefi
 
 export interface Verdict {
   /** The first line under the time. */
-  words: "First time" | "New best" | "Not your best" | "Done";
+  words: "First time" | "New best" | "Same as your best" | "Not your best" | "Done";
   /** Seconds gained on, or lost to, the best time before. */
   by?: number;
   /** Undefined without the A+ time. */
@@ -34,5 +34,6 @@ export function verdict({ time, before, first }: Result, par: number | undefined
   const aPlus = par === undefined ? undefined : isAPlus(time, par);
   const firstAPlus = aPlus === true && (before === undefined ? first === true : !isAPlus(before, par!));
   if (before === undefined) return { words: first ? "First time" : "Done", aPlus, firstAPlus };
+  if (Math.abs(time - before) < 0.005) return { words: "Same as your best", aPlus, firstAPlus };
   return time < before ? { words: "New best", by: before - time, aPlus, firstAPlus } : { words: "Not your best", by: time - before, aPlus, firstAPlus };
 }

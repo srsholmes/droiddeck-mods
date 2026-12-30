@@ -4,14 +4,13 @@
 
 Bottom-screen companion for the Steam version of Super Meat Boy (40800).
 
-**Status: 0.1.0. It never ran on the Thor.** It was tested on a Mac only, against a made-up game. The places it reads in the game's memory come from other people's work on version 1.2.5 and were not yet compared with the real game, so it may say "This game version isn't supported yet" or show nothing.
-
-<!-- Taken on the Thor with the game running, no account names in them. "bun run companion both <top.png> <bottom.png>" makes the first; more of the bottom screen may follow:
+**Status:** tested on the Thor with game version 1.2.5, in the first levels of the Forest. Bosses, bandages, warp zones, the dark world and later chapters were tested on a Mac only, against a made-up game.
 
 ## Screenshots
 
-<img src="docs/screenshots/both-screens.jpg" alt="Super Meat Boy on both screens: the level select above, the levels with their times below" width="480">
--->
+<img src="docs/screenshots/both-screens.jpg" alt="Super Meat Boy on both screens: level 1-1 complete above, the time of 15.71 seconds and what is missing to an A+ below" width="480">
+
+<img src="docs/screenshots/level-select.jpg" alt="Super Meat Boy on both screens: the level select above, the levels of the Forest with the best time of 1-1 below" width="480">
 
 ## What it shows
 

@@ -16,5 +16,5 @@ test("what a time is worth", () => {
   expect(verdict({ ...result, before: 11 }, 10)).toEqual({ words: "New best", by: 1.5, aPlus: true, firstAPlus: true });
   expect(verdict({ ...result, before: 9.75 }, 10)).toEqual({ words: "New best", by: 0.25, aPlus: true, firstAPlus: false });
   expect(verdict({ ...result, before: 9 }, 10)).toEqual({ words: "Not your best", by: 0.5, aPlus: true, firstAPlus: false });
-  expect(verdict({ ...result, before: 9.5 }, undefined)).toEqual({ words: "Not your best", by: 0, aPlus: undefined, firstAPlus: false });
+  expect(verdict({ ...result, before: 9.5 }, undefined)).toEqual({ words: "Same as your best", aPlus: undefined, firstAPlus: false });
 });

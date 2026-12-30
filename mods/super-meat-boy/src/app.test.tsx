@@ -96,6 +96,15 @@ test("the dark boss is another one than the light boss", () => {
   at(6, 1, 99);
   expect(seen()).toContain("Not beaten yet");
 });
+test("a boss picked in the game is not shown for another chapter or world", () => {
+  at(3, 0, 99);
+  expect(seen()).toContain("3 Boss");
+  tap("Dark");
+  expect(seen()).not.toContain("Boss");
+  tap("Chapters");
+  tap("Cotton Alley");
+  expect(seen()).not.toContain("Boss");
+});
 test("a game that closed is not described as running; the next start begins empty", () => {
   act(() => status("waiting"));
   expect(seen()).toContain("Waiting for Super Meat Boy");

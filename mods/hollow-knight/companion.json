@@ -4,7 +4,7 @@
   "name": "Hollow Knight",
   "version": "0.1.4",
   "author": "Simon Holmes",
-  "description": "Your map, always open and following you, with masks, soul and Geo. Plus your charms and what is left to find. It changes nothing in your save. If you choose it in Setup, it hides masks, soul or Geo on the game's own screen while the companion is connected.",
+  "description": "Your map, always open and following you, with masks, soul and Geo. Plus your charms, your finds and your Hunter's Journal. It changes nothing in your save. If you choose it in Setup, it hides masks, soul or Geo on the game's own screen while the companion is connected.",
   "games": [{ "steam": 367520 }],
   "page": "page/index.html",
   "link": { "listen": "tcp://127.0.0.1:27472", "framing": "lines", "token": true },

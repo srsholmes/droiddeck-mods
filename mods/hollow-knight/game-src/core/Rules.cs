@@ -161,6 +161,11 @@ public static class Rules
     /// <summary>The game's picture for charm 36: the Queen's half, the King's half, Kingsoul, Void Heart. Its list of charm pictures has a wrong one.</summary>
     public static string RoyalPicture(int royalState) => royalState switch { <= 1 => "charm_white_left", 2 => "charm_white_right", 3 => "charm_white_full", _ => "charm_black" };
 
+    /// <summary>What the Hunter's Journal tells of a creature. left: how many more must be beaten for the hunter's note.</summary>
+    public enum Page { Nothing, Creature, WithNote }
+
+    public static Page Written(bool beaten, int left) => !beaten ? Page.Nothing : left > 0 ? Page.Creature : Page.WithNote;
+
     /// <summary>The game's text without its markup.</summary>
     public static string Plain(string text) =>
         System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(text, "(<br ?/?>|\\s)+", " "), "<[^>]*>", "").Trim();

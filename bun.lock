@@ -231,6 +231,7 @@
     "mods/hollow-knight": {
       "name": "@mods/hollow-knight",
       "dependencies": {
+        "@mods/hollow": "workspace:*",
         "@mods/kit": "workspace:*",
         "@mods/ui": "workspace:*",
         "react": "^19.0.0",

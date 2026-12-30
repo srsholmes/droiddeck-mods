@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using CompanionKit;
+using HollowKit;
 using HollowKnightCompanion;
 
 var failed = 0;
@@ -232,14 +233,20 @@ Check("a silent topic does not hold it up for ever", first.Done(210));
     Same("stopped", $"{Off("health")} {hiding.Now.Length}", "x. 0");
 }
 
+// The journal: nothing of what was never beaten, whatever its count says, and the note only at the end.
+Same("journal: not beaten", Rules.Written(false, 10), Rules.Page.Nothing);
+Same("journal: not beaten, nothing to count", Rules.Written(false, 0), Rules.Page.Nothing);
+Same("journal: beaten once", Rules.Written(true, 9), Rules.Page.Creature);
+Same("journal: beaten often enough", Rules.Written(true, 0), Rules.Page.WithNote);
+
 // What the plugin sends, over a real socket. `bun run check` holds these lines against src/protocol.ts.
 var listener = new TcpListener(IPAddress.Loopback, 0);
 listener.Start();
 Environment.SetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN", "secret");
-var topics = new[] { "hello", "status", "art", "knight", "here", "map", "charms", "finds" };
+var topics = new[] { "hello", "status", "art", "knight", "here", "map", "charms", "finds", "journal", "kills" };
 var link = new CompanionLink(((IPEndPoint)listener.LocalEndpoint).Port, 1, topics);
 link.Publish("hello", new Hello { mod = "0.1.4", game = "1.5.12620", unity = "6000.0.61f1" });
-link.Publish("status", new Status { stage = "playing", slowestMs = 2, slowestArtMs = 4, parts = topics.Skip(2).Append("pictures").Append("hiding").ToDictionary(t => t, _ => "ok"), hidden = new[] { "geo" } });
+link.Publish("status", new Status { stage = "playing", slowestMs = 2, slowestArtMs = 4, parts = topics.Skip(2).Append("pictures").Append("hiding").ToDictionary(t => t, _ => "ok"), hidden = new[] { "geo" }, save = new Save { slot = 4, load = 1, played = 12 } });
 link.Publish("art", new Art { stamp = "1", done = false });
 link.Publish("knight", new Knight { health = 4, maxHealth = 6, blue = 1, soul = 66, soulMax = 99, reserve = 0, reserveMax = 33, geo = 512, shade = new Shade { geo = 90, area = "Greenpath", x = -8.2, y = 5.1 } });
 link.Publish("here", new Here { zone = "CROSSROADS", area = "Forgotten Crossroads", scene = "Crossroads_01", x = -1, y = 6.7, mappable = true });
@@ -248,8 +255,10 @@ link.Publish("map", new MapState
     hasMap = true, quill = true, zones = { "CROSSROADS" }, labels = { new Label { zone = "CROSSROADS", name = "Forgotten Crossroads" } }, pins = { new Pin { kind = "bench", x = 1, y = 6.2 } },
     rooms = { new Room { id = "Crossroads_01", zone = "CROSSROADS", pic = "room:CROSSROADS/Crossroads_01", color = "#B5DDFB", x = -1.11, y = 6.61, w = 1.58, h = .75, full = true } },
 });
-link.Publish("charms", new Charms { slots = 3, used = 1, equipped = { 2 }, owned = { new Charm { id = 2, cost = 1, name = "Test Charm", text = "What it does.", pic = "charm:test" } } });
-link.Publish("finds", new Finds { percent = none.Sum(g => g.got), groups = none, grubs = { "Crossroads_03" }, visited = { "CROSSROADS" }, shardPieces = 1 });
+link.Publish("charms", new Charms { load = 1, slots = 3, used = 1, equipped = { 2 }, owned = { new Charm { id = 2, cost = 1, name = "Test Charm", text = "What it does.", pic = "charm:test" } } });
+link.Publish("finds", new Finds { load = 1, percent = none.Sum(g => g.got), groups = none, grubs = { "Crossroads_03" }, visited = { "CROSSROADS" }, shardPieces = 1 });
+link.Publish("journal", new Journal { load = 1, has = true, list = { new Creature { id = "Test", name = "Test Creature", text = "What it is.", pic = "creature:Test" }, new Creature { id = "Other", name = "Other Creature", text = "What it is.", note = "What the hunter thinks.", pic = "creature:Other" } } });
+link.Publish("kills", new Kills { load = 1, left = { ["Test"] = 7 } });
 using (var client = listener.AcceptTcpClient())
 using (var reader = new StreamReader(client.GetStream()))
 {

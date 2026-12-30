@@ -215,10 +215,10 @@ sealed class GameReader
         gm.sceneData == null || gm.sceneData.persistentBoolItems == null ? Enumerable.Empty<(string, string)>()
             : gm.sceneData.persistentBoolItems.Where(i => i.activated && i.id != null && i.sceneName != null).Select(i => (i.sceneName, i.id));
 
-    public static Charms Charms(GameManager gm)
+    public static Charms Charms(GameManager gm, long load)
     {
         var d = gm.playerData;
-        var charms = new Charms { slots = d.Number("charmSlots"), used = d.Number("charmSlotsFilled"), over = d.Flag("overcharmed"), equipped = new List<int>(d.Numbers("equippedCharms")) };
+        var charms = new Charms { load = load, slots = d.Number("charmSlots"), used = d.Number("charmSlotsFilled"), over = d.Flag("overcharmed"), equipped = new List<int>(d.Numbers("equippedCharms")) };
         int royal = d.Number("royalCharmState"), grimm = d.Number("grimmChildLevel");
         for (var id = 1; id <= Rules.CharmCount; id++)
         {
@@ -246,7 +246,7 @@ sealed class GameReader
         return "";
     }
 
-    public static Finds Finds(GameManager gm)
+    public static Finds Finds(GameManager gm, long load)
     {
         var d = gm.playerData;
         var groups = Rules.Completion(d.Flag, d.Number, name => ((BossSequenceDoor.Completion)typeof(PlayerData).GetField(name).GetValue(d)).completed);
@@ -256,19 +256,20 @@ sealed class GameReader
         grubs.Sort(StringComparer.Ordinal);
         return new Finds
         {
+            load = load,
             groups = groups, percent = groups.Sum(g => g.got), grubs = grubs, shards = shards, vessels = vessels, visited = Visited.Where(v => d.Flag(v.Flag)).Select(v => v.Zone).ToList(),
             shardPieces = d.Number("heartPieces"), vesselPieces = d.Number("vesselFragments"), grubGifts = Math.Max(0, d.Number("grubsCollected") - d.Number("grubRewards")),
             ore = d.Number("ore"), nail = d.Number("nailSmithUpgrades"), nailsmith = d.Flag("metNailsmith"), grubfather = d.Names("scenesVisited").Contains("Crossroads_38"),
         };
     }
 
-    /// <summary>Every picture worth copying that is loaded now: rooms, pins, charms, painted areas and a few of the game's own ornaments.</summary>
-    public static Dictionary<string, (Sprite Sprite, Color Tint)> Pictures(GameManager gm)
+    /// <summary>Every picture worth copying that is loaded now. What matters most comes first, in case the sheets fill up; the page only loads the sheets it draws from.</summary>
+    public static IEnumerable<Picture> Pictures(GameManager gm)
     {
-        var found = new Dictionary<string, (Sprite, Color)>();
-        void Add(string key, Sprite? sprite, Color? tint = null)
+        var found = new Dictionary<string, Picture>();
+        void Add(int rank, string key, Sprite? sprite, Color? tint = null)
         {
-            if (sprite != null && sprite.texture != null && !found.ContainsKey(key)) found[key] = (sprite, tint ?? Color.white);
+            if (sprite != null && sprite.texture != null && !found.ContainsKey(key)) found[key] = new Picture(key, sprite, tint ?? Color.white, rank);
         }
         var map = Map(gm);
         if (map != null)
@@ -282,30 +283,31 @@ sealed class GameReader
                     var picture = child.GetComponent<SpriteRenderer>();
                     if (picture == null) continue;
                     var rough = child.GetComponent<RoughMapRoom>();
-                    Add(RoomKey(child.name, zone, true), rough == null ? picture.sprite : rough.fullSprite, picture.color);
-                    if (rough != null && picture.sprite != rough.fullSprite) Add(RoomKey(child.name, zone, false), picture.sprite, picture.color);
+                    Add(2, RoomKey(child.name, zone, true), rough == null ? picture.sprite : rough.fullSprite, picture.color);
+                    if (rough != null && picture.sprite != rough.fullSprite) Add(2, RoomKey(child.name, zone, false), picture.sprite, picture.color);
                     foreach (Transform pin in child)
                     {
                         var kind = Rules.PinKind(pin.name);
                         var icon = kind == null ? null : pin.GetComponent<SpriteRenderer>();
-                        if (icon != null) Add("pin:" + kind, icon.sprite);
+                        if (icon != null) Add(0, "pin:" + kind, icon.sprite);
                     }
                 }
             }
             if (map.dreamerPins != null)
                 foreach (Transform pin in map.dreamerPins.transform)
-                    if (pin.name.StartsWith("Pin_", StringComparison.Ordinal) && pin.GetComponent<SpriteRenderer>() is { } face) Add("pin:" + pin.name.Substring(4).ToLowerInvariant(), face.sprite);
+                    if (pin.name.StartsWith("Pin_", StringComparison.Ordinal) && pin.GetComponent<SpriteRenderer>() is { } face) Add(0, "pin:" + pin.name.Substring(4).ToLowerInvariant(), face.sprite);
             foreach (var (colour, markers) in new[] { ("b", map.mapMarkersBlue), ("r", map.mapMarkersRed), ("y", map.mapMarkersYellow), ("w", map.mapMarkersWhite) })
-                if (markers is { Length: > 0 } && markers[0] != null && markers[0].GetComponent<SpriteRenderer>() is { } icon) Add("pin:marker_" + colour, icon.sprite);
+                if (markers is { Length: > 0 } && markers[0] != null && markers[0].GetComponent<SpriteRenderer>() is { } icon) Add(0, "pin:marker_" + colour, icon.sprite);
         }
         var charms = CharmIconList.Instance;
         if (charms != null)
             foreach (var sprite in (charms.spriteList ?? Array.Empty<Sprite>()).Concat(new[] { charms.unbreakableHeart, charms.unbreakableGreed, charms.unbreakableStrength, charms.grimmchildLevel1, charms.grimmchildLevel2, charms.grimmchildLevel3, charms.grimmchildLevel4, charms.nymmCharm }))
-                if (sprite != null) Add("charm:" + sprite.name, sprite);
+                if (sprite != null) Add(1, "charm:" + sprite.name, sprite);
         foreach (var list in Resources.FindObjectsOfTypeAll<SaveSlotBackgrounds>())
-            foreach (var area in list.areaBackgrounds ?? Array.Empty<AreaBackground>()) if (area != null) Add("area:" + area.areaName, area.backgroundImage);
-        foreach (var sprite in Resources.FindObjectsOfTypeAll<Sprite>()) if (Ornaments.TryGetValue(sprite.name, out var key)) Add(key, sprite);
-        return found;
+            foreach (var area in list.areaBackgrounds ?? Array.Empty<AreaBackground>()) if (area != null) Add(3, "area:" + area.areaName, area.backgroundImage);
+        foreach (var sprite in Resources.FindObjectsOfTypeAll<Sprite>()) if (Ornaments.TryGetValue(sprite.name, out var key)) Add(0, key, sprite);
+        foreach (var (key, portrait) in JournalReader.Portraits()) Add(4, key, portrait);
+        return found.Values;
     }
 
     /// <summary>The game's name for a picture, and ours. A missing one is drawn plainly by the page.</summary>
@@ -315,6 +317,6 @@ sealed class GameReader
         ["InventoryCoin"] = "ui:geo", ["Map_Knight_Pin_Compass"] = "ui:knight", ["Shade_Pin"] = "ui:shade", ["pin_grub_location"] = "pin:grub", ["Dream_Gate_Pin_0000_3"] = "pin:dream_gate",
         ["charm_UI__0000_charm_cost_02_lit"] = "ui:notch", ["charm_UI__0001_charm_cost_02_unlit"] = "ui:notch_empty", ["Charm_Notch"] = "ui:notch_large", ["Shop_Menu_top0008"] = "ui:fleur",
         ["charm_white_left"] = "charm:charm_white_left", ["charm_white_right"] = "charm:charm_white_right", ["charm_white_full"] = "charm:charm_white_full", ["charm_black"] = "charm:charm_black",
-        ["Map_pin_selector0001"] = "ui:star", ["soul_orb_glow0000"] = "ui:soul", ["inv_item__0009_ore"] = "ui:ore", ["achievement_fleur0005"] = "ui:fleur_side",
+        ["Map_pin_selector0001"] = "ui:star", ["soul_orb_glow0000"] = "ui:soul", ["inv_item__0009_ore"] = "ui:ore", ["achievement_fleur0005"] = "ui:fleur_side", ["inv_item__0004_quill"] = "ui:quill",
     };
 }

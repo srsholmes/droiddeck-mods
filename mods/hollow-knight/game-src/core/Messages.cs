@@ -17,6 +17,13 @@ public sealed class Status
     public double? slowestArtMs;
     public string[]? hidden; // health, geo: not drawn by the game now
     public string? error;
+    public Save? save; // the open one
+}
+
+public sealed class Save
+{
+    public int slot, played; // played: minutes, when it was opened
+    public long load;
 }
 
 public sealed class Shade
@@ -77,6 +84,7 @@ public sealed class Charm
 
 public sealed class Charms
 {
+    public long load; // Save.load of the save this belongs to
     public int slots, used;
     public bool over;
     public List<int> equipped = new();
@@ -91,6 +99,7 @@ public sealed class Group
 
 public sealed class Finds
 {
+    public long load;
     public double percent;
     public List<Group> groups = new();
     public List<string> grubs = new(), shards = new(), vessels = new(), visited = new();
@@ -98,16 +107,21 @@ public sealed class Finds
     public bool nailsmith, grubfather;
 }
 
-public sealed class Sheet
+public sealed class Creature
 {
-    public string file = "";
-    public int w, h;
+    public string id = "", name = "", text = "", pic = "";
+    public string? note; // only once it was earned
 }
 
-public sealed class Art
+public sealed class Journal
 {
-    public string stamp = "";
-    public bool done;
-    public List<Sheet> sheets = new();
-    public Dictionary<string, int[]> pics = new(); // name -> sheet, x, y, w, h (pixels from the top left)
+    public long load; // Save.load of the save this belongs to
+    public bool has; // the journal is carried
+    public List<Creature> list = new();
+}
+
+public sealed class Kills
+{
+    public long load;
+    public Dictionary<string, int> left = new();
 }

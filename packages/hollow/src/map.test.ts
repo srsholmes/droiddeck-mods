@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { bounds, dragged, edge, glide, inView, kept, labelSpot, resting, scales, spread, toScreen, whole, nextStep, zoomed } from "./map.ts";
+import { bounds, dragged, edge, glide, inView, kept, labelSpot, resting, scales, spread, toMap, toScreen, whole, nextStep, zoomed } from "./map.ts";
 
 const size = { w: 500, h: 300 };
 const view = { x: 0, y: 0, scale: 50 };
@@ -111,4 +111,11 @@ test("labels at the top edge go below each other instead of out of sight", () =>
   expect(Math.min(...all)).toBeGreaterThanOrEqual(18);
   const sorted = [...all].sort((a, b) => a - b);
   expect(Math.min(sorted[1]! - sorted[0]!, sorted[2]! - sorted[1]!)).toBeGreaterThanOrEqual(18);
+});
+
+test("from the screen to the map and back", () => {
+  const view = { x: 3, y: -2, scale: 40 };
+  const at = toMap(view, size, 130, 40);
+  const back = toScreen(view, size, at.x, at.y);
+  expect([back.x, back.y]).toEqual([130, 40]);
 });

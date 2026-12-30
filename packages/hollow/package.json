@@ -7,6 +7,7 @@
   "exports": {
     "./live": "./src/live.ts",
     "./map": "./src/map.ts",
+    "./marks": "./src/marks.ts",
     "./news": "./src/news.ts",
     "./seen": "./src/seen.ts",
     "./touch": "./src/touch.ts",

@@ -1,15 +1,12 @@
-import { readStored, writeStored } from "@mods/kit";
-import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useGameFile, useTopic } from "../companion.ts";
 import type { Art } from "../protocol.ts";
 
 const FOLDER = "BepInEx/plugins/DroidDeckHollowKnight";
-const REMEMBER = "hollow-knight.art";
+/** A sheet that could not be loaded is asked for again this often. */
+const TRIES = 5;
+const RETRY_MS = 3000;
 const none: Art = { stamp: "", done: false, sheets: [], pics: {} };
-
-/** The list from the last game, so the waiting screen has its painting before the game speaks. */
-const remembered = () => readStored(REMEMBER, (v) => (isArt(v) ? v : undefined)) ?? none;
-const isArt = (v: unknown): v is Art => typeof v === "object" && v !== null && Array.isArray((v as Art).sheets) && typeof (v as Art).pics === "object";
 
 export interface Picture {
   image: HTMLImageElement;
@@ -20,44 +17,49 @@ export interface Picture {
   h: number;
 }
 type Find = (name: string) => Picture | undefined;
+type Blank = (name: string) => boolean;
 
-const Pictures = createContext<Find>(() => undefined);
+const Pictures = createContext<{ find: Find; blank: Blank }>({ find: () => undefined, blank: () => false });
 
-/** Loads the sheets the mod wrote. A picture exists only once its sheet has loaded, so nothing ever shows as broken. */
+/**
+ * Loads the sheets the mod wrote, each one when something on it is first asked for: they are large, and most of the map is not known for
+ * most of the game. A picture exists only once its sheet has loaded, so nothing ever shows as broken.
+ */
 export function ArtProvider({ children }: { children: ReactNode }) {
-  const live = useTopic("art");
+  const art = useTopic("art") ?? none;
   const base = useGameFile(`${FOLDER}/art/`);
-  const [kept] = useState(remembered);
-  const art = live ?? kept;
   const [loaded, setLoaded] = useState<Record<string, HTMLImageElement>>({});
 
-  useEffect(() => {
-    if (live?.done && live.sheets.length > 0) writeStored(REMEMBER, live);
-  }, [live]);
+  const urls = art.sheets.map((s) => (s.file ? `${base}${s.file}?v=${s.stamp || art.stamp}` : "")).join("|");
+  const asked = useRef(new Map<string, number>());
+  const load = useRef((url: string, again = false) => {
+    const times = asked.current.get(url) ?? 0;
+    if (times > 0 && !again) return;
+    asked.current.set(url, times + 1);
+    const image = new Image();
+    if (times < TRIES) image.onerror = () => setTimeout(() => load.current(url, true), RETRY_MS);
+    image.onload = () => setLoaded((was) => ({ ...was, [url]: image }));
+    image.src = url;
+  });
 
-  const urls = art.sheets.map((s) => (s.file ? `${base}${s.file}?v=${art.stamp}` : "")).join("|");
-  useEffect(() => {
-    let on = true;
-    for (const url of urls.split("|").filter(Boolean)) {
-      const image = new Image();
-      image.onload = () => on && setLoaded((was) => (was[url] ? was : { ...was, [url]: image }));
-      image.src = url;
-    }
-    return () => void (on = false);
-  }, [urls]);
-
-  const find = useMemo<Find>(() => {
+  const value = useMemo(() => {
     const list = urls.split("|");
-    return (name) => {
+    const find: Find = (name) => {
       const at = art.pics[name];
-      const image = at && loaded[list[at[0]!] ?? ""];
+      const url = at && list[at[0]!];
+      if (!url || at[3] === 0) return undefined;
+      const image = loaded[url];
+      if (!image) load.current(url);
       return image && at ? { image, x: at[1]!, y: at[2]!, w: at[3]!, h: at[4]! } : undefined;
     };
+    return { find, blank: (name: string) => art.pics[name]?.[3] === 0 };
   }, [art, loaded, urls]);
-  return <Pictures value={find}>{children}</Pictures>;
+  return <Pictures value={value}>{children}</Pictures>;
 }
 
-export const usePictures = () => useContext(Pictures);
+export const usePictures = () => useContext(Pictures).find;
+/** Whether the game itself has nothing to show under a name. */
+export const useBlank = () => useContext(Pictures).blank;
 
 /** One picture out of a sheet, scaled by `scale`. */
 function crop(p: Picture, scale: number): CSSProperties {

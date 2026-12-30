@@ -85,7 +85,7 @@ test.concurrent("the save, only what was done", slow, async ({ onTestFinished })
     [30, 8],
   ]);
   expect(newest("steps")).toMatchObject({ attached: "ok", build: "ok", progress: "ok" });
-  await until(() => expect(newest("place")).toEqual({ chapter: 1, world: 0, level: 2 }));
+  await until(() => expect(newest("place")).toEqual({ active: true, chapter: 1, world: 0, level: 2 }));
 });
 
 test.concurrent("a level: deaths here, the finish, a new best, the next attempt, out again", slow, async ({ onTestFinished }) => {
@@ -122,12 +122,66 @@ test.concurrent("a level: deaths here, the finish, a new best, the next attempt,
   await new Promise((r) => setTimeout(r, 400));
   m.time(12);
   m.record(3, 2, 12);
-  await see(m, () => expect(newest("result")).toEqual({ active: true, chapter: 1, world: 0, level: 3, time: 12 }));
+  await see(m, () => expect(newest("result")).toEqual({ active: true, chapter: 1, world: 0, level: 3, time: 12, first: true }));
   m.record(3, 3, 12); // the bandage is written down a little later
   await see(m, () => expect(newest("result").bandage).toBe(true));
   m.screen(SCREEN.chapters);
   await see(m, () => expect(newest("status").stage).toBe("chapters"));
   await until(() => expect(newest("result")).toEqual({ active: false }));
+  expect(newest("place")).toEqual({ active: false });
+});
+
+test.concurrent("time here stands still during a pause", slow, async ({ onTestFinished }) => {
+  const { newest, see } = await start(onTestFinished);
+  const m = begun();
+  m.screen(SCREEN.play);
+  await see(m, () => expect(newest("place")?.seconds).toBe(1));
+  m.screen(SCREEN.pause);
+  await see(m, () => expect(newest("status").stage).toBe("paused"));
+  const { seconds } = newest("place");
+  await new Promise((r) => setTimeout(r, 1500));
+  expect(newest("place").seconds).toBe(seconds);
+  m.screen(SCREEN.play);
+  await see(m, () => expect(newest("place").seconds).toBe(seconds + 1));
+});
+
+test.concurrent("a quick second finish is compared with the first, also when the save is written late", slow, async ({ onTestFinished }) => {
+  const { newest, see, run } = await start(onTestFinished);
+  const m = begun();
+  m.record(1, 2, 9);
+  m.place(1, 0, 1);
+  await see(m, () => expect(newest("progress")).toBeDefined());
+  m.screen(SCREEN.play);
+  await see(m, () => expect(newest("place").deaths).toBe(0));
+  m.time(8);
+  await see(m, () => expect(newest("result")).toMatchObject({ time: 8, before: 9 }));
+  m.time(NEVER);
+  await see(m, () => expect(newest("result")).toEqual({ active: false }));
+  m.time(8.5);
+  await see(m, () => expect(newest("result")).toMatchObject({ time: 8.5, before: 8 }));
+  m.time(7); // the attempt between was not seen
+  await see(m, () => expect(newest("result")).toMatchObject({ time: 7, before: 8 }));
+  m.time(1e-30); // no time at all
+  run(m);
+  await until(() => expect(newest("result")).toEqual({ active: false }));
+});
+
+test.concurrent("what was before is left out when it is not known: a boss, and a save that cannot be read", slow, async ({ onTestFinished }) => {
+  const { newest, see } = await start(onTestFinished);
+  const m = begun();
+  m.loaded(2);
+  m.screen(SCREEN.play);
+  await see(m, () => expect(newest("status").stage).toBe("playing"));
+  await until(() => expect(newest("steps").progress).toBe("failed"));
+  m.time(12);
+  await see(m, () => expect(newest("result")).toEqual({ active: true, chapter: 1, world: 0, level: 2, time: 12 }));
+  m.loaded(1);
+  m.time(NEVER);
+  m.place(1, 0, 99);
+  await see(m, () => expect(newest("place").level).toBe(99));
+  await until(() => expect(newest("progress")).toBeDefined());
+  m.time(40);
+  await see(m, () => expect(newest("result")).toEqual({ active: true, chapter: 1, world: 0, level: 99, time: 40 }));
 });
 
 test.concurrent("warp zones, The Kid's zone and a boss", slow, async ({ onTestFinished }) => {
@@ -144,9 +198,15 @@ test.concurrent("warp zones, The Kid's zone and a boss", slow, async ({ onTestFi
   m.place(1, 0, 99);
   await see(m, () => expect(newest("place")).toMatchObject({ chapter: 1, level: 99 }));
   m.place(1, 0, 57);
+  await see(m, () => expect(newest("place")).toEqual({ active: false })); // nonsense is not told
+  m.time(20);
   run(m);
-  await new Promise((r) => setTimeout(r, 700));
-  expect(newest("place").level).toBe(99); // nonsense is not told
+  await new Promise((r) => setTimeout(r, 500));
+  expect(newest("result")).toEqual({ active: false });
+  m.place(1, 0, 4);
+  m.deaths(4_000_000_000);
+  await see(m, () => expect(newest("place")).toMatchObject({ active: true, level: 4 }));
+  expect(newest("place").deaths).toBeUndefined();
 });
 
 test.concurrent("a save that makes no sense is refused, once in the log, and the last good one stays", slow, async ({ onTestFinished }) => {
@@ -163,6 +223,16 @@ test.concurrent("a save that makes no sense is refused, once in the log, and the
   expect(newest("steps").progress).toBe("ok");
 });
 
+test.concurrent("records of other games in the save do no harm; an empty table is not a perfect one", slow, async ({ onTestFinished }) => {
+  const { newest, see } = await start(onTestFinished);
+  const m = begun();
+  m.record(500, 2, -1);
+  await see(m, () => expect(newest("progress")?.levels).toHaveLength(3));
+  for (let i = 0; i < 313; i++) m.record(i, 0, 0);
+  await see(m, () => expect(newest("steps").progress).toBe("failed"));
+  expect(newest("progress").levels).toHaveLength(3);
+});
+
 test.concurrent("nothing is told before the save is loaded, and no pointers are followed that are none", slow, async ({ onTestFinished }) => {
   const { newest, see } = await start(onTestFinished);
   const m = begun();
@@ -170,8 +240,12 @@ test.concurrent("nothing is told before the save is loaded, and no pointers are 
   await see(m, () => expect(newest("status").stage).toBe("levels"));
   await new Promise((r) => setTimeout(r, 1300));
   expect(newest("progress")).toBeUndefined();
+  m.screen(SCREEN.play);
+  m.time(7);
+  await see(m, () => expect(newest("place")).toMatchObject({ active: true, deaths: 0 }));
   m.pointers(0, 0);
   await see(m, () => expect(newest("status").stage).toBe("menu"));
+  expect(newest("place")).toEqual({ active: false });
   m.pointers(0x66666660, 0x3000000);
   await see(m, () => expect(newest("status").stage).toBe("stopped"));
   expect(newest("steps").note).toContain("could not be read");

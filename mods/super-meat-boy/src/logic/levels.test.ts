@@ -37,6 +37,6 @@ test("the number a player knows a level by", () => {
     { chapter: 3, world: 4, level: 1 },
     { chapter: 3, world: 0, level: BOSS },
     { chapter: 3, world: 6, level: 0 },
-  ].map(numberOf)).toEqual(["3-12", "3-12X", "3 Warp 2", "3 Boss", "3 Glitch"]); // prettier-ignore
+  ].map(numberOf)).toEqual(["3-12", "3-12X", "3 Zone 3-2", "3 Boss", "3 Glitch"]); // prettier-ignore
   expect(samePlace(undefined, undefined)).toBe(false);
 });

@@ -21,12 +21,15 @@ export function readSave(file: ArrayBuffer): Progress | undefined {
   });
   if (chapters.some((c) => c.light > 20 || c.dark > 20 || c.bandages > 20 || c.warpLevels > 12 || c.warps > 4)) return undefined;
   const levels: Progress["levels"] = [];
+  let zeros = 0;
   for (let id = 0; id < 313; id++) {
     const time = data.getFloat32(140 + 12 * id, true);
     const flags = u32(144 + 12 * id);
     if (!(time >= 0 && time <= NEVER) || flags > 0xffff) return undefined;
-    if (time < NEVER) levels.push([id, flags, time]);
+    if (time === 0) zeros++;
+    if (time > 0 && time < NEVER) levels.push([id, flags, time]);
     else if (flags) levels.push([id, flags]);
   }
+  if (zeros > 3) return undefined; // an empty table; three records belong to no level
   return { deaths: u32(12), open: u32(8) & 0x7f, chapters, levels };
 }

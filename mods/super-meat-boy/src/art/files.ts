@@ -17,8 +17,8 @@ export interface FactsState {
   why?: string;
 }
 
-async function readFacts(): Promise<Facts> {
-  const read = rangesOf(window.droiddeck.gameFileUrl(ARCHIVE));
+async function readFacts(signal: AbortSignal): Promise<Facts> {
+  const read = rangesOf(window.droiddeck.gameFileUrl(ARCHIVE), signal);
   const places = await findFiles(read, FILES);
   if (!places.size) throw new Error("no chapter files in gamedata.dat");
   const parts = await read([...places.values()]);
@@ -34,11 +34,12 @@ export function useFacts(on: boolean): FactsState {
   useEffect(() => {
     if (!on || done || !window.droiddeck.info.gameFiles) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const stop = new AbortController();
     let gone = false;
     const attempt = async (left: number) => {
       set({ state: "reading" });
       try {
-        const facts = await readFacts();
+        const facts = await readFacts(stop.signal);
         if (!gone) set({ state: "ready", facts });
       } catch (e) {
         if (gone) return;
@@ -49,6 +50,7 @@ export function useFacts(on: boolean): FactsState {
     void attempt(TRIES);
     return () => {
       gone = true;
+      stop.abort();
       clearTimeout(timer);
     };
   }, [on, done]);

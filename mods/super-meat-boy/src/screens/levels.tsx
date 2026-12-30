@@ -23,6 +23,12 @@ export function LevelsScreen({ chapter, world, here, progress, facts, hints, onW
   const warps = warpWorlds(chapter, records, facts, here);
   const pads = padsOf(chapter, world, records, facts, hints);
   const [tapped, tap] = useState<Place>();
+  // a new pick in the game takes the panel back to it
+  const [last, setLast] = useState(here);
+  if (here !== last && !samePlace(here, last)) {
+    setLast(here);
+    tap(undefined);
+  }
   const picked = pads.find((p) => samePlace(p, tapped)) ?? pads.find((p) => samePlace(p, here));
   const worlds: [number, string][] = [[LIGHT, "Light"], [DARK, "Dark"], ...(warps.length ? ([[warps[0]!, "Warp"]] as [number, string][]) : [])];
   const few = pads.length < 10;
@@ -60,23 +66,24 @@ export function LevelsScreen({ chapter, world, here, progress, facts, hints, onW
             ))}
           </div>
         </div>
-        {!picked && here?.level === BOSS ? <Boss chapter={chapter} progress={progress} /> : <Side pad={picked} pads={pads} />}
+        {!picked && here?.level === BOSS ? <Boss chapter={chapter} world={world} progress={progress} /> : <Side pad={picked} pads={pads} />}
       </div>
     </>
   );
 }
 
-const shell = "shade flex w-[176px] shrink-0 flex-col justify-center px-3 portrait:h-[150px] portrait:w-full";
+const shell = "shade flex w-[176px] shrink-0 flex-col justify-center px-3 portrait:min-h-[150px] portrait:py-2 portrait:w-full";
 
 /** The boss is picked in the game: it has no time, only a door. */
-function Boss({ chapter, progress }: { chapter: number; progress: Progress }) {
+function Boss({ chapter, world, progress }: { chapter: number; world: number; progress: Progress }) {
   const row = rowsOf(progress, undefined)[chapter - 1];
+  const beaten = world === DARK ? row?.darkBoss : row?.boss === "beaten";
   const left = (chapterOf(chapter)?.bossNeeds ?? 0) - (row?.light ?? 0);
   return (
     <aside className={shell}>
       <p className="text-[30px] leading-none">{numberOf({ chapter, world: LIGHT, level: BOSS })}</p>
       <p className="mt-2 text-[21px] leading-tight text-muted">
-        {row?.boss === "beaten" ? "Beaten" : left > 0 ? `Opens after ${left} more ${left === 1 ? "level" : "levels"}` : "Open"}
+        {beaten ? "Beaten" : world === DARK ? "Not beaten yet" : left > 0 ? `Opens after ${left} more ${left === 1 ? "level" : "levels"}` : "Open"}
       </p>
     </aside>
   );

@@ -19,24 +19,36 @@ async function pass(response: Response, ranges: readonly Range[]): Promise<Uint8
   return parts;
 }
 
+/** Asked for first. It starts past the beginning, so an answer that is the whole file cannot pass for it. */
+const PROBE = { at: 4, length: 4 };
+
 /**
- * Parts of a large game file. A web view that knows ranges answers 206 with just the part; one that does not sends the
- * whole file, which then goes by once while only the wanted parts are kept.
+ * Parts of a large game file. Some web views cut the part out, with 206 or with 200, others send the whole file. The first
+ * request finds out by the length of the answer. Without cutting, the file goes by once for each call while only the
+ * wanted parts are kept.
  */
-export function rangesOf(url: string, get: (url: string, init?: RequestInit) => Promise<Response> = (u, i) => fetch(u, i)): Read {
-  let cuts = true;
+export function rangesOf(url: string, signal?: AbortSignal, get: (url: string, init?: RequestInit) => Promise<Response> = (u, i) => fetch(u, i)): Read {
+  const ask = async ({ at, length }: Range) => {
+    const response = await get(url, { signal, headers: { Range: `bytes=${at}-${at + length - 1}` } });
+    if (!response.ok || !response.body) throw new Error(`the file could not be opened (${response.status})`);
+    return response;
+  };
+  const probe = async () => {
+    const reader = (await ask(PROBE)).body!.getReader();
+    let got = 0;
+    for (let r = await reader.read(); !r.done && got <= PROBE.length; r = await reader.read()) got += r.value.length;
+    await reader.cancel().catch(() => undefined);
+    return got === PROBE.length;
+  };
+  let cuts: boolean | undefined;
   return async (ranges) => {
     if (!ranges.length) return [];
-    if (!cuts) return pass(await get(url), ranges);
+    cuts ??= await probe();
+    if (!cuts) return pass(await get(url, { signal }), ranges);
     const parts: Uint8Array[] = [];
-    for (const { at, length } of ranges) {
-      const response = await get(url, { headers: { Range: `bytes=${at}-${at + length - 1}` } });
-      if (response.status !== 206) {
-        cuts = false;
-        return pass(response, ranges);
-      }
-      const part = new Uint8Array(await response.arrayBuffer());
-      if (part.length !== length) throw new Error("a part came back with the wrong length");
+    for (const range of ranges) {
+      const part = new Uint8Array(await (await ask(range)).arrayBuffer());
+      if (part.length !== range.length) throw new Error("a part came back with the wrong length");
       parts.push(part);
     }
     return parts;

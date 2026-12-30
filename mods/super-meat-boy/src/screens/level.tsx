@@ -1,15 +1,13 @@
-import type { TopicData } from "@mods/kit";
 import { clock } from "@mods/ui";
-import { numberOf } from "../logic/levels.ts";
+import { numberOf, recordOf } from "../logic/levels.ts";
 import { padOf, recordsOf, type Facts, type Progress } from "../logic/save.ts";
 import { missing, seconds } from "../logic/time.ts";
-import { verdict, type Result } from "../logic/view.ts";
+import { verdict, type Here, type Result } from "../logic/view.ts";
 import { Fact } from "../parts/facts.tsx";
 import { APlus, Bandage } from "../parts/icons.tsx";
-import type { protocol } from "../protocol.ts";
 
 interface Props {
-  place: TopicData<typeof protocol, "place">;
+  place: Here;
   result: Result | undefined;
   progress: Progress | undefined;
   facts: Facts | undefined;
@@ -18,6 +16,7 @@ interface Props {
 /** The level being played: the time to beat, and at Bandage Girl what it came to. */
 export function LevelScreen({ place, result, progress, facts }: Props) {
   const pad = padOf(place, progress ? recordsOf(progress) : new Map(), facts);
+  const timed = recordOf(place) !== undefined; // not so for bosses and glitch levels
   const told = result && verdict(result, pad.par);
   const lacks = result && pad.par !== undefined ? missing(result.time, pad.par) : undefined;
   return (
@@ -49,7 +48,11 @@ export function LevelScreen({ place, result, progress, facts }: Props) {
         </section>
       ) : (
         <section className="flex min-h-0 flex-1 items-center justify-around gap-4">
-          <Big word="Your best" value={pad.best === undefined ? "none yet" : seconds(pad.best)} small={pad.best === undefined} aPlus={pad.aPlus} />
+          {timed && progress && (
+            <Big word="Your best" value={pad.best === undefined ? "none yet" : seconds(pad.best)} small={pad.best === undefined} aPlus={pad.aPlus} />
+          )}
+          {!timed && <p className="text-[24px] text-muted">The game keeps no best time here</p>}
+          {timed && !progress && pad.par === undefined && <p className="text-[24px] text-muted">Your save could not be read</p>}
           {pad.par !== undefined && <Big word="A+ is under" value={seconds(pad.par)} tone="text-gold" />}
         </section>
       )}

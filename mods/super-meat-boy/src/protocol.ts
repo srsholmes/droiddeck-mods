@@ -20,8 +20,8 @@ export const protocol = defineProtocol({
     hello: v.object({
       /** Version of the helper. */
       exporter: v.string(),
-      /** The game version whose places it knows. */
-      build: v.string(),
+      /** Version of the running game. Missing until it is known to be one the helper can read. */
+      game: v.optional(v.string()),
     }),
     /** What worked so far, for Setup. */
     steps: v.object({
@@ -42,13 +42,17 @@ export const protocol = defineProtocol({
      * Girl is reached, up to the next attempt. unsupported: another build. stopped: gave up; steps.note says why.
      */
     status: v.object({ stage: v.picklist(["starting", "menu", "chapters", "levels", "playing", "paused", "finished", "unsupported", "stopped"]) }),
-    /** Where the player is, or on the level select the pad picked there. Missing on the menus. */
-    place: v.object({
-      ...place,
-      /** Deaths and seconds since the player came into this level. Missing on the level select. */
-      deaths: v.optional(v.number()),
-      seconds: v.optional(v.number()),
-    }),
+    /** Where the player is, or on the level select the pad picked there. {"active": false} on the menus. */
+    place: v.variant("active", [
+      v.object({ active: v.literal(false) }),
+      v.object({
+        active: v.literal(true),
+        ...place,
+        /** Deaths and seconds since the player came into this level. Missing on the level select; deaths also when the number makes no sense. */
+        deaths: v.optional(v.number()),
+        seconds: v.optional(v.number()),
+      }),
+    ]),
     /** The attempt that just reached the end. Forgotten with {"active": false} when the next one starts. */
     result: v.variant("active", [
       v.object({ active: v.literal(false) }),
@@ -56,8 +60,10 @@ export const protocol = defineProtocol({
         active: v.literal(true),
         ...place,
         time: v.number(),
-        /** The best time before this attempt. Missing when the level was not beaten before. */
+        /** The best time before this attempt. Missing when there was none, or when it is not known, as for a boss. */
         before: v.optional(v.number()),
+        /** The save says that the level was not beaten before. */
+        first: v.optional(v.boolean()),
         /** Its bandage was got for the first time. */
         bandage: v.optional(v.boolean()),
       }),

@@ -24,11 +24,11 @@ export function recordOf({ chapter, world, level }: Place): number | undefined {
   return first + 40 + (world - 2) * 3 + level;
 }
 
-/** "3-12", "3-12X" in the dark world, "3 Boss". */
+/** "3-12", "3-12X" in the dark world, "3 Boss", "3 Zone 2-1" for the first level of its second warp zone. */
 export function numberOf({ chapter, world, level }: Place): string {
   if (level === BOSS) return `${chapter} Boss`;
   if (world === 6) return `${chapter} Glitch`;
-  return world >= 2 ? `${chapter} Warp ${level + 1}` : `${chapter}-${level + 1}${world === DARK ? "X" : ""}`;
+  return world >= 2 ? `${chapter} Zone ${world - 1}-${level + 1}` : `${chapter}-${level + 1}${world === DARK ? "X" : ""}`;
 }
 
 export const samePlace = (a: Place | undefined, b: Place | undefined): boolean =>

@@ -20,7 +20,7 @@ const LINK: Record<LinkState, string> = { waiting: "waiting", connected: "connec
 export function SetupScreen({ link, hello, steps, status, facts, hints, onHints }: Props) {
   const stages = [
     ["The game was found", steps?.attached],
-    [`It is version ${hello?.build ?? "1.2.5"}`, steps?.build],
+    ["Its version is supported", steps?.build],
     ["Your save was read", steps?.progress],
     ["Level names and A+ times", facts.state === "ready" ? "ok" : facts.state === "failed" ? "failed" : "waiting"],
   ] as const;
@@ -28,6 +28,7 @@ export function SetupScreen({ link, hello, steps, status, facts, hints, onHints 
     ["Link", LINK[link]],
     ["Game", status && STAGES[status.stage]],
     ["Names, A+ times", `${FACTS[facts.state]}${facts.why ? `: ${facts.why}` : ""}`],
+    ["Game version", hello?.game],
     ["Helper", hello?.exporter ?? "has not answered"],
     ["Slowest reading", steps?.slowest === undefined ? undefined : `${steps.slowest} ms`],
     ["Trouble", steps?.note],

@@ -29,5 +29,6 @@ test("anything that is not a whole, sane save is refused", () => {
   expect(bad((b) => b.writeUInt32LE(500, 16))).toBeUndefined();
   expect(bad((b) => b.writeUInt8(21, 32))).toBeUndefined();
   expect(bad((b) => b.writeFloatLE(Number.NaN, 140))).toBeUndefined();
+  expect(bad((b) => b.fill(0, 140))).toBeUndefined();
   expect(bad((b) => b.writeFloatLE(-1, 140))).toBeUndefined();
 });

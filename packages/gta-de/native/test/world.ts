@@ -363,6 +363,7 @@ export async function startGame(
   if (t.pak && Object.keys(files).length) put(t.pak, pak(files));
   const memory = join(work, "memory");
   mkdirSync(join(work, "own"));
+  for (const name of ["art.bin", "map.bin"]) writeFileSync(join(work, "own", name), ""); // as the package brings them
   const helper = await startHelper({
     program: build(t),
     args: (port) => [memory, join(work, "game"), join(work, "own"), String(port)],

@@ -316,6 +316,19 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/vvvvvv": {
+      "name": "@mods/vvvvvv",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "packages/art": {
       "name": "@mods/art",
       "version": "0.1.0",
@@ -496,6 +509,8 @@
     "@mods/ui": ["@mods/ui@workspace:packages/ui"],
 
     "@mods/vampire-survivors": ["@mods/vampire-survivors@workspace:mods/vampire-survivors"],
+
+    "@mods/vvvvvv": ["@mods/vvvvvv@workspace:mods/vvvvvv"],
 
     "@nodelib/fs.scandir": ["@nodelib/fs.scandir@2.1.5", "", { "dependencies": { "@nodelib/fs.stat": "2.0.5", "run-parallel": "^1.1.9" } }, "sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g=="],
 

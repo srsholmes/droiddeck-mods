@@ -1,0 +1,6 @@
+{"t": "hello", "v": 1, "session": "a", "seq": 1, "exporter": "0.1.0", "game": "2.4.4"}
+{"t": "steps", "v": 1, "session": "a", "seq": 2, "attached": "ok", "build": "ok", "data": "ok", "calls": 24, "kb": 61, "slowest": 0.4}
+{"t": "status", "v": 1, "session": "a", "seq": 3, "stage": "complete"}
+{"t": "run", "v": 1, "session": "a", "seq": 4, "deaths": 2107, "flips": 40312, "crew": [true, true, true, true, true, true], "trinkets": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], "hardest": {"deaths": 402, "name": "Twice Is Not Enough"}}
+{"t": "clock", "v": 1, "session": "a", "seq": 5, "seconds": 41000}
+{"t": "place", "v": 1, "session": "a", "seq": 6, "active": false}

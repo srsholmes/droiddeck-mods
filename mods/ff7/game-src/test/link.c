@@ -1,8 +1,10 @@
 // Runs main.c, the DLL's start and its link to DroidDeck, without Windows and without the game. The reader is a stand-in
 // that says something new for its first three samples. Copyright (C) 2026 Simon Holmes. GPL-3.0-or-later.
 // link <name of the exe> <entry point, hexadecimal> <how many build checks match>
+// FFNX in the environment: "yes" loads a made-up driver, "behind" too, with another window in front of the game.
 // The log goes to stdout. Time runs 25 times as fast.
 #include "../main.c"
+#include "ffnx.h"
 #include <signal.h>
 #include <sys/mman.h>
 
@@ -13,7 +15,7 @@ static DWORD clock_ms = 1000;
 
 // ---- the reader ----
 static ReaderHost host;
-const char *const TOPIC_NAMES[T_COUNT] = {"hello", "mode", "kernel", "party", "vars", "field", "battle", "sceneA", "sceneB"};
+const char *const TOPIC_NAMES[T_COUNT] = {"hello", "mode", "kernel", "party", "vars", "field", "battle", "sceneA", "sceneB", "boosters"};
 int reader_init(const ReaderHost *h) { host = *h; return 1; }
 int reader_build_checks(void) { return matching; }
 void reader_sample(uint32_t now) {
@@ -40,7 +42,20 @@ DWORD GetEnvironmentVariableA(const char *name, char *out, DWORD size) {
     return strlen(v);
 }
 DWORD GetModuleFileNameA(HINSTANCE m, char *out, DWORD size) { (void)m; return (DWORD)snprintf(out, size, "C:\\FF7\\ff7\\workingdir\\%s", exe_name); }
-HANDLE GetModuleHandleA(const char *name) { return name ? NULL : image; }
+static uint8_t *driver;
+HANDLE GetModuleHandleA(const char *name) { return !name ? image : strcmp(name, "AF3DN.P") ? NULL : driver; }
+HWND GetForegroundWindow(void) { return image; }
+DWORD GetCurrentProcessId(void) { return 7; }
+DWORD GetWindowThreadProcessId(HWND w, DWORD *process) { (void)w; *process = driver && strcmp(getenv("FFNX"), "behind") ? 7 : 8; return 1; }
+unsigned MapVirtualKeyA(unsigned key, unsigned how) { (void)how; return key + 100; }
+unsigned SendInput(unsigned count, INPUT *in, int size) {
+    (void)size;
+    printf("keys:");
+    for (unsigned i = 0; i < count; i++) printf(" %s%c", in[i].ki.dwFlags ? "-" : "+", in[i].ki.wVk == VK_CONTROL ? '^' : in[i].ki.wVk);
+    printf("\n");
+    fflush(stdout);
+    return count;
+}
 // On this disk "data" is written "Data", and there is no menu file.
 HANDLE FindFirstFileA(const char *path, WIN32_FIND_DATAA *found) {
     static const char *const disk[] = {"Data", "lang-en", "kernel", "kernel2.bin"};
@@ -74,6 +89,12 @@ int main(int argc, char **argv) {
     IMAGE_NT_HEADERS32 *nt = (IMAGE_NT_HEADERS32 *)(image + 0x80);
     nt->OptionalHeader.AddressOfEntryPoint = (uint32_t)strtoul(argv[2], NULL, 16) - EXE_BASE;
     nt->OptionalHeader.SizeOfImage = EXE_END - EXE_BASE;
+    if (getenv("FFNX")) {
+        driver = mmap((void *)(uintptr_t)0x210000000000u, FFNX_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+        if (driver == MAP_FAILED) return 3;
+        make_ffnx(driver, (uint32_t)(uintptr_t)driver, 17);
+        start_ffnx(driver);
+    }
     DllMain(NULL, DLL_PROCESS_ATTACH, NULL);
     return 0;
 }

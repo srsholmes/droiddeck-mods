@@ -14,11 +14,20 @@ test.skipIf(missing && !process.env.CI)("the C# links, Part and ModLog", { timeo
   // The game side reads exactly what the page kit writes, so the test takes the line from there.
   let line = "";
   const bridge = { onStatus() {}, onMessage() {}, send: (text: string) => ((line = text), true) } as unknown as DroidDeckBridge;
-  const store = createStore(defineProtocol({ version: 3, topics: {}, commands: { hide: v.object({ parts: v.array(v.string()) }) } }), bridge);
+  const store = createStore(
+    defineProtocol({
+      version: 3,
+      topics: {},
+      commands: { hide: v.object({ parts: v.array(v.string()) }), boost: v.object({ name: v.string(), on: v.boolean() }) },
+    }),
+    bridge,
+  );
   store.send("hide", { parts: ["geo", "health"] });
+  const hide = line;
+  store.send("boost", { name: "speed", on: true });
   store.dispose();
-  const run = spawnSync(dotnet, ["run", "--project", join(import.meta.dirname, "Tests.csproj"), "--", line], { env, encoding: "utf8" });
-  expect(`${run.stdout}${run.stderr}${run.error ?? ""}`).toMatch(/ok CompanionLink\nok CompanionLink35\nok hide\nok Part\nok ModLog\n$/);
+  const run = spawnSync(dotnet, ["run", "--project", join(import.meta.dirname, "Tests.csproj"), "--", hide, line], { env, encoding: "utf8" });
+  expect(`${run.stdout}${run.stderr}${run.error ?? ""}`).toMatch(/ok CompanionLink\nok CompanionLink35\nok commands\nok hide\nok Part\nok ModLog\n$/);
 });
 
 test("csc.sh takes the newest SDK, not the last by name", ({ onTestFinished }) => {

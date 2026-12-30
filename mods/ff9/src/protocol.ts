@@ -8,6 +8,11 @@ const icon = v.pipe(v.string(), v.regex(/^\d{2,}_\d{2,}$/));
 /** "waiting": not read yet. "off": this game version lacks something it needs, or it failed three times in a row. */
 const topicState = v.picklist(["waiting", "ok", "off"]);
 
+/** What can be switched at any time, and again back. "calm": no random fights; "rapid": one after a few steps. */
+const switches = ["speed", "assist", "damage", "calm", "rapid", "friendly", "ragtime", "dialog"] as const;
+/** What changes the party for good. The game asks before it does one. */
+const forGood = ["abilities", "level", "gil"] as const;
+
 const ability = v.object({
   name: v.string(),
   /** Ability points earned so far, and needed. */
@@ -203,6 +208,22 @@ export const protocol = defineProtocol({
     ]),
     /** The person whose command menu is open, by character number. Missing while the game asks nobody. */
     turn: v.object({ who: v.optional(v.number()) }),
+    /** The boosters of the game and of Memoria: what is on, whoever switched it, and what the game would accept now. */
+    boosters: v.object({
+      /** "off": this Memoria lacks something they need, or reading them failed three times in a row. */
+      state: topicState,
+      /** How many times faster "speed" is; set in Memoria.ini. */
+      speed: v.optional(count),
+      on: v.array(v.picklist([...switches, ...forGood])),
+      can: v.array(v.picklist([...switches, ...forGood])),
+    }),
+  },
+  /** The game side knows exactly these, see Boosters.Commands in game-src/mod/Boosters.cs. The order of the fields counts. */
+  commands: {
+    /** "abilities" can only be switched off this way. */
+    boost: v.object({ name: v.picklist([...switches, "abilities"]), on: v.boolean() }),
+    /** Opens the game's own question on the top screen; nothing changes before the player says yes there. */
+    ask: v.object({ name: v.picklist(forGood) }),
   },
 });
 
@@ -214,4 +235,6 @@ export type Gear = Member["gear"][number];
 export type Battle = Extract<v.InferOutput<Topics["battle"]>, { active: true }>;
 export type Enemy = Battle["enemies"][number];
 export type Fighter = Battle["party"][number];
+export type Boosters = v.InferOutput<Topics["boosters"]>;
+export type Switch = v.InferOutput<(typeof protocol)["commands"]["boost"]>["name"];
 export type Element = v.InferOutput<typeof element>;

@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace CompanionKit
@@ -32,6 +33,8 @@ namespace CompanionKit
         long seq;
         volatile bool connected, closed;
         TcpClient current;
+        volatile string[] allowed;
+        volatile Ear ear;
 
         /// <param name="token">DROIDDECK_COMPANION_TOKEN, or null when the package does not use one.</param>
         /// <param name="order">Topic names in the order to replay them, "hello" first.</param>
@@ -69,10 +72,34 @@ namespace CompanionKit
             }
         }
 
+        /// <summary>
+        /// Call once to hear the page's commands. Until then nothing the page sends is read.
+        /// </summary>
+        /// <param name="commands">
+        /// Every command that counts, whole: its name, a space and its args exactly as the page writes them, <c>boost {"name":"speed","on":true}</c>.
+        /// Everything else the page sends is ignored.
+        /// </param>
+        public void AllowCommands(params string[] commands)
+        {
+            allowed = commands;
+            lock (gate) Monitor.Pulse(gate);
+        }
+
+        /// <summary>
+        /// The oldest command not taken yet, as given to AllowCommands, or null. For the game thread, cheap enough for every frame.
+        /// At most 16 wait; they are forgotten when the link is gone.
+        /// </summary>
+        public string NextCommand()
+        {
+            Ear now = ear;
+            return now == null ? null : now.Next();
+        }
+
         /// <summary>For the game's quit event: drops the socket so the thread cannot hold the game open.</summary>
         public void Close()
         {
             closed = true;
+            ear = null;
             TcpClient client = current;
             if (client != null) try { client.Close(); } catch (Exception) { }
             lock (gate) Monitor.Pulse(gate);
@@ -114,7 +141,7 @@ namespace CompanionKit
                         connected = wasUp = true;
                         upSince = Environment.TickCount;
                         if (!refused) Say("connected to DroidDeck on port " + port);
-                        Pump(stream);
+                        Pump(client.Client, stream);
                     }
                 }
                 catch (Exception e)
@@ -137,15 +164,17 @@ namespace CompanionKit
                 }
                 connected = false;
                 current = null;
+                ear = null;
                 if (!closed) Thread.Sleep(RetryMs[Math.Min(failures++, RetryMs.Length - 1)]);
             }
         }
 
-        void Pump(NetworkStream stream)
+        void Pump(Socket socket, NetworkStream stream)
         {
             List<string> batch = new List<string>();
             while (!closed)
             {
+                if (ear == null && allowed != null) Listen(socket);
                 batch.Clear();
                 lock (gate)
                 {
@@ -158,6 +187,16 @@ namespace CompanionKit
             }
         }
 
+        void Listen(Socket socket)
+        {
+            Ear mine = new Ear(allowed, version);
+            ear = mine;
+            Thread thread = new Thread(delegate() { mine.Listen(socket, delegate { return ear == mine && !closed; }); });
+            thread.IsBackground = true;
+            thread.Name = "CompanionLink35 ear";
+            thread.Start();
+        }
+
         static void Send(NetworkStream stream, string line)
         {
             byte[] bytes = Encoding.UTF8.GetBytes(line + "\n");
@@ -167,6 +206,67 @@ namespace CompanionKit
         void Say(string text)
         {
             if (log != null) try { log(text); } catch (Exception) { }
+        }
+
+        delegate bool Wanted();
+
+        /// <summary>Listens to the page on one connection, on a thread of its own.</summary>
+        sealed class Ear
+        {
+            const int MaxLine = 1024, MaxWaiting = 16;
+            // Exactly what the page kit's send() writes. No JSON reader: nothing but the allowed commands is to be understood.
+            static readonly Regex Command = new Regex("^\\{\"c\":\"([A-Za-z]+)\",\"v\":([0-9]{1,9}),\"id\":[0-9]+,\"args\":(\\{.*\\})\\}\\r?$", RegexOptions.CultureInvariant);
+
+            readonly string[] allowed;
+            readonly int version;
+            readonly Queue<string> waiting = new Queue<string>();
+
+            public Ear(string[] allowed, int version)
+            {
+                this.allowed = allowed;
+                this.version = version;
+            }
+
+            public string Next()
+            {
+                lock (waiting) return waiting.Count == 0 ? null : waiting.Dequeue();
+            }
+
+            public void Listen(Socket socket, Wanted wanted)
+            {
+                try
+                {
+                    byte[] bytes = new byte[1024], line = new byte[MaxLine];
+                    int length = 0; // above MaxLine: too long, skipped up to its end
+                    while (wanted())
+                    {
+                        if (!socket.Poll(500000, SelectMode.SelectRead)) continue; // never waits inside Receive, which not every Mono ends on Close
+                        int count = socket.Receive(bytes);
+                        if (count == 0) break;
+                        for (int i = 0; i < count; i++)
+                        {
+                            if (bytes[i] != '\n')
+                            {
+                                if (length < MaxLine) line[length] = bytes[i];
+                                if (length <= MaxLine) length++;
+                                continue;
+                            }
+                            if (length <= MaxLine) Hear(Encoding.UTF8.GetString(line, 0, length));
+                            length = 0;
+                        }
+                    }
+                }
+                catch (Exception) { } // the link is gone; the thread that sends notices and connects again
+            }
+
+            void Hear(string line)
+            {
+                Match command = Command.Match(line);
+                if (!command.Success || int.Parse(command.Groups[2].Value, CultureInfo.InvariantCulture) != version) return;
+                int known = Array.IndexOf(allowed, command.Groups[1].Value + " " + command.Groups[3].Value);
+                if (known < 0) return;
+                lock (waiting) if (waiting.Count < MaxWaiting) waiting.Enqueue(allowed[known]);
+            }
         }
     }
 

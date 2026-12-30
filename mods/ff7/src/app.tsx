@@ -9,6 +9,7 @@ import { progress } from "./logic/progress.ts";
 import { readTables } from "./logic/tables.ts";
 import { Rail, type TabKey } from "./parts/rail.tsx";
 import { Silence } from "./parts/silence.tsx";
+import { BoostScreen } from "./screens/boost.tsx";
 import { FightScreen } from "./screens/fight.tsx";
 import { MapScreen } from "./screens/map.tsx";
 import { SetupScreen } from "./screens/setup.tsx";
@@ -30,6 +31,7 @@ export function App() {
   const bits = useTopic("vars")?.bits;
   const field = useTopic("field");
   const battle = useTopic("battle");
+  const boosters = useTopic("boosters");
   const scene = useScene();
 
   const nameFile = useNames(hello?.files?.names);
@@ -75,12 +77,16 @@ export function App() {
   const members = party?.members ?? [];
   const playing = mode?.inGame && party;
   const lead = members[0];
+  // Not "voice": FFNx has that on from the start.
+  const boosted = (boosters?.speed ?? 1) !== 1 || !!boosters?.on.some((name) => name !== "voice");
   return (
     <div className="relative h-full" style={{ "--window": windowColours(party) } as CSSProperties}>
       {tab === "about" ? (
         <SetupScreen steps={steps} painting={painting} />
       ) : !playing ? (
         <TitleScreen title="Ready" text="Load a save or start a new game" painting={painting} kept={kept} />
+      ) : tab === "boost" ? (
+        <BoostScreen boosters={boosters} painting={painting} />
       ) : tab === "fight" ? (
         <FightScreen battle={battle} party={members} tables={tables} names={names} faces={faces} painting={painting} />
       ) : mode.world ? (
@@ -98,7 +104,7 @@ export function App() {
           places={places}
         />
       )}
-      {(playing || tab === "about") && <Rail active={tab} onChange={setTab} />}
+      {(playing || tab === "about") && <Rail active={tab} boosted={boosted} onChange={setTab} />}
       {link === "stale" && <Silence />}
     </div>
   );

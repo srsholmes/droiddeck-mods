@@ -46,6 +46,16 @@
       0 0 0 1.5px #0009,
       0 8px 22px #000a;
   }
+  /* A choice in a window: darker glass, lit when it is on. */
+  .choice {
+    @apply rounded-md border-2;
+    border-color: #8790a8;
+    background: linear-gradient(160deg, #0006, #0009);
+  }
+  .choice[aria-pressed="true"] {
+    border-color: rgb(var(--accent));
+    background: linear-gradient(160deg, #ffffff38, #ffffff14);
+  }
   .gauge {
     @apply h-2 overflow-hidden rounded-full bg-black/60;
     border: 1.5px solid #dfe4ee;

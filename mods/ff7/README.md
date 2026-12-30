@@ -4,7 +4,7 @@
 
 A second screen for FINAL FANTASY VII on the AYN Thor, in DroidDeck.
 
-**Status: 0.1.7. It ran on the Thor on 29 December 2026:** it starts through 7th Heaven, the painted map and the world map follow you, and in a fight HP, MP and Limit match the game. The **Hints** switch works both ways. The game keeps about 56 frames a second over a change of rooms, 60 otherwise. The word Limit shows for whoever has a full bar and goes away once it is used. Longer play and boss fights are not tested yet.
+**Status: 0.1.8. The Boost page ran on the Thor on 30 December 2026** with FFNx 1.25.2: x4 speed, No fights on the world map, Auto attack and Title screen work, the last by way of the Game Over screen. Not tried: Skip film, Music, and voices, which need a voice mod. **0.1.7 ran there on 29 December:** it starts through 7th Heaven, the painted map and the world map follow you, and in a fight HP, MP and Limit match the game. The **Hints** switch works both ways. The game keeps about 56 frames a second over a change of rooms, 60 otherwise. The word Limit shows for whoever has a full bar and goes away once it is used. Longer play and boss fights are not tested yet.
 
 ## Screenshots
 
@@ -12,12 +12,15 @@ A second screen for FINAL FANTASY VII on the AYN Thor, in DroidDeck.
 
 <img src="docs/screenshots/fight.jpg" alt="A fight with Hints on: the enemy, a tip, what to steal, and the party" width="400">
 
-Both pictures show what the page tells with **Hints** on.
+<img src="docs/screenshots/boost.jpg" alt="The Boost page: speed, No fights, Auto attack and more" width="400">
+
+The first two pictures show what the page tells with **Hints** on.
 
 ## What it shows
 
 - **Map:** the painted scene you stand in, with you, your gil, and the exits to places you have been, by name.
 - **Fight:** who you are fighting, and your party's HP, MP, turn gauges and Limits.
+- **Boost:** the boosters of FFNx as buttons, see below.
 - **Setup:** the Hints switch, and how far the start got, step by step.
 
 **Hints** are off until you turn them on, on the Setup page or by tapping "Hints are off". The choice is remembered. They add:
@@ -25,7 +28,19 @@ Both pictures show what the page tells with **Hints** on.
 - **Map:** things still to take, save points and every exit, and a warning when something nearby in the story closes for good.
 - **Fight:** the enemy's HP and weak point, the best spell your party has for it, what it resists, how hard a hit from behind is, and what it holds to steal, drop or morph into.
 
-It only reads. It never writes to the game or its saves.
+## Boost
+
+7th Heaven's graphics driver FFNx has boosters behind Ctrl keys and gamepad shortcuts. **Boost** has them as buttons. Nothing happens without a tap, the tab says **Boost on** while one is on, and after each start of the game they are off again.
+
+- **Speed** from x1.5 to x8, as far as your device can draw the game that fast.
+- **No fights:** none at random. Fights of the story come as always.
+- **Auto attack:** everybody attacks by themselves.
+- **Voices go on:** with a voice mod, spoken lines go on without a button. FFNx has this on from the start.
+- **Skip film**, **Music off, on** (while a fight is paused) and **Title screen**, a soft reset that loses what you did not save and so wants a second tap. These press FFNx's own key and need the game's window in front.
+
+It was checked against FFNx 1.25.2. With a version it does not know, the page says "No boosters" and changes nothing.
+
+The companion never writes to your saves or to the game's files. Steam achievements count as always, also with a booster on.
 
 ## Needs
 

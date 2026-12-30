@@ -8,6 +8,7 @@ import { Rail, type Tab } from "./parts/rail.tsx";
 import type { Battle } from "./protocol.ts";
 import { AbilitiesScreen } from "./screens/abilities.tsx";
 import { BattleScreen } from "./screens/battle.tsx";
+import { BoostersScreen } from "./screens/boosters.tsx";
 import { NowScreen } from "./screens/now.tsx";
 import { SetupScreen } from "./screens/setup.tsx";
 import { TitleScreen } from "./screens/title.tsx";
@@ -33,6 +34,7 @@ function Screens() {
   const turn = useTurn();
   const party = useTopic("party");
   const status = useTopic("status");
+  const boosted = useBoosted();
   const fighting = battle !== undefined;
   // A tapped tab holds until the next fight.
   useEffect(() => {
@@ -43,9 +45,11 @@ function Screens() {
 
   return (
     <div className="relative flex h-full">
-      <div className={`relative min-w-0 flex-1 ${link === "stale" ? "brightness-50 grayscale" : ""}`}>
+      <div className={`relative min-w-0 flex-1 ${link === "stale" ? `brightness-50 grayscale ${tab === "boost" ? "pointer-events-none" : ""}` : ""}`}>
         {tab === "setup" ? (
           <SetupScreen />
+        ) : tab === "boost" ? (
+          <BoostersScreen />
         ) : tab === "now" && fighting ? (
           <BattleScreen battle={battle} turn={turn} />
         ) : !party || status?.party === "off" || status?.screen === "title" ? (
@@ -56,11 +60,14 @@ function Screens() {
           <NowScreen members={party.members} />
         )}
       </div>
-      <Rail tab={tab} onChange={setTab} />
+      <Rail tab={tab} onChange={setTab} boosted={boosted} />
       <SilenceNote link={link} className="absolute inset-x-0 bottom-0 z-20 bg-danger p-2 text-center text-[21px]" />
     </div>
   );
 }
+
+/** Something is switched on that makes the game easier or faster. */
+const useBoosted = () => (useTopic("boosters")?.on.length ?? 0) > 0;
 
 /** The running fight, with the last enemies while the game hides them; undefined outside fights. */
 function useHeldFight(): Battle | undefined {

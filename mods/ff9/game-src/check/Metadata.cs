@@ -40,6 +40,15 @@ sealed class Library : IDisposable
         return (data, methods);
     }
 
+    /// <summary>The number of an enum's name, or null.</summary>
+    public int? EnumValue(string type, string name)
+    {
+        if (!types.TryGetValue(type, out var h)) return null;
+        foreach (var f in M.GetTypeDefinition(h).GetFields().Select(M.GetFieldDefinition))
+            if (M.GetString(f.Name) == name && !f.GetDefaultValue().IsNil) return M.GetBlobReader(M.GetConstant(f.GetDefaultValue()).Value).ReadInt32();
+        return null;
+    }
+
     public string Runtime => M.MetadataVersion;
     public IEnumerable<(string Name, Version Version)> References => M.AssemblyReferences.Select(h => M.GetAssemblyReference(h)).Select(r => (M.GetString(r.Name), r.Version));
     public Version Version => M.GetAssemblyDefinition().Version;

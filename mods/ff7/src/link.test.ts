@@ -14,7 +14,7 @@ const dir = mkdtempSync(join(tmpdir(), "ff7-link-"));
 const TOKEN = "s3cret-token";
 
 beforeAll(() => {
-  execFileSync("cc", ["-std=gnu11", "-w", "-I", join(source, "windows"), "-o", join(dir, "link"), join(source, "link.c")]);
+  execFileSync("cc", ["-std=gnu11", "-w", "-I", join(source, "windows"), "-o", join(dir, "link"), join(source, "link.c"), join(source, "../boosters.c")]);
 }, 60_000);
 afterAll(() => rmSync(dir, { recursive: true }));
 
@@ -36,9 +36,10 @@ async function droidDeck(port = 0) {
   return { connections, close, port: (server.address() as AddressInfo).port };
 }
 
-function game(port: number, { token = TOKEN as string | null, exe = "ff7_en.exe", entry = "40b6e0", checks = 10 } = {}) {
+function game(port: number, { token = TOKEN as string | null, exe = "ff7_en.exe", entry = "40b6e0", checks = 10, ffnx = "" } = {}) {
   const env: NodeJS.ProcessEnv = { ...process.env, DROIDDECK_COMPANION_PORT: String(port) };
   delete env.DROIDDECK_COMPANION_TOKEN;
+  if (ffnx) env.FFNX = ffnx;
   if (token) env.DROIDDECK_COMPANION_TOKEN = token;
   const child: ChildProcess = spawn(join(dir, "link"), [exe, entry, String(checks)], { env });
   running.push(() => child.kill("SIGKILL"));
@@ -58,7 +59,7 @@ test("sends the token, then hello, then each topic when it changes, then only he
   const { lines } = deck.connections[0]!;
   expect(lines[0]).toBe(TOKEN);
   const got = messages(lines);
-  expect(got.map((m) => m.t).filter((t) => t !== "beat")).toEqual(["hello", "mode", "party", "party", "party"]);
+  expect(got.map((m) => m.t).filter((t) => t !== "beat")).toEqual(["hello", "mode", "party", "boosters", "party", "party"]);
   expect(got.filter((m) => m.t === "party").map((m) => m.gil)).toEqual([1, 2, 3]);
   expect(got.at(-1)!.t).toBe("beat");
   expect(new Set(got.map((m) => m.seq)).size).toBe(got.length);
@@ -81,7 +82,7 @@ test("comes back after DroidDeck went away, with the token and the latest of eac
   const { lines } = again.connections[0]!;
   expect(lines[0]).toBe(TOKEN);
   const got = messages(lines);
-  expect(got.slice(0, 4).map((m) => m.t)).toEqual(["hello", "mode", "party", "beat"]);
+  expect(got.slice(0, 5).map((m) => m.t)).toEqual(["hello", "mode", "party", "boosters", "beat"]);
   expect(got[2]).toMatchObject({ gil: 3, session: messages(first.connections[0]!.lines)[0]!.session });
 });
 
@@ -127,4 +128,43 @@ test("in another program from the same folder it does nothing at all", async () 
   await run.ended;
   expect(run.log).toBe("");
   expect(deck.connections).toEqual([]);
+});
+
+const command = (c: string, args: object) => `{"c":"${c}","v":1,"id":1,"args":${JSON.stringify(args)}}\n`;
+const newest = (lines: string[], t: string) =>
+  messages(lines)
+    .filter((m) => m.t === t)
+    .at(-1);
+
+test("does what the page asks for, says what is on, and takes nothing else", async () => {
+  const deck = await droidDeck();
+  const run = game(deck.port, { ffnx: "yes" });
+  const now = () => newest(deck.connections[0]!.lines, "boosters");
+  await until(() =>
+    expect(deck.connections[0] && now()).toMatchObject({
+      state: "ok",
+      speed: 1,
+      on: ["voice"],
+      can: ["speed", "calm", "attack", "voice", "film", "music", "reset"],
+    }),
+  );
+  const { socket } = deck.connections[0]!;
+  const line = command("speed", { times: 1.5 });
+  socket.write(line.slice(0, 9));
+  await new Promise((r) => setTimeout(r, 40));
+  socket.write(line.slice(9) + command("boost", { name: "calm", on: true }));
+  await until(() => expect(now()).toMatchObject({ speed: 1.5, on: ["calm", "voice"] }));
+  socket.write("x".repeat(5000) + "\n" + command("speed", { times: 100 }) + command("hide", { parts: [] }) + command("press", { what: "film" }));
+  await until(() => expect(run.log).toContain("keys: +^ +S -S -^"));
+  expect(now()).toMatchObject({ speed: 1.5, on: ["calm", "voice"] });
+  expect(run.log.match(/done: /g)).toHaveLength(3);
+});
+
+test("sends no key into another window", async () => {
+  const deck = await droidDeck();
+  const run = game(deck.port, { ffnx: "behind" });
+  await until(() => expect(deck.connections[0] && newest(deck.connections[0].lines, "boosters")).toMatchObject({ can: ["speed", "calm", "attack", "voice"] }));
+  deck.connections[0]!.socket.write(command("press", { what: "reset" }));
+  await until(() => expect(run.log).toContain("not possible now"));
+  expect(run.log).not.toContain("keys:");
 });

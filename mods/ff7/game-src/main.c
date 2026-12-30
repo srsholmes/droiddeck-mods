@@ -1,18 +1,21 @@
 // msacm32.dll beside ff7_en.exe. Copyright (C) 2026 Simon Holmes. GPL-3.0-or-later.
 // Every msacm32 function goes straight to the system copy (msacm32.def). Next to that, one quiet thread
-// reads the game's memory (reader.c) and sends it to DroidDeck. It never writes to the game.
+// reads the game's memory (reader.c) and sends it to DroidDeck. It never writes to the game itself. When the player taps
+// a booster on the page, it changes the switches of FFNx, the graphics driver, as its own keys do (boosters.c).
 #define WIN32_LEAN_AND_MEAN
 #include <winsock2.h>
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "boosters.h"
 #include "ff7_102_us.h"
 #include "reader.h"
 
-#define HELPER_VERSION "0.1.7"
+#define HELPER_VERSION "0.1.8"
 #define PORT 27463
 #define SAMPLE_MS 500
+#define LISTEN_MS 100 // how often it looks for a tap
 #define BEAT_MS 2000
 #define RETRY_MS 2000u
 #define RETRY_MOST_MS 16000u
@@ -139,17 +142,83 @@ static void try_connect(const char *token, int port) {
     for (int i = 0; i < T_COUNT; i++) topics[i].fresh = topics[i].len > 0;
 }
 
-static void push(void) {
+// ---- boosters ----
+static Boosters boosters;
+static enum { NOT_LOOKED, LOOKED } boosters_looked;
+
+static void look_for_boosters(void) {
+    const char *why = "FFNx is not loaded";
+    uint8_t *driver = (uint8_t *)GetModuleHandleA("AF3DN.P");
+    char line[128];
+    boosters_looked = LOOKED;
+    if (driver) boosters_find(driver, (uint32_t)(uintptr_t)driver, &boosters, &why);
+    snprintf(line, sizeof line, "boosters: %s%s", boosters.hacks ? "found" : "off, ", why);
+    say(line);
+}
+
+static int in_front(void) {
+    DWORD owner = 0;
+    HWND window = GetForegroundWindow();
+    return window && GetWindowThreadProcessId(window, &owner) && owner == GetCurrentProcessId();
+}
+
+static void say_boosters(void) {
+    char line[256];
+    if (boosters_looked == LOOKED) publish(T_BOOSTERS, line, boosters_state(&boosters, in_front(), line, sizeof line));
+}
+
+/// FFNx does these only for its own keys, with Ctrl.
+static int press(WORD key) {
+    INPUT in[4];
+    memset(in, 0, sizeof in);
+    for (int i = 0; i < 4; i++) {
+        in[i].type = INPUT_KEYBOARD;
+        in[i].ki.wVk = i == 0 || i == 3 ? VK_CONTROL : key;
+        in[i].ki.wScan = (WORD)MapVirtualKeyA(in[i].ki.wVk, MAPVK_VK_TO_VSC);
+        in[i].ki.dwFlags = i > 1 ? KEYEVENTF_KEYUP : 0;
+    }
+    return in_front() && SendInput(4, in, sizeof *in) == 4;
+}
+
+static void obey(const char *text) {
+    char line[200];
+    int ask = boosters_do(&boosters, text);
+    if (ask == ASK_NOTHING) return;
+    int done = ask == ASK_DONE || press(ask == ASK_SKIP_FILM ? 'S' : ask == ASK_MUSIC ? 'M' : 'R');
+    snprintf(line, sizeof line, "%s: %.150s", done ? "done" : "not possible now", text);
+    say(line);
+    say_boosters();
+}
+
+/// Reads what the page sent, a line at a time.
+static void listen_to_page(void) {
+    static char line[256];
+    static size_t have; // above the line's size: too long, skipped up to its end
+    static DWORD since;
     if (!connected) return;
-    // DroidDeck never sends us anything; a readable socket means it has gone.
+    if (since != up_since) { since = up_since; have = 0; }
     fd_set r;
     struct timeval none = {0, 0};
     FD_ZERO(&r);
     FD_SET(sock, &r);
     if (select(0, &r, NULL, NULL, &none) > 0) {
-        char junk[256];
-        if (recv(sock, junk, sizeof junk, 0) <= 0) { hang_up("DroidDeck closed it"); return; }
+        char got[256];
+        int n = recv(sock, got, sizeof got, 0);
+        if (n <= 0) { hang_up("DroidDeck closed it"); return; }
+        for (int i = 0; i < n; i++) {
+            if (got[i] != '\n') {
+                if (have < sizeof line) line[have] = got[i];
+                if (have <= sizeof line) have++;
+                continue;
+            }
+            if (have < sizeof line) { line[have] = 0; obey(line); }
+            have = 0;
+        }
     }
+}
+
+static void push(void) {
+    if (!connected) return;
     for (int i = 0; i < T_COUNT; i++) {
         if (!topics[i].fresh) continue;
         if (!send_all(topics[i].text, topics[i].len)) return;
@@ -262,6 +331,9 @@ static DWORD WINAPI run(LPVOID unused) {
         if (supported) {
             QueryPerformanceCounter(&a);
             reader_sample(now);
+            // The game is up once it has a mode; FFNx is loaded long before.
+            if (boosters_looked == NOT_LOOKED && topics[T_MODE].len) look_for_boosters();
+            say_boosters();
             QueryPerformanceCounter(&b);
             double ms = (double)(b.QuadPart - a.QuadPart) * 1000 / (double)hz.QuadPart;
             sum += ms;
@@ -279,8 +351,11 @@ static DWORD WINAPI run(LPVOID unused) {
             }
         }
         if (!connected && (LONG)(now - next_try) >= 0) try_connect(token, port);
-        push();
-        Sleep(SAMPLE_MS);
+        for (int i = 0; i < SAMPLE_MS / LISTEN_MS; i++) {
+            listen_to_page();
+            push();
+            Sleep(LISTEN_MS);
+        }
     }
 }
 

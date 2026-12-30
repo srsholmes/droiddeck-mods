@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-enum { T_HELLO, T_MODE, T_KERNEL, T_PARTY, T_VARS, T_FIELD, T_BATTLE, T_SCENE_A, T_SCENE_B, T_COUNT };
+enum { T_HELLO, T_MODE, T_KERNEL, T_PARTY, T_VARS, T_FIELD, T_BATTLE, T_SCENE_A, T_SCENE_B, T_BOOSTERS, T_COUNT };
 extern const char *const TOPIC_NAMES[T_COUNT];
 
 typedef struct {

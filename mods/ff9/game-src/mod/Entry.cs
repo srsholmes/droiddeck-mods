@@ -16,7 +16,7 @@ namespace FF9Companion
     public static class Entry
     {
         const int Port = 27462, ProtocolVersion = 1, MaxFailuresInARow = 3;
-        const string ModVersion = "0.1.7";
+        const string ModVersion = "0.1.8";
         const float ReadEvery = 0.5f, PartyEveryInFights = 1f, ArtEvery = 0.05f, TurnEvery = 0.1f, SettleSeconds = 5f;
         const double BudgetMs = 3;
 
@@ -34,7 +34,7 @@ namespace FF9Companion
         static readonly object LogGate = new object();
         static string folder, language = "", screen = "title", lastError;
         static CompanionLink35 link;
-        static Topic party, battle, turn;
+        static Topic party, battle, turn, boosters;
         static ArtExporter art;
         static bool artOff, commonOk, saidFirstData;
         static float nextRead, nextParty, nextArt, nextTurn, startedAt;
@@ -57,18 +57,21 @@ namespace FF9Companion
             party = Make("party", Names.Party, PartyReader.Read);
             battle = Make("battle", Names.Battle, delegate(JsonText json) { return BattleReader.Read(json, language); });
             turn = Make("turn", Names.Turn, null); // one number, read in Turn()
+            boosters = Make("boosters", Names.Boosters, null); // small, read in Booster()
             artOff = !Test("art", Names.Art);
             string token = Environment.GetEnvironmentVariable("DROIDDECK_COMPANION_TOKEN");
             Log("3/4 waiting for DroidDeck, secret " + (string.IsNullOrEmpty(token) ? "MISSING: DroidDeck will refuse this connection" : "found"));
-            link = new CompanionLink35(Port, ProtocolVersion, string.IsNullOrEmpty(token) ? null : token, new[] { "hello", "status", "art", "party", "battle", "turn" }, Log);
+            link = new CompanionLink35(Port, ProtocolVersion, string.IsNullOrEmpty(token) ? null : token, new[] { "hello", "status", "art", "party", "battle", "turn", "boosters" }, Log);
+            link.AllowCommands(Boosters.Commands());
             link.Publish("hello", Hello());
             if (!commonOk)
             {
                 // Nothing will be read, so this is the only time the page can hear why.
-                party.State = battle.State = turn.State = "off";
+                party.State = battle.State = turn.State = boosters.State = "off";
                 artOff = true;
                 link.Publish("status", Status());
             }
+            if (boosters.State == "off") link.Publish("boosters", Boosters.Off);
             OnQuit();
             return typeof(Entry).GetMethod("Tick");
         }
@@ -82,6 +85,7 @@ namespace FF9Companion
                 if (art != null) art.Pause();
                 return;
             }
+            Commands();
             if (screen == "battle" && now >= nextTurn) { nextTurn = now + TurnEvery; Turn(); }
             bool reading = steps != null || due.Count > 0;
             if (!reading && now < nextRead)
@@ -126,7 +130,31 @@ namespace FF9Companion
                 if (battle.State != "off") link.Publish("battle", BattleReader.Inactive);
                 if (turn.State != "off") link.Publish("turn", BattleReader.NoTurn);
             }
+            Booster();
             link.Publish("status", Status());
+        }
+
+        /// <summary>What the player tapped on the page, one in a frame.</summary>
+        static void Commands()
+        {
+            string command = link.NextCommand();
+            if (command == null || boosters.State == "off") return;
+            try { Log((Boosters.Do(command) ? "done: " : "not possible now: ") + command); }
+            catch (Exception e) { Failed(boosters, e.InnerException ?? e); }
+            Booster();
+        }
+
+        /// <summary>Tells the page what is on; also after the game's own keys and panel.</summary>
+        static void Booster()
+        {
+            if (boosters.State == "off") return;
+            try
+            {
+                link.Publish("boosters", Boosters.Read());
+                boosters.State = "ok";
+                boosters.Failures = 0;
+            }
+            catch (Exception e) { Failed(boosters, e.InnerException ?? e); }
         }
 
         /// <summary>The next steps of what is due, until this frame's share is used up.</summary>
@@ -201,6 +229,7 @@ namespace FF9Companion
             topic.State = "off";
             if (topic == battle) link.Publish("battle", BattleReader.Inactive);
             if (topic == turn) link.Publish("turn", BattleReader.NoTurn);
+            if (topic == boosters) link.Publish("boosters", Boosters.Off);
         }
 
         static readonly string[] Menus = { "Pause", "MainMenu", "Item", "Ability", "Equip", "Status", "Card", "Config", "Serialize", "Shop", "Tutorial" };

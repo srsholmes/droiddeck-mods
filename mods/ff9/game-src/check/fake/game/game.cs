@@ -5,8 +5,8 @@ using Memoria.Data;
 using UnityEngine;
 
 public class PersistenSingleton<T> : MonoBehaviour where T : MonoBehaviour { private static T instance; public static void Set(T t) => instance = t; }
-public class UIManager : PersistenSingleton<UIManager> { public static BattleHUD Battle { get; } = new(); public enum UIState { FieldHUD, MainMenu, Title } public UIState State { get; set; } public bool IsLoading { get; set; } }
-namespace Assets.Scripts.Common { public class SceneDirector : PersistenSingleton<SceneDirector> { public bool IsFading { get; set; } } }
+public class UIManager : PersistenSingleton<UIManager> { public static BattleHUD Battle { get; } = new(); public static UIKeyTrigger Input { get; } = new(); public BoosterSlider Booster = new(); public bool IsPlayerControlEnable = true, IsWarningDialogEnable; public enum UIState { FieldHUD, MainMenu, Title, WorldHUD, BattleHUD } public UIState State { get; set; } public bool IsLoading { get; set; } }
+namespace Assets.Scripts.Common { public class SceneDirector : PersistenSingleton<SceneDirector> { public static bool IsBattleScene() => Application.loadedLevelName == "BattleMap"; public bool IsFading { get; set; } } }
 public class BattleHUD { public List<int> ReadyQueue { get; } = new(); public List<int> InputFinishList { get; } = new(); public int CurrentPlayerIndex { get; set; } = -1; }
 public static class battle { public static int GARNET_SUMMON_FLAG; }
 public class CMD_DATA { }
@@ -17,9 +17,36 @@ public class FF9StateSystem : PersistenSingleton<FF9StateSystem>
     public byte mode;
     public static CommonState Common { get; } = new();
     public static BattleStateSystem Battle { get; } = new();
+    public static SettingsState Settings { get; } = new();
 }
 public class CommonState { public FF9StateGlobal FF9 = new(); }
-public class BattleStateSystem { public int battleMapIndex; public FF9StateBattleSystem FF9Battle = new(); }
+// The boosters. Calls are written down, so the test sees what the companion asked for.
+public enum BoosterType { BattleAssistance, HighSpeedMode, Rotation, Attack9999, NoRandomEncounter, Perspective, Help, MasterSkill, LvMax, GilMax, None }
+public class SettingsState
+{
+    public static List<string> Calls = new();
+    public static bool IsRapidEncounter, Broken;
+    public static int IsFriendlyBattleOnly;
+    public static int FastForwardGameSpeed => 3;
+    public bool[] IsBoosterButtonActive = { false, false, true, false, false, false, false, false };
+    public void CallBoosterButtonFuntion(BoosterType buttonType, bool setActive = true)
+    {
+        if (Broken) throw new InvalidOperationException("booster broken on purpose");
+        Calls.Add($"{buttonType} {setActive}");
+        IsBoosterButtonActive[(int)buttonType] = setActive;
+    }
+}
+public class BoosterSlider
+{
+    public void SetBoosterHudIcon(BoosterType type, bool isActive) => SettingsState.Calls.Add($"icon {type} {isActive}");
+    public void SetBoosterButton(BoosterType type, bool isActive) => SettingsState.Calls.Add($"button {type} {isActive}");
+    public void ShowWaringDialog(BoosterType type, Action callback = null) => SettingsState.Calls.Add($"question {type}");
+}
+public class UIKeyTrigger { private bool TurboKey; public bool Turbo => TurboKey; }
+public enum MinigameHUD { None, Chanbara }
+public static class EventHUD { public static MinigameHUD CurrentHUD { get; set; } }
+public class MBG { public static MBG Film; public static bool IsNull => Film == null; public static MBG Instance => Film; public bool IsFinishedForDisableBooster() => false; }
+public class BattleStateSystem { public bool Boss; public bool isNoBoosterMap() => Boss; public int battleMapIndex; public FF9StateBattleSystem FF9Battle = new(); }
 public class FF9StateGlobal
 {
     public PARTY_DATA party = new();
@@ -55,6 +82,7 @@ public class BTL_SCENE_INFO { public bool Runaway, NoMagical, ReverseAttack; }
 public class FF9StateBattleSystem
 {
     public byte btl_phase;
+    public sbyte btl_escape_fade = 32;
     public BTL_SCENE btl_scene = new();
     public CMD_DATA cur_cmd { get; set; }
     public List<Memoria.BattleUnit> units = new();
@@ -135,7 +163,7 @@ namespace Assets.Sources.Scripts.UI.Common
 }
 namespace Memoria
 {
-    public class Configuration { public static class Hacks { public static int StealingAlwaysWorks { get; set; } } }
+    public class Configuration { public static class Control { public static bool TurboDialog { get; set; } } public static class Hacks { public static int StealingAlwaysWorks { get; set; } } }
     public class BattleEnemy { public RegularItem[] StealableItems { get; set; } public ushort[] StealableItemRates { get; set; } }
     public class BattleUnit
     {

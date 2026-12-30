@@ -25,7 +25,7 @@ export function listTreasures(chests: Chests, tables: Tables | undefined, shown:
     .filter(shown)
     .map(({ x, z, kind, holds }) => {
       const open = holds.filter((h) => h.got);
-      const prizes = (open.length ? open : holds).map((h) => tables?.prize(h.id));
+      const prizes = (open.length ? open : holds).map((h) => (h.oneOf ? undefined : tables?.prize(h.id)));
       const first = prizes[0];
       /* which of several it will be depends on the story, so none is promised */
       const unsure = !open.length && holds.length > 1;

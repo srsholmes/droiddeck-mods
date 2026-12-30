@@ -4,7 +4,7 @@
 
 Bottom-screen companion for Final Fantasy X, in the Steam version of FINAL FANTASY X/X-2 HD Remaster (359870).
 
-**Status: 0.1.7. Played on the Thor on 28 December 2026** without problems, with UnX. Earlier versions were measured there: the launcher, several maps, the chest list and a few battles matched the game, and reading took 0.2 to 0.7% of the time. Only the start of the game has been played with it, so later areas and bosses are untried.
+**Status: 0.1.8. Played on the Thor on 28 December 2026** (0.1.7) without problems, with UnX. Earlier versions were measured there: the launcher, several maps, the chest list and a few battles matched the game, and reading took 0.2 to 0.7% of the time. 0.1.8 was started there in three late areas from edited copies of a save, to see the treasures it adds; the story in between and the bosses are untried.
 
 ## Screenshots
 
@@ -24,7 +24,7 @@ The fight is shown with **Hints** on.
 **Hints** are off until you turn them on, in Settings or by tapping "Hints are off". The choice is remembered. They add:
 
 - **Battle:** the target's health and weaknesses straight away, or still only after Scan if you prefer, and who can cast the right spell and when.
-- **Map:** a dotted way to the goal, the treasures not taken yet, and Al Bhed Primers in the area. About 115 of the game's treasures can't be tracked. A second setting also names the next Primer elsewhere, which can be later in the story.
+- **Map:** a dotted way to the goal, the treasures not taken yet, and Al Bhed Primers in the area. About 65 of the game's treasures can't be tracked: most are rewards, such as Belgemine's and the Monster Arena's, and four appear by themselves in the temples. Where a chest can hold one of several things, as in the Omega Ruins, the map says only that it is there. There, opening one chest ticks all of its group, as the game itself does. A second setting also names the next Primer elsewhere, which can be later in the story.
 
 Final Fantasy X-2 is left alone.
 

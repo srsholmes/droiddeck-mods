@@ -115,6 +115,40 @@ test.concurrent(
   20_000,
 );
 
+for (const [marks, more] of [
+  ["a whole byte", {}],
+  ["a byte before", {}],
+  ["one of two", { oneOf: true }],
+] as const)
+  test.concurrent(
+    `a chest that remembers with ${marks} is found, closed and opened`,
+    async ({ onTestFinished }) => {
+      const { newest, run } = await start(onTestFinished);
+      const m = new Memory();
+      m.field(241, "Macalania Woods", PARTY);
+      m.map(false, 1, marks);
+      run(m);
+      await until(() => expect(newest("chests")?.list).toEqual([{ kind: "chest", x: 50.3, z: 0, holds: [{ id: 42, got: false, ...more }] }]));
+      m.map(true, 1, marks);
+      run(m);
+      await until(() => expect(newest("chests").list[0].holds).toEqual([{ id: 42, got: true, ...more }]));
+    },
+    20_000,
+  );
+
+test.concurrent(
+  "a treasure whose mark is not sure is left out",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(241, "Macalania Woods", PARTY);
+    m.map(false, 1, "a mark nobody looks at");
+    run(m);
+    await until(() => expect(newest("chests")).toEqual({ room: 241, list: [] }));
+  },
+  20_000,
+);
+
 test.concurrent(
   "battle: who is there, weaknesses, turns and the target; hidden parts are left out",
   async ({ onTestFinished }) => {

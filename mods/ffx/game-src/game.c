@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define EXPORTER "0.1.7"
+#define EXPORTER "0.1.8"
 #ifndef SETTLE_MS
 #define SETTLE_MS 10000u     /* the game's start is left alone */
 #endif
@@ -295,10 +295,13 @@ static void fight_over(void) {
 /* ------------------------------------------------------------------ the area's map */
 #define MAX_TRI 8000u
 #define MAX_MARK 40
-#define MAX_PLACES 32
+#define MAX_PLACES 48
+#define MAX_LEFT 256
 #define NO_MAP_MS 3000u
 #define NO_MAP_NAMELESS_MS 10000u
-typedef struct { uint16_t who, model, n, id[4], mask[4]; uint32_t at[4]; } Treasure;
+#define MAX_HOLDS 12                       /* the chest for dodging lightning has 9 */
+/* one_of, a bit each: several prizes share that mark, so the save says that something was taken and not what */
+typedef struct { uint16_t who, model, n, one_of, id[MAX_HOLDS], mask[MAX_HOLDS]; uint32_t at[MAX_HOLDS]; } Treasure;
 static Treasure treasure[MAX_PLACES];
 static int ntreasure;
 static uint8_t *ev;                         /* the area's script: a copy */
@@ -347,9 +350,9 @@ static int stand(uint32_t who, Stand *s) {
 static uint32_t op(uint32_t c, uint32_t *v) { uint32_t o = e8(c); *v = o >= 0x80 ? e16(c + 1) : 0; return o; }
 #define LEN(o) ((o) >= 0x80 ? 3u : 1u)
 
-/* whose script the step at a is: the last entry point at or before it */
-static int owner(uint32_t n, uint32_t a) {
-    uint32_t best = 0;
+/* whose script the step at a is: the last entry point at or before it. That part goes from *from up to *to. */
+static int part(uint32_t n, uint32_t a, uint32_t *from, uint32_t *to) {
+    uint32_t best = 0, next = e32(0);
     int who = -1;
     for (uint32_t i = 0; i < n; i++) {
         uint32_t h = e32(0x38 + 4 * i);
@@ -358,21 +361,96 @@ static int owner(uint32_t n, uint32_t a) {
         for (uint32_t k = 0; k < ne && eo; k++) {
             uint32_t e = e32(eo + 4 * k);
             if (e <= a && (who < 0 || e >= best)) best = e, who = (int)i;
+            if (e > a && e < next) next = e;
         }
     }
+    *from = best, *to = next;
     return who;
+}
+static int owner(uint32_t n, uint32_t a) { uint32_t from, to; return part(n, a, &from, &to); }
+
+/* A variable of the script that is kept in the save: its byte there. */
+static int kept(uint32_t v, uint32_t k, uint32_t *at) {
+    uint32_t h0 = e32(0x38), var = e32(e32(h0 + 20) + 8 * v);
+    *at = (var & 0xFFFFFF) + k;
+    return v < e16(h0 + 2) && var >> 24 <= 1 && *at < 0x4000;
+}
+
+/* Does another part of this worker look at the mark? A chest does when the area loads, to stand open. */
+static int looked_at(uint32_t n, int who, uint32_t not_here, uint32_t at, uint32_t mask) {
+    uint32_t code = e32(0x30), h = e32(0x38 + 4 * (uint32_t)who), ne = e16(h + 8), eo = e32(h + 32);
+    if (ne > 256) return 0; /* not a script: the area is still loading */
+    for (uint32_t k = 0; k < ne && eo; k++) {
+        uint32_t from, to, v[4] = {0}, o[4] = {0}, where;
+        if (part(n, e32(eo + 4 * k), &from, &to) != who || from == not_here) continue;
+        for (uint32_t a = from; a < to; a += LEN(o[3])) {
+            memmove(o, o + 1, 3 * sizeof *o), memmove(v, v + 1, 3 * sizeof *v);
+            o[3] = op(code + a, &v[3]);
+            /* variable, number, "and" or "equals" */
+            if ((o[3] != 0x05 && (o[3] != 0x06 || mask != 1)) || o[2] != 0xAE || v[2] != mask) continue;
+            if (o[1] != 0x9F && (o[1] != 0xA2 || o[0] != 0xAE)) continue;
+            if (kept(v[1], o[1] == 0xA2 ? v[0] : 0, &where) && where == at) return 1;
+        }
+    }
+    return 0;
+}
+
+/* The mark of a chest that does not set it right after handing out its treasure at `give`: Sin's use a whole byte, others
+ * choose between prizes first. It is the nearest one, rather after than before, that the chest also looks at. */
+static int find_mark(uint32_t n, uint32_t give, uint32_t *at, uint32_t *mask) {
+    uint32_t code = e32(0x30), from, to, v[6] = {0}, o[6] = {0}, near = 0;
+    int who = part(n, give, &from, &to), found = 0;
+    for (uint32_t a = from; who >= 0 && a < to; a += LEN(o[5])) {
+        memmove(o, o + 1, 5 * sizeof *o), memmove(v, v + 1, 5 * sizeof *v);
+        o[5] = op(code + a, &v[5]);
+        uint32_t where, bits, k = 0;
+        if (o[5] == 0xA0 && o[4] == 0xAE && v[4] == 1) bits = 1; /* = 1 */
+        else if ((o[5] == 0xA0 || o[5] == 0xA3) && o[4] == 0x03 && o[3] == 0xAE && o[2] == o[5] - 1 && v[2] == v[5]) {
+            bits = v[3]; /* = itself | bits */
+            if (o[5] == 0xA3) {
+                if (o[1] == 0xAE) k = v[1];
+                else if (o[1] == 0x2B && o[0] == 0xAE) k = v[0];
+                else continue;
+            }
+        } else continue;
+        if (!bits || bits > 0xFF || !kept(v[5], k, &where)) continue;
+        /* set in the step before the treasure: what you pick up in Sin's last area, which nothing of its own looks at */
+        if (bits == 1 && o[5] == 0xA0 && a + 9 == give) return *at = where, *mask = 1, 1;
+        uint32_t far = a > give ? a - give : 0x1000000 + give - a;
+        if ((!found || far < near) && looked_at(n, who, from, where, bits)) found = 1, near = far, *at = where, *mask = bits;
+    }
+    return found;
+}
+
+static Treasure *place(int who) {
+    for (int i = 0; i < ntreasure; i++) if (treasure[i].who == who) return &treasure[i];
+    if (ntreasure == MAX_PLACES) return NULL;
+    Treasure *t = &treasure[ntreasure++];
+    memset(t, 0, sizeof *t), t->who = (uint16_t)who;
+    return t;
+}
+static void holds(Treasure *t, uint32_t id, uint32_t at, uint32_t mask) {
+    for (int i = 0; i < t->n; i++)
+        if (t->at[i] == at && t->mask[i] == mask) {
+            if (t->id[i] != id) t->one_of |= (uint16_t)(1u << i);
+            return;
+        }
+    if (t->n < MAX_HOLDS) t->id[t->n] = (uint16_t)id, t->at[t->n] = at, t->mask[t->n++] = (uint16_t)mask;
 }
 
 /* Where the script hands out a treasure (call 0x15B) it then sets a bit in the save that says so. */
 static void treasures(void) {
+    static struct { uint32_t a, id; } left[MAX_LEFT]; /* those where that is not so */
+    uint32_t nleft = 0;
     uint32_t size = e32(0), code = e32(0x30), n = e16(0x34), h0 = e32(0x38);
     ntreasure = 0;
     if (!size || !n || n > 256 || !h0) return;
     uint32_t nv = e16(h0 + 2), vo = e32(h0 + 20), o1 = 0, v1 = 0, o, v;
-    for (uint32_t a = 0; a < size && ntreasure < MAX_PLACES; a += LEN(o), o1 = o, v1 = v) {
+    for (uint32_t a = 0; a < size; a += LEN(o), o1 = o, v1 = v) {
         o = op(code + a, &v);
         if (o != 0xD8 || v != 0x15B || o1 != 0xAE || v1 == 421) continue; /* 421: its bit means something else */
         uint32_t so[48], sv[48], m = 0;
+        int marked = 0;
         for (uint32_t b = a + 3; m < 48 && b < size; m++) so[m] = op(code + b, &sv[m]), b += LEN(so[m]);
         for (uint32_t j = 0; j + 3 < m; j++) {
             if (so[j] == 0xD8 && sv[j] == 0x15B) break;
@@ -388,14 +466,16 @@ static void treasures(void) {
             uint32_t bit = (var & 0xFFFFFF) + k;
             int who = owner(n, a);
             if (var >> 24 > 1 || bit >= 0x4000 || !sv[j + 1] || sv[j + 1] > 0xFF || who < 0) break;
-            Treasure *t = NULL;
-            for (int i = 0; i < ntreasure; i++) if (treasure[i].who == who) t = &treasure[i];
-            if (!t) t = &treasure[ntreasure++], memset(t, 0, sizeof *t), t->who = (uint16_t)who;
-            int known = 0;
-            for (int i = 0; i < t->n; i++) known |= t->at[i] == bit && t->mask[i] == sv[j + 1];
-            if (!known && t->n < 4) t->id[t->n] = (uint16_t)v1, t->at[t->n] = bit, t->mask[t->n++] = (uint16_t)sv[j + 1];
+            Treasure *t = place(who);
+            if (t) holds(t, v1, bit, sv[j + 1]);
+            marked = 1;
             break;
         }
+        if (!marked && nleft < MAX_LEFT) left[nleft].a = a, left[nleft++].id = v1;
+    }
+    for (uint32_t i = 0; i < nleft; i++) {
+        int who = owner(n, left[i].a);
+        if (who >= 0) place(who);
     }
     o1 = v1 = 0; /* their models: call 1 with the number before it */
     for (uint32_t a = 0; ntreasure && a < size; a += LEN(o), o1 = o, v1 = v) {
@@ -404,6 +484,16 @@ static void treasures(void) {
         int who = owner(n, a);
         for (int i = 0; i < ntreasure; i++) if (treasure[i].who == who && !treasure[i].model) treasure[i].model = (uint16_t)v1;
     }
+    /* Only chests and things: people who hand out many prizes for a duel or a race have marks that mean something else. */
+    for (uint32_t i = 0; i < nleft; i++) {
+        int who = owner(n, left[i].a);
+        Treasure *t = who < 0 ? NULL : place(who);
+        uint32_t at, mask;
+        if (t && (t->model >> 12 == 4 || t->model >> 12 == 5) && find_mark(n, left[i].a, &at, &mask)) holds(t, left[i].id, at, mask);
+    }
+    int some = 0;
+    for (int i = 0; i < ntreasure; i++) if (treasure[i].n) treasure[some++] = treasure[i];
+    ntreasure = some;
 }
 
 /* Which of the seven each mark is, by the model its script loads: 1 Tidus to 7 Rikku. Other models of theirs do not count. */
@@ -536,12 +626,14 @@ static void chests(void) {
         Treasure *t = &treasure[i];
         Stand s;
         if (!t->model || !stand(t->who, &s) || (s.kind >= 2 && s.kind <= 6) || (s.x == 0 && s.z == 0)) continue;
-        int chest = t->model >> 12 == 5;
+        if (fabsf(s.x) > 9990 && fabsf(s.z) > 9990) continue; /* Sin's last area keeps its ten at 9999, 9999 until they fall */
+        int chest = t->model >> 12 == 5 || t->model >> 12 == 4; /* 4: a thing; there is one, in the Thunder Plains */
         if (!chest && !s.shown) continue;
         put(&b, "%s{\"kind\":\"%s\",\"x\":", n++ ? "," : "", chest ? "chest" : "person");
         put_num(&b, s.x), put(&b, ",\"z\":"), put_num(&b, s.z), put(&b, ",\"holds\":[");
         for (int k = 0; k < t->n; k++)
-            put(&b, "%s{\"id\":%u,\"got\":%s}", k ? "," : "", t->id[k], B(SAVE_DATA)[0x1EC + t->at[k]] & t->mask[k] ? "true" : "false");
+            put(&b, "%s{\"id\":%u,\"got\":%s%s}", k ? "," : "", t->id[k], B(SAVE_DATA)[0x1EC + t->at[k]] & t->mask[k] ? "true" : "false",
+                t->one_of >> k & 1 ? ",\"oneOf\":true" : "");
         put(&b, "]}");
     }
     put(&b, "]");

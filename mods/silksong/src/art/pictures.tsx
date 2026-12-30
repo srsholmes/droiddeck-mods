@@ -30,7 +30,7 @@ export function ArtProvider({ children }: { children: ReactNode }) {
   const base = useGameFile(`${FOLDER}/art/`);
   const [loaded, setLoaded] = useState<Record<string, HTMLImageElement>>({});
 
-  const urls = art.sheets.map((s) => (s.file ? `${base}${s.file}?v=${s.stamp ?? art.stamp}` : "")).join("|");
+  const urls = art.sheets.map((s) => (s.file ? `${base}${s.file}?v=${s.stamp || art.stamp}` : "")).join("|");
   const asked = useRef(new Map<string, number>());
   const load = useRef((url: string, again = false) => {
     const times = asked.current.get(url) ?? 0;

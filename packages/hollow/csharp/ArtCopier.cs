@@ -26,7 +26,8 @@ sealed class ArtCopier
     readonly Art art = new();
     readonly Queue<Job> jobs = new();
     Job? job;
-    int next, busy;
+    int next, busy, restarts;
+    Exception? broken;
     byte[]? raw, pixels; // one sheet each, used again for the next: the game keeps the garbage collector off during play
     readonly HashSet<string> needed = new(), asked = new();
     RenderTexture? sheet;
@@ -69,9 +70,11 @@ sealed class ArtCopier
     /// <summary>Call every frame while playing. Returns true when there is something new to tell the page.</summary>
     public bool Step()
     {
+        if (broken != null) throw broken; // until the part that runs this turns itself off
         try { return Next(); }
-        catch (Exception)
+        catch (Exception e)
         {
+            if (++restarts >= 3) broken = e;
             // Start the list over: what is on a finished sheet is not copied again.
             if (sheet != null) { sheet.Release(); UnityEngine.Object.Destroy(sheet); }
             (job, sheet, planned) = (null, null, false);
@@ -106,7 +109,12 @@ sealed class ArtCopier
             Open(jobs.Dequeue());
             return false;
         }
-        for (var n = 0; n < PerFrame && next < job.Items.Count; n++) Draw(job.Items[next++]);
+        for (var n = 0; n < PerFrame && next < job.Items.Count; n++)
+        {
+            var item = job.Items[next++];
+            try { Draw(item); }
+            catch (Exception e) { log($"picture {item.Key} left out: {e.Message}"); }
+        }
         if (next < job.Items.Count) return false;
         // Gone from memory before its turn, as when the player quits to the title. Not listed, so it is tried again and not kept as a hole.
         if (job.Items.RemoveAll(i => !i.Drawn) is > 0 and var lost) log($"sheet {job.Number}: {lost} pictures were gone");
@@ -280,6 +288,7 @@ sealed class ArtCopier
             using (var file = new FileStream(Path.Combine(folder, name), FileMode.Create, FileAccess.Write)) Png.Write(file, pixels, Size, height);
             lock (gate)
             {
+                restarts = 0;
                 while (art.sheets.Count <= done.Number) art.sheets.Add(new Sheet());
                 art.sheets[done.Number] = new Sheet { file = name, stamp = DateTime.UtcNow.Ticks.ToString("x"), w = Size, h = height };
                 foreach (var i in done.Items) art.pics[i.Key] = Pixels.Empty(pixels, Size, i.X, i.Y, i.W, i.H) ? new[] { done.Number, 0, 0, 0, 0 } : new[] { done.Number, i.X, i.Y, i.W, i.H };

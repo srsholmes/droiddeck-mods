@@ -32,8 +32,8 @@ export function useMapView({ rooms, size, zone, me, look, draw, shown }: Options
   const home = (whole ? fitted(rooms, size) : undefined) ?? look ?? me ?? resting(rooms, zone) ?? { x: 0, y: 0 };
   const view = useRef<View>({ ...home, scale });
   // A finger can move the map before the page has caught up with it. From then on only fingers and buttons change the view.
-  const loose = useRef(false);
-  useLayoutEffect(() => void (loose.current = free));
+  const loose = useRef({ free, whole });
+  useLayoutEffect(() => void (loose.current = { free, whole }));
   const latest = useRef(draw);
   latest.current = draw;
 
@@ -49,7 +49,7 @@ export function useMapView({ rooms, size, zone, me, look, draw, shown }: Options
       const ms = before === undefined ? 16 : now - before;
       if (before !== undefined && ms < FRAME_MS) return void (frame = requestAnimationFrame(tick));
       before = now;
-      if (loose.current) view.current = { ...view.current, scale: Math.max(least, view.current.scale) };
+      if (loose.current.free) view.current = { ...view.current, scale: loose.current.whole ? least : Math.max(least, view.current.scale) };
       else {
         const next = glide(view.current, home, ms);
         view.current = { x: next.x, y: next.y, scale };
@@ -61,30 +61,32 @@ export function useMapView({ rooms, size, zone, me, look, draw, shown }: Options
     return () => cancelAnimationFrame(frame);
   }, [home.x, home.y, free, scale, least, size, ...shown]);
 
-  const take = (next: View) => {
+  const take = (next: View, whole: boolean) => {
     view.current = kept(next, rooms);
-    loose.current = true;
+    loose.current = { free: true, whole };
   };
   return {
     view,
     free,
     whole,
     onMove(dx: number, dy: number) {
-      take(dragged(view.current, dx, dy));
+      take(dragged(view.current, dx, dy), loose.current.whole);
       if (free) requestAnimationFrame(() => latest.current());
       else choose((was) => ({ ...was, free: true }));
     },
     onPinch(factor: number, x: number, y: number, dx: number, dy: number) {
-      take(zoomed(dragged(view.current, dx, dy), size, factor, x - dx, y - dy, least, CLOSEST));
-      const { scale } = view.current;
-      // As far out as it goes: that is the whole map, in the middle.
-      choose(scale <= least ? { free: false, whole: true } : { free: true, whole: false, scale });
+      const next = zoomed(dragged(view.current, dx, dy), size, factor, x - dx, y - dy, least, CLOSEST);
+      const all = next.scale <= least;
+      // As far out as it goes: that is the whole map, in the middle. The fingers may go on, the map stays.
+      if (all && whole && !free && !loose.current.free) return;
+      take(next, all);
+      choose(all ? { free: false, whole: true } : { free: true, whole: false, scale: next.scale });
     },
     /** The zoom button: a step further out, or closer when all is shown. */
     step() {
-      const next = nextStep(steps, loose.current ? view.current.scale : scale, whole);
+      const next = nextStep(steps, loose.current.free ? view.current.scale : scale, whole);
       if (next === least) return choose({ free: false, whole: true });
-      if (loose.current) view.current = { ...view.current, scale: next };
+      if (loose.current.free) view.current = { ...view.current, scale: next };
       choose({ free, whole: false, scale: next });
     },
     /** Follow the player again. */

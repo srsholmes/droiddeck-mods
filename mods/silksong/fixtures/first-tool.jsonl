@@ -1,0 +1,10 @@
+{"t":"hello","v":1,"session":"fixture","seq":1,"mod":"0.1.0","game":"1.1.33502","unity":"6000.0.61f1","language":"EN"}
+{"t":"art","v":1,"session":"fixture","seq":2,"stamp":"0","done":false,"sheets":[],"pics":{}}
+{"t":"status","v":1,"session":"fixture","seq":3,"stage":"playing","parts":{"hornet":"ok","here":"ok","map":"ok","crest":"ok","tasks":"ok","pictures":"ok","hiding":"waiting"},"slowestMs":3,"save":{"slot":1,"load":7,"played":95}}
+{"t":"hornet","v":1,"session":"fixture","seq":4,"health":5,"maxHealth":5,"blue":0,"silk":6,"silkMax":9,"rosaries":184,"shards":96,"resting":false}
+{"t":"here","v":1,"session":"fixture","seq":5,"zone":"MOSS_CAVE","area":"The Quiet Moss","scene":"Room_02","compass":false,"mappable":true}
+{"t":"map","v":1,"session":"fixture","seq":6,"hasMap":false,"quill":false,"zones":[],"rooms":[],"labels":[],"pins":[]}
+{"t":"crest","v":1,"session":"fixture","seq":7,"load":7,"name":"Walker","text":"Balanced in every direction.","pic":"crest:walker","slots":[{"x":0,"y":1.9,"kind":"skill","locked":false,"tool":"thread-dart"},{"x":-1.3,"y":0.6,"kind":"blue","locked":false,"tool":"green-lens"},{"x":1.3,"y":0.6,"kind":"yellow","locked":false,"tool":"Compass"},{"x":0,"y":-0.4,"kind":"red","locked":false,"tool":"bent-pin"},{"x":-1.1,"y":-1.7,"kind":"yellow","locked":true},{"x":1.1,"y":-1.7,"kind":"blue","locked":false}],"tools":[]}
+{"t":"tasks","v":1,"session":"fixture","seq":8,"load":7,"list":[]}
+{"tap":"Map"}
+{"t":"crest","v":1,"session":"fixture","seq":9,"load":7,"name":"Walker","text":"Balanced in every direction.","pic":"crest:walker","slots":[{"x":0,"y":1.9,"kind":"skill","locked":false,"tool":"thread-dart"},{"x":-1.3,"y":0.6,"kind":"blue","locked":false,"tool":"green-lens"},{"x":1.3,"y":0.6,"kind":"yellow","locked":false,"tool":"Compass"},{"x":0,"y":-0.4,"kind":"red","locked":false,"tool":"bent-pin"},{"x":-1.1,"y":-1.7,"kind":"yellow","locked":true},{"x":1.1,"y":-1.7,"kind":"blue","locked":false}],"tools":[{"id":"bent-pin","name":"Bent Pin","text":"A simple pin to throw.","kind":"red","pic":"tool:bent-pin","left":9,"most":12}]}

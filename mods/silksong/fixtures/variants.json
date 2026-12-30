@@ -1,0 +1,61 @@
+{
+  "pinned": {
+    "store": {
+      "silksong.pin.1": {
+        "played": 90,
+        "id": "oil"
+      }
+    },
+    "fixtures": ["moss-grotto", "tasks", "late-game"]
+  },
+  "no-health": {
+    "store": {
+      "silksong.places": {
+        "health": "top"
+      }
+    },
+    "fixtures": ["moss-grotto", "late-game", "memory", "no-map-yet"]
+  },
+  "no-money": {
+    "store": {
+      "silksong.places": {
+        "money": "top"
+      }
+    },
+    "fixtures": ["moss-grotto", "late-game", "low-health"]
+  },
+  "nothing-here": {
+    "store": {
+      "silksong.places": {
+        "health": "top",
+        "money": "top"
+      }
+    },
+    "fixtures": ["moss-grotto", "late-game", "no-map-yet", "crest", "late-game-setup"]
+  },
+  "only-health-here": {
+    "store": {
+      "silksong.places": {
+        "health": "bottom"
+      }
+    },
+    "fixtures": ["late-game-crest", "tasks", "late-game-setup"]
+  },
+  "only-money-here": {
+    "store": {
+      "silksong.places": {
+        "money": "bottom"
+      }
+    },
+    "fixtures": ["late-game-crest", "tasks"]
+  },
+  "all-only-here": {
+    "store": {
+      "silksong.places": {
+        "health": "bottom",
+        "money": "bottom"
+      }
+    },
+    "fixtures": ["late-game", "low-health", "crest", "late-game-crest", "late-game-tasks", "tasks", "late-game-setup", "crest-reading-off", "title-screen"]
+  }
+}

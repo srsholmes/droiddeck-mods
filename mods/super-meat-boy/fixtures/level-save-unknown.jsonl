@@ -1,0 +1,4 @@
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0","build":"1.2.5"}
+{"t":"steps","v":1,"session":"a","seq":2,"attached":"ok","build":"ok","progress":"failed","calls":62,"kb":9,"slowest":0.4,"note":"the save in memory does not look right"}
+{"t":"status","v":1,"session":"a","seq":3,"stage":"playing"}
+{"t":"place","v":1,"session":"a","seq":4,"chapter":1,"world":0,"level":3,"deaths":4,"seconds":71}

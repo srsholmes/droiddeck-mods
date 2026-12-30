@@ -292,6 +292,18 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/super-meat-boy": {
+      "name": "@mods/super-meat-boy",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/terraria": {
       "name": "@mods/terraria",
       "dependencies": {
@@ -490,6 +502,8 @@
     "@mods/outer-wilds": ["@mods/outer-wilds@workspace:mods/outer-wilds"],
 
     "@mods/silksong": ["@mods/silksong@workspace:mods/silksong"],
+
+    "@mods/super-meat-boy": ["@mods/super-meat-boy@workspace:mods/super-meat-boy"],
 
     "@mods/terraria": ["@mods/terraria@workspace:mods/terraria"],
 

@@ -1,0 +1,5 @@
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0","build":"1.2.5"}
+{"t":"steps","v":1,"session":"a","seq":2,"attached":"ok","build":"ok","progress":"ok","calls":62,"kb":9,"slowest":0.4}
+{"t":"status","v":1,"session":"a","seq":3,"stage":"levels"}
+{"t":"progress","v":1,"session":"a","seq":4,"deaths":0,"open":1,"chapters":[{"light":0,"dark":0,"bandages":0,"warpLevels":0,"warps":0,"flags":0},{"light":0,"dark":0,"bandages":0,"warpLevels":0,"warps":0,"flags":0},{"light":0,"dark":0,"bandages":0,"warpLevels":0,"warps":0,"flags":0},{"light":0,"dark":0,"bandages":0,"warpLevels":0,"warps":0,"flags":0},{"light":0,"dark":0,"bandages":0,"warpLevels":0,"warps":0,"flags":0},{"light":0,"dark":0,"bandages":0,"warpLevels":0,"warps":0,"flags":0},{"light":0,"dark":0,"bandages":0,"warpLevels":0,"warps":0,"flags":0}],"levels":[]}
+{"t":"place","v":1,"session":"a","seq":5,"chapter":1,"world":0,"level":0}

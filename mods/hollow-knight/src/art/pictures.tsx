@@ -1,15 +1,12 @@
-import { readStored, writeStored } from "@mods/kit";
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useGameFile, useTopic } from "../companion.ts";
 import type { Art } from "../protocol.ts";
 
 const FOLDER = "BepInEx/plugins/DroidDeckHollowKnight";
-const REMEMBER = "hollow-knight.art";
+/** A sheet that could not be loaded is asked for again this often. */
+const TRIES = 5;
+const RETRY_MS = 3000;
 const none: Art = { stamp: "", done: false, sheets: [], pics: {} };
-
-/** The list from the last game, so the waiting screen has its painting before the game speaks. */
-const remembered = () => readStored(REMEMBER, (v) => (isArt(v) ? v : undefined)) ?? none;
-const isArt = (v: unknown): v is Art => typeof v === "object" && v !== null && Array.isArray((v as Art).sheets) && typeof (v as Art).pics === "object";
 
 export interface Picture {
   image: HTMLImageElement;
@@ -29,22 +26,18 @@ const Pictures = createContext<{ find: Find; blank: Blank }>({ find: () => undef
  * most of the game. A picture exists only once its sheet has loaded, so nothing ever shows as broken.
  */
 export function ArtProvider({ children }: { children: ReactNode }) {
-  const live = useTopic("art");
+  const art = useTopic("art") ?? none;
   const base = useGameFile(`${FOLDER}/art/`);
-  const [kept] = useState(remembered);
-  const art = live ?? kept;
   const [loaded, setLoaded] = useState<Record<string, HTMLImageElement>>({});
 
-  useEffect(() => {
-    if (live?.done && live.sheets.length > 0) writeStored(REMEMBER, live);
-  }, [live]);
-
-  const urls = art.sheets.map((s) => (s.file ? `${base}${s.file}?v=${art.stamp}` : "")).join("|");
-  const asked = useRef(new Set<string>());
-  const load = useRef((url: string) => {
-    if (asked.current.has(url)) return;
-    asked.current.add(url);
+  const urls = art.sheets.map((s) => (s.file ? `${base}${s.file}?v=${s.stamp ?? art.stamp}` : "")).join("|");
+  const asked = useRef(new Map<string, number>());
+  const load = useRef((url: string, again = false) => {
+    const times = asked.current.get(url) ?? 0;
+    if (times > 0 && !again) return;
+    asked.current.set(url, times + 1);
     const image = new Image();
+    if (times < TRIES) image.onerror = () => setTimeout(() => load.current(url, true), RETRY_MS);
     image.onload = () => setLoaded((was) => ({ ...was, [url]: image }));
     image.src = url;
   });

@@ -54,6 +54,7 @@ export function touchHandlers(options: () => Touch) {
       if (fingers.size === 0) moved = held = false;
       if (fingers.size < 2) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       letGo();
+      if (fingers.size > 1) moved = true; // no tap any more, also when they go up again just like that
       if (fingers.size > 1 || !options().onHold) return;
       const at = inside(e);
       timers = [
@@ -93,6 +94,7 @@ export function touchHandlers(options: () => Touch) {
     },
     onPointerCancel(e: Pick<PointerEvent, "pointerId">) {
       fingers.delete(e.pointerId);
+      if (fingers.size > 0) moved = true;
       letGo();
     },
     /** The click that follows a drag is not a tap on whatever was under the finger. */

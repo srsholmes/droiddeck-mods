@@ -1,6 +1,6 @@
 import { live } from "@mods/hollow/live";
 import { useMarks } from "@mods/hollow/marks";
-import { useForAWhile, useWatcher, Watcher } from "@mods/hollow/news";
+import { useForAWhile, useWatcher, Watcher, type Loaded } from "@mods/hollow/news";
 import { useSeen } from "@mods/hollow/seen";
 import { LinkGate } from "@mods/ui";
 import { useEffect, useState } from "react";
@@ -48,9 +48,11 @@ function Screens() {
   };
   const zone = live(status, "here", topics.here)?.zone;
   const knight = read && live(read, "knight", topics.knight);
-  const charms = read && live(read, "charms", topics.charms);
-  const finds = read && live(read, "finds", topics.finds);
-  const journal = read && live(read, "journal", topics.journal);
+  // What the page still holds of the save before this one is not shown. An older mod does not say which save it means.
+  const own = <T extends Loaded>(topic: T | undefined) => (topic?.load === undefined || !read?.save || topic.load === read.save.load ? topic : undefined);
+  const charms = read && own(live(read, "charms", topics.charms));
+  const finds = read && own(live(read, "finds", topics.finds));
+  const journal = read && own(live(read, "journal", topics.journal));
   const { hints } = useSettings();
   useTellGame("hide", { parts: places.useHiddenAbove() });
 
@@ -60,6 +62,7 @@ function Screens() {
     setTab(to);
     setGoal(id);
   };
+  useEffect(() => setGoal(undefined), [read?.save?.load]);
 
   // What is new. Here and not in the map, which is taken off the page with every change of tab.
   const [news, tell] = useForAWhile<News>(NEWS_MS);

@@ -106,6 +106,17 @@ test("a short touch is a tap, where it was", () => {
   expect(said).toContainEqual(["tap", 92, 81]);
 });
 
+test("two fingers that go up again without moving are no tap", () => {
+  for (const second of ["onPointerUp", "onPointerCancel"] as const) {
+    const { said, on, e } = hand(holding);
+    on.onPointerDown(e(1, 100, 100));
+    on.onPointerDown(e(2, 200, 100));
+    on[second](e(2, 200, 100));
+    on.onPointerUp(e(1, 100, 100));
+    expect(said.map(([what]) => what)).not.toContain("tap");
+  }
+});
+
 test("taken off the page with a finger on it: no hold any more", () => {
   vi.useFakeTimers();
   const { said, on, e, letGo } = hand(holding);

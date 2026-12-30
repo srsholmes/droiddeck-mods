@@ -1,20 +1,22 @@
 import { readStored, writeStored } from "@mods/kit";
 import { useState } from "react";
-import { sameGame, type Save } from "./seen.ts";
+import { sameGame, type From, type Save } from "./seen.ts";
 
 export interface Mark {
   x: number;
   y: number;
 }
-interface Kept {
-  played: number;
+interface Kept extends From {
   list: Mark[];
 }
 export const MOST_MARKS = 50;
 
-/** The mark a finger means: the nearest one within `reach`, in the units of the marks. */
-export function nearest(marks: readonly Mark[], x: number, y: number, reach: number): Mark | undefined {
-  const far = (m: Mark) => Math.hypot(m.x - x, m.y - y);
+/**
+ * The mark a finger means: the nearest one within `reach`, in the units of the marks.
+ * @param middle Where the middle of its picture is from the place it marks: a finger may aim at either.
+ */
+export function nearest(marks: readonly Mark[], x: number, y: number, reach: number, middle: Mark = { x: 0, y: 0 }): Mark | undefined {
+  const far = (m: Mark) => Math.min(Math.hypot(m.x - x, m.y - y), Math.hypot(m.x + middle.x - x, m.y + middle.y - y));
   return marks.filter((m) => far(m) <= reach).sort((a, b) => far(a) - far(b))[0];
 }
 
@@ -29,13 +31,13 @@ export function marksOf(folder: string, save: Save): Mark[] {
   const key = `${folder}.marks.${save.slot}`;
   const kept = readStored(key, check);
   if (!kept) return [];
-  if (sameGame(kept.played, save.played)) {
+  if (sameGame(kept, save)) {
     // So that a new game is told from this one, also when no mark was left for a long time.
-    if (save.played > kept.played) writeStored(key, { ...kept, played: save.played });
+    if (save.load !== kept.load) writeStored(key, { ...kept, played: save.played, load: save.load });
     return kept.list;
   }
-  writeStored(`${key}.old`, kept);
-  writeStored(key, { played: save.played, list: [] });
+  if (kept.list.length > 0) writeStored(`${key}.old`, kept);
+  writeStored(key, { played: save.played, load: save.load, list: [] });
   return [];
 }
 
@@ -59,7 +61,7 @@ export function useMarks(folder: string, save: Save | undefined): Marks {
   return {
     list,
     set: (next) => {
-      writeStored(`${folder}.marks.${known.slot}`, { played: known.played, list: next });
+      writeStored(`${folder}.marks.${known.slot}`, { played: known.played, load: known.load, list: next });
       change({ id, list: next });
     },
   };

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Pic } from "../art/pictures.tsx";
 import { firstShown } from "../logic/journal.ts";
 import { Quiet } from "../parts/frame.tsx";
@@ -9,8 +9,16 @@ type Creature = Journal["list"][number];
 /** The one looked at last, for when the tab is opened again. */
 let last: string | undefined;
 
-/** The Hunter's Journal: who the player has met, in the game's words. Nothing about who is missing. */
-export function JournalScreen({ journal, kills, fresh }: { journal: Journal; kills: Kills | undefined; fresh: ReadonlySet<string> }) {
+/** The Hunter's Journal: who the player has met, in the game's words. Nothing about who is missing. Not drawn again with every step the player takes: it can be a hundred portraits. */
+export const JournalScreen = memo(function JournalScreen({
+  journal,
+  kills,
+  fresh,
+}: {
+  journal: Journal;
+  kills: Kills | undefined;
+  fresh: ReadonlySet<string>;
+}) {
   const [chosen, choose] = useState<string>();
   // Until the player picks one, the newest: what is new is only known a moment after the screen opened.
   const first = chosen ?? firstShown(journal, fresh, last);
@@ -53,7 +61,7 @@ export function JournalScreen({ journal, kills, fresh }: { journal: Journal; kil
       <Page creature={shown} left={left} picture />
     </div>
   );
-}
+});
 
 /** Many creatures are nearly black, so each stands in a pool of the area's light. */
 function Portrait({ creature, size }: { creature: Creature; size: number }) {

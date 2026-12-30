@@ -233,6 +233,12 @@ Check("a silent topic does not hold it up for ever", first.Done(210));
     Same("stopped", $"{Off("health")} {hiding.Now.Length}", "x. 0");
 }
 
+// The journal: nothing of what was never beaten, whatever its count says, and the note only at the end.
+Same("journal: not beaten", Rules.Written(false, 10), Rules.Page.Nothing);
+Same("journal: not beaten, nothing to count", Rules.Written(false, 0), Rules.Page.Nothing);
+Same("journal: beaten once", Rules.Written(true, 9), Rules.Page.Creature);
+Same("journal: beaten often enough", Rules.Written(true, 0), Rules.Page.WithNote);
+
 // What the plugin sends, over a real socket. `bun run check` holds these lines against src/protocol.ts.
 var listener = new TcpListener(IPAddress.Loopback, 0);
 listener.Start();

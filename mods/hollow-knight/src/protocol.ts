@@ -131,7 +131,8 @@ export const protocol = defineProtocol({
     art: v.object({
       stamp: v.string(),
       done: v.boolean(),
-      sheets: v.array(v.object({ file: v.string(), w: count, h: count })),
+      /** stamp: when the sheet was made, for the browser's cache. */
+      sheets: v.array(v.object({ file: v.string(), stamp: v.optional(v.string()), w: count, h: count })),
       pics: v.record(v.string(), v.pipe(v.array(v.number()), v.length(5))),
     }),
   },

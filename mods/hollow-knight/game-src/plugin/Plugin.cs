@@ -53,7 +53,7 @@ sealed class Watcher : MonoBehaviour
     static readonly List<OnChange> kept = new();
     static float nextRead, nextLook, playingSince = -1;
     static double slowest, slowestArt;
-    static int turn;
+    static int turn, tickFailures, hideFailures;
     static long load; // goes up with every save that is opened, also in the next run of the game
     static Save? save;
     static bool said, playing;
@@ -136,23 +136,26 @@ sealed class Watcher : MonoBehaviour
 
     void Update()
     {
-        try { Tick(); }
-        catch (Exception e)
-        {
-            Failed("stopped, the game goes on without it: " + e);
-            enabled = false;
-        }
+        try { Tick(); tickFailures = 0; }
+        catch (Exception e) { Stop(e, ++tickFailures); }
     }
 
     /// <summary>After everything that moves the game's display, so that a new mask is hidden before it was ever drawn.</summary>
     void LateUpdate()
     {
-        try { Hide(); }
-        catch (Exception e)
-        {
-            Failed("stopped, the game goes on without it: " + e);
-            enabled = false;
-        }
+        try { Hide(); hideFailures = 0; }
+        catch (Exception e) { Stop(e, ++hideFailures); }
+    }
+
+    /// <summary>After three failures in a row nothing is read any more. The page is told, or it would go on showing the last it heard as if it were now.</summary>
+    void Stop(Exception e, int failures)
+    {
+        if (failures < 3) { Failed($"try {failures} of 3: {e}"); return; }
+        Failed("stopped, the game goes on without it: " + e);
+        enabled = false;
+        var status = new Status { stage = "playing", slowestMs = Math.Ceiling(slowest), error = lastError };
+        foreach (var name in parts.Select(p => p.Name).Append("pictures").Append("hiding")) status.parts[name] = "off";
+        link.Publish("status", status);
     }
 
     /// <summary>Also when the game clears this object away: nobody would be left to bring the display back.</summary>
@@ -229,8 +232,9 @@ sealed class Watcher : MonoBehaviour
     static void Took(string what, double ms)
     {
         // The first reads also compile this code, so they have a record of their own.
+        if (ms < Slow) return;
         if (Time.realtimeSinceStartup - playingSince > 10) what += ", in play,";
-        if (ms < Slow || longest.TryGetValue(what, out var before) && ms < before * 1.5) return;
+        if (longest.TryGetValue(what, out var before) && ms < before * 1.5) return;
         longest[what] = ms;
         log.Line($"{what} took {ms:0} ms in {gm.sceneName}, {Time.realtimeSinceStartup - playingSince:0.0} s after loading");
     }

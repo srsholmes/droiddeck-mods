@@ -49,7 +49,7 @@ static class JournalReader
         var all = Entries();
         if (all.Length == 0) return null;
         foreach (var e in all)
-            if (d.Flag(e.Beaten)) journal.list.Add(new Creature { id = e.Id, name = Words("NAME_" + e.Id), text = Words("DESC_" + e.Id), note = d.Number(e.Left) <= 0 ? Words("NOTE_" + e.Id) : null, pic = Key(e) });
+            if (Written(d, e) is not Rules.Page.Nothing and var page) journal.list.Add(new Creature { id = e.Id, name = Words("NAME_" + e.Id), text = Words("DESC_" + e.Id), note = page == Rules.Page.WithNote ? Words("NOTE_" + e.Id) : null, pic = Key(e) });
         return journal;
     }
 
@@ -57,7 +57,7 @@ static class JournalReader
     {
         stamp.Add((int)Language.CurrentLanguage());
         if (!gm.playerData.Flag("hasJournal")) return;
-        foreach (var e in Entries()) { stamp.Add(gm.playerData.Flag(e.Beaten)); stamp.Add(gm.playerData.Number(e.Left) <= 0); }
+        foreach (var e in Entries()) stamp.Add((int)Written(gm.playerData, e));
     }
 
     /// <summary>Apart from the texts, because it changes with every fight.</summary>
@@ -65,7 +65,7 @@ static class JournalReader
     {
         var d = gm.playerData;
         var kills = new Kills { load = load };
-        if (d.Flag("hasJournal")) foreach (var e in Entries()) if (d.Flag(e.Beaten) && d.Number(e.Left) is > 0 and var left) kills.left[e.Id] = left;
+        if (d.Flag("hasJournal")) foreach (var e in Entries()) if (Written(d, e) == Rules.Page.Creature) kills.left[e.Id] = d.Number(e.Left);
         return kills;
     }
 
@@ -73,6 +73,8 @@ static class JournalReader
     {
         if (gm.playerData.Flag("hasJournal")) foreach (var e in Entries()) stamp.Add(gm.playerData.Flag(e.Beaten) ? gm.playerData.Number(e.Left) : -1);
     }
+
+    static Rules.Page Written(PlayerData d, Entry e) => Rules.Written(d.Flag(e.Beaten), d.Number(e.Left));
 
     static string Key(Entry e) => "creature:" + e.Id;
 

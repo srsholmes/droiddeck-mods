@@ -13,6 +13,11 @@ import type { Here, MapState } from "../protocol.ts";
 import { change, places, useSettings } from "../settings.ts";
 import { MapView } from "./map-view.tsx";
 
+/** Half of what a finger covers, CSS px. */
+const FINGER = 22;
+/** The middle of a mark's quill is this far to the left of its tip, and above it, CSS px. */
+const QUILL_MIDDLE = 14;
+
 interface Props {
   line: Line | undefined;
   /** The line was tapped. What is on the map itself is shown here. */
@@ -46,8 +51,8 @@ export function MapScreen({ line, onLine, marks, onAct }: Props) {
     marks.set!([...marks.list, at]);
     onAct("Marked.", () => marks.set!(marks.list));
   };
-  const take = (at: Mark, reach: number) => {
-    const mark = nearest(marks.list, at.x, at.y, reach);
+  const take = (at: Mark, unit: number) => {
+    const mark = nearest(marks.list, at.x, at.y, FINGER * unit, { x: -QUILL_MIDDLE * unit, y: QUILL_MIDDLE * unit });
     if (!mark) return;
     marks.set!(marks.list.filter((m) => m !== mark));
     onAct("Mark removed.", () => marks.set!(marks.list));
@@ -57,9 +62,8 @@ export function MapScreen({ line, onLine, marks, onAct }: Props) {
   const me = useMemo(() => (seen ? { x: here!.x!, y: here!.y! } : undefined), [seen, here?.x, here?.y]);
   const at = knight?.shade;
   const shade = useMemo(() => (at?.x !== undefined && at.y !== undefined ? { x: at.x, y: at.y } : undefined), [at?.x, at?.y]);
-  useEffect(() => {
-    if (!shade) setLook(undefined);
-  }, [shade]);
+  // Beaten, or left somewhere else.
+  useEffect(() => setLook(undefined), [shade]);
   const missing = useMemo(() => (settings.hints && finds && said ? spots(finds, said) : []), [settings.hints, finds, said]);
   const why = noMap(here, map, status?.parts.map === "off", settings.hints);
   const title = here?.area ?? AREAS[here?.zone ?? ""];
@@ -89,7 +93,9 @@ export function MapScreen({ line, onLine, marks, onAct }: Props) {
           {!whole && <Fleur className="w-40" />}
         </div>
         {why && (
-          <p className={`absolute inset-x-0 mx-auto max-w-[27ch] text-center text-xl text-ink ${why.instead ? "top-[42%]" : "top-16 text-muted"}`}>
+          <p
+            className={`pointer-events-none absolute inset-x-0 mx-auto max-w-[27ch] text-center text-xl text-ink ${why.instead ? "top-[42%]" : "top-16 text-muted"}`}
+          >
             {why.text}
           </p>
         )}

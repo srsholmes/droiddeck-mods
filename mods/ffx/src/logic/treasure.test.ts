@@ -25,6 +25,12 @@ test("of several at one place none is promised, and one taken is not all taken",
   expect(several(true, true)?.some).toBeUndefined();
 });
 
+test("a chest that can hold one of many is never named, not even when it was taken", () => {
+  const omega = (got: boolean) => listTreasures([{ ...chest(1, got), holds: [{ id: 1, got, oneOf: true }] }], tables, () => true)[0];
+  expect(omega(false)).toEqual({ x: 0, z: 0, text: "Treasure", got: false, person: false });
+  expect(omega(true)).toEqual({ x: 0, z: 0, text: "Treasure", got: true, person: false });
+});
+
 test("without hints only what was taken is told, and not that more may be there", () => {
   const list = listTreasures([chest(1, false), { ...chest(1, true), holds: [{ id: 1, got: true }, { id: 2, got: false }] }], tables, () => true); // prettier-ignore
   expect(taken(list)).toEqual([{ x: 0, z: 0, text: "Ether", icon: 23, got: true, person: false }]);

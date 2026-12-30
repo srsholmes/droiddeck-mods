@@ -4,7 +4,7 @@
 
 A second screen for FINAL FANTASY VII on the AYN Thor, in DroidDeck.
 
-**Status: 0.1.8. The Boost page is new and was only tried on a computer, not yet in the running game. 0.1.7 ran on the Thor on 29 December 2026:** it starts through 7th Heaven, the painted map and the world map follow you, and in a fight HP, MP and Limit match the game. The **Hints** switch works both ways. The game keeps about 56 frames a second over a change of rooms, 60 otherwise. The word Limit shows for whoever has a full bar and goes away once it is used. Longer play and boss fights are not tested yet.
+**Status: 0.1.8. The Boost page ran on the Thor on 30 December 2026** with FFNx 1.25.2: x4 speed, No fights on the world map, Auto attack and Title screen work, the last by way of the Game Over screen. Not tried: Skip film, Music, and voices, which need a voice mod. **0.1.7 ran there on 29 December:** it starts through 7th Heaven, the painted map and the world map follow you, and in a fight HP, MP and Limit match the game. The **Hints** switch works both ways. The game keeps about 56 frames a second over a change of rooms, 60 otherwise. The word Limit shows for whoever has a full bar and goes away once it is used. Longer play and boss fights are not tested yet.
 
 ## Screenshots
 
@@ -12,7 +12,9 @@ A second screen for FINAL FANTASY VII on the AYN Thor, in DroidDeck.
 
 <img src="docs/screenshots/fight.jpg" alt="A fight with Hints on: the enemy, a tip, what to steal, and the party" width="400">
 
-Both pictures show what the page tells with **Hints** on.
+<img src="docs/screenshots/boost.jpg" alt="The Boost page: speed, No fights, Auto attack and more" width="400">
+
+The first two pictures show what the page tells with **Hints** on.
 
 ## What it shows
 
@@ -38,7 +40,7 @@ Both pictures show what the page tells with **Hints** on.
 
 It was checked against FFNx 1.25.2. With a version it does not know, the page says "No boosters" and changes nothing.
 
-The companion never writes to your saves or to the game's files.
+The companion never writes to your saves or to the game's files. Steam achievements count as always, also with a booster on.
 
 ## Needs
 

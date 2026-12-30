@@ -4,7 +4,7 @@
 
 A DroidDeck bottom-screen companion for the Steam version (app 377840) with [Memoria](https://github.com/Albeoris/Memoria).
 
-**Status: 0.1.8. The Boost tab is new and was only tried on a computer, not yet in the running game. 0.1.7 ran on the Thor on 29 December 2026** with Memoria v2026.10.31, Moguri, the 2K videos and the HD chocographs: world map, party and story place match the game, the **Hints** and **Best move** switches work both ways, and the frame rate is the same as without it. Ordinary fights were tried there on 28 December. The first start copies the game's pictures, once. Not tried yet: boss fights, and the Blood Sword against the undead.
+**Status: 0.1.8. The Boost tab ran on the Thor on 30 December 2026:** Speed, No random fights and Constant fights work, and the buttons grey out where the game can't take them. The other boosters switch the same way but were not tried in the game. **0.1.7 ran there on 29 December** with Memoria v2026.10.31, Moguri, the 2K videos and the HD chocographs: world map, party and story place match the game, the **Hints** and **Best move** switches work both ways, and the frame rate is the same as without it. Ordinary fights were tried there on 28 December. The first start copies the game's pictures, once. Not tried yet: boss fights, and the Blood Sword against the undead.
 
 ## Screenshots
 
@@ -14,6 +14,7 @@ The fight above is with **Hints on**.
 
 <img src="docs/screenshots/party.jpg" alt="What each piece of gear still teaches Vivi" width="400">
 <img src="docs/screenshots/now.jpg" alt="Who has nearly learned something" width="400">
+<img src="docs/screenshots/boost.jpg" alt="The Boost tab with Speed switched on" width="400">
 
 ## What it shows
 
@@ -39,7 +40,7 @@ The **Boost** tab has the boosters of the game and of Memoria as buttons. Everyt
 - **Friendly only** and **Ragtime only**: no other random fights than these.
 - **Quick talk**: conversations go on by themselves. Memoria only allows it with `TurboDialog = 1` under `[Control]` in `Memoria.ini`.
 
-**Abilities**, **Level 99** and **Gil** change your party for good, so they are in your next save. A tap only opens the game's own question on the top screen, with "no" chosen. The first two also unlock Steam achievements.
+**Abilities**, **Level 99** and **Gil** change your party for good, so they are in your next save. A tap only opens the game's own question on the top screen, with "no" chosen. The first two also unlock Steam achievements. What you do with any booster on counts for achievements as always.
 
 The buttons work without switching cheats on in `Memoria.ini`. The companion never writes to that file, to your saves or to the game's files.
 

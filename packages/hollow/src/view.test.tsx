@@ -100,6 +100,25 @@ test("a pinch as far out as it goes is the whole map, and one the other way leav
   expect(now.view.current.scale).toBeCloseTo(scale * 1.02 ** 10);
 });
 
+test("fingers that go on after the whole map is reached do not move it", () => {
+  act(() => now.onPinch(0.01, 100, 100, 0, 0));
+  settle();
+  const there = { ...now.view.current };
+  for (let i = 0; i < 10; i++) act(() => now.onPinch(0.9, 100, 100, 10, 0));
+  settle();
+  expect(now.view.current).toEqual(there);
+});
+
+test("a whole map that was dragged also makes room for more", () => {
+  outwards();
+  act(() => now.onMove(20, 0));
+  settle();
+  const { scale } = now.view.current;
+  show({ rooms: [...small, room(60)], me: { x: 0, y: 0 }, look: undefined });
+  settle();
+  expect(now.view.current.scale).toBeLessThan(scale * 0.6);
+});
+
 test("the whole map stays whole when it grows", () => {
   outwards();
   const { scale } = now.view.current;

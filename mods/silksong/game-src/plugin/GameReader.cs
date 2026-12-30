@@ -179,6 +179,7 @@ static class GameReader
             ToolItemStates => new[] { "fullState", "usableEmptyState", "emptyState" },
             ToolItemToggleState => new[] { "offState", "onState" },
             ToolItemCycleState => new[] { "states" },
+            ToolItemLerpStates => new[] { "fullState", "states", "emptyState" },
             _ => Array.Empty<string>(),
         };
         try

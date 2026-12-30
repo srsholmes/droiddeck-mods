@@ -142,7 +142,7 @@ sealed class Watcher : MonoBehaviour
 
     void Update()
     {
-        try { Tick(); tickFailures = 0; }
+        try { if (Tick()) tickFailures = 0; }
         catch (Exception e) { Stop(e, ++tickFailures); }
     }
 
@@ -180,27 +180,30 @@ sealed class Watcher : MonoBehaviour
         slowest = Math.Max(slowest, watch.Elapsed.TotalMilliseconds);
     }
 
-    static void Tick()
+    /// <returns>Whether it looked at the game. Most frames it is not time yet, and then nothing could fail.</returns>
+    static bool Tick()
     {
         var now = Time.realtimeSinceStartup;
         var drawing = copier != null && playingSince >= 0 && now - playingSince > SettleSeconds;
-        if (now < nextRead && !drawing) return;
+        if (now < nextRead && !drawing) return false;
         var game = GameReader.Playing();
         if (game == null)
         {
             playingSince = -1;
-            if (now >= nextRead) { nextRead = now + ReadEvery; Tell("title"); }
-            return;
+            if (now < nextRead) return false;
+            nextRead = now + ReadEvery;
+            Tell("title");
+            return true;
         }
         gm = game;
         if (playingSince < 0)
         {
-            playingSince = now;
             load = Math.Max(load + 1, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
             save = new Save { slot = gm.profileID, load = load, played = (int)(gm.playerData.playTime / 60) };
             first.Begin(now, parts.Select(p => p.Name));
             foreach (var changes in kept) changes.Forget();
             copier?.LookAgain();
+            playingSince = now; // last: when something above fails, all of it is done again
         }
         if (now >= nextRead)
         {
@@ -219,9 +222,10 @@ sealed class Watcher : MonoBehaviour
             copier ??= new ArtCopier(Path.Combine(folder, "art"), GameVersion(), () => GameReader.Pictures(gm), log.Line);
             foreach (var part in parts) if (part.State == "off") first.Got(part.Name);
             Tell(first.Done(now) ? "playing" : "title");
-            return; // pictures get their own frames
+            return true; // pictures get their own frames
         }
         pictures.Run();
+        return false;
     }
 
     /// <summary>Longer than this is worth a line in the log: a frame has 16 ms for everything.</summary>

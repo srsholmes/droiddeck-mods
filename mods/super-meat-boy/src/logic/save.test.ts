@@ -42,6 +42,10 @@ test("only warp zones the player has been to are listed", () => {
   expect(warpWorlds(1, recordsOf(save([])), facts, { chapter: 1, world: 5, level: 0 })).toEqual([5]);
   expect(warpWorlds(7, recordsOf(save([])), facts, { chapter: 7, world: 2, level: 0 })).toEqual([]);
 });
+test("in a warp zone only the mark says beaten, and 5 s is no time", () => {
+  const pads = padsOf(1, 2, recordsOf(save([[40, 2, 5], [41, 0, 9], [42, 2, 8]])), facts); // prettier-ignore
+  expect(pads.map((p) => [p.beaten, p.best])).toEqual([[true, undefined], [false, 9], [true, 8]]); // prettier-ignore
+});
 test("chapter rows: open, counts, boss", () => {
   const rows = rowsOf(save([[0, 2, 9], [20, 2, 9]], { light: 17, bandages: 4, warps: 1 }), facts); // prettier-ignore
   expect(rows).toHaveLength(7);

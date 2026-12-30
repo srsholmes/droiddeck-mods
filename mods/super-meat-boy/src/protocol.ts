@@ -6,7 +6,7 @@ const place = {
   chapter: v.number(),
   /** 0 light world, 1 dark world, 2 to 5 the chapter's four warp zones, 6 its glitch level. */
   world: v.number(),
-  /** From 0; 99 is the boss. */
+  /** From 0; 99 is the boss, 98 on the level select the pad of the glitch level. */
   level: v.number(),
 };
 

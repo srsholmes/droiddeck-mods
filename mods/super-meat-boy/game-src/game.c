@@ -83,10 +83,12 @@ static int sane(const uint8_t *levels, const uint8_t *t) {
     refused = 0;
     return 1;
 }
-/* The best time in a record; NEVER when it holds none. */
+/* The levels of warp zones: the last 12 records of chapters 1 to 5, and The Kid's. */
+static int in_zone(int i) { return i >= 310 || (i < 260 && i % 52 >= 40); }
+/* The best time in a record; NEVER when it holds none. When a zone is beaten the game writes 5 s for each of its levels. */
 static float best(int i) {
     float s = f32(table + 12 * i);
-    return s > 0 ? s : NEVER;
+    return s > 0 && !(in_zone(i) && s == 5.0f) ? s : NEVER;
 }
 static void progress(void) {
     Buf b = begin();
@@ -122,6 +124,7 @@ static struct {
 } visit;
 static int finished;       /* the result was told; take it back at the next attempt */
 static float reached;      /* its time */
+static int kept;           /* whether the game keeps such a time as a best one */
 static int bandage;        /* and whether it brought the bandage */
 static int look_again;     /* the table right after a finish */
 
@@ -131,7 +134,7 @@ static void no_place(void) {
     set(PLACE, &b);
 }
 static int story(uint32_t chapter, uint32_t world, uint32_t level) {
-    return chapter >= 1 && chapter <= 7 && world <= 6 && (level <= 19 || level == 99);
+    return chapter >= 1 && chapter <= 7 && world <= 6 && (level <= 19 || level == 98 || level == 99); /* 98: the pad of the glitch level */
 }
 static void tell_place(uint32_t chapter, uint32_t world, uint32_t level, int in_level, uint32_t deaths) {
     if (!story(chapter, world, level)) { no_place(); return; }
@@ -159,8 +162,10 @@ static void remember(void) {
 static void again(void) {
     float last = reached < visit.before ? reached : visit.before;
     uint32_t got = visit.flags | (uint32_t)bandage;
+    int counts = kept && visit.known;
     no_result();
     remember();
+    if (!counts) return;
     if (last < visit.before) visit.before = last;
     visit.flags |= got & 3;
 }
@@ -168,6 +173,7 @@ static void tell_result(void) {
     int r = record(visit.chapter, visit.world, visit.level);
     Buf b = begin();
     put(&b, "\"active\":true,\"chapter\":%u,\"world\":%u,\"level\":%u,\"time\":%.3f", visit.chapter, visit.world, visit.level, reached);
+    if (!kept) { set(RESULT_T, &b); return; } /* not to be compared with the save */
     if (visit.before < NEVER) put(&b, ",\"before\":%.3f", visit.before);
     else if (visit.known && !(visit.flags & 2)) put(&b, ",\"first\":true");
     bandage = visit.known && !(visit.flags & 1) && table[12 * r + 4] & 1;
@@ -193,22 +199,25 @@ static const char *screen(uint32_t menu, int shown) {
 /* One look. 0 when the game could not be read. */
 static int look(void) {
     static uint32_t table_at;
-    uint8_t globals[GLOBALS_N], m[8], r[4];
-    uint32_t data, menu, pending, now = plat_ms(), world = 0;
-    if (!mem_read(base + GLOBALS, globals, sizeof globals) || !mem_u32(base + MENU_PTR, &menu)) return 0;
-    data = g32(globals + DATA_PTR);
+    uint8_t globals[GLOBALS_N], menus[MENU_PTR_N], m[MENU_N], r[FINISH_N];
+    uint32_t data, menu, now = plat_ms(), world = 0;
+    if (!mem_read(base + GLOBALS, globals, sizeof globals) || !mem_read(base + MENU_PTR, menus, sizeof menus)) return 0;
+    data = g32(globals + DATA_PTR), menu = g32(menus);
     if (!data || !menu) { leave(), no_place(), status("menu"); return 1; } /* the game is still setting up */
     if (data & 3 || menu & 3) { refuse("a pointer", data & 3 ? data : menu); return 0; }
     uint8_t t[TAIL_N];
-    if (!mem_read(menu + MENU_LEVEL, m, 8) || !mem_read(base + RESULT, r, 4) || !mem_u32(base + PENDING, &pending) || !mem_read(data + TAIL, t, sizeof t)) return 0;
+    if (!mem_read(menu + MENU_LEVEL, m, sizeof m) || !mem_read(base + FINISH, r, sizeof r) || !mem_read(data + TAIL, t, sizeof t)) return 0;
 
-    const char *at = screen(g32(m + 4), globals[SHOWN]);
+    uint32_t state = g32(m + (MENU_STATE - MENU_LEVEL)), pending = g32(r + PENDING);
+    const char *at = !state && g16(m + (MENU_REPLAY - MENU_LEVEL)) ? "menu" : screen(state, globals[SHOWN]);
     if (!at) at = visit.on ? where : !strcmp(where, "starting") || !where[0] ? "menu" : where;
     int in_level = !strcmp(at, "playing") || !strcmp(at, "paused") || !strcmp(at, "finished");
-    float result = f32(r);
+    float result = f32(r + RESULT);
     int done = result >= 0.05f && result < 100000; /* nobody is that fast, or that patient */
 
-    if (!in_level) {
+    if (in_level && g32(t + AT_WORLD) - 2 < 4 && g32(t + AT_LEVEL) > 2) {
+        at = where; /* the way into a warp zone: the level is still the one before */
+    } else if (!in_level) {
         leave();
         if (!strcmp(at, "levels")) {
             uint32_t chapter = g32(t + AT_CHAPTER);
@@ -231,13 +240,15 @@ static int look(void) {
         }
         if (deaths < visit.deaths) visit.deaths = deaths; /* another save */
         if (strcmp(at, "paused")) {
-            if (!finished) visit.ms += now - visit.last;
-            if (!done) {
-                if (finished && pending) again(); /* without that it is the replay, and the result stays */
+            if (!finished && (pending || done)) visit.ms += now - visit.last;
+            if (!done) { /* without `pending` it is the replay, and the result stays; so it does while the next level comes */
+                if (finished && pending && !g32(globals + LEAVING)) again();
                 visit.fresh = 1;
             } else if (visit.fresh && story(chapter, world, level) && (!finished || result != reached)) {
                 if (finished) again(); /* another attempt while nobody was looking */
+                uint32_t who = g32(r + WHO);
                 finished = 1, look_again = 1, reached = result;
+                kept = who != 7 && who != 14 && !g32(menus + RACE); /* Meat Ninja and Mr. Minecraft */
                 tell_result();
                 plat_log("finished: %u-%u, world %u, in %.3f s", chapter, level + 1, world, reached);
             }

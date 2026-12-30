@@ -35,8 +35,11 @@ export const recordsOf = (progress: Progress): Records => new Map(progress.level
 export function padOf(place: Place, records: Records, facts: Facts | undefined, hints = false): Pad {
   const id = recordOf(place);
   const known = id === undefined ? undefined : facts?.get(id);
-  const { flags = 0, time: best } = (id === undefined ? undefined : records.get(id)) ?? {};
-  const beaten = (flags & BEATEN) !== 0 || best !== undefined;
+  const { flags = 0, time } = (id === undefined ? undefined : records.get(id)) ?? {};
+  // In a warp zone a time alone is of a run that was lost, and 5 s is what the game writes when the zone is beaten.
+  const zone = place.world >= 2;
+  const best = zone && time === 5 ? undefined : time;
+  const beaten = (flags & BEATEN) !== 0 || (!zone && best !== undefined);
   const warp = (flags & WARP) !== 0;
   const par = known?.par;
   const light = place.world === DARK ? padOf({ ...place, world: LIGHT }, records, facts) : undefined;

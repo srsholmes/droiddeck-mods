@@ -184,6 +184,83 @@ test.concurrent("the result stays through the replay and goes with the next atte
   await until(() => expect(newest("status").stage).toBe("playing"));
 });
 
+test.concurrent("the next level takes over from the replay without the old one coming back", slow, async ({ onTestFinished }) => {
+  const { newest, see, run, lines } = await start(onTestFinished);
+  const m = begun();
+  m.screen(SCREEN.play);
+  await see(m, () => expect(newest("status")?.stage).toBe("playing"));
+  await until(() => expect(newest("progress")).toBeDefined());
+  m.time(8);
+  await see(m, () => expect(newest("result")).toMatchObject({ active: true, time: 8 }));
+  const from = lines.length;
+  m.time(NEVER);
+  m.leaving(true);
+  run(m);
+  await new Promise((r) => setTimeout(r, 500));
+  expect(newest("result")).toMatchObject({ active: true, time: 8 });
+  m.place(1, 0, 3);
+  await see(m, () => expect(newest("place")).toMatchObject({ level: 3, deaths: 0 }));
+  await until(() => expect(newest("result")).toEqual({ active: false }));
+  expect(lines.slice(from).filter((l) => l.includes('"stage":"playing"')).length).toBeLessThanOrEqual(1);
+});
+
+test.concurrent("times that the game does not keep are not compared with the best one", slow, async ({ onTestFinished }) => {
+  const { newest, see } = await start(onTestFinished);
+  const m = begun();
+  m.screen(SCREEN.play);
+  await see(m, () => expect(newest("status")?.stage).toBe("playing"));
+  await until(() => expect(newest("progress")).toBeDefined());
+  const bare = { active: true, chapter: 1, world: 0, level: 2 };
+  m.character(7);
+  m.time(8);
+  await see(m, () => expect(newest("result")).toEqual({ ...bare, time: 8 }));
+  m.time(NEVER);
+  await see(m, () => expect(newest("result")).toEqual({ active: false }));
+  m.character(0);
+  m.race(true);
+  m.time(8.25);
+  await see(m, () => expect(newest("result")).toEqual({ ...bare, time: 8.25 }));
+  m.time(NEVER);
+  await see(m, () => expect(newest("result")).toEqual({ active: false }));
+  m.race(false);
+  m.time(8.5);
+  await see(m, () => expect(newest("result")).toEqual({ ...bare, time: 8.5, before: 9 }));
+});
+
+test.concurrent("a saved replay is not a level being played; the glitch pad and the way into a warp zone", slow, async ({ onTestFinished }) => {
+  const { newest, see, run } = await start(onTestFinished);
+  const m = begun();
+  m.place(1, 0, 98);
+  await see(m, () => expect(newest("place")).toEqual({ active: true, chapter: 1, world: 0, level: 98 }));
+  m.screen(SCREEN.play);
+  m.watching(true);
+  await see(m, () => expect(newest("status").stage).toBe("menu"));
+  expect(newest("place")).toEqual({ active: false });
+  m.watching(false);
+  m.place(1, 0, 11);
+  await see(m, () => expect(newest("place")).toMatchObject({ level: 11, deaths: 0 }));
+  m.place(1, 2, 11);
+  run(m);
+  await new Promise((r) => setTimeout(r, 500));
+  expect(newest("place")).toMatchObject({ world: 0, level: 11 });
+  m.place(1, 2, 0);
+  await see(m, () => expect(newest("place")).toMatchObject({ world: 2, level: 0 }));
+});
+
+test.concurrent("a beaten warp zone has 5 s for each level in the save, which is no time", slow, async ({ onTestFinished }) => {
+  const { newest, see } = await start(onTestFinished);
+  const m = begun();
+  for (const id of [40, 41, 42]) m.record(id, 2, 5);
+  m.record(3, 2, 5);
+  m.screen(SCREEN.play);
+  m.place(1, 2, 0);
+  await see(m, () => expect(newest("place")).toMatchObject({ world: 2, level: 0 }));
+  await until(() => expect(newest("progress")).toBeDefined());
+  expect(newest("progress").levels).toEqual(expect.arrayContaining([[3, 2, 5], [40, 2]])); // prettier-ignore
+  m.time(7);
+  await see(m, () => expect(newest("result")).toEqual({ active: true, chapter: 1, world: 2, level: 0, time: 7 }));
+});
+
 test.concurrent("what was before is left out when it is not known: a boss, and a save that cannot be read", slow, async ({ onTestFinished }) => {
   const { newest, see } = await start(onTestFinished);
   const m = begun();
@@ -261,6 +338,7 @@ test.concurrent("nothing is told before the save is loaded, and no pointers are 
   m.screen(SCREEN.play);
   m.time(7);
   await see(m, () => expect(newest("place")).toMatchObject({ active: true, deaths: 0 }));
+  expect(newest("result")).toEqual({ active: false }); // it was there before the player came
   m.pointers(0, 0);
   await see(m, () => expect(newest("status").stage).toBe("menu"));
   expect(newest("place")).toEqual({ active: false });

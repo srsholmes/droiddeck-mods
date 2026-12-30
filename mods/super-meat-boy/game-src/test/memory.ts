@@ -11,11 +11,10 @@ export const SCREEN = { play: 0, levels: 1, chapters: 3, characters: 4, main: 15
 export class Memory {
   private readonly header = Buffer.alloc(0x200);
   private readonly globals = Buffer.alloc(0x1bc);
-  private readonly menuPtr = Buffer.alloc(4);
-  private readonly resultAt = Buffer.alloc(4);
+  private readonly menuPtr = Buffer.alloc(0x1c);
+  private readonly finish = Buffer.alloc(0x3cc);
   private readonly chapterAt = Buffer.alloc(4);
-  private readonly pendingAt = Buffer.alloc(4);
-  private readonly menu = Buffer.alloc(0x900);
+  private readonly menu = Buffer.alloc(0x1040);
   private readonly data = Buffer.alloc(0x3a30);
 
   constructor(size = 0x33c000) {
@@ -52,13 +51,27 @@ export class Memory {
   }
   /** What the clock said when Bandage Girl was reached; NEVER while playing. */
   time(seconds: number) {
-    this.resultAt.writeFloatLE(seconds);
-    this.pendingAt.writeUInt32LE(seconds >= 0.05 && seconds < NEVER ? 0 : 1);
+    this.finish.writeFloatLE(seconds, 0x3c0);
+    this.finish.writeUInt32LE(seconds >= 0.05 && seconds < NEVER ? 0 : 1);
   }
   /** After the finish the game shows the attempt again: the clock is empty, but nothing is waiting to be recorded. */
   replay() {
     this.time(NEVER);
-    this.pendingAt.writeUInt32LE(0);
+    this.finish.writeUInt32LE(0);
+  }
+  /** The screen is covered on the way to another level. */
+  leaving(on: boolean) {
+    this.globals.writeUInt32LE(on ? 1 : 0, 0x18);
+  }
+  character(n: number) {
+    this.finish.writeUInt32LE(n, 0x3c8);
+  }
+  race(on: boolean) {
+    this.menuPtr.writeUInt32LE(on ? 1 : 0, 0x18);
+  }
+  /** A saved replay is watched, from the main menu. */
+  watching(on: boolean) {
+    this.menu.writeUInt16LE(on ? 1 : 0, 0x1038);
   }
   record(id: number, flags: number, time = NEVER) {
     this.data.writeFloatLE(time, 0x60 + 12 * id);
@@ -77,8 +90,7 @@ export class Memory {
       [BASE, this.header],
       [BASE + 0x30a1c8, this.globals],
       [BASE + 0x30ac90, this.menuPtr],
-      [BASE + 0x2f66fc, this.pendingAt],
-      [BASE + 0x2f6abc, this.resultAt],
+      [BASE + 0x2f66fc, this.finish],
       [BASE + 0x2f79ac, this.chapterAt],
       [MENU, this.menu],
       [DATA, this.data],

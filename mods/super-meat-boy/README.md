@@ -8,7 +8,7 @@ Bottom-screen companion for the Steam version of Super Meat Boy (40800).
 
 ## Screenshots
 
-<img src="docs/screenshots/both-screens.jpg" alt="Super Meat Boy on both screens: level 1-1 complete above, the time of 15.71 seconds and what is missing to an A+ below" width="480">
+<img src="docs/screenshots/both-screens.jpg" alt="Super Meat Boy on both screens: level 1-1 complete above, the time of 8.48 seconds and what is missing to an A+ below" width="480">
 
 <img src="docs/screenshots/level-select.jpg" alt="Super Meat Boy on both screens: the level select above, the levels of the Forest with the best time of 1-1 below" width="480">
 
@@ -20,6 +20,8 @@ Bottom-screen companion for the Steam version of Super Meat Boy (40800).
 - **Setup:** the Hints switch, how far the link got, versions, and the log file.
 
 **Hints** are off until you turn them on in Setup. They mark the levels that hide a warp zone you have not found.
+
+In a warp zone there is no A+, and the game writes bandages and times down only when the whole zone is done. In a race against the clock, and with Meat Ninja or Mr. Minecraft, the game keeps no best time, so the result is only the time.
 
 It only reads. Saves, achievements and the game's own files are never changed. A chapter that is not open yet has no name here.
 

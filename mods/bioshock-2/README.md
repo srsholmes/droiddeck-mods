@@ -10,6 +10,9 @@ Bottom-screen companion for the Steam version of BioShock 2 Remastered (409720).
 
 <img src="docs/screenshots/both-screens.jpg" alt="BioShock 2 Remastered on both screens: the game above, the map and goals below" width="480">
 
+<img src="docs/screenshots/weapons.jpg" alt="Weapons: the drill in your hand and its fuel" width="400">
+<img src="docs/screenshots/genes.jpg" alt="Genes: Electro Bolt in the first plasmid slot, what it does, and the free slots" width="400">
+
 ## What it shows
 
 - **Map:** the rooms you have been in, the one you are in lit up, floor by floor. Beside it your goals, as the game words them.
@@ -35,7 +38,7 @@ It only reads. Saves, settings, achievements and the game's own files are never 
 
 ## Install
 
-1. **Back up your save**: look for `BioshockHD/BioShock2/SaveGames` in the game's own Windows folder (`compatdata/409720/pfx/drive_c/users/steamuser`), under `Documents`. Copy the folder `BioShock2` somewhere safe.
+1. **Back up your save**: the folder `Documents/BioshockHD/BioShock2/SaveGames` of the game's Windows user. In Steam's own folder that is under `steamapps/compatdata/409720/pfx/drive_c/users/steamuser`. Copy it somewhere safe.
 2. Run this in a terminal on the handheld (DroidDeck's desktop, or Termux), or on a computer with the handheld connected over adb:
 
    ```sh
@@ -45,7 +48,7 @@ It only reads. Saves, settings, achievements and the game's own files are never 
    No terminal? Download [bioshock-2.ddcompanion](https://github.com/srsholmes/droiddeck-mods/releases/latest/download/bioshock-2.ddcompanion) on the handheld.
 
 3. Close the game. In DroidDeck, open **More > Companions**, scroll to the end and tap **Import** next to the file, or **Browse** to pick your download. Turn it on for BioShock 2 Remastered.
-4. Start the game from Steam as always and load a save.
+4. Start the game from Steam as always and load a save. If the game says the video card does not meet the minimum requirements, choose **Yes**. It ran at 60 frames a second on the Thor.
 
 To update, do steps 2 and 3 again.
 

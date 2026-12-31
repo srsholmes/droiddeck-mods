@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "super-meat-boy",
+  "name": "Super Meat Boy",
+  "version": "0.1.0",
+  "author": "Simon Holmes",
+  "description": "Every level of the chapter with your best time, A+, bandage and warp zone, and in a level the time to beat, your deaths and your result.",
+  "games": [{ "steam": 40800 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27490", "framing": "lines", "token": true },
+  "install": {
+    "files": [{ "from": "game/SMBDS", "to": "SMBDS" }],
+    "exe": { "replace": "SuperMeatBoy.exe", "with": "SMBDS/SMBDS.exe" }
+  },
+  "permissions": ["game-files:read"]
+}

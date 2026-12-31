@@ -8,7 +8,7 @@ import { start } from "./start.tsx";
 
 /** What only advice says. A title such as "Hades" or a boon's name can be a fact, so each test looks for its own names too. */
 const ADVICE =
-  /toward |can finish|can offer|can now|best pick|most useful|unlocks|completes|goes well|look for|needs |closest|good start|suits|aim for|one boon away|after that|get this|part of|avoid|fills your|no duo|rare to be|levels? up|for this run|next boss|you will see|changes|at \d+%|tips|bar \d/i;
+  /toward |can unlock|can offer|can now|best pick|most useful|unlocks|completes|look for|needs |closest|good start|suits|aim for|one boon away|after that|get this|avoid|fills your|levels? up|gains the most|weaker than|loses |(?:superb|strong|fair|weak|poor) blessing|for this run|next boss|you will see|changes|at \d+%|tips|bar \d/i;
 
 /** Pages are left open, so their timers must not run by themselves: one that fires after the last test finds no window. */
 function withStillClock(): void {
@@ -68,6 +68,8 @@ export function testHints(game: Game, fixtures: string): void {
     }
     return page;
   };
+  /** The lines of the ratings. The shortest could be a fact, such as a boon's name. */
+  const reasons = Object.values(game.advice.ratings).flatMap((r) => (r.why.length > 12 ? [r.why] : []));
   const marks = () => document.querySelectorAll(".best, .next-glow, .bar > i, [data-over], .bg-accent").length;
 
   test.each(names)("%s: no advice with hints off", (name) => {
@@ -79,6 +81,7 @@ export function testHints(game: Game, fixtures: string): void {
       expect(page.read()).not.toMatch(/hit a problem/);
       expect(page.read().length).toBeGreaterThan("NowBoonsSetup".length);
       expect(page.read()).not.toMatch(ADVICE);
+      expect(reasons.filter((why) => page.read().includes(why))).toEqual([]);
       expect(marks()).toBe(0);
     }
   });
@@ -200,5 +203,31 @@ export function testDisplay(game: Game, fixtures: string): void {
     expect(health()!.textContent).toContain("hidden by a boon");
     expect(health()!.textContent).not.toContain(`${maxHp}`);
     expect(health()!.getAttribute("aria-valuenow")).toBeNull();
+  });
+}
+
+/** For a mod's own test: the ratings and guides hang together. That every id is the game's was checked against its scripts when they were written. */
+export function testAdvice({ advice }: Game): void {
+  const { ratings, guides } = advice;
+  test("every rating has a tier and a line that fits", () => {
+    expect(Object.entries(ratings).filter(([, r]) => !"SABCD".includes(r.tier) || r.why.length < 3 || r.why.length > 42)).toEqual([]);
+  });
+  test("each of the 24 Aspects has one guide, made of rated choices", () => {
+    expect(new Set(guides.map((g) => g.aspectId)).size).toBe(24);
+    expect(guides).toHaveLength(24);
+    expect(new Set(guides.filter((g) => g.base).map((g) => g.weaponId)).size).toBe(6);
+    for (const g of guides) {
+      const good = [...g.want, ...g.goals, ...g.hammers];
+      expect(new Set(good).size, g.aspectId).toBe(good.length);
+      expect(
+        good.filter((id) => !ratings[id] || g.avoid.includes(id)),
+        g.aspectId,
+      ).toEqual([]);
+      expect(g.goals.length, g.aspectId).toBeGreaterThan(0);
+      expect(
+        g.goals.filter((id) => "CD".includes(ratings[id]!.tier)),
+        g.aspectId,
+      ).toEqual([]);
+    }
   });
 }

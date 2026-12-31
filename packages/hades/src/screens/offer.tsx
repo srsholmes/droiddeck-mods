@@ -45,17 +45,18 @@ function Row({ option, god, small, verdict }: { option: Option; god?: string; sm
   const slot = slotName(game, option.slot ?? trait?.slot);
   return (
     <article
-      className={`slab flex max-h-[114px] min-h-0 flex-1 items-center gap-2 pl-1 ${verdict.best ? "best" : ""} ${option.blocked ? "opacity-60" : ""}`}
+      className={`slab flex max-h-[114px] portrait:max-h-[150px] min-h-0 flex-1 items-center gap-2 pl-1 ${verdict.best ? "best" : ""} ${option.blocked ? "opacity-60" : ""}`}
       style={slab}
     >
       <BoonIcon icon={option.icon ?? trait?.icon} god={god ?? build.godsOf(option.id)[0]} name={option.name} rarity={rarity} size={small ? 80 : 102} />
       <div className="min-w-0 flex-1">
-        <h3 className={small ? "!text-[21px] !leading-6" : ""}>
+        <h3 className={small ? "!text-[21px] !leading-6 portrait:!text-[19px] portrait:!leading-[21px]" : ""}>
           {option.name ?? build.name(option.id)}
           {verdict.best && <em className="tag ml-2 bg-accent align-[4px] text-[17px] not-italic leading-[22px] text-ground">Best pick</em>}
         </h3>
-        <p className="text-lg font-bold leading-[21px]">
-          {rarity && <span style={{ color: rarityColour(rarity) }}>{rarity} </span>}
+        <p className={`text-lg font-bold leading-[21px] ${small ? "portrait:text-base portrait:leading-[18px]" : ""}`}>
+          {rarity && <span style={{ color: rarityColour(rarity) }}>{rarity}</span>}
+          {rarity && slot ? " " : ""}
           {slot}
           {trait?.el && <Sprite name={art.plan.element(trait.el)} size={20} className="ml-1 align-[-3px]" />}
           {verdict.note && (
@@ -65,7 +66,11 @@ function Row({ option, god, small, verdict }: { option: Option; god?: string; sm
             </span>
           )}
         </p>
-        <p className={`font-extrabold ${small ? "text-[19px] leading-[21px]" : "text-[22px] leading-6"} ${TONES[verdict.tone]}`}>{verdict.text}</p>
+        <p
+          className={`font-extrabold ${small ? "text-[19px] leading-[21px] portrait:text-[17px] portrait:leading-[18px]" : "text-[22px] leading-6"} ${TONES[verdict.tone]}`}
+        >
+          {verdict.text}
+        </p>
       </div>
     </article>
   );

@@ -1,5 +1,5 @@
 // A tiny set of boons for the tests, with made-up names where the real one does not matter.
-import { type BossGuide, untested } from "../game.ts";
+import { type Advice, type BossGuide, untested } from "../game.ts";
 import type { Rules, Run } from "../protocol.ts";
 import { Build } from "./rules.ts";
 
@@ -54,21 +54,23 @@ export const bosses: BossGuide[] = [
   untested("Left", "Left", "G", 50, [0.3]),
   untested("Right", "Right", "G", 50, []),
 ];
-export const combos = [
-  {
-    weapon: "Staff",
-    weaponId: "Staff",
-    aspect: null,
-    aspectId: null,
-    goal: "Storm",
-    why: "Because",
-    get: ["ZeusAttack", "WaveCast"],
-    also: ["SunSprint"],
-    basis: "guide",
-    source: "",
-  },
-];
-export const game = { slots, bosses, combos };
+export const advice: Advice = {
+  ratings: {},
+  guides: [
+    {
+      weaponId: "Staff",
+      aspectId: "Plain",
+      base: true,
+      why: "Because",
+      want: ["ZeusAttack", "WaveCast", "SunSprint"],
+      goals: ["Storm"],
+      hammers: ["Swift"],
+      poms: ["WaveCast"],
+      avoid: ["Slow"],
+    },
+  ],
+};
+export const game = { slots, bosses, advice };
 
 export const run = (held: string[], more: Partial<Run> = {}): Run => ({
   active: true,

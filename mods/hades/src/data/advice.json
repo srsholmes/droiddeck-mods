@@ -1,0 +1,1851 @@
+{
+  "ratings": {
+    "AphroditeWeaponTrait": {
+      "tier": "S",
+      "why": "Biggest attack boost, and foes hit softer",
+      "basis": "consensus",
+      "aspects": {
+        "FistBaseUpgradeTrait": "B",
+        "FistWeaveTrait": "B",
+        "GunGrenadeSelfEmpowerTrait": "B",
+        "GunBaseUpgradeTrait": "B"
+      }
+    },
+    "AphroditeSecondaryTrait": {
+      "tier": "S",
+      "why": "Biggest special boost, foes hit softer",
+      "basis": "consensus"
+    },
+    "AphroditeRushTrait": {
+      "tier": "B",
+      "why": "Weakens foes as you dash and opens duos",
+      "basis": "consensus"
+    },
+    "AphroditeRangedTrait": {
+      "tier": "A",
+      "why": "Huge close-up blast; put your Poms here",
+      "basis": "consensus",
+      "aspects": {
+        "BowLoadAmmoTrait": "S"
+      }
+    },
+    "ShieldLoadAmmo_AphroditeRangedTrait": {
+      "tier": "A",
+      "why": "Heavy blast that can skip boss phases",
+      "basis": "consensus"
+    },
+    "AphroditeShoutTrait": {
+      "tier": "C",
+      "why": "Only pays off when the gauge is full",
+      "basis": "guide"
+    },
+    "AphroditeDeathTrait": {
+      "tier": "B",
+      "why": "Clears packs of small foes for you",
+      "basis": "guide"
+    },
+    "AphroditeRetaliateTrait": {
+      "tier": "C",
+      "why": "Only helps when hit, and reaches less far",
+      "basis": "guide"
+    },
+    "ProximityArmorTrait": {
+      "tier": "B",
+      "why": "Less damage from foes close to you",
+      "basis": "mechanics"
+    },
+    "HealthRewardBonusTrait": {
+      "tier": "C",
+      "why": "A bit more life; does nothing for damage",
+      "basis": "mechanics"
+    },
+    "AresWeaponTrait": {
+      "tier": "A",
+      "why": "Big delayed hits; best at Rare or Epic",
+      "basis": "consensus",
+      "aspects": {
+        "FistWeaveTrait": "S",
+        "FistDetonateTrait": "S",
+        "GunManualReloadTrait": "C"
+      }
+    },
+    "AresSecondaryTrait": {
+      "tier": "B",
+      "why": "Good Doom, but rarely your main hit",
+      "basis": "consensus"
+    },
+    "AresRushTrait": {
+      "tier": "C",
+      "why": "Foes must stand still in the blades",
+      "basis": "guide"
+    },
+    "AresRangedTrait": {
+      "tier": "B",
+      "why": "Good on bosses, great with Hunting Blades",
+      "basis": "consensus",
+      "aspects": {
+        "SpearTeleportTrait": "A"
+      }
+    },
+    "ShieldLoadAmmo_AresRangedTrait": {
+      "tier": "C",
+      "why": "Damage takes time; others burst at once",
+      "basis": "mechanics"
+    },
+    "AresShoutTrait": {
+      "tier": "C",
+      "why": "Safe while active, then the gauge is gone",
+      "basis": "mechanics"
+    },
+    "AresRetaliateTrait": {
+      "tier": "C",
+      "why": "Only when hit, and the damage comes late",
+      "basis": "consensus"
+    },
+    "IncreasedDamageTrait": {
+      "tier": "B",
+      "why": "Small boost to nearly everything you do",
+      "basis": "consensus"
+    },
+    "LastStandDamageBonusTrait": {
+      "tier": "C",
+      "why": "Works only after you lose a life",
+      "basis": "guide"
+    },
+    "OnEnemyDeathDamageInstanceBuffTrait": {
+      "tier": "B",
+      "why": "One huge next hit; superb on slow weapons",
+      "basis": "consensus",
+      "aspects": {
+        "GunManualReloadTrait": "S"
+      }
+    },
+    "ArtemisWeaponTrait": {
+      "tier": "A",
+      "why": "Crits on attack and opens the best duos",
+      "basis": "consensus",
+      "aspects": {
+        "SwordCriticalParryTrait": "S",
+        "BowBaseUpgradeTrait": "S"
+      }
+    },
+    "ArtemisSecondaryTrait": {
+      "tier": "A",
+      "why": "Strong special crits, few Poms needed",
+      "basis": "consensus"
+    },
+    "ArtemisRushTrait": {
+      "tier": "B",
+      "why": "Stronger dash-strikes, but opens few duos",
+      "basis": "consensus",
+      "aspects": {
+        "BowBondTrait": "A"
+      }
+    },
+    "ArtemisRangedTrait": {
+      "tier": "B",
+      "why": "Homes in, and unlocks crit duos",
+      "basis": "consensus"
+    },
+    "ShieldLoadAmmo_ArtemisRangedTrait": {
+      "tier": "B",
+      "why": "Fine burst; other casts hit harder",
+      "basis": "guide"
+    },
+    "ArtemisShoutTrait": {
+      "tier": "B",
+      "why": "Good single-target burst on bosses",
+      "basis": "consensus"
+    },
+    "CritBonusTrait": {
+      "tier": "A",
+      "why": "All your damage can crit, on any build",
+      "basis": "consensus"
+    },
+    "ArtemisSupportingFireTrait": {
+      "tier": "B",
+      "why": "Free arrows; great on fast weapons",
+      "basis": "consensus"
+    },
+    "ArtemisAmmoExitTrait": {
+      "tier": "B",
+      "why": "Extra hit whenever a cast stone drops out",
+      "basis": "consensus",
+      "aspects": {
+        "DislodgeAmmoTrait": "S"
+      }
+    },
+    "ArtemisCriticalTrait": {
+      "tier": "C",
+      "why": "Helps only once you crit a lot",
+      "basis": "guide"
+    },
+    "AthenaWeaponTrait": {
+      "tier": "A",
+      "why": "Good damage, and blocks shots as you swing",
+      "basis": "consensus"
+    },
+    "AthenaSecondaryTrait": {
+      "tier": "A",
+      "why": "Damage, blocked shots, opens Merciful End",
+      "basis": "consensus",
+      "aspects": {
+        "FistWeaveTrait": "S",
+        "FistDetonateTrait": "S"
+      }
+    },
+    "AthenaRushTrait": {
+      "tier": "S",
+      "why": "Safest dash: it bounces attacks back",
+      "basis": "consensus"
+    },
+    "AthenaRangedTrait": {
+      "tier": "A",
+      "why": "Strong cast that also blocks shots",
+      "basis": "consensus",
+      "aspects": {
+        "DislodgeAmmoTrait": "S"
+      }
+    },
+    "ShieldLoadAmmo_AthenaRangedTrait": {
+      "tier": "B",
+      "why": "Solid burst and cover, no stand-out duo",
+      "basis": "mechanics"
+    },
+    "AthenaShoutTrait": {
+      "tier": "A",
+      "why": "Attack freely while nothing can hurt you",
+      "basis": "guide"
+    },
+    "AthenaRetaliateTrait": {
+      "tier": "C",
+      "why": "You have to get hurt before it helps",
+      "basis": "mechanics"
+    },
+    "EnemyDamageTrait": {
+      "tier": "A",
+      "why": "You simply take less damage all run",
+      "basis": "mechanics"
+    },
+    "PreloadSuperGenerationTrait": {
+      "tier": "B",
+      "why": "Good once you have a Call; nothing before",
+      "basis": "consensus"
+    },
+    "TrapDamageTrait": {
+      "tier": "D",
+      "why": "Only for traps, which you can walk around",
+      "basis": "mechanics"
+    },
+    "AthenaBackstabDebuffTrait": {
+      "tier": "B",
+      "why": "More damage if you hit from behind",
+      "basis": "consensus"
+    },
+    "AthenaShieldTrait": {
+      "tier": "C",
+      "why": "Only pays when shots are flying at you",
+      "basis": "mechanics"
+    },
+    "DemeterWeaponTrait": {
+      "tier": "A",
+      "why": "Good damage, and foes slow down",
+      "basis": "consensus"
+    },
+    "DemeterSecondaryTrait": {
+      "tier": "B",
+      "why": "Decent damage and slow; best when Epic",
+      "basis": "consensus"
+    },
+    "DemeterRushTrait": {
+      "tier": "C",
+      "why": "Slows foes; weak damage for a dash",
+      "basis": "guide"
+    },
+    "DemeterRangedTrait": {
+      "tier": "C",
+      "why": "Low damage until it gets its duos",
+      "basis": "consensus"
+    },
+    "ShieldLoadAmmo_DemeterRangedTrait": {
+      "tier": "C",
+      "why": "Slows a group; other casts hit harder",
+      "basis": "mechanics"
+    },
+    "DemeterShoutTrait": {
+      "tier": "C",
+      "why": "Foes can leave the storm before it grows",
+      "basis": "mechanics"
+    },
+    "CastNovaTrait": {
+      "tier": "A",
+      "why": "Every cast also hits all around you",
+      "basis": "consensus",
+      "aspects": {
+        "BowLoadAmmoTrait": "S",
+        "ShieldLoadAmmoTrait": "S"
+      }
+    },
+    "DemeterRetaliateTrait": {
+      "tier": "C",
+      "why": "You have to get hurt before it helps",
+      "basis": "mechanics"
+    },
+    "ZeroAmmoBonusTrait": {
+      "tier": "B",
+      "why": "Throw all your casts to hit harder",
+      "basis": "consensus",
+      "aspects": {
+        "BowLoadAmmoTrait": "A",
+        "ShieldLoadAmmoTrait": "A"
+      }
+    },
+    "DionysusWeaponTrait": {
+      "tier": "A",
+      "why": "Steady poison; hit, step back, repeat",
+      "basis": "consensus"
+    },
+    "DionysusSecondaryTrait": {
+      "tier": "A",
+      "why": "Great when your special hits many times",
+      "basis": "consensus",
+      "aspects": {
+        "BowMarkHomingTrait": "S",
+        "ShieldRushBonusProjectileTrait": "S",
+        "SwordBaseUpgradeTrait": "C",
+        "SwordCriticalParryTrait": "C",
+        "DislodgeAmmoTrait": "C",
+        "SwordConsecrationTrait": "C",
+        "ShieldBaseUpgradeTrait": "C",
+        "ShieldTwoShieldTrait": "C",
+        "ShieldLoadAmmoTrait": "C",
+        "SpearBaseUpgradeTrait": "C",
+        "SpearTeleportTrait": "C",
+        "SpearWeaveTrait": "C",
+        "SpearSpinTravel": "C"
+      }
+    },
+    "DionysusRushTrait": {
+      "tier": "C",
+      "why": "Foes must stay where you dashed from",
+      "basis": "mechanics"
+    },
+    "DionysusRangedTrait": {
+      "tier": "A",
+      "why": "Hard-hitting area cast that stuns foes",
+      "basis": "consensus"
+    },
+    "ShieldLoadAmmo_DionysusRangedTrait": {
+      "tier": "A",
+      "why": "Top cast damage; Poms count for more here",
+      "basis": "consensus"
+    },
+    "DionysusShoutTrait": {
+      "tier": "A",
+      "why": "Strong on groups; let the poison work",
+      "basis": "consensus"
+    },
+    "DoorHealTrait": {
+      "tier": "A",
+      "why": "Safety net when your life runs low",
+      "basis": "consensus"
+    },
+    "LowHealthDefenseTrait": {
+      "tier": "C",
+      "why": "Works only when you are nearly dead",
+      "basis": "mechanics"
+    },
+    "FountainDamageBonusTrait": {
+      "tier": "B",
+      "why": "Heals and hits harder; best taken early",
+      "basis": "consensus"
+    },
+    "DionysusSpreadTrait": {
+      "tier": "C",
+      "why": "Slow to spread; you can hit them yourself",
+      "basis": "mechanics"
+    },
+    "DionysusSlowTrait": {
+      "tier": "C",
+      "why": "Slower foes, but no extra damage",
+      "basis": "mechanics"
+    },
+    "DionysusPoisonPowerTrait": {
+      "tier": "B",
+      "why": "More damage in crowds, not on lone bosses",
+      "basis": "guide"
+    },
+    "DionysusDefenseTrait": {
+      "tier": "C",
+      "why": "You must stand still in the cloud",
+      "basis": "mechanics"
+    },
+    "DionysusComboVulnerability": {
+      "tier": "B",
+      "why": "Stun them in fog, then hit much harder",
+      "basis": "guide"
+    },
+    "PoseidonWeaponTrait": {
+      "tier": "D",
+      "why": "Weak boost, and it shoves foes away",
+      "basis": "consensus"
+    },
+    "PoseidonSecondaryTrait": {
+      "tier": "B",
+      "why": "Good boost; the shove can be awkward",
+      "basis": "consensus"
+    },
+    "PoseidonRushTrait": {
+      "tier": "S",
+      "why": "Best damage dash, and good for any weapon",
+      "basis": "consensus",
+      "aspects": {
+        "BowLoadAmmoTrait": "B"
+      }
+    },
+    "PoseidonRangedTrait": {
+      "tier": "B",
+      "why": "Area hit; strong early, opens Sea Storm",
+      "basis": "consensus"
+    },
+    "ShieldLoadAmmo_PoseidonRangedTrait": {
+      "tier": "S",
+      "why": "Hits a whole group and opens Mirage Shot",
+      "basis": "consensus"
+    },
+    "PoseidonShoutTrait": {
+      "tier": "A",
+      "why": "Hurts bosses while nothing can hit you",
+      "basis": "consensus"
+    },
+    "DefensiveSuperGenerationTrait": {
+      "tier": "B",
+      "why": "Fills your Call when hit; needs a Call",
+      "basis": "consensus"
+    },
+    "EncounterStartOffenseBuffTrait": {
+      "tier": "A",
+      "why": "Strong opening that covers most fights",
+      "basis": "consensus"
+    },
+    "RoomRewardBonusTrait": {
+      "tier": "C",
+      "why": "Bigger rewards, no help in the fight",
+      "basis": "mechanics"
+    },
+    "ZeusWeaponTrait": {
+      "tier": "A",
+      "why": "Great on fast weapons, weak on slow ones",
+      "basis": "consensus",
+      "aspects": {
+        "GunGrenadeSelfEmpowerTrait": "S",
+        "GunBaseUpgradeTrait": "S",
+        "GunLoadedGrenadeTrait": "S",
+        "FistBaseUpgradeTrait": "S",
+        "SwordConsecrationTrait": "C",
+        "GunManualReloadTrait": "C",
+        "SwordBaseUpgradeTrait": "C",
+        "SwordCriticalParryTrait": "C",
+        "DislodgeAmmoTrait": "C",
+        "ShieldBaseUpgradeTrait": "C",
+        "ShieldRushBonusProjectileTrait": "C",
+        "ShieldTwoShieldTrait": "C",
+        "ShieldLoadAmmoTrait": "C",
+        "BowBaseUpgradeTrait": "C",
+        "BowMarkHomingTrait": "C",
+        "BowLoadAmmoTrait": "C",
+        "BowBondTrait": "C"
+      }
+    },
+    "ZeusSecondaryTrait": {
+      "tier": "A",
+      "why": "A bolt per hit; best on fast specials",
+      "basis": "consensus",
+      "aspects": {
+        "ShieldTwoShieldTrait": "S",
+        "BowMarkHomingTrait": "B",
+        "SwordBaseUpgradeTrait": "C",
+        "SwordCriticalParryTrait": "C",
+        "SwordConsecrationTrait": "C",
+        "ShieldBaseUpgradeTrait": "C",
+        "ShieldRushBonusProjectileTrait": "C",
+        "ShieldLoadAmmoTrait": "C",
+        "SpearBaseUpgradeTrait": "C",
+        "SpearTeleportTrait": "C",
+        "SpearWeaveTrait": "C",
+        "SpearSpinTravel": "C"
+      }
+    },
+    "ZeusRushTrait": {
+      "tier": "C",
+      "why": "Better dashes exist; it is bad on swords",
+      "basis": "consensus",
+      "aspects": {
+        "SwordBaseUpgradeTrait": "D",
+        "SwordCriticalParryTrait": "D",
+        "DislodgeAmmoTrait": "D"
+      }
+    },
+    "ZeusRangedTrait": {
+      "tier": "B",
+      "why": "Jumps between foes; clears early rooms",
+      "basis": "consensus"
+    },
+    "ShieldLoadAmmo_ZeusRangedTrait": {
+      "tier": "C",
+      "why": "Little burst for a weapon built on burst",
+      "basis": "mechanics"
+    },
+    "ZeusShoutTrait": {
+      "tier": "A",
+      "why": "Strong Call: bolts on every foe near you",
+      "basis": "consensus"
+    },
+    "SuperGenerationTrait": {
+      "tier": "C",
+      "why": "Helps only if your Call does the work",
+      "basis": "mechanics"
+    },
+    "OnWrathDamageBuffTrait": {
+      "tier": "A",
+      "why": "Use your Call, then hit much harder",
+      "basis": "consensus"
+    },
+    "PerfectDashBoltTrait": {
+      "tier": "B",
+      "why": "Free bolts if you dash at the last moment",
+      "basis": "guide"
+    },
+    "RetaliateWeaponTrait": {
+      "tier": "B",
+      "why": "Big bolt back whenever you get hit",
+      "basis": "consensus"
+    },
+    "BonusDashTrait": {
+      "tier": "S",
+      "why": "More dashes: safer, faster, always useful",
+      "basis": "consensus",
+      "aspects": {
+        "GunManualReloadTrait": "B"
+      }
+    },
+    "RushSpeedBoostTrait": {
+      "tier": "A",
+      "why": "Sturdy and quick; opens Rush Delivery",
+      "basis": "consensus"
+    },
+    "DodgeChanceTrait": {
+      "tier": "A",
+      "why": "A chance to avoid any hit, all run long",
+      "basis": "consensus"
+    },
+    "HermesWeaponTrait": {
+      "tier": "B",
+      "why": "Good on slow weapons; fast ones gain less",
+      "basis": "consensus",
+      "aspects": {
+        "SwordConsecrationTrait": "A"
+      }
+    },
+    "HermesSecondaryTrait": {
+      "tier": "B",
+      "why": "Good if your special does the damage",
+      "basis": "consensus",
+      "aspects": {
+        "BowMarkHomingTrait": "A"
+      }
+    },
+    "MoveSpeedTrait": {
+      "tier": "B",
+      "why": "Quick on your feet; opens Rush Delivery",
+      "basis": "consensus"
+    },
+    "AmmoReclaimTrait": {
+      "tier": "B",
+      "why": "Casts come back sooner; great on bosses",
+      "basis": "consensus",
+      "aspects": {
+        "BowLoadAmmoTrait": "A"
+      }
+    },
+    "AmmoReloadTrait": {
+      "tier": "C",
+      "why": "Only worth it if casts are your damage",
+      "basis": "guide"
+    },
+    "RapidCastTrait": {
+      "tier": "C",
+      "why": "Your casts run out in a moment anyway",
+      "basis": "mechanics"
+    },
+    "RegeneratingSuperTrait": {
+      "tier": "B",
+      "why": "Your Call comes back all by itself",
+      "basis": "guide"
+    },
+    "HermesShoutDodge": {
+      "tier": "C",
+      "why": "Takes a Hermes pick, only after a Call",
+      "basis": "guide"
+    },
+    "RushRallyTrait": {
+      "tier": "C",
+      "why": "Wins back some life; more dashes are safer",
+      "basis": "mechanics"
+    },
+    "ChamberGoldTrait": {
+      "tier": "D",
+      "why": "Small change for one of two Hermes picks",
+      "basis": "mechanics"
+    },
+    "ChaosBlessingAlphaStrikeTrait": {
+      "tier": "B",
+      "why": "Strong first hit; good for slow weapons",
+      "basis": "guide"
+    },
+    "ChaosBlessingAmmoTrait": {
+      "tier": "A",
+      "why": "One more cast stone; best for cast builds",
+      "basis": "consensus",
+      "aspects": {
+        "BowLoadAmmoTrait": "S",
+        "ShieldLoadAmmoTrait": "S",
+        "DislodgeAmmoTrait": "S"
+      }
+    },
+    "ChaosBlessingBackstabTrait": {
+      "tier": "B",
+      "why": "Good if you can stay behind foes",
+      "basis": "consensus"
+    },
+    "ChaosBlessingBoonRarityTrait": {
+      "tier": "A",
+      "why": "Better boons for the rest of the run",
+      "basis": "consensus"
+    },
+    "ChaosBlessingDashAttackTrait": {
+      "tier": "A",
+      "why": "Most weapons fight with dash-strikes",
+      "basis": "consensus"
+    },
+    "ChaosBlessingExtraChanceTrait": {
+      "tier": "S",
+      "why": "One more life when things go wrong",
+      "basis": "mechanics"
+    },
+    "ChaosBlessingMaxHealthTrait": {
+      "tier": "B",
+      "why": "More life; always useful, never exciting",
+      "basis": "mechanics"
+    },
+    "ChaosBlessingMeleeTrait": {
+      "tier": "A",
+      "why": "Adds to your attack boon all run",
+      "basis": "consensus"
+    },
+    "ChaosBlessingMetapointTrait": {
+      "tier": "D",
+      "why": "More to take home, no help this run",
+      "basis": "mechanics"
+    },
+    "ChaosBlessingMoneyTrait": {
+      "tier": "C",
+      "why": "Nice early on; buys more boons and Poms",
+      "basis": "consensus"
+    },
+    "ChaosBlessingRangedTrait": {
+      "tier": "B",
+      "why": "Essential on cast builds, wasted on others",
+      "basis": "consensus",
+      "aspects": {
+        "BowLoadAmmoTrait": "A",
+        "ShieldLoadAmmoTrait": "A"
+      }
+    },
+    "ChaosBlessingSecondaryTrait": {
+      "tier": "B",
+      "why": "Good if your special does the damage",
+      "basis": "consensus"
+    },
+    "AmmoBoltTrait": {
+      "tier": "C",
+      "why": "Stones zap foes, but you must leave them",
+      "basis": "consensus"
+    },
+    "AresHomingTrait": {
+      "tier": "A",
+      "why": "The blades chase foes and stay on a boss",
+      "basis": "consensus"
+    },
+    "ArtemisBonusProjectileTrait": {
+      "tier": "A",
+      "why": "Second cast shot; amazing on Beowulf",
+      "basis": "consensus",
+      "aspects": {
+        "ShieldLoadAmmoTrait": "S"
+      }
+    },
+    "ArtemisReflectBuffTrait": {
+      "tier": "A",
+      "why": "Block an attack, then crit for a moment",
+      "basis": "consensus"
+    },
+    "AutoRetaliateTrait": {
+      "tier": "C",
+      "why": "Slow, random hits; it blocks better duos",
+      "basis": "guide"
+    },
+    "BlizzardOrbTrait": {
+      "tier": "C",
+      "why": "Hard to aim; good with Talos pulling",
+      "basis": "guide"
+    },
+    "CastBackstabTrait": {
+      "tier": "C",
+      "why": "Only from behind; other duos do more",
+      "basis": "consensus"
+    },
+    "CurseSickTrait": {
+      "tier": "B",
+      "why": "Doom keeps hitting weakened foes",
+      "basis": "guide"
+    },
+    "DionysusAphroditeStackIncreaseTrait": {
+      "tier": "A",
+      "why": "Much more poison on each weakened foe",
+      "basis": "consensus"
+    },
+    "DionysusNullifyProjectileTrait": {
+      "tier": "D",
+      "why": "Fog gets smaller; it only stops shots",
+      "basis": "mechanics"
+    },
+    "HeartsickCritDamageTrait": {
+      "tier": "S",
+      "why": "Much bigger crits, and easy to unlock",
+      "basis": "consensus"
+    },
+    "HomingLaserTrait": {
+      "tier": "B",
+      "why": "The beam follows foes while you fight",
+      "basis": "consensus"
+    },
+    "IceStrikeArrayTrait": {
+      "tier": "B",
+      "why": "Bigger cast that slows; bad on Beowulf",
+      "basis": "consensus"
+    },
+    "ImpactBoltTrait": {
+      "tier": "A",
+      "why": "Every shove also brings lightning",
+      "basis": "consensus"
+    },
+    "ImprovedPomTrait": {
+      "tier": "B",
+      "why": "Great early, almost nothing late",
+      "basis": "consensus"
+    },
+    "JoltDurationTrait": {
+      "tier": "D",
+      "why": "Jolts last longer, which you rarely need",
+      "basis": "consensus"
+    },
+    "LightningCloudTrait": {
+      "tier": "B",
+      "why": "Your fog also shocks everything in it",
+      "basis": "consensus"
+    },
+    "NoLastStandRegenerationTrait": {
+      "tier": "C",
+      "why": "Heals only when no extra lives are left",
+      "basis": "mechanics"
+    },
+    "PoisonCritVulnerabilityTrait": {
+      "tier": "A",
+      "why": "Poisoned foes take crits far more often",
+      "basis": "consensus"
+    },
+    "PoisonTickRateTrait": {
+      "tier": "A",
+      "why": "Your poison hurts more often",
+      "basis": "consensus"
+    },
+    "PoseidonAresProjectileTrait": {
+      "tier": "B",
+      "why": "Tiny reach; good when foes are pulled in",
+      "basis": "consensus"
+    },
+    "RaritySuperBoost": {
+      "tier": "A",
+      "why": "All later boons are Epic; best early",
+      "basis": "consensus"
+    },
+    "ReboundingAthenaCastTrait": {
+      "tier": "A",
+      "why": "Your cast bounces and hits several foes",
+      "basis": "consensus"
+    },
+    "RegeneratingCappedSuperTrait": {
+      "tier": "S",
+      "why": "Small Calls all the time, and brief safety",
+      "basis": "consensus"
+    },
+    "SelfLaserTrait": {
+      "tier": "C",
+      "why": "Beam on you; easy to waste its damage",
+      "basis": "mechanics"
+    },
+    "SlowProjectileTrait": {
+      "tier": "C",
+      "why": "Slower shots, but no extra damage",
+      "basis": "mechanics"
+    },
+    "StationaryRiftTrait": {
+      "tier": "C",
+      "why": "Slow, small blades; not worth chasing",
+      "basis": "guide"
+    },
+    "StatusImmunityTrait": {
+      "tier": "C",
+      "why": "Some boss safety; it can crowd out duos",
+      "basis": "consensus"
+    },
+    "TriggerCurseTrait": {
+      "tier": "S",
+      "why": "Whatever Deflects sets off Doom at once",
+      "basis": "consensus"
+    },
+    "ZeusLightningDebuff": {
+      "tier": "S",
+      "why": "Lightning also makes foes hurt themselves",
+      "basis": "consensus"
+    },
+    "ZeusBonusBoltTrait": {
+      "tier": "A",
+      "why": "Bolts often strike twice",
+      "basis": "consensus"
+    },
+    "ZeusBonusBounceTrait": {
+      "tier": "C",
+      "why": "Little by itself; opens Splitting Bolt",
+      "basis": "guide"
+    },
+    "ZeusBoltAoETrait": {
+      "tier": "C",
+      "why": "Wider bolts; a step to Splitting Bolt",
+      "basis": "mechanics"
+    },
+    "ZeusChargedBoltTrait": {
+      "tier": "S",
+      "why": "Every lightning hit fires another bolt",
+      "basis": "consensus"
+    },
+    "CritVulnerabilityTrait": {
+      "tier": "A",
+      "why": "One crit leads to the next; Pom it a lot",
+      "basis": "consensus",
+      "aspects": {
+        "SwordCriticalParryTrait": "S",
+        "BowBaseUpgradeTrait": "S"
+      }
+    },
+    "CriticalBufferMultiplierTrait": {
+      "tier": "C",
+      "why": "Helps only when you crit on armour",
+      "basis": "guide"
+    },
+    "CriticalSuperGenerationTrait": {
+      "tier": "C",
+      "why": "Fills a Call, but adds no damage",
+      "basis": "guide"
+    },
+    "MoreAmmoTrait": {
+      "tier": "A",
+      "why": "More casts at once; needs luck to find",
+      "basis": "consensus"
+    },
+    "AphroditeWeakenTrait": {
+      "tier": "A",
+      "why": "Weak foes take more from everything",
+      "basis": "consensus"
+    },
+    "AphroditeDurationTrait": {
+      "tier": "C",
+      "why": "Weak lasts longer; you renew it anyway",
+      "basis": "guide"
+    },
+    "AphroditePotencyTrait": {
+      "tier": "B",
+      "why": "Weakened foes hurt you even less",
+      "basis": "guide"
+    },
+    "AphroditeRangedBonusTrait": {
+      "tier": "B",
+      "why": "Stronger first shot, but it handles oddly",
+      "basis": "guide"
+    },
+    "CharmTrait": {
+      "tier": "A",
+      "why": "Foes you hit may stop fighting you",
+      "basis": "guide"
+    },
+    "AresLongCurseTrait": {
+      "tier": "A",
+      "why": "Doom hits much harder, just a bit later",
+      "basis": "consensus",
+      "aspects": {
+        "FistWeaveTrait": "S",
+        "FistBaseUpgradeTrait": "S",
+        "FistVacuumTrait": "S",
+        "FistDetonateTrait": "S",
+        "SwordBaseUpgradeTrait": "S"
+      }
+    },
+    "AresLoadCurseTrait": {
+      "tier": "B",
+      "why": "Repeat hits build up a bigger Doom",
+      "basis": "consensus",
+      "aspects": {
+        "FistBaseUpgradeTrait": "A",
+        "FistWeaveTrait": "A",
+        "GunLoadedGrenadeTrait": "A"
+      }
+    },
+    "AresAoETrait": {
+      "tier": "B",
+      "why": "Wider blades; good if your cast is Ares",
+      "basis": "guide"
+    },
+    "AresDragTrait": {
+      "tier": "B",
+      "why": "Blades pull foes in and stay longer",
+      "basis": "guide"
+    },
+    "AresCursedRiftTrait": {
+      "tier": "B",
+      "why": "Blades hurt more the longer they hit",
+      "basis": "guide"
+    },
+    "ShieldHitTrait": {
+      "tier": "A",
+      "why": "Every so often one hit does nothing to you",
+      "basis": "mechanics"
+    },
+    "SlamExplosionTrait": {
+      "tier": "A",
+      "why": "Blasts near walls; clears Styx rooms",
+      "basis": "consensus"
+    },
+    "SlipperyTrait": {
+      "tier": "A",
+      "why": "Foes you shove take damage when they move",
+      "basis": "consensus"
+    },
+    "BossDamageTrait": {
+      "tier": "A",
+      "why": "Your shoving boons hit bosses harder",
+      "basis": "consensus"
+    },
+    "BonusCollisionTrait": {
+      "tier": "C",
+      "why": "Only counts when foes hit a wall",
+      "basis": "guide"
+    },
+    "DoubleCollisionTrait": {
+      "tier": "B",
+      "why": "Shoves foes again and again",
+      "basis": "mechanics"
+    },
+    "PoseidonShoutDurationTrait": {
+      "tier": "B",
+      "why": "A longer Call, and foes get pulled in",
+      "basis": "mechanics"
+    },
+    "FishingTrait": {
+      "tier": "D",
+      "why": "More fish, no help in the fight",
+      "basis": "mechanics"
+    },
+    "MaximumChillBonusSlow": {
+      "tier": "A",
+      "why": "Slows foes and slowly wears them down",
+      "basis": "consensus"
+    },
+    "MaximumChillBlast": {
+      "tier": "B",
+      "why": "Blasts for fast hits; the slow is lost",
+      "basis": "consensus"
+    },
+    "DemeterRangedBonusTrait": {
+      "tier": "B",
+      "why": "Longer beam; vital if you use Crystal Beam",
+      "basis": "consensus"
+    },
+    "InstantChillKill": {
+      "tier": "B",
+      "why": "Nearly dead chilled foes shatter at once",
+      "basis": "guide"
+    },
+    "SpeedDamageTrait": {
+      "tier": "S",
+      "why": "Your speed becomes damage; superb",
+      "basis": "consensus"
+    },
+    "MagnetismTrait": {
+      "tier": "A",
+      "why": "Cast stones fly back to you",
+      "basis": "consensus"
+    },
+    "UnstoredAmmoDamageTrait": {
+      "tier": "A",
+      "why": "Stronger casts on foes without a stone",
+      "basis": "consensus"
+    },
+    "SwordDoubleDashAttackTrait": {
+      "tier": "S",
+      "why": "Doubles the dash-strike you use most",
+      "basis": "consensus",
+      "aspects": {
+        "SwordConsecrationTrait": "A"
+      }
+    },
+    "SwordHealthBufferDamageTrait": {
+      "tier": "B",
+      "why": "Breaks armour faster, dash-strikes too",
+      "basis": "consensus"
+    },
+    "SwordBackstabTrait": {
+      "tier": "C",
+      "why": "Does not work on dash-strikes",
+      "basis": "guide",
+      "aspects": {
+        "SwordConsecrationTrait": "A"
+      }
+    },
+    "SwordBlinkTrait": {
+      "tier": "D",
+      "why": "Moves you off your target; little damage",
+      "basis": "consensus",
+      "aspects": {
+        "DislodgeAmmoTrait": "C"
+      }
+    },
+    "SwordConsecrationBoostTrait": {
+      "tier": "A",
+      "why": "Bigger safe circle, and slower foes",
+      "basis": "consensus"
+    },
+    "SwordCriticalTrait": {
+      "tier": "C",
+      "why": "Does not work on dash-strikes",
+      "basis": "guide"
+    },
+    "SwordCursedLifeStealTrait": {
+      "tier": "D",
+      "why": "Heals a little, costs a lot of life",
+      "basis": "consensus"
+    },
+    "SwordGoldDamageTrait": {
+      "tier": "C",
+      "why": "Good only if you never spend your coins",
+      "basis": "mechanics"
+    },
+    "SwordHeavySecondStrikeTrait": {
+      "tier": "D",
+      "why": "Big but slow chop that leaves you open",
+      "basis": "guide",
+      "aspects": {
+        "SwordCriticalParryTrait": "C"
+      }
+    },
+    "SwordSecondaryAreaDamageTrait": {
+      "tier": "B",
+      "why": "Wider special; frees more cast stones",
+      "basis": "consensus",
+      "aspects": {
+        "DislodgeAmmoTrait": "A"
+      }
+    },
+    "SwordSecondaryDoubleAttackTrait": {
+      "tier": "C",
+      "why": "Your special is rarely the main damage",
+      "basis": "mechanics"
+    },
+    "SwordThrustWaveTrait": {
+      "tier": "C",
+      "why": "A little extra reach, not much more",
+      "basis": "mechanics"
+    },
+    "SwordTwoComboTrait": {
+      "tier": "D",
+      "why": "Upsets the special and dash-strike rhythm",
+      "basis": "guide",
+      "aspects": {
+        "SwordBaseUpgradeTrait": "C"
+      }
+    },
+    "SpearAutoAttack": {
+      "tier": "S",
+      "why": "Fast jabs between dashes; best on spear",
+      "basis": "consensus"
+    },
+    "SpearDashMultiStrike": {
+      "tier": "A",
+      "why": "Fierce dash-strikes, but shorter dashes",
+      "basis": "consensus",
+      "aspects": {
+        "SpearSpinTravel": "C"
+      }
+    },
+    "SpearReachAttack": {
+      "tier": "B",
+      "why": "Hit from further away and stay safer",
+      "basis": "consensus"
+    },
+    "SpearAttackPhalanxTrait": {
+      "tier": "B",
+      "why": "Wider jabs that hit small groups",
+      "basis": "consensus"
+    },
+    "SpearThrowExplode": {
+      "tier": "A",
+      "why": "Your special blasts groups, no retrieving",
+      "basis": "consensus"
+    },
+    "SpearThrowElectiveCharge": {
+      "tier": "B",
+      "why": "Best together with Exploding Launcher",
+      "basis": "consensus",
+      "aspects": {
+        "SpearSpinTravel": "S"
+      }
+    },
+    "SpearThrowPenetrate": {
+      "tier": "C",
+      "why": "Only helps against armour",
+      "basis": "guide",
+      "aspects": {
+        "SpearSpinTravel": "B"
+      }
+    },
+    "SpearThrowBounce": {
+      "tier": "C",
+      "why": "The spear is still slow to come back",
+      "basis": "mechanics"
+    },
+    "SpearThrowCritical": {
+      "tier": "C",
+      "why": "Better throw, but you must fetch it",
+      "basis": "mechanics"
+    },
+    "SpearSpinChargeLevelTime": {
+      "tier": "C",
+      "why": "Good for spinning, but blocks Flurry Jab",
+      "basis": "consensus",
+      "aspects": {
+        "SpearWeaveTrait": "S",
+        "SpearSpinTravel": "A"
+      }
+    },
+    "SpearSpinDamageRadius": {
+      "tier": "C",
+      "why": "Good for spinning, but blocks Flurry Jab",
+      "basis": "guide",
+      "aspects": {
+        "SpearWeaveTrait": "B",
+        "SpearSpinTravel": "B"
+      }
+    },
+    "SpearSpinChargeAreaDamageTrait": {
+      "tier": "D",
+      "why": "Weak pulses, and it blocks Flurry Jab",
+      "basis": "guide",
+      "aspects": {
+        "SpearWeaveTrait": "B",
+        "SpearSpinTravel": "C"
+      }
+    },
+    "SpearSpinTravelDurationTrait": {
+      "tier": "B",
+      "why": "The spin flies longer and can heal more",
+      "basis": "guide"
+    },
+    "ShieldRushProjectileTrait": {
+      "tier": "S",
+      "why": "Rush becomes a huge piercing shot",
+      "basis": "consensus"
+    },
+    "ShieldBashDamageTrait": {
+      "tier": "A",
+      "why": "Two hits, and foes stay near",
+      "basis": "consensus",
+      "aspects": {
+        "ShieldLoadAmmoTrait": "C"
+      }
+    },
+    "ShieldDashAOETrait": {
+      "tier": "B",
+      "why": "Stronger, wider dash-strikes",
+      "basis": "consensus"
+    },
+    "ShieldChargeSpeedTrait": {
+      "tier": "B",
+      "why": "Rush sooner, so you attack more often",
+      "basis": "consensus",
+      "aspects": {
+        "ShieldLoadAmmoTrait": "A",
+        "ShieldRushBonusProjectileTrait": "A"
+      }
+    },
+    "ShieldBlockEmpowerTrait": {
+      "tier": "A",
+      "why": "Block once, then hit harder and run",
+      "basis": "consensus"
+    },
+    "ShieldChargeHealthBufferTrait": {
+      "tier": "C",
+      "why": "Helps the rush, only against armour",
+      "basis": "consensus",
+      "aspects": {
+        "ShieldLoadAmmoTrait": "B"
+      }
+    },
+    "ShieldPerfectRushTrait": {
+      "tier": "D",
+      "why": "Slows your rush for little gain",
+      "basis": "guide"
+    },
+    "ShieldLoadAmmoBoostTrait": {
+      "tier": "C",
+      "why": "Sturdy for a moment, no extra damage",
+      "basis": "guide"
+    },
+    "ShieldThrowCatchExplode": {
+      "tier": "C",
+      "why": "Good only if you live by your special",
+      "basis": "consensus",
+      "aspects": {
+        "ShieldTwoShieldTrait": "S",
+        "ShieldRushBonusProjectileTrait": "B"
+      }
+    },
+    "ShieldThrowElectiveCharge": {
+      "tier": "C",
+      "why": "Slow throw; needs a special build",
+      "basis": "guide",
+      "aspects": {
+        "ShieldLoadAmmoTrait": "B"
+      }
+    },
+    "ShieldThrowRushTrait": {
+      "tier": "C",
+      "why": "Only for special builds",
+      "basis": "guide",
+      "aspects": {
+        "ShieldRushBonusProjectileTrait": "B",
+        "ShieldLoadAmmoTrait": "B"
+      }
+    },
+    "ShieldThrowFastTrait": {
+      "tier": "D",
+      "why": "You wait longer to get your shield back",
+      "basis": "guide"
+    },
+    "ShieldThrowEmpowerTrait": {
+      "tier": "C",
+      "why": "Throw first, then punch harder",
+      "basis": "guide"
+    },
+    "BowDoubleShotTrait": {
+      "tier": "S",
+      "why": "Doubles your attack, and it is safe to use",
+      "basis": "consensus"
+    },
+    "BowTripleShotTrait": {
+      "tier": "A",
+      "why": "Three arrows up close: massive damage",
+      "basis": "consensus"
+    },
+    "BowPowerShotTrait": {
+      "tier": "A",
+      "why": "Power shots get easier and stronger",
+      "basis": "consensus",
+      "aspects": {
+        "BowLoadAmmoTrait": "C"
+      }
+    },
+    "BowTapFireTrait": {
+      "tier": "B",
+      "why": "Rapid shots without aiming the timing",
+      "basis": "consensus",
+      "aspects": {
+        "BowLoadAmmoTrait": "S"
+      }
+    },
+    "BowCloseAttackTrait": {
+      "tier": "B",
+      "why": "You fight at close range anyway",
+      "basis": "consensus",
+      "aspects": {
+        "BowBondTrait": "A"
+      }
+    },
+    "BowSlowChargeDamageTrait": {
+      "tier": "B",
+      "why": "Big area shot, but slow to draw",
+      "basis": "consensus",
+      "aspects": {
+        "BowBondTrait": "C"
+      }
+    },
+    "BowChainShotTrait": {
+      "tier": "C",
+      "why": "Good on groups, nothing on bosses",
+      "basis": "consensus"
+    },
+    "BowLongRangeDamageTrait": {
+      "tier": "D",
+      "why": "Foes are almost never far enough away",
+      "basis": "consensus"
+    },
+    "BowConsecutiveBarrageTrait": {
+      "tier": "C",
+      "why": "Needs many arrows in the same foe",
+      "basis": "consensus",
+      "aspects": {
+        "BowMarkHomingTrait": "S"
+      }
+    },
+    "BowSecondaryBarrageTrait": {
+      "tier": "C",
+      "why": "More arrows, if you use your special",
+      "basis": "consensus",
+      "aspects": {
+        "BowMarkHomingTrait": "A",
+        "BowBondTrait": "B"
+      }
+    },
+    "BowSecondaryFocusedFireTrait": {
+      "tier": "C",
+      "why": "Strong if you charge, but you stand open",
+      "basis": "consensus",
+      "aspects": {
+        "BowBaseUpgradeTrait": "B"
+      }
+    },
+    "BowPenetrationTrait": {
+      "tier": "C",
+      "why": "Armour only, and costs some range",
+      "basis": "consensus",
+      "aspects": {
+        "BowMarkHomingTrait": "B"
+      }
+    },
+    "BowBondBoostTrait": {
+      "tier": "D",
+      "why": "Adds very little on Rama",
+      "basis": "guide"
+    },
+    "FistDashAttackHealthBufferTrait": {
+      "tier": "S",
+      "why": "Shreds armour, the fists' big problem",
+      "basis": "consensus"
+    },
+    "FistReachAttackTrait": {
+      "tier": "A",
+      "why": "More reach, so you get hit less",
+      "basis": "consensus"
+    },
+    "FistDoubleDashSpecialTrait": {
+      "tier": "B",
+      "why": "Area blast on your dash-special",
+      "basis": "consensus",
+      "aspects": {
+        "FistWeaveTrait": "A",
+        "FistDetonateTrait": "A"
+      }
+    },
+    "FistDetonateBoostTrait": {
+      "tier": "A",
+      "why": "Maimed foes take more and move slower",
+      "basis": "consensus"
+    },
+    "FistSpecialFireballTrait": {
+      "tier": "B",
+      "why": "Fast ranged special",
+      "basis": "consensus",
+      "aspects": {
+        "FistWeaveTrait": "A"
+      }
+    },
+    "FistAttackFinisherTrait": {
+      "tier": "B",
+      "why": "Stronger dash-strikes, used constantly",
+      "basis": "consensus"
+    },
+    "FistAttackDefenseTrait": {
+      "tier": "B",
+      "why": "Take less damage while you punch",
+      "basis": "guide"
+    },
+    "FistConsecutiveAttackTrait": {
+      "tier": "C",
+      "why": "The bonus is small and soon starts over",
+      "basis": "guide"
+    },
+    "FistHeavyAttackTrait": {
+      "tier": "D",
+      "why": "Slow punches ruin what fists do best",
+      "basis": "consensus",
+      "aspects": {
+        "FistVacuumTrait": "C"
+      }
+    },
+    "FistKillTrait": {
+      "tier": "C",
+      "why": "A little healing, only on special kills",
+      "basis": "consensus"
+    },
+    "FistChargeSpecialTrait": {
+      "tier": "C",
+      "why": "More reach, but a slow animation",
+      "basis": "consensus"
+    },
+    "FistSpecialLandTrait": {
+      "tier": "C",
+      "why": "Big hit, but far too slow to use often",
+      "basis": "consensus",
+      "aspects": {
+        "FistVacuumTrait": "B"
+      }
+    },
+    "FistTeleportSpecialTrait": {
+      "tier": "D",
+      "why": "Slow kick that breaks your combo",
+      "basis": "consensus"
+    },
+    "GunExplodingSecondaryTrait": {
+      "tier": "S",
+      "why": "Fast, strong rocket; best rail hammer",
+      "basis": "consensus"
+    },
+    "GunGrenadeClusterTrait": {
+      "tier": "A",
+      "why": "More bombs a throw; best with Rocket Bomb",
+      "basis": "consensus"
+    },
+    "GunGrenadeFastTrait": {
+      "tier": "A",
+      "why": "Three bombs in a row",
+      "basis": "consensus",
+      "aspects": {
+        "GunLoadedGrenadeTrait": "S",
+        "GunManualReloadTrait": "C"
+      }
+    },
+    "GunGrenadeDropTrait": {
+      "tier": "A",
+      "why": "Giant bomb; dash as it lands",
+      "basis": "consensus",
+      "aspects": {
+        "GunGrenadeSelfEmpowerTrait": "C"
+      }
+    },
+    "GunSlowGrenade": {
+      "tier": "B",
+      "why": "Foes you bomb slow down and hurt more",
+      "basis": "consensus"
+    },
+    "GunInfiniteAmmoTrait": {
+      "tier": "A",
+      "why": "Never reload, and safer dash-strikes",
+      "basis": "consensus",
+      "aspects": {
+        "GunManualReloadTrait": "D"
+      }
+    },
+    "GunMinigunTrait": {
+      "tier": "C",
+      "why": "More bullets, but no real punch",
+      "basis": "consensus",
+      "aspects": {
+        "GunManualReloadTrait": "D"
+      }
+    },
+    "GunChainShotTrait": {
+      "tier": "C",
+      "why": "Hits a second foe, no help on bosses",
+      "basis": "consensus",
+      "aspects": {
+        "GunManualReloadTrait": "A"
+      }
+    },
+    "GunArmorPenerationTrait": {
+      "tier": "C",
+      "why": "Hits foes in a line and breaks armour",
+      "basis": "consensus",
+      "aspects": {
+        "GunManualReloadTrait": "B"
+      }
+    },
+    "GunHeavyBulletTrait": {
+      "tier": "C",
+      "why": "Slows foes, but holds back Zeus' jolts",
+      "basis": "guide",
+      "aspects": {
+        "GunGrenadeSelfEmpowerTrait": "D"
+      }
+    },
+    "GunHomingBulletTrait": {
+      "tier": "D",
+      "why": "Barely more damage; bullets arrive late",
+      "basis": "consensus"
+    },
+    "GunShotgunTrait": {
+      "tier": "C",
+      "why": "Big hits up close, constant reloading",
+      "basis": "consensus",
+      "aspects": {
+        "GunBaseUpgradeTrait": "B",
+        "GunGrenadeSelfEmpowerTrait": "D"
+      }
+    },
+    "GunLoadedGrenadeBoostTrait": {
+      "tier": "C",
+      "why": "Strong field, but you stop the blasts",
+      "basis": "consensus"
+    },
+    "GunLoadedGrenadeInfiniteAmmoTrait": {
+      "tier": "C",
+      "why": "No reloading, but far less beam damage",
+      "basis": "consensus"
+    },
+    "GunLoadedGrenadeLaserTrait": {
+      "tier": "B",
+      "why": "Beam hurts sooner; stay on one foe",
+      "basis": "consensus"
+    },
+    "GunLoadedGrenadeSpeedTrait": {
+      "tier": "C",
+      "why": "The beam starts quicker, little else",
+      "basis": "guide"
+    },
+    "GunLoadedGrenadeWideTrait": {
+      "tier": "B",
+      "why": "Three beams: great on crowds and up close",
+      "basis": "guide"
+    }
+  },
+  "guides": [
+    {
+      "base": true,
+      "weaponId": "SwordWeapon",
+      "aspectId": "SwordBaseUpgradeTrait",
+      "why": "Tag foes with Doom, dash through to pop it",
+      "want": ["AresWeaponTrait", "AthenaSecondaryTrait", "AthenaRushTrait", "AresLongCurseTrait", "BonusDashTrait", "CritBonusTrait"],
+      "goals": ["TriggerCurseTrait"],
+      "hammers": ["SwordDoubleDashAttackTrait", "SwordHealthBufferDamageTrait"],
+      "poms": ["AresWeaponTrait", "AresLongCurseTrait"],
+      "avoid": ["SwordCursedLifeStealTrait", "SwordHeavySecondStrikeTrait", "SwordBlinkTrait", "ZeusRushTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "SwordWeapon",
+      "aspectId": "SwordCriticalParryTrait",
+      "why": "Special first, then dash-strikes that crit",
+      "want": [
+        "ArtemisWeaponTrait",
+        "AphroditeSecondaryTrait",
+        "PoseidonRushTrait",
+        "CritVulnerabilityTrait",
+        "BonusDashTrait",
+        "ChaosBlessingDashAttackTrait"
+      ],
+      "goals": ["HeartsickCritDamageTrait"],
+      "hammers": ["SwordDoubleDashAttackTrait", "SwordHealthBufferDamageTrait"],
+      "poms": ["CritVulnerabilityTrait", "PoseidonRushTrait"],
+      "avoid": ["SwordTwoComboTrait", "SwordCursedLifeStealTrait", "SwordBlinkTrait", "ZeusRushTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "SwordWeapon",
+      "aspectId": "DislodgeAmmoTrait",
+      "why": "Throw all casts, free them with the special",
+      "want": ["AthenaRangedTrait", "ZeusSecondaryTrait", "ArtemisAmmoExitTrait", "ZeusLightningDebuff", "ChaosBlessingAmmoTrait", "AmmoReclaimTrait"],
+      "goals": ["ReboundingAthenaCastTrait"],
+      "hammers": ["SwordSecondaryAreaDamageTrait", "SwordDoubleDashAttackTrait"],
+      "poms": ["AthenaRangedTrait"],
+      "avoid": ["SwordHeavySecondStrikeTrait", "SwordCursedLifeStealTrait", "ZeusRushTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "SwordWeapon",
+      "aspectId": "SwordConsecrationTrait",
+      "why": "Fight by your circle; land the big swings",
+      "want": ["AphroditeWeaponTrait", "ZeusShoutTrait", "AphroditeWeakenTrait", "ZeusLightningDebuff", "HermesWeaponTrait"],
+      "goals": ["RegeneratingCappedSuperTrait", "CharmTrait"],
+      "hammers": ["SwordDoubleDashAttackTrait", "SwordBackstabTrait", "SwordConsecrationBoostTrait", "SwordHealthBufferDamageTrait"],
+      "poms": ["AphroditeWeaponTrait"],
+      "avoid": ["SwordCursedLifeStealTrait", "SwordBlinkTrait"],
+      "basis": "consensus"
+    },
+    {
+      "base": true,
+      "weaponId": "SpearWeapon",
+      "aspectId": "SpearBaseUpgradeTrait",
+      "why": "Dash wins early; then follow your hammer",
+      "want": ["PoseidonRushTrait", "ArtemisWeaponTrait", "AphroditeSecondaryTrait", "CritVulnerabilityTrait", "BonusDashTrait"],
+      "goals": ["HeartsickCritDamageTrait"],
+      "hammers": ["SpearThrowExplode", "SpearAutoAttack", "SpearDashMultiStrike", "SpearThrowElectiveCharge"],
+      "poms": ["PoseidonRushTrait", "CritVulnerabilityTrait"],
+      "avoid": ["SpearSpinChargeAreaDamageTrait", "SpearSpinDamageRadius", "SpearSpinChargeLevelTime"],
+      "basis": "guide"
+    },
+    {
+      "weaponId": "SpearWeapon",
+      "aspectId": "SpearTeleportTrait",
+      "why": "Rush in, then cast and dash-strike fast",
+      "want": ["PoseidonRushTrait", "ArtemisWeaponTrait", "AresRangedTrait", "CritVulnerabilityTrait", "BonusDashTrait", "ChaosBlessingDashAttackTrait"],
+      "goals": ["AresHomingTrait", "ArtemisBonusProjectileTrait"],
+      "hammers": ["SpearAutoAttack", "SpearDashMultiStrike", "SpearReachAttack", "SpearAttackPhalanxTrait"],
+      "poms": ["PoseidonRushTrait", "AresRangedTrait"],
+      "avoid": ["SpearSpinChargeAreaDamageTrait", "SpearSpinDamageRadius", "SpearSpinChargeLevelTime"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "SpearWeapon",
+      "aspectId": "SpearWeaveTrait",
+      "why": "Mark foes with a spin, then crit them",
+      "want": ["ArtemisWeaponTrait", "AphroditeSecondaryTrait", "CritVulnerabilityTrait", "CritBonusTrait"],
+      "goals": ["HeartsickCritDamageTrait"],
+      "hammers": ["SpearSpinChargeLevelTime", "SpearThrowExplode", "SpearDashMultiStrike", "SpearSpinDamageRadius"],
+      "poms": ["CritVulnerabilityTrait", "AphroditeSecondaryTrait"],
+      "avoid": [],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "SpearWeapon",
+      "aspectId": "SpearSpinTravel",
+      "why": "Throw from range; charge it when you can",
+      "want": ["AphroditeSecondaryTrait", "AthenaWeaponTrait", "ArtemisRangedTrait", "CritVulnerabilityTrait"],
+      "goals": ["HeartsickCritDamageTrait", "ArtemisReflectBuffTrait"],
+      "hammers": ["SpearThrowElectiveCharge", "SpearSpinChargeLevelTime", "SpearSpinDamageRadius", "SpearThrowPenetrate"],
+      "poms": ["AphroditeSecondaryTrait"],
+      "avoid": ["SpearDashMultiStrike"],
+      "basis": "consensus"
+    },
+    {
+      "base": true,
+      "weaponId": "ShieldWeapon",
+      "aspectId": "ShieldBaseUpgradeTrait",
+      "why": "Dash-strike, block, then rush with crits",
+      "want": ["ArtemisWeaponTrait", "AphroditeRushTrait", "CritVulnerabilityTrait", "CritBonusTrait", "ChaosBlessingMeleeTrait"],
+      "goals": ["HeartsickCritDamageTrait"],
+      "hammers": ["ShieldRushProjectileTrait", "ShieldBashDamageTrait", "ShieldBlockEmpowerTrait", "ShieldDashAOETrait"],
+      "poms": ["CritVulnerabilityTrait"],
+      "avoid": ["ShieldPerfectRushTrait", "ShieldThrowFastTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "ShieldWeapon",
+      "aspectId": "ShieldRushBonusProjectileTrait",
+      "why": "Rush in, throw all shields, let poison work",
+      "want": ["DionysusSecondaryTrait", "AphroditeWeaponTrait", "CritBonusTrait", "CritVulnerabilityTrait", "HermesSecondaryTrait"],
+      "goals": ["DionysusAphroditeStackIncreaseTrait"],
+      "hammers": ["ShieldChargeSpeedTrait", "ShieldRushProjectileTrait", "ShieldThrowCatchExplode", "ShieldThrowRushTrait"],
+      "poms": ["DionysusSecondaryTrait"],
+      "avoid": ["ShieldThrowFastTrait", "ShieldPerfectRushTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "ShieldWeapon",
+      "aspectId": "ShieldTwoShieldTrait",
+      "why": "Leave the disc in foes, attack meanwhile",
+      "want": ["ZeusSecondaryTrait", "ZeusLightningDebuff", "ZeusBonusBoltTrait", "AphroditeWeaponTrait", "ZeusShoutTrait"],
+      "goals": ["ZeusChargedBoltTrait", "RegeneratingCappedSuperTrait"],
+      "hammers": ["ShieldThrowCatchExplode", "ShieldRushProjectileTrait", "ShieldBashDamageTrait", "ShieldBlockEmpowerTrait"],
+      "poms": ["ZeusLightningDebuff", "ZeusSecondaryTrait"],
+      "avoid": ["ShieldPerfectRushTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "ShieldWeapon",
+      "aspectId": "ShieldLoadAmmoTrait",
+      "why": "Load casts and rush in for one huge blast",
+      "want": [
+        "ShieldLoadAmmo_PoseidonRangedTrait",
+        "ArtemisWeaponTrait",
+        "ChaosBlessingAmmoTrait",
+        "CastNovaTrait",
+        "BossDamageTrait",
+        "RushSpeedBoostTrait",
+        "SpeedDamageTrait"
+      ],
+      "goals": ["ArtemisBonusProjectileTrait"],
+      "hammers": ["ShieldRushProjectileTrait", "ShieldChargeSpeedTrait", "ShieldBlockEmpowerTrait", "ShieldChargeHealthBufferTrait"],
+      "poms": ["ShieldLoadAmmo_PoseidonRangedTrait"],
+      "avoid": ["ShieldPerfectRushTrait", "PoseidonWeaponTrait", "ArtemisRushTrait"],
+      "basis": "consensus"
+    },
+    {
+      "base": true,
+      "weaponId": "BowWeapon",
+      "aspectId": "BowBaseUpgradeTrait",
+      "why": "Dash-strike power shots that crit",
+      "want": ["ArtemisWeaponTrait", "AphroditeRushTrait", "CritVulnerabilityTrait", "ChaosBlessingMeleeTrait", "ChaosBlessingDashAttackTrait"],
+      "goals": ["HeartsickCritDamageTrait"],
+      "hammers": ["BowDoubleShotTrait", "BowTripleShotTrait", "BowPowerShotTrait", "BowCloseAttackTrait"],
+      "poms": ["CritVulnerabilityTrait"],
+      "avoid": ["BowLongRangeDamageTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "BowWeapon",
+      "aspectId": "BowMarkHomingTrait",
+      "why": "Tag one foe, then fill it with poison",
+      "want": ["DionysusSecondaryTrait", "AphroditeWeaponTrait", "PoseidonRushTrait", "SlamExplosionTrait", "HermesSecondaryTrait"],
+      "goals": ["DionysusAphroditeStackIncreaseTrait"],
+      "hammers": ["BowConsecutiveBarrageTrait", "BowSecondaryBarrageTrait", "BowTapFireTrait", "BowPenetrationTrait"],
+      "poms": ["DionysusSecondaryTrait"],
+      "avoid": ["BowLongRangeDamageTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "BowWeapon",
+      "aspectId": "BowLoadAmmoTrait",
+      "why": "Load every cast into one deadly arrow",
+      "want": [
+        "AphroditeRangedTrait",
+        "CastNovaTrait",
+        "ArtemisWeaponTrait",
+        "PoseidonSecondaryTrait",
+        "AmmoReclaimTrait",
+        "ChaosBlessingAmmoTrait",
+        "ZeroAmmoBonusTrait"
+      ],
+      "goals": ["ArtemisBonusProjectileTrait"],
+      "hammers": ["BowTapFireTrait", "BowDoubleShotTrait", "BowTripleShotTrait", "BowSlowChargeDamageTrait"],
+      "poms": ["AphroditeRangedTrait"],
+      "avoid": ["BowLongRangeDamageTrait", "BowPenetrationTrait", "PoseidonWeaponTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "BowWeapon",
+      "aspectId": "BowBondTrait",
+      "why": "Tag many foes, then one big shot hits all",
+      "want": ["AphroditeWeaponTrait", "ZeusSecondaryTrait", "ZeusLightningDebuff", "ArtemisRushTrait", "ZeusBonusBoltTrait"],
+      "goals": ["ZeusChargedBoltTrait"],
+      "hammers": ["BowDoubleShotTrait", "BowPowerShotTrait", "BowTripleShotTrait", "BowCloseAttackTrait"],
+      "poms": ["AphroditeWeaponTrait", "ZeusLightningDebuff"],
+      "avoid": ["BowBondBoostTrait", "BowLongRangeDamageTrait"],
+      "basis": "consensus"
+    },
+    {
+      "base": true,
+      "weaponId": "FistWeapon",
+      "aspectId": "FistBaseUpgradeTrait",
+      "why": "Punch and dash nonstop; lightning does it",
+      "want": ["ZeusWeaponTrait", "ZeusLightningDebuff", "PoseidonRushTrait", "ZeusShoutTrait", "AphroditeSecondaryTrait", "ZeusBonusBoltTrait"],
+      "goals": ["RegeneratingCappedSuperTrait", "ZeusChargedBoltTrait"],
+      "hammers": ["FistDashAttackHealthBufferTrait", "FistReachAttackTrait", "FistAttackFinisherTrait"],
+      "poms": ["ZeusLightningDebuff", "PoseidonRushTrait"],
+      "avoid": ["FistHeavyAttackTrait", "FistTeleportSpecialTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "FistWeapon",
+      "aspectId": "FistVacuumTrait",
+      "why": "Pull foes in, then dash through their Doom",
+      "want": ["AresWeaponTrait", "AthenaSecondaryTrait", "AthenaRushTrait", "AresLongCurseTrait", "BonusDashTrait", "DionysusRangedTrait"],
+      "goals": ["TriggerCurseTrait"],
+      "hammers": ["FistDashAttackHealthBufferTrait", "FistReachAttackTrait", "FistDoubleDashSpecialTrait"],
+      "poms": ["AresWeaponTrait", "AresLongCurseTrait"],
+      "avoid": ["FistHeavyAttackTrait", "FistConsecutiveAttackTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "FistWeapon",
+      "aspectId": "FistWeaveTrait",
+      "why": "Doom with punches, pop it with the dash",
+      "want": ["AresWeaponTrait", "AthenaSecondaryTrait", "AthenaRushTrait", "AresLongCurseTrait", "BonusDashTrait", "CritBonusTrait"],
+      "goals": ["TriggerCurseTrait"],
+      "hammers": ["FistDashAttackHealthBufferTrait", "FistDoubleDashSpecialTrait", "FistSpecialFireballTrait", "FistReachAttackTrait"],
+      "poms": ["AresWeaponTrait", "AresLongCurseTrait"],
+      "avoid": ["FistHeavyAttackTrait", "FistTeleportSpecialTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "FistWeapon",
+      "aspectId": "FistDetonateTrait",
+      "why": "Use your many dashes to pop Doom",
+      "want": ["AresWeaponTrait", "AthenaSecondaryTrait", "AthenaRushTrait", "AresLongCurseTrait", "RushSpeedBoostTrait", "SpeedDamageTrait"],
+      "goals": ["TriggerCurseTrait"],
+      "hammers": ["FistDashAttackHealthBufferTrait", "FistDetonateBoostTrait", "FistDoubleDashSpecialTrait"],
+      "poms": ["AresWeaponTrait", "AresLongCurseTrait"],
+      "avoid": ["FistTeleportSpecialTrait"],
+      "basis": "consensus"
+    },
+    {
+      "base": true,
+      "weaponId": "GunWeapon",
+      "aspectId": "GunBaseUpgradeTrait",
+      "why": "Bomb, dash in close and keep firing",
+      "want": ["ZeusWeaponTrait", "ZeusLightningDebuff", "PoseidonRushTrait", "AphroditeSecondaryTrait", "ZeusShoutTrait"],
+      "goals": ["RegeneratingCappedSuperTrait"],
+      "hammers": ["GunExplodingSecondaryTrait", "GunGrenadeClusterTrait", "GunGrenadeDropTrait", "GunGrenadeFastTrait", "GunInfiniteAmmoTrait"],
+      "poms": ["PoseidonRushTrait", "ZeusLightningDebuff"],
+      "avoid": ["GunHomingBulletTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "GunWeapon",
+      "aspectId": "GunGrenadeSelfEmpowerTrait",
+      "why": "Stand in your own blast, then go all out",
+      "want": [
+        "ZeusWeaponTrait",
+        "ZeusLightningDebuff",
+        "PoseidonRushTrait",
+        "ArtemisSecondaryTrait",
+        "ZeusBonusBounceTrait",
+        "RushSpeedBoostTrait",
+        "SpeedDamageTrait"
+      ],
+      "goals": ["ZeusChargedBoltTrait"],
+      "hammers": ["GunExplodingSecondaryTrait", "GunGrenadeClusterTrait", "GunInfiniteAmmoTrait", "GunGrenadeFastTrait", "GunSlowGrenade"],
+      "poms": ["PoseidonRushTrait", "ZeusLightningDebuff"],
+      "avoid": ["GunGrenadeDropTrait", "GunHeavyBulletTrait", "GunShotgunTrait", "GunHomingBulletTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "GunWeapon",
+      "aspectId": "GunManualReloadTrait",
+      "why": "Reload after every shot; each one hits hard",
+      "want": [
+        "AphroditeWeaponTrait",
+        "PoseidonRushTrait",
+        "ArtemisSecondaryTrait",
+        "EncounterStartOffenseBuffTrait",
+        "OnEnemyDeathDamageInstanceBuffTrait",
+        "RushSpeedBoostTrait",
+        "SpeedDamageTrait"
+      ],
+      "goals": ["HeartsickCritDamageTrait"],
+      "hammers": ["GunExplodingSecondaryTrait", "GunGrenadeClusterTrait", "GunGrenadeDropTrait", "GunChainShotTrait", "GunArmorPenerationTrait"],
+      "poms": ["PoseidonRushTrait", "AphroditeWeaponTrait"],
+      "avoid": ["GunInfiniteAmmoTrait", "GunMinigunTrait", "GunHomingBulletTrait", "GunShotgunTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "GunWeapon",
+      "aspectId": "GunLoadedGrenadeTrait",
+      "why": "Drop three orbs, then dash in to blow them",
+      "want": ["ZeusWeaponTrait", "ZeusLightningDebuff", "PoseidonRushTrait", "AphroditeSecondaryTrait", "ZeusShoutTrait"],
+      "goals": ["RegeneratingCappedSuperTrait"],
+      "hammers": ["GunGrenadeFastTrait", "GunLoadedGrenadeWideTrait", "GunSlowGrenade", "GunLoadedGrenadeLaserTrait"],
+      "poms": ["PoseidonRushTrait", "ZeusLightningDebuff"],
+      "avoid": ["GunLoadedGrenadeInfiniteAmmoTrait"],
+      "basis": "consensus"
+    }
+  ],
+  "harsh": ["ChaosCurseSpawnTrait", "ChaosCursePrimaryAttackTrait", "ChaosCurseSecondaryAttackTrait", "ChaosCurseCastAttackTrait"]
+}

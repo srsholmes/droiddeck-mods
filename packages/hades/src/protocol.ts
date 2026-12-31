@@ -43,7 +43,7 @@ const requirement = v.object({
 
 const held = v.object({
   id,
-  /** Common, Rare, Epic, Heroic, Legendary, Duo, Perfect. */
+  /** The word the game shows: Common, Rare, Epic, Heroic, Legendary, Duo, Perfect, Infusion. Missing when it shows none, as for the gifts of Echo. */
   rarity: text,
   /** Missing: 1. */
   level: number,

@@ -4,7 +4,7 @@
 
 Your boons, health, doors and offers on the bottom screen while you play. It also says which door, which boon, what you are building towards and what the boss does; a switch turns these hints off. It changes nothing in your save. If you choose it in Setup, it hides parts of the game's own display while the companion is connected.
 
-**Status: 0.1.7. It ran on the Thor on 28 and 29 December 2026** at 59 to 60 frames a second. Hiding money, boons, health and the call on the game's own screen works through rooms, a fight, Death Defiance, death, the House, pause and quitting to the title, and each part comes back when asked. The House, run, boon list, doors, a hammer offer and pause matched the game, with **Hints** on and off. Not tested yet: a god's boon offer with hints off, a boss fight and its tips, and the way on after a boss.
+**Status: it ran on the Thor on 28, 29 and 31 December 2026** at 59 to 60 frames a second. Hiding money, boons, health and the call on the game's own screen works through rooms, a fight, Death Defiance, death, the House, pause and quitting to the title, and each part comes back when asked. The House, run, boon list, doors, a hammer offer and pause matched the game, with **Hints** on and off. The new picks ran on 31 December 2026: a god's boon, a hammer and a Chaos offer matched the game. Not tested yet: a god's boon offer with hints off, a boss fight and its tips, and the way on after a boss.
 
 ## Screenshots
 
@@ -12,9 +12,13 @@ Taken with **Hints** on.
 
 <img src="docs/screenshots/both-screens.jpg" alt="Hades on both screens: a chamber above, what each door can do for your build below" width="480">
 
+<img src="docs/screenshots/boon-choice.jpg" alt="Hades on both screens: a choice of three boons from Poseidon above, the same three below with the best pick marked and why" width="480">
+
+**Choosing a boon**: the same three choices, the best pick, and what each one does for your build.
+
 <img src="docs/screenshots/clean-screen.jpg" alt="Hades with money, boons, health and the call only on the bottom screen" width="480">
 
-In the second picture, money, boons, health and the call are only on the bottom screen. You choose that in Setup.
+**A clean game screen**: money, boons, health and the call are only on the bottom screen. You choose that in Setup.
 
 <img src="docs/screenshots/run.jpg" alt="The run: your boons and which gods to look for" width="400">
 <img src="docs/screenshots/build.jpg" alt="The recommended combo and the boon to get next" width="400">
@@ -31,8 +35,8 @@ In the second picture, money, boons, health and the call are only on the bottom 
 **Hints** are on. Turn them off in Setup to see only what the game itself shows. They add:
 
 - **Doors:** what each open door can do for your build.
-- **Offer:** a reason for each choice, and a best pick when there is one.
-- **Build:** the Duo or Legendary boon to aim for and what is still missing. Also shown when you pause.
+- **Offer:** a reason for each choice, and a best pick when one is clearly ahead. See [Picks](#picks).
+- **Build:** the Duo or Legendary boon to aim for and what is still missing. It follows your weapon's Aspect and the boons you hold. Also shown when you pause.
 - **Boss:** its health as a number and where the fight changes, with tips for Megaera. Before the fight it names a boss only if you have met it; which Fury it is shows once her door is open.
 - **Run:** the boon to look for next.
 
@@ -43,6 +47,14 @@ In the second picture, money, boons, health and the call are only on the bottom 
 - **Money** takes the other resources and the rerolls with it.
 - **Boons** is the column of slots on the left. The keepsake, a companion and boons without a slot stay, and so does the game's own boon list.
 - **Health** takes armour, Death Defiances and the Call with it. Cast ammo stays.
+
+## Picks
+
+Every boon and Daedalus hammer has a rating, and each of the 24 Aspects has a way to play: which boons, hammers and combos suit it. Both come from published player guides, checked against the game's own rules. Where guides are silent, the rating follows from what the choice does.
+
+A pick weighs how strong the choice is, how well it suits your Aspect, its rarity, whether it brings a Duo or Legendary boon closer, and what you lose when it replaces something. With two choices about even, neither is marked.
+
+Boons that defend, and the build for Zagreus' spear, are the least certain. So are the combos for Rama and Zagreus' fists. Chaos curses have no rating, but one that costs life when you attack or brings more foes is never the best pick.
 
 ## Needs
 

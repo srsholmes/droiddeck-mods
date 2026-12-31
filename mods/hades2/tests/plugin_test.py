@@ -165,6 +165,38 @@ def test_doors_without_a_plain_reward(game):
     game("MapState.OfferedExitDoors = {}", 1)
 
 
+def test_rarity_is_the_one_the_game_shows(game):
+    """Echo's gifts are all Epic inside, and the game shows no word for it."""
+    game("closeOffer() run()", 0.5)
+    options = ", ".join("{ ItemName = '%s', Rarity = 'Epic' }" % i for i in ("EchoGift", "Infused", "ZeusA"))
+    shown = last(game("offer({ Name = 'NPC_Echo_01' }, { %s })" % options, 0.5), "offer")
+    assert [o.get("rarity") for o in shown["options"]] == [None, "Infusion", "Epic"], shown
+    sent = last(game("""closeOffer()
+        for _, id in ipairs({ 'EchoGift', 'SomeHammer', 'ZeusA' }) do
+            local t = { Rarity = 'Epic' }
+            for k, v in pairs(TraitData[id]) do t[k] = v end
+            t.Slot = t.Slot or 'Other' -- so that the plugin sends it
+            table.insert(CurrentRun.Hero.Traits, t)
+        end""", 1), "run")
+    held = {t["id"]: t.get("rarity") for t in sent["traits"]}
+    assert held == {"EchoGift": None, "SomeHammer": None, "ZeusA": "Epic"}, held
+    game("run()", 0.5)
+
+
+def test_a_highlighted_boon_keeps_the_rarity_on_its_card(game):
+    # UpgradeChoiceScreenCheckRarifyButton raises the option of the card under the cursor, not the card.
+    game("run() closeOffer()", 0.5)
+    first = last(game("""CARD = { Name = "ZeusA", Rarity = "Common" }
+        SOURCE = { Name = "ZeusUpgrade", GodLoot = true, ObjectId = 7 }
+        offer(SOURCE, { { ItemName = "ZeusA", Rarity = "Common", Type = "Trait" }, { ItemName = "ZeusB", Rarity = "Epic", Type = "Trait" } }, CARD)""", 1), "offer")
+    assert [o["rarity"] for o in first["options"]] == ["Common", "Epic"], first
+    again = last(game('SOURCE.UpgradeOptions[1].Rarity = "Rare"', 1), "offer")
+    assert again is None, again
+    used = last(game('CARD.Rarity = "Rare"', 1), "offer")
+    assert [o["rarity"] for o in used["options"]] == ["Rare", "Epic"], used
+    game("closeOffer()", 0.5)
+
+
 def test_rerolls_only_with_the_button(game):
     def rerolls(setup, source='Name = "ZeusUpgrade", ObjectId = 7'):
         game("closeOffer()", 0.5)

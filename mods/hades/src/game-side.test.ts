@@ -17,7 +17,7 @@ test("version and port are the same on both sides", () => {
   checkPort(mod, { file: "game-src/launcher.c", pattern: /\b(27\d{3})\b/ });
 });
 
-const { art, bosses, combos } = game;
+const { art, bosses } = game;
 const kept = (sprite: string) => art.keep.some(([pattern]) => pattern.test(sprite));
 interface Line {
   t: string;
@@ -73,7 +73,7 @@ test("no door is bare: every reward this game puts on one has a picture and a li
   ];
   const build = new Build({ traits: {}, req: {}, gods: {} }, { active: true, traits: [], gods: [], pins: [], eligible: {} });
   const exits = rewards.map((reward) => ({ id: reward, reward, name: reward, hidden: false, elite: false, also: [] }));
-  const bare = judgeDoors(build, undefined, { exits }).filter((door) => !door.text || !art.rewards[door.id]);
+  const bare = judgeDoors(game, build, undefined, { exits }).filter((door) => !door.text || !art.rewards[door.id]);
   expect(bare).toEqual([]);
 });
 
@@ -81,12 +81,5 @@ test("boss tips fit their health marks: one stretch more than there are marks, h
   for (const boss of bosses) {
     expect(boss.marks, boss.id).toEqual([...boss.marks].sort((a, b) => b - a));
     if (boss.phases.length) expect(boss.phases, boss.id).toHaveLength(boss.marks.length + 1);
-  }
-});
-
-test("a recommended build never lists a boon twice, nor its own goal as a step", () => {
-  for (const combo of combos) {
-    const boons = [combo.goal, ...combo.get, ...combo.also];
-    expect(new Set(boons).size, `${combo.weaponId} ${combo.aspect} ${combo.goal}`).toBe(boons.length);
   }
 });

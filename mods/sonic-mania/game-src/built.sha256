@@ -1,0 +1,13 @@
+221a83321d87fdfbf1c2445a6f80b02ea9de8fc6e479336c1fe17b7c8aa8fe95  game-link/native/helper.h
+da272faf50987acef797c695c645e15788c192d43185f303106ef991ff3a83c5  game-link/native/link.c
+d20dcba175ae6c19212c876c7556369bfa62c551f257ab74d469dd9c398aea7d  game-link/native/link.h
+f2a44b3ce0659e65fb12f6d7553cb7e35e1bc51f668ffb93cf8f8a6050822352  game-link/native/plat_win.c
+c0636192cd1d610fca07f18542e62ede9d1c26024c6e16b01df25a1c320dc528  game-link/native/reads.c
+1de6c5c6ffa7ad6940d265c61fe64a0f86ceda095f7d1b2c4c10f2b619b4d81a  game-link/native/stay.c
+5c86a57432ccbe466179a2b3a9a1fd17841fc0e9b7c2c7f817146700d196663c  game-link/native/steps.c
+ec045c4947c9f07dc2862b0a75e97018306b79e5415f285c565729bde539fb05  game-link/native/topics.c
+0f30d868c17af983af5bd8f5db4a1919c8ccbf52ffa476215b6c36638a0c2146  mods/sonic-mania/game-src/addr.h
+e41fa84f3c38e106399a86e85fe471a2f4eccc8d3c3e1cadd757249ff7fa700f  mods/sonic-mania/game-src/game.c
+f5b2ee99d4ba62bd6eab2c2b54049cbda33451b7b69e44537b73a832a88039f5  mods/sonic-mania/game-src/pack.c
+be44c506e23bd39a28ed04f13632e3037d3527d49d486961ee877b62691bab11  mods/sonic-mania/game-src/pack.h
+07b504be4d6c23011aea2600a6f3cdcd0e8feede4eefde21cfc3dd0b73af9fd9  mods/sonic-mania/game/SMDS/SMDS.exe

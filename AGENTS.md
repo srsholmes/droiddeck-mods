@@ -182,6 +182,7 @@ Share behaviour, not looks: each game draws its own tabs, maps and waiting scree
 **On the page**
 
 - Chromium 109: Tailwind stays on version 3, no CSS `@scope`, `:has()` is fine. No network: fonts and pictures are bundled or read from the game with `useGameFile`.
+- A page's stylesheet holds only the class names in the files bundled into it. Write them out in full (`pt-4`, not `pt-${n}`), and not in a TypeScript `enum`: the bundler copies its values and leaves its file out, so the styles would be missing.
 - 538x405 CSS px, touch, read at a glance during a fight: big text, few things, targets of at least 44 px.
 - Draw waiting, stale, between-runs and unknown states on purpose.
 - Mark pictures that carry meaning with `data-icon`. The check then fails when one lies over text or another picture, when texts overlap, and when something is outside the screen. `data-over` marks a badge laid on a picture on purpose.

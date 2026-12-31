@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "brotato",
+  "name": "Brotato",
+  "version": "0.1.0",
+  "author": "Simon Holmes",
+  "description": "In the shop: what every item, weapon and level-up does to your stats, before you take it. In a wave: every stat at once, and your weapons, sets and items.",
+  "games": [
+    {
+      "steam": 1942280
+    }
+  ],
+  "page": "page/index.html",
+  "link": {
+    "listen": "tcp://127.0.0.1:27494",
+    "framing": "lines",
+    "token": true
+  },
+  "install": {
+    "files": [
+      {
+        "from": "game/override.cfg",
+        "to": "override.cfg"
+      },
+      {
+        "from": "game/droiddeck-companion",
+        "to": "droiddeck-companion"
+      }
+    ]
+  },
+  "permissions": ["game-files:read"]
+}

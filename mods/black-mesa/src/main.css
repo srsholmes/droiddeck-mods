@@ -1,0 +1,73 @@
+@import "@mods/ui/base.css";
+
+/* The game's HUD colours: OrangeBright and RedBright of its clientscheme.res. "Black Mesa HUD" is the typeface of its
+   HUD, read from the player's own files by src/art/library.ts; until then the system's. */
+:root {
+  --ground: 8 7 5;
+  --panel: 24 20 14;
+  --ink: 246 234 210;
+  --muted: 200 184 152;
+  --accent: 255 176 0;
+  --danger: 255 72 40;
+  --font-display: "Black Mesa HUD", "Roboto Condensed", system-ui, sans-serif;
+  --font-body: "Black Mesa HUD", system-ui, sans-serif;
+}
+
+/* Everything is sized in rem: 16px on the Thor's panel, larger when there is more room. */
+html {
+  font-size: clamp(16px, min(100vw / 33.6, 100vh / 25.3), 26px);
+}
+
+@layer components {
+  .font-hud {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+  /* The light of the HUD, for shapes that are cut out of it. */
+  .hot {
+    background: linear-gradient(#ffd873, #ffab1a 60%, #f08800);
+  }
+  .cut {
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+  }
+  .halo {
+    filter: drop-shadow(0 0 2px rgb(255 176 0 / 0.65)) drop-shadow(0 0 9px rgb(255 130 0 / 0.45));
+  }
+  .glow {
+    text-shadow:
+      0 0 0.12em rgb(255 176 0 / 0.5),
+      0 0 0.5em rgb(255 140 0 / 0.42);
+  }
+  .red {
+    color: rgb(var(--danger));
+    text-shadow: 0 0 0.5em rgb(255 40 0 / 0.6);
+  }
+  .unlit {
+    color: rgb(255 176 0 / 0.17);
+  }
+  .lift {
+    text-shadow:
+      0 1px 2px rgb(0 0 0 / 0.9),
+      0 1px 10px rgb(0 0 0 / 0.7);
+  }
+  .shade {
+    background: linear-gradient(rgb(0 0 0 / 0.3), transparent 30%, rgb(4 3 2 / 0.4) 48%, rgb(5 4 3 / 0.94) 90%);
+  }
+  .shade-soft {
+    background:
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.13) 0 1px, transparent 1px 3px), radial-gradient(90% 80% at 22% 45%, rgb(10 7 3 / 0.6), transparent 75%),
+      linear-gradient(rgb(6 5 4 / 0.62), rgb(6 5 4 / 0.3) 26%, rgb(6 5 4 / 0.5) 58%, rgb(6 5 4 / 0.9));
+  }
+  .well {
+    border-radius: 0.6rem;
+    background: radial-gradient(70% 60% at 72% 45%, rgb(255 150 20 / 0.16), transparent 80%), rgb(8 6 4 / 0.52);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 190 80 / 0.16),
+      inset 0 1px 0 rgb(255 220 150 / 0.22);
+  }
+  .tab-on {
+    background: radial-gradient(60% 90% at 50% 100%, rgb(255 160 20 / 0.32), transparent);
+    box-shadow: inset 0 -3px rgb(var(--accent));
+  }
+}

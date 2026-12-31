@@ -23,6 +23,20 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/black-mesa": {
+      "name": "@mods/black-mesa",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/source": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/brotato": {
       "name": "@mods/brotato",
       "dependencies": {
@@ -468,6 +482,13 @@
         "@types/react-dom": "^19.0.0",
       },
     },
+    "packages/source": {
+      "name": "@mods/source",
+      "version": "0.1.0",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+      },
+    },
     "packages/ui": {
       "name": "@mods/ui",
       "version": "0.1.0",
@@ -512,6 +533,8 @@
     "@mods/art": ["@mods/art@workspace:packages/art"],
 
     "@mods/balatro": ["@mods/balatro@workspace:mods/balatro"],
+
+    "@mods/black-mesa": ["@mods/black-mesa@workspace:mods/black-mesa"],
 
     "@mods/brotato": ["@mods/brotato@workspace:mods/brotato"],
 
@@ -574,6 +597,8 @@
     "@mods/outer-wilds": ["@mods/outer-wilds@workspace:mods/outer-wilds"],
 
     "@mods/silksong": ["@mods/silksong@workspace:mods/silksong"],
+
+    "@mods/source": ["@mods/source@workspace:packages/source"],
 
     "@mods/super-meat-boy": ["@mods/super-meat-boy@workspace:mods/super-meat-boy"],
 

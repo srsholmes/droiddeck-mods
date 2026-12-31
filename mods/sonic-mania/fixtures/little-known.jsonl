@@ -1,0 +1,7 @@
+{"t":"hello","v":1,"session":"made-up","seq":1,"exporter":"0.1.0","game":"1.06.0503","art":40}
+{"t":"steps","v":1,"session":"made-up","seq":2,"attached":"ok","build":"ok","files":"ok","scene":"ok","save":"failed","calls":212,"kb":9,"slowest":1.4,"note":"no save like it in memory"}
+{"t":"status","v":1,"session":"made-up","seq":3,"stage":"act"}
+{"t":"act","v":1,"session":"made-up","seq":4,"active":true,"visit":3,"key":"PMZ-1","zone":"Paper Mill","encore":false,"width":6144,"height":1024,"rings":[],"posts":[],"goals":[],"file":41}
+{"t":"marks","v":1,"session":"made-up","seq":5,"visit":3,"passed":[]}
+{"t":"player","v":1,"session":"made-up","seq":6,"who":2,"rings":0}
+{"t":"at","v":1,"session":"made-up","seq":7,"visit":3,"x":192,"y":700,"vx":0,"vy":0}

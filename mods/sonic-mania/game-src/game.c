@@ -18,7 +18,10 @@
 #define SETTLE_MS 8000u /* the game's start is left alone */
 #endif
 #ifndef COMES_MS
-#define COMES_MS 5000u /* the player comes into an act a moment after it was loaded */
+#define COMES_MS 5000u /* the player comes into an act a moment after it was loaded; what is odd for longer is wrong */
+#endif
+#ifndef LEAVE_MS
+#define LEAVE_MS 4000u /* the game names the next scene and fades out for 1.7 s before it loads it */
 #endif
 #define TICK_MS 50u
 #define AT_MS 200u       /* where the player is; the page moves him on in between */
@@ -308,15 +311,18 @@ static int look_save(void) {
     return 0;
 }
 
-/* ------------------------------------------------------------------ one look; 0 when the game could not be read */
+/* ------------------------------------------------------------------ one look */
+/* 0: the game could not be read. 1: it was. 2: it was no turn for a whole look, and what was read says little. */
+static int loaded; /* the game was seen loading since the scene that is told */
 static int look(void) {
-    static uint32_t at_at, marks_at, save_at;
-    static int odd;
+    static uint32_t at_at, marks_at, save_at, left_at;
+    static uint32_t odd; /* since when the list is another one; 0: it is not, 1: that was said */
     uint8_t s[SCENE_N], e[ENTRY_N];
     uint32_t now = plat_ms();
-    if (now - at_at < AT_MS) return ncls ? 1 : search(now);
-    at_at = now;
     if (!mem_read(base + SCENE, s, sizeof s)) return 0;
+    if (!(s[SCENE_STATE] & 3)) loaded = 1; /* looked at every time, it may be short */
+    if (now - at_at < AT_MS) return ncls || search(now) ? 2 : 0;
+    at_at = now;
     uint32_t list = g32(s + SCENE_LIST), p = g16(s + SCENE_POS), state = s[SCENE_STATE] & 3;
     if (!list) { status("starting"); return 1; }
     if (files != 1) return 1;
@@ -324,7 +330,9 @@ static int look(void) {
     const SceneEntry *c = &config.at[p < (uint32_t)config.n ? p : 0];
     if (strncmp((char *)e + ENTRY_FOLDER, c->folder, 16) || strncmp((char *)e + ENTRY_ID, c->id, 8) || e[ENTRY_FILTER] != c->filter || !c->folder[0]) {
         seen_pos = -1;
-        if (++odd == 25) { /* five seconds */
+        if (!odd) odd = now | 2;
+        else if (odd != 1 && (int32_t)(now - odd) > (int32_t)COMES_MS) {
+            odd = 1;
             plat_log("scene: list %x, entry %u, not the one of Data.rsdk", list, p);
             step_to(SCENE_S, 2, "the scene list in memory is not the one of Data.rsdk");
             no_act(), pos = -1, status("other");
@@ -335,10 +343,15 @@ static int look(void) {
     int same = seen_pos == (int)p, fresh = pos != (int)p;
     seen_pos = (int)p;
     if (!state) { marks_at = now; return 1; } /* loading: the last screen stays, and the rings are given a moment to come */
-    if (!same) return 1;
+    if (!same) { left_at = now; return 1; }
+    /* The next scene is named while the player still runs through this one: until it is loaded, this one stays. Where he is
+     * is not told meanwhile, should the loading have been missed. */
+    int leaving = fresh && pos >= 0 && !loaded && now - left_at < LEAVE_MS;
+    if (leaving) return 1;
+    if (!fresh && loaded) loaded = 0;
     int is_act = c->category == MANIA || c->category == ENCORE;
     if (fresh) {
-        pos = (int)p;
+        pos = (int)p, loaded = 0;
         if (is_act) enter_act(c); else no_act();
         save_at = now - MARKS_MS, marks_at = 0;
     }
@@ -358,7 +371,7 @@ static int look(void) {
 static void clean(void) {
     no_act();
     forget(SAVE_T);
-    pos = seen_pos = -1, saved_rings = -1;
+    pos = seen_pos = -1, saved_rings = -1, loaded = 0;
     ncls = scans = 0, scan_at = scan_wait = 0;
 }
 /* The game's version is told once it is known to be the right one. */
@@ -435,14 +448,16 @@ void helper_read(const char *game_dir, const char *own_dir, int again) {
                         step_to(BUILD, 1, NULL);
                         if (files != 1) open_files();
                         hello(1);
+                        if (files != 1) over = 1, stop("Data.rsdk could not be read");
                     }
                     slow_from_now();
                 }
             }
         } else if (live && !over && (int32_t)(now - next) >= 0) {
             next = now + TICK_MS;
-            if (look()) fails = 0;
-            else if (++fails >= 60 && plat_alive()) over = 1, stop("the game's memory could not be read");
+            int got = look();
+            if (got == 1) fails = 0;
+            else if (!got && ++fails >= 15 && plat_alive()) over = 1, stop("the game's memory could not be read");
             const char *why = over ? NULL : too_slow_look();
             if (why) over = 1, stop(why);
             if (rate_look(30000)) steps();

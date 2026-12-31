@@ -16,14 +16,23 @@ test("a runner at 1000 pixels a second is never far from the truth, and never ju
 test("a warp is cut, not glided", () => {
   expect(follow({ x: 0, y: 0 }, { x: 5000, y: 40, vx: 0, vy: 0 }, 0, 16)).toEqual({ x: 5000, y: 40 });
 });
-test("without news he does not run on for ever, and then the drawing rests", () => {
+test("without news, as in a pause, he goes back to where he was told to be, and then the drawing rests", () => {
   const at = { x: 100, y: 0, vx: 600, vy: 0 };
   let drawn: Point = { x: 100, y: 0 };
-  for (let age = 0; age < 3000; age += 16) drawn = follow(drawn, at, age, 16);
-  expect(drawn.x).toBeCloseTo(280, 0);
+  let farthest = 0;
+  for (let age = 0; age < 3000; age += 16) {
+    drawn = follow(drawn, at, age, 16);
+    farthest = Math.max(farthest, drawn.x);
+  }
+  expect(farthest).toBeGreaterThan(200);
+  expect(farthest).toBeLessThan(281);
+  expect(drawn.x).toBeCloseTo(100, 0);
   expect(rests(drawn, at, 3000)).toBe(true);
   expect(rests({ x: 100, y: 0 }, at, 100)).toBe(false);
   expect(rests({ x: 100, y: 0 }, { ...at, vx: 0 }, 0)).toBe(true);
+});
+test("a clock that goes back moves nothing", () => {
+  expect(follow({ x: 0, y: 0 }, { x: 100, y: 0, vx: 600, vy: 0 }, -10, -10)).toEqual({ x: 0, y: 0 });
 });
 test("the view stops at the ends of the act, and a small act stands in its middle", () => {
   expect(edge(500, 200, 1000)).toBe(400);

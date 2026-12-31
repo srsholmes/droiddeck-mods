@@ -15,7 +15,7 @@ beforeAll(
   () =>
     void (program = buildNative(
       [join(mod, "game-src/game.c"), join(mod, "game-src/pack.c")],
-      ["-DSETTLE_MS=100u", "-DSCAN_AGAIN_MS=100u", "-DCOMES_MS=1000u", "-DSCAN=262144u", "-DBUDGET=16777216u"],
+      ["-DSETTLE_MS=100u", "-DSCAN_AGAIN_MS=100u", "-DCOMES_MS=1000u", "-DLEAVE_MS=2000u", "-DSCAN=262144u", "-DBUDGET=16777216u"],
     )),
   60_000,
 );
@@ -89,6 +89,7 @@ async function start(onTestFinished: (fn: () => void) => void, pack: Buffer | nu
   return {
     ...helper,
     run,
+    break: (m: Memory) => replaceFile(memory, m.unreadable()),
     quit: () => rmSync(memory),
     /** Runs the game with this memory until the check holds. */
     see: (m: Memory, check: () => void) => (run(m), until(check)),
@@ -222,8 +223,9 @@ test.concurrent("the save: found by its class, refused with odd values", slow, a
 test.concurrent("without a save to be found, that is said after some looks", slow, async ({ onTestFinished }) => {
   const { newest, see, log } = await start(onTestFinished);
   await see(begun(), () => expect(log()).toContain("not found, look 1"));
-  expect(newest("save")).toBeUndefined();
   expect(newest("steps").save).toBe("waiting");
+  await until(() => expect(newest("steps")).toMatchObject({ save: "failed", note: "the save was not found in memory" }), 15_000);
+  expect(newest("save")).toBeUndefined();
 });
 
 test.concurrent("Encore Mode: its own rings and colours, no lives", slow, async ({ onTestFinished }) => {
@@ -272,19 +274,60 @@ test.concurrent("special and bonus stages, menus, back into the act", slow, asyn
   run(m);
   await new Promise((r) => setTimeout(r, 700));
   expect(newest("status").stage).toBe("act"); // while loading, the last screen stays
+  const load = async (n: number) => {
+    m.scene(n, STATE.loading);
+    run(m);
+    await new Promise((r) => setTimeout(r, 300));
+    m.scene(n);
+  };
   for (const [n, stage] of [
     [UFO, "special"],
     [PINBALL, "bonus"],
     [MENU, "menu"],
   ] as const) {
-    m.scene(n!);
+    await load(n!);
     await see(m, () => expect(newest("status").stage).toBe(stage));
     expect(newest("act")).toEqual({ active: false });
   }
-  m.scene(MILL!);
+  await load(MILL!);
   await see(m, () => expect(newest("act").visit).toBe(first.visit + 1));
   expect(newest("act").file).not.toBe(first.file);
   expect(file("act.bin").number).toBe(newest("act").file);
+});
+
+test.concurrent("the next act is named while this one still runs: nothing changes until it is loaded", slow, async ({ onTestFinished }) => {
+  const { newest, see, run, lines } = await start(onTestFinished);
+  const m = begun();
+  await see(m, () => expect(newest("at")).toBeDefined());
+  const visit = newest("act").visit;
+  m.scene(MILL_ENCORE!);
+  m.player({ x: 1800, y: 300 });
+  run(m);
+  await new Promise((r) => setTimeout(r, 1200));
+  expect(newest("act")).toMatchObject({ visit, key: "PMZ-1" });
+  expect(lines.some((l) => l.includes(`"visit":${visit + 1}`))).toBe(false);
+  m.scene(MILL_ENCORE!, STATE.loading);
+  run(m);
+  await new Promise((r) => setTimeout(r, 200));
+  m.scene(MILL_ENCORE!);
+  m.player({ x: 50, y: 300 });
+  await see(m, () => expect(newest("at")).toMatchObject({ visit: visit + 1, x: 50 }));
+  expect(newest("act").key).toBe("PMZ-1-encore");
+  // a loading too short to be seen: after some seconds it is believed all the same
+  m.scene(MILL!);
+  await see(m, () => expect(newest("act")).toMatchObject({ visit: visit + 2, key: "PMZ-1" }));
+});
+
+test.concurrent("the game's memory can't be read any more: said, not left standing", slow, async ({ onTestFinished }) => {
+  const helper = await start(onTestFinished);
+  const { newest, see } = helper;
+  const m = begun();
+  m.save({ emeralds: 1 });
+  await see(m, () => expect(newest("save")).toBeDefined());
+  helper.break(m);
+  await until(() => expect(newest("status")).toEqual({ stage: "stopped" }));
+  expect(newest("steps").note).toBe("the game's memory could not be read");
+  expect(newest("act")).toEqual({ active: false });
 });
 
 test.concurrent("an act with a damaged file: its name, no picture and no rings", slow, async ({ onTestFinished }) => {
@@ -305,6 +348,7 @@ test.concurrent.each([
   const { newest, see } = await start((fn) => stops.push(fn), pack);
   try {
     await see(begun(), () => expect(newest("steps")).toMatchObject({ build: "ok", files: "failed", note: "Data.rsdk could not be read" }));
+    await until(() => expect(newest("status")).toEqual({ stage: "stopped" }));
     expect(newest("act")).toEqual({ active: false });
   } finally {
     stops.forEach((fn) => fn());

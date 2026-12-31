@@ -10,18 +10,20 @@ export interface Marks {
   closed?: true | undefined;
 }
 
-/** Rings from left to right, as they come in the act, with those that are used up. */
-export const ringList = (rings: readonly Ring[], marks: Marks | undefined): (Ring & { used: boolean })[] =>
-  [...rings].sort((a, b) => a.x - b.x || a.y - b.y).map((r) => ({ ...r, used: marks?.used?.includes(r.id) ?? false }));
+/** unknown: the game has not told yet, so nobody is sent there. */
+export type RingState = "open" | "used" | "unknown";
+/** Rings from left to right, as they come in the act, with what became of them. */
+export const ringList = (rings: readonly Ring[], marks: Marks | undefined): (Ring & { state: RingState })[] =>
+  [...rings].sort((a, b) => a.x - b.x || a.y - b.y).map((r) => ({ ...r, state: !marks?.used ? "unknown" : marks.used.includes(r.id) ? "used" : "open" }));
 
 /** How far, in screens of the game: pixels say nothing to a player. */
 const screens = (a: Point, b: Point) => Math.hypot((a.x - b.x) / SCREEN.width, (a.y - b.y) / SCREEN.height);
 
-/** The nearest ring that can still be entered. None when all are closed. */
+/** The nearest ring that can still be entered. None when all are closed, or when that is not known. */
 export function nearest(rings: readonly Ring[], marks: Marks | undefined, from: Point): { ring: Ring; far: string } | undefined {
   if (marks?.closed) return undefined;
   const [ring] = ringList(rings, marks)
-    .filter((r) => !r.used)
+    .filter((r) => r.state === "open")
     .sort((a, b) => screens(a, from) - screens(b, from));
   if (!ring) return undefined;
   const n = Math.round(screens(ring, from));

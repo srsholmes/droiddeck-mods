@@ -1,3 +1,5 @@
+import { edge } from "./follow.ts";
+
 /** The game shows 424 x 240 pixels; in Encore and Mania Mode alike. */
 export const SCREEN = { width: 424, height: 240 };
 /** Side of a square that is either seen or not. */
@@ -8,7 +10,11 @@ export class Seen {
   readonly columns: number;
   readonly rows: number;
   private readonly bits: Uint8Array;
-  constructor(width: number, height: number, kept?: string) {
+  constructor(
+    private readonly width: number,
+    private readonly height: number,
+    kept?: string,
+  ) {
     this.columns = Math.ceil(width / CELL);
     this.rows = Math.ceil(height / CELL);
     this.bits = new Uint8Array(Math.ceil((this.columns * this.rows) / 8));
@@ -21,14 +27,14 @@ export class Seen {
     return ((this.bits[i >> 3]! >> (i & 7)) & 1) === 1;
   }
   at = (x: number, y: number): boolean => this.cell(Math.floor(x / CELL), Math.floor(y / CELL));
-  /** Takes in what the game shows around the player: every square with its middle on the screen. True when something is new. */
+  /** Takes in what the game shows around the player, whose view stops at the act's ends: every square with its middle on the screen. True when something is new. */
   look(x: number, y: number): boolean {
-    const range = (middle: number, size: number, count: number): [number, number] => [
-      Math.max(0, Math.ceil((middle - size / 2) / CELL - 0.5)),
-      Math.min(count - 1, Math.floor((middle + size / 2) / CELL - 0.5)),
-    ];
-    const [left, right] = range(x, SCREEN.width, this.columns);
-    const [top, bottom] = range(y, SCREEN.height, this.rows);
+    const range = (middle: number, size: number, whole: number, count: number): [number, number] => {
+      const from = edge(middle, size, whole);
+      return [Math.max(0, Math.ceil(from / CELL - 0.5)), Math.min(count - 1, Math.floor((from + size) / CELL - 0.5))];
+    };
+    const [left, right] = range(x, SCREEN.width, this.width, this.columns);
+    const [top, bottom] = range(y, SCREEN.height, this.height, this.rows);
     let fresh = false;
     for (let row = top; row <= bottom; row++)
       for (let column = left; column <= right; column++) {

@@ -11,6 +11,13 @@ test("what was on the screen around the player is seen, the rest is not", () => 
   expect(seen.at(1000, 20)).toBe(false);
   expect(seen.look(1000, 256)).toBe(false);
 });
+test("at the ends of the act the game's view stops, so more is seen on one side", () => {
+  const seen = new Seen(16384, 2048);
+  seen.look(64, 2030);
+  expect(seen.at(330, 2030)).toBe(true);
+  expect(seen.at(500, 2030)).toBe(false);
+  expect(seen.at(64, 1850)).toBe(true);
+});
 test("at the edges and outside of the act nothing breaks", () => {
   const seen = new Seen(100, 100);
   seen.look(0, 0);

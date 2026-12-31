@@ -2,9 +2,10 @@ import { SilenceNote, UNSUPPORTED, useLinkWords } from "@mods/ui";
 import { useMemo, useState } from "react";
 import { useGround, usePieces } from "./art/files.ts";
 import { useLink, useTopic } from "./companion.ts";
-import { pageOf } from "./logic/view.ts";
+import { ofAct, pageOf } from "./logic/view.ts";
 import { GAME, LOG, MENU, STOPPED } from "./logic/words.ts";
-import { toCanvas } from "./parts/paint.ts";
+import { makeSprites } from "./parts/paint.ts";
+import { useSeen } from "./parts/use-seen.ts";
 import { Pieces } from "./parts/piece.tsx";
 import { ActScreen } from "./screens/act.tsx";
 import { Message } from "./screens/message.tsx";
@@ -23,7 +24,11 @@ export function App() {
   const linked = link === "connected" || link === "stale";
   const pieces = usePieces(linked ? hello?.art : undefined).value;
   const ground = useGround(linked && act?.active ? act.file : undefined);
-  const sprites = useMemo(() => new Map([...(pieces ?? [])].map(([name, piece]) => [name, toCanvas(piece)])), [pieces]);
+  const sprites = useMemo(() => makeSprites(pieces), [pieces]);
+
+  const here = act?.active ? act : undefined;
+  // here and not in the map, so that what is played while Setup is open counts too
+  const been = useSeen(here, here && ofAct(at, here));
 
   const onSetup = () => setSetup(true);
   const page = pageOf(status?.stage, act);
@@ -51,6 +56,8 @@ export function App() {
           act={act}
           marks={marks}
           at={at}
+          been={been}
+          lost={steps?.scene === "failed"}
           player={player}
           save={save}
           saveLost={steps?.save === "failed"}

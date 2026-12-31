@@ -18,7 +18,7 @@ async function load<T>(path: string, number: number, read: (parts: Parts) => T |
   for (let i = 0; i < TRIES && !signal.aborted; i++) {
     if (i) await new Promise((r) => setTimeout(r, AGAIN_MS));
     try {
-      const answer = await fetch(`${window.droiddeck.gameFileUrl(path)}?v=${number}`, { cache: "no-store", signal });
+      const answer = await fetch(window.droiddeck.gameFileUrl(path), { cache: "no-store", signal });
       if (!answer.ok) throw new Error(`${path}: ${answer.status}`);
       const parts = readBundle(new Uint8Array(await answer.arrayBuffer()), number);
       if (parts) return await read(parts);

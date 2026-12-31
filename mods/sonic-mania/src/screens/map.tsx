@@ -5,7 +5,7 @@ import { edge, follow, rests, type At, type Point } from "../logic/follow.ts";
 import { arrowTo, nearest, type Marks } from "../logic/rings.ts";
 import type { Seen } from "../logic/seen.ts";
 import type { Act } from "../logic/view.ts";
-import { Blocks, paintPlayer, paintThings, paintUnseen, type Marked, type Sprites } from "../parts/paint.ts";
+import { Blocks, DARK, paintPlayer, paintThings, paintUnseen, type Marked, type Sprites } from "../parts/paint.ts";
 import { PlateButton } from "../parts/plates.tsx";
 import { GiantRing } from "../parts/things.tsx";
 
@@ -39,6 +39,8 @@ export function MapScreen({ act, ground, trouble, sprites, marks, marked, seen, 
   const blocks = useMemo(() => ground && new Blocks(ground), [ground]);
   /** Where the player was drawn last, and when he was told to be at `at`. */
   const drawn = useRef<Point>(undefined);
+  /** When a frame was drawn last. */
+  const last = useRef(0);
   const told = useRef<{ at: At; when: number }>(undefined);
   if (at && told.current?.at !== at) told.current = { at, when: performance.now() };
 
@@ -53,13 +55,16 @@ export function MapScreen({ act, ground, trouble, sprites, marks, marked, seen, 
     const pen = canvas.current?.getContext("2d");
     if (!pen || !size) return;
     let frame = 0;
-    let last = performance.now();
     const paint = (now: number) => {
       const news = told.current;
       let more = false;
-      if (news) {
-        const age = now - news.when;
-        drawn.current = follow(drawn.current, news.at, age, Math.min(100, now - last));
+      if (!act.width) pen.clearRect(0, 0, pen.canvas.width, pen.canvas.height);
+      else if (!news) {
+        pen.fillStyle = DARK;
+        pen.fillRect(0, 0, pen.canvas.width, pen.canvas.height);
+      } else {
+        const age = Math.max(0, now - news.when);
+        drawn.current = follow(drawn.current, news.at, age, Math.min(100, now - last.current));
         more = !rests(drawn.current, news.at, age);
         const v = view(drawn.current);
         pen.clearRect(0, 0, v.width, v.height);
@@ -70,7 +75,7 @@ export function MapScreen({ act, ground, trouble, sprites, marks, marked, seen, 
         const p = place(drawn.current);
         paintPlayer(pen, sprites, who, { x: Math.round(p.x), y: Math.round(p.y) });
       }
-      last = now;
+      last.current = now;
       if (more) frame = requestAnimationFrame(paint);
     };
     frame = requestAnimationFrame(paint);
@@ -78,7 +83,7 @@ export function MapScreen({ act, ground, trouble, sprites, marks, marked, seen, 
   });
 
   let way;
-  const next = rings && at && size ? nearest(act.rings ?? [], marks, at) : undefined;
+  const next = rings && at && size && act.width ? nearest(act.rings ?? [], marks, at) : undefined;
   if (next && at && size) {
     const v = view(at);
     const here = (p: Point) => ({ x: (p.x - v.x) / per / dpr, y: (p.y - v.y) / per / dpr });

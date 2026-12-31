@@ -201,7 +201,7 @@ int read_act(const GameConfig *g, const uint8_t *stage, size_t nstage, const uin
         int w = (int)u16(&c), h = (int)u16(&c);
         take(&c, 4), take(&c, 6 * (size_t)u16(&c));
         for (int packed = 0; packed < 2; packed++) take(&c, u32(&c)); /* scrolling and tiles; the page reads them */
-        if (!strncmp(s, "FG", 2) && w * h > a->w * a->h) a->w = w, a->h = h;
+        if (!strncmp(s, "FG", 2) && (uint32_t)w * (uint32_t)h > (uint32_t)a->w * (uint32_t)a->h) a->w = w, a->h = h;
     }
     for (uint32_t classes = u8(&c); classes && !c.bad; classes--) {
         const uint8_t *h = take(&c, 16);
@@ -223,6 +223,7 @@ int read_act(const GameConfig *g, const uint8_t *stage, size_t nstage, const uin
                 static const uint8_t size[12] = { 1, 2, 4, 1, 2, 4, 4, 4, 0, 8, 4, 4 };
                 if (types[i] > 11) return 0;
                 const uint8_t *v = take(&c, types[i] == 8 ? 2 * (size_t)u16(&c) : size[types[i]]);
+                if (types[i] == 8) continue; /* a text may be empty, and is no number */
                 if (i == filter_at && known) mask = g8(v);
                 if (i == id_at) t.id = size[types[i]] == 4 ? (int32_t)g32(v) : (int32_t)g8(v);
             }

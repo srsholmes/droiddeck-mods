@@ -1,11 +1,12 @@
 import { BLOCK, drawBlock, type Ground } from "../art/ground.ts";
 import type { Piece } from "../art/pieces.ts";
+import type { RingState } from "../logic/rings.ts";
 import type { Point } from "../logic/follow.ts";
 import { CELL, type Seen } from "../logic/seen.ts";
 
 /** What is drawn on a map besides the ground. */
 export interface Marked {
-  rings: readonly (Point & { used: boolean })[];
+  rings: readonly (Point & { state: RingState })[];
   posts: readonly Point[];
   goals: readonly Point[];
 }
@@ -19,9 +20,24 @@ export function toCanvas({ width, height, rgba }: Piece): HTMLCanvasElement {
   return canvas;
 }
 
+/** The pieces ready for drawing, and "used": the giant ring without its gold. */
+export function makeSprites(pieces: ReadonlyMap<string, Piece> | undefined): Sprites {
+  const all = new Map([...(pieces ?? [])].map(([name, piece]) => [name, toCanvas(piece)]));
+  const ring = pieces?.get("giant");
+  if (ring) {
+    const used = toCanvas(ring);
+    const pen = used.getContext("2d")!;
+    pen.clearRect(0, 0, ring.width, ring.height);
+    pen.filter = "grayscale(1) brightness(0.6)";
+    pen.drawImage(all.get("giant")!, 0, 0);
+    all.set("used", used);
+  }
+  return all;
+}
+
 const MOST = 60;
-/** Blocks made in one frame; the rest comes in the next ones, so the map keeps moving. */
-const AT_ONCE = 2;
+/** Blocks made in one frame, some milliseconds each; the rest comes in the next ones, so the map keeps moving. */
+const AT_ONCE = 1;
 
 /** The squares of an act that were drawn lately. */
 export class Blocks {
@@ -57,7 +73,7 @@ export class Blocks {
   }
 }
 
-const DARK = "#0b0f2b";
+export const DARK = "#0b0f2b";
 /** Covers what was not seen. `scale`: points of the panel for a pixel of the act; `part`: the piece of the act that is shown. */
 export function paintUnseen(pen: Pen, seen: Seen, part: { x: number; y: number; width: number; height: number }, to: Point, scale: number, colour = DARK) {
   pen.fillStyle = colour;
@@ -78,6 +94,7 @@ export function paintUnseen(pen: Pen, seen: Seen, part: { x: number; y: number; 
 export function paintThings(pen: Pen, sprites: Sprites, things: Marked, place: (p: Point) => Point, size: number) {
   const stamp = (name: string, p: Point, up: number, plain: (x: number, y: number) => void) => {
     const { x, y } = place(p);
+    if (x < -99 || y < -199 || x > pen.canvas.width + 99 || y > pen.canvas.height + 199) return;
     const s = sprites.get(name);
     if (!s) return plain(x, y);
     pen.drawImage(s, Math.round(x - (s.width * size) / 2), Math.round(y - s.height * size * up), s.width * size, s.height * size);
@@ -95,16 +112,16 @@ export function paintThings(pen: Pen, sprites: Sprites, things: Marked, place: (
     });
   for (const r of things.rings) {
     pen.save();
-    if (r.used) pen.filter = "grayscale(1) brightness(0.6)";
-    stamp("giant", r, 0.5, (x, y) => {
-      pen.strokeStyle = "#ffd21c";
+    if (r.state === "unknown") pen.globalAlpha = 0.5;
+    stamp(r.state === "used" ? "used" : "giant", r, 0.5, (x, y) => {
+      pen.strokeStyle = r.state === "used" ? "#8b8b8b" : "#ffd21c";
       pen.lineWidth = 9;
       pen.beginPath();
       pen.arc(x, y, 24, 0, 7);
       pen.stroke();
     });
     pen.restore();
-    if (!r.used) continue;
+    if (r.state !== "used") continue;
     const { x, y } = place(r);
     pen.strokeStyle = "#f4f4f0";
     pen.lineWidth = 5;

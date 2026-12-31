@@ -1,4 +1,5 @@
 import { useContext, type CSSProperties } from "react";
+import type { RingState } from "../logic/rings.ts";
 import { nameOf } from "../logic/view.ts";
 import { Piece, Pieces } from "./piece.tsx";
 
@@ -20,8 +21,8 @@ const PlainRing = ({ size }: { size: number }) => (
   </svg>
 );
 export const SmallRing = () => <Piece name="ring" plain={<PlainRing size={15} />} />;
-export const GiantRing = ({ used = false }: { used?: boolean }) => (
-  <span className={used ? "used" : ""}>
+export const GiantRing = ({ state = "open" }: { state?: RingState }) => (
+  <span className={state === "used" ? "used" : state === "unknown" ? "opacity-50" : ""}>
     <Piece name="giant" plain={<PlainRing size={28} />} />
   </span>
 );

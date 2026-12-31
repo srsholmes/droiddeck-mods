@@ -88,6 +88,8 @@ export class Memory {
     put(0x74, continues);
     put(0x80, rings);
   }
+  /** All but the program's head has gone. */
+  unreadable = () => memoryFile([[BASE, this.header]]);
   file() {
     return memoryFile([
       [BASE, this.header],

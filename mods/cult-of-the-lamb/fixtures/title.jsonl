@@ -1,0 +1,2 @@
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0","game":"1.5.26","unity":"2021.3.16f1"}
+{"t":"status","v":1,"session":"a","seq":2,"stage":"title","parts":{"crusade":"waiting","map":"waiting","cult":"waiting","flock":"waiting","stores":"waiting","pictures":"waiting"},"slowest":{}}

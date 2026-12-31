@@ -48,6 +48,18 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/cult-of-the-lamb": {
+      "name": "@mods/cult-of-the-lamb",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/dead-cells": {
       "name": "@mods/dead-cells",
       "dependencies": {
@@ -442,6 +454,8 @@
     "@mods/chrono-trigger": ["@mods/chrono-trigger@workspace:mods/chrono-trigger"],
 
     "@mods/cli": ["@mods/cli@workspace:packages/cli"],
+
+    "@mods/cult-of-the-lamb": ["@mods/cult-of-the-lamb@workspace:mods/cult-of-the-lamb"],
 
     "@mods/dead-cells": ["@mods/dead-cells@workspace:mods/dead-cells"],
 

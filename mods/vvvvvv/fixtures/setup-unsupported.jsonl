@@ -1,0 +1,4 @@
+{"t": "hello", "v": 1, "session": "a", "seq": 1, "exporter": "0.1.0"}
+{"t": "steps", "v": 1, "session": "a", "seq": 2, "attached": "ok", "build": "failed", "data": "waiting", "note": "This VVVVVV.exe is laid out in another way"}
+{"t": "status", "v": 1, "session": "a", "seq": 3, "stage": "unsupported"}
+{"tap": "Setup"}

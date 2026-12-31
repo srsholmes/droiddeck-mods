@@ -4,16 +4,13 @@
 
 Bottom-screen companion for FINAL FANTASY XII THE ZODIAC AGE on Steam (595520).
 
-**Status: 0.1.0, never ran on the Thor and never read the real game.** Everything was tested on a Mac, with an invented game and invented files in the game's formats.
+**Status: 0.1.0. It ran on the Thor on 31 December 2026** with three saves from different points of the story, at the game's own 30 frames a second, no slower than with the companion's reading paused. Map, party, gambits, licences and hunts were compared with the game's own menus and match, also after buying a licence, changing a gambit, walking to the next area, fights, saving, and loading another save. Not tried yet: the late game (second boards, espers, quickenings), a hunt in progress, places with several floors, and long sessions.
 
 Based on the [FFXII Thor Companion](https://github.com/Cybranfox/ffxii-thor-companion) by Cybranfox (MIT), an Android app of its own. Where the game keeps things, what its files mean and the rules of its map and licence board were found out there.
 
-<!-- Taken on the Thor with the game running, no account names in them. "bun run companion both <top.png> <bottom.png>" makes the first:
-
 ## Screenshots
 
-<img src="docs/screenshots/both-screens.jpg" alt="Final Fantasy XII on both screens: the game above, the explored map below" width="480">
--->
+<img src="docs/screenshots/both-screens.jpg" alt="Final Fantasy XII on both screens: a fight in the Dalmasca Westersand above, the explored map with the target's health below, Hints on" width="480">
 
 ## What it shows
 
@@ -26,7 +23,7 @@ Based on the [FFXII Thor Companion](https://github.com/Cybranfox/ffxii-thor-comp
 
 **Hints** are off until you turn them on in Setup. They add the rest of the map of the place you are in, faintly, with all its exits; level, HP and weaknesses of your target; and the names of licences you can't reach yet.
 
-It does not tell enemies' names, show maps with several floors or the very large ones, or change anything in the game.
+It does not tell enemies' names, show maps with several floors or the very large ones, or change how the game plays.
 
 ## Needs
 
@@ -50,7 +47,16 @@ It does not tell enemies' names, show maps with several floors or the very large
 
 To update, do steps 2 and 3 again.
 
-DroidDeck starts `FF12DS.exe` in place of `FFXII_TZA.exe`. It starts the game, then reads it from outside. It has no code to write into the game, its files or your saves. Maps, names and texts are copied from your own game into `x64/FF12DS/cache/`; none are in the package.
+DroidDeck starts `FF12DS.exe` in place of `FFXII_TZA.exe`. It starts the game, corrects two of its faults (below), then only reads it from outside. It never writes to the game's files or your saves. Maps, names and texts are copied from your own game into `x64/FF12DS/cache/`; none are in the package.
+
+## What it corrects
+
+Two faults of the game itself show under Proton on ARM64. As the game starts, before its first instruction runs, the companion corrects a few bytes of its code in memory, and only if they are exactly those of build 1.0.4.0. The file on disk stays as it is.
+
+- **Saves in the wrong folder.** The game builds the name of its save folder from text it has already thrown away. On ARM64 that leaves a folder with a junk name, a new one each time, and "No save data found". With the companion the folder is the right one again, named after your Steam number. Saves you made without it are still in the junk folders: move their `FFXII_...` files into the one with the number, without replacing any.
+- **A crash at the start when the screen offers a single size**, as 1280×720 on a handheld.
+
+The [GameNative](https://github.com/utkarshdalal/GameNative/pull/1954) project described both before; no code of theirs is used. If you turn the companion off, both faults are back.
 
 ## If something fails
 
@@ -58,7 +64,7 @@ Open an issue with a picture of the Setup screen and `x64/FF12DS/FF12DS.log` fro
 
 ## Undo
 
-Close the game and turn the companion off in DroidDeck. Steam starts the game itself again and the `x64/FF12DS` folder is deleted. If it is still there, delete it by hand; no game file is in it.
+Close the game and turn the companion off in DroidDeck. Steam starts the game itself again and the `x64/FF12DS` folder is deleted. If it is still there, delete it by hand; apart from copies of the game's maps and texts there is nothing of the game in it.
 
 ## Working on it
 

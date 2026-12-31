@@ -1,10 +1,11 @@
-/* Reads FINAL FANTASY XII THE ZODIAC AGE from outside and tells the page about it. Never writes to it.
+/* Reads FINAL FANTASY XII THE ZODIAC AGE from outside and tells the page about it. Never writes to it; what is corrected before the game starts is in start.c.
  *
  * Where the game keeps things, and what they mean, was found by Cybranfox: ThorCompanion-core.lua of the FFXII Thor
  * Companion (MIT), see NOTICES.md. That code runs inside the game and reads value by value, everything twice. This
  * copies a few large blocks from another process, because every read is a call into the system, and looks only at the
  * copies; what seldom changes is told once two looks in a row agree. */
 #include "core.h"
+#include "fixes.h"
 #include "vbf.h"
 #include <math.h>
 #include <stdio.h>
@@ -124,15 +125,23 @@ static void fresh(uint32_t bound) {
     uint32_t w = g16(d + 8), h = g16(d + 10), cols = g16(d + 12), rows = g16(d + 14), stride = g16(d + 16);
     int all = 1;
     if (!navi_ours(bound) || g64(d) != at(NAVI_TILES) || !w || !h || w & 63 || h & 63 || cols != w / 64 || rows != h / 64 || stride != cols >> 3 || !stride || rows * stride > 32) {
-        entered = plat_ms(), last_look[FRESH] = 0; /* the wait starts once it is in order */
+        entered = plat_ms(); /* the wait starts once it is in order */
         return;
     }
     if (plat_ms() - entered < ENTER_MS) return;
     for (int i = 0; i < 32; i++) all &= N(NAVI_TILES)[i] == 0xFF;
     if (all) return; /* also what it holds before it is filled */
+    /* Ground is only ever added, so what two looks in a row have is explored, also while more is found with every step. */
+    static uint8_t before[32], both[32];
+    static uint32_t had;
+    for (int i = 0; i < 32; i++) both[i] = before[i] & N(NAVI_TILES)[i];
+    memcpy(before, N(NAVI_TILES), 32);
+    int first = had != entered;
+    had = entered;
+    if (first) return;
     Buf b = begin();
-    put(&b, "\"map\":%d,\"width\":%u,\"height\":%u,\"tiles\":", map, w, h), put_hex(&b, N(NAVI_TILES), 32);
-    set_settled(FRESH, &b);
+    put(&b, "\"map\":%d,\"width\":%u,\"height\":%u,\"tiles\":", map, w, h), put_hex(&b, both, 32);
+    set(FRESH, &b);
 }
 
 static void seen(void) {
@@ -315,22 +324,25 @@ static void look(void) {
     }
     fails = 0;
     int32_t area = (int32_t)g32(G(MAP_ID));
-    if (g64(p) != at(SAVE) || g32(save) != SAVE_MAGIC || area == MAP_TITLE) {
+    if (g64(p) != at(SAVE) || g32(save) != SAVE_MAGIC || area == MAP_TITLE || area == 0) {
         if (strcmp(where, "title")) forget_save(), session_new(); /* another save may follow: the page starts from nothing */
         slow = table = 0;
         scene("title");
         return;
     }
     if (area < 0) { /* loading: what is shown stays, but the fight is over, and the map is another's until it is loaded */
-        Buf none = begin();
+        Buf b, none = begin();
         put(&none, "\"foes\":[]");
         set(TARGET, &none);
-        forget(FRESH), last_look[FRESH] = 0, entered = now;
+        b = begin();
+        put(&b, "\"map\":0,\"width\":0,\"height\":0,\"tiles\":\"%064d\"", 0);
+        set(FRESH, &b); /* a save may be loading in which this ground is not explored */
+        entered = now;
         return;
     }
     if (area != map) {
         map = area, entered = now;
-        forget(FRESH), last_look[FRESH] = 0;
+        forget(FRESH);
     }
     scene("field");
     here(bound), fresh(bound), story();
@@ -348,6 +360,12 @@ static void new_session(void) {
     session_new();
     fails = stopped = 0;
     steps_clear();
+}
+
+static void corrected(void) {
+    uint8_t now[FIX_MAX];
+    for (int i = 0; i < NFIXES; i++)
+        plat_log("corrected at the start: %s: %s", fixes[i].what, mem_read(at(fixes[i].va), now, fixes[i].n) && is_fixed(&fixes[i], now) ? "yes" : "NO");
 }
 
 void helper_read(const char *game_dir, const char *own_dir, int again) {
@@ -396,7 +414,7 @@ void helper_read(const char *game_dir, const char *own_dir, int again) {
                     if (++tries >= 3) step_to(ATTACHED, 2, "the game's memory could not be read");
                 } else {
                     step_to(ATTACHED, 1, NULL);
-                    if (stamp == PE_TIMESTAMP) step_to(BUILD, 1, NULL), live = 1, next = now;
+                    if (stamp == PE_TIMESTAMP) step_to(BUILD, 1, NULL), live = 1, next = now, corrected();
                     else step_to(BUILD, 2, "this version of the game is not known"), plat_close();
                 }
             }

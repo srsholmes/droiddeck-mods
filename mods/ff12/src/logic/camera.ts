@@ -45,6 +45,13 @@ export function heading(was: { x: number; y: number } | undefined, now: { x: num
   return Math.hypot(dx, dy) < 0.15 ? undefined : (Math.atan2(dx, -dy) * 180) / Math.PI;
 }
 
+/** Where a name begins whose middle is `x`: one at the side moves in, past the `buttons` at the right, as long as its middle is in the window. */
+export function beside(x: number, y: number, width: number, height: number, window: number, buttons: Rect): number {
+  if (x < 0 || x > window) return x - width / 2;
+  const free = y < buttons.y + buttons.height && y + height > buttons.y ? buttons.x : window;
+  return Math.max(0, Math.min(x - width / 2, free - width));
+}
+
 /** The labels that can be read: each one that does not lie over an earlier one, and all of it in the window or none. */
 export function readable<T extends Rect>(labels: readonly T[], window: Rect, taken: readonly Rect[] = []): T[] {
   const inside = (r: Rect) => r.x >= window.x && r.y >= window.y && r.x + r.width <= window.x + window.width && r.y + r.height <= window.y + window.height;

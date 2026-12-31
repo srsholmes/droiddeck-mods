@@ -46,7 +46,7 @@
 #define GLOBALS_N 0x534u
 #define QUESTS_A 0x2165480u     /* 32 bytes; the journal lists a quest with its bit here or in B */
 #define QUESTS_B 0x21654A0u
-#define MAP_ID 0x21654C4u       /* s32, negative while an area loads; MAP_TITLE on the title screen */
+#define MAP_ID 0x21654C4u       /* s32, negative while an area loads; MAP_TITLE on the title screen, 0 on it after playing */
 #define MAP_TITLE 12
 #define QUEST_STAGES 0x2165564u /* 45 u8, from quest 128 on */
 #define QUEST_FIRST 128

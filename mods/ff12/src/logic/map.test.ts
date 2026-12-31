@@ -103,13 +103,18 @@ test("a layout for other areas is not used", () => {
 });
 test("a symbol needs its gate and explored ground; the story's exit has to be the one", () => {
   const types = (marks: Mark[], ...on: number[]) => look(file(marks), now([[7, hex(...on)]])).symbols.map((s) => s.type);
-  expect(look(file([mark({})]), now([[7, hex(1)]])).symbols).toEqual([{ type: 3, x: 45, y: 9 }]);
+  expect(look(file([mark({})]), now([[7, hex(1)]])).symbols).toEqual([{ type: 3, x: 45, y: 9, way: undefined }]);
   expect(types([mark({})], 0)).toEqual([]);
   expect(types([mark({ gate: 90 }), mark({ gate: 1 }), mark({ gate: 0xffff })], 1)).toEqual([]);
   expect(types([mark({ type: 20 })], 0)).toEqual([20]);
   expect(types([mark({ type: 14, group: 6 }), mark({ type: 14, group: 6, index: 1 })], 0)).toEqual([14]);
-  expect(types([mark({ type: 5, group: 9, dx: 24, dy: 40 })], 9)).toEqual([5]);
-  expect(types([mark({ type: 5, group: 9, dx: 100 })], 0)).toEqual([]);
+  expect(types([mark({ type: 17, group: 9 })], 1)).toEqual([]);
+});
+test("a symbol beside its spot has a line to it", () => {
+  const [far, on] = look(file([mark({ dx: 60, dy: 30 }), mark({})]), now([[7, hex(1)]])).symbols;
+  expect(far!.way).toEqual({ ax: 80, ay: 30, bx: 20 + mark({}).sx, by: mark({}).sy });
+  expect(on!.way).toBeUndefined();
+  expect(look(file([mark({ type: 20, dx: 60, dy: 30 })]), now([[7, hex(0)]])).symbols).toEqual([{ type: 20, x: 80, y: 30, way: undefined }]);
 });
 test("your place counts only on the sheet the game means", () => {
   const here = { x: 0, z: 25, ox: -10, oz: 20 };
@@ -118,23 +123,23 @@ test("your place counts only on the sheet the game means", () => {
   expect(standing({ ...here, x: 900 }, sheet(40))).toBeUndefined();
   expect(standing({}, sheet(40))).toBeUndefined();
 });
-test("the picture holds the explored ground that has ink, and you; or the whole sheet", () => {
+test("the picture holds the explored ground that has ink, and the names of exits; or the whole sheet", () => {
   const s = sheet(40);
   s.ink[0] = 9;
   const part = look(file([], [s, sheet(41)]), now([[7, hex(0, 7)]])).parts[0]!;
-  expect(frame(part, s, inked(s), undefined)).toEqual({
+  expect(frame(part, s, inked(s))).toEqual({
     x: 20,
     y: 0,
     width: 16,
     height: 16,
   });
-  expect(frame(part, s, inked(s), { x: 40, y: 8 })).toEqual({
+  expect(frame(part, s, inked(s), [{ lx: 64, ly: 8 }])).toEqual({
     x: 20,
     y: 0,
     width: 48,
     height: 16,
   });
-  expect(frame({ ...part, explored: [] }, s, inked(s), undefined)).toEqual({
+  expect(frame({ ...part, explored: [] }, s, inked(s))).toEqual({
     x: 20,
     y: 0,
     width: 128,

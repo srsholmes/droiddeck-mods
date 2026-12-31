@@ -5,7 +5,7 @@ import type { Region } from "../art/region-ink.ts";
 import { PX } from "../art/region.ts";
 import { isInked, paintSheet, soon } from "../art/paint.ts";
 import { bytes } from "../logic/bits.ts";
-import { camera, heading, readable, ZOOMS, type Rect } from "../logic/camera.ts";
+import { beside, camera, heading, readable, ZOOMS, type Rect } from "../logic/camera.ts";
 import { direction } from "../logic/directions.ts";
 import type { Story } from "../logic/gates.ts";
 import { frame, standing, view, type NoMap, type Part, type View } from "../logic/map.ts";
@@ -172,8 +172,13 @@ function Drawn({ region, view, hints, size, you, pan, zoom, above, below }: Look
   const sheet = region.sheets[mine.sheet]!;
   const ground = useMemo(() => {
     const whole = hints ? { ...mine, explored: mine.explored.map((row) => row.map(() => true)) } : mine;
-    return frame(whole, sheet, region.inked[mine.sheet]!, undefined);
-  }, [mine, sheet, region, hints]);
+    return frame(
+      whole,
+      sheet,
+      region.inked[mine.sheet]!,
+      view.exits.filter((e) => e.here && (e.reached || hints)),
+    );
+  }, [mine, sheet, region, hints, view.exits]);
   const around = you ? grown(ground, you) : ground;
   const free: Rect = {
     x: 14,
@@ -193,34 +198,24 @@ function Drawn({ region, view, hints, size, you, pan, zoom, above, below }: Look
     if (to !== undefined) face((now = to) => now + ((((to - now + 540) % 360) + 360) % 360) - 180);
   }, [you?.x, you?.y]);
 
+  /* the buttons at the right; the third is there once the map was moved */
+  const buttons = { x: size.width - 50, y: above + 8, width: 50, height: pan.x || pan.y ? 150 : 100 };
   const labels = view.exits
     .filter((e) => e.reached || hints)
     .map((e) => {
       const width = 8.6 * e.name.length + 8;
-      return {
-        ...e,
-        x: cam.x + px(e.lx) - width / 2,
-        y: cam.y + px(e.ly) - LABEL / 2,
-        width,
-        height: LABEL,
-      };
+      const y = cam.y + px(e.ly) - LABEL / 2;
+      return { ...e, x: beside(cam.x + px(e.lx), y, width, LABEL, size.width, buttons), y, width, height: LABEL };
     });
   const shown = readable(
     labels,
     {
       x: 0,
       y: above - 4,
-      width: size.width - 46,
+      width: size.width,
       height: size.height - above - below + 12,
     },
-    you && [
-      {
-        x: cam.x + px(you.x) - 16,
-        y: cam.y + px(you.y) - 16,
-        width: 32,
-        height: 32,
-      },
-    ],
+    [buttons, ...(you ? [{ x: cam.x + px(you.x) - 16, y: cam.y + px(you.y) - 16, width: 32, height: 32 }] : [])],
   );
   return (
     <div className={`absolute left-0 top-0 ${pan.x || pan.y ? "" : "follows"}`} style={{ transform: `translate(${cam.x}px, ${cam.y}px)` }}>
@@ -237,6 +232,9 @@ function Drawn({ region, view, hints, size, you, pan, zoom, above, below }: Look
         {[...view.ways, ...view.exits.flatMap((e) => (e.way && (e.reached || hints) ? [e.way] : []))].map((w) => (
           <line key={`${w.ax} ${w.ay} ${w.bx} ${w.by}`} x1={px(w.ax)} y1={px(w.ay)} x2={px(w.bx)} y2={px(w.by)} />
         ))}
+      </svg>
+      <svg className="pointer-events-none absolute left-0 top-0 h-px w-px overflow-visible" stroke="#4a2410" strokeWidth={1.6} strokeLinecap="round">
+        {view.symbols.map(({ way: w, type, x, y }) => w && <line key={`${type} ${x} ${y}`} x1={px(w.ax)} y1={px(w.ay)} x2={px(w.bx)} y2={px(w.by)} />)}
       </svg>
       {view.symbols.map((s) => (
         <MapSymbol key={`${s.type} ${s.x} ${s.y}`} type={s.type} x={px(s.x)} y={px(s.y)} />

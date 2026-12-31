@@ -77,10 +77,10 @@ export class Memory {
     this.regions.find(([a]) => a === at(address))![1].writeBigUInt64LE(BigInt(to));
   }
 
-  /** leftover: the save before it is still in memory */
+  /** leftover: back from playing; the save is still in memory, and the area is none instead of the title's */
   title(leftover = false) {
     if (!leftover) this.set(0x2ebf190, 0);
-    this.globals.writeInt32LE(12, 0x44);
+    this.globals.writeInt32LE(leftover ? 0 : 12, 0x44);
   }
 
   /** A loaded save with these people on the field; everybody else is empty. */

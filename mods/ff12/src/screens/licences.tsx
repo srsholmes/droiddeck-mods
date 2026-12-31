@@ -48,7 +48,7 @@ export function LicencesScreen() {
   const squares = useMemo(() => {
     const all = build && nodes && open && board ? rules(build, nodes, open.id).squares(board) : [];
     // the game itself does not show these before their time
-    return hints ? all : all.map((s): Square => (s.bar === "esper" || s.bar === "second" ? { ...s, state: "closed", bar: undefined } : s));
+    return hints ? all : all.map((s): Square => (s.bar === "esper" || s.bar === "second" ? { ...s, state: "closed", bar: undefined, kept: true } : s));
   }, [build, nodes, open, board, hints]);
   const counts = useMemo(
     () => new Map(build && nodes && library ? build.members.map((m) => [m.id, buyable(build, nodes, library.boards, m.id)]) : []),
@@ -170,7 +170,7 @@ export function LicencesScreen() {
                   <>
                     <Sign of="tiles" name={square.state} size={26} />
                     <span className="min-w-0 flex-1">
-                      {square.state === "closed" && !hints ? "Buy a licence beside it to see it" : nameOfSquare(square)}
+                      {square.state === "closed" && !hints ? (square.kept ? "Not shown yet" : "Buy a licence beside it to see it") : nameOfSquare(square)}
                       {(square.state !== "closed" || hints) && (
                         <span className="soft">
                           {" "}

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { camera, heading, readable } from "./camera.ts";
+import { beside, camera, heading, readable } from "./camera.ts";
 
 const free = { x: 10, y: 60, width: 400, height: 200 };
 
@@ -28,6 +28,12 @@ test("north is up, and standing still keeps the way you faced", () => {
   expect([{ x: 5, y: 3 }, { x: 7, y: 5 }, { x: 5, y: 7 }].map((to) => heading(at, to))).toEqual([0, 90, 180]); // prettier-ignore
   expect(heading(at, { x: 5.1, y: 5 })).toBeUndefined();
   expect(heading(undefined, at)).toBeUndefined();
+});
+test("a name at the side moves in, past the buttons; one whose exit is out of the window doesn't", () => {
+  const buttons = { x: 450, y: 60, width: 50, height: 100 };
+  const at = (x: number, y: number) => beside(x, y, 100, 20, 500, buttons);
+  expect([at(200, 0), at(490, 0), at(490, 100), at(10, 100), at(490, 160)]).toEqual([150, 400, 350, 0, 400]);
+  expect([at(-1, 0), at(501, 0)]).toEqual([-51, 451]);
 });
 test("labels never lie over each other, over you, or half outside", () => {
   const label = (x: number, y: number) => ({ x, y, width: 50, height: 20 });

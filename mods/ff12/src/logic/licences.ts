@@ -25,6 +25,8 @@ export interface Square {
   y: number;
   node: number;
   state: State;
+  /** Hidden until Hints is on or the story allows it, whatever is owned beside it. */
+  kept?: boolean;
   /** Why, when barred. */
   bar: Bar | undefined;
   cost: number;

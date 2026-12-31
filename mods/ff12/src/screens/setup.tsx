@@ -74,7 +74,7 @@ export function SetupScreen() {
             </p>
           ))}
           <p className="soft pt-1.5 text-[17px] leading-[20px]">
-            The game is only read, never changed.
+            As the game starts, two of its faults are corrected in memory; the log says whether that worked. After that it is only read.
             {steps?.calls !== undefined && ` ${steps.calls} reads and ${steps.kb ?? 0} KB a second, slowest ${steps.slowest ?? 0} ms.`}
             <br />
             Log: x64/FF12DS/FF12DS.log{hello && ` · version ${hello.exporter}`}

@@ -62,10 +62,19 @@ test("version and port are the same on both sides", () => {
   });
   checkPort(mod, { file: "game-src/game.c", pattern: /\.port = (\d+)/ });
 });
-test("the shipped helper cannot write to another program", () => {
+test("the corrections made at the start fit together", () => {
+  const program = join(shared, "fixes");
+  execFileSync("cc", ["-Wall", "-Werror", "-o", program, join(source, "test/fixes.c")]);
+  execFileSync(program);
+});
+test("the shipped helper writes to the game only from start.c", () => {
   const imports = readFileSync(join(mod, "game/x64/FF12DS/FF12DS.exe")).toString("latin1");
   expect(imports).toContain("ReadProcessMemory");
-  for (const name of ["WriteProcessMemory", "VirtualAllocEx", "VirtualProtectEx", "CreateRemoteThread"]) expect(imports).not.toContain(name);
+  for (const name of ["VirtualAllocEx", "CreateRemoteThread"]) expect(imports).not.toContain(name);
+  const writes = (dir: string) =>
+    readdirSync(dir).filter((f) => /\.[ch]$/.test(f) && /WriteProcessMemory|VirtualProtectEx|HELPER_WRITES *$/m.test(readFileSync(join(dir, f), "utf8")));
+  expect(writes(source)).toEqual(["start.c"]);
+  expect(readFileSync(join(source, "build.sh"), "utf8")).not.toContain("HELPER_WRITES");
 });
 test("the package brings every file the helper fills, empty", () => {
   const cache = join(mod, "game/x64/FF12DS/cache");
@@ -258,7 +267,8 @@ test.concurrent("explored ground: the save's record, and what is new in this are
   m.enter(-1);
   run(m);
   await pause(700);
-  expect(newest("here").map).toBe(300); // loading: what is shown stays
+  expect(newest("here").map).toBe(300); // loading: what is shown stays, but new ground may be another save's
+  expect(newest("fresh")).toMatchObject({ map: 0, width: 0 });
   m.enter(301, null);
   run(m);
   await until(() => expect(newest("here")).toMatchObject({ map: 301 }));
@@ -280,6 +290,20 @@ test.concurrent("a place is told only when it is this area's, and new ground onl
   await until(() => expect(newest("here")).toMatchObject({ x: -60, z: 72 }));
   await until(() => expect(newest("fresh")).toBeDefined());
   expect(Date.now() - since).toBeGreaterThan(900);
+});
+
+test.concurrent("new ground is told while more is found all the time", async ({ onTestFinished }) => {
+  const { newest, run } = await start(onTestFinished);
+  const m = new Memory();
+  m.play(300, [VAAN]);
+  const tiles = Array(32).fill(0) as number[];
+  for (let i = 0; i < 12; i++) {
+    tiles[i] = 1;
+    m.fresh(tiles, 300);
+    run(m);
+    await pause(300); // more often than it is looked at
+  }
+  expect(newest("fresh").tiles).toMatch(/^01010101/);
 });
 
 test.concurrent("a link that was gone for a while starts from nothing", async ({ onTestFinished }) => {

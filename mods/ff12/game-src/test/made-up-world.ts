@@ -1,6 +1,6 @@
 /**
  * An invented region, Velmora, to look at the page without the game: `bun game-src/test/made-up-world.ts` writes its files
- * to game-files/ (git-ignored) and the messages of every situation to fixtures/. No name, text, map or number is the game's.
+ * to game-files/ (git-ignored) and the messages of every situation to fixtures/. The people have their names, and a few plain words such as Antidote are the game's too; every other name, text, map and number is invented.
  */
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

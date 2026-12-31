@@ -34,6 +34,8 @@ export interface Exit {
   shut: boolean;
   /** The ground before it is explored. Until then its name is a hint. */
   reached: boolean;
+  /** Leads out of the area you are in. */
+  here: boolean;
   /** From the area to the exit. */
   way: Way | undefined;
 }
@@ -41,6 +43,8 @@ export interface Symbol {
   type: number;
   x: number;
   y: number;
+  /** From the symbol to its spot, when it is drawn beside it. */
+  way: Way | undefined;
 }
 /** A line on the map. */
 export interface Way {
@@ -183,26 +187,36 @@ export function view({ file, layout, slots, exitNames, gates }: Ground, now: Now
     if (!name || owner === undefined || !shown.has(owner)) return [];
     const way = wayOut(layout, owner, e.x, e.y);
     const reached = parts.some((p) => p.map === owner && (way ? near(p.explored, way.ax - p.x, way.ay - p.y) : near(p.explored, e.x - p.x, e.y - p.y, 2)));
-    return [{ x: e.x, y: e.y, lx: e.lx, ly: e.ly, name, shut: now.story !== undefined && !isOpen(e.gate, now.story, gates), reached, way }];
+    return [{ x: e.x, y: e.y, lx: e.lx, ly: e.ly, name, shut: now.story !== undefined && !isOpen(e.gate, now.story, gates), reached, here: owner === now.map, way }];
   }) : []; // prettier-ignore
   const symbols = parts.flatMap((p) =>
-    file.marks.filter((m) => m.map === p.map && isMarked(m, now.story, gates, p.explored)).map((m) => ({ type: m.type, x: p.x + m.dx, y: p.y + m.dy })),
+    file.marks
+      .filter((m) => m.map === p.map && isMarked(m, now.story, gates, p.explored))
+      .map((m) => ({ type: m.type, x: p.x + m.dx, y: p.y + m.dy, way: p.explored[Math.trunc(m.sy / T)]?.[Math.trunc(m.sx / T)] ? spot(m, p) : undefined })),
   );
   return { parts, ways, exits, symbols };
 }
 
+const BESIDE = 7;
+/** The line from a symbol to the spot it stands for, which has to be explored; none when it lies on it, or has no spot. */
+function spot({ sx, sy, dx, dy }: Mark, { x, y }: Part): Way | undefined {
+  if (!sx || !sy || Math.hypot(sx - dx, sy - dy) < BESIDE) return undefined;
+  return { ax: x + dx, ay: y + dy, bx: x + sx, by: y + sy };
+}
+
 const ALWAYS_DRAWN = [14, 20, 23, 24];
 const STORY_EXIT = 14;
+/** Marks of a hunt. The game draws them only on that hunt's own map, not on this one. */
 const HUNT = 9;
 /** Whether the game draws a symbol now: its gate, the ground it stands for, and for the story's exit whether it is the one. */
 export function isMarked(m: Mark, story: Story | undefined, gates: Gates, explored: Grid): boolean {
   if (m.gate === 1 || m.gate === ALWAYS || !isOpen(m.gate, story, gates)) return false;
-  if (m.group === HUNT) return m.type !== STORY_EXIT && near(explored, m.dx, m.dy);
+  if (m.group === HUNT) return false;
   if (m.group !== 6 && (m.sx === 0 || m.sy === 0)) return false;
   if (!ALWAYS_DRAWN.includes(m.type) && !explored[Math.trunc(m.sy / T)]?.[Math.trunc(m.sx / T)]) return false;
   return m.type !== STORY_EXIT || (story !== undefined && m.index === story.exit);
 }
-/** On explored ground or beside it: the game puts some hunt marks on the edge of a sheet. */
+/** On explored ground or at most so many tiles away. */
 function near(g: Grid, x: number, y: number, tiles = 1): boolean {
   const [cx, cy] = [Math.floor(x / T), Math.floor(y / T)];
   return g.some((row, ty) => Math.abs(ty - cy) <= tiles && row.some((on, tx) => on && Math.abs(tx - cx) <= tiles));
@@ -258,14 +272,19 @@ export function standing({ x, z, ox, oz }: Here, sheet: Sheet): { x: number; y: 
   return at.x < 0 || at.y < 0 || at.x >= sheet.width / PX || at.y >= sheet.height / PX ? undefined : at;
 }
 
-/** What has to be in the picture: explored tiles with ink of the area you are in, and you. All of its sheet when there is nothing yet. */
-export function frame(part: Part, sheet: Sheet, ink: Grid, you: { x: number; y: number } | undefined): { x: number; y: number; width: number; height: number } {
+/** What has to be in the picture: explored tiles with ink of the area you are in, and the names of its exits. All of its sheet when there is nothing yet. */
+export function frame(
+  part: Part,
+  sheet: Sheet,
+  ink: Grid,
+  names: readonly { lx: number; ly: number }[] = [],
+): { x: number; y: number; width: number; height: number } {
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
   const add = (x: number, y: number, size: number) => {
     [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x + size), Math.max(y1, y + size)];
   };
   part.explored.forEach((row, y) => row.forEach((on, x) => on && ink[y]?.[x] && add(x * T, y * T, T)));
-  if (you) add(you.x - T / 2, you.y - T / 2, T);
   if (x1 < x0) [x0, y0, x1, y1] = [0, 0, sheet.width / PX, sheet.height / PX];
+  for (const { lx, ly } of names) add(lx - part.x - T / 4, ly - part.y - T / 4, T / 2);
   return { x: part.x + x0, y: part.y + y0, width: x1 - x0, height: y1 - y0 };
 }

@@ -11,14 +11,14 @@ export function PartyStrip({ names }: { names: Names | undefined }) {
   const members = useTopic("party")?.members.filter((m) => m.field) ?? [];
   if (!members.length) return null;
   return (
-    <div className="plate flex gap-4 px-3.5 pb-2.5 pt-1.5">
+    <div className="plate flex gap-3 px-2.5 pb-2.5 pt-1.5">
       {members.slice(0, 4).map((m) => {
         const low = m.hp !== undefined && !!m.maxHp && ["low", "down"].includes(health(m.hp, m.maxHp));
         return (
           <div key={m.id} className="min-w-0 flex-1">
-            <p className="flex items-baseline gap-1.5">
-              <span className="min-w-0 flex-1 truncate text-[18px]">{nameOf(m.id, names)}</span>
-              <span className={`text-[21px] tabular-nums ${low ? "text-danger" : ""}`}>{m.hp ?? "?"}</span>
+            <p className="flex items-baseline gap-1">
+              <span className="min-w-0 flex-1 truncate text-[17px] tracking-tight">{nameOf(m.id, names)}</span>
+              <span className={`text-[19px] tabular-nums ${low ? "text-danger" : ""}`}>{m.hp ?? "?"}</span>
             </p>
             <Bar now={m.hp} max={m.maxHp} className="mt-0.5" />
           </div>

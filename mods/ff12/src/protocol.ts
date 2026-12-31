@@ -150,7 +150,7 @@ export const protocol = defineProtocol({
           jobs: v.array(v.pipe(count, v.maxValue(11))),
           lp: count,
           /** A bit for each licence. */
-          licences: hex(47),
+          licences: hex(46),
           /** Weapon, shield or ammunition, head, body, accessory; null for an empty place. */
           gear: v.array(v.nullable(word)),
         }),

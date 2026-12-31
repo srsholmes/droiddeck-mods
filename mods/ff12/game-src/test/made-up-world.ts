@@ -424,7 +424,7 @@ const gambits = {
     { id: 1, active: 0, sets: [{ lines: [] }, { lines: [] }, { lines: [] }] },
   ],
 }; // prettier-ignore
-const owned = (jobs: number[], many: number, seed: number) => bits(47, jobs.flatMap((j, i) => bought(j, many - 12 * i, seed + i))); // prettier-ignore
+const owned = (jobs: number[], many: number, seed: number) => bits(46, jobs.flatMap((j, i) => bought(j, many - 12 * i, seed + i))); // prettier-ignore
 const build = {
   t: "build",
   members: [
@@ -473,7 +473,7 @@ const build = {
       joined: true,
       jobs: [],
       lp: 90,
-      licences: "00".repeat(47),
+      licences: "00".repeat(46),
       gear: [0x1001, 0x1008, 0x100a, 0x100d, null],
     },
   ],
@@ -485,7 +485,7 @@ const early2 = {
   ...build,
   members: [
     ...build.members.map((m) => ({ ...m, joined: m.id === 0 || m.id === 5 })),
-    { id: 6, joined: false, jobs: [], lp: 7, licences: "00".repeat(47), gear: [null, null, null, null, null] },
+    { id: 6, joined: false, jobs: [], lp: 7, licences: "00".repeat(46), gear: [null, null, null, null, null] },
   ],
 };
 const two = { ...party, members: party.members.filter((m) => m.id === 0 || m.id === 5) };

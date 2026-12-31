@@ -19,15 +19,23 @@ export const useSymbol = (type: number) => usePiece(shelf, `symbol:${type}`);
 /** The map files that could not be read. */
 export const useMapFailures = () => useSyncExternalStore(regions.subscribe, regions.failures);
 
+const fileOf = (index: number) => `map${String(index).padStart(2, "0")}`;
+
 /** The map file of a region, by its place among the layouts. */
 export function useRegion(index: number | undefined) {
-  const name = index === undefined ? undefined : `map${String(index).padStart(2, "0")}`;
+  const name = index === undefined ? undefined : fileOf(index);
   const ready = useTopic("art")?.ready;
   const region = useSyncExternalStore(regions.subscribe, () => regions.get(name));
   useEffect(() => {
     if (name) regions.want(name);
   }, [name, ready]);
   return region;
+}
+
+/** All files are copied, or were tried, and this region's is not among them. */
+export function useRegionAbsent(index: number | undefined) {
+  const art = useTopic("art");
+  return index !== undefined && index >= 0 && (art?.state === "ready" || art?.state === "failed") && !art.ready.includes(fileOf(index));
 }
 
 /** Hands the finished cache files to the loader. Render once, before everything that shows them. */

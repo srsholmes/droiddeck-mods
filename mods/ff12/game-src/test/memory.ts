@@ -34,10 +34,11 @@ export class Memory {
   readonly save: Buffer;
   readonly globals: Buffer;
   readonly navi: Buffer;
+  readonly targeting: Buffer;
   private readonly bound: Buffer;
   private readonly handles: Buffer;
   private readonly seen: Buffer;
-  private readonly actors: Buffer;
+  readonly actors: Buffer;
   private readonly nav: Buffer;
 
   constructor(stamp = STAMP) {
@@ -55,7 +56,8 @@ export class Memory {
     this.pointer(0x20927c0, at(0x216c480));
     this.seen = this.region(at(0x216c480) + 0x224, 0x181 * 32);
     this.actors = this.region(at(0x208e688), 0x1c);
-    this.region(at(0x2089340), 1)[0] = 0x10;
+    this.targeting = this.region(at(0x2089340), 1);
+    this.targeting[0] = 0x10;
     this.pointer(0x2add100, HEAP);
     this.nav = this.region(HEAP, 8 + 3 * 400);
     this.nav.write("NAV");
@@ -75,8 +77,9 @@ export class Memory {
     this.regions.find(([a]) => a === at(address))![1].writeBigUInt64LE(BigInt(to));
   }
 
-  title() {
-    this.set(0x2ebf190, 0);
+  /** leftover: the save before it is still in memory */
+  title(leftover = false) {
+    if (!leftover) this.set(0x2ebf190, 0);
     this.globals.writeInt32LE(12, 0x44);
   }
 
@@ -133,6 +136,7 @@ export class Memory {
     this.navi.writeFloatLE(ORIGIN[1], 4);
   }
   stand(x: number, z: number, w = 1) {
+    this.navi[0x200] = 1;
     [x, 3, z, w].forEach((n, i) => this.navi.writeFloatLE(n, 0x10 + 4 * i));
   }
   explored(slot: number, bytes: number[]) {
@@ -160,13 +164,18 @@ export class Memory {
   }
 
   /** Puts the people in the pool of actors and lets some of them aim. The handles are of class 1. */
-  aims(aim: { by: number; at: number }[], foes: Foe[], { stale = false, people = [0, 1, 2, 3] } = {}) {
+  aims(
+    aim: { by: number; at: number }[],
+    foes: Foe[],
+    { stale = false, people = [0, 1, 2, 3], twice }: { stale?: boolean; people?: number[]; twice?: number } = {},
+  ) {
     const pool = HEAP + 0x20000;
     this.actors.writeBigUInt64LE(BigInt(pool), 0);
     this.actors.writeInt32LE(60, 0x18);
     const actors = this.region(pool, 60 * 0xf50);
     const place = (i: number) => 50 - i * 9; // spread, so finding them all takes more than one look
     people.forEach((id, i) => actors.writeBigUInt64LE(BigInt(at(SAVE) + 8 + id * 0x1c8), place(i) * 0xf50 + 0x698));
+    if (twice !== undefined) actors.writeBigUInt64LE(BigInt(at(SAVE) + 8 + twice * 0x1c8), 59 * 0xf50 + 0x698); // a leftover, aiming at nobody
     const list = HEAP + 0x80000;
     const manager = this.handles.subarray(0x288, 0x510);
     manager.writeBigUInt64LE(1n, 0);
@@ -205,6 +214,17 @@ export class Memory {
       rows.set([cost!, type!, rule!], i * 24 + 4);
       grants.forEach((g, k) => rows.writeUInt16LE(g, i * 24 + 8 + 2 * k));
     });
+  }
+
+  /** Where the game says its record of explored ground is. */
+  seenAt(address: number) {
+    this.set(0x20927c0, address);
+  }
+  /** The same without one block, as when it can't be read. */
+  without(address: number): Memory {
+    const other: Memory = Object.create(this);
+    other.regions = this.regions.filter(([a]) => a !== at(address));
+    return other;
   }
 
   file(): Buffer {

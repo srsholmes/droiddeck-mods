@@ -9,7 +9,7 @@ import { camera, heading, readable, ZOOMS, type Rect } from "../logic/camera.ts"
 import { direction } from "../logic/directions.ts";
 import type { Story } from "../logic/gates.ts";
 import { frame, standing, view, type NoMap, type Part, type View } from "../logic/map.ts";
-import { useArtFailure, useLibrary, useRegion, useSymbol } from "../parts/art.tsx";
+import { useArtFailure, useLibrary, useRegion, useRegionAbsent, useSymbol } from "../parts/art.tsx";
 import { PartyStrip, TargetPlate } from "../parts/strip.tsx";
 import { useSettings } from "../settings.ts";
 
@@ -43,6 +43,7 @@ export function MapScreen() {
   const at = library?.layouts.flatMap((l, i) => (l.places.some((p) => p.map === map) ? [i] : []));
   const index = at && (at[0] ?? -1);
   const region = useRegion(index === undefined || index < 0 ? undefined : index);
+  const absent = useRegionAbsent(index);
   const drawn = useMemo(() => {
     if (!library || !region || typeof region === "string" || map === undefined || index === undefined) return undefined;
     if (at && at.length > 1) return "floors";
@@ -56,11 +57,7 @@ export function MapScreen() {
   if (typeof drawn === "string") missing = NO_MAP[drawn];
   else if (!drawn)
     missing =
-      region === "failed" ||
-      failure ||
-      art?.state === "failed" ||
-      (library && !library.layouts.length) ||
-      (art?.state === "ready" && index !== undefined && index >= 0 && !region)
+      region === "failed" || failure || absent || (art?.state === "failed" && !library) || (library && !library.layouts.length)
         ? "The map could not be read from the game’s files. Setup says why."
         : library && index === -1
           ? NO_MAP.none

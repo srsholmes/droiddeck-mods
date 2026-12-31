@@ -38,14 +38,14 @@ static void find(const Fighter *f, int n) {
     int unknown = 0;
     for (int i = 0; i < n; i++) {
         int *s = &slot[f[i].id];
-        if (*s >= 0 && (!ptr(actor((uint32_t)*s) + A_RECORD, &of) || of != record_of(f[i].id))) *s = -1;
+        if (*s >= 0 && ((uint32_t)*s >= actors || !ptr(actor((uint32_t)*s) + A_RECORD, &of) || of != record_of(f[i].id))) *s = -1;
         unknown += *s < 0;
     }
     if (!unknown || (scan_end && now - scan_end < AGAIN_MS)) return;
     scan_end = 0;
     for (uint32_t k = 0; k < SCAN && scan_at < actors; k++, scan_at++) {
         if (!ptr(actor(scan_at) + A_RECORD, &of) || !of) continue;
-        for (int i = 0; i < n; i++) if (of == record_of(f[i].id)) slot[f[i].id] = (int)scan_at;
+        for (int i = 0; i < n; i++) if (slot[f[i].id] < 0 && of == record_of(f[i].id)) slot[f[i].id] = (int)scan_at;
     }
     if (scan_at >= actors) scan_at = 0, scan_end = now | 1;
 }
@@ -56,10 +56,13 @@ int target_look(Buf *b, const Fighter *f, int n, const uint8_t *handles) {
     int foes = 0;
     if (!mem_read(at(ACTORS), a, sizeof a) || !mem_read(at(TARGETS_ON), &on, 1)) return 0;
     uint32_t count = g32(a + 0x18);
-    if (g64(a) != pool || count != actors) {
-        pool = g64(a), actors = count <= MAX_ACTORS ? count : 0, scan_at = 0, scan_end = 0;
+    if (g64(a) != pool) {
+        pool = g64(a), scan_at = 0, scan_end = 0;
         memset(slot, -1, sizeof slot);
     }
+    /* it changes whenever a monster comes or goes: who was found stays found */
+    actors = count <= MAX_ACTORS ? count : 0;
+    if (scan_at >= actors) scan_at = 0;
     if (pool && actors && on & 0x10) {
         find(f, n);
         for (int i = 0; i < n; i++) {

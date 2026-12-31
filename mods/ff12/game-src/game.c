@@ -22,6 +22,9 @@
 #ifndef TABLE_MS
 #define TABLE_MS 10000u      /* for the table of licences */
 #endif
+#ifndef AWAY_MS
+#define AWAY_MS 2000u        /* a link gone for less is the same visit */
+#endif
 #define ENTER_MS 1000u       /* after a change of area the game's own map still has the last one's tiles */
 
 enum { HELLO, STEPS, SCENE, ART, /* from here on: about one save, forgotten with it */ HERE, STORY, PARTY, TARGET, GROUND, FRESH, GAMBIT, BUILDS, LICENCES, QUESTS, NTOPICS };
@@ -64,7 +67,7 @@ static void set_settled(int t, const Buf *b) {
 /* ------------------------------------------------------------------ where the game is */
 static const char *where = "waiting";
 static int32_t map = -1;
-static uint32_t entered; /* when the area changed */
+static uint32_t entered; /* since when the game's own map has been that of this area */
 
 static void scene(const char *now) {
     if (strcmp(now, where)) plat_log("scene: %s", now);
@@ -99,13 +102,16 @@ static int slot_of(int32_t of) {
     return slot;
 }
 
-static void here(void) {
+/* The game's own map of this area is loaded; until then its numbers may be the last area's. */
+static int navi_ours(uint32_t bound) { return g32(N(NAVI_ON)) & 1 && bound == (uint32_t)map; }
+
+static void here(uint32_t bound) {
     float x = gf(N(NAVI_PLACE)), z = gf(N(NAVI_PLACE) + 8), w = gf(N(NAVI_PLACE) + 12), ox = gf(N(NAVI_ORIGIN)), oz = gf(N(NAVI_ORIGIN) + 4);
     int slot = slot_of(map);
     Buf b = begin();
     put(&b, "\"map\":%d", map);
     if (slot >= 0) put(&b, ",\"slot\":%d", slot);
-    if (w == 1.0f && isfinite(x) && isfinite(z) && isfinite(ox) && isfinite(oz) && fabsf(x) < 1e6f && fabsf(z) < 1e6f && fabsf(ox) < 1e6f && fabsf(oz) < 1e6f) {
+    if (navi_ours(bound) && w == 1.0f && isfinite(x) && isfinite(z) && isfinite(ox) && isfinite(oz) && fabsf(x) < 1e6f && fabsf(z) < 1e6f && fabsf(ox) < 1e6f && fabsf(oz) < 1e6f) {
         put(&b, ",\"x\":%.1f,\"z\":%.1f,\"ox\":%.3f,\"oz\":%.3f", x, z, ox, oz);
         step_to(POSITION, 1, NULL);
     }
@@ -117,8 +123,11 @@ static void fresh(uint32_t bound) {
     const uint8_t *d = N(NAVI_SHAPE);
     uint32_t w = g16(d + 8), h = g16(d + 10), cols = g16(d + 12), rows = g16(d + 14), stride = g16(d + 16);
     int all = 1;
-    if (!(g32(N(NAVI_ON)) & 1) || bound != (uint32_t)map || plat_ms() - entered < ENTER_MS) return;
-    if (g64(d) != at(NAVI_TILES) || !w || !h || w & 63 || h & 63 || cols != w / 64 || rows != h / 64 || stride != cols >> 3 || !stride || rows * stride > 32) return;
+    if (!navi_ours(bound) || g64(d) != at(NAVI_TILES) || !w || !h || w & 63 || h & 63 || cols != w / 64 || rows != h / 64 || stride != cols >> 3 || !stride || rows * stride > 32) {
+        entered = plat_ms(), last_look[FRESH] = 0; /* the wait starts once it is in order */
+        return;
+    }
+    if (plat_ms() - entered < ENTER_MS) return;
     for (int i = 0; i < 32; i++) all &= N(NAVI_TILES)[i] == 0xFF;
     if (all) return; /* also what it holds before it is filled */
     Buf b = begin();
@@ -235,7 +244,7 @@ static void builds(void) {
         int n = 0;
         put(&b, "%s{\"id\":%u,\"joined\":%s,\"jobs\":[", id ? "," : "", id, joined(id) ? "true" : "false");
         for (int j = 0; j < 2; j++) if (r[M_JOBS + j] < 12) put(&b, "%s%u", n++ ? "," : "", r[M_JOBS + j]);
-        put(&b, "],\"lp\":%u,\"licences\":", g32(r + M_LP)), put_hex(&b, r + M_LICENCES, 47);
+        put(&b, "],\"lp\":%u,\"licences\":", g32(r + M_LP)), put_hex(&b, r + M_LICENCES, LICENCES_N);
         put(&b, ",\"gear\":[");
         for (int i = 0; i < 5; i++) {
             uint32_t g = g16(r + M_GEAR + 2 * i);
@@ -268,9 +277,8 @@ static void licences(void) {
     if (!mem_read(at(LICENCE_DESC), p, 8) || !g64(p) || !mem_read(g64(p), d, 16) || !mem_read(at(TABLES), from, 8)) return;
     uint32_t n = g16(d + 4), row = g16(d + 8);
     if (!n || n > 1024 || row < 24 || row > 64) return;
-    /* the game adds them in 32 bits */
-    uint64_t rows = (g64(from) & ~0xFFFFFFFFull) | (uint32_t)(g32(from) + g32(d + 12));
-    if (!mem_read(rows, t, n * row)) return;
+    uint64_t rows = (uint32_t)(g32(from) + g32(d + 12)); /* the game adds them in 32 bits, and has it all below 4 GB */
+    if (rows < 0x10000 || !mem_read(rows, t, n * row)) return;
     Buf b = begin();
     put(&b, "\"nodes\":[");
     for (uint32_t i = 0; i < n; i++) {
@@ -313,13 +321,19 @@ static void look(void) {
         scene("title");
         return;
     }
-    if (area < 0) return; /* loading: what is shown stays */
+    if (area < 0) { /* loading: what is shown stays, but the fight is over, and the map is another's until it is loaded */
+        Buf none = begin();
+        put(&none, "\"foes\":[]");
+        set(TARGET, &none);
+        forget(FRESH), last_look[FRESH] = 0, entered = now;
+        return;
+    }
     if (area != map) {
         map = area, entered = now;
         forget(FRESH), last_look[FRESH] = 0;
     }
     scene("field");
-    here(), fresh(bound), story();
+    here(bound), fresh(bound), story();
     int n = party(f);
     Buf b = begin();
     if (target_look(&b, f, n, handles)) set(TARGET, &b);
@@ -337,7 +351,7 @@ static void new_session(void) {
 }
 
 void helper_read(const char *game_dir, const char *own_dir, int again) {
-    uint32_t pid = 0, first = 0, find = plat_ms(), next = find;
+    uint32_t pid = 0, first = 0, left = 0, find = plat_ms(), next = find;
     int live = 0, tries = 0, was = 0;
     (void)again;
     pieces_setup(game_dir, own_dir);
@@ -350,11 +364,15 @@ void helper_read(const char *game_dir, const char *own_dir, int again) {
         int link = link_poll();
         uint32_t now = plat_ms();
         if (!link) { /* nobody is looking: the game is left alone */
+            if (was) left = now | 1;
             was = 0;
             plat_sleep(250);
             continue;
         }
-        if (!was) slow_from_now();
+        if (!was) {
+            slow_from_now();
+            if (left && now - left >= AWAY_MS) forget_save(), session_new(); /* another save may have been loaded unseen */
+        }
         was = 1;
         if (live && !plat_alive()) plat_log("game: closed"), plat_close(), live = 0, pid = 0, new_session();
         if (!live && (int32_t)(now - find) >= 0) {

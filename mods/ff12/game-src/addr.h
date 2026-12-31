@@ -36,7 +36,8 @@
 #define M_STATUS2 0x64
 #define M_NO_MP 0x6C            /* bit 7 here or at 0x7C: has no MP */
 #define M_LP 0x190
-#define M_LICENCES 0x194        /* 0x2F bytes */
+#define M_LICENCES 0x194        /* a bit each; the byte after them is the level */
+#define LICENCES_N 46
 #define M_LEVEL 0x1C2
 #define M_JOBS 0x1C3            /* 2 u8, 0xFF none */
 

@@ -6,7 +6,7 @@ const hex = (bytes: number, ...on: number[]) => {
   for (const n of on) b[n >> 3]! |= 1 << (n & 7);
   return b.toString("hex");
 };
-const member = (id: number, lp: number, owned: number[], jobs = [0], joined = true) => ({ id, joined, jobs, lp, licences: hex(47, ...owned) });
+const member = (id: number, lp: number, owned: number[], jobs = [0], joined = true) => ({ id, joined, jobs, lp, licences: hex(46, ...owned) });
 const build = (keys: number[], ...members: Build["members"][number][]): Build => ({ members, keys: hex(8, ...keys) });
 /** Licences: 0 to 17 quickenings, 18 to 30 espers, 31 on the ordinary ones, 40 the second board. */
 const nodes = Array.from({ length: 50 }, (_, i) => (i < 18 ? [30, 19, 2] : i < 31 ? [50, 20, 3] : i === 40 ? [1, 0x1e, 0] : [i, 1, 0]));

@@ -13,10 +13,7 @@ const shared = mkdtempSync(join(tmpdir(), "smds-"));
 let program: string;
 beforeAll(
   () =>
-    void (program = buildNative(
-      [join(mod, "game-src/game.c"), join(mod, "game-src/pack.c")],
-      ["-DSETTLE_MS=100u", "-DSCAN_AGAIN_MS=100u", "-DCOMES_MS=1000u", "-DLEAVE_MS=2000u", "-DSCAN=262144u", "-DBUDGET=16777216u"],
-    )),
+    void (program = buildNative([join(mod, "game-src/game.c"), join(mod, "game-src/pack.c")], ["-DSETTLE_MS=100u", "-DCOMES_MS=1000u", "-DLEAVE_MS=2000u"])),
   60_000,
 );
 afterAll(() => rmSync(shared, { recursive: true, force: true }));
@@ -203,13 +200,12 @@ test.concurrent("all rings off: closed when the save has none, used when it has,
   await see(m, () => expect(newest("marks")).toBeDefined());
   expect(newest("marks")).toEqual({ visit: newest("act").visit, passed: [] });
   m.save();
-  await until(() => expect(newest("steps").save).toBe("waiting"));
   await see(m, () => expect(newest("marks")).toMatchObject({ closed: true }));
   m.save({ rings: 7 });
   await see(m, () => expect(newest("marks").used).toEqual([1, 2, 3]));
 });
 
-test.concurrent("the save: found by its class, refused with odd values", slow, async ({ onTestFinished }) => {
+test.concurrent("the save: refused with odd values", slow, async ({ onTestFinished }) => {
   const { newest, see, log } = await start(onTestFinished);
   const m = begun();
   m.save({ emeralds: 0x80 });
@@ -220,11 +216,9 @@ test.concurrent("the save: found by its class, refused with odd values", slow, a
   expect(newest("steps").save).toBe("ok");
 });
 
-test.concurrent("without a save to be found, that is said after some looks", slow, async ({ onTestFinished }) => {
-  const { newest, see, log } = await start(onTestFinished);
-  await see(begun(), () => expect(log()).toContain("not found, look 1"));
-  expect(newest("steps").save).toBe("waiting");
-  await until(() => expect(newest("steps")).toMatchObject({ save: "failed", note: "the save was not found in memory" }), 15_000);
+test.concurrent("without a save, that is said after some seconds in an act", slow, async ({ onTestFinished }) => {
+  const { newest, see } = await start(onTestFinished);
+  await see(begun(), () => expect(newest("steps")).toMatchObject({ save: "failed", note: "the save is not where it should be" }));
   expect(newest("save")).toBeUndefined();
 });
 

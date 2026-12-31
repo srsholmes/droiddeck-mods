@@ -26,14 +26,6 @@
 #define TICK_MS 50u
 #define AT_MS 200u       /* where the player is; the page moves him on in between */
 #define MARKS_MS 1000u
-#ifndef SCAN
-#define SCAN 24576u      /* the search for the save, in one tick: 360 KB a second, 17 s for all of it */
-#define BUDGET (256u << 10)
-#endif
-#ifndef SCAN_AGAIN_MS
-#define SCAN_AGAIN_MS 60000u
-#endif
-#define SCANS 5
 
 enum { HELLO, STEPS, STATUS, ACT, MARKS, PLAYER, SAVE_T, AT, NTOPICS };
 enum { ATTACHED, BUILD, FILES, SCENE_S, SAVE_S, NSTEPS };
@@ -45,7 +37,7 @@ const Helper *helper(void) {
     static const Helper h = {
         .title = "Sonic Mania", .version = EXPORTER, .starter = GAME_EXE, .game = GAME_EXE, .watch = watch, .linger_ms = 5000,
         .log = "SMDS.log", .port = 27500, .topics = topics, .steps = names, .steps_topic = STEPS,
-        .calls = 60, .bytes = BUDGET, .top = TOP_32,
+        .calls = 60, .bytes = 64u << 10, .top = TOP_32,
     };
     return &h;
 }
@@ -262,53 +254,24 @@ static int look_player(const SceneEntry *e, int running, uint32_t now) {
 }
 
 /* ------------------------------------------------------------------ the save */
-static uint32_t cls[4];                 /* where the md5 of "SaveGame" stands */
-static int ncls, scans;
-static uint32_t scan_at, scan_wait;     /* the next piece, from DATA; when a new search may start */
-
-/* One piece of the search. The entities, a third of .data, are left out. */
-static int search(uint32_t now) {
-    static uint8_t piece[SCAN + 16], name[16];
-    if (scans >= SCANS || (scan_at == 0 && scans && (int32_t)(now - scan_wait) < 0)) return 1;
-    if (!name[0]) md5("SaveGame", 8, name);
-    uint32_t rva = DATA + scan_at, skip = ENTITIES + ENTITY_N * ENTITY_SLOTS;
-    if (rva >= ENTITIES && rva < skip) rva = skip & ~15u;
-    uint32_t end = DATA + DATA_N, n = rva < end ? end - rva : 0;
-    if (n > sizeof piece) n = sizeof piece;
-    if (n >= 16 && !mem_read(base + rva, piece, n)) return 0;
-    for (uint32_t i = 0; i + 16 <= n && ncls < 4; i += 4)
-        if (!memcmp(piece + i, name, 16) && (!ncls || cls[ncls - 1] != rva + i)) cls[ncls++] = rva + i, plat_log("save: its class is at %x", rva + i);
-    scan_at = rva + SCAN - DATA;
-    if (scan_at >= DATA_N) {
-        scan_at = 0, scans++, scan_wait = now + SCAN_AGAIN_MS;
-        if (!ncls) plat_log("save: its class was not found, look %d", scans);
-        else scans = SCANS;
-        if (!ncls && scans >= SCANS) step_to(SAVE_S, 2, "the save was not found in memory");
-    }
-    return 1;
-}
 static int look_save(void) {
     static int told_odd;
-    for (int i = 0; i < ncls; i++) {
-        uint32_t p;
-        uint8_t s[SAVE_N];
-        if (!mem_u32(base + cls[i] + CLASS_STATICS, &p) || !p || !mem_u32(p, &p) || !p || p & 3 || !mem_u32(p + SAVE_PTR, &p) || !p || p & 3) continue;
-        if (!mem_read(p + SAVE_AT, s, sizeof s)) continue;
-        uint32_t em = g32(s + S_EMERALDS), more = g32(s + S_CONTINUES);
-        if (g32(s + S_STATE) > 3 || g32(s + S_WHO) > 0xFFFF || g32(s + S_LIVES) > 99 || em > 0x7F || more > 99) {
-            if (!told_odd++) plat_log("save: odd values, state %u, emeralds %x, continues %u", g32(s + S_STATE), em, more);
-            continue;
-        }
-        saved_rings = g32(s + S_USED_RINGS) ? 1 : 0;
-        Buf b = begin();
-        put(&b, "\"emeralds\":[");
-        for (int k = 0, n = 0; k < 7; k++) if (em >> k & 1) put(&b, "%s%d", n++ ? "," : "", k);
-        put(&b, "],\"continues\":%u", more);
-        set(SAVE_T, &b);
-        step_to(SAVE_S, 1, NULL);
-        return 1;
+    uint32_t p;
+    uint8_t s[SAVE_N];
+    if (!mem_u32(base + SAVE_GAME, &p) || !p || p & 3 || !mem_u32(p + SAVE_PTR, &p) || !p || p & 3 || !mem_read(p + SAVE_AT, s, sizeof s)) return 0;
+    uint32_t em = g32(s + S_EMERALDS), more = g32(s + S_CONTINUES);
+    if (g32(s + S_STATE) > 3 || g32(s + S_WHO) > 0xFFFF || g32(s + S_LIVES) > 99 || em > 0x7F || more > 99) {
+        if (!told_odd++) plat_log("save: odd values, state %u, emeralds %x, continues %u", g32(s + S_STATE), em, more);
+        return 0;
     }
-    return 0;
+    saved_rings = g32(s + S_USED_RINGS) ? 1 : 0;
+    Buf b = begin();
+    put(&b, "\"emeralds\":[");
+    for (int k = 0, n = 0; k < 7; k++) if (em >> k & 1) put(&b, "%s%d", n++ ? "," : "", k);
+    put(&b, "],\"continues\":%u", more);
+    set(SAVE_T, &b);
+    step_to(SAVE_S, 1, NULL);
+    return 1;
 }
 
 /* ------------------------------------------------------------------ one look */
@@ -316,19 +279,20 @@ static int look_save(void) {
 static int loaded; /* the game was seen loading since the scene that is told */
 static int look(void) {
     static uint32_t at_at, marks_at, save_at, left_at;
+    static uint32_t no_save; /* since when an act has none */
     static uint32_t odd; /* since when the list is another one; 0: it is not, 1: that was said */
     uint8_t s[SCENE_N], e[ENTRY_N];
     uint32_t now = plat_ms();
     if (!mem_read(base + SCENE, s, sizeof s)) return 0;
     if (!(s[SCENE_STATE] & 3)) loaded = 1; /* looked at every time, it may be short */
-    if (now - at_at < AT_MS) return ncls || search(now) ? 2 : 0;
+    if (now - at_at < AT_MS) return 2;
     at_at = now;
     uint32_t list = g32(s + SCENE_LIST), p = g16(s + SCENE_POS), state = s[SCENE_STATE] & 3;
     if (!list) { status("starting"); return 1; }
     if (files != 1) return 1;
     if (p >= (uint32_t)config.n || list & 3 || !mem_read(list + ENTRY_N * p, e, sizeof e)) memset(e, 0, sizeof e);
     const SceneEntry *c = &config.at[p < (uint32_t)config.n ? p : 0];
-    if (strncmp((char *)e + ENTRY_FOLDER, c->folder, 16) || strncmp((char *)e + ENTRY_ID, c->id, 8) || e[ENTRY_FILTER] != c->filter || !c->folder[0]) {
+    if (strncmp((char *)e + ENTRY_FOLDER, c->folder, 16) || strncmp((char *)e + ENTRY_ID, c->id, 4) || e[ENTRY_FILTER] != c->filter || !c->folder[0]) {
         seen_pos = -1;
         if (!odd) odd = now | 2;
         else if (odd != 1 && (int32_t)(now - odd) > (int32_t)COMES_MS) {
@@ -357,7 +321,16 @@ static int look(void) {
     }
     status(is_act ? "act" : c->category == SPECIAL ? "special" : c->category == SPHERES || c->category == PINBALL ? "bonus" : c->category == PRESENTATION ? "menu" : "other");
     if (!is_act) step_to(SCENE_S, 1, NULL);
-    if (now - save_at >= MARKS_MS && (save_at = now, !look_save())) saved_rings = -1;
+    if (now - save_at >= MARKS_MS) {
+        save_at = now;
+        if (look_save()) no_save = 0;
+        else {
+            saved_rings = -1;
+            if (!is_act) no_save = 0; /* a menu may have none yet */
+            else if (!no_save) no_save = now | 1;
+            else if (now - no_save > COMES_MS) step_to(SAVE_S, 2, "the save is not where it should be");
+        }
+    }
     if (!is_act) return 1;
     if (!look_player(c, state == 1, now)) return 0;
     if (have_act && proven && now - marks_at >= MARKS_MS) {
@@ -372,7 +345,6 @@ static void clean(void) {
     no_act();
     forget(SAVE_T);
     pos = seen_pos = -1, saved_rings = -1, loaded = 0;
-    ncls = scans = 0, scan_at = scan_wait = 0;
 }
 /* The game's version is told once it is known to be the right one. */
 static void hello(int known) {

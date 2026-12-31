@@ -4,7 +4,9 @@
 
 Bottom-screen companion for the Steam version of Sonic Mania (584400), with or without the Encore DLC.
 
-**Status: 0.1.0 never ran on the Thor yet.** The code that reads the game was tested on a Mac against a made-up copy of the game's memory, and every act of the real `Data.rsdk` was read and drawn with it.
+<img src="docs/screenshots/both-screens.jpg" alt="Sonic Mania on both screens: Green Hill 1 above, the map of the act with the way to the nearest giant ring below" width="480">
+
+**Status: 0.1.0, tested on an AYN Thor** in Green Hill 1, a special stage and Time Attack in Chemical Plant 2. The game stayed at 60 fps. Not tried in the game yet: Encore Mode, bonus stages, a won emerald and the change from one act to the next in Mania Mode.
 
 ## What it shows
 
@@ -42,7 +44,6 @@ To update, do steps 2 and 3 again.
 ## If something fails
 
 - **The page keeps waiting, or says "No map of this act":** send a picture of the Setup screen and `SMDS/SMDS.log` from the game's folder.
-- **The emeralds are missing for a while:** the save is looked for in small steps, so that the game stays fast. It can take half a minute after the start.
 - **The game does not start:** turn the companion off and check that it starts again.
 
 ## Undo

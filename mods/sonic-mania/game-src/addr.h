@@ -13,10 +13,10 @@
 #define SCENE_LIST 0x04u     /* pointer to the entries of all categories */
 #define SCENE_POS 0x18u      /* u16, the entry that is loaded */
 #define SCENE_STATE 0x36u    /* u8: 0 loading, 1 running, 2 paused, 3 frozen (the pause menu); more: menus of the engine */
-#define ENTRY_N 0x4Cu        /* an entry: md5 of the name, */
+#define ENTRY_N 0x48u        /* an entry: md5 of the name, */
 #define ENTRY_FOLDER 0x30u   /* char 16 */
-#define ENTRY_ID 0x40u       /* char 8 */
-#define ENTRY_FILTER 0x48u   /* u8 */
+#define ENTRY_ID 0x40u       /* char 4 */
+#define ENTRY_FILTER 0x44u   /* u8 */
 
 /* the entities; slot 0 is the player */
 #define ENTITIES 0x469A10u
@@ -41,11 +41,9 @@
 #define POST_HIT 0xD8u       /* u8, a bit for each player who passed it */
 #define THING_N 0xDCu
 
-/* the game's list of classes, somewhere in .data; found by the md5 of the name */
-#define DATA 0x268000u
-#define DATA_N 0x85EFACu
-#define CLASS_STATICS 0x34u  /* pointer to the pointer to the class's own variables */
-#define SAVE_PTR 0x10u       /* in those of SaveGame: the save that is played */
+/* SaveGame: in this build no class with entities, only variables. The place is the one the game registers under that name. */
+#define SAVE_GAME 0xAC6A20u  /* pointer to them */
+#define SAVE_PTR 0x10u       /* in them: pointer to the save that is played */
 #define SAVE_AT 0x58u        /* from here on, all i32: */
 #define SAVE_N 0x2Cu
 #define S_STATE 0x00u

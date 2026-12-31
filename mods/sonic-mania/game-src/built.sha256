@@ -6,8 +6,8 @@ c0636192cd1d610fca07f18542e62ede9d1c26024c6e16b01df25a1c320dc528  game-link/nati
 1de6c5c6ffa7ad6940d265c61fe64a0f86ceda095f7d1b2c4c10f2b619b4d81a  game-link/native/stay.c
 5c86a57432ccbe466179a2b3a9a1fd17841fc0e9b7c2c7f817146700d196663c  game-link/native/steps.c
 ec045c4947c9f07dc2862b0a75e97018306b79e5415f285c565729bde539fb05  game-link/native/topics.c
-0f30d868c17af983af5bd8f5db4a1919c8ccbf52ffa476215b6c36638a0c2146  mods/sonic-mania/game-src/addr.h
-06867d42f462e723a3eca9a164d9c1a98f9169a3723ae64e91b6abd6a8a383de  mods/sonic-mania/game-src/game.c
-c8ef6ccf49d2221fef4812ed02ba8991bc0245eebe084a29cb61e44099419d3f  mods/sonic-mania/game-src/pack.c
+a41b9082009cdb42fa173af13d1268f9267aff3f734ec0c7b75f8af659bce4d6  mods/sonic-mania/game-src/addr.h
+47bae623a07c6d8b1e9c9a36fe838a87188a9211a70c970a9162bbda77ec3ba2  mods/sonic-mania/game-src/game.c
+e18d725ff65fe252bf373b066987dfec656ecf39265f96db50d4bbc552ed4119  mods/sonic-mania/game-src/pack.c
 be44c506e23bd39a28ed04f13632e3037d3527d49d486961ee877b62691bab11  mods/sonic-mania/game-src/pack.h
-6ccba4d7230de57596be3c13261abd65f15d93fda5a3c0e15392636698c8844a  mods/sonic-mania/game/SMDS/SMDS.exe
+f59ff4eb62ce4d25ac66d76c437a118f05d7b52dc5aca006c9cbdecdb4adbc06  mods/sonic-mania/game/SMDS/SMDS.exe

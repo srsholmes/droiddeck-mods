@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { memoryFile } from "@mods/cli/testing";
 import type { SceneName } from "./pack.ts";
 
@@ -8,7 +7,7 @@ const DATA = 0x268000;
 const DATA_N = 0x85efac;
 const LIST = 0x2000000;
 const STATICS = 0x3000000;
-const CLASS = 0x8a0000; // in .data, behind the entities
+const SAVE_GAME = 0xac6a20;
 export const STATE = { loading: 0, running: 1, paused: 3 };
 
 /** A made-up Sonic Mania 1.06.0503, laid out as game-src/addr.h says. */
@@ -16,7 +15,7 @@ export class Memory {
   private readonly header = Buffer.alloc(0x200);
   private readonly data = Buffer.alloc(DATA_N);
   private readonly list: Buffer;
-  /** The class's own variables, and the save behind them. */
+  /** SaveGame's variables, and the save behind them. */
   private readonly statics = Buffer.alloc(0x400);
 
   constructor(scenes: readonly SceneName[], stamp = 0x5c7e8ba2, size = 0xb56000) {
@@ -25,11 +24,11 @@ export class Memory {
     this.header.writeUInt32LE(0x4550, 0x80);
     this.header.writeUInt32LE(stamp, 0x88);
     this.header.writeUInt32LE(size, 0x80 + 0x50);
-    this.list = Buffer.alloc(0x4c * scenes.length);
+    this.list = Buffer.alloc(0x48 * scenes.length);
     scenes.forEach((s, i) => {
-      this.list.write(s.folder, 0x4c * i + 0x30, "latin1");
-      this.list.write(s.id, 0x4c * i + 0x40, "latin1");
-      this.list[0x4c * i + 0x48] = s.filter;
+      this.list.write(s.folder, 0x48 * i + 0x30, "latin1");
+      this.list.write(s.id, 0x48 * i + 0x40, "latin1");
+      this.list[0x48 * i + 0x44] = s.filter || 0xff; // as the game does
     });
     this.data.writeUInt32LE(LIST, 0xa535ac + 4 - DATA);
   }
@@ -71,14 +70,9 @@ export class Memory {
     put(0x14, (vy * 65536) / 60);
     [who, rings, ringsLife, 0, lives, score, scoreLife].forEach((value, i) => put(0xc0 + 4 * i, value!));
   }
-  /** The game's class of saves and the save it points to. `rings`: bits of the giant rings used in the zone. */
+  /** The save that is played. `rings`: bits of the giant rings used in the zone. */
   save({ emeralds = 0, continues = 0, rings = 0, state = 1 } = {}) {
-    createHash("md5")
-      .update("SaveGame")
-      .digest()
-      .copy(this.data, CLASS - DATA);
-    this.data.writeUInt32LE(BASE + CLASS + 0x100, CLASS + 0x34 - DATA);
-    this.data.writeUInt32LE(STATICS, CLASS + 0x100 - DATA);
+    this.data.writeUInt32LE(STATICS, SAVE_GAME - DATA);
     this.statics.writeUInt32LE(STATICS + 0x100, 0x10);
     const put = (offset: number, value: number) => this.statics.writeInt32LE(value, 0x100 + offset);
     put(0x58, state);

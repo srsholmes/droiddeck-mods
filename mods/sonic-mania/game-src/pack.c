@@ -160,6 +160,7 @@ int read_config(const uint8_t *b, size_t n, GameConfig *g) {
             SceneEntry *e = &g->at[g->n++];
             text(&c, s, sizeof s), text(&c, e->folder, sizeof e->folder), text(&c, e->id, sizeof e->id);
             e->filter = (uint8_t)u8(&c), e->category = (uint8_t)category;
+            if (!e->filter) e->filter = 0xFF; /* none: the game keeps it as all */
             /* "Green Hill Zone 1", and the next one only "2" */
             char *z = strstr(s, " Zone"), *act = s;
             if (z) {

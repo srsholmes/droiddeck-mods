@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "bioshock-2",
+  "name": "BioShock 2 Remastered",
+  "version": "0.1.0",
+  "author": "Simon Holmes",
+  "description": "The map of where you have been with your goals beside it, all your ammunition, and what your plasmids and tonics do. Main story only. Hints are off by default.",
+  "games": [{ "steam": 409720 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27498", "framing": "lines", "token": true },
+  "install": {
+    "files": [{ "from": "game/BIO2DS", "to": "Build/Final/BIO2DS" }],
+    "exe": { "replace": "Bioshock2HD.exe", "with": "BIO2DS/BIO2DS.exe" }
+  },
+  "permissions": ["game-files:read"]
+}

@@ -1,0 +1,5 @@
+{"t":"hello","v":1,"session":"made-up","seq":1,"exporter":"0.1.0","stage":4,"off":[],"game":"made-up build","stamp":"00000001","slowUs":310,"slowWhat":"sheet"}
+{"t":"now","v":1,"session":"made-up","seq":2,"doing":"play","save":1,"day":3,"minutes":1307,"money":1240,"health":[3,4],"morale":[2,5],"level":6,"points":1}
+{"t":"thoughts","v":1,"session":"made-up","seq":3,"save":1,"list":[{"id":"2","name":"Everyone Is Furniture","state":"ready","left":0,"total":380,"effects":["−1 Empathy: Mind the lamp"]},{"id":"9","name":"Without a Time","state":"cooking"}]}
+{"t":"clothes","v":1,"session":"made-up","seq":4,"save":1,"list":[{"slot":"MONOCLE","id":"x","name":"Something from a slot nobody has heard of"}]}
+{"tap":"Effects"}

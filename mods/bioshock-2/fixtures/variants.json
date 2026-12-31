@@ -1,0 +1,11 @@
+{
+  "hints": {
+    "store": {
+      "bioshock-2.settings": {
+        "hints": true
+      },
+      "bioshock-2.ammo": ["Rivet_MagnumAmmo"]
+    },
+    "fixtures": ["map", "weapons", "setup", "map-unknown-level"]
+  }
+}

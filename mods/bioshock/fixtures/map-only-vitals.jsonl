@@ -1,0 +1,4 @@
+{"t": "hello", "v": 1, "session": "a", "seq": 1, "exporter": "0.1.0", "game": "Steam, December 2026"}
+{"t": "steps", "v": 1, "session": "a", "seq": 2, "attached": "ok", "build": "ok", "player": "ok", "place": "waiting", "weapons": "waiting", "genes": "waiting", "diaries": "waiting", "calls": 140, "kb": 96, "slowest": 2}
+{"t": "status", "v": 1, "session": "a", "seq": 3, "stage": "playing"}
+{"t": "vitals", "v": 1, "session": "a", "seq": 4, "health": 164, "maxHealth": 200, "eve": 38, "maxEve": 100, "dollars": 214, "adam": 80, "kits": 3, "hypos": 5}

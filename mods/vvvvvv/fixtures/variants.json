@@ -1,0 +1,30 @@
+{
+  "names": {
+    "store": {
+      "vvvvvv.names": {
+        "133": "One Wrong Turn",
+        "115": "Quiet Please",
+        "9": "The Climb"
+      }
+    },
+    "fixtures": ["stats"]
+  },
+  "long-names": {
+    "store": {
+      "vvvvvv.names": {
+        "133": "Spikes Above, Spikes Below, Spikes Beyond",
+        "115": "Spikes Above, Spikes Below, Spikes Beyond",
+        "9": "The Climb"
+      }
+    },
+    "fixtures": ["stats"]
+  },
+  "hints": {
+    "store": {
+      "vvvvvv.settings": {
+        "hints": true
+      }
+    },
+    "fixtures": ["map", "map-start", "map-late", "setup"]
+  }
+}

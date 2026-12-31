@@ -1,0 +1,4 @@
+{"t": "hello", "v": 1, "session": "preview", "seq": 0, "exporter": "0.1.0", "game": "100002"}
+{"t": "steps", "v": 1, "session": "preview", "seq": 1, "attached": "ok", "level": "ok", "player": "failed", "calls": 20, "kb": 34, "slowest": 1, "note": "a field of the player is not named"}
+{"t": "place", "v": 1, "session": "preview", "seq": 2, "map": "bm_c1a3b"}
+{"t": "status", "v": 1, "session": "preview", "seq": 3, "stage": "playing"}

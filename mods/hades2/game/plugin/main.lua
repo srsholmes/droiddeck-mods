@@ -2,7 +2,7 @@
 -- It changes nothing in the save. If the player chose it in Setup, it hides parts of the game's own display while the page is there.
 -- Messages: packages/hades/src/protocol.ts in the companion's repository. MIT licence.
 
-local VERSION = "0.1.6"
+local VERSION = "0.1.7"
 local TESTED_BUILD = "25481925" -- Steam build the field names were read from
 local HOST, PORT = "127.0.0.1", tonumber(os.getenv("DROIDDECK_COMPANION_PORT") or "") or 27452
 local TOKEN = os.getenv("DROIDDECK_COMPANION_TOKEN")
@@ -879,6 +879,14 @@ local function rerolls(source)
 	return (run.NumRerolls or 0) >= cost and whole(run.NumRerolls) or nil
 end
 
+-- What the card on the screen says. The option itself can be one step higher: with Rarify at hand the game raises it there as soon as the
+-- card is highlighted, only to see whether it could, and leaves it so.
+local function rarityOf(option, button)
+	local card = button and button.Data
+	if type(card) == "table" and card.Name == option.ItemName and type(card.Rarity) == "string" then return card.Rarity end
+	return option.Rarity
+end
+
 local KINDS = { WeaponUpgrade = "hammer", StackUpgrade = "pom", TrialUpgrade = "chaos" }
 local function readOffer()
 	local g = G()
@@ -895,7 +903,7 @@ local function readOffer()
 	for i, o in ipairs(options) do
 		local t = g.TraitData[o.ItemName]
 		local row = {
-			id = o.ItemName, name = name(t and t.CustomTitle or o.ItemName), rarity = o.Rarity,
+			id = o.ItemName, name = name(t and t.CustomTitle or o.ItemName), rarity = rarityOf(o, screen.UpgradeButtons[i]),
 			slot = t and type(t.Slot) == "string" and t.Slot or nil, icon = t and type(t.Icon) == "string" and t.Icon or nil,
 			replaces = o.TraitToReplace, blocked = o.Blocked and true or nil,
 		}

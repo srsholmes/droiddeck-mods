@@ -165,6 +165,20 @@ def test_doors_without_a_plain_reward(game):
     game("MapState.OfferedExitDoors = {}", 1)
 
 
+def test_a_highlighted_boon_keeps_the_rarity_on_its_card(game):
+    # UpgradeChoiceScreenCheckRarifyButton raises the option of the card under the cursor, not the card.
+    game("run() closeOffer()", 0.5)
+    first = last(game("""CARD = { Name = "ZeusA", Rarity = "Common" }
+        SOURCE = { Name = "ZeusUpgrade", GodLoot = true, ObjectId = 7 }
+        offer(SOURCE, { { ItemName = "ZeusA", Rarity = "Common", Type = "Trait" }, { ItemName = "ZeusB", Rarity = "Epic", Type = "Trait" } }, CARD)""", 1), "offer")
+    assert [o["rarity"] for o in first["options"]] == ["Common", "Epic"], first
+    again = last(game('SOURCE.UpgradeOptions[1].Rarity = "Rare"', 1), "offer")
+    assert again is None, again
+    used = last(game('CARD.Rarity = "Rare"', 1), "offer")
+    assert [o["rarity"] for o in used["options"]] == ["Rare", "Epic"], used
+    game("closeOffer()", 0.5)
+
+
 def test_rerolls_only_with_the_button(game):
     def rerolls(setup, source='Name = "ZeusUpgrade", ObjectId = 7'):
         game("closeOffer()", 0.5)

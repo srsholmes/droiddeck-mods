@@ -23,6 +23,20 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/bioshock": {
+      "name": "@mods/bioshock",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/bioshock-files": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/celeste": {
       "name": "@mods/celeste",
       "dependencies": {
@@ -326,6 +340,13 @@
         "@types/react": "^19.0.0",
       },
     },
+    "packages/bioshock": {
+      "name": "@mods/bioshock-files",
+      "version": "0.1.0",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+      },
+    },
     "packages/cli": {
       "name": "@mods/cli",
       "version": "0.1.0",
@@ -436,6 +457,10 @@
     "@mods/art": ["@mods/art@workspace:packages/art"],
 
     "@mods/balatro": ["@mods/balatro@workspace:mods/balatro"],
+
+    "@mods/bioshock": ["@mods/bioshock@workspace:mods/bioshock"],
+
+    "@mods/bioshock-files": ["@mods/bioshock-files@workspace:packages/bioshock"],
 
     "@mods/celeste": ["@mods/celeste@workspace:mods/celeste"],
 

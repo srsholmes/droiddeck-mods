@@ -1,0 +1,344 @@
+@import "@mods/ui/base.css";
+
+/* Rapture: wet brass, old paper and amber neon in deep sea light. The metal, paper and lettering come from the player's own
+ * game (src/art), which sets --art-...; until then, or without it, --bare-... falls back to what is drawn here. */
+@font-face {
+  font-family: "Jost";
+  font-weight: 500;
+  src: url("./fonts/jost-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Jost";
+  font-weight: 500;
+  src: url("./fonts/jost-latin-ext-500-normal.woff2") format("woff2");
+  unicode-range: U+0100-02AF, U+1E00-1EFF, U+20A0-20AB, U+2C60-2C7F;
+}
+@font-face {
+  font-family: "Jost";
+  font-weight: 600;
+  src: url("./fonts/jost-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Jost";
+  font-weight: 600;
+  src: url("./fonts/jost-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range: U+0100-02AF, U+1E00-1EFF, U+20A0-20AB, U+2C60-2C7F;
+}
+
+:root {
+  --ground: 4 17 22;
+  --panel: 24 30 28;
+  --ink: 247 233 205;
+  --muted: 196 176 140;
+  --accent: 255 178 74;
+  --danger: 255 138 112;
+  --sea: 22 82 92;
+  --brass: 176 132 66;
+  --neon: 255 190 92;
+  --paper: 226 196 146;
+  --blood: 150 28 18;
+  --font-display: "Rapture Title", "Jost", sans-serif;
+  --font-sign: "Rapture Sign", "Jost", sans-serif;
+  --font-body: "Jost", system-ui, sans-serif;
+}
+
+body {
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .font-display {
+    letter-spacing: 0.02em;
+  }
+  .font-sign {
+    font-family: var(--font-sign);
+  }
+  .text-neon {
+    color: rgb(var(--neon));
+  }
+  .bg-blood {
+    background: rgb(var(--blood));
+  }
+  .text-blood {
+    color: rgb(var(--blood));
+  }
+  .border-blood {
+    border-color: rgb(var(--blood));
+  }
+  .border-brass\/40 {
+    border-color: rgb(var(--brass) / 0.4);
+  }
+  .border-brass\/60 {
+    border-color: rgb(var(--brass) / 0.6);
+  }
+
+  /* light that falls from far above, and the dark below */
+  .stage {
+    background:
+      radial-gradient(80% 60% at 72% 0, rgb(70 150 150 / 0.55), transparent 70%), radial-gradient(60% 70% at 10% 20%, rgb(var(--sea) / 0.8), transparent 70%),
+      linear-gradient(#0d3a44, #04141b 75%);
+  }
+  .skyline {
+    background: var(--art-skyline, none) center calc(100% + 90px) / 112% auto no-repeat;
+  }
+
+  /* buttons */
+  .pill,
+  .pill-lit {
+    text-shadow: 0 1px 2px #000;
+    border: 0 solid transparent;
+  }
+  .pill {
+    background: var(--bare-tab, linear-gradient(#3a2213, #1d100a));
+    border-image: var(--art-tab, none) 0 70 fill / 0 25px stretch;
+    box-shadow: var(--bare-tab, inset 0 0 0 2px rgb(var(--brass) / 0.6));
+  }
+  .pill-lit {
+    color: #fff3d8;
+    background: var(--bare-tab-lit, linear-gradient(#c8691c, #7a3a0c));
+    border-image: var(--art-tab-lit, none) 0 70 fill / 0 25px stretch;
+    box-shadow: var(--bare-tab-lit, inset 0 0 0 2px rgb(var(--neon)));
+  }
+  /* the game's letters are much narrower than ours */
+  .tab-text {
+    font-size: 21px;
+  }
+  @media (orientation: portrait) {
+    .tab-text {
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+  }
+  .lettered .tab-text {
+    font-size: 24px;
+  }
+  .knob {
+    background: var(--art-knob, radial-gradient(circle, #3a2213 60%, rgb(var(--brass)) 62% 68%, transparent 70%)) center / 100% 100% no-repeat;
+  }
+  .knob-lit {
+    color: #fff3d8;
+    background: var(--art-knob-lit, radial-gradient(circle, #b45c18 60%, rgb(var(--neon)) 62% 68%, transparent 70%)) center / 100% 100% no-repeat;
+  }
+
+  /* metal, for counting */
+  .belt {
+    position: relative;
+    z-index: 10;
+    background: var(--bare-belt, linear-gradient(#262523, #131211));
+    border-image: var(--art-belt, none) 48 fill / 14px 15px stretch;
+    box-shadow: var(--bare-belt, inset 0 2px rgb(var(--brass)));
+  }
+  .plate {
+    background: var(--bare-plate, linear-gradient(#4b4a30, #2a2a1c));
+    border-image: var(--art-plate, none) 0 10 0 260 fill / 0 6px 0 157px stretch;
+    text-shadow: 0 1px 3px #000;
+  }
+  .slab,
+  .slab-lit {
+    /* corners in two steps, as on every building down there */
+    clip-path: polygon(
+      0 8px,
+      4px 8px,
+      4px 4px,
+      8px 4px,
+      8px 0,
+      calc(100% - 8px) 0,
+      calc(100% - 8px) 4px,
+      calc(100% - 4px) 4px,
+      calc(100% - 4px) 8px,
+      100% 8px,
+      100% calc(100% - 8px),
+      calc(100% - 4px) calc(100% - 8px),
+      calc(100% - 4px) calc(100% - 4px),
+      calc(100% - 8px) calc(100% - 4px),
+      calc(100% - 8px) 100%,
+      8px 100%,
+      8px calc(100% - 4px),
+      4px calc(100% - 4px),
+      4px calc(100% - 8px),
+      0 calc(100% - 8px)
+    );
+  }
+  .slab {
+    background:
+      linear-gradient(rgb(var(--brass) / 0.75), rgb(var(--brass) / 0.75)) top / 100% 1.5px no-repeat,
+      linear-gradient(rgb(255 240 200 / 0.09), transparent 40%),
+      #1a1c17e0;
+  }
+  .slab-lit {
+    color: #fff3d8;
+    background:
+      linear-gradient(rgb(var(--neon)), rgb(var(--neon))) top / 100% 2px no-repeat,
+      linear-gradient(rgb(var(--neon)), rgb(var(--neon))) bottom / 100% 2px no-repeat,
+      linear-gradient(#8a4413, #5a290a);
+  }
+  .ammo-in {
+    border-bottom: 3px solid rgb(var(--neon));
+    background: linear-gradient(transparent, rgb(var(--neon) / 0.28));
+  }
+
+  /* the tubes */
+  .tube {
+    border-image: var(--art-tube, none) 0 24 0 12 fill / 0 12px 0 6px stretch;
+    box-shadow: var(--bare-tube, inset 0 0 0 3px rgb(var(--brass)));
+  }
+  .tube-health {
+    background: linear-gradient(#ff9d86, #c62d1c 38%, #7c1208);
+  }
+  .tube-eve {
+    background: linear-gradient(#b7ecff, #2f8fd0 38%, #12497e);
+  }
+  .tube-low {
+    box-shadow: 0 0 10px 3px rgb(255 90 60 / 0.8);
+  }
+  .tube-text {
+    text-shadow:
+      0 0 3px #000,
+      0 1px 3px #000,
+      0 0 6px #000;
+  }
+
+  /* glass, for the map */
+  .glass {
+    background: radial-gradient(90% 90% at 50% 0, #1c5c66, #0a2c35 60%, #051a21);
+  }
+  .on-glass {
+    text-shadow:
+      0 0 4px #03151b,
+      0 1px 6px #03151b;
+  }
+  .frame-lit {
+    border-image: var(--art-frame-lit, none) 110 190 60 190 fill / 42px 66px 24px 66px stretch;
+    box-shadow: var(--bare-frame-lit, inset 0 0 0 4px rgb(var(--neon)));
+  }
+  .room {
+    fill: #a99775;
+    stroke: #4a3d28;
+    stroke-width: 1;
+  }
+  .room-own {
+    fill: #ffd68a;
+    stroke: #fff3cf;
+    stroke-width: 1.2;
+    animation: neon-on 0.7s steps(1) 1;
+  }
+  .goal-mark {
+    fill: #d8301a;
+    stroke: #fff3d8;
+    stroke-width: 1.8;
+  }
+  .neon-text {
+    color: #ffe3ae;
+    text-shadow:
+      0 0 6px #ff9a24,
+      0 0 18px #ff7a00a0;
+  }
+
+  /* paper, for reading */
+  .paper,
+  .slip {
+    color: #24160a;
+  }
+  .paper {
+    background-image: var(--art-paper, radial-gradient(90% 90% at 40% 30%, #f3d9aa, rgb(var(--paper)) 60%, #b98f58));
+    background-size: 100% 100%;
+  }
+  .slip {
+    background-color: rgb(var(--paper));
+    background-image:
+      linear-gradient(90deg, #5a3510a0, transparent 14px calc(100% - 14px), #5a3510a0), linear-gradient(#fff3d060, transparent 30% 70%, #5a351070),
+      var(--art-paper, none);
+    background-size:
+      100% 100%,
+      100% 100%,
+      130% auto;
+    background-position: center;
+    clip-path: polygon(
+      0 3px,
+      18% 1px,
+      43% 3px,
+      71% 0,
+      100% 2px,
+      calc(100% - 2px) 40%,
+      100% 97%,
+      80% 100%,
+      52% calc(100% - 2px),
+      24% 100%,
+      1px calc(100% - 2px),
+      3px 55%
+    );
+  }
+  .photo {
+    padding: 5px;
+  }
+  .photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--art-photo, none) center / 100% 100%;
+  }
+
+  /* genes */
+  .hole {
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 30%, #000 40%, #1d1810);
+    box-shadow:
+      inset 0 0 0 2px rgb(var(--brass) / 0.7),
+      0 1px rgb(255 240 200 / 0.2);
+  }
+  .gene-open {
+    box-shadow:
+      0 0 0 3px rgb(var(--neon)),
+      0 0 12px 3px rgb(255 140 20 / 0.8);
+  }
+  /* a letter in a ring, where the game's picture is missing */
+  .ring-letter {
+    display: flex;
+    width: 94%;
+    height: 94%;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #2a1a0c;
+    background: radial-gradient(circle at 40% 30%, #ecd29a, #b88f4e);
+    box-shadow: inset 0 0 0 2px #6d4d22;
+    font-weight: 600;
+    line-height: 1;
+    text-shadow: none;
+  }
+
+  .scroll {
+    scrollbar-width: none;
+    overflow-y: auto;
+  }
+  .scroll::-webkit-scrollbar {
+    display: none;
+  }
+  /* a list that goes on fades out instead of ending in half a line */
+  .fade,
+  .fade-paper {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 20px), transparent);
+  }
+}
+
+/* the light of a room comes on when you walk in */
+@keyframes neon-on {
+  0% {
+    opacity: 0.25;
+  }
+  18% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.35;
+  }
+  46% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-own {
+    animation: none;
+  }
+}

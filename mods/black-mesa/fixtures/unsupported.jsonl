@@ -1,0 +1,4 @@
+{"t": "hello", "v": 1, "session": "preview", "seq": 0, "exporter": "0.1.0", "game": "100003"}
+{"t": "steps", "v": 1, "session": "preview", "seq": 1, "attached": "waiting", "level": "failed", "player": "waiting", "note": "the engine's answers look different"}
+{"t": "place", "v": 1, "session": "preview", "seq": 2}
+{"t": "status", "v": 1, "session": "preview", "seq": 3, "stage": "unsupported"}

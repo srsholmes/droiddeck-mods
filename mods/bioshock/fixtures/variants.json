@@ -1,0 +1,35 @@
+{
+  "hints": {
+    "store": {
+      "bioshock.settings": {
+        "hints": true
+      }
+    },
+    "fixtures": ["map", "no-map", "setup"]
+  },
+  "goals": {
+    "store": {
+      "bioshock.settings": {
+        "goals": true
+      }
+    },
+    "fixtures": ["map", "map-long-words"]
+  },
+  "goals-hints": {
+    "store": {
+      "bioshock.settings": {
+        "goals": true,
+        "hints": true
+      }
+    },
+    "fixtures": ["map"]
+  },
+  "near": {
+    "store": {
+      "bioshock.settings": {
+        "near": true
+      }
+    },
+    "fixtures": ["map", "map-first-room", "map-long-words"]
+  }
+}

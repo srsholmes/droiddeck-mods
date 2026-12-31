@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "bioshock",
+  "name": "BioShock Remastered",
+  "version": "0.1.0",
+  "author": "Simon Holmes",
+  "description": "Your map with the rooms you have been in, your goals, every kind of ammunition, what your plasmids and tonics do, and the audio diaries you found, to read again. Hints are off by default.",
+  "games": [
+    {
+      "steam": 409710
+    }
+  ],
+  "page": "page/index.html",
+  "link": {
+    "listen": "tcp://127.0.0.1:27497",
+    "framing": "lines",
+    "token": true
+  },
+  "install": {
+    "files": [
+      {
+        "from": "game/BIOSDS",
+        "to": "Build/Final/BIOSDS"
+      }
+    ],
+    "exe": {
+      "replace": "BioshockHD.exe",
+      "with": "BIOSDS/BIOSDS.exe"
+    }
+  },
+  "permissions": ["game-files:read"]
+}

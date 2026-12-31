@@ -5,6 +5,8 @@ export interface Shelf<T> {
   want(name: string): void;
   /** Puts a piece there that was made along with another one. */
   put(name: string, piece: T): void;
+  /** Its turn has not come yet, or it is being made. */
+  busy(name: string): boolean;
   /** Its making threw. A piece the game does not have is not a failure. */
   failed(name: string): boolean;
   /** What went wrong with it, for the Setup screen. */
@@ -92,6 +94,7 @@ export function createShelf<T>({
       if (states.has(name) && states.get(name) !== "queued") settle(name);
       tell();
     },
+    busy: (name) => states.get(name) === "queued",
     failed: (name) => reasons.has(name),
     why: (name) => reasons.get(name),
     failures: () => failures,

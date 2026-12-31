@@ -1,0 +1,4 @@
+{"t": "hello", "v": 1, "session": "preview", "seq": 0, "exporter": "0.1.0", "game": "100002"}
+{"t": "steps", "v": 1, "session": "preview", "seq": 1, "attached": "failed", "level": "waiting", "player": "waiting", "note": "the game runs without -insecure"}
+{"t": "place", "v": 1, "session": "preview", "seq": 2}
+{"t": "status", "v": 1, "session": "preview", "seq": 3, "stage": "unsafe"}

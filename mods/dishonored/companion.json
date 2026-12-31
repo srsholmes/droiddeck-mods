@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "dishonored",
+  "name": "Dishonored",
+  "version": "0.1.0",
+  "author": "Simon Holmes",
+  "description": "What you are doing here, what your powers and bone charms do, and what you carry. Kills, alarms and how much a mission hides are behind Hints, off by default.",
+  "games": [{ "steam": 205100 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27493", "framing": "lines", "token": true },
+  "install": {
+    "files": [{ "from": "game/DISHDS", "to": "Binaries/Win32/DISHDS" }],
+    "exe": { "replace": "Dishonored.exe", "with": "DISHDS/DISHDS.exe" }
+  },
+  "permissions": ["game-files:read"]
+}

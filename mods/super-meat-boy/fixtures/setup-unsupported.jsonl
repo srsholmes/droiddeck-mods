@@ -1,0 +1,4 @@
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0"}
+{"t":"steps","v":1,"session":"a","seq":2,"attached":"ok","build":"failed","progress":"waiting","note":"made for 1.2.5; this one is 4d5a1f00, 342000 bytes"}
+{"t":"status","v":1,"session":"a","seq":3,"stage":"unsupported"}
+{"tap":"Setup"}

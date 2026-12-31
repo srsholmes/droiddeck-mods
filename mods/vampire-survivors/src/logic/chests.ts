@@ -8,8 +8,9 @@ export interface Ahead {
     at: number;
     now: boolean;
     inSeconds?: number;
-    /** The game rolls for it, so it may not come. `sure` is then the minute of the next one that does. */
+    /** The game rolls for it, so it may not come. */
     maybe?: boolean;
+    /** The next certain one, when this one may not come, or when it is due now: it may be open already, which the page can't see. */
     sure?: number;
   };
   /** The coming minutes that have a chest or something else worth knowing. */
@@ -62,7 +63,7 @@ export function ahead(run: Run, chests: Chests | undefined): Ahead | undefined {
   const hit = coming.find((m) => m.evolves);
   if (!hit) return { coming };
   const inSeconds = steady && !hit.now ? Math.max(0, hit.at * 60 - time) : undefined;
-  const sure = hit.maybe && coming.find((m) => m.evolves && !m.maybe)?.at;
+  const sure = hit.maybe || hit.now ? coming.find((m) => m !== hit && m.evolves && !m.maybe)?.at : undefined;
   return { next: { at: hit.at, now: hit.now, inSeconds, maybe: hit.maybe, sure }, coming };
 }
 

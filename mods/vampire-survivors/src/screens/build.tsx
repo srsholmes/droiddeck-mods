@@ -10,8 +10,9 @@ function chestLine(ahead: Ahead | undefined): string {
   if (!ahead) return "Open a boss's chest that can evolve";
   const { next } = ahead;
   if (!next) return "No more chests planned that can do it";
-  const sure = next.sure === undefined ? "" : `; for sure at ${clock(next.sure * 60)}`;
-  if (next.now) return `This minute's boss ${next.maybe ? "may drop" : "drops"} a chest for it${sure}`;
+  const sure = next.sure === undefined ? "" : `; ${next.maybe ? "" : "next "}for sure at ${clock(next.sure * 60)}`;
+  // Also true once that chest is open, which the page can't see.
+  if (next.now) return `${next.maybe ? "Maybe a chest" : "Chest"} for it from the ${clock(next.at * 60)} boss${sure}`;
   return `${next.maybe ? "Maybe a chest" : "Chest"} for it at ${clock(next.at * 60)}${next.inSeconds === undefined ? "" : `, in ${countdown(next.inSeconds)}`}${sure}`;
 }
 

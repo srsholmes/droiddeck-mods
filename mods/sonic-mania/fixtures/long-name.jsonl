@@ -1,0 +1,8 @@
+{"t":"hello","v":1,"session":"made-up","seq":1,"exporter":"0.1.0","game":"1.06.0503","art":40}
+{"t":"steps","v":1,"session":"made-up","seq":2,"attached":"ok","build":"ok","files":"ok","scene":"ok","save":"ok","calls":212,"kb":9,"slowest":1.4}
+{"t":"status","v":1,"session":"made-up","seq":3,"stage":"act"}
+{"t":"act","v":1,"session":"made-up","seq":4,"active":true,"visit":3,"key":"OMZ-2","zone":"Cardboard Canyon","act":"2","encore":false,"width":6144,"height":1024,"rings":[{"id":1,"x":960,"y":464},{"id":2,"x":1888,"y":480},{"id":3,"x":3200,"y":512},{"id":4,"x":4160,"y":608},{"id":5,"x":5632,"y":624}],"posts":[{"id":1,"x":1312,"y":312},{"id":2,"x":2400,"y":648},{"id":3,"x":3440,"y":568},{"id":4,"x":4880,"y":536}],"goals":[{"x":5952,"y":648}],"file":41}
+{"t":"marks","v":1,"session":"made-up","seq":5,"visit":3,"used":[1,4],"passed":[[1312,312]]}
+{"t":"player","v":1,"session":"made-up","seq":6,"who":16,"rings":999,"lives":99,"ringsToLife":200,"pointsToLife":50000}
+{"t":"save","v":1,"session":"made-up","seq":7,"emeralds":[0,1,2,3,4,5,6],"continues":12}
+{"t":"at","v":1,"session":"made-up","seq":8,"visit":3,"x":3680,"y":748,"vx":0,"vy":0}

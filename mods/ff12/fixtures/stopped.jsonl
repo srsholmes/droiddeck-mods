@@ -1,0 +1,4 @@
+{"t":"hello","exporter":"0.1.0","build":"1.0.4.0","v":1,"session":"velmora","seq":1}
+{"t":"steps","attached":"ok","build":"ok","save":"failed","position":"waiting","explored":"waiting","note":"three looks at the save failed in a row","v":1,"session":"velmora","seq":2}
+{"t":"scene","at":"stopped","v":1,"session":"velmora","seq":3}
+{"t":"art","state":"copying","ready":[],"missing":[],"v":1,"session":"velmora","seq":4}

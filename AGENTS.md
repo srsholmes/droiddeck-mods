@@ -93,9 +93,10 @@ Look here before writing it again. Each has comments and tests that show its use
 | `@mods/kit`         | `defineProtocol`, `v`, `readStored` and `writeStored` (never throw, `was` moves a renamed key)                                                                      |
 | `@mods/kit/react`   | `createCompanion`, `createSettings` (the player's choices, no provider), `createPlaces` and `useTellGame` (what shows on top, here or on both), `useOtherVersion`   |
 | `@mods/ui`          | `LinkGate`, or `useLinkWords`, `useSilence`, `SilenceNote` and `UNSUPPORTED` for a look of your own; `Notice`, `Tabs`, `Meter`, `PlacePicker`; `useSize`, `useDrag` |
-| `@mods/art`         | `unpack` for whole or partial BC1, BC2, BC3 and BC7 pictures, `bc1` to `bc7` for one block, `lz4`, `lz4Into`, `rgbaToUrl`, `createShelf`                            |
+| `@mods/art`         | `unpack` for whole or partial BC1, BC2, BC3 and BC7 pictures, `bc1` to `bc7` for one block, `lz4`, `lz4Into`, `rgbaToUrl`, `createShelf`, `readBlocks`              |
 | `@mods/art/react`   | `usePiece`: a picture of a shelf, asked for by showing it                                                                                                           |
 | `@mods/cli/testing` | `checkBuilt`, `checkVersion`, `checkPort` for a shipped binary; `startHelper`, `until`, `replaceFile` for a game side that is a program of its own                  |
+| `game-link/vbf`     | pieces of a Square Enix archive (VBF) copied to the mod's own cache, for `readBlocks`                                                                               |
 | `game-link/`        | the game side's end of the link                                                                                                                                     |
 
 Share behaviour, not looks: each game draws its own tabs, maps and waiting screen. Containers of one game's files, map cameras and advice stay in the mod.

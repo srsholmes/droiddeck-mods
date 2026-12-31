@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "sonic-mania",
+  "name": "Sonic Mania",
+  "version": "0.1.0",
+  "author": "Simon Holmes",
+  "description": "A map of the act that follows you, giant rings, emeralds and the way to the next extra life",
+  "games": [{ "steam": 584400 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27500", "framing": "lines", "token": true },
+  "install": { "files": [{ "from": "game/SMDS", "to": "SMDS" }], "exe": { "replace": "SonicMania.exe", "with": "SMDS/SMDS.exe" } },
+  "permissions": ["game-files:read"]
+}

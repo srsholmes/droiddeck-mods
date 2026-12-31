@@ -37,6 +37,20 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/bioshock-2": {
+      "name": "@mods/bioshock-2",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/bioshock-files": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/black-mesa": {
       "name": "@mods/black-mesa",
       "dependencies": {
@@ -155,6 +169,19 @@
     "mods/dredge": {
       "name": "@mods/dredge",
       "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/ff12": {
+      "name": "@mods/ff12",
+      "dependencies": {
+        "@mods/art": "workspace:*",
         "@mods/kit": "workspace:*",
         "@mods/ui": "workspace:*",
         "react": "^19.0.0",
@@ -371,6 +398,18 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/sonic-mania": {
+      "name": "@mods/sonic-mania",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/super-meat-boy": {
       "name": "@mods/super-meat-boy",
       "dependencies": {
@@ -557,6 +596,8 @@
 
     "@mods/bioshock": ["@mods/bioshock@workspace:mods/bioshock"],
 
+    "@mods/bioshock-2": ["@mods/bioshock-2@workspace:mods/bioshock-2"],
+
     "@mods/bioshock-files": ["@mods/bioshock-files@workspace:packages/bioshock"],
 
     "@mods/black-mesa": ["@mods/black-mesa@workspace:mods/black-mesa"],
@@ -580,6 +621,8 @@
     "@mods/dont-starve": ["@mods/dont-starve@workspace:mods/dont-starve"],
 
     "@mods/dredge": ["@mods/dredge@workspace:mods/dredge"],
+
+    "@mods/ff12": ["@mods/ff12@workspace:mods/ff12"],
 
     "@mods/ff6": ["@mods/ff6@workspace:mods/ff6"],
 
@@ -622,6 +665,8 @@
     "@mods/outer-wilds": ["@mods/outer-wilds@workspace:mods/outer-wilds"],
 
     "@mods/silksong": ["@mods/silksong@workspace:mods/silksong"],
+
+    "@mods/sonic-mania": ["@mods/sonic-mania@workspace:mods/sonic-mania"],
 
     "@mods/source": ["@mods/source@workspace:packages/source"],
 

@@ -42,7 +42,7 @@ async function unpack(bytes: Uint8Array, start: number, size: number, stored: nu
     stored.map(async (length, i) => {
       const block = bytes.slice(from, (from += length));
       const whole = Math.min(BLOCK, size - i * BLOCK);
-      const plain = length < whole ? await inflate(block) : block;
+      const plain = length === whole ? block : await inflate(block);
       if (plain.length !== whole) throw new Error("a block has the wrong size");
       out.set(plain, i * BLOCK);
     }),

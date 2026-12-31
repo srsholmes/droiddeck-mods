@@ -37,3 +37,9 @@ test("a file that is cut off, or isn't one, or counts wrongly", () => {
 test("a block that unpacks to another size", async () => {
   await expect(readBlocks(file(50, [deflateSync(new Uint8Array(40))])).get("a")!()).rejects.toThrow("wrong size");
 });
+test("a packed block may be longer than what is in it", async () => {
+  const noise = Uint8Array.from({ length: 40 }, (_, i) => (i * 197 + 13) & 255);
+  const packed = deflateSync(noise);
+  expect(packed.length).toBeGreaterThan(noise.length);
+  expect([...(await readBlocks(file(40, [packed])).get("a")!())]).toEqual([...noise]);
+});

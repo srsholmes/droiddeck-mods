@@ -22,10 +22,19 @@ static uint8_t *mem;
 static size_t mem_n;
 static struct stat mem_was;
 
+#ifdef __APPLE__
+#define CHANGED_AT st_mtimespec
+#else
+#define CHANGED_AT st_mtim
+#endif
+/* The number of a file alone is not enough: Linux gives a new file that of one just deleted. */
+static int same_file(const struct stat *a, const struct stat *b) {
+    return a->st_ino == b->st_ino && a->st_size == b->st_size && a->CHANGED_AT.tv_sec == b->CHANGED_AT.tv_sec && a->CHANGED_AT.tv_nsec == b->CHANGED_AT.tv_nsec;
+}
 static int load(void) {
     struct stat s;
     if (stat(mem_file, &s)) return 0;
-    if (mem && s.st_ino == mem_was.st_ino) return 1;
+    if (mem && same_file(&s, &mem_was)) return 1;
     FILE *f = fopen(mem_file, "rb");
     if (!f) return 0;
     free(mem);

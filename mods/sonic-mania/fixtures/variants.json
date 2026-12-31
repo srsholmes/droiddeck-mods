@@ -1,0 +1,54 @@
+{
+  "explored": {
+    "store": {
+      "sonic-mania.seen": {
+        "PMZ-1": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/DwAAAAAAAAAAAPD/DwAAAAAAAAAAAPD/DwAAAAAAAAAAAPD/HwAAAAAAAAAA4P///w8AAAAAAAAA+P////8BAAAAAAAA///n//8BAAAAAAAA//+D//8BAAAAAAAA/wcAwP8BAAAAAAAA/wEAAP4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "sonic-mania.settings": {
+        "rings": true,
+        "all": false,
+        "near": false
+      }
+    },
+    "fixtures": ["act", "whole-act"]
+  },
+  "near": {
+    "store": {
+      "sonic-mania.seen": {
+        "PMZ-1": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/DwAAAAAAAAAAAPD/DwAAAAAAAAAAAPD/DwAAAAAAAAAAAPD/HwAAAAAAAAAA4P///w8AAAAAAAAA+P////8BAAAAAAAA///n//8BAAAAAAAA//+D//8BAAAAAAAA/wcAwP8BAAAAAAAA/wEAAP4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "sonic-mania.settings": {
+        "rings": true,
+        "all": false,
+        "near": true
+      }
+    },
+    "fixtures": ["act"]
+  },
+  "all-shown": {
+    "store": {
+      "sonic-mania.seen": {
+        "PMZ-1": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/DwAAAAAAAAAAAPD/DwAAAAAAAAAAAPD/DwAAAAAAAAAAAPD/HwAAAAAAAAAA4P///w8AAAAAAAAA+P////8BAAAAAAAA///n//8BAAAAAAAA//+D//8BAAAAAAAA/wcAwP8BAAAAAAAA/wEAAP4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "sonic-mania.settings": {
+        "rings": true,
+        "all": true,
+        "near": false
+      }
+    },
+    "fixtures": ["act", "whole-act", "encore"]
+  },
+  "no-rings": {
+    "store": {
+      "sonic-mania.seen": {
+        "PMZ-1": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/DwAAAAAAAAAAAPD/DwAAAAAAAAAAAPD/DwAAAAAAAAAAAPD/HwAAAAAAAAAA4P///w8AAAAAAAAA+P////8BAAAAAAAA///n//8BAAAAAAAA//+D//8BAAAAAAAA/wcAwP8BAAAAAAAA/wEAAP4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "sonic-mania.settings": {
+        "rings": false,
+        "all": false,
+        "near": false
+      }
+    },
+    "fixtures": ["act", "whole-act", "setup"]
+  }
+}

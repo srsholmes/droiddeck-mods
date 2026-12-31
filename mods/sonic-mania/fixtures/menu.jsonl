@@ -1,0 +1,4 @@
+{"t":"hello","v":1,"session":"made-up","seq":1,"exporter":"0.1.0","game":"1.06.0503","art":40}
+{"t":"steps","v":1,"session":"made-up","seq":2,"attached":"ok","build":"ok","files":"ok","scene":"ok","save":"ok","calls":212,"kb":9,"slowest":1.4}
+{"t":"status","v":1,"session":"made-up","seq":3,"stage":"menu"}
+{"t":"act","v":1,"session":"made-up","seq":4,"active":false}

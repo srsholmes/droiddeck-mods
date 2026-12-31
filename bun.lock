@@ -385,6 +385,18 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/sonic-mania": {
+      "name": "@mods/sonic-mania",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/super-meat-boy": {
       "name": "@mods/super-meat-boy",
       "dependencies": {
@@ -638,6 +650,8 @@
     "@mods/outer-wilds": ["@mods/outer-wilds@workspace:mods/outer-wilds"],
 
     "@mods/silksong": ["@mods/silksong@workspace:mods/silksong"],
+
+    "@mods/sonic-mania": ["@mods/sonic-mania@workspace:mods/sonic-mania"],
 
     "@mods/source": ["@mods/source@workspace:packages/source"],
 

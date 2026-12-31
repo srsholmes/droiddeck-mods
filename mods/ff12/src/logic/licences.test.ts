@@ -39,13 +39,32 @@ test("the second board opens with its key item", () => {
   expect(states(build([], member(0, 99, [32])), 32, 40)).toEqual(["owned", "second"]);
   expect(states(build([31], member(0, 99, [32])), 32, 40)).toEqual(["owned", "buy"]);
 });
+test("a gambit slot may still be shut by the story, until somebody owns one", () => {
+  const more = Array.from({ length: 280 }, () => [10, 1, 0]);
+  const slots = (b: Build) => rules(b, more, 0).squares(row(100, 266)).map((s) => [s.state, s.later]); // prettier-ignore
+  const me = member(0, 99, [100]);
+  expect(slots(build([], me))[1]).toEqual(["buy", true]);
+  expect(slots(build([], me, member(1, 0, [275])))[1]).toEqual(["buy", false]);
+  expect(buyable(build([], me), more, [row(100, 266, 101)], 0)).toBe(0);
+});
+test("a rule nobody knows forbids", () => {
+  expect(rules(build([], member(0, 99, [1])), [[1, 1, 0], [1, 1, 0], [1, 1, 7]], 0).squares(row(1, 2))[1]!.bar).toBe("unknown"); // prettier-ignore
+});
 test("a licence on both boards is counted once", () => {
   const boards = [row(32, 33), row(32, 33, 34), undefined];
   expect(buyable(build([], member(0, 99, [32], [0, 1])), nodes, boards, 0)).toBe(1);
   expect(buyable(build([], member(0, 99, [32], [2])), nodes, boards, 0)).toBe(0);
   expect(buyable(build([], member(0, 99, [32])), nodes, boards, 5)).toBe(0);
 });
-const square = (x: number, y: number, state: Square["state"], cost = 1, node = 100 * y + x): Square => ({ x, y, state, cost, node, bar: undefined });
+const square = (x: number, y: number, state: Square["state"], cost = 1, node = 100 * y + x): Square => ({
+  x,
+  y,
+  state,
+  cost,
+  node,
+  bar: undefined,
+  later: false,
+});
 test("the list: what the LP buys first, cheap before dear, each once", () => {
   const all = [
     square(0, 0, "dear", 5),

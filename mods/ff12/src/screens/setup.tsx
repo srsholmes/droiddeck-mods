@@ -1,5 +1,5 @@
 import { useLink, useTopic } from "../companion.ts";
-import { useArtFailure, useLibrary } from "../parts/art.tsx";
+import { useArtFailure, useLibrary, useMapFailures } from "../parts/art.tsx";
 import { change, useSettings } from "../settings.ts";
 
 const STEPS = [
@@ -21,8 +21,10 @@ export function SetupScreen() {
   const [steps, art, hello] = [useTopic("steps"), useTopic("art"), useTopic("hello")];
   const library = useLibrary();
   const failure = useArtFailure();
+  const maps = useMapFailures();
   const { hints } = useSettings();
-  const files = library && !library.problems.length ? "ok" : library || failure || art?.state === "failed" ? "failed" : "waiting";
+  const broken = failure || art?.state === "failed" || library?.problems.length || maps.length;
+  const files = broken ? "failed" : library ? "ok" : "waiting";
   const rows = [
     ["The game sends to this screen", link === "connected" ? "ok" : link === "stale" ? "failed" : "waiting"] as const,
     ...STEPS.map(([key, words]) => [words, steps?.[key] ?? "waiting"] as const),
@@ -31,6 +33,8 @@ export function SetupScreen() {
   const why = [
     ...(steps?.note ? [`${steps.note}.`] : []),
     ...(failure && !library ? [`Maps, names and texts: ${failure}.`] : []),
+    ...(art?.state === "failed" && !steps?.note ? ["The game’s files could not all be copied. The log says why."] : []),
+    ...maps.map((m) => `${m.what}.bin: ${m.why}.`),
     ...(library?.problems.map((p) => `${p.what}: ${p.why}.`) ?? []),
   ];
   return (

@@ -38,10 +38,10 @@ export function HuntsScreen() {
                 onClick={() => choose(e.quest)}
                 className={`press flex min-h-[50px] w-full items-center gap-2 px-2 text-left ${e === open ? "chosen" : ""}`}
               >
-                <Sign of="rail" name="hunts" size={30} className={e.done ? "opacity-40" : ""} />
+                <Sign of="rail" name="hunts" size={30} className={e.last ? "opacity-40" : ""} />
                 <span className="min-w-0 leading-[20px]">
-                  <span className={e.done ? "soft" : ""}>{e.title ?? "A mark"}</span>
-                  {e.done && <span className="soft block text-[15px] leading-[15px]">done</span>}
+                  <span className={e.last ? "soft" : ""}>{e.title ?? "A mark"}</span>
+                  {e.last && <span className="soft block text-[15px] leading-[15px]">last entry</span>}
                 </span>
               </button>
             </li>
@@ -57,7 +57,6 @@ export function HuntsScreen() {
           <p className="scroll fades min-h-0 flex-1 whitespace-pre-line text-[20px] leading-[25px]">
             {open.page ?? "The journal’s text can’t be shown here. The game has it under Clan Primer, Hunts."}
           </p>
-          {open.done && <p className="title -rotate-6 self-end text-[24px] text-[#a03018]">Done</p>}
         </div>
       </section>
     </main>

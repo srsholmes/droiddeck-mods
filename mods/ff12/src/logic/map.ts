@@ -34,13 +34,15 @@ export interface Exit {
   shut: boolean;
   /** The ground before it is explored. Until then its name is a hint. */
   reached: boolean;
+  /** From the area to the exit. */
+  way: Way | undefined;
 }
 export interface Symbol {
   type: number;
   x: number;
   y: number;
 }
-/** A way between two places, both of which are shown. */
+/** A line on the map. */
 export interface Way {
   ax: number;
   ay: number;
@@ -50,6 +52,7 @@ export interface Way {
 export interface View {
   /** The area you are in first. */
   parts: Part[];
+  /** Between two areas that are both shown. */
   ways: Way[];
   exits: Exit[];
   symbols: Symbol[];
@@ -111,7 +114,7 @@ export function places(file: RegionFile, layout: Layout | undefined): ({ x: numb
 }
 
 interface Ground {
-  file: RegionFile;
+  file: RegionFile & { inked?: readonly Grid[] };
   layout: Layout | undefined;
   /** The slot each area has in the player's own files. */
   slots: readonly (number | undefined)[];
@@ -161,7 +164,8 @@ export function view({ file, layout, slots, exitNames, gates }: Ground, now: Now
       const [place, r] = [at[i], record(s.map)];
       if (i === mine || !place || !r || drawable(s, file.sheets)) return;
       const g = explored(s, [r]);
-      if (some(g))
+      const ink = file.inked?.[i];
+      if (some(ink ? g.map((row, y) => row.map((on, x) => on && !!ink[y]?.[x])) : g))
         parts.push({
           sheet: i,
           map: s.map,
@@ -172,13 +176,14 @@ export function view({ file, layout, slots, exitNames, gates }: Ground, now: Now
     });
 
   const shown = new Set(parts.map((p) => p.map));
-  const ways = at[mine] && layout ? layout.links.filter((l) => shown.has(l.a) && shown.has(l.b)) : [];
+  const ways = at[mine] && layout ? layout.links.filter((l) => l.a !== l.b && shown.has(l.a) && shown.has(l.b)) : [];
   const exits = at[mine] && layout ? layout.exits.flatMap((e): Exit[] => {
     const name = exitNames.get(e.text);
     const owner = exitOwner(layout, file, at, e.x, e.y);
     if (!name || owner === undefined || !shown.has(owner)) return [];
-    const reached = parts.some((p) => p.map === owner && near(p.explored, e.x - p.x, e.y - p.y, 2));
-    return [{ x: e.x, y: e.y, lx: e.lx, ly: e.ly, name, shut: now.story !== undefined && !isOpen(e.gate, now.story, gates), reached }];
+    const way = wayOut(layout, owner, e.x, e.y);
+    const reached = parts.some((p) => p.map === owner && (way ? near(p.explored, way.ax - p.x, way.ay - p.y) : near(p.explored, e.x - p.x, e.y - p.y, 2)));
+    return [{ x: e.x, y: e.y, lx: e.lx, ly: e.ly, name, shut: now.story !== undefined && !isOpen(e.gate, now.story, gates), reached, way }];
   }) : []; // prettier-ignore
   const symbols = parts.flatMap((p) =>
     file.marks.filter((m) => m.map === p.map && isMarked(m, now.story, gates, p.explored)).map((m) => ({ type: m.type, x: p.x + m.dx, y: p.y + m.dy })),
@@ -201,6 +206,18 @@ export function isMarked(m: Mark, story: Story | undefined, gates: Gates, explor
 function near(g: Grid, x: number, y: number, tiles = 1): boolean {
   const [cx, cy] = [Math.floor(x / T), Math.floor(y / T)];
   return g.some((row, ty) => Math.abs(ty - cy) <= tiles && row.some((on, tx) => on && Math.abs(tx - cx) <= tiles));
+}
+
+/** The line that ends at an exit, from the area's side; undefined when none does. */
+function wayOut(layout: Layout, map: number, x: number, y: number): Way | undefined {
+  const lines = layout.links
+    .filter((l) => l.a === map && l.b === map)
+    .map((l) =>
+      Math.hypot(l.ax - x, l.ay - y) < Math.hypot(l.bx - x, l.by - y) ? { ax: l.bx, ay: l.by, bx: l.ax, by: l.ay } : { ax: l.ax, ay: l.ay, bx: l.bx, by: l.by },
+    )
+    .map((way) => ({ way, d: Math.hypot(way.bx - x, way.by - y) }))
+    .sort((a, b) => a.d - b.d);
+  return lines[0] && lines[0].d <= 30 ? lines[0].way : undefined;
 }
 
 /** The area an exit belongs to: the one whose way out ends there, or else the nearest. */

@@ -1,22 +1,26 @@
 import { useState } from "react";
 import { useTopic } from "../companion.ts";
 import { isIdle, tell } from "../logic/gambits.ts";
+import { known } from "../logic/party.ts";
 import { useLibrary } from "../parts/art.tsx";
 import { Nothing } from "../parts/nothing.tsx";
-import { inOrder, PeopleTabs } from "../parts/people.tsx";
+import { PeopleTabs } from "../parts/people.tsx";
 
 const SETS = ["I", "II", "III"];
 
 /** Everyone's lines in the order the game goes through them. It tells what is there, not what would be better. */
 export function GambitsScreen() {
   const members = useTopic("gambits")?.members;
-  const leader = useTopic("party")?.members.find((m) => m.leader)?.id;
-  const items = useTopic("build")?.items;
+  const party = useTopic("party")?.members;
+  const leader = party?.find((m) => m.leader)?.id;
+  const build = useTopic("build");
+  const items = build?.items;
   const names = useLibrary()?.names;
   const [chosen, choose] = useState<number>();
   const [other, look] = useState<{ id: number; set: number }>();
-  const ids = inOrder(members?.map((m) => m.id) ?? []);
-  const open = members?.find((m) => m.id === chosen) ?? members?.find((m) => m.id === leader) ?? members?.find((m) => m.id === ids[0]);
+  const ids = known(members?.map((m) => m.id) ?? [], build?.members, party);
+  const who = [chosen, leader, ids[0]].find((id) => id !== undefined && ids.includes(id));
+  const open = members?.find((m) => m.id === who);
   if (!open) return <Nothing title="No gambits yet" text="They show here once the story has given you gambits." />;
   const set = other?.id === open.id ? other.set : (open.active ?? 0);
   const lines = open.sets[set]?.lines.map((l) => tell(l, names, items)) ?? [];

@@ -200,6 +200,9 @@ const layout: made.MadeUpLayout = {
     { a: 40, b: 41, ax: 122, ay: 69, bx: 134, by: 73 },
     { a: 41, b: 42, ax: 249, ay: 74, bx: 263, by: 70 },
     { a: 41, b: 43, ax: 200, ay: 121, bx: 199, by: 136 },
+    { a: 40, b: 40, ax: 100, ay: 13, bx: 100, by: 8 },
+    { a: 41, b: 41, ax: 178, ay: 14, bx: 179, by: 9 },
+    { a: 42, b: 42, ax: 362, ay: 104, bx: 372, by: 105 },
     { a: 40, b: 44, ax: 65, ay: 121, bx: 66, by: 137 },
   ],
 };
@@ -477,6 +480,15 @@ const build = {
   items: Array.from({ length: 64 }, (_, i) => [14, 3, 0, 9, 1, 0, 4, 12, 0, 2, 6, 1, 0, 3][i] ?? 0),
   keys: bits(8, []),
 };
+/** The game's own record: always seven people, met or not, the last one for guests. */
+const early2 = {
+  ...build,
+  members: [
+    ...build.members.map((m) => ({ ...m, joined: m.id === 0 || m.id === 5 })),
+    { id: 6, joined: false, jobs: [], lp: 7, licences: "00".repeat(47), gear: [null, null, null, null, null] },
+  ],
+};
+const two = { ...party, members: party.members.filter((m) => m.id === 0 || m.id === 5) };
 const stages = Buffer.alloc(45);
 stages.set([6, 6, 19], 0);
 const quests = {
@@ -505,16 +517,18 @@ const early = (at: string, more: object = {}) => [
 ];
 
 const situations: Record<string, object[]> = {
-  map: [...but(place(186, 70)), place(196, 74)],
-  "map-fight": [...but({ ...target, foes: [foe] })],
+  map: [...but(place(186, 69)), { wait: 700 }, place(196, 74)],
+  "map-fight": [...but(place(200, 70), { ...target, foes: [foe] }), { wait: 700 }, place(196, 74)],
   "map-two-targets": [...but({ ...target, foes: [foe, { ...foe, handle: 78, hp: 900, maxHp: 900, weak: 0, absorb: 0, by: [5] }] })],
   "map-new-ground": but(place(178, 76), { ...seen, areas: [] }, { ...fresh, tiles: "00".repeat(32) }),
   "map-no-position": but({ t: "here", map: 41, slot: 61 }, { ...steps, position: "failed", note: "the game's own map gives no place" }),
   "map-none": but({ t: "here", map: 12 }),
   "map-no-files": but({ ...art, state: "failed", ready: [] }),
-  "map-weir": [...but(place(60, 58)), place(66, 60)],
+  "map-weir": [...but(place(60, 60)), { wait: 700 }, place(66, 57)],
   party: [...all, tap("Party")],
-  "party-guest": [...but({ ...party, members: [...party.members.slice(0, 3), { id: 6, field: true, hp: 900, maxHp: 1500, status: 0 }] }), tap("Party")],
+  "party-guest": [...but({ ...party, members: [...party.members.slice(0, 3), { id: 6, field: true, hp: 900, maxHp: 1500, status: 0 }] }, { ...early2 }), tap("Party"), tap("Guest")],
+  "gambits-two-people": [...but(two, early2), tap("Gambits")],
+  "licences-two-people": [...but(two, early2), tap("Licences")],
   "party-one": [...but({ ...party, members: [{ id: 0, field: true, leader: true, level: 1, hp: 0, maxHp: 82, mp: 0, maxMp: 12, status: 1 }] }), tap("Party")],
   "party-no-files": [...but({ ...art, state: "failed", ready: [] }), tap("Party")],
   gambits: [...all, tap("Gambits")],

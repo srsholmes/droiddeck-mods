@@ -54,6 +54,7 @@ export async function readLibrary(load: (key: string) => Promise<Uint8Array>): P
     part("Where to go next", ["hints", "guide"], (when, texts) => readDirections(when, texts, known)),
     part("The hunt journal", ["quest", "questtext", "questtitle"], (list, journal, titles) => readHunts(list, journal, readTexts(titles), known, people)),
   ]);
+  for (const why of names?.problems ?? []) problems.push({ what: "Names of items, gambits and licences", why });
   const boards = await Promise.all(Array.from({ length: BOARDS }, (_, i) => part(`Licence board ${i + 1}`, [`board${i + 1}`], readBoard)));
   return {
     names,

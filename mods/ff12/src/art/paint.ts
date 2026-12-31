@@ -43,16 +43,32 @@ export function inkPixels({ width, height, ink }: Pick<Sheet, "width" | "height"
   return { width, height, rgba };
 }
 
+type Ink = OffscreenCanvas;
+/** Finished ink of a sheet, for the area you are in and for a neighbour. It goes when the region does. */
+const finished = new WeakMap<Uint8Array, { here?: Ink; beside?: Ink }>();
+function inkOf(sheet: Sheet, here: boolean): Ink {
+  const both = finished.get(sheet.ink) ?? {};
+  finished.set(sheet.ink, both);
+  const key = here ? "here" : "beside";
+  let ink = both[key];
+  if (!ink) {
+    ink = new OffscreenCanvas(sheet.width, sheet.height);
+    ink.getContext("2d")!.putImageData(new ImageData(inkPixels(sheet, here).rgba, sheet.width, sheet.height), 0, 0);
+    both[key] = ink;
+  }
+  return ink;
+}
+/** Whether drawing it is quick, because its ink is finished. */
+export const isInked = (sheet: Sheet, here: boolean): boolean => finished.get(sheet.ink)?.[here ? "here" : "beside"] !== undefined;
+
 /** Draws a sheet into its canvas, `rest` (0 to 255) being how much of the unexplored ground shows. */
 export function paintSheet(canvas: HTMLCanvasElement, sheet: Sheet, explored: Grid, here: boolean, rest: number): void {
-  const { width, height } = sheet;
-  [canvas.width, canvas.height] = [width, height];
+  [canvas.width, canvas.height] = [sheet.width, sheet.height];
   const g = canvas.getContext("2d");
   if (!g) return;
-  g.putImageData(new ImageData(inkPixels(sheet, here).rgba, width, height), 0, 0);
+  g.drawImage(inkOf(sheet, here), 0, 0);
   const f = fog(explored, rest);
-  const small = document.createElement("canvas");
-  [small.width, small.height] = [f.width, f.height];
+  const small = new OffscreenCanvas(f.width, f.height);
   const mask = new ImageData(f.width, f.height);
   f.alpha.forEach((a, i) => (mask.data[4 * i + 3] = a));
   small.getContext("2d")!.putImageData(mask, 0, 0);
@@ -60,6 +76,22 @@ export function paintSheet(canvas: HTMLCanvasElement, sheet: Sheet, explored: Gr
   g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = "high";
   g.drawImage(small, 0, 0, f.width, f.height, 0, 0, (f.width * TILE) / 2, (f.height * TILE) / 2);
+}
+
+const later: (() => void)[] = [];
+/** One piece of work a frame, so that a region with many areas does not stop the page. */
+export function soon(work: () => void): () => void {
+  if (!later.length) requestAnimationFrame(next);
+  later.push(work);
+  return () => {
+    const i = later.indexOf(work);
+    if (i >= 0) later[i] = () => {};
+  };
+}
+function next() {
+  later[0]?.();
+  later.shift();
+  if (later.length) requestAnimationFrame(next);
 }
 
 export async function pictureUrl({ width, height, rgba }: Pixels): Promise<string> {

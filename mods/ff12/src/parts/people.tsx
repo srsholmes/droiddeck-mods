@@ -36,5 +36,3 @@ export function PeopleTabs({
     </div>
   );
 }
-/** Those who have a page, in the order the game lists them. */
-export const inOrder = (ids: readonly number[]): number[] => ids.filter((id) => id < PEOPLE.length).sort((a, b) => a - b);

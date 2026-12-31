@@ -11,13 +11,14 @@ export interface Entry {
   title: string | undefined;
   /** What the journal says now. */
   page: string | undefined;
-  done: boolean;
+  /** The journal has nothing further to say about it. Whether the reward is paid by then differs, so it is not called done. */
+  last: boolean;
 }
 
 /** Which page of the journal a stage is on. */
 export const phase = (hunt: Hunt, stage: number): number => ((hunt.phases[Math.floor(stage / 5) >> 1] ?? 0) >> (4 * (Math.floor(stage / 5) & 1))) & 15;
 
-/** The hunts the journal lists once they are accepted, which is its second page: the ones under way first. A hunt is over on the last page its stages can reach. */
+/** The hunts the journal lists once they are accepted, which is its second page: the ones under way first. */
 export function journal(hunts: readonly Hunt[], quests: Quests | undefined): Entry[] {
   if (!quests) return [];
   const [listed, stages] = [bytes(quests.listed), bytes(quests.stages)];
@@ -31,10 +32,10 @@ export function journal(hunts: readonly Hunt[], quests: Quests | undefined): Ent
         quest: h.quest,
         title: h.title,
         page: h.pages[now - 1],
-        done: now >= lastPhase(h),
+        last: now >= lastPhase(h),
       },
     ];
   });
-  return [...entries.filter((e) => !e.done), ...entries.filter((e) => e.done)];
+  return [...entries.filter((e) => !e.last), ...entries.filter((e) => e.last)];
 }
 const lastPhase = (h: Hunt): number => Math.max(...[...h.phases].flatMap((b) => [b & 15, b >> 4]));

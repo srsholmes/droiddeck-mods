@@ -14,6 +14,8 @@ export interface Names {
   people: ReadonlyMap<number, string>;
   statuses: ReadonlyMap<number, { name: string; bad: boolean }>;
   elements: ReadonlyMap<number, string>;
+  /** Tables in it that could not be read. */
+  problems: readonly string[];
 }
 
 export function readNames(data: Uint8Array, letters: Letters): Names {
@@ -35,9 +37,18 @@ export function readNames(data: Uint8Array, letters: Letters): Names {
   };
   const text = (id: number) => say(id >>> 11, id & 2047);
   /** Rows that can't be named are left out; a table that can't be read leaves only its own names out. */
+  const problems: string[] = [];
+  const rows = (section: number): Bytes[] => {
+    try {
+      return records(part(pack, section));
+    } catch (e) {
+      problems.push(`table ${section}: ${e instanceof Error ? e.message : String(e)}`);
+      return [];
+    }
+  };
   const table = <T>(section: number, name: (row: Bytes, i: number) => T | undefined): Map<number, T> => {
     const found = new Map<number, T>();
-    for (const [i, row] of records(part(pack, section)).entries()) {
+    for (const [i, row] of rows(section).entries()) {
       const n = name(row, i);
       if (n !== undefined) found.set(i, n);
     }
@@ -47,7 +58,7 @@ export function readNames(data: Uint8Array, letters: Letters): Names {
   const actions = new Map<number, string>();
   const things = new Map(table(18, (r) => text(r.u16(8))));
   for (const [i, name] of table(13, (r) => text(r.u16(2)))) things.set(0x1000 + i, name);
-  records(part(pack, 14)).forEach((r, i) => {
+  rows(14).forEach((r, i) => {
     const [kind, id, name] = [r.u8(0x1e), r.u16(0x22), text(r.u16(0x34))];
     if (name === undefined) return;
     if ((kind === 1 && id >= 0x3000 && id < 0x3051) || (kind === 2 && id >= 0x4000 && id < 0x4018)) things.set(id, name);
@@ -65,6 +76,7 @@ export function readNames(data: Uint8Array, letters: Letters): Names {
       return name === undefined ? undefined : { name, bad: (r.u16(6) & 0x2000) !== 0 };
     }),
     elements: table(41, (r) => text(r.u16(0))),
+    problems,
   };
 }
 

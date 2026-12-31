@@ -60,6 +60,25 @@ test("a neighbour never seen is not there, nor the way to it, nor its exits", ()
   expect([v.parts.length, v.ways.length]).toEqual([1, 0]);
   expect(v.exits.map((e) => [e.name, e.shut, e.reached])).toEqual([["West", true, true]]);
 });
+test("the way to an exit counts for whether it is reached; it is no way between areas", () => {
+  const far: Layout = {
+    ...layout,
+    exits: [{ x: 90, y: 90, lx: 90, ly: 95, text: 1, gate: 0xffff }],
+    links: [{ a: 40, b: 40, ax: 90, ay: 88, bx: 60, by: 20 }],
+  };
+  const [near, not] = [hex(2), hex(7)].map((h) => look(file(), now([[7, h]]), far));
+  expect(near!.exits).toMatchObject([{ reached: true, way: { ax: 60, ay: 20, bx: 90, by: 88 } }]);
+  expect([near!.ways, not!.exits[0]!.reached]).toEqual([[], false]);
+});
+test("an exit belongs to the area whose way out ends there, though another is nearer", () => {
+  const l: Layout = { ...layout, exits: [{ x: 205, y: 40, lx: 0, ly: 0, text: 1, gate: 0xffff }], links: [{ a: 40, b: 40, ax: 140, ay: 20, bx: 205, by: 40 }] };
+  expect(look(file(), now([[7, hex(7)]]), l).exits.map((e) => e.reached)).toEqual([true]);
+});
+test("a neighbour whose explored tiles are bare paper is not shown", () => {
+  const f = { ...file(), inked: [[[]], [[true, false, false, false], []]] };
+  const at = (n: number) => look(f, now([[7, hex(0)], [8, hex(n)]])).parts.length; // prettier-ignore
+  expect([at(0), at(3)]).toEqual([2, 1]);
+});
 test("an exit's name waits until the ground before it is explored", () => {
   expect(look(file(), now([[7, hex(5)]])).exits.map((e) => e.reached)).toEqual([false]);
 });

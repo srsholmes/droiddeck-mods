@@ -144,6 +144,10 @@ body {
     background: url("./pictures/you.webp") center / contain no-repeat;
     transition: transform 500ms linear;
   }
+  /* no way to tell yet where you are heading */
+  .you-still {
+    background: radial-gradient(circle, #ffe0b4 0 9%, #f0683a 11% 22%, #9c2310 27%, #30100a 30% 34%, transparent 37%);
+  }
   .follows {
     transition: transform 500ms linear;
   }

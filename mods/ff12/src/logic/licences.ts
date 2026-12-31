@@ -19,7 +19,7 @@ export interface Build {
 
 /** owned; buy: with the LP you have; dear: open, but too few LP; barred: next to an owned one, but a rule forbids it; closed: not reached yet. */
 export type State = "owned" | "buy" | "dear" | "barred" | "closed";
-export type Bar = "taken" | "three" | "esper" | "second";
+export type Bar = "taken" | "three" | "esper" | "second" | "unknown";
 export interface Square {
   x: number;
   y: number;
@@ -28,13 +28,16 @@ export interface Square {
   /** Why, when barred. */
   bar: Bar | undefined;
   cost: number;
+  /** A gambit slot that may only open later in the story; the game keeps that where it can't be read. */
+  later: boolean;
 }
 
 const QUICKENINGS = 18;
 const ESPERS = [18, 30] as const;
 const SECOND_BOARD = 0x1e;
 const SECOND_BOARD_KEY = 0x1f;
-/** Gambit slots 2 and up open with the story. The page can't see when, so they count as open. */
+const GAMBIT_SLOTS = [266, 275] as const;
+const isSlot = (n: number) => n >= GAMBIT_SLOTS[0] && n <= GAMBIT_SLOTS[1];
 
 export function rules(build: Build, nodes: readonly Node[], who: number) {
   const everyone = build.members.map((m) => ({
@@ -53,8 +56,10 @@ export function rules(build: Build, nodes: readonly Node[], who: number) {
     if (rule === 2) return three ? "three" : undefined;
     if ((rule === 1 || rule === 3) && taken(n)) return "taken";
     if (rule === 3) return n >= ESPERS[0] && n <= ESPERS[1] && bit(keys, n) ? undefined : "esper";
-    return undefined;
+    return rule === 1 ? undefined : "unknown";
   }
+  /** Who owns one of them has seen them open. */
+  const open = everyone.some((m) => Array.from({ length: 10 }, (_, i) => GAMBIT_SLOTS[0] + i).some((n) => bit(m.owned, n)));
 
   /** Every square of a board that has a licence. */
   function squares(board: Board): Square[] {
@@ -63,7 +68,7 @@ export function rules(build: Build, nodes: readonly Node[], who: number) {
       if (node === undefined) return [];
       const [x, y] = [i % board.width, Math.floor(i / board.width)];
       const cost = nodes[node]?.[0] ?? 0;
-      const base = { x, y, node, cost, bar: undefined };
+      const base = { x, y, node, cost, bar: undefined, later: isSlot(node) && !open };
       if (owns(node)) return [{ ...base, state: "owned" }];
       const near = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].some((n) => n !== undefined && owns(n));
       if (!near || !nodes[node]) return [{ ...base, state: "closed" }];
@@ -83,7 +88,7 @@ export function buyable(build: Build, nodes: readonly Node[], boards: readonly (
   const found = new Set<number>();
   for (const job of me.jobs) {
     const board = boards[job];
-    if (board) for (const s of squares(board)) if (s.state === "buy") found.add(s.node);
+    if (board) for (const s of squares(board)) if (s.state === "buy" && !s.later) found.add(s.node);
   }
   return found.size;
 }

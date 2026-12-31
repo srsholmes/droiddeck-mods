@@ -50,13 +50,21 @@ export function createArt(paint: (pixels: ReturnType<typeof readSymbols>[number]
 
   const regions = new Map<string, Region | "failed" | "waiting">();
   const listeners = new Set<() => void>();
+  /** Map files that could not be read, and why. */
+  let failures: readonly { what: string; why: string }[] = [];
+  const forget = (name: string) => {
+    if (failures.some((f) => f.what === name)) failures = failures.filter((f) => f.what !== name);
+  };
   async function read(name: string) {
     regions.set(name, "waiting");
+    forget(name);
     let region: Region | "failed" = "failed";
     try {
       region = inkedAll(readRegion(await from(await open(name))("map")));
     } catch (e) {
-      console.warn(`[art] ${name}: ${e instanceof Error ? e.message : String(e)}`);
+      const why = e instanceof Error ? e.message : String(e);
+      console.warn(`[art] ${name}: ${why}`);
+      failures = [...failures, { what: name, why }];
     }
     if (!regions.has(name)) return; // left behind in the meantime
     regions.set(name, region);
@@ -68,14 +76,17 @@ export function createArt(paint: (pixels: ReturnType<typeof readSymbols>[number]
     library: () => library,
     regions: {
       get: (name: string | undefined) => (name === undefined ? undefined : regions.get(name)),
+      failures: () => failures,
+      /** Reads it unless it is there or on its way. What failed is tried again. */
       want(name: string) {
         const has = regions.get(name);
-        if (has !== undefined) {
+        if (has !== undefined && has !== "failed") {
           regions.delete(name); // to the end of the line: this is the newest
           regions.set(name, has);
           return;
         }
         if (!ready.includes(name)) return;
+        regions.delete(name);
         void read(name);
         for (const old of [...regions.keys()].slice(0, -KEPT)) regions.delete(old);
       },

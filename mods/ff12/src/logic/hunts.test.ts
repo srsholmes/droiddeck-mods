@@ -15,7 +15,7 @@ const at = (...stages: number[]) => ({
 });
 
 test("a hunt is told from its second page on, the ones under way first", () => {
-  expect(journal(hunts, at(17, 4, 6)).map((e) => [e.title, e.page, e.done])).toEqual([
+  expect(journal(hunts, at(17, 4, 6)).map((e) => [e.title, e.page, e.last])).toEqual([
     ["Eel", "accepted", false],
     ["Moth", "paid", true],
   ]);

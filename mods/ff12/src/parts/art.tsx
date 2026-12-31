@@ -16,6 +16,9 @@ export const useArtFailure = () => useSyncExternalStore(shelf.subscribe, () => (
 /** The address of one of the game's 29 map symbols. */
 export const useSymbol = (type: number) => usePiece(shelf, `symbol:${type}`);
 
+/** The map files that could not be read. */
+export const useMapFailures = () => useSyncExternalStore(regions.subscribe, regions.failures);
+
 /** The map file of a region, by its place among the layouts. */
 export function useRegion(index: number | undefined) {
   const name = index === undefined ? undefined : `map${String(index).padStart(2, "0")}`;
@@ -23,7 +26,7 @@ export function useRegion(index: number | undefined) {
   const region = useSyncExternalStore(regions.subscribe, () => regions.get(name));
   useEffect(() => {
     if (name) regions.want(name);
-  }, [name, ready, region]);
+  }, [name, ready]);
   return region;
 }
 

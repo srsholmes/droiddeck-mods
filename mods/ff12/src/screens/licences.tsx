@@ -1,19 +1,22 @@
 import { useDrag, useSize } from "@mods/ui";
-import { useMemo, useRef, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { useTopic } from "../companion.ts";
 import { boardCorner, buyable, kindOf, listed, rules, type Square } from "../logic/licences.ts";
+import { known } from "../logic/party.ts";
 import { useArtFailure, useLibrary } from "../parts/art.tsx";
 import { Nothing } from "../parts/nothing.tsx";
-import { inOrder, nameOf, PeopleTabs } from "../parts/people.tsx";
+import { nameOf, PeopleTabs } from "../parts/people.tsx";
 import { Sign } from "../parts/sign.tsx";
 import { useSettings } from "../settings.ts";
 
+const NONE: number[][] = [];
 /** Px a square, near. A finger hits it. */
 const NEAR = 48;
 const BARS = {
   taken: "Someone else has it, and it goes to one person only.",
   three: "Three quickenings are the most one person can have.",
   esper: "This esper has not been won yet.",
+  unknown: "The game has a rule for it that this page doesn’t know.",
   second: "The second board has not opened yet.",
 } as const;
 const SAY = {
@@ -28,7 +31,8 @@ const SAY = {
 export function LicencesScreen() {
   const build = useTopic("build");
   const nodes = useTopic("licences")?.nodes;
-  const leader = useTopic("party")?.members.find((m) => m.leader)?.id;
+  const party = useTopic("party")?.members;
+  const leader = party?.find((m) => m.leader)?.id;
   const library = useLibrary();
   const failure = useArtFailure();
   const { hints } = useSettings();
@@ -36,18 +40,30 @@ export function LicencesScreen() {
   const [second, flip] = useState(false);
   const [shows, show] = useState<"near" | "whole" | "list">("near");
   const [tapped, tap] = useState<{ board: number; at: string }>();
-  const ids = inOrder(build?.members.map((m) => m.id) ?? []);
-  const open =
-    build?.members.find((m) => m.id === chosen) ??
-    build?.members.find((m) => m.id === leader && ids.includes(m.id)) ??
-    build?.members.find((m) => m.id === ids[0]);
+  const ids = known(build?.members.map((m) => m.id) ?? [], build?.members, party);
+  const who = [chosen, leader, ids[0]].find((id) => id !== undefined && ids.includes(id));
+  const open = build?.members.find((m) => m.id === who);
   const job = open && (second ? (open.jobs[1] ?? open.jobs[0]) : open.jobs[0]);
   const board = job === undefined ? undefined : library?.boards[job];
-  const squares = useMemo(() => (build && nodes && open && board ? rules(build, nodes, open.id).squares(board) : []), [build, nodes, open, board]);
+  const squares = useMemo(() => {
+    const all = build && nodes && open && board ? rules(build, nodes, open.id).squares(board) : [];
+    // the game itself does not show these before their time
+    return hints ? all : all.map((s): Square => (s.bar === "esper" || s.bar === "second" ? { ...s, state: "closed", bar: undefined } : s));
+  }, [build, nodes, open, board, hints]);
+  const counts = useMemo(
+    () => new Map(build && nodes && library ? build.members.map((m) => [m.id, buyable(build, nodes, library.boards, m.id)]) : []),
+    [build, nodes, library],
+  );
+  const press = useCallback(
+    (s: Square) => {
+      if (job !== undefined) tap({ board: job, at: `${s.x},${s.y}` });
+      show("near");
+    },
+    [job],
+  );
   if (!build || !open) return <Nothing title="No licences yet" text="The boards show once a save is loaded." />;
 
   const names = library?.names;
-  const count = (id: number) => (nodes && library ? buyable(build, nodes, library.boards, id) : 0);
   const nameOfSquare = (s: Square) => names?.licences.get(s.node) ?? "A licence";
   const square = tapped && tapped.board === job ? squares.find((s) => `${s.x},${s.y}` === tapped.at) : undefined;
   const offers = listed(squares);
@@ -58,7 +74,7 @@ export function LicencesScreen() {
         open={open.id}
         names={names}
         onOpen={(id) => (choose(id), flip(false), tap(undefined))}
-        note={(id) => (count(id) ? `${count(id)} to buy` : undefined)}
+        note={(id) => (counts.get(id) ? `${counts.get(id)} to buy` : undefined)}
       />
       {job === undefined ? (
         <div className="relative flex-1">
@@ -127,6 +143,7 @@ export function LicencesScreen() {
                         <Sign of="kinds" name={kindOf(nodes?.[s.node]?.[1])} size={28} />
                         <span className={`min-w-0 flex-1 truncate ${s.state === "dear" ? "soft" : ""}`}>{nameOfSquare(s)}</span>
                         <span className={`tabular-nums ${s.state === "dear" ? "text-muted" : "text-good"}`}>
+                          {s.later && <span className="soft">maybe later · </span>}
                           {s.state === "dear" ? `${s.cost - open.lp} LP short` : `${s.cost} LP`}
                         </span>
                       </button>
@@ -142,11 +159,11 @@ export function LicencesScreen() {
               <BoardView
                 key={`${open.id} ${job}`}
                 squares={squares}
-                nodes={nodes ?? []}
+                nodes={nodes ?? NONE}
                 hints={hints}
                 open={square}
                 whole={shows === "whole"}
-                onTap={(s) => (tap({ board: job, at: `${s.x},${s.y}` }), show("near"))}
+                onTap={press}
               />
               <p className="plate flex min-h-[40px] items-center gap-2.5 px-3 leading-[20px]">
                 {square ? (
@@ -154,7 +171,12 @@ export function LicencesScreen() {
                     <Sign of="tiles" name={square.state} size={26} />
                     <span className="min-w-0 flex-1">
                       {square.state === "closed" && !hints ? "Buy a licence beside it to see it" : nameOfSquare(square)}
-                      {(square.state !== "closed" || hints) && <span className="soft"> · {square.bar ? BARS[square.bar] : SAY[square.state]}</span>}
+                      {(square.state !== "closed" || hints) && (
+                        <span className="soft">
+                          {" "}
+                          · {square.bar ? BARS[square.bar] : square.state === "buy" && square.later ? "May open only later in the story" : SAY[square.state]}
+                        </span>
+                      )}
                     </span>
                     {square.state !== "owned" && (square.state !== "closed" || hints) && <span className="text-accent">{square.cost} LP</span>}
                   </>
@@ -191,7 +213,7 @@ function Legend() {
 }
 
 /** Drag to look around. A tap on the whole board goes near that place. */
-function BoardView({
+const BoardView = memo(function BoardView({
   squares,
   nodes,
   hints,
@@ -213,7 +235,7 @@ function BoardView({
   const drag = useDrag({
     onMove: (dx, dy) => {
       if (!lies || !size || whole) return;
-      const held = middle ?? {
+      const held = {
         x: (size.width / 2 - lies.x) / lies.scale - 0.5,
         y: (size.height / 2 - lies.y) / lies.scale - 0.5,
       };
@@ -263,4 +285,4 @@ function BoardView({
       </div>
     </section>
   );
-}
+});

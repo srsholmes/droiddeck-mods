@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { TopicData } from "@mods/kit";
 import { useTopic } from "../companion.ts";
-import { PLACES } from "../data/words.ts";
-import { health, statuses } from "../logic/party.ts";
+import { PEOPLE, PLACES } from "../data/words.ts";
+import { health, statuses, told } from "../logic/party.ts";
 import { useLibrary } from "../parts/art.tsx";
 import { Bar } from "../parts/bar.tsx";
 import { nameOf } from "../parts/people.tsx";
@@ -22,7 +22,7 @@ export function PartyScreen() {
   const [chosen, choose] = useState<number>();
   const open = members.find((m) => m.id === chosen) ?? members.find((m) => m.leader) ?? members[0];
   if (!open) return <Nothing title="Nobody here yet" text="The party shows once a save is loaded." />;
-  const own = build?.find((b) => b.id === open.id);
+  const own = open.id < PEOPLE.length ? build?.find((b) => b.id === open.id) : undefined; // the record of a guest means something else
   const has = statuses(open.status, names);
   return (
     <main className="absolute inset-0 flex gap-2.5 p-2.5 portrait:flex-col">
@@ -45,10 +45,17 @@ export function PartyScreen() {
         <h1 className="title struck truncate text-[23px] leading-[27px]">{nameOf(open.id, names)}</h1>
         <p className="soft text-[17px] leading-[20px]">
           {open.level !== undefined && `Level ${open.level}`}
-          {own && <span className="text-accent"> · {own.lp} LP to spend</span>}
+          {own && (
+            <span className="text-accent">
+              {open.level !== undefined && " · "}
+              {own.lp} LP to spend
+            </span>
+          )}
         </p>
         <p className="min-h-[20px] pt-1 text-[17px] leading-[20px]">
-          {has.length ? (
+          {open.status & 1 ? (
+            <span className="text-danger">KO</span>
+          ) : has.length ? (
             has.map((s, i) => (
               <span key={s.name} className={s.bad ? "text-danger" : "text-good"}>
                 {i ? ", " : ""}
@@ -56,7 +63,7 @@ export function PartyScreen() {
               </span>
             ))
           ) : (
-            <span className="soft">{open.status && !names ? "Status unknown" : "No status effects"}</span>
+            <span className="soft">{told(open.status) ? "Status unknown" : "No status effects"}</span>
           )}
         </p>
         <div className="line my-1.5" />

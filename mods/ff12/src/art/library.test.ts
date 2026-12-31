@@ -26,6 +26,15 @@ test("everything of core.bin, and one bad piece costs only its own names", async
   expect([some.names, some.boards[2], some.areas.get(41)]).toEqual([undefined, undefined, "The Long Terrace"]);
 });
 
+test("one bad table of names leaves the others", async () => {
+  const pieces = readBlocks(buffer(made.core));
+  const battle = Uint8Array.from(await pieces.get("battle")!());
+  const view = new DataView(battle.buffer);
+  battle[view.getUint32(4 + 4 * 41, true)] = 0; // the elements
+  const { names, problems } = await readLibrary((key) => (key === "battle" ? Promise.resolve(battle) : pieces.get(key)!()));
+  expect([names?.elements.size, names?.statuses.size, problems.length]).toEqual([0, 12, 1]);
+});
+
 afterEach(() => void vi.unstubAllGlobals());
 const settled = () => new Promise((r) => setTimeout(r, 250));
 
@@ -60,8 +69,12 @@ test("the store: core first, regions when asked for and only the last two kept",
   regions.want("map09");
   await settled();
   expect(regions.get("map09")).toBe("failed");
+  expect(regions.failures()).toEqual([{ what: "map09", why: "map09.bin: 404" }]);
+  regions.want("map09"); // coming back tries again
+  expect([regions.get("map09"), regions.failures()]).toEqual(["waiting", []]);
+  await settled();
   offer(["core", "map09"], (n) => n);
-  expect(regions.get("map09")).toBeUndefined(); // may be asked for again
+  expect(regions.get("map09")).toBeUndefined();
 });
 
 test("fog: explored tiles whole, the corners beside them half", () => {

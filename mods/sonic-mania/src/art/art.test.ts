@@ -98,6 +98,8 @@ test("a file with another number is not the one, a damaged one is an error", asy
   expect(() => readBundle(bundled(5, files()).subarray(0, -10), 5)).toThrow();
   await expect(act({ "tiles.gif": Buffer.from("nothing") })).rejects.toThrow();
   await expect(act({ "scene.bin": sceneFile([layer("Background", {})], []) })).rejects.toThrow("no ground");
+  await expect(act({ "tiles.gif": gif(16, 20, COLOURS, new Uint8Array(320)) })).rejects.toThrow("tiles");
+  await expect(act({ "scene.bin": sceneFile([{ name: "FG Low", w: 0, h: 0, tiles: new Uint16Array(0) }], []) })).rejects.toThrow("without ground");
 });
 
 test("pieces are cut from the sheets; what can't be read is left out", () => {

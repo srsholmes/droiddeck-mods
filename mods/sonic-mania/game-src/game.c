@@ -120,6 +120,7 @@ static Act act;
 static int have_act;                  /* act belongs to pos */
 static enum { UNKNOWN, OPEN, USED, PASSED } mark[MAX_THINGS];
 static int wrong[MAX_THINGS];         /* told in the log already */
+static int was_open;                  /* a giant ring was open in this act: so it is no Time Attack */
 static int proven;                    /* the player had sane values in this scene */
 static uint32_t visit;                /* counts the acts, so that the page never puts a place of one into another */
 static int saved_rings = -1;          /* the save's bits of used rings; -1: not known */
@@ -143,11 +144,16 @@ static void things(Buf *b, int kind, const char *name) {
     }
     put(b, "]");
 }
-/* Whether the act that is named is in memory: one of its rings or posts stands where its file says. */
+/* Whether this is what stands there. The height is not compared: Press Garden 1 moves all up and down. */
+static int stands(const Thing *t, const uint8_t *b) {
+    return g16(b + CLASS_ID) && (int32_t)g32(b + POS_X) == t->x && (int32_t)g32(b + THING_ID) == t->id;
+}
+/* Whether the act that is named is in memory: one of its rings or posts stands where its file says. -1: it has none to tell by. */
 static int came(const SceneEntry *e) {
     static const SceneEntry *of;
     static Act next;
     static int known;
+    int asked = 0;
     if (of != e) {
         char stage[80], scene[80];
         size_t nstage = 0, nscene = 0;
@@ -161,10 +167,11 @@ static int came(const SceneEntry *e) {
     for (int i = 0; known && i < next.n; i++) {
         const Thing *t = &next.at[i];
         uint8_t b[THING_N];
-        if (t->kind == GOAL || t->slot >= (int)ENTITY_SLOTS || !mem_read(base + ENTITIES + ENTITY_N * (uint32_t)t->slot, b, sizeof b)) continue;
-        if (g16(b + CLASS_ID) && (int32_t)g32(b + POS_X) == t->x && (int32_t)g32(b + POS_Y) == t->y && (int32_t)g32(b + THING_ID) == t->id) return 1;
+        if (t->kind == GOAL || t->slot >= (int)ENTITY_SLOTS) continue;
+        asked = 1;
+        if (mem_read(base + ENTITIES + ENTITY_N * (uint32_t)t->slot, b, sizeof b) && stands(t, b)) return 1;
     }
-    return 0;
+    return asked ? 0 : -1;
 }
 static void enter_act(const SceneEntry *e) {
     char stage[80], scene[80], tiles[80], encore[80];
@@ -179,6 +186,7 @@ static void enter_act(const SceneEntry *e) {
     have_act = a && b && read_act(&config, a, nstage, b, nscene, e->filter, &act);
     free(a), free(b);
     memset(mark, 0, sizeof mark), memset(wrong, 0, sizeof wrong);
+    was_open = 0;
     if (have_act) {
         const char *const parts[][2] = {
             { "game.bin", "Data/Game/GameConfig.bin" }, { "stage.bin", stage }, { "scene.bin", scene }, { "tiles.gif", tiles },
@@ -216,7 +224,7 @@ static int look_marks(void) {
         rings += t->kind == RING;
         if (t->slot >= (int)ENTITY_SLOTS) continue;
         if (!mem_read(base + ENTITIES + ENTITY_N * (uint32_t)t->slot, e, sizeof e)) return 0;
-        int here = g16(e + CLASS_ID) && (int32_t)g32(e + POS_X) == t->x && (int32_t)g32(e + THING_ID) == t->id; /* Press Garden 1 moves all up and down */
+        int here = stands(t, e);
         if (here && t->kind == RING) mark[i] = g32(e + RING_ON) ? OPEN : USED;
         else if (here) mark[i] = e[POST_HIT] ? PASSED : OPEN;
         else if (t->kind == RING && mark[i] == OPEN && !g16(e + CLASS_ID)) mark[i] = USED; /* it was there: a ring is gone once it was entered */
@@ -224,12 +232,12 @@ static int look_marks(void) {
             plat_log("not where it should be: %s %d, slot %d: class %u at %d,%d", t->kind == RING ? "ring" : "post", t->id, t->slot, g16(e + CLASS_ID),
                      (int32_t)g32(e + POS_X) >> 16, (int32_t)g32(e + POS_Y) >> 16);
     }
-    for (int i = 0; i < act.n; i++) if (act.at[i].kind == RING && act.at[i].id > 0) known += mark[i] != UNKNOWN, off += mark[i] == USED;
+    for (int i = 0; i < act.n; i++) if (act.at[i].kind == RING && act.at[i].id > 0) known += mark[i] != UNKNOWN, off += mark[i] == USED, was_open |= mark[i] == OPEN;
     int all_off = rings && off == rings;
     Buf b = begin();
     put(&b, "\"visit\":%u", visit);
-    if (all_off && saved_rings == 0) put(&b, ",\"closed\":true"); /* Time Attack: off, though none was used */
-    else if (known == rings && (!all_off || saved_rings > 0)) {
+    if (all_off && !was_open && saved_rings == 0) put(&b, ",\"closed\":true"); /* Time Attack: off, though none was used */
+    else if (known == rings && (!all_off || was_open || saved_rings > 0)) {
         put(&b, ",\"used\":[");
         for (int i = 0; i < act.n; i++) if (act.at[i].kind == RING && mark[i] == USED) put(&b, "%s%d", n++ ? "," : "", act.at[i].id);
         put(&b, "]");
@@ -305,6 +313,7 @@ static int look_save(void) {
 /* ------------------------------------------------------------------ one look */
 /* 0: the game could not be read. 1: it was. 2: it was no turn for a whole look, and what was read says little. */
 static int loaded; /* the game was seen loading since the scene that is told */
+static int missed; /* nobody looked for a while: a loading may have been missed */
 static int look(void) {
     static uint32_t at_at, marks_at, save_at, left_at, came_at;
     uint8_t s[SCENE_N], e[ENTRY_N];
@@ -338,11 +347,16 @@ static int look(void) {
      * is not told meanwhile, should the loading have been missed. */
     int is_act = c->category == MANIA || c->category == ENCORE;
     if (fresh && pos >= 0 && !loaded) {
-        if (now - left_at < (is_act ? OUTRO_MS : LEAVE_MS) && (!is_act || now - came_at < MARKS_MS || (came_at = now, !came(c)))) return 1;
+        int there = 0;
+        if (is_act) {
+            if (now - came_at < MARKS_MS) return 1;
+            came_at = now, there = came(c);
+        }
+        if (there < 1 && now - left_at < (is_act && !(missed && there < 0) ? OUTRO_MS : LEAVE_MS)) return 1;
     }
-    if (!fresh && loaded) loaded = 0;
+    if (!fresh) loaded = missed = 0;
     if (fresh) {
-        pos = (int)p, loaded = 0;
+        pos = (int)p, loaded = missed = 0;
         if (is_act) enter_act(c); else no_act();
         odd_since = 0;
         save_at = now - MARKS_MS, marks_at = 0;
@@ -372,7 +386,7 @@ static int look(void) {
 static void clean(void) {
     no_act();
     forget(SAVE_T);
-    pos = seen_pos = -1, saved_rings = -1, loaded = 0;
+    pos = seen_pos = -1, saved_rings = -1, loaded = missed = 0;
     odd_since = odd = no_save = 0;
 }
 /* The game's version is told once it is known to be the right one. */
@@ -413,7 +427,7 @@ void helper_read(const char *game_dir, const char *own_dir, int again) {
             plat_sleep(250);
             continue;
         }
-        if (!was) slow_from_now(), loaded = 1; /* a loading may have been missed */
+        if (!was) slow_from_now(), missed = 1, seen_pos = -1;
         was = 1;
         if (live && !plat_alive()) {
             plat_log("game: closed");

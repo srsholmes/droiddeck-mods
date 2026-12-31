@@ -214,6 +214,16 @@ test.concurrent("all rings off: closed when the save has none, used when it has,
   await see(m, () => expect(newest("marks").used).toEqual([1, 2, 3]));
 });
 
+test.concurrent("the last ring used is not a closed one, even before the save says so", slow, async ({ onTestFinished }) => {
+  const { newest, see, lines } = await start(onTestFinished);
+  const m = begun();
+  m.save();
+  await see(m, () => expect(newest("marks")?.used).toEqual([]));
+  for (const slot of [RING_1, RING_2, RING_3]) m.ringOn(slot, false);
+  await see(m, () => expect(newest("marks").used).toEqual([1, 2, 3]));
+  expect(lines.some((l) => l.includes('"closed"'))).toBe(false);
+});
+
 test.concurrent("the save: refused with odd values", slow, async ({ onTestFinished }) => {
   const { newest, see, log } = await start(onTestFinished);
   const m = begun();
@@ -320,6 +330,32 @@ test.concurrent("the next act is named while this one still runs: nothing change
   // a loading too short to be seen: the rings of the act are there, so it is
   m.scene(MILL!);
   await see(m, () => expect(newest("act")).toMatchObject({ visit: visit + 2, key: "PMZ-1" }));
+});
+
+test.concurrent("the link comes back during the outro: the next act still waits until it is there, moved up or not", slow, async ({ onTestFinished }) => {
+  const { newest, see, run, hangUp, lines } = await start(onTestFinished);
+  const m = begun();
+  await see(m, () => expect(newest("at")).toBeDefined());
+  const visit = newest("act").visit;
+  m.scene(MILL_ENCORE!);
+  m.gone(POST);
+  run(m);
+  await new Promise((r) => setTimeout(r, 500));
+  const before = lines.length;
+  hangUp();
+  await until(() => expect(lines.length).toBeGreaterThan(before));
+  await new Promise((r) => setTimeout(r, 3500));
+  expect(newest("act")).toMatchObject({ visit, key: "PMZ-1" });
+  m.thing(POST, 6, 1, 1000, 260 - 0xa00); // no loading was seen
+  await see(m, () => expect(newest("act")).toMatchObject({ visit: visit + 1, key: "PMZ-1-encore" }));
+});
+
+test.concurrent("a damaged act with two things in one slot: the one that was left out is not looked for", slow, async ({ onTestFinished }) => {
+  const twice = sceneFile([ground()], [...THINGS, { cls: "SignPost", slot: 4, x: 0, y: 0, filter: 8 }]);
+  const { newest, see } = await start(onTestFinished, makePack({ ...FILES, "Data/Stages/PMZ/Scene1.bin": twice }));
+  await see(begun(), () => expect(newest("act")).toMatchObject({ active: true }));
+  expect(newest("act").rings.map((r: { id: number }) => r.id)).toEqual([1, 3]);
+  await until(() => expect(newest("marks")).toBeDefined());
 });
 
 test.concurrent("the game's memory can't be read any more: said, not left standing", slow, async ({ onTestFinished }) => {

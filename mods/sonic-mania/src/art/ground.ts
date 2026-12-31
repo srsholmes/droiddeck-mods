@@ -15,13 +15,14 @@ const SIDE = 16;
 
 export async function readAct(parts: Parts): Promise<Ground> {
   const sheet = readGif(part(parts, "tiles.gif"));
-  if (sheet.width !== SIDE) throw new Error("tiles of another kind");
+  if (sheet.width !== SIDE || sheet.height % SIDE) throw new Error("tiles of another kind");
   const palette = actPalette(sheet, part(parts, "game.bin"), part(parts, "stage.bin"), parts.get("encore.act"));
   const colours = Uint32Array.from({ length: 256 }, (_, i) =>
     i ? (0xff000000 | (palette[3 * i + 2]! << 16) | (palette[3 * i + 1]! << 8) | palette[3 * i]!) >>> 0 : 0,
   );
   const all = await readGround(part(parts, "scene.bin"));
   const [width, height] = [Math.max(...all.map((l) => l.width)), Math.max(...all.map((l) => l.height))];
+  if (!(width > 0 && height > 0)) throw new Error("an act without ground");
   return { width: width * SIDE, height: height * SIDE, layers: all, tiles: Uint32Array.from(sheet.pixels, (p) => colours[p]!) };
 }
 

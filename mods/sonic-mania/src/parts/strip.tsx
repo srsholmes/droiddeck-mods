@@ -1,4 +1,5 @@
 import type { Data } from "../logic/view.ts";
+import { noSave } from "../logic/words.ts";
 import { Digits } from "./piece.tsx";
 import { Bars, Emeralds, Head, SmallRing } from "./things.tsx";
 
@@ -8,7 +9,7 @@ interface Props {
   /** The save was not found. */
   lost: boolean;
   encore: boolean;
-  /** Time Attack: played without a save, with one life. */
+  /** Time Attack or a competition: played without a save. */
   attack: boolean;
 }
 /** Below the map: lives, the seven emeralds, and what is missing to the next extra life. */
@@ -18,7 +19,7 @@ export function Strip({ player, save, lost, encore, attack }: Props) {
       <footer className="strip fits relative flex h-[62px] shrink-0 items-center gap-4 pl-2 pr-3">
         {player && <Head who={player.who} />}
         <Bars />
-        <span className="text-[17px] leading-5 text-muted">Time Attack: no emeralds, no extra lives</span>
+        <span className="text-[17px] leading-5 text-muted">No emeralds in this mode</span>
       </footer>
     );
   return (
@@ -28,11 +29,7 @@ export function Strip({ player, save, lost, encore, attack }: Props) {
         {player?.lives !== undefined && <Digits value={player.lives} size={3} />}
       </span>
       <Bars />
-      {save ? (
-        <Emeralds won={save.emeralds} size={3} />
-      ) : (
-        <span className="w-[200px] text-[16px] leading-5 text-muted">{lost ? "Your emeralds could not be read" : "Looking for your emeralds"}</span>
-      )}
+      {save ? <Emeralds won={save.emeralds} size={3} /> : <span className="w-[200px] text-[16px] leading-5 text-muted">{noSave(lost)}</span>}
       <Bars />
       {encore ? (
         <span className="whitespace-nowrap text-[15px] leading-[18px] text-muted">

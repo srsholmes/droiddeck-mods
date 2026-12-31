@@ -76,7 +76,15 @@ export function App() {
         />
       );
     if (page === "special" || page === "bonus")
-      return <StageScreen title={page === "special" ? "Special Stage" : "Bonus Stage"} save={save} player={player} onSetup={onSetup} />;
+      return (
+        <StageScreen
+          title={page === "special" ? "Special Stage" : "Bonus Stage"}
+          save={save}
+          saveLost={steps?.save === "failed"}
+          player={player}
+          onSetup={onSetup}
+        />
+      );
     return <Message {...(page === "unsupported" ? UNSUPPORTED : page === "stopped" ? STOPPED : MENU)} onSetup={onSetup} />;
   };
   const quiet = link === "stale" && !setup;

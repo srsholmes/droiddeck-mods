@@ -38,7 +38,7 @@ export function ActScreen({ act, marks: toldMarks, at: toldAt, been, lost, playe
   const show = (p: { x: number; y: number }) => all || !been || been.at(p.x, p.y);
   const marked: Marked = {
     rings: rings && !marks?.closed ? ringList(act.rings ?? [], marks) : [],
-    posts: marks?.closed ? [] : (act.posts ?? []).filter(show), // Time Attack has none
+    posts: marks?.closed ? [] : (act.posts ?? []).filter(show), // Time Attack and competitions have none
     goals: (act.goals ?? []).filter(show),
   };
   const shared = { act, ground: ground.value, sprites, marked, seen, at, who: player?.who ?? 1 };

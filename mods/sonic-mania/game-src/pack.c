@@ -240,6 +240,11 @@ int read_act(const GameConfig *g, const uint8_t *stage, size_t nstage, const uin
         for (int i = 0; i < a->n; i++) if (a->at[i].slot == slot) a->at[i].slot = -1 - place; /* below 0: done */
         place++;
     }
-    for (int i = 0; i < a->n; i++) a->at[i].slot = -1 - a->at[i].slot;
+    int n = 0;
+    for (int i = 0; i < a->n; i++) { /* still 0 or more: something else came into the same slot later, and was left out */
+        if (a->at[i].slot >= 0) continue;
+        a->at[n] = a->at[i], a->at[n].slot = -1 - a->at[n].slot, n++;
+    }
+    a->n = n;
     return 1;
 }

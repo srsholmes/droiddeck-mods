@@ -1,4 +1,5 @@
 import type { Data } from "../logic/view.ts";
+import { noSave } from "../logic/words.ts";
 import { Digits, Piece, Title } from "../parts/piece.tsx";
 import { Card, PlateButton } from "../parts/plates.tsx";
 import { Bars, Emeralds, Head } from "../parts/things.tsx";
@@ -7,11 +8,13 @@ import { Bars, Emeralds, Head } from "../parts/things.tsx";
 export function StageScreen({
   title,
   save,
+  saveLost,
   player,
   onSetup,
 }: {
   title: string;
   save: Data<"save"> | undefined;
+  saveLost: boolean;
   player: Data<"player"> | undefined;
   onSetup: () => void;
 }) {
@@ -25,7 +28,7 @@ export function StageScreen({
           <PlateButton shape="setup" label="Setup" onClick={onSetup} />
         </div>
         <div className="band fits my-auto grid h-[130px] place-items-center">
-          {save ? <Emeralds won={save.emeralds} size={7} /> : <span className="text-[20px] text-muted">Looking for your emeralds</span>}
+          {save ? <Emeralds won={save.emeralds} size={7} /> : <span className="text-[20px] text-muted">{noSave(saveLost)}</span>}
         </div>
         {save && (
           <p className="plate plate-white mb-auto -ml-5 self-start py-1 pl-11 pr-8 text-[24px] leading-8">

@@ -1,0 +1,192 @@
+@import "@mods/ui/base.css";
+
+@font-face {
+  font-family: "Lilita One";
+  src: url("./fonts/lilita-one.ttf") format("truetype");
+}
+
+:root {
+  --ground: 16 12 14;
+  --panel: 34 24 26;
+  --ink: 255 248 236;
+  --muted: 219 203 186;
+  --accent: 255 201 60;
+  --danger: 240 64 44;
+  --font-display: "Lilita One", system-ui, sans-serif;
+  --font-body: "Lilita One", system-ui, sans-serif;
+  /* the stone the pads are cut from; each chapter has its own */
+  --lit: #8d9c6c;
+  --mid: #55663f;
+  --low: #263321;
+}
+.land-2 {
+  --lit: #b98f85;
+  --mid: #7a5350;
+  --low: #38232a;
+}
+.land-3 {
+  --lit: #a9b6ba;
+  --mid: #66777f;
+  --low: #2b3840;
+}
+.land-4 {
+  --lit: #a86a4c;
+  --mid: #663026;
+  --low: #2a1013;
+}
+.land-5 {
+  --lit: #b89c74;
+  --mid: #776046;
+  --low: #362a20;
+}
+.land-6 {
+  --lit: #8f929c;
+  --mid: #535662;
+  --low: #22242c;
+}
+.land-7 {
+  --lit: #cf9ab8;
+  --mid: #8c5b86;
+  --low: #452b4e;
+}
+
+body {
+  text-shadow:
+    0 2px 0 rgb(0 0 0 / 0.55),
+    0 0 5px rgb(0 0 0 / 0.75);
+}
+
+@layer components {
+  .stone-lit {
+    stop-color: var(--lit);
+  }
+  .stone-mid {
+    stop-color: var(--mid);
+  }
+  .stone-low {
+    stop-color: var(--low);
+  }
+  .stone-edge {
+    stroke: rgb(255 246 220 / 0.5);
+  }
+  .night .slab {
+    filter: brightness(0.78) saturate(0.75) contrast(1.1);
+  }
+  .text-gold {
+    color: #ffd257;
+  }
+  .text-blood {
+    color: #ff8a70;
+  }
+  /* a dark wash that lets the land through */
+  .shade {
+    border-radius: 14px 10px 16px 9px;
+    background: linear-gradient(170deg, rgb(20 13 16 / 0.7), rgb(10 6 9 / 0.86));
+    box-shadow:
+      inset 0 1px 0 rgb(255 240 214 / 0.2),
+      0 4px 10px rgb(0 0 0 / 0.35);
+  }
+  .window {
+    border-radius: 14px 10px 16px 9px;
+    box-shadow:
+      0 0 0 2px rgb(12 7 9 / 0.85),
+      0 4px 10px rgb(0 0 0 / 0.45);
+  }
+  .window-shade {
+    background: linear-gradient(rgb(10 6 9 / 0.45), rgb(10 6 9 / 0.08) 45%, rgb(10 6 9 / 0.72));
+    box-shadow: inset 0 1px 0 rgb(255 240 214 / 0.35);
+    border-radius: inherit;
+  }
+  .tab {
+    position: relative;
+    flex: 1;
+    min-height: 44px;
+    min-width: 44px;
+    font-size: 19px;
+    color: rgb(var(--ink) / 0.82);
+  }
+  .tab-on {
+    color: rgb(var(--ink));
+  }
+  .tab-on::after {
+    content: "";
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    bottom: 4px;
+    height: 5px;
+    border-radius: 3px 5px 2px 4px;
+    background: linear-gradient(#f0402c, #a3100d);
+    box-shadow: 0 1px 2px #000a;
+  }
+  .pad-shown {
+    transform: translateY(-2px);
+    filter: brightness(1.28);
+  }
+  .pad-here::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: -2px;
+    border: 4px solid #fff6dc;
+    border-radius: 9px 7px 10px 6px;
+    box-shadow:
+      0 0 0 2px rgb(20 10 8 / 0.8),
+      inset 0 0 0 2px rgb(20 10 8 / 0.6);
+  }
+  .moon {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ff7458;
+    box-shadow:
+      inset -4px -2px 0 #7d1a1c,
+      0 0 0 2px rgb(20 10 8 / 0.7);
+  }
+  .switch {
+    display: grid;
+    height: 36px;
+    width: 64px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 10px 8px 11px 7px;
+    background: rgb(0 0 0 / 0.5);
+    box-shadow: inset 0 0 0 2px rgb(var(--muted) / 0.6);
+    font-size: 18px;
+  }
+  .switch-on {
+    background: linear-gradient(#f0402c, #8f0d0d);
+    box-shadow: inset 0 0 0 2px #ffb39a;
+  }
+  .dot {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 3px rgb(var(--muted) / 0.7);
+  }
+  .dot-ok {
+    background: radial-gradient(circle at 35% 30%, #d5f59a, #5f9c2c);
+    box-shadow: 0 0 0 2px rgb(0 0 0 / 0.5);
+  }
+  .dot-failed {
+    background: radial-gradient(circle at 35% 30%, #ff8a70, #a3100d);
+    box-shadow: 0 0 0 2px rgb(0 0 0 / 0.5);
+  }
+  .splat {
+    transform: translate(-50%, -50%) rotate(-4deg);
+    animation: land 0.28s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+    filter: drop-shadow(0 5px 6px rgb(0 0 0 / 0.55));
+  }
+}
+@keyframes land {
+  from {
+    transform: translate(-50%, -50%) rotate(-4deg) scale(0.3);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splat {
+    animation: none;
+  }
+}

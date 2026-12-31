@@ -2,7 +2,7 @@
   "format": 1,
   "id": "hades2",
   "name": "Hades II",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "author": "Simon Holmes",
   "description": "Shows your boons, health, doors and offers. With Hints on: boon combos, what each door and offer does for your build, and what the next boss does. It changes nothing in your save. If you choose it in Setup, it hides parts of the game's own display while the companion is connected.",
   "games": [

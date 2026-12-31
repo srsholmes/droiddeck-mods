@@ -10,8 +10,8 @@ import { useRunView } from "./context.ts";
 
 /** One painted panel per open door, left to right as in the room. */
 export function DoorsScreen({ doors }: { doors: Doors }) {
-  const { build, goal, hints } = useRunView();
-  const verdicts = judgeDoors(build, goal, doors, hints);
+  const { game, build, goal, hints } = useRunView();
+  const verdicts = judgeDoors(game, build, goal, doors, hints);
   if (doors.exits.length > 4) return <ManyDoors doors={doors} verdicts={verdicts} />;
   const many = doors.exits.length > 2;
   const grid = doors.exits.length > 3; // too narrow side by side

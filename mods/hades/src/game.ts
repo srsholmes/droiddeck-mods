@@ -1,7 +1,7 @@
 import type { Game } from "@mods/hades-shared";
 import { art } from "./art.ts";
 import { bosses } from "./data/bosses.ts";
-import combos from "./data/combos.json";
+import { advice } from "./data/advice.ts";
 
 export const game: Game = {
   id: "hades",
@@ -10,7 +10,7 @@ export const game: Game = {
   slots: { Melee: "Attack", Secondary: "Special", Ranged: "Cast", Rush: "Dash", Shout: "Call" },
   healthWords: "Health and Call",
   bosses,
-  combos,
+  advice,
   art,
   log: "HadesDS.log",
 };

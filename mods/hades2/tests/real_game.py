@@ -83,6 +83,9 @@ def main():
         print(f"  {o['name']}: {o['curseText']}")
     assert all(m["rerolls"] == 2 for m in messages if m.get("source") == "TrialUpgrade")
     assert all("rerolls" not in m for m in messages if m.get("source") == "ZeusUpgrade"), "this run has no talent for it"
+    gifts = [o for m in messages if m["t"] == "offer" and m.get("source") == "NPC_Echo_01" for o in m["options"]]
+    assert gifts and not any("rarity" in o for o in gifts), gifts
+    print(f"  {len(gifts)} gifts of Echo, none with a rarity")
     # A new version of the game may put something new on its doors.
     listed = json.loads((ROOT / "tests/rewards.json").read_text())
     stores = {r["Name"] for store in rt.eval("RewardStoreData").values() for r in store.values() if lua.lua_type(r) == "table" and r["Name"]}

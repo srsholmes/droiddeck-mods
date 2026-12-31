@@ -41,6 +41,14 @@ ActiveScreens.UpgradeChoice, ActiveScreenOrder[1] = nil, nil
 local strike = trait("ZeusWeaponBoon", "Rare")
 table.insert(CurrentRun.Hero.Traits, strike); CurrentRun.Hero.TraitDictionary.ZeusWeaponBoon = { strike }
 frames(2)
+-- Echo's gifts, marked the way the game's EchoChoice does it.
+local echo = { Name = "NPC_Echo_01", UpgradeOptions = {} }
+for i, o in ipairs(PresetEventArgs.EchoBenefitChoices.UpgradeOptions) do echo.UpgradeOptions[i] = { Type = "Trait", ItemName = o.ItemName, Rarity = "Epic" } end
+screen = { Name = "UpgradeChoice", Source = echo, UpgradeButtons = echo.UpgradeOptions }
+ScreenAnchors.ChoiceScreen, ActiveScreens.UpgradeChoice = screen, screen
+frames(0.5)
+ScreenAnchors.ChoiceScreen, ActiveScreens.UpgradeChoice = nil, nil
+frames(0.5)
 -- Every curse Chaos can give, with the numbers the game's own code works out, on a run that can reroll.
 CurrentRun.Hero.TraitDictionary.PanelRerollMetaUpgrade = { {} }
 CurrentRun.Hero.HeroTraitValuesCache = {}

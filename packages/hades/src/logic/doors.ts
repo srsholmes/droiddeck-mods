@@ -1,8 +1,10 @@
 // What each open door can do for the build. It only uses what the game shows on the door.
 import type { Doors, Exit } from "../protocol.ts";
-import type { Goal } from "./combos.ts";
+import type { Game, Guide } from "../game.ts";
+import { guideFor, type Goal } from "./combos.ts";
 import type { Tone } from "./offer.ts";
 import { reachable, type Build } from "./rules.ts";
+import { firstNeed, isWorthy, pull, unlessAvoided } from "./worth.ts";
 import { words } from "./words.ts";
 
 export interface DoorVerdict {
@@ -96,26 +98,53 @@ const KINDS: Record<string, string | undefined> = {
   side: "Side room",
 };
 
+/** Less than the boon that finishes the combo, more than one on the way to it. */
+const HAMMER = 72;
+/** The boon the run is built on. */
+const FIRST = 74;
 /** What one god can add: the most useful thing first. */
-function godScore(build: Build, goal: Goal | undefined, god: string): { score: number; tone: Tone; text?: string } {
+function godScore(
+  game: Pick<Game, "advice">,
+  build: Build,
+  goal: Goal | undefined,
+  guide: Guide | undefined,
+  god: string,
+): { score: number; tone: Tone; text?: string } {
   const gives = (id: string) => build.godsOf(id).includes(god);
-  const fits = (options: string[]) => options.some((o) => gives(o) && build.isOpen(o));
-  if (goal) {
-    const name = build.name(goal.id);
-    if (goal.met && gives(goal.id)) return { score: 90, tone: "good", text: `Can offer ${name}` };
-    const fills = build.progress(goal.id)!.needs.some((n) => n.have === undefined && fits(n.options));
-    if (fills) return { score: goal.missing === 1 ? 80 : 60, tone: "good", text: goal.missing === 1 ? `Can finish ${name}` : `Toward ${name}` };
+  const fits = (options: string[]) =>
+    unlessAvoided(
+      guide,
+      options.filter((o) => build.isOpen(o)),
+    ).some(gives);
+  // Boons of the guide this god can offer now, most important first: worth up to 10.
+  const wanted = guide?.want.filter((id) => gives(id) && build.isOpen(id) && build.progress(id)?.met !== false) ?? [];
+  const use = wanted.length ? 10 - guide!.want.indexOf(wanted[0]!) : 0;
+  const isFirst = firstNeed(build, guide);
+  const first = isFirst && wanted.find(isFirst);
+  // A strong combo comes before a hammer, a fair one is about equal to it.
+  const worthIt = goal ? pull(game, goal.id, goal.from === "pin") : 0;
+  if (goal?.met && gives(goal.id)) return { score: 60 + 40 * worthIt, tone: "good", text: `Can offer ${build.name(goal.id)}` };
+  const fills = goal && build.progress(goal.id)!.needs.some((n) => n.have === undefined && fits(n.options));
+  if (fills && goal.missing === 1) {
+    // One boon can be both what the run is built on and what finishes the combo.
+    const both = first !== undefined && build.progress(goal.id)!.needs.some((n) => n.have === undefined && n.options.includes(first));
+    const score = Math.max(56 + 24 * worthIt, both ? FIRST : 0) + use;
+    if (!first || both || score > FIRST + use) return { score, tone: "good", text: `Can unlock ${build.name(goal.id)}` };
   }
+  // What the run is built on comes before a combo.
+  if (first) return { score: FIRST + use, tone: "good", text: `Can offer ${build.name(first)}` };
+  if (fills) return { score: 55 + use, tone: "good", text: `Toward ${build.name(goal.id)}` };
+  if (use) return { score: 50 + use, tone: "good", text: `Can offer ${build.name(wanted[0]!)}` };
   for (const r of reachable(build)) {
-    if (r.id === goal?.id) continue;
+    if (r.id === goal?.id || !isWorthy(game, r.id)) continue;
     if (r.progress.met && gives(r.id)) return { score: 40, tone: "plain", text: `Can offer ${build.name(r.id)}` };
     if (r.progress.missing === 1 && r.progress.needs.some((n) => n.have === undefined && fits(n.options)))
-      return { score: 30, tone: "plain", text: `Can finish ${build.name(r.id)}` };
+      return { score: 30, tone: "plain", text: `Can unlock ${build.name(r.id)}` };
   }
   return { score: 0, tone: "plain" };
 }
 
-function judge(build: Build, goal: Goal | undefined, exit: Exit, hints: boolean): DoorVerdict {
+function judge(game: Pick<Game, "advice">, build: Build, goal: Goal | undefined, guide: Guide | undefined, exit: Exit, hints: boolean): DoorVerdict {
   const plain = { id: exit.id, tone: "plain" as Tone, best: false, score: 0 };
   if (exit.hidden) return { ...plain, title: "Unknown" };
   const kind = exit.kind ? KINDS[exit.kind] : undefined;
@@ -129,7 +158,9 @@ function judge(build: Build, goal: Goal | undefined, exit: Exit, hints: boolean)
       title: COUNTDOWN[exit.reward ?? ""]?.title ?? title,
       text: COUNTDOWN[exit.reward ?? ""]?.text ?? (kind !== title ? kind : undefined),
     };
-  const judged = rewards.flatMap((r) => (r.god ? [{ god: r.god, ...godScore(build, goal, r.god) }] : [])).sort((a, b) => b.score - a.score);
+  const judged = rewards
+    .flatMap((r) => (r.god && !isChaos(r) ? [{ god: r.god, ...godScore(game, build, goal, guide, r.god) }] : []))
+    .sort((a, b) => b.score - a.score);
   const top = judged[0];
   // With several rewards on one door, a word about one of them would seem to be about all.
   const alone = rewards.length === 1 || exit.reward === "Devotion";
@@ -141,20 +172,24 @@ function judge(build: Build, goal: Goal | undefined, exit: Exit, hints: boolean)
     title,
     text: top?.text ?? (harder && titles.length ? kind : about) ?? (kind !== title ? kind : ABOUT_KIND[exit.kind ?? ""]),
     tone: top?.tone ?? "plain",
-    score: top?.score ?? 0,
+    score: Math.max(top?.score ?? 0, rewards.some((r) => r.reward === "WeaponUpgrade") ? HAMMER : 0),
   };
 }
+
+/** Chaos asks a price first, so its door says that and is never marked. */
+const isChaos = (r: { god?: string; reward?: string }): boolean => r.god === "Chaos" || r.reward === "TrialUpgrade";
 
 const WAYS = new Set(["exit", "back", "city", "side"]);
 /** Whether a door says anything to choose by. A question mark and a plain way on do not. */
 export const isChoice = (e: Exit): boolean => !e.hidden && !(WAYS.has(e.kind ?? "") && (e.god ?? e.reward ?? e.name) === undefined && e.also.length === 0);
 
 /** One verdict per door, in the order they were sent. Without `hints` only what is on the door: no reason, no rank, no pick. */
-export function judgeDoors(build: Build, goal: Goal | undefined, doors: Doors, hints = true): DoorVerdict[] {
-  const all = doors.exits.map((e) => judge(build, goal, e, hints));
-  const top = Math.max(0, ...all.map((d) => d.score));
-  // Marked only when it moves the combo on, and only when no other door does as much.
-  const winner = all.length > 1 && top >= 60 && all.filter((d) => d.score === top).length === 1 ? all.findIndex((d) => d.score === top) : -1;
+export function judgeDoors(game: Pick<Game, "advice">, build: Build, goal: Goal | undefined, doors: Doors, hints = true): DoorVerdict[] {
+  const guide = guideFor(game, build);
+  const all = doors.exits.map((e) => judge(game, build, goal, guide, e, hints));
+  const [top = 0, second = 0] = all.map((d) => d.score).sort((a, b) => b - a);
+  // Marked only when it moves the build on, and clearly more than any other door.
+  const winner = all.length > 1 && top >= 50 && top - second >= 3 ? all.findIndex((d) => d.score === top) : -1;
   return all.map((d, i) => ({ ...d, best: i === winner }));
 }
 

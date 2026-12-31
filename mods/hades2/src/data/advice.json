@@ -1,0 +1,2397 @@
+{
+  "ratings": {
+    "ZeusWeaponBoon": {
+      "tier": "S",
+      "why": "Your attacks set off extra lightning",
+      "basis": "consensus"
+    },
+    "ZeusSpecialBoon": {
+      "tier": "S",
+      "why": "Your specials set off extra lightning",
+      "basis": "consensus"
+    },
+    "ZeusCastBoon": {
+      "tier": "A",
+      "why": "Steady lightning inside your circle",
+      "basis": "consensus",
+      "aspects": {
+        "StaffClearCastAspect": "S"
+      }
+    },
+    "ZeusSprintBoon": {
+      "tier": "B",
+      "why": "Damage while you simply keep moving",
+      "basis": "consensus",
+      "aspects": {
+        "TorchAutofireAspect": "S"
+      }
+    },
+    "ZeusManaBoon": {
+      "tier": "B",
+      "why": "Full Magick refill you must go and fetch",
+      "basis": "guide"
+    },
+    "FocusLightningBoon": {
+      "tier": "A",
+      "why": "Every hit jumps on to nearby foes",
+      "basis": "consensus",
+      "aspects": {
+        "TorchSpecialDurationAspect": "C"
+      }
+    },
+    "LightningDebuffGeneratorBoon": {
+      "tier": "B",
+      "why": "Boosts chain-lightning and its bounces",
+      "basis": "guide"
+    },
+    "DoubleBoltBoon": {
+      "tier": "A",
+      "why": "Bolts may hit twice; get lightning first",
+      "basis": "consensus"
+    },
+    "EchoExpirationBoon": {
+      "tier": "B",
+      "why": "Omega hits set off your lightning at once",
+      "basis": "guide"
+    },
+    "BoltRetaliateBoon": {
+      "tier": "C",
+      "why": "Only works after you have been hurt",
+      "basis": "mechanics"
+    },
+    "CastAnywhereBoon": {
+      "tier": "B",
+      "why": "Place your circle safely from range",
+      "basis": "consensus"
+    },
+    "ZeusManaBoltBoon": {
+      "tier": "B",
+      "why": "Free bolts as you spend Magick",
+      "basis": "mechanics"
+    },
+    "ElementalDamageFloorBoon": {
+      "tier": "B",
+      "why": "Lifts weak hits; needs plenty of Air",
+      "basis": "guide"
+    },
+    "SpawnKillBoon": {
+      "tier": "B",
+      "why": "Can delete normal foes, never the big boss",
+      "basis": "guide"
+    },
+    "SuperSacrificeBoonZeus": {
+      "tier": "C",
+      "why": "Costs all Hera boons; hard to pay back",
+      "basis": "guide"
+    },
+    "HeraWeaponBoon": {
+      "tier": "S",
+      "why": "Big attack damage that also links foes",
+      "basis": "consensus"
+    },
+    "HeraSpecialBoon": {
+      "tier": "S",
+      "why": "Big special damage that also links foes",
+      "basis": "consensus"
+    },
+    "HeraCastBoon": {
+      "tier": "A",
+      "why": "Links a whole crowd with one circle",
+      "basis": "consensus"
+    },
+    "HeraSprintBoon": {
+      "tier": "B",
+      "why": "Links groups as you run past them",
+      "basis": "guide",
+      "aspects": {
+        "TorchAutofireAspect": "C"
+      }
+    },
+    "HeraManaBoon": {
+      "tier": "S",
+      "why": "Refills all Magick the moment you run dry",
+      "basis": "consensus"
+    },
+    "CommonGlobalDamageBoon": {
+      "tier": "B",
+      "why": "More damage once your boons are upgraded",
+      "basis": "mechanics"
+    },
+    "DamageShareRetaliateBoon": {
+      "tier": "B",
+      "why": "Better the more different gods you have",
+      "basis": "guide"
+    },
+    "LinkedDeathDamageBoon": {
+      "tier": "B",
+      "why": "Kills hurt the other linked foes",
+      "basis": "guide"
+    },
+    "DamageSharePotencyBoon": {
+      "tier": "B",
+      "why": "Linked foes share more damage for longer",
+      "basis": "guide"
+    },
+    "BoonDecayBoon": {
+      "tier": "A",
+      "why": "Makes one boon Heroic; best with few boons",
+      "basis": "guide"
+    },
+    "OmegaHeraProjectileBoon": {
+      "tier": "A",
+      "why": "Extra line of damage, but costs Magick",
+      "basis": "consensus",
+      "aspects": {
+        "TorchDetonateAspect": "S",
+        "TorchSpecialDurationAspect": "S"
+      }
+    },
+    "SpawnCastDamageBoon": {
+      "tier": "C",
+      "why": "Small opening damage in each fight",
+      "basis": "mechanics"
+    },
+    "AllElementalBoon": {
+      "tier": "B",
+      "why": "Extra elements to switch on other boons",
+      "basis": "mechanics"
+    },
+    "ElementalRarityUpgradeBoon": {
+      "tier": "B",
+      "why": "Upgrades Commons, but needs many elements",
+      "basis": "mechanics"
+    },
+    "SuperSacrificeBoonHera": {
+      "tier": "C",
+      "why": "Costs all Zeus boons; hard to pay back",
+      "basis": "mechanics"
+    },
+    "AphroditeWeaponBoon": {
+      "tier": "S",
+      "why": "Huge attack damage when you fight up close",
+      "basis": "consensus"
+    },
+    "AphroditeSpecialBoon": {
+      "tier": "A",
+      "why": "Huge special damage when you are up close",
+      "basis": "consensus"
+    },
+    "AphroditeCastBoon": {
+      "tier": "A",
+      "why": "Pulls foes together and weakens them",
+      "basis": "guide"
+    },
+    "AphroditeSprintBoon": {
+      "tier": "B",
+      "why": "Weakens and hurts foes as you run by",
+      "basis": "guide"
+    },
+    "AphroditeManaBoon": {
+      "tier": "S",
+      "why": "Foes near you hit softer; Magick returns",
+      "basis": "consensus"
+    },
+    "HighHealthOffenseBoon": {
+      "tier": "B",
+      "why": "More damage, best while you stay healthy",
+      "basis": "mechanics"
+    },
+    "HealthRewardBonusBoon": {
+      "tier": "B",
+      "why": "More Life and Magick for the whole night",
+      "basis": "guide"
+    },
+    "DoorHealToFullBoon": {
+      "tier": "B",
+      "why": "Heals small losses between rooms",
+      "basis": "mechanics"
+    },
+    "WeakVulnerabilityBoon": {
+      "tier": "A",
+      "why": "Weakened foes take more from every hit",
+      "basis": "guide"
+    },
+    "WeakPotencyBoon": {
+      "tier": "B",
+      "why": "Weakened foes hurt you even less",
+      "basis": "guide"
+    },
+    "ManaBurstBoon": {
+      "tier": "A",
+      "why": "Spending Magick makes hearts that explode",
+      "basis": "consensus"
+    },
+    "FocusRawDamageBoon": {
+      "tier": "A",
+      "why": "Stronger attacks for some locked Magick",
+      "basis": "guide"
+    },
+    "ElementalDodgeBoon": {
+      "tier": "C",
+      "why": "Tiny dodge chance unless you have much Air",
+      "basis": "mechanics"
+    },
+    "RandomStatusBoon": {
+      "tier": "B",
+      "why": "Free extra curses, if you weaken often",
+      "basis": "guide"
+    },
+    "ApolloWeaponBoon": {
+      "tier": "A",
+      "why": "More attack damage over a wider area",
+      "basis": "consensus",
+      "aspects": {
+        "AxeRallyAspect": "S"
+      }
+    },
+    "ApolloSpecialBoon": {
+      "tier": "A",
+      "why": "More special damage over a wider area",
+      "basis": "consensus"
+    },
+    "ApolloCastBoon": {
+      "tier": "A",
+      "why": "Burst of damage, and foes miss you more",
+      "basis": "consensus"
+    },
+    "ApolloSprintBoon": {
+      "tier": "B",
+      "why": "Run faster and make foes miss you",
+      "basis": "guide"
+    },
+    "ApolloManaBoon": {
+      "tier": "A",
+      "why": "Magick back whenever your circle ends",
+      "basis": "consensus",
+      "aspects": {
+        "AxeArmCastAspect": "S",
+        "StaffClearCastAspect": "S"
+      }
+    },
+    "ApolloRetaliateBoon": {
+      "tier": "D",
+      "why": "Only helps after you have been hit",
+      "basis": "mechanics"
+    },
+    "PerfectDamageBonusBoon": {
+      "tier": "B",
+      "why": "Extra damage until someone hits you",
+      "basis": "guide"
+    },
+    "BlindChanceBoon": {
+      "tier": "B",
+      "why": "Attacks can make foes miss you",
+      "basis": "guide"
+    },
+    "ApolloBlindBoon": {
+      "tier": "B",
+      "why": "Big bonus from behind on dazed foes",
+      "basis": "guide"
+    },
+    "ApolloCastAreaBoon": {
+      "tier": "B",
+      "why": "Bigger circle catches more foes",
+      "basis": "guide",
+      "aspects": {
+        "StaffClearCastAspect": "A",
+        "AxeArmCastAspect": "A"
+      }
+    },
+    "ApolloExCastBoon": {
+      "tier": "B",
+      "why": "Extra burst after a charged Cast",
+      "basis": "consensus",
+      "aspects": {
+        "StaffClearCastAspect": "A"
+      }
+    },
+    "DoubleStrikeChanceBoon": {
+      "tier": "C",
+      "why": "Low chance to double an attack",
+      "basis": "mechanics"
+    },
+    "ElementalRallyBoon": {
+      "tier": "C",
+      "why": "Slow healing that needs many elements",
+      "basis": "mechanics"
+    },
+    "DoubleExManaBoon": {
+      "tier": "A",
+      "why": "Charged moves fire twice, for more Magick",
+      "basis": "guide",
+      "aspects": {
+        "BaseStaffAspect": "S"
+      }
+    },
+    "AresWeaponBoon": {
+      "tier": "A",
+      "why": "Flat bonus damage, good on fast attacks",
+      "basis": "consensus",
+      "aspects": {
+        "TorchDetonateAspect": "C"
+      }
+    },
+    "AresSpecialBoon": {
+      "tier": "A",
+      "why": "Flat bonus damage, good on fast specials",
+      "basis": "consensus",
+      "aspects": {
+        "TorchDetonateAspect": "C"
+      }
+    },
+    "AresCastBoon": {
+      "tier": "B",
+      "why": "A blade falls on each foe in your circle",
+      "basis": "consensus"
+    },
+    "AresSprintBoon": {
+      "tier": "B",
+      "why": "Blades drop along the path you dash",
+      "basis": "guide"
+    },
+    "AresManaBoon": {
+      "tier": "A",
+      "why": "Hits can drop plasma that refills Magick",
+      "basis": "consensus"
+    },
+    "AresExCastBoon": {
+      "tier": "B",
+      "why": "Adds a spinning blade to a charged Cast",
+      "basis": "guide"
+    },
+    "AresStatusDoubleDamageBoon": {
+      "tier": "A",
+      "why": "Wounded foes sometimes take double damage",
+      "basis": "consensus"
+    },
+    "RendBloodDropBoon": {
+      "tier": "B",
+      "why": "Extra blades from wounds and plasma",
+      "basis": "guide"
+    },
+    "BloodDropRevengeBoon": {
+      "tier": "C",
+      "why": "Kills drop plasma; little use on bosses",
+      "basis": "mechanics"
+    },
+    "MissingHealthCritBoon": {
+      "tier": "C",
+      "why": "Only strong when you are nearly dead",
+      "basis": "mechanics"
+    },
+    "LowHealthLifestealBoon": {
+      "tier": "C",
+      "why": "Heals only when your Life is very low",
+      "basis": "mechanics"
+    },
+    "OmegaDelayedDamageBoon": {
+      "tier": "A",
+      "why": "Charged moves drop blades on each foe",
+      "basis": "consensus"
+    },
+    "ElementalOlympianDamageBoon": {
+      "tier": "C",
+      "why": "Needs many elements before it helps",
+      "basis": "mechanics"
+    },
+    "DoubleBloodDropBoon": {
+      "tier": "B",
+      "why": "Deeper wounds, and plasma flies to you",
+      "basis": "mechanics"
+    },
+    "DemeterWeaponBoon": {
+      "tier": "A",
+      "why": "Good attack damage and foes freeze up",
+      "basis": "consensus"
+    },
+    "DemeterSpecialBoon": {
+      "tier": "A",
+      "why": "Good special damage and foes freeze up",
+      "basis": "consensus"
+    },
+    "DemeterCastBoon": {
+      "tier": "S",
+      "why": "Freezes a crowd while it takes damage",
+      "basis": "consensus"
+    },
+    "DemeterSprintBoon": {
+      "tier": "B",
+      "why": "Slows everything near you as you run",
+      "basis": "guide"
+    },
+    "DemeterManaBoon": {
+      "tier": "C",
+      "why": "You must stand still to refill Magick",
+      "basis": "guide"
+    },
+    "CastNovaBoon": {
+      "tier": "C",
+      "why": "Slows foes near your circle, little else",
+      "basis": "mechanics"
+    },
+    "PlantHealthBoon": {
+      "tier": "C",
+      "why": "Small heals from plants and digging",
+      "basis": "mechanics"
+    },
+    "BoonGrowthBoon": {
+      "tier": "B",
+      "why": "Upgrades boons as you go; take it early",
+      "basis": "guide"
+    },
+    "ReserveManaHitShieldBoon": {
+      "tier": "B",
+      "why": "Blocks one hit per room, locks Magick",
+      "basis": "mechanics"
+    },
+    "SlowExAttackBoon": {
+      "tier": "B",
+      "why": "Stronger charged attack at a Magick price",
+      "basis": "consensus"
+    },
+    "CastAttachBoon": {
+      "tier": "A",
+      "why": "Stronger charged Cast, best stood inside",
+      "basis": "consensus"
+    },
+    "RootDurationBoon": {
+      "tier": "B",
+      "why": "Normal foes stay frozen for longer",
+      "basis": "guide"
+    },
+    "ElementalDamageCapBoon": {
+      "tier": "C",
+      "why": "Softens big hits, but needs many elements",
+      "basis": "mechanics"
+    },
+    "InstantRootKill": {
+      "tier": "A",
+      "why": "Finishes frozen foes early, bosses too",
+      "basis": "guide"
+    },
+    "HephaestusWeaponBoon": {
+      "tier": "B",
+      "why": "One big blast, then a long wait",
+      "basis": "guide"
+    },
+    "HephaestusSpecialBoon": {
+      "tier": "B",
+      "why": "One huge blast, then a long wait",
+      "basis": "guide"
+    },
+    "HephaestusCastBoon": {
+      "tier": "C",
+      "why": "Short burst that foes easily walk out of",
+      "basis": "mechanics"
+    },
+    "HephaestusSprintBoon": {
+      "tier": "B",
+      "why": "A blast when you dash near a foe",
+      "basis": "guide"
+    },
+    "HephaestusManaBoon": {
+      "tier": "C",
+      "why": "Magick back only when you get hurt",
+      "basis": "mechanics"
+    },
+    "AntiArmorBoon": {
+      "tier": "B",
+      "why": "Breaks yellow armour bars faster",
+      "basis": "guide"
+    },
+    "HeavyArmorBoon": {
+      "tier": "A",
+      "why": "Armour now, and it adds to your damage",
+      "basis": "consensus"
+    },
+    "ArmorBoon": {
+      "tier": "A",
+      "why": "Fresh armour in every single room",
+      "basis": "consensus"
+    },
+    "EncounterStartDefenseBuffBoon": {
+      "tier": "B",
+      "why": "Armour for the first moments of a fight",
+      "basis": "guide"
+    },
+    "ManaToHealthBoon": {
+      "tier": "B",
+      "why": "Turns spare Magick limit into more Life",
+      "basis": "guide"
+    },
+    "MassiveDamageBoon": {
+      "tier": "B",
+      "why": "Bigger blasts, once blasts are your plan",
+      "basis": "guide"
+    },
+    "MassiveKnockupBoon": {
+      "tier": "B",
+      "why": "Blasted foes take more from everything",
+      "basis": "consensus"
+    },
+    "WeaponUpgradeBoon": {
+      "tier": "B",
+      "why": "Pushes your Aspect past its normal rank",
+      "basis": "guide"
+    },
+    "ElementalDamageBoon": {
+      "tier": "C",
+      "why": "Small damage bonus unless Earth is stacked",
+      "basis": "mechanics"
+    },
+    "HestiaWeaponBoon": {
+      "tier": "A",
+      "why": "Attacks stack a burn that keeps ticking",
+      "basis": "consensus"
+    },
+    "HestiaSpecialBoon": {
+      "tier": "B",
+      "why": "Specials stack a burn that keeps ticking",
+      "basis": "guide"
+    },
+    "HestiaCastBoon": {
+      "tier": "A",
+      "why": "Strong burn on all in your circle",
+      "basis": "consensus"
+    },
+    "HestiaSprintBoon": {
+      "tier": "B",
+      "why": "Trail of fire, and lava barely hurts you",
+      "basis": "consensus"
+    },
+    "HestiaManaBoon": {
+      "tier": "B",
+      "why": "Magick from each hit; suits fast weapons",
+      "basis": "guide"
+    },
+    "AloneDamageBoon": {
+      "tier": "B",
+      "why": "Extra damage on lone foes, like bosses",
+      "basis": "mechanics"
+    },
+    "OmegaZeroBurnBoon": {
+      "tier": "B",
+      "why": "A big first dose of burn on each foe",
+      "basis": "guide"
+    },
+    "CastProjectileBoon": {
+      "tier": "B",
+      "why": "Throw your circle as a fireball",
+      "basis": "guide"
+    },
+    "FireballManaSpecialBoon": {
+      "tier": "B",
+      "why": "Charged specials also throw a fireball",
+      "basis": "guide"
+    },
+    "BurnExplodeBoon": {
+      "tier": "C",
+      "why": "Only hurts foes near one that dies",
+      "basis": "mechanics"
+    },
+    "BurnArmorBoon": {
+      "tier": "C",
+      "why": "Small chance to avoid being hit",
+      "basis": "guide"
+    },
+    "BurnStackBoon": {
+      "tier": "A",
+      "why": "Burn hurts much faster; key for fire runs",
+      "basis": "guide"
+    },
+    "BurnSprintBoon": {
+      "tier": "C",
+      "why": "Clears shots, but adds little damage",
+      "basis": "mechanics"
+    },
+    "ElementalBaseDamageBoon": {
+      "tier": "B",
+      "why": "Attack and Special grow with Fire boons",
+      "basis": "mechanics"
+    },
+    "PoseidonWeaponBoon": {
+      "tier": "A",
+      "why": "A splash on every attack, hits groups",
+      "basis": "consensus",
+      "aspects": {
+        "TorchDetonateAspect": "C"
+      }
+    },
+    "PoseidonSpecialBoon": {
+      "tier": "A",
+      "why": "A splash on every special, hits groups",
+      "basis": "consensus",
+      "aspects": {
+        "DaggerHomingThrowAspect": "S"
+      }
+    },
+    "PoseidonCastBoon": {
+      "tier": "A",
+      "why": "Heavy hit at once and foes take more",
+      "basis": "consensus"
+    },
+    "PoseidonSprintBoon": {
+      "tier": "B",
+      "why": "Ram a foe for damage; costs Magick",
+      "basis": "consensus",
+      "aspects": {
+        "TorchAutofireAspect": "A",
+        "SuitMarkCritAspect": "A"
+      }
+    },
+    "PoseidonManaBoon": {
+      "tier": "A",
+      "why": "Refunds a charged move every few seconds",
+      "basis": "guide"
+    },
+    "PoseidonExCastBoon": {
+      "tier": "B",
+      "why": "Hard-hitting burst from a charged Cast",
+      "basis": "guide",
+      "aspects": {
+        "AxeArmCastAspect": "A"
+      }
+    },
+    "OmegaPoseidonProjectileBoon": {
+      "tier": "B",
+      "why": "Charged moves also send out a wave",
+      "basis": "guide"
+    },
+    "PoseidonStatusBoon": {
+      "tier": "A",
+      "why": "Splash hits harder and helps later hits",
+      "basis": "consensus"
+    },
+    "EncounterStartOffenseBuffBoon": {
+      "tier": "B",
+      "why": "Much more damage as each fight begins",
+      "basis": "guide"
+    },
+    "RoomRewardBonusBoon": {
+      "tier": "C",
+      "why": "Some extra gold and materials, no power",
+      "basis": "mechanics"
+    },
+    "DoubleRewardBoon": {
+      "tier": "B",
+      "why": "May double rewards; only good early on",
+      "basis": "guide"
+    },
+    "FocusDamageShaveBoon": {
+      "tier": "C",
+      "why": "Locks Magick for an occasional splash",
+      "basis": "mechanics"
+    },
+    "AmplifyConeBoon": {
+      "tier": "A",
+      "why": "Splash gets far stronger against bosses",
+      "basis": "guide"
+    },
+    "ElementalHealthBoon": {
+      "tier": "C",
+      "why": "A little Life for each Water boon",
+      "basis": "mechanics"
+    },
+    "HermesWeaponBoon": {
+      "tier": "A",
+      "why": "Everything you do comes out faster",
+      "basis": "consensus"
+    },
+    "HermesSpecialBoon": {
+      "tier": "A",
+      "why": "Charged moves come out sooner, so safer",
+      "basis": "consensus"
+    },
+    "SorcerySpeedBoon": {
+      "tier": "B",
+      "why": "Dash again sooner to get out of trouble",
+      "basis": "consensus"
+    },
+    "SprintShieldBoon": {
+      "tier": "A",
+      "why": "Fast sprint and a shield for some hits",
+      "basis": "guide"
+    },
+    "DodgeChanceBoon": {
+      "tier": "B",
+      "why": "Dodge and speed that grow with boons",
+      "basis": "mechanics"
+    },
+    "HermesCastDiscountBoon": {
+      "tier": "C",
+      "why": "Circle ends sooner, so it can do less",
+      "basis": "guide"
+    },
+    "LuckyBoon": {
+      "tier": "B",
+      "why": "Improves chance effects you already have",
+      "basis": "guide"
+    },
+    "MoneyMultiplierBoon": {
+      "tier": "C",
+      "why": "More gold only; pays off if found early",
+      "basis": "mechanics"
+    },
+    "RestockBoon": {
+      "tier": "B",
+      "why": "Lets you buy one more thing per shop",
+      "basis": "guide"
+    },
+    "SlowProjectileBoon": {
+      "tier": "B",
+      "why": "Slower enemy shots are easier to dodge",
+      "basis": "mechanics"
+    },
+    "TimedKillBuffBoon": {
+      "tier": "C",
+      "why": "Builds up on kills, so weak on bosses",
+      "basis": "mechanics"
+    },
+    "ElementalUnifiedBoon": {
+      "tier": "C",
+      "why": "Needs many boons of a single element",
+      "basis": "guide"
+    },
+    "TimeStopLastStandBoon": {
+      "tier": "B",
+      "why": "Gold soaks up damage instead of your Life",
+      "basis": "mechanics"
+    },
+    "ManaBurstCountBoon": {
+      "tier": "B",
+      "why": "Twice as many hearts from your Magick",
+      "basis": "guide"
+    },
+    "BloodManaBurstBoon": {
+      "tier": "C",
+      "why": "Hearts from plasma, but only sometimes",
+      "basis": "mechanics"
+    },
+    "MaxHealthDamageBoon": {
+      "tier": "A",
+      "why": "All your Life upgrades also add damage",
+      "basis": "guide"
+    },
+    "SlamManaBurstBoon": {
+      "tier": "B",
+      "why": "Each blast also leaves a heart behind",
+      "basis": "guide"
+    },
+    "CharmCrowdBoon": {
+      "tier": "C",
+      "why": "One foe fights for you; no use on a boss",
+      "basis": "mechanics"
+    },
+    "BurnRefreshBoon": {
+      "tier": "A",
+      "why": "Burn stays at full strength on hurt foes",
+      "basis": "guide"
+    },
+    "AllCloseBoon": {
+      "tier": "A",
+      "why": "Close-up bonus now works at any range",
+      "basis": "guide"
+    },
+    "SprintEchoBoon": {
+      "tier": "B",
+      "why": "Dash in to set off stronger lightning",
+      "basis": "mechanics"
+    },
+    "DoubleSwordBoon": {
+      "tier": "B",
+      "why": "Each falling blade strikes once more",
+      "basis": "mechanics"
+    },
+    "StormSpawnBoon": {
+      "tier": "C",
+      "why": "Random gales, only inside a slow field",
+      "basis": "mechanics"
+    },
+    "BlindClearBoon": {
+      "tier": "C",
+      "why": "Bigger blasts, but foes stop missing you",
+      "basis": "mechanics"
+    },
+    "RaiseDeadBoon": {
+      "tier": "B",
+      "why": "First foe you kill comes back to help",
+      "basis": "guide"
+    },
+    "CoverRegenerationBoon": {
+      "tier": "C",
+      "why": "Small heals you cannot rely on",
+      "basis": "mechanics"
+    },
+    "PoseidonSplashSprintBoon": {
+      "tier": "B",
+      "why": "Sprinting builds up a big water ball",
+      "basis": "guide"
+    },
+    "ApolloSecondStageCastBoon": {
+      "tier": "A",
+      "why": "Charged Cast becomes a lightning storm",
+      "basis": "consensus"
+    },
+    "SelfCastBoon": {
+      "tier": "B",
+      "why": "Charged Cast follows you and hits harder",
+      "basis": "mechanics"
+    },
+    "RapidSwordBoon": {
+      "tier": "A",
+      "why": "Blades land at once, so they cannot miss",
+      "basis": "consensus"
+    },
+    "BloodRetentionBoon": {
+      "tier": "D",
+      "why": "Keeps small bonuses between rooms",
+      "basis": "mechanics"
+    },
+    "FireballRendBoon": {
+      "tier": "B",
+      "why": "Fireballs leave very deep wounds",
+      "basis": "mechanics"
+    },
+    "DoubleSplashBoon": {
+      "tier": "A",
+      "why": "Splash can hit twice on the same strike",
+      "basis": "consensus"
+    },
+    "AutoRevengeBoon": {
+      "tier": "C",
+      "why": "Only good with several revenge boons",
+      "basis": "mechanics"
+    },
+    "ClearRootBoon": {
+      "tier": "B",
+      "why": "Blasts hit frozen foes much harder",
+      "basis": "guide"
+    },
+    "KeepsakeLevelBoon": {
+      "tier": "B",
+      "why": "Better Keepsakes; best found early",
+      "basis": "guide"
+    },
+    "BurnConsumeBoon": {
+      "tier": "A",
+      "why": "Freeze a burning foe for a damage burst",
+      "basis": "consensus"
+    },
+    "GoodStuffBoon": {
+      "tier": "B",
+      "why": "Free boon levels, spread over your boons",
+      "basis": "mechanics"
+    },
+    "RootStrikeBoon": {
+      "tier": "A",
+      "why": "Frozen foes keep getting struck",
+      "basis": "guide"
+    },
+    "ManaShieldBoon": {
+      "tier": "B",
+      "why": "Magick soaks up part of each hit",
+      "basis": "mechanics"
+    },
+    "DoubleMassiveAttackBoon": {
+      "tier": "B",
+      "why": "Well-timed blasts fire more than once",
+      "basis": "mechanics"
+    },
+    "MassiveCastBoon": {
+      "tier": "B",
+      "why": "Blasts and other timed boons return sooner",
+      "basis": "guide"
+    },
+    "ReboundingSparkBoon": {
+      "tier": "B",
+      "why": "Chain-lightning also bounces off you",
+      "basis": "guide"
+    },
+    "ManaRestoreDamageBoon": {
+      "tier": "B",
+      "why": "Regaining Magick hurts all linked foes",
+      "basis": "mechanics"
+    },
+    "MoneyDamageBoon": {
+      "tier": "B",
+      "why": "Extra lines and waves on charged moves",
+      "basis": "mechanics"
+    },
+    "SteamBoon": {
+      "tier": "B",
+      "why": "Water plus fire gives lasting steam damage",
+      "basis": "consensus"
+    },
+    "EchoBurnBoon": {
+      "tier": "B",
+      "why": "Your lightning also sets foes on fire",
+      "basis": "guide"
+    },
+    "LightningVulnerabilityBoon": {
+      "tier": "A",
+      "why": "Lightning hits soaked foes harder",
+      "basis": "consensus"
+    },
+    "ChaosWeaponBlessing": {
+      "tier": "A",
+      "why": "Attack damage for the rest of the night",
+      "basis": "guide"
+    },
+    "ChaosSpecialBlessing": {
+      "tier": "A",
+      "why": "Special damage for the rest of the night",
+      "basis": "guide"
+    },
+    "ChaosCastBlessing": {
+      "tier": "B",
+      "why": "Cast damage, only good if you use Casts",
+      "basis": "guide"
+    },
+    "ChaosHealthBlessing": {
+      "tier": "B",
+      "why": "A solid block of extra Life",
+      "basis": "mechanics"
+    },
+    "ChaosRarityBlessing": {
+      "tier": "A",
+      "why": "Better boons from now on; take it early",
+      "basis": "guide"
+    },
+    "ChaosMoneyBlessing": {
+      "tier": "C",
+      "why": "More gold, but no direct power",
+      "basis": "mechanics"
+    },
+    "ChaosLastStandBlessing": {
+      "tier": "S",
+      "why": "One more chance when you would die",
+      "basis": "mechanics"
+    },
+    "ChaosManaBlessing": {
+      "tier": "B",
+      "why": "Room for more charged moves",
+      "basis": "guide"
+    },
+    "ChaosManaOverTimeBlessing": {
+      "tier": "A",
+      "why": "Magick returns by itself all night",
+      "basis": "guide"
+    },
+    "ChaosExSpeedBlessing": {
+      "tier": "B",
+      "why": "Charged moves are ready a bit sooner",
+      "basis": "mechanics"
+    },
+    "ChaosElementalBlessing": {
+      "tier": "C",
+      "why": "Only helps boons that count elements",
+      "basis": "mechanics"
+    },
+    "ChaosManaCostBlessing": {
+      "tier": "B",
+      "why": "Everything costs less Magick",
+      "basis": "mechanics"
+    },
+    "ChaosSpeedBlessing": {
+      "tier": "C",
+      "why": "Handy speed, but no damage or safety",
+      "basis": "mechanics"
+    },
+    "ChaosDoorHealBlessing": {
+      "tier": "B",
+      "why": "A small heal after every room",
+      "basis": "mechanics"
+    },
+    "ChaosHarvestBlessing": {
+      "tier": "D",
+      "why": "More materials, no help in this fight",
+      "basis": "mechanics"
+    },
+    "ChaosOmegaDamageBlessing": {
+      "tier": "B",
+      "why": "Charged moves grow with your elements",
+      "basis": "mechanics"
+    },
+    "LaserApolloTalent": {
+      "tier": "B",
+      "why": "A bigger and stronger moon beam",
+      "basis": "mechanics"
+    },
+    "LeapHephaestusTalent": {
+      "tier": "B",
+      "why": "Adds a blast where you land",
+      "basis": "mechanics"
+    },
+    "MeteorHestiaTalent": {
+      "tier": "B",
+      "why": "Burns everyone while the blast falls",
+      "basis": "mechanics"
+    },
+    "MoonBeamAresTalent": {
+      "tier": "B",
+      "why": "Each moon strike also wounds the foe",
+      "basis": "mechanics"
+    },
+    "PolymorphZeusTalent": {
+      "tier": "C",
+      "why": "Some bolts around a control spell",
+      "basis": "mechanics"
+    },
+    "PotionPoseidonTalent": {
+      "tier": "B",
+      "why": "More healing, and Magick with it",
+      "basis": "mechanics"
+    },
+    "SummonHeraTalent": {
+      "tier": "C",
+      "why": "Better helper, still weak on bosses",
+      "basis": "mechanics"
+    },
+    "TimeSlowDemeterTalent": {
+      "tier": "B",
+      "why": "Adds damage while time runs slow",
+      "basis": "mechanics"
+    },
+    "TransformAphroditeTalent": {
+      "tier": "B",
+      "why": "Adds damage while you cannot be hurt",
+      "basis": "mechanics"
+    },
+    "StaffTripleShotTrait": {
+      "tier": "S",
+      "why": "Doubles your special shots; keep close",
+      "basis": "consensus",
+      "aspects": {
+        "StaffClearCastAspect": "B",
+        "StaffSelfHitAspect": "B"
+      }
+    },
+    "StaffFastSpecialTrait": {
+      "tier": "A",
+      "why": "Specials fire faster, so more hits",
+      "basis": "consensus",
+      "aspects": {
+        "StaffClearCastAspect": "B",
+        "StaffSelfHitAspect": "B"
+      }
+    },
+    "StaffJumpSpecialTrait": {
+      "tier": "A",
+      "why": "Special shots bounce on to more foes",
+      "basis": "consensus",
+      "aspects": {
+        "StaffClearCastAspect": "B",
+        "StaffSelfHitAspect": "B"
+      }
+    },
+    "StaffPowershotTrait": {
+      "tier": "A",
+      "why": "Good timing gives damage and Magick back",
+      "basis": "consensus"
+    },
+    "StaffSecondStageTrait": {
+      "tier": "B",
+      "why": "Longer charge for a far bigger blast",
+      "basis": "guide",
+      "aspects": {
+        "StaffSelfHitAspect": "A"
+      }
+    },
+    "StaffExAoETrait": {
+      "tier": "A",
+      "why": "Charged attack hits harder, and sideways",
+      "basis": "consensus",
+      "aspects": {
+        "StaffSelfHitAspect": "S",
+        "StaffClearCastAspect": "B"
+      }
+    },
+    "StaffOneWayAttackTrait": {
+      "tier": "B",
+      "why": "Attacks strike twice for a little Magick",
+      "basis": "guide",
+      "aspects": {
+        "StaffSelfHitAspect": "S"
+      }
+    },
+    "StaffExHealTrait": {
+      "tier": "B",
+      "why": "Heals when a charged attack gets the kill",
+      "basis": "guide"
+    },
+    "StaffDoubleAttackTrait": {
+      "tier": "B",
+      "why": "Solid extra damage on every attack",
+      "basis": "mechanics"
+    },
+    "StaffLongAttackTrait": {
+      "tier": "B",
+      "why": "Hit harder while staying further away",
+      "basis": "consensus"
+    },
+    "StaffDashAttackTrait": {
+      "tier": "D",
+      "why": "Mostly for armour, and only on a dash hit",
+      "basis": "mechanics"
+    },
+    "StaffAttackRecoveryTrait": {
+      "tier": "C",
+      "why": "Faster attacks, but your shots matter more",
+      "basis": "mechanics",
+      "aspects": {
+        "StaffSelfHitAspect": "B"
+      }
+    },
+    "StaffRaiseDeadBigTrait": {
+      "tier": "B",
+      "why": "Bigger, stronger damage fields",
+      "basis": "mechanics"
+    },
+    "StaffRaiseDeadDoubleTrait": {
+      "tier": "A",
+      "why": "A second damage field ahead of the first",
+      "basis": "mechanics"
+    },
+    "StaffLoneShadeRespawnTrait": {
+      "tier": "C",
+      "why": "Shades hit harder, but need kills first",
+      "basis": "mechanics"
+    },
+    "StaffLoneShadeRallyTrait": {
+      "tier": "C",
+      "why": "Better shades, but few appear on bosses",
+      "basis": "mechanics"
+    },
+    "DaggerBlinkAoETrait": {
+      "tier": "A",
+      "why": "Charged attack becomes a huge wide hit",
+      "basis": "consensus",
+      "aspects": {
+        "DaggerBlockAspect": "S",
+        "DaggerHomingThrowAspect": "C"
+      }
+    },
+    "DaggerDashAttackTripleTrait": {
+      "tier": "C",
+      "why": "Extra knives, but only on a dash hit",
+      "basis": "mechanics"
+    },
+    "DaggerRapidAttackTrait": {
+      "tier": "B",
+      "why": "Attack faster and trigger boons more",
+      "basis": "guide",
+      "aspects": {
+        "DaggerBlockAspect": "A",
+        "DaggerHomingThrowAspect": "C"
+      }
+    },
+    "DaggerSpecialLineTrait": {
+      "tier": "C",
+      "why": "Longer range, but all knives in one line",
+      "basis": "mechanics",
+      "aspects": {
+        "DaggerHomingThrowAspect": "D"
+      }
+    },
+    "DaggerSpecialFanTrait": {
+      "tier": "A",
+      "why": "More knives and each one hits harder",
+      "basis": "guide",
+      "aspects": {
+        "DaggerHomingThrowAspect": "S"
+      }
+    },
+    "DaggerSpecialConsecutiveTrait": {
+      "tier": "D",
+      "why": "Only speeds up breaking armour",
+      "basis": "mechanics"
+    },
+    "DaggerSpecialJumpTrait": {
+      "tier": "A",
+      "why": "Knives bounce on to more foes",
+      "basis": "consensus"
+    },
+    "DaggerAttackFinisherTrait": {
+      "tier": "A",
+      "why": "Your last slash becomes a big hit",
+      "basis": "consensus",
+      "aspects": {
+        "DaggerHomingThrowAspect": "C"
+      }
+    },
+    "DaggerChargeStageSkipTrait": {
+      "tier": "A",
+      "why": "Charged knives come out much sooner",
+      "basis": "consensus",
+      "aspects": {
+        "DaggerHomingThrowAspect": "S",
+        "DaggerBlockAspect": "B"
+      }
+    },
+    "DaggerFinalHitTrait": {
+      "tier": "A",
+      "why": "Big bonus on fast, light attacks",
+      "basis": "guide",
+      "aspects": {
+        "DaggerHomingThrowAspect": "C"
+      }
+    },
+    "DaggerSpecialReturnTrait": {
+      "tier": "A",
+      "why": "Bigger knives that hit much harder",
+      "basis": "guide"
+    },
+    "DaggerBackstabTrait": {
+      "tier": "A",
+      "why": "Great damage if you get behind foes",
+      "basis": "consensus",
+      "aspects": {
+        "DaggerBackstabAspect": "S",
+        "DaggerHomingThrowAspect": "C"
+      }
+    },
+    "DaggerTripleBuffTrait": {
+      "tier": "A",
+      "why": "Your three-part ritual hits far harder",
+      "basis": "guide"
+    },
+    "DaggerTripleRepeatWomboTrait": {
+      "tier": "B",
+      "why": "The ritual sometimes strikes again",
+      "basis": "guide"
+    },
+    "DaggerTripleHomingSpecialTrait": {
+      "tier": "C",
+      "why": "Special ticks faster, not your main hit",
+      "basis": "mechanics"
+    },
+    "LobAmmoTrait": {
+      "tier": "A",
+      "why": "More skulls to throw before collecting",
+      "basis": "consensus",
+      "aspects": {
+        "LobAmmoBoostAspect": "S"
+      }
+    },
+    "LobAmmoMagnetismTrait": {
+      "tier": "B",
+      "why": "Skulls fly back, so you never fetch them",
+      "basis": "guide",
+      "aspects": {
+        "LobAmmoBoostAspect": "D"
+      }
+    },
+    "LobRushArmorTrait": {
+      "tier": "D",
+      "why": "Only speeds up breaking armour",
+      "basis": "mechanics"
+    },
+    "LobSpreadShotTrait": {
+      "tier": "B",
+      "why": "Throws all skulls at once at close range",
+      "basis": "consensus",
+      "aspects": {
+        "LobAmmoBoostAspect": "C"
+      }
+    },
+    "LobOneSideTrait": {
+      "tier": "A",
+      "why": "Your charge is faster and hits harder",
+      "basis": "consensus"
+    },
+    "LobSturdySpecialTrait": {
+      "tier": "S",
+      "why": "Stronger, safer charge into foes",
+      "basis": "consensus"
+    },
+    "LobSpecialSpeedTrait": {
+      "tier": "A",
+      "why": "Charge at foes more often",
+      "basis": "consensus"
+    },
+    "LobInOutSpecialExTrait": {
+      "tier": "B",
+      "why": "Charged special hits on the way back too",
+      "basis": "guide",
+      "aspects": {
+        "LobImpulseAspect": "A"
+      }
+    },
+    "LobPulseAmmoCollectTrait": {
+      "tier": "C",
+      "why": "Free blasts on pickup, but drains Magick",
+      "basis": "mechanics"
+    },
+    "LobPulseAmmoTrait": {
+      "tier": "B",
+      "why": "Skulls also explode where they land",
+      "basis": "guide",
+      "aspects": {
+        "LobCloseAttackAspect": "S"
+      }
+    },
+    "LobGrowthTrait": {
+      "tier": "B",
+      "why": "Skulls grow stronger before they burst",
+      "basis": "mechanics",
+      "aspects": {
+        "LobAmmoBoostAspect": "A",
+        "LobCloseAttackAspect": "C"
+      }
+    },
+    "LobStraightShotTrait": {
+      "tier": "B",
+      "why": "Quicker, stronger throws after a dash",
+      "basis": "mechanics"
+    },
+    "LobGunOverheatTrait": {
+      "tier": "A",
+      "why": "Your rapid-fire form lasts longer",
+      "basis": "guide"
+    },
+    "LobGunBounceTrait": {
+      "tier": "B",
+      "why": "Shots jump to one more foe",
+      "basis": "guide"
+    },
+    "LobGunSpecialBounceTrait": {
+      "tier": "C",
+      "why": "Better special, but shots do your damage",
+      "basis": "mechanics"
+    },
+    "LobGunAttackRangeTrait": {
+      "tier": "A",
+      "why": "More damage from a safer distance",
+      "basis": "guide"
+    },
+    "LobGunAttackDoublerTrait": {
+      "tier": "B",
+      "why": "Longer burst from your charged attack",
+      "basis": "mechanics"
+    },
+    "AxeSturdyTrait": {
+      "tier": "B",
+      "why": "Stronger swings, and hits hurt you less",
+      "basis": "consensus",
+      "aspects": {
+        "AxePerfectCriticalAspect": "A"
+      }
+    },
+    "AxeDashAttackTrait": {
+      "tier": "B",
+      "why": "Keep moving and still hit all around you",
+      "basis": "guide"
+    },
+    "AxeSecondStageTrait": {
+      "tier": "A",
+      "why": "Charged special fires twice in a row",
+      "basis": "consensus",
+      "aspects": {
+        "AxeArmCastAspect": "S",
+        "AxePerfectCriticalAspect": "B"
+      }
+    },
+    "AxeBlockEmpowerTrait": {
+      "tier": "B",
+      "why": "Plain special hits harder and further",
+      "basis": "mechanics"
+    },
+    "AxeArmorTrait": {
+      "tier": "D",
+      "why": "Only speeds up breaking armour",
+      "basis": "mechanics"
+    },
+    "AxeFreeSpinTrait": {
+      "tier": "S",
+      "why": "Spin and strike at the same time",
+      "basis": "consensus",
+      "aspects": {
+        "AxeArmCastAspect": "C"
+      }
+    },
+    "AxeRangedWhirlwindTrait": {
+      "tier": "B",
+      "why": "Every swing also hits all around you",
+      "basis": "mechanics",
+      "aspects": {
+        "AxeRallyAspect": "A",
+        "AxeArmCastAspect": "C"
+      }
+    },
+    "AxeSpinSpeedTrait": {
+      "tier": "A",
+      "why": "Spin sooner and move while spinning",
+      "basis": "consensus",
+      "aspects": {
+        "AxeArmCastAspect": "C"
+      }
+    },
+    "AxeChargedSpecialTrait": {
+      "tier": "B",
+      "why": "Charged special is ready sooner",
+      "basis": "consensus",
+      "aspects": {
+        "AxeArmCastAspect": "S",
+        "AxeRallyAspect": "A"
+      }
+    },
+    "AxeAttackRecoveryTrait": {
+      "tier": "A",
+      "why": "Fixes the slow swings of the axe",
+      "basis": "mechanics",
+      "aspects": {
+        "AxeArmCastAspect": "C"
+      }
+    },
+    "AxeThirdStrikeTrait": {
+      "tier": "A",
+      "why": "One massive chop instead of a combo",
+      "basis": "consensus",
+      "aspects": {
+        "AxePerfectCriticalAspect": "D",
+        "AxeArmCastAspect": "C"
+      }
+    },
+    "AxeMassiveThirdStrikeTrait": {
+      "tier": "B",
+      "why": "Last chop hits twice but eats Magick",
+      "basis": "guide",
+      "aspects": {
+        "AxeRecoveryAspect": "A",
+        "AxeArmCastAspect": "C"
+      }
+    },
+    "AxeRallyFirstStrikeTrait": {
+      "tier": "B",
+      "why": "Repeats a double first slam only",
+      "basis": "mechanics"
+    },
+    "AxeRallyFrenzyTrait": {
+      "tier": "A",
+      "why": "Longer rage, and it heals you more",
+      "basis": "mechanics"
+    },
+    "TorchSpecialImpactTrait": {
+      "tier": "B",
+      "why": "Charged special stays around for longer",
+      "basis": "guide",
+      "aspects": {
+        "TorchSprintRecallAspect": "A"
+      }
+    },
+    "TorchExSpecialCountTrait": {
+      "tier": "S",
+      "why": "One more flame circles around you",
+      "basis": "consensus"
+    },
+    "TorchSpecialSpeedTrait": {
+      "tier": "A",
+      "why": "Charged special is quicker and cheaper",
+      "basis": "consensus",
+      "aspects": {
+        "TorchDetonateAspect": "S"
+      }
+    },
+    "TorchEnhancedAttackTrait": {
+      "tier": "C",
+      "why": "Flames return, but are awkward to aim",
+      "basis": "mechanics"
+    },
+    "TorchDiscountExAttackTrait": {
+      "tier": "A",
+      "why": "Charged attack is quicker and cheaper",
+      "basis": "consensus",
+      "aspects": {
+        "TorchDetonateAspect": "S",
+        "TorchSpecialDurationAspect": "S"
+      }
+    },
+    "TorchLongevityTrait": {
+      "tier": "C",
+      "why": "Needs a long time to reach full strength",
+      "basis": "guide"
+    },
+    "TorchSplitAttackTrait": {
+      "tier": "B",
+      "why": "Splits on crowds; weak against one boss",
+      "basis": "guide"
+    },
+    "TorchSpinAttackTrait": {
+      "tier": "B",
+      "why": "Stronger flames, but they push foes away",
+      "basis": "mechanics",
+      "aspects": {
+        "TorchDetonateAspect": "D"
+      }
+    },
+    "TorchOrbitPointTrait": {
+      "tier": "B",
+      "why": "Circling flames hit more often",
+      "basis": "guide"
+    },
+    "TorchSpecialLineTrait": {
+      "tier": "D",
+      "why": "Only speeds up breaking armour",
+      "basis": "mechanics"
+    },
+    "TorchMoveSpeedTrait": {
+      "tier": "A",
+      "why": "Flames hit harder from further away",
+      "basis": "consensus"
+    },
+    "TorchAttackSpeedTrait": {
+      "tier": "A",
+      "why": "Shoot faster and stay mobile",
+      "basis": "consensus"
+    },
+    "TorchAutofireSprintTrait": {
+      "tier": "C",
+      "why": "Too small a bonus for a hammer",
+      "basis": "guide"
+    },
+    "SuitArmorTrait": {
+      "tier": "D",
+      "why": "Only speeds up breaking armour",
+      "basis": "mechanics"
+    },
+    "SuitAttackSpeedTrait": {
+      "tier": "A",
+      "why": "Much faster punches trigger more boons",
+      "basis": "guide"
+    },
+    "SuitAttackSizeTrait": {
+      "tier": "A",
+      "why": "Big bonus on light punches, wider too",
+      "basis": "guide"
+    },
+    "SuitAttackRangeTrait": {
+      "tier": "A",
+      "why": "More damage and safer reach",
+      "basis": "consensus"
+    },
+    "SuitFullChargeTrait": {
+      "tier": "A",
+      "why": "Full charge punch hits very hard",
+      "basis": "consensus",
+      "aspects": {
+        "SuitComboAspect": "S",
+        "SuitHexAspect": "B"
+      }
+    },
+    "SuitDashAttackTrait": {
+      "tier": "B",
+      "why": "Dash punches land several extra hits",
+      "basis": "guide"
+    },
+    "SuitSpecialJumpTrait": {
+      "tier": "A",
+      "why": "Rockets bounce on to more foes",
+      "basis": "consensus"
+    },
+    "SuitSpecialStartUpTrait": {
+      "tier": "B",
+      "why": "Rockets launch and land faster",
+      "basis": "guide",
+      "aspects": {
+        "SuitHexAspect": "A"
+      }
+    },
+    "SuitSpecialAutoTrait": {
+      "tier": "B",
+      "why": "Free rockets while you punch",
+      "basis": "mechanics"
+    },
+    "SuitSpecialBlockTrait": {
+      "tier": "B",
+      "why": "Free rockets, if you block well",
+      "basis": "guide"
+    },
+    "SuitSpecialDiscountTrait": {
+      "tier": "B",
+      "why": "Aims faster and costs less Magick",
+      "basis": "guide",
+      "aspects": {
+        "SuitHexAspect": "A"
+      }
+    },
+    "SuitSpecialConsecutiveHitTrait": {
+      "tier": "A",
+      "why": "Rockets grow stronger on one target",
+      "basis": "guide"
+    },
+    "SuitComboForwardRocketTrait": {
+      "tier": "A",
+      "why": "Stronger orb that is easier to catch",
+      "basis": "guide"
+    },
+    "SuitComboBlockBuffTrait": {
+      "tier": "B",
+      "why": "A good block powers up your next punch",
+      "basis": "mechanics"
+    },
+    "SuitComboDoubleSpecialTrait": {
+      "tier": "B",
+      "why": "Extra blasts when you absorb the orb",
+      "basis": "mechanics"
+    },
+    "SuitComboDashAttackTrait": {
+      "tier": "C",
+      "why": "Dash punch is not this Aspect's big hit",
+      "basis": "mechanics"
+    },
+    "SuitPowershotTrait": {
+      "tier": "A",
+      "why": "Well-timed release hits far harder",
+      "basis": "mechanics"
+    },
+    "AgilityCostume": {
+      "tier": "B",
+      "why": "Charged moves come out faster, some armour",
+      "basis": "mechanics"
+    },
+    "CastDamageCostume": {
+      "tier": "B",
+      "why": "Your Casts hit twice as hard",
+      "basis": "guide",
+      "aspects": {
+        "StaffClearCastAspect": "S",
+        "AxeArmCastAspect": "S"
+      }
+    },
+    "EscalatingCostume": {
+      "tier": "B",
+      "why": "Damage grows each fight, almost no armour",
+      "basis": "guide"
+    },
+    "HighArmorCostume": {
+      "tier": "A",
+      "why": "The most armour; a safe choice every time",
+      "basis": "guide"
+    },
+    "IncomeCostume": {
+      "tier": "D",
+      "why": "Hardly any armour and only a little gold",
+      "basis": "mechanics"
+    },
+    "ManaCostume": {
+      "tier": "B",
+      "why": "Good armour and steady Magick",
+      "basis": "guide"
+    },
+    "SpellCostume": {
+      "tier": "B",
+      "why": "Good armour; helps if you have a Hex",
+      "basis": "guide",
+      "aspects": {
+        "SuitHexAspect": "A"
+      }
+    },
+    "VitalityCostume": {
+      "tier": "A",
+      "why": "Good armour and a heal between rooms",
+      "basis": "guide"
+    },
+    "ArcanaRarityTrait": {
+      "tier": "A",
+      "why": "Makes two of your cards stronger",
+      "basis": "guide"
+    },
+    "DoubleFamiliarTrait": {
+      "tier": "B",
+      "why": "Doubles what your Familiar gives you",
+      "basis": "mechanics"
+    },
+    "ExPolymorphBoon": {
+      "tier": "B",
+      "why": "Turns foes harmless, but never a boss",
+      "basis": "guide"
+    },
+    "HealAmplifyTrait": {
+      "tier": "B",
+      "why": "Big heal now; best when you are hurt",
+      "basis": "guide"
+    },
+    "RandomArcanaTrait": {
+      "tier": "A",
+      "why": "One more Arcana card for the night",
+      "basis": "guide"
+    },
+    "RemoveShrineTrait": {
+      "tier": "B",
+      "why": "Drops one Vow; useless without Fear",
+      "basis": "guide"
+    },
+    "BreakExplosiveArmorBoon": {
+      "tier": "A",
+      "why": "Armour that explodes hard when it breaks",
+      "basis": "consensus"
+    },
+    "BreakInvincibleArmorBoon": {
+      "tier": "S",
+      "why": "Lots of armour, then a while unhurtable",
+      "basis": "consensus"
+    },
+    "CastHazardBoon": {
+      "tier": "B",
+      "why": "Big late blast; step out or it hurts you",
+      "basis": "guide"
+    },
+    "FocusAttackDamageTrait": {
+      "tier": "B",
+      "why": "Lifts your attack boon, locks much Magick",
+      "basis": "mechanics"
+    },
+    "FocusSpecialDamageTrait": {
+      "tier": "B",
+      "why": "Lifts your special boon, locks much Magick",
+      "basis": "mechanics"
+    },
+    "OmegaExplodeBoon": {
+      "tier": "B",
+      "why": "Charged moves hit an area for more Magick",
+      "basis": "consensus"
+    },
+    "SupplyDropBoon": {
+      "tier": "B",
+      "why": "Regular small heals and boon levels",
+      "basis": "guide"
+    },
+    "UpgradeHammerBoon": {
+      "tier": "A",
+      "why": "Makes a good hammer even better",
+      "basis": "guide"
+    },
+    "ArmorPenaltyCurse": {
+      "tier": "A",
+      "why": "Foes arrive with much less armour",
+      "basis": "guide"
+    },
+    "DeathDefianceRetaliateCurse": {
+      "tier": "C",
+      "why": "Pays off only after you have nearly died",
+      "basis": "mechanics"
+    },
+    "HealingOnDeathCurse": {
+      "tier": "B",
+      "why": "Kills may drop a little healing",
+      "basis": "mechanics"
+    },
+    "ManaOverTimeCurse": {
+      "tier": "C",
+      "why": "Your Magick limit grows, but very slowly",
+      "basis": "guide"
+    },
+    "MoneyOnDeathCurse": {
+      "tier": "C",
+      "why": "Some more gold, no strength right away",
+      "basis": "guide"
+    },
+    "NewStatusDamage": {
+      "tier": "B",
+      "why": "Fresh curses add a little damage",
+      "basis": "mechanics"
+    },
+    "SlowProjectileCurse": {
+      "tier": "B",
+      "why": "Enemy shots are much easier to dodge",
+      "basis": "mechanics"
+    },
+    "SpawnDamageCurse": {
+      "tier": "A",
+      "why": "Foes arrive hurt; a few die at once",
+      "basis": "guide"
+    },
+    "CritBonusBoon": {
+      "tier": "A",
+      "why": "Any hit at all can now be critical",
+      "basis": "guide"
+    },
+    "DashOmegaBuffBoon": {
+      "tier": "B",
+      "why": "Dash, then charge, for critical hits",
+      "basis": "guide"
+    },
+    "FocusCritBoon": {
+      "tier": "B",
+      "why": "Critical specials for much locked Magick",
+      "basis": "guide"
+    },
+    "HighHealthCritBoon": {
+      "tier": "B",
+      "why": "Strong opening hits, then it fades out",
+      "basis": "guide"
+    },
+    "InsideCastCritBoon": {
+      "tier": "B",
+      "why": "Good if foes stay inside your circle",
+      "basis": "guide"
+    },
+    "OmegaCastVolleyBoon": {
+      "tier": "C",
+      "why": "Arrows only after a charged Cast",
+      "basis": "mechanics"
+    },
+    "SorceryCritBoon": {
+      "tier": "C",
+      "why": "Only good with a Hex that hurts foes",
+      "basis": "guide",
+      "aspects": {
+        "SuitHexAspect": "A"
+      }
+    },
+    "SupportingFireBoon": {
+      "tier": "A",
+      "why": "Free seeking arrows whenever you hit",
+      "basis": "guide"
+    },
+    "TimedCritVulnerabilityBoon": {
+      "tier": "B",
+      "why": "Marks foes for easier critical hits",
+      "basis": "guide"
+    },
+    "DeathDefianceRefillBoon": {
+      "tier": "A",
+      "why": "Refills spent chances; best late or hurt",
+      "basis": "guide"
+    },
+    "FocusLastStandBoon": {
+      "tier": "A",
+      "why": "Spare chance each room, locks much Magick",
+      "basis": "guide"
+    },
+    "InvulnerabilityCastBoon": {
+      "tier": "B",
+      "why": "Safe moment with each Cast, if you Cast",
+      "basis": "consensus"
+    },
+    "InvulnerabilityDashBoon": {
+      "tier": "S",
+      "why": "Turns attacks back with your normal dash",
+      "basis": "consensus"
+    },
+    "ManaSpearBoon": {
+      "tier": "A",
+      "why": "Spending Magick also rains down spears",
+      "basis": "consensus"
+    },
+    "OlympianSpellCountBoon": {
+      "tier": "C",
+      "why": "Needs a Hex with a god's special upgrade",
+      "basis": "mechanics"
+    },
+    "RetaliateInvulnerabilityBoon": {
+      "tier": "A",
+      "why": "One hit cannot turn into three",
+      "basis": "guide"
+    },
+    "BankBoon": {
+      "tier": "C",
+      "why": "More gold later, nothing to spend now",
+      "basis": "mechanics"
+    },
+    "CastLobBoon": {
+      "tier": "B",
+      "why": "Throw your circle with a strong blast",
+      "basis": "mechanics"
+    },
+    "CombatEncounterHealBoon": {
+      "tier": "A",
+      "why": "Heals part of each fight's damage",
+      "basis": "guide"
+    },
+    "FirstHangoverBoon": {
+      "tier": "A",
+      "why": "Charged moves poison each new foe",
+      "basis": "guide"
+    },
+    "FogDamageBonusBoon": {
+      "tier": "B",
+      "why": "More damage, but you must stand in a cloud",
+      "basis": "guide"
+    },
+    "HiddenMaxHealthBoon": {
+      "tier": "A",
+      "why": "Much more Life, you just cannot see it",
+      "basis": "guide"
+    },
+    "PowerDrinkBoon": {
+      "tier": "B",
+      "why": "More damage if you fetch the drink",
+      "basis": "mechanics"
+    },
+    "RandomBaseDamageBoon": {
+      "tier": "C",
+      "why": "Wild attack damage you cannot count on",
+      "basis": "guide"
+    },
+    "SpellLaserTrait": {
+      "tier": "S",
+      "why": "Cheap spell, strong against bosses",
+      "basis": "consensus"
+    },
+    "SpellTransformTrait": {
+      "tier": "A",
+      "why": "Cannot be hurt while you strike back",
+      "basis": "consensus"
+    },
+    "SpellPotionTrait": {
+      "tier": "A",
+      "why": "Healing you can keep for a bad moment",
+      "basis": "consensus"
+    },
+    "SpellTimeSlowTrait": {
+      "tier": "B",
+      "why": "Slows the world, but needs much Magick",
+      "basis": "consensus"
+    },
+    "SpellMeteorTrait": {
+      "tier": "B",
+      "why": "Huge blast, if the foe stays in place",
+      "basis": "guide"
+    },
+    "SpellMoonBeamTrait": {
+      "tier": "B",
+      "why": "Best on Selene's own Aspect",
+      "basis": "guide",
+      "aspects": {
+        "SuitHexAspect": "S"
+      }
+    },
+    "SpellPolymorphTrait": {
+      "tier": "C",
+      "why": "Tames crowds, but does nothing to a boss",
+      "basis": "consensus"
+    },
+    "SpellLeapTrait": {
+      "tier": "C",
+      "why": "Moves you well, but little damage",
+      "basis": "guide"
+    },
+    "SpellSummonTrait": {
+      "tier": "C",
+      "why": "Helper is weak when the boss is alone",
+      "basis": "guide"
+    },
+    "EchoDoubleLevelBoon": {
+      "tier": "A",
+      "why": "Doubles your highest-level boon",
+      "basis": "guide"
+    },
+    "EchoDeathDefianceRefill": {
+      "tier": "A",
+      "why": "Gives back your spent second chances",
+      "basis": "guide"
+    },
+    "DiminishingDodgeBoon": {
+      "tier": "A",
+      "why": "Dodge many hits, fading slowly",
+      "basis": "guide"
+    },
+    "DiminishingHealthAndManaBoon": {
+      "tier": "B",
+      "why": "Big Life boost that fades each room",
+      "basis": "consensus"
+    },
+    "EchoLastReward": {
+      "tier": "B",
+      "why": "Good only if your last reward was good",
+      "basis": "consensus"
+    },
+    "EchoLastRunBoon": {
+      "tier": "B",
+      "why": "A boon from last night that may fit",
+      "basis": "guide"
+    },
+    "EchoDoubleShop": {
+      "tier": "C",
+      "why": "Only useful with gold left to spend",
+      "basis": "mechanics"
+    },
+    "EchoRepeatKeepsakeBoon": {
+      "tier": "C",
+      "why": "Depends on which Keepsakes you own",
+      "basis": "mechanics"
+    },
+    "CirceEnlargeTrait": {
+      "tier": "A",
+      "why": "More Life and more damage together",
+      "basis": "guide"
+    },
+    "CirceShrinkTrait": {
+      "tier": "B",
+      "why": "Move faster and dodge now and then",
+      "basis": "mechanics"
+    },
+    "CirceSorceryDamageBoon": {
+      "tier": "C",
+      "why": "Only helps if your Hex deals damage",
+      "basis": "mechanics",
+      "aspects": {
+        "SuitHexAspect": "A"
+      }
+    },
+    "AthenaProjectileBoon": {
+      "tier": "B",
+      "why": "Extra shot that can turn attacks back",
+      "basis": "consensus"
+    },
+    "HadesPreDamageBoon": {
+      "tier": "A",
+      "why": "A chunk of boss health gone at once",
+      "basis": "mechanics"
+    },
+    "HadesLifestealBoon": {
+      "tier": "A",
+      "why": "Heals you as you fight, up to a limit",
+      "basis": "mechanics"
+    },
+    "HadesChronosDebuffBoon": {
+      "tier": "B",
+      "why": "Fewer extra foes in the last fight",
+      "basis": "mechanics"
+    },
+    "HadesDashSweepBoon": {
+      "tier": "B",
+      "why": "Free damage each time you dash",
+      "basis": "mechanics"
+    },
+    "HadesManaUrnBoon": {
+      "tier": "B",
+      "why": "Spending Magick calls up helpful urns",
+      "basis": "guide"
+    },
+    "HadesCastProjectileBoon": {
+      "tier": "B",
+      "why": "Cast finds foes and hits them hard",
+      "basis": "mechanics"
+    },
+    "HadesDeathDefianceDamageBoon": {
+      "tier": "C",
+      "why": "Only good if you nearly died a lot",
+      "basis": "mechanics"
+    },
+    "HadesInvisibilityRetaliateBoon": {
+      "tier": "C",
+      "why": "You must be hurt before it works",
+      "basis": "mechanics"
+    },
+    "NarcissusA": {
+      "tier": "B",
+      "why": "One boon level, plus plants",
+      "basis": "mechanics"
+    },
+    "NarcissusB": {
+      "tier": "B",
+      "why": "Take it when your Life is low",
+      "basis": "mechanics"
+    },
+    "NarcissusC": {
+      "tier": "C",
+      "why": "A little gold and silver",
+      "basis": "mechanics"
+    },
+    "NarcissusD": {
+      "tier": "B",
+      "why": "Room for more charged moves",
+      "basis": "mechanics"
+    },
+    "NarcissusE": {
+      "tier": "A",
+      "why": "Lasting extra Life for the night",
+      "basis": "mechanics"
+    },
+    "NarcissusF": {
+      "tier": "C",
+      "why": "Lets you reroll a bad offer",
+      "basis": "mechanics"
+    },
+    "NarcissusG": {
+      "tier": "D",
+      "why": "Elements only; few builds need them",
+      "basis": "mechanics"
+    },
+    "NarcissusH": {
+      "tier": "S",
+      "why": "An extra chance when you would die",
+      "basis": "mechanics"
+    },
+    "NarcissusI": {
+      "tier": "C",
+      "why": "A surprise; it may not fit your build",
+      "basis": "mechanics"
+    }
+  },
+  "guides": [
+    {
+      "base": true,
+      "weaponId": "WeaponStaffSwing",
+      "aspectId": "BaseStaffAspect",
+      "why": "Quick specials, then double charged shots",
+      "want": ["ApolloSpecialBoon", "ApolloManaBoon", "HermesSpecialBoon", "ApolloCastAreaBoon"],
+      "goals": ["DoubleExManaBoon"],
+      "hammers": ["StaffTripleShotTrait", "StaffFastSpecialTrait", "StaffPowershotTrait", "StaffJumpSpecialTrait"],
+      "poms": ["ApolloSpecialBoon"],
+      "avoid": ["StaffDashAttackTrait"],
+      "basis": "guide"
+    },
+    {
+      "weaponId": "WeaponStaffSwing",
+      "aspectId": "StaffClearCastAspect",
+      "why": "You and your Familiar cast; circles kill",
+      "want": ["ZeusCastBoon", "ApolloManaBoon", "ApolloExCastBoon", "DoubleBoltBoon", "ApolloCastAreaBoon", "CastAttachBoon"],
+      "goals": ["ApolloSecondStageCastBoon"],
+      "hammers": ["StaffFastSpecialTrait", "StaffTripleShotTrait"],
+      "poms": ["ZeusCastBoon", "ApolloExCastBoon"],
+      "avoid": ["HermesCastDiscountBoon"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "WeaponStaffSwing",
+      "aspectId": "StaffSelfHitAspect",
+      "why": "Charged moves repeat while you dodge",
+      "want": ["ApolloWeaponBoon", "ApolloManaBoon", "HermesSpecialBoon", "PoseidonSpecialBoon", "ApolloCastAreaBoon"],
+      "goals": ["DoubleExManaBoon"],
+      "hammers": ["StaffOneWayAttackTrait", "StaffExAoETrait", "StaffSecondStageTrait"],
+      "poms": ["ApolloWeaponBoon"],
+      "avoid": ["StaffDashAttackTrait"],
+      "basis": "guide"
+    },
+    {
+      "weaponId": "WeaponStaffSwing",
+      "aspectId": "StaffRaiseDeadAspect",
+      "why": "Pull foes into fields that keep hitting",
+      "want": ["ZeusWeaponBoon", "PoseidonSpecialBoon", "PoseidonStatusBoon", "PoseidonManaBoon", "DoubleBoltBoon"],
+      "goals": ["LightningVulnerabilityBoon"],
+      "hammers": ["StaffTripleShotTrait", "StaffRaiseDeadDoubleTrait", "StaffFastSpecialTrait", "StaffRaiseDeadBigTrait"],
+      "poms": ["ZeusWeaponBoon", "PoseidonSpecialBoon"],
+      "avoid": [],
+      "basis": "consensus"
+    },
+    {
+      "base": true,
+      "weaponId": "WeaponDagger",
+      "aspectId": "DaggerBackstabAspect",
+      "why": "Freeze them, step behind, unload close up",
+      "want": ["AphroditeSpecialBoon", "AphroditeWeaponBoon", "DemeterCastBoon", "ManaBurstBoon", "ApolloManaBoon", "HermesWeaponBoon"],
+      "goals": ["ManaBurstCountBoon"],
+      "hammers": ["DaggerBackstabTrait", "DaggerChargeStageSkipTrait", "DaggerSpecialReturnTrait", "DaggerSpecialFanTrait"],
+      "poms": ["AphroditeSpecialBoon", "AphroditeWeaponBoon"],
+      "avoid": [],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "WeaponDagger",
+      "aspectId": "DaggerBlockAspect",
+      "why": "Block with a charge, then hit back hard",
+      "want": ["AphroditeWeaponBoon", "FocusRawDamageBoon", "ZeusSpecialBoon", "ManaBurstBoon", "ApolloManaBoon"],
+      "goals": ["ManaBurstCountBoon", "SprintEchoBoon"],
+      "hammers": ["DaggerBlinkAoETrait", "DaggerBackstabTrait", "DaggerFinalHitTrait", "DaggerRapidAttackTrait"],
+      "poms": ["AphroditeWeaponBoon"],
+      "avoid": [],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "WeaponDagger",
+      "aspectId": "DaggerHomingThrowAspect",
+      "why": "Mark with a Cast, then flood with knives",
+      "want": ["PoseidonSpecialBoon", "PoseidonManaBoon", "PoseidonStatusBoon", "HestiaCastBoon", "HermesSpecialBoon"],
+      "goals": ["AmplifyConeBoon", "SteamBoon"],
+      "hammers": ["DaggerChargeStageSkipTrait", "DaggerSpecialFanTrait", "DaggerSpecialJumpTrait", "DaggerSpecialReturnTrait"],
+      "poms": ["PoseidonSpecialBoon"],
+      "avoid": ["DaggerSpecialLineTrait"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "WeaponDagger",
+      "aspectId": "DaggerTripleAspect",
+      "why": "Finish the ritual; blades fall around it",
+      "want": ["AresWeaponBoon", "OmegaDelayedDamageBoon", "HephaestusSpecialBoon", "AresManaBoon", "AresStatusDoubleDamageBoon"],
+      "goals": ["RapidSwordBoon"],
+      "hammers": ["DaggerTripleBuffTrait", "DaggerBlinkAoETrait", "DaggerTripleRepeatWomboTrait", "DaggerAttackFinisherTrait"],
+      "poms": ["AresWeaponBoon", "OmegaDelayedDamageBoon"],
+      "avoid": [],
+      "basis": "guide"
+    },
+    {
+      "base": true,
+      "weaponId": "WeaponLob",
+      "aspectId": "LobAmmoBoostAspect",
+      "why": "Leave skulls out; each throw gets stronger",
+      "want": ["AphroditeWeaponBoon", "FocusRawDamageBoon", "DemeterCastBoon", "ZeusSpecialBoon", "HeraManaBoon"],
+      "goals": ["SprintEchoBoon"],
+      "hammers": ["LobAmmoTrait", "LobGrowthTrait", "LobPulseAmmoTrait"],
+      "poms": ["AphroditeWeaponBoon"],
+      "avoid": ["LobAmmoMagnetismTrait"],
+      "basis": "guide"
+    },
+    {
+      "weaponId": "WeaponLob",
+      "aspectId": "LobCloseAttackAspect",
+      "why": "Drop a skull, set it off with your special",
+      "want": ["HeraWeaponBoon", "ZeusSpecialBoon", "HeraManaBoon", "DemeterCastBoon", "FocusLightningBoon", "DoubleBoltBoon"],
+      "goals": ["RootStrikeBoon"],
+      "hammers": ["LobPulseAmmoTrait", "LobSturdySpecialTrait", "LobAmmoTrait"],
+      "poms": ["ZeusSpecialBoon", "HeraWeaponBoon"],
+      "avoid": ["SuperSacrificeBoonZeus", "SuperSacrificeBoonHera"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "WeaponLob",
+      "aspectId": "LobImpulseAspect",
+      "why": "Steer your charge through lightning rings",
+      "want": ["HeraSpecialBoon", "HeraManaBoon", "ZeusCastBoon", "CastAnywhereBoon", "DoubleBoltBoon", "HermesSpecialBoon"],
+      "goals": ["SpawnKillBoon"],
+      "hammers": ["LobSturdySpecialTrait", "LobOneSideTrait", "LobInOutSpecialExTrait", "LobSpecialSpeedTrait"],
+      "poms": ["HeraSpecialBoon", "ZeusCastBoon"],
+      "avoid": ["SuperSacrificeBoonZeus", "SuperSacrificeBoonHera"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "WeaponLob",
+      "aspectId": "LobGunAspect",
+      "why": "Charge once, then splash with rapid fire",
+      "want": ["PoseidonWeaponBoon", "AresSpecialBoon", "PoseidonStatusBoon", "PoseidonManaBoon", "RendBloodDropBoon"],
+      "goals": ["DoubleSplashBoon", "AmplifyConeBoon"],
+      "hammers": ["LobGunOverheatTrait", "LobGunAttackRangeTrait", "LobGunBounceTrait"],
+      "poms": ["PoseidonWeaponBoon"],
+      "avoid": [],
+      "basis": "guide"
+    },
+    {
+      "base": true,
+      "weaponId": "WeaponAxe",
+      "aspectId": "AxeRecoveryAspect",
+      "why": "Stack Life; it makes heavy chops heavier",
+      "want": ["AphroditeWeaponBoon", "DemeterSpecialBoon", "DemeterCastBoon", "FocusRawDamageBoon", "AphroditeManaBoon", "HealthRewardBonusBoon"],
+      "goals": ["MaxHealthDamageBoon"],
+      "hammers": ["AxeThirdStrikeTrait", "AxeMassiveThirdStrikeTrait", "AxeAttackRecoveryTrait", "AxeSturdyTrait"],
+      "poms": ["AphroditeWeaponBoon"],
+      "avoid": [],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "WeaponAxe",
+      "aspectId": "AxeArmCastAspect",
+      "why": "Cast at your feet, burst it with a special",
+      "want": ["ApolloManaBoon", "AphroditeSpecialBoon", "PoseidonCastBoon", "CastAttachBoon", "PoseidonExCastBoon", "HermesSpecialBoon", "ApolloCastAreaBoon"],
+      "goals": ["AllCloseBoon"],
+      "hammers": ["AxeSecondStageTrait", "AxeChargedSpecialTrait"],
+      "poms": ["AphroditeSpecialBoon", "PoseidonExCastBoon"],
+      "avoid": ["HermesCastDiscountBoon"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "WeaponAxe",
+      "aspectId": "AxePerfectCriticalAspect",
+      "why": "Stay unhurt, build up, then spin to win",
+      "want": ["AphroditeWeaponBoon", "FocusRawDamageBoon", "AphroditeManaBoon", "SprintShieldBoon", "DemeterSprintBoon"],
+      "goals": ["MaxHealthDamageBoon"],
+      "hammers": ["AxeFreeSpinTrait", "AxeSpinSpeedTrait", "AxeSturdyTrait", "AxeAttackRecoveryTrait"],
+      "poms": ["AphroditeWeaponBoon"],
+      "avoid": ["AxeThirdStrikeTrait"],
+      "basis": "guide"
+    },
+    {
+      "weaponId": "WeaponAxe",
+      "aspectId": "AxeRallyAspect",
+      "why": "Keep hitting: rage speeds and heals you",
+      "want": ["ApolloWeaponBoon", "HeraManaBoon", "ApolloSprintBoon", "HeraSpecialBoon", "ApolloBlindBoon", "HermesWeaponBoon"],
+      "goals": ["DoubleExManaBoon", "RaiseDeadBoon"],
+      "hammers": ["AxeFreeSpinTrait", "AxeSecondStageTrait", "AxeRallyFrenzyTrait", "AxeDashAttackTrait"],
+      "poms": ["ApolloWeaponBoon"],
+      "avoid": ["PerfectDamageBonusBoon"],
+      "basis": "consensus"
+    },
+    {
+      "base": true,
+      "weaponId": "WeaponTorch",
+      "aspectId": "TorchSpecialDurationAspect",
+      "why": "Pour out charged shots; each adds extras",
+      "want": ["ManaBurstBoon", "OmegaHeraProjectileBoon", "ApolloManaBoon", "OmegaPoseidonProjectileBoon", "HermesSpecialBoon", "HeraWeaponBoon"],
+      "goals": ["ManaBurstCountBoon", "MoneyDamageBoon"],
+      "hammers": ["TorchDiscountExAttackTrait", "TorchMoveSpeedTrait", "TorchExSpecialCountTrait"],
+      "poms": ["OmegaHeraProjectileBoon", "ManaBurstBoon"],
+      "avoid": ["FocusLightningBoon"],
+      "basis": "guide"
+    },
+    {
+      "weaponId": "WeaponTorch",
+      "aspectId": "TorchSprintRecallAspect",
+      "why": "Your drifting orb copies your specials",
+      "want": ["ZeusSpecialBoon", "PoseidonWeaponBoon", "PoseidonStatusBoon", "PoseidonManaBoon", "FocusLightningBoon", "DoubleBoltBoon"],
+      "goals": ["LightningVulnerabilityBoon"],
+      "hammers": ["TorchSpecialImpactTrait", "TorchOrbitPointTrait", "TorchSpecialSpeedTrait"],
+      "poms": ["ZeusSpecialBoon", "PoseidonWeaponBoon"],
+      "avoid": [],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "WeaponTorch",
+      "aspectId": "TorchDetonateAspect",
+      "why": "Circle flames, then blow up your attacks",
+      "want": ["HeraWeaponBoon", "ZeusSpecialBoon", "HeraManaBoon", "OmegaHeraProjectileBoon", "SlowExAttackBoon", "HermesSpecialBoon", "DemeterCastBoon"],
+      "goals": ["RootStrikeBoon"],
+      "hammers": ["TorchDiscountExAttackTrait", "TorchSpecialSpeedTrait", "TorchExSpecialCountTrait", "TorchMoveSpeedTrait"],
+      "poms": ["HeraWeaponBoon"],
+      "avoid": ["TorchSpinAttackTrait", "SuperSacrificeBoonZeus", "SuperSacrificeBoonHera"],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "WeaponTorch",
+      "aspectId": "TorchAutofireAspect",
+      "why": "Just keep sprinting: it all fires itself",
+      "want": ["ZeusSprintBoon", "PoseidonWeaponBoon", "ZeusSpecialBoon", "DoubleBoltBoon", "PoseidonStatusBoon", "AphroditeManaBoon"],
+      "goals": ["LightningVulnerabilityBoon"],
+      "hammers": ["TorchExSpecialCountTrait", "TorchMoveSpeedTrait", "TorchOrbitPointTrait"],
+      "poms": ["ZeusSprintBoon", "PoseidonWeaponBoon"],
+      "avoid": ["HeraSprintBoon"],
+      "basis": "consensus"
+    },
+    {
+      "base": true,
+      "weaponId": "WeaponSuit",
+      "aspectId": "BaseSuitAspect",
+      "why": "Fast punches that keep sparking lightning",
+      "want": ["ZeusWeaponBoon", "FocusLightningBoon", "HermesWeaponBoon", "HephaestusSprintBoon", "LightningDebuffGeneratorBoon"],
+      "goals": ["ReboundingSparkBoon"],
+      "hammers": ["SuitAttackSpeedTrait", "SuitAttackSizeTrait", "SuitAttackRangeTrait", "SuitDashAttackTrait"],
+      "poms": ["ZeusWeaponBoon", "FocusLightningBoon"],
+      "avoid": [],
+      "basis": "guide"
+    },
+    {
+      "weaponId": "WeaponSuit",
+      "aspectId": "SuitMarkCritAspect",
+      "why": "Sprint for helpers, then splash with them",
+      "want": ["PoseidonWeaponBoon", "PoseidonSprintBoon", "PoseidonStatusBoon", "ApolloManaBoon"],
+      "goals": ["AmplifyConeBoon", "PoseidonSplashSprintBoon"],
+      "hammers": ["SuitAttackSpeedTrait", "SuitSpecialJumpTrait", "SuitAttackRangeTrait", "SuitDashAttackTrait"],
+      "poms": ["PoseidonWeaponBoon"],
+      "avoid": [],
+      "basis": "consensus"
+    },
+    {
+      "weaponId": "WeaponSuit",
+      "aspectId": "SuitHexAspect",
+      "why": "Spend Magick on rockets to call Sky Fall",
+      "want": ["PoseidonSpecialBoon", "PoseidonManaBoon", "PoseidonStatusBoon", "HermesSpecialBoon", "ZeusWeaponBoon"],
+      "goals": ["AmplifyConeBoon", "LightningVulnerabilityBoon"],
+      "hammers": ["SuitSpecialJumpTrait", "SuitSpecialStartUpTrait", "SuitSpecialDiscountTrait", "SuitSpecialConsecutiveHitTrait"],
+      "poms": ["PoseidonSpecialBoon"],
+      "avoid": [],
+      "basis": "guide"
+    },
+    {
+      "weaponId": "WeaponSuit",
+      "aspectId": "SuitComboAspect",
+      "why": "Catch your own orb, then one giant punch",
+      "want": ["AphroditeWeaponBoon", "ApolloSpecialBoon", "HeraManaBoon", "FocusRawDamageBoon", "SlowExAttackBoon", "ManaBurstBoon", "HermesSpecialBoon"],
+      "goals": ["ManaBurstCountBoon"],
+      "hammers": ["SuitFullChargeTrait", "SuitComboForwardRocketTrait", "SuitPowershotTrait", "SuitAttackSizeTrait"],
+      "poms": ["AphroditeWeaponBoon"],
+      "avoid": [],
+      "basis": "guide"
+    }
+  ],
+  "harsh": ["ChaosPrimaryAttackCurse", "ChaosSecondaryAttackCurse", "ChaosExAttackCurse", "ChaosCastCurse"]
+}

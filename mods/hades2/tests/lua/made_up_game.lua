@@ -7,6 +7,7 @@ end
 TraitData = {
 	ZeusA = boon("Melee"), ZeusB = boon("Ranged"), DemeterA = boon("Melee"), DemeterB = boon("Ranged"), ArtemisA = boon(),
 	StormDuo = boon(nil, { IsDuoBoon = true, NotInTrial = true }), FrostLegend = boon(nil, { RarityLevels = { Legendary = {} } }),
+	EchoGift = boon(nil, { CustomRarityName = " " }), Infused = boon(nil, { CustomRarityName = "Boon_Infusion" }), SomeHammer = boon(nil, { IsHammerTrait = true }),
 }
 for id, t in pairs(TraitData) do t.Name = id end
 TraitRequirements = { StormDuo = { OneFromEachSet = { { "ZeusA", "ZeusB" }, { "DemeterA", "DemeterB" } } }, FrostLegend = { OneOf = { "DemeterB" } }, ArtemisA = { OneOf = { "ZeusA" } } }

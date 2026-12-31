@@ -19,11 +19,14 @@ export function RunScreen() {
   const last = run.traits.at(-1);
   const gods = goal ? goal.gods.map((g) => build.godName(g)) : [];
   const slots = goal && !goal.met ? goal.slots.map((s) => slotName(game, s)).filter((s): s is string => s !== undefined) : [];
+  // What the run is built on comes before the combo, as at the doors.
+  const first = goal?.first === undefined ? undefined : { gods: build.godsOf(goal.first), slot: slotName(game, build.rules.traits[goal.first]?.slot) };
+  const after = goal && first ? goal.gods.filter((g) => !first.gods.includes(g)).map((g) => build.godName(g)) : [];
   return (
     <>
       <Backdrop view="run" biome={run.biome} />
       <Figure
-        who={hints ? (goal?.gods.find((g) => run.gods.includes(g)) ?? goal?.gods[0]) : run.gods.at(-1)}
+        who={hints ? (first?.gods[0] ?? goal?.gods.find((g) => run.gods.includes(g)) ?? goal?.gods[0]) : run.gods.at(-1)}
         x={80}
         y={24}
         height={104}
@@ -36,8 +39,10 @@ export function RunScreen() {
             <div className="min-w-0">
               <h4>{reason(build, goal).title}</h4>
               <h2 className="!text-[30px] !leading-9">{build.name(goal.id)}</h2>
-              <p className="text-[24px] font-extrabold leading-7 text-good">Look for {words(gods, "or")}</p>
-              <p className="text-xl font-bold leading-6">{goal.met ? "It can now be offered" : words(slots, "or")}</p>
+              <p className="text-[24px] font-extrabold leading-7 text-good">Look for {words(first ? first.gods.map((g) => build.godName(g)) : gods, "or")}</p>
+              <p className="text-xl font-bold leading-6">
+                {first ? `${first.slot} first${after.length ? `, then ${words(after, "or")}` : ""}` : goal.met ? "It can now be offered" : words(slots, "or")}
+              </p>
             </div>
           </section>
         ) : (

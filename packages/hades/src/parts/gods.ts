@@ -26,6 +26,7 @@ export const RARITY_COLOUR: Record<string, string> = {
   Heroic: "#ff7a6b",
   Legendary: "#ffb14a",
   Duo: "#b6f36a",
+  Infusion: "#e9d9a8",
   Perfect: "#b6f36a",
 };
 export const rarityColour = (rarity: string | undefined): string => RARITY_COLOUR[rarity ?? ""] ?? "#e8e4da";

@@ -50,6 +50,7 @@ function GoalSteps({ goal }: { goal: Goal }) {
         </div>
       </header>
       {goal.why && <p className="py-1 text-xl font-bold leading-6">{goal.why}</p>}
+      {goal.first && <p className="text-xl font-extrabold leading-6 text-good">Get {build.name(goal.first)} first</p>}
       <ol className="flex items-start pt-1">
         {goal.steps.map((step, i) => (
           <Fragment key={step.id}>

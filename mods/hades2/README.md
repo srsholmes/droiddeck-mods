@@ -4,7 +4,7 @@
 
 Your boons, health, doors and offers on the bottom screen while you play. It also says which door, which boon, what you are building towards and what the next boss does; a switch turns these hints off. It changes nothing in your save. If you choose it in Setup, it hides parts of the game's own display while the companion is connected.
 
-**Status: 0.1.6. It ran on the Thor on 29 December 2026** at 60 frames a second. Hiding money, boons, health and Magick on the game's own screen works through rooms, a fight, Death Defiance, death, pause and quitting to the title, and each part comes back when asked. Hints, doors, boons and the next boss matched the game. Not tested yet: boons from Hermes and Chaos, what changes once a boss is beaten, and the doors with a countdown in Tartarus. For the first second after loading, a boon can read "Unknown boon".
+**Status: it ran on the Thor on 29 and 31 December 2026** at 60 frames a second. Hiding money, boons, health and Magick on the game's own screen works through rooms, a fight, Death Defiance, death, pause and quitting to the title, and each part comes back when asked. Hints, doors, boons and the next boss matched the game. On 31 December the new picks, the rarities on offers and gifts without one matched the game too. Tested on another handheld but not on the Thor: the rarity of a highlighted boon when Rarify is at hand. Not tested yet: boons from Hermes and Chaos, what changes once a boss is beaten, and the doors with a countdown in Tartarus. For the first second after loading, a boon can read "Unknown boon".
 
 ## Screenshots
 
@@ -14,7 +14,7 @@ Taken with **Hints** on.
 
 **Choosing a door**, in the city of Ephyra: every reward at its place, and the three most useful ones numbered.
 
-<img src="docs/screenshots/boon-choice.jpg" alt="Hades II on both screens: a choice of three boons from Hestia above, the same three below with the best pick marked and why" width="480">
+<img src="docs/screenshots/boon-choice.jpg" alt="Hades II on both screens: a choice of boons from Demeter above, the same three below with the best pick marked and why" width="480">
 
 **Choosing a boon**: the same three choices, the best pick, and what each one does for your build.
 
@@ -37,8 +37,8 @@ Taken with **Hints** on.
 **Hints** are on. Turn them off in Setup to see only what the game itself shows. They add:
 
 - **Doors:** what each open door can do for your build, and the most useful ones marked.
-- **Offer:** a reason for each choice, and a best pick when there is one.
-- **Build:** the Duo or Legendary boon to aim for and what is still missing. The combo follows the boons you hold. The guide's combo for your weapon leads only at the start, or when it is about as near as the nearest one. A pin in the game always wins.
+- **Offer:** a reason for each choice, and a best pick when one is clearly ahead. See [Picks](#picks).
+- **Build:** the Duo or Legendary boon to aim for and what is still missing. It follows your weapon's Aspect and the boons you hold. A pin in the game always wins.
 - **Boss:** its health as a number and where the fight changes, with tips for Hecate. A boss is named before the fight only if you have met it.
 - **Run:** the boon to look for next.
 
@@ -49,6 +49,14 @@ Taken with **Hints** on.
 - **Money** takes the other resources and the rerolls with it.
 - **Boons** is the column of slots on the left. Keepsake, Hex and curses stay, and so does the game's own boon list. The recharge clocks on that column go with it, and this page does not show them.
 - While a boon hides your health from you, this page does not tell either.
+
+## Picks
+
+Every boon, Daedalus hammer, Hex and character's gift has a rating, and each of the 24 Aspects has a way to play: which boons, hammers and combos suit it. Both come from published player guides, checked against the game's own rules. Where guides are silent, the rating follows from what the choice does.
+
+A pick weighs how strong the choice is, how well it suits your Aspect, its rarity, whether it brings a Duo or Legendary boon closer, and what you lose when it replaces something. With two choices about even, neither is marked.
+
+Gifts and Hexes are written about less than boons, so those ratings are less certain. So are the builds for Momus, Thanatos, Hel, Shiva, Selene and Morrigan, and for Melinoë's Staff, Skull, Flames and Coat. Chaos curses have no rating, but one that costs life when you attack is never the best pick.
 
 ## Needs
 
@@ -81,7 +89,7 @@ Close the game, then Hades II's settings, **Bottom-screen companion**, **Off**. 
 ## Working on it
 
 - `game/plugin/main.lua` runs in the game through [Hell2Modding](https://github.com/SGG-Modding/Hell2Modding). It looks at the game a few times a second and sends what changed.
-- The page, the advice and the messages are shared with Hades: [`packages/hades`](../../packages/hades). This folder holds what is only true for this game: slots, combos, bosses and where its pictures are.
+- The page, the advice and the messages are shared with Hades: [`packages/hades`](../../packages/hades). This folder holds what is only true for this game: slots, ratings, Aspects, bosses and where its pictures are.
 
 `bun run check` and `bun run pack` here build the page and the package. The plugin needs no building.
 

@@ -1,0 +1,6 @@
+{"t":"hello","v":1,"session":"between-runs","seq":1,"exporter":"0.1.0","game":"1.2.0.7"}
+{"t":"status","v":1,"session":"between-runs","seq":2,"stage":"menu"}
+{"t":"run","v":1,"session":"between-runs","seq":3,"active":false}
+{"t":"offers","v":1,"session":"between-runs","seq":4,"kind":"none","list":[]}
+{"t":"stats","v":1,"session":"between-runs","seq":5,"primary":[],"secondary":[]}
+{"t":"build","v":1,"session":"between-runs","seq":6,"weapons":[],"sets":[],"items":[]}

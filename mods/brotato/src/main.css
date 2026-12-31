@@ -1,0 +1,262 @@
+@import "@mods/ui/base.css";
+
+/* Anybody (OFL): wide, heavy and a little odd, like the lettering of the game. */
+@font-face {
+  font-family: Anybody;
+  src: url("./fonts/Anybody.ttf");
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+}
+
+/* A stage at night: black outlines, bone white and what the light falls on. Colours as "r g b". */
+:root {
+  --ground: 11 9 11;
+  --panel: 42 37 45;
+  --ink: 243 234 214;
+  --muted: 176 166 149;
+  --accent: 255 214 92;
+  --danger: 255 90 77;
+  --good: 111 224 90;
+  --label: 234 226 176;
+  --font-display: Anybody, system-ui, sans-serif;
+  --font-body: Anybody, system-ui, sans-serif;
+  /* a frame drawn by hand has no two equal corners */
+  --wobble: 15px 12px 16px 11px / 12px 16px 11px 15px;
+  --tier: #d9d2c3;
+}
+
+body {
+  font-weight: 650;
+  font-stretch: 78%;
+}
+
+[data-tier="1"] {
+  --tier: #5abeff;
+}
+[data-tier="2"] {
+  --tier: #ad5aff;
+}
+[data-tier="3"] {
+  --tier: #ff3b3b;
+}
+
+/* The painting behind it all, darkened so that everything on it can be read. Without the game's files: only the light. */
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(80% 90% at 50% 0, #54492f, #1b161c 70%, #0b090b);
+}
+.stage > * {
+  position: absolute;
+  inset: 0;
+}
+.stage-back {
+  background-position: 50% 100%;
+  background-size: auto 128%;
+  filter: brightness(0.62) saturate(1.15);
+}
+.stage-mist {
+  top: auto !important;
+  height: 190px;
+  background: 50% 100% / 115% auto no-repeat;
+  opacity: 0.55;
+}
+.stage-light {
+  background-position: 60% 0;
+  background-size: 130% 120%;
+  mix-blend-mode: screen;
+  opacity: 0.95;
+}
+.stage-edge {
+  background: radial-gradient(90% 80% at 50% 45%, transparent 40%, #0008 100%), linear-gradient(#0009, transparent 22%);
+}
+
+/* Lettering with a black outline, as the game draws it. */
+.outlined {
+  text-shadow:
+    0 0 1px #000,
+    1.5px 1.5px 0 #000,
+    -1.5px 1.5px 0 #000,
+    1.5px -1.5px 0 #000,
+    -1.5px -1.5px 0 #000,
+    0 2.5px 0 #000;
+}
+.good {
+  color: rgb(var(--good));
+}
+.bad {
+  color: rgb(var(--danger));
+}
+.words .good,
+.words .bad {
+  font-stretch: 100%;
+  font-weight: 800;
+}
+.quiet {
+  color: rgb(var(--muted));
+}
+.label {
+  color: rgb(var(--label));
+}
+
+/* Something to pick up: lit from its tier, with rays behind the picture. */
+.card,
+.plate,
+.board {
+  position: relative;
+  border: 3px solid #000;
+  border-radius: var(--wobble);
+}
+.card {
+  background: linear-gradient(#2a252d, #1b171e 45%, #120f14);
+  box-shadow: 0 10px 14px -4px #000c;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--tier);
+  border-radius: inherit;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 54% 3px 3px;
+  border-radius: 0 0 10px 12px;
+  background: var(--tier);
+  opacity: 0.17;
+  -webkit-mask: linear-gradient(transparent, #000);
+  pointer-events: none;
+}
+.card > * {
+  z-index: 1;
+}
+.glow,
+.rays {
+  position: absolute;
+  inset: 0;
+}
+.glow {
+  background: var(--tier);
+  opacity: 0.62;
+  -webkit-mask: radial-gradient(70% 85% at 50% 48%, #000, transparent 92%);
+}
+.rays {
+  background: repeating-conic-gradient(from 8deg at 50% 55%, #fff 0 9deg, transparent 9deg 24deg);
+  opacity: 0.13;
+  -webkit-mask: radial-gradient(62% 80% at 50% 50%, #000, transparent);
+}
+.lit {
+  z-index: 2;
+  transform: translateY(-4px) scale(1.025);
+  box-shadow:
+    0 0 0 2.5px #fff,
+    0 0 34px 6px #ffe9b066,
+    0 18px 18px -5px #000;
+}
+.gone {
+  border: 3px dashed #000a;
+  border-radius: var(--wobble);
+  background: #0004;
+}
+.plate {
+  overflow: hidden;
+  background: #1b171e;
+  box-shadow: 0 6px 9px -3px #000;
+}
+.board {
+  background: radial-gradient(75% 90% at 62% 0, #5d533f66, transparent), linear-gradient(#2b262df5, #141116f5);
+  box-shadow:
+    inset 0 0 0 1.5px #ffffff14,
+    0 7px 11px -4px #000c;
+}
+.board.chosen {
+  box-shadow:
+    0 0 0 2.5px #fff,
+    0 0 22px 3px #ffe9b066;
+}
+.badge {
+  border: 2px solid #000;
+  border-radius: 7px 6px 8px 6px;
+  background: var(--tier);
+  color: #120f14;
+}
+
+/* Bone white: what can be pressed or paid, and what the game says in its own words. */
+.bone {
+  --good: 32 112 22;
+  --danger: 176 28 18;
+  --muted: 108 97 80;
+  --label: 108 82 30;
+  border: 3px solid #000;
+  border-radius: 13px 11px 14px 10px / 11px 14px 10px 13px;
+  background: linear-gradient(#fff9ec, #d6c9ae);
+  box-shadow:
+    inset 0 -4px 0 #a5947688,
+    0 3px 5px #000a;
+  color: #171216;
+}
+.bone.dear {
+  background: linear-gradient(#4b2a2c, #331a1d);
+  box-shadow: none;
+  color: #ff8a7d;
+}
+.key {
+  border: 3px solid #000;
+  border-radius: 13px 11px 14px 10px / 11px 14px 10px 13px;
+  background: linear-gradient(#3a343a, #231f25);
+  box-shadow:
+    inset 0 2px 0 #ffffff1c,
+    0 3px 0 #000;
+  color: #d8cebd;
+}
+
+.pip {
+  width: 8px;
+  height: 12px;
+  border: 1.5px solid #000;
+  border-radius: 2.5px;
+  background: #4a4148;
+}
+.pip-on {
+  background: rgb(var(--accent));
+}
+.pip-new {
+  background: #fff;
+  box-shadow: 0 0 7px 1px rgb(var(--accent));
+}
+
+/* Words of any length, in any language: broken where nothing else helps. */
+.broken {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.shade {
+  filter: drop-shadow(0 2px 0 #000);
+}
+.arrow {
+  white-space: nowrap;
+}
+.arrow::before {
+  content: "";
+  display: inline-block;
+  margin: 0 3px 2px 0;
+  border: 4.5px solid transparent;
+  border-top: 0;
+  border-bottom: 7px solid;
+}
+.arrow-down::before {
+  border-top: 7px solid;
+  border-bottom: 0;
+}
+.scroll {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.scroll::-webkit-scrollbar {
+  display: none;
+}

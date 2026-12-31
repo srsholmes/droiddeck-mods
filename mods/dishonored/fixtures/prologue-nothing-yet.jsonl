@@ -1,0 +1,9 @@
+{"t": "hello", "v": 1, "session": "a", "seq": 1, "exporter": "0.1.0", "game": "Steam, February 2022"}
+{"t": "steps", "v": 1, "session": "a", "seq": 2, "attached": "ok", "build": "ok", "layout": "ok", "player": "ok", "mission": "ok", "powers": "ok", "gear": "ok", "charms": "ok", "calls": 96, "kb": 21, "slowest": 2}
+{"t": "status", "v": 1, "session": "a", "seq": 3, "stage": "playing"}
+{"t": "mission", "v": 1, "session": "a", "seq": 4, "number": -1, "map": "L_Mill_P", "chapter": "The Miller’s Errand", "image": "MissionsScreen_EmpressTower_Large", "goals": []}
+{"t": "vitals", "v": 1, "session": "a", "seq": 5, "fighting": false, "health": 70, "maxHealth": 70}
+{"t": "powers", "v": 1, "session": "a", "seq": 6, "list": [{"id": "WindBlast", "level": 0, "active": true, "mana": 60, "cost": 2}, {"id": "DarkVision", "level": 0, "active": true, "mana": 20, "cost": 2}, {"id": "Blink", "level": 0, "active": true, "mana": 20, "cost": 2}, {"id": "DevouringSwarm", "level": 0, "active": true, "mana": 60, "cost": 2}, {"id": "BendTime", "level": 0, "active": true, "mana": 80, "cost": 2}, {"id": "Possess", "level": 0, "active": true, "mana": 80, "cost": 2}, {"id": "Vitality", "level": 0, "active": false, "cost": 2}, {"id": "BloodThirsty", "level": 0, "active": false, "cost": 2}, {"id": "ShadowKill", "level": 0, "active": false, "cost": 2}, {"id": "Celerity", "level": 0, "active": false, "cost": 2}]}
+{"t": "gear", "v": 1, "session": "a", "seq": 7, "ammo": [], "things": [], "upgrades": [], "keys": []}
+{"t": "charms", "v": 1, "session": "a", "seq": 8, "own": []}
+{"t": "counts", "v": 1, "session": "a", "seq": 9}

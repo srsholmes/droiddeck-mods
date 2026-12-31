@@ -1,0 +1,15 @@
+; A stand-in for Brotato, for tests without the game: our own code with the game's names, and none of its content.
+config_version=4
+
+[application]
+
+config/name="Brotato companion: pretend game"
+run/main_scene="res://start.tscn"
+
+[autoload]
+
+Keys="*res://keys.gd"
+Utils="*res://utils.gd"
+ItemService="*res://item_service.gd"
+RunData="*res://run_data.gd"
+ProgressData="*res://progress_data.gd"

@@ -1,0 +1,188 @@
+@import "@mods/ui/base.css";
+
+/* Dishonored's own menus: strips of torn paper and of black ink over a cold green-grey city. The pictures come from the
+ * player's install; the strips and the light are drawn here. */
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 600;
+  src: url("./fonts/barlow-condensed-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 600;
+  src: url("./fonts/barlow-condensed-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range: U+0100-02AF, U+1E00-1EFF, U+20A0-20AB, U+2C60-2C7F;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-weight: 500;
+  src: url("./fonts/barlow-semi-condensed-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-weight: 500;
+  src: url("./fonts/barlow-semi-condensed-latin-ext-500-normal.woff2") format("woff2");
+  unicode-range: U+0100-02AF, U+1E00-1EFF, U+20A0-20AB, U+2C60-2C7F;
+}
+
+:root {
+  --ground: 14 20 19;
+  --panel: 30 41 38;
+  --ink: 231 239 220;
+  --muted: 171 188 177;
+  --accent: 227 240 214;
+  --danger: 255 138 118;
+  --paper: 222 231 206;
+  --blood: 176 42 34;
+  --whale: 74 128 176;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Barlow Semi Condensed", system-ui, sans-serif;
+}
+
+body {
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .font-display {
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  /* the city: a pale sky low on the left, soot in the corners */
+  .stage {
+    background:
+      radial-gradient(120% 90% at 100% 100%, #050807 0, transparent 55%), radial-gradient(90% 80% at 12% 18%, #6f877c 0, #465b53 32%, transparent 75%),
+      linear-gradient(160deg, #3c4f48, #18211f 70%);
+  }
+
+  /* torn strips */
+  .paper {
+    color: #131917;
+    background: radial-gradient(60% 120% at 20% 0, #f2f7e4 0, transparent 70%), linear-gradient(100deg, rgb(var(--paper)), #c3cfb4);
+    clip-path: polygon(
+      0 5px,
+      7% 2px,
+      22% 4px,
+      41% 0,
+      63% 3px,
+      82% 1px,
+      100% 0,
+      calc(100% - 4px) 34%,
+      100% 55%,
+      calc(100% - 9px) calc(100% - 3px),
+      78% 100%,
+      55% calc(100% - 3px),
+      34% 100%,
+      12% calc(100% - 2px),
+      3px 100%,
+      5px 52%
+    );
+  }
+  .ink-strip {
+    background: linear-gradient(90deg, #070a09, #101715);
+    clip-path: polygon(
+      3px 2px,
+      18% 0,
+      47% 3px,
+      74% 0,
+      calc(100% - 3px) 3px,
+      100% 42%,
+      calc(100% - 6px) 100%,
+      70% calc(100% - 3px),
+      44% 100%,
+      15% calc(100% - 2px),
+      0 100%,
+      4px 60%
+    );
+  }
+  .sheet {
+    flex: 1;
+    color: #131917;
+    background: radial-gradient(70% 100% at 15% 0, #f2f7e4 0, transparent 70%), linear-gradient(170deg, rgb(var(--paper)), #b9c6aa);
+    clip-path: polygon(
+      0 7px,
+      9% 3px,
+      24% 6px,
+      38% 1px,
+      61% 5px,
+      84% 0,
+      100% 6px,
+      calc(100% - 4px) 48%,
+      100% 100%,
+      71% calc(100% - 3px),
+      48% 100%,
+      20% calc(100% - 4px),
+      3px 100%,
+      5px 45%
+    );
+  }
+  .ink-band {
+    background: linear-gradient(90deg, #060908f0, #0b110fd0);
+  }
+
+  /* one of the things that can be tapped */
+  .tile {
+    background: #0a100e8c;
+    clip-path: polygon(2px 3px, 40% 0, 100% 2px, calc(100% - 3px) 55%, 100% 100%, 52% calc(100% - 3px), 0 100%, 3px 40%);
+  }
+  .tile-open {
+    background: linear-gradient(#8ea596, #55695f);
+    color: #fff;
+  }
+  .pip {
+    width: 9px;
+    height: 9px;
+    transform: rotate(45deg);
+    box-shadow: inset 0 0 0 1.5px currentColor;
+  }
+  .pip-on {
+    background: currentColor;
+  }
+
+  /* a letter in a ring, where the game's picture is missing */
+  .seal {
+    display: flex;
+    width: 86%;
+    height: 86%;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid currentColor;
+    border-radius: 48% 52% 46% 54%;
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  /* the mission's painting has torn edges of its own */
+  .painting {
+    position: absolute;
+    left: -14px;
+    top: -10px;
+    width: 230px; /* a taller panel must not push it under the tasks */
+    max-width: none;
+    filter: drop-shadow(0 6px 14px #0009);
+  }
+  @media (orientation: portrait) {
+    .painting {
+      left: auto;
+      right: 0;
+      width: 200px;
+      top: -60px;
+      -webkit-mask-image: linear-gradient(#000 42%, transparent 58%);
+    }
+  }
+
+  .scroll {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  /* a list that goes on fades out instead of ending in half a line */
+  .fade {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+  }
+  .scroll::-webkit-scrollbar {
+    display: none;
+  }
+}

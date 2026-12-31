@@ -10,6 +10,10 @@ Bottom-screen companion for the Steam version of BioShock Remastered (409710).
 
 <img src="docs/screenshots/both-screens.jpg" alt="BioShock Remastered on both screens: the game above, the map below" width="480">
 
+<img src="docs/screenshots/goals.jpg" alt="Map: the open goal and what the game says about it" width="400">
+<img src="docs/screenshots/genes.jpg" alt="Genes: Electro Bolt in the first plasmid slot, and what it does" width="400">
+<img src="docs/screenshots/radio.jpg" alt="Diaries: the radio messages so far, one of them open to read" width="400">
+
 ## What it shows
 
 - **Always:** health and EVE, first aid kits and EVE hypos, dollars and ADAM.

@@ -1,0 +1,2 @@
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0","game":"1.5.26","unity":"2021.3.16f1"}
+{"t":"status","v":1,"session":"a","seq":2,"stage":"stopped","load":1,"parts":{"crusade":"ok","map":"ok","cult":"ok","flock":"ok","stores":"ok","pictures":"ok"},"slowest":{"cult":1,"flock":4,"stores":2,"crusade":1,"pictures":3},"error":"flock: NullReferenceException"}

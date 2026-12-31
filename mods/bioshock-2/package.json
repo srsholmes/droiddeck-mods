@@ -1,0 +1,23 @@
+{
+  "name": "@mods/bioshock-2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "companion dev",
+    "check": "companion check",
+    "typecheck": "tsc --noEmit",
+    "shots": "companion shots",
+    "pack": "companion pack"
+  },
+  "dependencies": {
+    "@mods/art": "workspace:*",
+    "@mods/bioshock-files": "workspace:*",
+    "@mods/kit": "workspace:*",
+    "@mods/ui": "workspace:*",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@mods/cli": "workspace:*",
+    "@types/react": "^19.0.0"
+  }
+}

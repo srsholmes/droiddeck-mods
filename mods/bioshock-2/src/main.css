@@ -1,0 +1,308 @@
+@import "@mods/ui/base.css";
+
+/* The game's own pause menu: green brass with barnacles, lit plates, old paper and glass, in deep water. The pictures and
+ * the lettering come from the player's install, each as --art; what stands behind the comma is drawn here without them. */
+:root {
+  --ground: 4 20 24;
+  --panel: 9 48 51;
+  --ink: 236 224 190;
+  --muted: 164 190 176;
+  --accent: 255 198 98;
+  --danger: 255 122 92;
+  --paper-ink: #2c1a0c;
+  --font-display: "Rapture Display", "Copperplate", "Georgia", serif;
+  --font-body: "Rapture Text", "Century Gothic", "Futura", system-ui, sans-serif;
+}
+
+@layer components {
+  /* light that falls through water from the upper right */
+  .deep {
+    background:
+      radial-gradient(60% 90% at 78% -10%, #5fd0c04d, transparent 70%),
+      linear-gradient(105deg, transparent 30%, #7fe8d416 36%, transparent 43%, transparent 52%, #7fe8d410 57%, transparent 66%),
+      radial-gradient(90% 70% at 20% 110%, #000c, transparent), linear-gradient(#0c3a3e, #04171b 70%);
+  }
+  .porthole {
+    border-radius: 24px;
+    background: linear-gradient(115deg, transparent 38%, #8ff0dc0f 44%, transparent 52%), radial-gradient(80% 80% at 58% 28%, #115253, #052225 78%);
+  }
+  .frame {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: 9px solid #6f7f5c;
+    border-radius: 24px;
+    box-shadow: inset 0 0 18px #000a;
+  }
+  .frame[style] {
+    border-color: transparent;
+    border-image: var(--art) 75 / 28px round;
+  }
+  .paper {
+    color: var(--paper-ink);
+    background: var(--art, linear-gradient(160deg, #d3b27a, #a87c43)) center / 100% 100%;
+    box-shadow:
+      0 3px 10px #000a,
+      inset 0 0 26px #5a2f0a66;
+  }
+  .title {
+    font-family: var(--font-display);
+    color: rgb(var(--accent));
+    text-shadow:
+      0 0 12px #ff8a1e66,
+      0 2px 2px #000;
+  }
+
+  /* the plates of the game's menu */
+  .plate,
+  .plate-lit {
+    height: 46px;
+    letter-spacing: 0.03em;
+    border-radius: 16px;
+    color: #dcb871;
+    text-shadow: 0 1px 2px #000;
+    background: var(--art, linear-gradient(#2c1a12, #160c08)) center / 100% 100% no-repeat;
+  }
+  .plate-lit {
+    color: #2a1403;
+    text-shadow: 0 1px 0 #ffd98a;
+    background-image: var(--art, linear-gradient(#f0a92a, #a85f0c));
+  }
+  .switch {
+    color: #dcb871;
+    background: linear-gradient(#2c1a12, #160c08);
+    box-shadow:
+      0 0 0 2px #8f7444,
+      0 2px 6px #000a;
+  }
+  .switch-on {
+    color: #2a1403;
+    background: linear-gradient(#f7b93c, #b96a10);
+  }
+  .well {
+    border-radius: 14px;
+    background: linear-gradient(#0a2f32e6, #04181be6);
+    box-shadow:
+      inset 0 0 0 2px #7c6a42,
+      inset 0 3px 12px #000c;
+  }
+  .hole {
+    background: radial-gradient(circle at 50% 35%, #020b0d, #0a2d30);
+    box-shadow:
+      0 0 0 3px #6b5a34,
+      inset 0 3px 9px #000;
+  }
+  .chosen {
+    background: linear-gradient(90deg, #ffb53a3d, transparent);
+    box-shadow: inset 0 0 0 1.5px #ffc6625e;
+  }
+  .note {
+    color: #2a1403;
+    border-radius: 16px;
+    background: linear-gradient(#f7b93c, #b96a10);
+    box-shadow:
+      0 0 0 3px #3a2208,
+      0 6px 20px #000c;
+  }
+
+  /* round pictures */
+  .seal {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #3a2208;
+    background: radial-gradient(circle at 40% 30%, #ecd3a0, #a9824a);
+    font-family: var(--font-display);
+    line-height: 1;
+  }
+  .halo {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 3px #ffd76a,
+      0 0 14px #ff9a1e;
+  }
+  .halo[style] {
+    inset: -25%;
+    box-shadow: none;
+    background: var(--art) center / 100% 100%;
+  }
+
+  /* the map */
+  .room {
+    fill: url(#brass);
+    fill-opacity: 0.72;
+    stroke: #ffe9b8;
+  }
+  .room-below {
+    fill: #8fd8c8;
+    fill-opacity: 0.1;
+    stroke: #8fd8c8;
+    stroke-opacity: 0.4;
+  }
+  .room-elsewhere {
+    fill: #ffb02e;
+    fill-opacity: 0.12;
+    stroke: #ffb02e;
+    stroke-dasharray: 2% 1.4%;
+  }
+  .room-here {
+    fill: url(#lamp);
+    stroke: #fff6d2;
+    stroke-width: 1.6%;
+    filter: drop-shadow(0 0 5px #ff9a1e) drop-shadow(0 0 14px #ff7a00);
+  }
+
+  /* marks before the parts of a goal */
+  .tick,
+  .tick-now,
+  .tick-done {
+    flex: none;
+    width: 11px;
+    height: 11px;
+    margin-top: 5px;
+    transform: rotate(45deg);
+    box-shadow: inset 0 0 0 2px #7a4a20;
+  }
+  .tick-now {
+    background: #c2410c;
+    box-shadow: 0 0 0 2px #7a2408;
+  }
+  .tick-done {
+    background: #7a4a20;
+    opacity: 0.6;
+  }
+
+  /* the gauges */
+  .wheels {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 63px;
+    height: 84px;
+    background: var(
+        --art,
+        radial-gradient(circle at 55% 30%, #14100a 15px, #b08a4a 16px 19px, transparent 20px),
+        radial-gradient(circle at 38% 71%, #14100a 15px, #b08a4a 16px 19px, transparent 20px)
+      )
+      center / 100% 100%;
+  }
+  .wheels b,
+  .counter b {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    color: #ffe9b0;
+    text-shadow:
+      0 0 7px #ff9a30,
+      0 1px 2px #000;
+  }
+  .wheels b {
+    font-size: 19px;
+    line-height: 1;
+  }
+  .tube {
+    position: relative;
+    height: 28px;
+    margin: 5px 0;
+    background: var(--art, linear-gradient(#1c0e08, #3b2014 50%, #1c0e08)) center / 100% 100%;
+    text-shadow:
+      0 0 4px #000,
+      0 1px 2px #000;
+  }
+  /* each its own picture or none, never that of the tube they are in */
+  .fluid,
+  .glass {
+    --art: initial;
+  }
+  .fluid {
+    position: absolute;
+    inset: 4px auto 4px 0;
+    transition: width 0.3s;
+    background: var(--art, none) 0 0 / auto 100%;
+  }
+  .fluid-health {
+    background-color: #c8321e;
+    box-shadow: 0 0 12px #ff3a1e88;
+  }
+  .fluid-eve {
+    background-color: #2160d8;
+    box-shadow: 0 0 12px #2e7bff88;
+  }
+  .glass {
+    position: absolute;
+    inset: 0;
+    background: var(--art, linear-gradient(#fff3, transparent 35%, #0005)) center / 100% 100%;
+  }
+  .counter {
+    position: relative;
+    flex: none;
+    font-size: 21px;
+    line-height: 1;
+    background: var(--art, linear-gradient(#0a0704, #221509)) center / 100% 100%;
+  }
+  /* the game's pictures say what they count; without them a word does */
+  .counter:not([style])::before {
+    content: attr(aria-label);
+    position: absolute;
+    inset: auto 0 3px;
+    text-align: center;
+    font-size: 13px;
+    color: rgb(var(--muted));
+  }
+  .counter:not([style]) {
+    border-radius: 10px;
+    margin-left: 4px;
+  }
+  .dollars {
+    width: 98px;
+    height: 82px;
+  }
+  .dollars b {
+    top: 42%;
+  }
+  .adam {
+    width: 128px;
+    height: 53px;
+  }
+  .adam:not([style]) b {
+    top: 32%;
+  }
+  .adam[style] b {
+    top: 50%;
+  }
+  .adam b {
+    font-size: 19px;
+  }
+  @media (orientation: portrait) {
+    .dollars {
+      width: 76px;
+      height: 63px;
+    }
+    .counter {
+      font-size: 17px;
+    }
+    .adam {
+      width: 104px;
+      height: 43px;
+    }
+    .adam b {
+      font-size: 16px;
+    }
+  }
+
+  .scroll {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .scroll::-webkit-scrollbar {
+    display: none;
+  }
+  /* a list that goes on fades out instead of ending in half a line */
+  .fade {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+  }
+}

@@ -1,0 +1,228 @@
+@import "@mods/ui/base.css";
+
+/* Ivalice: enamel and brass, and maps on parchment. The pictures are painted by src/pictures/make.py; the map itself and
+ * its symbols come from the player's own game. */
+@font-face {
+  font-family: "Cinzel";
+  font-weight: 700;
+  src: url("./fonts/cinzel-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 500;
+  src: url("./fonts/alegreya-sans-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 800;
+  src: url("./fonts/alegreya-sans-latin-800-normal.woff2") format("woff2");
+}
+
+:root {
+  --ground: 9 15 25;
+  --panel: 20 34 52;
+  --ink: 246 238 218;
+  --muted: 186 194 196;
+  --accent: 236 190 104;
+  --danger: 255 128 96;
+  --good: 122 222 190;
+  --sepia: 58 30 12;
+  --font-display: "Cinzel", "Times New Roman", serif;
+  --font-body: "Alegreya Sans", system-ui, sans-serif;
+}
+
+body {
+  font-size: 19px;
+  line-height: 23px;
+  font-weight: 800;
+  font-feature-settings: "lnum";
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .enamel {
+    background: #0a121e url("./pictures/enamel.webp") 0 0 / cover;
+  }
+  .parchment {
+    background: url("./pictures/parchment.webp") 0 0 / 100% 100%;
+    filter: drop-shadow(2px 5px 7px #000c);
+  }
+  .title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .soft {
+    font-weight: 500;
+    color: rgb(var(--muted));
+  }
+  /* letters struck in brass */
+  .struck {
+    background: linear-gradient(#fff3cc, #efc677 48%, #b57f38);
+    -webkit-background-clip: text;
+    color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 1px 0 #1c0e04) drop-shadow(0 2px 3px #000b);
+  }
+
+  /* an enamel plate in a brass rim */
+  .plate {
+    position: relative;
+    isolation: isolate;
+    text-shadow: 0 1px 2px #000c;
+  }
+  .plate::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    z-index: -1;
+    border: 15px solid transparent;
+    border-image: url("./pictures/plate.webp") 34 fill / 15px stretch;
+  }
+  .plate-lit {
+    color: #2b1504;
+    text-shadow: 0 1px 0 #ffe9b780;
+  }
+  .plate-lit::before {
+    border-image-source: url("./pictures/tab.webp");
+  }
+
+  .rail {
+    background: linear-gradient(90deg, #04080fcc, #0a1422 22%, #13233680 85%, #0008);
+    box-shadow:
+      inset -1px 0 #c99a55,
+      inset -3px 0 #3b2510,
+      4px 0 12px #000a;
+  }
+  .rail-tab {
+    @apply relative flex min-h-touch flex-1 flex-col items-center justify-center text-[15px] leading-[16px];
+    color: #cfc6ae;
+    text-shadow: 0 1px 2px #000;
+  }
+  .rail-tab > i {
+    filter: brightness(0.82) saturate(0.75);
+  }
+  .rail-open {
+    color: #fff0c8;
+  }
+  .rail-open::before {
+    content: "";
+    position: absolute;
+    inset: 1px -1px 1px 0;
+    background: linear-gradient(90deg, #ffd98a, #a86d28 3px, transparent 4px), radial-gradient(90% 75% at 45% 40%, #e9b55c66, #b3752c26 60%, transparent);
+  }
+  .rail-open > i {
+    filter: brightness(1.25) drop-shadow(0 0 7px #ffc96480);
+  }
+  @media (orientation: portrait) {
+    .rail-open::before {
+      background: linear-gradient(#ffd98a, #a86d28 3px, transparent 4px), radial-gradient(75% 90% at 50% 40%, #e9b55c66, #b3752c26 60%, transparent);
+    }
+    .rail {
+      background: linear-gradient(#0a1422, #04080f);
+      box-shadow:
+        inset 0 1px #c99a55,
+        inset 0 3px #3b2510;
+    }
+  }
+
+  .line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #c9995099 12% 88%, transparent);
+  }
+  .chosen {
+    background: linear-gradient(90deg, #e5b25a5c, #b3752c2e 70%, transparent);
+    box-shadow:
+      inset 3px 0 #f0c67a,
+      inset 0 1px #ffe2a030;
+  }
+  .press:active {
+    filter: brightness(1.3);
+  }
+
+  .you {
+    background: url("./pictures/you.webp") center / contain no-repeat;
+    transition: transform 500ms linear;
+  }
+  .follows {
+    transition: transform 500ms linear;
+  }
+  .on-paper {
+    color: rgb(var(--sepia));
+    text-shadow:
+      0 0 3px #f3dcaa,
+      0 0 3px #f3dcaa,
+      0 0 6px #f3dcaa;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .you,
+    .follows,
+    .bar > i {
+      transition: none;
+    }
+  }
+}
+
+.scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+/* more below: the last line fades, and comes clear at the end */
+.fades {
+  padding-bottom: 14px;
+  -webkit-mask: linear-gradient(#000 calc(100% - 16px), transparent);
+}
+
+/* These names are put together in the code, where Tailwind does not find them: so they stand outside its layers. */
+.sheet {
+  display: inline-block;
+  background-repeat: no-repeat;
+}
+.sheet-rail {
+  background-image: url("./pictures/rail.webp");
+}
+.sheet-kinds {
+  background-image: url("./pictures/kinds.webp");
+}
+.sheet-tiles {
+  background-image: url("./pictures/tiles.webp");
+}
+
+/* health in a brass channel */
+.bar {
+  position: relative;
+  height: 9px;
+  border-radius: 5px;
+  background: #03060c;
+  box-shadow:
+    inset 0 2px 3px #000,
+    0 0 0 1px #5d4020,
+    0 1px 0 1px #c9995066;
+}
+.bar > i {
+  position: absolute;
+  inset: 1px auto 1px 1px;
+  border-radius: 4px;
+  transition: width 300ms linear;
+  background: linear-gradient(#d9ffe9, #56cfa0 38%, #157052);
+}
+.bar-hurt > i {
+  background: linear-gradient(#fff2c4, #e8b14a 38%, #8d5a12);
+}
+.bar-low > i {
+  background: linear-gradient(#ffd9c4, #ee6138 38%, #8e1f0c);
+}
+.bar-mp > i {
+  background: linear-gradient(#dcecff, #6fa6e6 38%, #264f8d);
+}
+.bar-foe > i {
+  background: linear-gradient(#ffdfc8, #e2683c 38%, #7c1a10);
+}
+
+.text-good {
+  color: rgb(var(--good));
+}

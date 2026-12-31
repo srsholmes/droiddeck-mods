@@ -1,0 +1,10 @@
+{
+  "hints": {
+    "store": {
+      "ff12.settings": {
+        "hints": true
+      }
+    },
+    "fixtures": ["map", "map-fight", "map-two-targets", "map-new-ground", "licences", "licences-whole", "licences-no-files", "setup"]
+  }
+}

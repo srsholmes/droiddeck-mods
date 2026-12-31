@@ -85,6 +85,19 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/ff12": {
+      "name": "@mods/ff12",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/ff6": {
       "name": "@mods/ff6",
       "dependencies": {
@@ -448,6 +461,8 @@
     "@mods/dont-starve": ["@mods/dont-starve@workspace:mods/dont-starve"],
 
     "@mods/dredge": ["@mods/dredge@workspace:mods/dredge"],
+
+    "@mods/ff12": ["@mods/ff12@workspace:mods/ff12"],
 
     "@mods/ff6": ["@mods/ff6@workspace:mods/ff6"],
 

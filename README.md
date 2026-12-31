@@ -24,6 +24,7 @@ Each picture shows both screens: the game on top, its companion below. Tap a gam
 | Both screens | Game | Install name |
 | --- | --- | --- |
 | <a href="mods/balatro"><img src="mods/balatro/docs/screenshots/both-screens.jpg" alt="Balatro on both screens" width="220"></a> | **[Balatro](mods/balatro)**<br>What the cards you select will score, with everything counted, and what is left in your deck | `balatro` |
+| <a href="mods/bioshock"><img src="mods/bioshock/docs/screenshots/both-screens.jpg" alt="BioShock Remastered on both screens" width="220"></a> | **[BioShock Remastered](mods/bioshock)**<br>A map of the rooms you have been in, your goals, all your ammunition, and the audio diaries to read again | `bioshock` |
 | <a href="mods/black-mesa"><img src="mods/black-mesa/docs/screenshots/both-screens.jpg" alt="Black Mesa on both screens" width="220"></a> | **[Black Mesa](mods/black-mesa)**<br>Health, all your ammo at once and the chapter you are in | `black-mesa` |
 | <a href="mods/brotato"><img src="mods/brotato/docs/screenshots/both-screens.jpg" alt="Brotato on both screens" width="220"></a> | **[Brotato](mods/brotato)**<br>What each item, weapon and level-up does to your stats before you take it, and your whole build | `brotato` |
 | <a href="mods/celeste"><img src="mods/celeste/docs/screenshots/both-screens.jpg" alt="Celeste on both screens" width="220"></a> | **[Celeste](mods/celeste)**<br>A map of each chapter as you explore it, your strawberries, and a journal | `celeste` |

@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "black-mesa",
+  "name": "Black Mesa",
+  "version": "0.1.0",
+  "author": "Simon Holmes",
+  "description": "What is in the gun, all your other ammo, health and the chapter you are in.",
+  "games": [
+    {
+      "steam": 362890
+    }
+  ],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27496", "framing": "lines", "token": true },
+  "install": {
+    "files": [{ "from": "game/BMDS", "to": "BMDS" }],
+    "exe": { "replace": "bms.exe", "with": "BMDS/BMDS.exe" }
+  },
+  "permissions": ["game-files:read"]
+}

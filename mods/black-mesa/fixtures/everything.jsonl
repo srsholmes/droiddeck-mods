@@ -1,0 +1,6 @@
+{"t": "hello", "v": 1, "session": "preview", "seq": 0, "exporter": "0.1.0", "game": "100002"}
+{"t": "steps", "v": 1, "session": "preview", "seq": 1, "attached": "ok", "level": "ok", "player": "ok", "calls": 20, "kb": 34, "slowest": 1}
+{"t": "place", "v": 1, "session": "preview", "seq": 2, "map": "bm_c2a5a"}
+{"t": "vitals", "v": 1, "session": "preview", "seq": 3, "health": 78, "armour": 100, "hev": true}
+{"t": "ammo", "v": 1, "session": "preview", "seq": 4, "stock": {"9mm": 120, "mp5grenade": 2, "357": 12, "buckshot": 44, "bolt": 8, "rocket": 2, "energy": 80, "hornet": 8, "frag": 4, "satchel": 3, "tripmine": 2, "snark": 9}, "clip": 8, "type": "buckshot"}
+{"t": "status", "v": 1, "session": "preview", "seq": 5, "stage": "playing"}

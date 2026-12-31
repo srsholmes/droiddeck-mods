@@ -1,0 +1,3 @@
+{"t": "hello", "v": 1, "session": "preview", "seq": 0, "exporter": "0.1.0"}
+{"t": "steps", "v": 1, "session": "preview", "seq": 1, "attached": "waiting", "level": "waiting", "player": "waiting"}
+{"t": "status", "v": 1, "session": "preview", "seq": 2, "stage": "starting"}

@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "disco-elysium",
+  "name": "Disco Elysium",
+  "version": "0.1.0",
+  "author": "Simon Holmes",
+  "description": "Your open tasks, all 24 skills and what changes them, your thoughts and what you wear, while the conversation goes on above.",
+  "games": [{ "steam": 632470 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27485", "framing": "lines", "token": true },
+  "install": {
+    "files": [
+      { "from": "game/version.dll", "to": "version.dll" },
+      { "from": "game/disco-elysium-companion.log", "to": "disco-elysium-companion.log" }
+    ],
+    "env": { "WINEDLLOVERRIDES": "version=n,b" }
+  },
+  "permissions": ["game-files:read"]
+}

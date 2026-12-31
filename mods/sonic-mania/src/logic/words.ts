@@ -19,4 +19,4 @@ export const PICTURE: Record<FileState, string> = { none: "not needed now", read
 export const STOPPED = { title: "The companion has stopped", text: `The game goes on without it. ${LOG} in the game's folder says why.` };
 export const MENU = { title: "Ready", text: "The map comes up when an act starts." };
 export const NO_PLAYER = "The player was not found";
-export const NO_FILES = { title: "No map of this act", text: "Its files could not be read. Setup says more." };
+export const NO_FILES = "No map of this act";

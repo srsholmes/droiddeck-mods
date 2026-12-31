@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { Ground } from "../art/ground.ts";
 import type { FileState } from "../art/files.ts";
 import { ringList } from "../logic/rings.ts";
@@ -25,13 +24,15 @@ interface Props {
   saveLost: boolean;
   ground: { state: FileState; value?: Ground };
   sprites: Sprites;
+  /** The whole act is shown, not the map around the player. */
+  whole: boolean;
+  onWhole: (on: boolean) => void;
   onSetup: () => void;
 }
 
 /** In an act: the map around the player with the strip below it, or the whole act. */
-export function ActScreen({ act, marks: toldMarks, at: toldAt, been, lost, player, save, saveLost, ground, sprites, onSetup }: Props) {
+export function ActScreen({ act, marks: toldMarks, at: toldAt, been, lost, player, save, saveLost, ground, sprites, whole, onWhole, onSetup }: Props) {
   const { rings, all, near } = useSettings();
-  const [whole, setWhole] = useState(false);
   const [marks, at] = [ofAct(toldMarks, act), ofAct(toldAt, act)];
   const seen = all ? undefined : been;
   const show = (p: { x: number; y: number }) => all || !been || been.at(p.x, p.y);
@@ -41,12 +42,12 @@ export function ActScreen({ act, marks: toldMarks, at: toldAt, been, lost, playe
     goals: (act.goals ?? []).filter(show),
   };
   const shared = { act, ground: ground.value, sprites, marked, seen, at, who: player?.who ?? 1 };
-  const trouble = act.width === undefined || ground.state === "failed" || ground.state === "none" ? NO_FILES.title : lost ? NO_PLAYER : undefined;
+  const trouble = act.width === undefined || ground.state === "failed" || ground.state === "none" ? NO_FILES : lost ? NO_PLAYER : undefined;
   return (
     <div className="flex h-full flex-col">
       <main className="relative min-h-0 flex-1">
         {whole ? (
-          <WholeScreen {...shared} all={all} onAll={(on) => change({ all: on })} onBack={() => setWhole(false)} />
+          <WholeScreen {...shared} all={all} onAll={(on) => change({ all: on })} onBack={() => onWhole(false)} />
         ) : (
           <MapScreen
             {...shared}
@@ -55,14 +56,14 @@ export function ActScreen({ act, marks: toldMarks, at: toldAt, been, lost, playe
             rings={rings}
             near={near}
             onNear={(on) => change({ near: on })}
-            onWhole={() => setWhole(true)}
+            onWhole={() => onWhole(true)}
           />
         )}
         <div className="pointer-events-none absolute inset-x-0 top-0">
           <Heading act={act} marks={marks} rings={rings} onSetup={onSetup} />
         </div>
       </main>
-      {!whole && <Strip player={player} save={save} lost={saveLost} encore={act.encore} />}
+      {!whole && <Strip player={player} save={save} lost={saveLost} encore={act.encore} attack={marks?.closed === true} />}
     </div>
   );
 }

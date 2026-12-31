@@ -13,7 +13,7 @@ uint8_t *pack_get(const char *name, size_t *n);    /* one file, readable, to be 
 typedef struct {
     char folder[16], id[8];
     char zone[33], act[9]; /* "Green Hill", "1"; act is empty for a zone without acts */
-    uint8_t filter;        /* 3 Mania Mode, 5 Encore Mode: which objects are there */
+    uint8_t filter;        /* 3 Mania Mode, 5 Encore Mode, 0xFF all: which objects are there */
     uint8_t category;
 } SceneEntry;
 enum { MANIA, ENCORE, SPECIAL, SPHERES, PINBALL, PRESENTATION, OTHER };

@@ -183,6 +183,15 @@ test.concurrent("rings used up, by the game's mark and by being gone; a star pos
   await see(m, () => expect(newest("marks").used).toEqual([1, 2]));
 });
 
+test.concurrent("a ring the act moved up is still there", slow, async ({ onTestFinished }) => {
+  const { newest, see } = await start(onTestFinished);
+  const m = begun();
+  await see(m, () => expect(newest("marks")?.used).toEqual([]));
+  m.thing(RING_1, 5, 1, 900, 300 - 0xa00);
+  m.ringOn(RING_2, false);
+  await see(m, () => expect(newest("marks").used).toEqual([2]));
+});
+
 test.concurrent("nothing is said about rings when one is not where it should be", slow, async ({ onTestFinished }) => {
   const { newest, see, log } = await start(onTestFinished);
   const m = begun();
@@ -295,9 +304,10 @@ test.concurrent("the next act is named while this one still runs: nothing change
   await see(m, () => expect(newest("at")).toBeDefined());
   const visit = newest("act").visit;
   m.scene(MILL_ENCORE!);
+  m.gone(POST); // the only thing both have in one place
   m.player({ x: 1800, y: 300 });
   run(m);
-  await new Promise((r) => setTimeout(r, 1200));
+  await new Promise((r) => setTimeout(r, 3500)); // the outro of an act takes longer than the wait for a menu
   expect(newest("act")).toMatchObject({ visit, key: "PMZ-1" });
   expect(lines.some((l) => l.includes(`"visit":${visit + 1}`))).toBe(false);
   m.scene(MILL_ENCORE!, STATE.loading);
@@ -307,7 +317,7 @@ test.concurrent("the next act is named while this one still runs: nothing change
   m.player({ x: 50, y: 300 });
   await see(m, () => expect(newest("at")).toMatchObject({ visit: visit + 1, x: 50 }));
   expect(newest("act").key).toBe("PMZ-1-encore");
-  // a loading too short to be seen: after some seconds it is believed all the same
+  // a loading too short to be seen: the rings of the act are there, so it is
   m.scene(MILL!);
   await see(m, () => expect(newest("act")).toMatchObject({ visit: visit + 2, key: "PMZ-1" }));
 });

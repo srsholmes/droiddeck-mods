@@ -28,6 +28,8 @@ interface Props {
 }
 /** Room that the heading takes, in CSS px. */
 const TOP = 60;
+/** The corner with the two buttons. */
+const BUTTONS = { width: 150, height: 86 };
 
 /** The act around the player. He stands in the middle of what is free, except at the act's ends. */
 export function MapScreen({ act, ground, trouble, sprites, marks, marked, seen, at, who, rings, near, onNear, onWhole }: Props) {
@@ -47,8 +49,9 @@ export function MapScreen({ act, ground, trouble, sprites, marks, marked, seen, 
   const view = (p: Point) => {
     const [width, height] = [size!.width * dpr, size!.height * dpr];
     const [w, h] = [act.width ?? 0, act.height ?? 0];
-    const free = TOP * dpr * per; // the act's upper end may come down below the heading
-    return { width, height, x: edge(p.x, width * per, w), y: edge(p.y + free, height * per, h + free) - free };
+    // the act's upper end may come down below the heading, the lower one up above the buttons
+    const [above, below] = [TOP * dpr * per, BUTTONS.height * dpr * per];
+    return { width, height, x: edge(p.x, width * per, w), y: edge(p.y + above, height * per, h + above + below) - above };
   };
 
   useEffect(() => {
@@ -88,9 +91,10 @@ export function MapScreen({ act, ground, trouble, sprites, marks, marked, seen, 
     const v = view(at);
     const here = (p: Point) => ({ x: (p.x - v.x) / per / dpr, y: (p.y - v.y) / per / dpr });
     const to = here(next.ring);
-    const free = { left: 30, top: TOP + 28, right: size.width - 30, bottom: size.height - 30 };
-    const inView = to.x > 10 && to.x < size.width - 10 && to.y > TOP && to.y < size.height - 10;
-    if (!inView) way = { ...arrowTo(here(at), to, free, { left: size.width - 270, top: size.height - 86 }), far: next.far };
+    const free = { left: 30, top: TOP + 28, right: size.width - 30, bottom: size.height - (trouble ? 80 : 30) };
+    const hidden = to.x > size.width - BUTTONS.width && to.y > size.height - BUTTONS.height;
+    const inView = !hidden && to.x > 10 && to.x < size.width - 10 && to.y > TOP && to.y < size.height - 10;
+    if (!inView) way = { ...arrowTo(here(at), to, free, { left: size.width - 270, top: size.height - BUTTONS.height }), far: next.far };
   }
   const flip = way && size ? way.x > size.width / 2 : false;
   return (

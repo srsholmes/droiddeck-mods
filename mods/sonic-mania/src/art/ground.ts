@@ -54,7 +54,7 @@ export function drawBlock(g: Ground, column: number, row: number, per: 1 | 2 | 4
   return per === 1 ? new Uint8ClampedArray(whole.buffer) : average(whole, side, side, per);
 }
 
-/** The whole act, 2 points for each tile. Every tile is made small once, so that a large act takes no longer than a frame or two. */
+/** The whole act, 2 points for each tile. Every tile is made small once, so that a large act takes a tenth of a second and not many. */
 export function drawWhole(g: Ground): { width: number; height: number; rgba: Uint8ClampedArray<ArrayBuffer> } {
   const small = average(g.tiles, SIDE, g.tiles.length / SIDE, SIDE / 2);
   const [columns, rows] = [g.width / SIDE, g.height / SIDE];

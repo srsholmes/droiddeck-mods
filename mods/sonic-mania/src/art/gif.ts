@@ -53,7 +53,10 @@ function unpack(chunks: readonly Uint8Array[], bits: number, size: number): Uint
         const code = hold & ((1 << wide) - 1);
         hold >>>= wide;
         held -= wide;
-        if (code === end) return out;
+        if (code === end) {
+          if (at < size) throw new Error("a GIF that ends too early");
+          return out;
+        }
         if (code === clear) {
           [next, wide, was] = [end + 1, bits + 1, -1];
           continue;
@@ -79,7 +82,7 @@ function unpack(chunks: readonly Uint8Array[], bits: number, size: number): Uint
         if (at >= size) return out;
       }
     }
-  return out;
+  throw new Error("a GIF that ends too early");
 }
 
 /** Rows stored in four passes, back in their order. */

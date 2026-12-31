@@ -140,6 +140,17 @@ const fixtures: Record<string, Line[]> = {
     at(230),
   ],
   "whole-act": [...playing, paper, marks, player, save, at(152), { tap: "Whole act" }],
+  // no room for the head above him
+  "whole-act-high": [...playing, paper, marks, player, save, { ...at(152), y: 90 }, { tap: "Whole act" }],
+  // the act's lower right end, where the buttons are, with a ring in the corner
+  "act-end": [
+    ...playing,
+    { ...paper, visit: 5, rings: [{ id: 1, x: W * 16 - 60, y: H * 16 - 40 }] },
+    { ...marks, visit: 5, used: [], passed: [] },
+    player,
+    save,
+    { t: "at", visit: 5, x: W * 16 - 300, y: H * 16 - 60, vx: 0, vy: 0 },
+  ],
   special: [...playing.slice(0, 2), status("special"), idle, player, save],
   bonus: [...playing.slice(0, 2), status("bonus"), idle, { ...player, who: 2 }, { ...save, emeralds: all, continues: 1 }],
   menu: [...playing.slice(0, 2), status("menu"), idle],

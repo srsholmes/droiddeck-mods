@@ -70,7 +70,7 @@ export const protocol = defineProtocol({
       visit: v.number(),
       /** Ids of the giant rings that are used up. Missing when not every ring was found in memory. */
       used: v.optional(v.array(v.number())),
-      /** The game has closed all of them without one being used, as in Time Attack. Then there is no `used`. */
+      /** The game has closed all of them without one being used, as in Time Attack. Then there is no `used`, and `save` and the extra lives mean nothing. */
       closed: v.optional(v.literal(true)),
       /** Places [x, y] of the star posts that were passed. */
       passed: v.array(v.tuple([v.number(), v.number()])),

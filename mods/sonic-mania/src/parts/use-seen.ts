@@ -15,7 +15,11 @@ export function useSeen(act: Act | undefined, at: Data<"at"> | undefined): Seen 
     let timer: ReturnType<typeof setTimeout> | undefined;
     const write = () => {
       clearTimeout(timer);
-      if (timer !== undefined && key && seen) writeStored(KEY, { ...readStored(KEY, readSeen), [key]: seen.pack() });
+      if (timer !== undefined && key && seen) {
+        const stored = readStored(KEY, readSeen);
+        seen.add(stored?.[key]); // another page may have seen more meanwhile
+        writeStored(KEY, { ...stored, [key]: seen.pack() });
+      }
       timer = undefined;
     };
     return { write, soon: () => void (timer ??= setTimeout(write, WRITE_MS)) };

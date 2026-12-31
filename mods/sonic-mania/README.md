@@ -10,7 +10,7 @@ Bottom-screen companion for the Steam version of Sonic Mania (584400), with or w
 
 ## What it shows
 
-- **Map:** the act around you, drawn from the game's own tiles, always open and following you. What was not on your screen yet stays dark; what you have seen is remembered. The button with the two bars shows the whole act at once, the other one makes the map larger or smaller.
+- **Map:** the act around you, drawn from the game's own tiles, always open and following you. What was not on your screen yet stays dark; what you have seen is remembered, for all save slots together. The button with the two bars shows the whole act at once, the other one makes the map larger or smaller.
 - **Giant rings:** the way to the special stages, where the Chaos Emeralds are. They are on the map from the start, a used one is grey and crossed out, and an arrow says where the nearest one is and how many screens away. Can be turned off.
 - **Star posts and the goal,** once you have seen them.
 - **Below the map:** your lives, the seven Chaos Emeralds of your save, and how many rings and points are missing to the next extra life.

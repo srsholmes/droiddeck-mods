@@ -139,22 +139,26 @@ function disc(pen: Pen, x: number, y: number, radius: number, colour: string) {
   pen.fill();
 }
 
-/** The player: his head on a pin whose point is where he is. */
-export function paintPlayer(pen: Pen, sprites: Sprites, who: number, { x, y }: Point) {
+/** How far the pin of the player reaches from its point. */
+export const PIN = 120;
+/** The player: his head on a pin whose point is where he is. `up` false: the pin hangs down, where there is no room above. */
+export function paintPlayer(pen: Pen, sprites: Sprites, who: number, { x, y }: Point, up = true) {
+  const way = up ? 1 : -1;
   const point = (half: number, down: number, colour: string) => {
     pen.fillStyle = colour;
     pen.beginPath();
-    pen.moveTo(x, y + down);
-    pen.lineTo(x - half, y - 34);
-    pen.lineTo(x + half, y - 34);
+    pen.moveTo(x, y + down * way);
+    pen.lineTo(x - half, y - 34 * way);
+    pen.lineTo(x + half, y - 34 * way);
     pen.fill();
   };
   point(26, 5, "#0a0a10");
-  disc(pen, x, y - 70, 48, "#0a0a10");
-  disc(pen, x, y - 70, 42, "#f4f4f0");
+  const middle = y - 70 * way;
+  disc(pen, x, middle, 48, "#0a0a10");
+  disc(pen, x, middle, 42, "#f4f4f0");
   point(18, -4, "#f4f4f0");
-  disc(pen, x, y - 70, 35, "#8fb4ff");
+  disc(pen, x, middle, 35, "#8fb4ff");
   const head = sprites.get(`head${who}`);
-  if (head) pen.drawImage(head, Math.round(x - head.width), Math.round(y - 72 - head.height), head.width * 2, head.height * 2);
-  else disc(pen, x, y - 70, 22, "#3050a8");
+  if (head) pen.drawImage(head, Math.round(x - head.width), Math.round(middle - 2 - head.height), head.width * 2, head.height * 2);
+  else disc(pen, x, middle, 22, "#3050a8");
 }

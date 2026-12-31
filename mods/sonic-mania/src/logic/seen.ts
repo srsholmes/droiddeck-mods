@@ -18,8 +18,12 @@ export class Seen {
     this.columns = Math.ceil(width / CELL);
     this.rows = Math.ceil(height / CELL);
     this.bits = new Uint8Array(Math.ceil((this.columns * this.rows) / 8));
+    this.add(kept);
+  }
+  /** Takes in what was stored. */
+  add(kept: string | undefined) {
     const old = kept === undefined ? undefined : unpack(kept);
-    if (old?.length === this.bits.length) this.bits.set(old); // another length: an act that was made anew
+    if (old?.length === this.bits.length) old.forEach((byte, i) => (this.bits[i]! |= byte)); // another length: an act that was made anew
   }
   cell(column: number, row: number): boolean {
     if (column < 0 || row < 0 || column >= this.columns || row >= this.rows) return false;

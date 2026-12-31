@@ -1,6 +1,7 @@
 /* Where Sonic Mania 1.06.0503 (Steam, build 3617885, 32 bit) keeps things. Offsets from the start of SonicMania.exe. Facts
  * found by others, no code of theirs: the addresses by mania-mod-loader, whose mark for this build is in this exe; the
- * layouts by the RSDKv5 and Sonic Mania decompilations. game.c checks each of them against Data.rsdk before it is used. */
+ * layouts by the RSDKv5 and Sonic Mania decompilations. game.c checks what it reads there: the scenes, rings and
+ * posts against Data.rsdk, the player and the save by their values. */
 #pragma once
 #define GAME_EXE "SonicMania.exe"
 #define BUILD_NAME "1.06.0503"
@@ -23,7 +24,6 @@
 #define ENTITY_N 0x458u
 #define ENTITY_SLOTS 0x940u
 #define FIRST_SLOT 0x40u     /* the first one of the scene's own */
-#define SCENE_SLOTS 0x800u
 #define POS_X 0x00u          /* i32, 16.16 fixed point, as all places */
 #define POS_Y 0x04u
 #define VEL_X 0x10u          /* a frame, 60 a second */

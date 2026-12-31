@@ -1,11 +1,12 @@
 /* Reads Sonic Mania from outside and tells the page what it read. It only ever reads. Everything the page shows of an act
  * comes from here: where things are from the player's own Data.rsdk, what became of them from the running game.
  *
+ *   each tick:            whether a scene is being loaded
  *   five times a second:  the scene, the player
  *   once a second:        the giant rings and star posts of the act, the save
  *
- * No address is trusted before it was proven: the scene against the list in Data.rsdk, the player by his values, each ring and
- * post by the place and number the act's file gives it. The frame of this file is game-link/native. */
+ * No address is trusted before it was proven: the scene against the list in Data.rsdk, the player and the save by their values,
+ * each ring and post by the place and number the act's file gives it. The frame of this file is game-link/native. */
 #include "addr.h"
 #include "helper.h"
 #include "pack.h"
@@ -21,7 +22,10 @@
 #define COMES_MS 5000u /* the player comes into an act a moment after it was loaded; what is odd for longer is wrong */
 #endif
 #ifndef LEAVE_MS
-#define LEAVE_MS 4000u /* the game names the next scene and fades out for 1.7 s before it loads it */
+#define LEAVE_MS 4000u /* a menu or a stage that is named so long is there, though its loading was not seen */
+#endif
+#ifndef OUTRO_MS
+#define OUTRO_MS 60000u /* the same for an act: it is named before the outro of the one before, which takes some seconds */
 #endif
 #define TICK_MS 50u
 #define AT_MS 200u       /* where the player is; the page moves him on in between */
@@ -139,6 +143,29 @@ static void things(Buf *b, int kind, const char *name) {
     }
     put(b, "]");
 }
+/* Whether the act that is named is in memory: one of its rings or posts stands where its file says. */
+static int came(const SceneEntry *e) {
+    static const SceneEntry *of;
+    static Act next;
+    static int known;
+    if (of != e) {
+        char stage[80], scene[80];
+        size_t nstage = 0, nscene = 0;
+        snprintf(stage, sizeof stage, "Data/Stages/%s/StageConfig.bin", e->folder);
+        snprintf(scene, sizeof scene, "Data/Stages/%s/Scene%s.bin", e->folder, e->id);
+        uint8_t *a = pack_get(stage, &nstage), *b = pack_get(scene, &nscene);
+        known = a && b && read_act(&config, a, nstage, b, nscene, e->filter, &next);
+        free(a), free(b);
+        of = e;
+    }
+    for (int i = 0; known && i < next.n; i++) {
+        const Thing *t = &next.at[i];
+        uint8_t b[THING_N];
+        if (t->kind == GOAL || t->slot >= (int)ENTITY_SLOTS || !mem_read(base + ENTITIES + ENTITY_N * (uint32_t)t->slot, b, sizeof b)) continue;
+        if (g16(b + CLASS_ID) && (int32_t)g32(b + POS_X) == t->x && (int32_t)g32(b + POS_Y) == t->y && (int32_t)g32(b + THING_ID) == t->id) return 1;
+    }
+    return 0;
+}
 static void enter_act(const SceneEntry *e) {
     char stage[80], scene[80], tiles[80], encore[80];
     size_t nstage = 0, nscene = 0;
@@ -189,10 +216,10 @@ static int look_marks(void) {
         rings += t->kind == RING;
         if (t->slot >= (int)ENTITY_SLOTS) continue;
         if (!mem_read(base + ENTITIES + ENTITY_N * (uint32_t)t->slot, e, sizeof e)) return 0;
-        int here = g16(e + CLASS_ID) && (int32_t)g32(e + POS_X) == t->x && (int32_t)g32(e + POS_Y) == t->y && (int32_t)g32(e + THING_ID) == t->id;
+        int here = g16(e + CLASS_ID) && (int32_t)g32(e + POS_X) == t->x && (int32_t)g32(e + THING_ID) == t->id; /* Press Garden 1 moves all up and down */
         if (here && t->kind == RING) mark[i] = g32(e + RING_ON) ? OPEN : USED;
         else if (here) mark[i] = e[POST_HIT] ? PASSED : OPEN;
-        else if (t->kind == RING && mark[i] == OPEN) mark[i] = USED; /* it was there: a ring is gone once it was entered */
+        else if (t->kind == RING && mark[i] == OPEN && !g16(e + CLASS_ID)) mark[i] = USED; /* it was there: a ring is gone once it was entered */
         else if (mark[i] == UNKNOWN && !wrong[i]++)
             plat_log("not where it should be: %s %d, slot %d: class %u at %d,%d", t->kind == RING ? "ring" : "post", t->id, t->slot, g16(e + CLASS_ID),
                      (int32_t)g32(e + POS_X) >> 16, (int32_t)g32(e + POS_Y) >> 16);
@@ -215,8 +242,9 @@ static int look_marks(void) {
     return 1;
 }
 
+/* Since when something is not as it should be; 0: it is. For the list, 1: that was said. */
+static uint32_t odd_since, odd, no_save;
 static int look_player(const SceneEntry *e, int running, uint32_t now) {
-    static uint32_t odd_since;
     static int32_t at_x, at_y;
     uint8_t p[PLAYER_N];
     if (!mem_read(base + ENTITIES, p, sizeof p)) return 0;
@@ -278,9 +306,7 @@ static int look_save(void) {
 /* 0: the game could not be read. 1: it was. 2: it was no turn for a whole look, and what was read says little. */
 static int loaded; /* the game was seen loading since the scene that is told */
 static int look(void) {
-    static uint32_t at_at, marks_at, save_at, left_at;
-    static uint32_t no_save; /* since when an act has none */
-    static uint32_t odd; /* since when the list is another one; 0: it is not, 1: that was said */
+    static uint32_t at_at, marks_at, save_at, left_at, came_at;
     uint8_t s[SCENE_N], e[ENTRY_N];
     uint32_t now = plat_ms();
     if (!mem_read(base + SCENE, s, sizeof s)) return 0;
@@ -310,13 +336,15 @@ static int look(void) {
     if (!same) { left_at = now; return 1; }
     /* The next scene is named while the player still runs through this one: until it is loaded, this one stays. Where he is
      * is not told meanwhile, should the loading have been missed. */
-    int leaving = fresh && pos >= 0 && !loaded && now - left_at < LEAVE_MS;
-    if (leaving) return 1;
-    if (!fresh && loaded) loaded = 0;
     int is_act = c->category == MANIA || c->category == ENCORE;
+    if (fresh && pos >= 0 && !loaded) {
+        if (now - left_at < (is_act ? OUTRO_MS : LEAVE_MS) && (!is_act || now - came_at < MARKS_MS || (came_at = now, !came(c)))) return 1;
+    }
+    if (!fresh && loaded) loaded = 0;
     if (fresh) {
         pos = (int)p, loaded = 0;
         if (is_act) enter_act(c); else no_act();
+        odd_since = 0;
         save_at = now - MARKS_MS, marks_at = 0;
     }
     status(is_act ? "act" : c->category == SPECIAL ? "special" : c->category == SPHERES || c->category == PINBALL ? "bonus" : c->category == PRESENTATION ? "menu" : "other");
@@ -328,7 +356,7 @@ static int look(void) {
             saved_rings = -1;
             if (!is_act) no_save = 0; /* a menu may have none yet */
             else if (!no_save) no_save = now | 1;
-            else if (now - no_save > COMES_MS) step_to(SAVE_S, 2, "the save is not where it should be");
+            else if (now - no_save > COMES_MS) step_to(SAVE_S, 2, "the save is not where it should be"), forget(SAVE_T);
         }
     }
     if (!is_act) return 1;
@@ -345,6 +373,7 @@ static void clean(void) {
     no_act();
     forget(SAVE_T);
     pos = seen_pos = -1, saved_rings = -1, loaded = 0;
+    odd_since = odd = no_save = 0;
 }
 /* The game's version is told once it is known to be the right one. */
 static void hello(int known) {
@@ -384,7 +413,7 @@ void helper_read(const char *game_dir, const char *own_dir, int again) {
             plat_sleep(250);
             continue;
         }
-        if (!was) slow_from_now();
+        if (!was) slow_from_now(), loaded = 1; /* a loading may have been missed */
         was = 1;
         if (live && !plat_alive()) {
             plat_log("game: closed");

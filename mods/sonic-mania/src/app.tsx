@@ -18,9 +18,12 @@ export function App() {
   const link = useLink();
   const words = useLinkWords(link, GAME, { log: LOG });
   const [hello, steps, status, act] = [useTopic("hello"), useTopic("steps"), useTopic("status"), useTopic("act")];
-  const [marks, player, save, at] = [useTopic("marks"), useTopic("player"), useTopic("save"), useTopic("at")];
+  const [marks, at] = [useTopic("marks"), useTopic("at")];
+  const [toldPlayer, toldSave] = [useTopic("player"), useTopic("save")];
   const settings = useSettings();
   const [setup, setSetup] = useState(false);
+  /** The act that is shown whole; the next one starts with the map. */
+  const [whole, setWhole] = useState<string>();
   const linked = link === "connected" || link === "stale";
   const pieces = usePieces(linked ? hello?.art : undefined).value;
   const ground = useGround(linked && act?.active ? act.file : undefined);
@@ -29,6 +32,10 @@ export function App() {
   const here = act?.active ? act : undefined;
   // here and not in the map, so that what is played while Setup is open counts too
   const been = useSeen(here, here && ofAct(at, here));
+
+  // what was told last is of an earlier save or act when it can no longer be found
+  const save = steps?.save === "failed" ? undefined : toldSave;
+  const player = here && steps?.scene === "failed" ? undefined : toldPlayer;
 
   const onSetup = () => setSetup(true);
   const page = pageOf(status?.stage, act);
@@ -40,7 +47,7 @@ export function App() {
           hello={linked ? hello : undefined}
           steps={linked ? steps : undefined}
           status={linked ? status : undefined}
-          picture={ground.state}
+          picture={linked && here && here.file === undefined ? "failed" : ground.state}
           rings={settings.rings}
           onRings={(on) => change({ rings: on })}
           all={settings.all}
@@ -63,6 +70,8 @@ export function App() {
           saveLost={steps?.save === "failed"}
           ground={ground}
           sprites={sprites}
+          whole={whole === act.key}
+          onWhole={(on) => setWhole(on ? act.key : undefined)}
           onSetup={onSetup}
         />
       );

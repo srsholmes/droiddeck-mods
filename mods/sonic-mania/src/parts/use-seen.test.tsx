@@ -61,3 +61,26 @@ test("the next act has its own, what was new is written before, and a late place
   expect(kept("PMZ-2").at(2200, 500)).toBe(true);
   expect(kept("PMZ-1").at(2200, 500)).toBe(false);
 });
+test("another page that saw more meanwhile keeps it", () => {
+  const other = kept("PMZ-2");
+  other.look(5000, 500);
+  localStorage.setItem("sonic-mania.seen", JSON.stringify({ ...readStored("sonic-mania.seen", readSeen), "PMZ-2": other.pack() }));
+  at(3300, 500, 4);
+  act(() => void vi.advanceTimersByTime(5100));
+  expect(kept("PMZ-2").at(5000, 500)).toBe(true);
+  expect(kept("PMZ-2").at(3300, 500)).toBe(true);
+});
+test("Time Attack is played without a save: no emeralds and no extra lives are told", () => {
+  expect(document.body.textContent).toContain("to 1-up");
+  send("marks", { visit: 4, closed: true, passed: [] });
+  expect(document.body.textContent).toContain("Time Attack");
+  expect(document.body.textContent).not.toContain("to 1-up");
+  send("marks", { visit: 4, used: [], passed: [] });
+});
+test("a save that can't be found any more is not shown as yours", () => {
+  const steps = { attached: "ok", build: "ok", files: "ok", scene: "ok", save: "ok" };
+  send("save", { emeralds: [0], continues: 0 });
+  expect(document.body.textContent).not.toContain("could not be read");
+  send("steps", { ...steps, save: "failed" });
+  expect(document.body.textContent).toContain("Your emeralds could not be read");
+});

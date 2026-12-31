@@ -1,11 +1,11 @@
 import { useSize } from "@mods/ui";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { drawWhole, type Ground } from "../art/ground.ts";
 import { fold, folded } from "../logic/fold.ts";
 import type { At, Point } from "../logic/follow.ts";
 import type { Seen } from "../logic/seen.ts";
 import type { Act } from "../logic/view.ts";
-import { paintPlayer, paintThings, paintUnseen, toCanvas, type Marked, type Sprites } from "../parts/paint.ts";
+import { paintPlayer, paintThings, paintUnseen, PIN, toCanvas, type Marked, type Sprites } from "../parts/paint.ts";
 import { Switch, WordButton } from "../parts/plates.tsx";
 
 interface Props {
@@ -21,13 +21,21 @@ interface Props {
   onBack: () => void;
 }
 
+/** The act made small, once for each act: it takes a moment. */
+const pictures = new WeakMap<Ground, HTMLCanvasElement>();
+function pictureOf(ground: Ground): HTMLCanvasElement {
+  const picture = pictures.get(ground) ?? toCanvas(drawWhole(ground));
+  pictures.set(ground, picture);
+  return picture;
+}
+
 /** The whole act at once, in lines read like a text. */
 export function WholeScreen({ act, ground, sprites, marked, seen, at, who, all, onAll, onBack }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const size = useSize(box);
   const dpr = window.devicePixelRatio || 1;
-  const picture = useMemo(() => ground && toCanvas(drawWhole(ground)), [ground]);
+  const picture = ground && pictureOf(ground);
   const [width, height] = [act.width ?? 1, act.height ?? 1];
 
   useLayoutEffect(() => {
@@ -55,7 +63,10 @@ export function WholeScreen({ act, ground, sprites, marked, seen, at, who, all, 
       pen.strokeRect(x, y, f.width, f.height);
     }
     paintThings(pen, sprites, marked, place, 1.5);
-    if (at) paintPlayer(pen, sprites, who, place(at));
+    if (at) {
+      const p = place(at);
+      paintPlayer(pen, sprites, who, p, p.y >= PIN);
+    }
   });
 
   return (

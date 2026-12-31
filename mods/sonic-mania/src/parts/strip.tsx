@@ -2,8 +2,25 @@ import type { Data } from "../logic/view.ts";
 import { Digits } from "./piece.tsx";
 import { Bars, Emeralds, Head, SmallRing } from "./things.tsx";
 
+interface Props {
+  player: Data<"player"> | undefined;
+  save: Data<"save"> | undefined;
+  /** The save was not found. */
+  lost: boolean;
+  encore: boolean;
+  /** Time Attack: played without a save, with one life. */
+  attack: boolean;
+}
 /** Below the map: lives, the seven emeralds, and what is missing to the next extra life. */
-export function Strip({ player, save, lost, encore }: { player: Data<"player"> | undefined; save: Data<"save"> | undefined; lost: boolean; encore: boolean }) {
+export function Strip({ player, save, lost, encore, attack }: Props) {
+  if (attack)
+    return (
+      <footer className="strip fits relative flex h-[62px] shrink-0 items-center gap-4 pl-2 pr-3">
+        {player && <Head who={player.who} />}
+        <Bars />
+        <span className="text-[17px] leading-5 text-muted">Time Attack: no emeralds, no extra lives</span>
+      </footer>
+    );
   return (
     <footer className="strip fits relative flex h-[62px] shrink-0 items-center justify-between pl-2 pr-3">
       <span className="flex min-w-[52px] items-center gap-[7px]">

@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "ff12",
+  "name": "Final Fantasy XII",
+  "version": "0.1.0",
+  "author": "Simon Holmes",
+  "description": "The map of where you have been, everyone's gambits, licence boards and gear, the marks you hunt and what the story asks next, without pausing the game. Hints, off by default, add what lies unexplored and what your target is weak to.",
+  "games": [
+    {
+      "steam": 595520
+    }
+  ],
+  "page": "page/index.html",
+  "link": {
+    "listen": "tcp://127.0.0.1:27499",
+    "framing": "lines",
+    "token": true
+  },
+  "install": {
+    "files": [
+      {
+        "from": "game/x64/FF12DS",
+        "to": "x64/FF12DS"
+      }
+    ],
+    "exe": {
+      "replace": "FFXII_TZA.exe",
+      "with": "FF12DS/FF12DS.exe"
+    }
+  },
+  "permissions": ["game-files:read"]
+}

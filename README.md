@@ -48,6 +48,7 @@ Each picture shows both screens: the game on top, its companion below. Tap a gam
 | <a href="mods/super-meat-boy"><img src="mods/super-meat-boy/docs/screenshots/both-screens.jpg" alt="Super Meat Boy on both screens" width="220"></a> | **[Super Meat Boy](mods/super-meat-boy)**<br>Every level's time, A+ and bandage, and your result | `super-meat-boy` |
 | <a href="mods/terraria"><img src="mods/terraria/docs/screenshots/both-screens.jpg" alt="Terraria on both screens" width="220"></a> | **[Terraria](mods/terraria)**<br>Your explored map, bag, crafting, and the next boss | `terraria` |
 | <a href="mods/vampire-survivors"><img src="mods/vampire-survivors/docs/screenshots/both-screens.jpg" alt="Vampire Survivors on both screens" width="220"></a> | **[Vampire Survivors](mods/vampire-survivors)**<br>What your build can evolve into | `vampire-survivors` |
+| <a href="mods/vvvvvv"><img src="mods/vvvvvv/docs/screenshots/both-screens.jpg" alt="VVVVVV on both screens" width="220"></a> | **[VVVVVV](mods/vvvvvv)**<br>The ship's map always open, your crew, trinkets and deaths | `vvvvvv` |
 <!-- prettier-ignore-end -->
 
 ## Working here

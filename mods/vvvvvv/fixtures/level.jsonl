@@ -1,0 +1,8 @@
+{"t": "hello", "v": 1, "session": "a", "seq": 1, "exporter": "0.1.0", "game": "2.4.4"}
+{"t": "steps", "v": 1, "session": "a", "seq": 2, "attached": "ok", "build": "ok", "data": "ok", "calls": 24, "kb": 61, "slowest": 0.4}
+{"t": "status", "v": 1, "session": "a", "seq": 3, "stage": "playing", "mode": "level"}
+{"t": "place", "v": 1, "session": "a", "seq": 4, "active": true, "level": "A Quiet Afternoon in the Spike Factory", "name": "First Floor"}
+{"t": "me", "v": 1, "session": "a", "seq": 5, "x": 0.5, "y": 0.5, "flipped": false}
+{"t": "run", "v": 1, "session": "a", "seq": 6, "deaths": 31, "flips": 400, "crew": [true, false, false, false, false, false], "trinkets": [0, 3]}
+{"t": "clock", "v": 1, "session": "a", "seq": 7, "seconds": 611}
+{"t": "trial", "v": 1, "session": "a", "seq": 8, "active": false}

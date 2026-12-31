@@ -29,6 +29,7 @@ static int f_read(File f, void *b, uint32_t n) { DWORD k; return ReadFile(f, b, 
 static int f_write(File f, const void *b, uint32_t n) { DWORD k; return WriteFile(f, b, n, &k, NULL) && k == n; }
 static uint64_t f_size(File f) { LARGE_INTEGER l; return GetFileSizeEx(f, &l) ? (uint64_t)l.QuadPart : 0; }
 static int f_cut(File f) { return f_seek(f, 0) && SetEndOfFile(f); }
+static int f_settle(File f) { return FlushFileBuffers(f) != 0; }
 static void f_close(File f) { CloseHandle(f); }
 #else
 #include <sys/stat.h>
@@ -40,6 +41,7 @@ static int f_read(File f, void *b, uint32_t n) { return fread(b, 1, n, f) == n; 
 static int f_write(File f, const void *b, uint32_t n) { return fwrite(b, 1, n, f) == n; }
 static uint64_t f_size(File f) { struct stat s; return fstat(fileno(f), &s) ? 0 : (uint64_t)s.st_size; }
 static int f_cut(File f) { return !ftruncate(fileno(f), 0) && f_seek(f, 0); }
+static int f_settle(File f) { return !fflush(f) && !fsync(fileno(f)); }
 static void f_close(File f) { fclose(f); }
 #endif
 
@@ -71,9 +73,10 @@ static void w32(uint8_t *p, uint32_t v) { for (int i = 0; i < 4; i++) p[i] = (ui
 
 typedef struct { File f; uint8_t *head; uint32_t len, n, entries, names, blocks, mark; uint64_t size; } Vbf;
 
-/* only the first 16 bytes: enough to know whether it is still the archive the cache was made from */
+/* only the first and the last 16 bytes (a checksum of the head, in the archives seen so far): enough to know whether it
+ * is still the archive the cache was made from */
 static int vbf_open(Vbf *v) {
-    uint8_t h[16];
+    uint8_t h[16], end[16];
     memset(v, 0, sizeof *v);
     if (!(v->f = f_open(archive_path, 0))) { plat_log("art: the archive was not found"); return 0; }
     v->size = f_size(v->f);
@@ -82,7 +85,9 @@ static int vbf_open(Vbf *v) {
     uint64_t n = g64(h + 8);
     if (v->len < 64 || v->len > 64u << 20 || v->len > v->size || n > v->len / 48) { plat_log("art: the archive's head makes no sense"); return 0; }
     v->n = (uint32_t)n;
+    if (!f_seek(v->f, v->size - 16) || !f_read(v->f, end, 16)) { plat_log("art: the archive's end could not be read"); return 0; }
     v->mark = v->len ^ v->n << 8 ^ (uint32_t)v->size ^ (uint32_t)(v->size >> 32) << 16;
+    for (int i = 0; i < 16; i++) v->mark = (v->mark ^ end[i]) * 16777619u;
     return 1;
 }
 static int vbf_directory(Vbf *v) {
@@ -174,7 +179,7 @@ static int fill(const Vbf *v, int pack) {
             plat_sleep(8); /* at most about 8 MB a second */
         }
     }
-    good = good && f_seek(f, 0) && f_write(f, "DDBLOCKS", 8);
+    good = good && f_settle(f) && f_seek(f, 0) && f_write(f, "DDBLOCKS", 8); /* on the disk before it says so */
     f_close(f);
     return good ? found ? 2 : 1 : 0;
 }

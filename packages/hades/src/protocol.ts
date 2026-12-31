@@ -99,6 +99,8 @@ const option = v.object({
   curseName: text,
   /** What that curse does and for how long, when it can be read: "34% more foes for 4 encounters". */
   curseText: text,
+  /** What is left when the curse is over, when it can be read: "+35% Attack damage". */
+  blessingText: text,
 });
 
 const bossState = v.object({

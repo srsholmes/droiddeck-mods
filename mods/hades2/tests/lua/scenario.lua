@@ -63,6 +63,20 @@ for _, id in ipairs(LootData.TrialUpgrade.TemporaryTraits) do
 	ScreenAnchors.ChoiceScreen, ActiveScreens.UpgradeChoice = screen, screen
 	frames(0.3)
 end
+-- Every blessing, put inside a curse the way the game's CreateUpgradeChoiceButton does it.
+for _, id in ipairs(LootData.TrialUpgrade.PermanentTraits) do
+	local rarity = id == "ChaosLastStandBlessing" and "Legendary" or "Epic"
+	local after = GetProcessedTraitData({ Unit = CurrentRun.Hero, TraitName = id, Rarity = rarity })
+	local data = GetProcessedTraitData({ Unit = CurrentRun.Hero, TraitName = "ChaosNoMoneyCurse", Rarity = rarity })
+	data.OnExpire = data.OnExpire or {}
+	data.OnExpire.TraitData = after
+	SetTraitTextData(after)
+	SetTraitTextData(data)
+	chaos.UpgradeOptions = { { Type = "TransformingTrait", ItemName = id, SecondaryItemName = "ChaosNoMoneyCurse", Rarity = rarity } }
+	screen = { Name = "UpgradeChoice", Source = chaos, UpgradeButtons = { { Data = DeepCopyTable(data) } } }
+	ScreenAnchors.ChoiceScreen, ActiveScreens.UpgradeChoice = screen, screen
+	frames(0.3)
+end
 ScreenAnchors.ChoiceScreen, ActiveScreens.UpgradeChoice, CurrentRun.Hero.TraitDictionary.PanelRerollMetaUpgrade = nil, nil, nil
 CurrentRun.CurrentRoom = { Name = "F_Boss01", RoomSetName = "F", Encounter = {} }
 local boss = DeepCopyTable(EnemyData.Hecate)

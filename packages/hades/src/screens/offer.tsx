@@ -43,6 +43,8 @@ function Row({ option, god, small, verdict }: { option: Option; god?: string; sm
   const rarity = trait?.kind === "duo" ? "Duo" : option.rarity;
   const slab = useSlab(rarity);
   const slot = slotName(game, option.slot ?? trait?.slot);
+  // Chaos has two things to say on each card.
+  const size = small || verdict.then ? "text-[19px] leading-[21px] portrait:text-[17px] portrait:leading-[18px]" : "text-[22px] leading-6";
   return (
     <article
       className={`slab flex max-h-[114px] portrait:max-h-[150px] min-h-0 flex-1 items-center gap-2 pl-1 ${verdict.best ? "best" : ""} ${option.blocked ? "opacity-60" : ""}`}
@@ -66,11 +68,8 @@ function Row({ option, god, small, verdict }: { option: Option; god?: string; sm
             </span>
           )}
         </p>
-        <p
-          className={`font-extrabold ${small ? "text-[19px] leading-[21px] portrait:text-[17px] portrait:leading-[18px]" : "text-[22px] leading-6"} ${TONES[verdict.tone]}`}
-        >
-          {verdict.text}
-        </p>
+        <p className={`font-extrabold ${size} ${TONES[verdict.tone]}`}>{verdict.text}</p>
+        {verdict.then && <p className={`font-extrabold ${size}`}>{verdict.then}</p>}
       </div>
     </article>
   );

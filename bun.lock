@@ -23,6 +23,19 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/brotato": {
+      "name": "@mods/brotato",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/celeste": {
       "name": "@mods/celeste",
       "dependencies": {
@@ -48,9 +61,34 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/cult-of-the-lamb": {
+      "name": "@mods/cult-of-the-lamb",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/dead-cells": {
       "name": "@mods/dead-cells",
       "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/disco-elysium": {
+      "name": "@mods/disco-elysium",
+      "dependencies": {
+        "@mods/art": "workspace:*",
         "@mods/kit": "workspace:*",
         "@mods/ui": "workspace:*",
         "react": "^19.0.0",
@@ -305,6 +343,18 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/super-meat-boy": {
+      "name": "@mods/super-meat-boy",
+      "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/terraria": {
       "name": "@mods/terraria",
       "dependencies": {
@@ -320,6 +370,19 @@
     "mods/vampire-survivors": {
       "name": "@mods/vampire-survivors",
       "dependencies": {
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
+    "mods/vvvvvv": {
+      "name": "@mods/vvvvvv",
+      "dependencies": {
+        "@mods/art": "workspace:*",
         "@mods/kit": "workspace:*",
         "@mods/ui": "workspace:*",
         "react": "^19.0.0",
@@ -450,13 +513,19 @@
 
     "@mods/balatro": ["@mods/balatro@workspace:mods/balatro"],
 
+    "@mods/brotato": ["@mods/brotato@workspace:mods/brotato"],
+
     "@mods/celeste": ["@mods/celeste@workspace:mods/celeste"],
 
     "@mods/chrono-trigger": ["@mods/chrono-trigger@workspace:mods/chrono-trigger"],
 
     "@mods/cli": ["@mods/cli@workspace:packages/cli"],
 
+    "@mods/cult-of-the-lamb": ["@mods/cult-of-the-lamb@workspace:mods/cult-of-the-lamb"],
+
     "@mods/dead-cells": ["@mods/dead-cells@workspace:mods/dead-cells"],
+
+    "@mods/disco-elysium": ["@mods/disco-elysium@workspace:mods/disco-elysium"],
 
     "@mods/dishonored": ["@mods/dishonored@workspace:mods/dishonored"],
 
@@ -506,11 +575,15 @@
 
     "@mods/silksong": ["@mods/silksong@workspace:mods/silksong"],
 
+    "@mods/super-meat-boy": ["@mods/super-meat-boy@workspace:mods/super-meat-boy"],
+
     "@mods/terraria": ["@mods/terraria@workspace:mods/terraria"],
 
     "@mods/ui": ["@mods/ui@workspace:packages/ui"],
 
     "@mods/vampire-survivors": ["@mods/vampire-survivors@workspace:mods/vampire-survivors"],
+
+    "@mods/vvvvvv": ["@mods/vvvvvv@workspace:mods/vvvvvv"],
 
     "@nodelib/fs.scandir": ["@nodelib/fs.scandir@2.1.5", "", { "dependencies": { "@nodelib/fs.stat": "2.0.5", "run-parallel": "^1.1.9" } }, "sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g=="],
 

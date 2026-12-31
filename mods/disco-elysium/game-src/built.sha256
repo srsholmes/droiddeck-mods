@@ -1,0 +1,5 @@
+4d2317ef2de5ea83ff95c1311516c41cdb4446164cca3aedfe5dba3ab62da201  mods/disco-elysium/game-src/main.c
+af7d7aaf11b20a19938b7532f4665238c661cde0efdd81ca1bf3fb18c605609f  mods/disco-elysium/game-src/reader.c
+ba19e3a3c6883017723170d1f21e4eacdeb14a014a1fa442c590d2c5bcd743f0  mods/disco-elysium/game-src/reader.h
+3182ee1520462d582a05975828f6c38a2657e8c9c830189e3c00fc587b039d3d  mods/disco-elysium/game-src/version.def
+cbbe078b3aea773cc4a278403de3c494f34e72bfc711b304d8f63057c0459792  mods/disco-elysium/game/version.dll

@@ -1,0 +1,10 @@
+{
+  "hints": {
+    "store": {
+      "super-meat-boy.settings": {
+        "hints": true
+      }
+    },
+    "fixtures": ["levels", "levels-dark", "setup"]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "vvvvvv",
+  "name": "VVVVVV",
+  "version": "0.1.0",
+  "author": "Simon Holmes",
+  "description": "The ship's map always open, with where you are and where you have been, the room's name, your crew, trinkets, deaths and time.",
+  "games": [{ "steam": 70300 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:27492", "framing": "lines", "token": true },
+  "install": {
+    "files": [{ "from": "game/VVVVVVDS", "to": "VVVVVVDS" }],
+    "exe": { "replace": "VVVVVV.exe", "with": "VVVVVVDS/VVVVVVDS.exe" }
+  },
+  "permissions": ["game-files:read"]
+}

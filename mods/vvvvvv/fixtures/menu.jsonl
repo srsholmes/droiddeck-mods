@@ -1,0 +1,5 @@
+{"t": "hello", "v": 1, "session": "a", "seq": 1, "exporter": "0.1.0", "game": "2.4.4"}
+{"t": "steps", "v": 1, "session": "a", "seq": 2, "attached": "ok", "build": "ok", "data": "ok", "calls": 24, "kb": 61, "slowest": 0.4}
+{"t": "status", "v": 1, "session": "a", "seq": 3, "stage": "menu"}
+{"t": "place", "v": 1, "session": "a", "seq": 4, "active": false}
+{"t": "saves", "v": 1, "session": "a", "seq": 5, "auto": {"seconds": 3512, "trinkets": 7, "crew": [true, false, true, false, true, false]}, "quick": {"seconds": 3723, "trinkets": 8, "crew": [true, false, true, false, true, false]}}

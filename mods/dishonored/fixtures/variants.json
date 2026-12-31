@@ -1,0 +1,10 @@
+{
+  "hints": {
+    "store": {
+      "dishonored.settings": {
+        "hints": true
+      }
+    },
+    "fixtures": ["mission", "setup", "mission-no-goals"]
+  }
+}

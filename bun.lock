@@ -98,6 +98,19 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/dishonored": {
+      "name": "@mods/dishonored",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/dont-starve": {
       "name": "@mods/dont-starve",
       "dependencies": {
@@ -513,6 +526,8 @@
     "@mods/dead-cells": ["@mods/dead-cells@workspace:mods/dead-cells"],
 
     "@mods/disco-elysium": ["@mods/disco-elysium@workspace:mods/disco-elysium"],
+
+    "@mods/dishonored": ["@mods/dishonored@workspace:mods/dishonored"],
 
     "@mods/dont-starve": ["@mods/dont-starve@workspace:mods/dont-starve"],
 

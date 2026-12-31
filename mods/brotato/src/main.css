@@ -221,6 +221,10 @@ body {
   border-radius: 2.5px;
   background: #4a4148;
 }
+.pip-slim {
+  width: 5.5px;
+  border-width: 1px;
+}
 .pip-on {
   background: rgb(var(--accent));
 }

@@ -31,6 +31,8 @@ export function OfferCard({
     : roomy && offer.price === undefined
       ? ["h-[138px]", "h-[122px] w-[122px] portrait:h-[56px] portrait:w-[56px]"]
       : ["h-[98px]", "h-[86px] w-[86px] portrait:h-[56px] portrait:w-[56px]"];
+  // One long name makes every lamp row of the card slim, so the rows stay in line.
+  const slim = sets.some((set) => set.name.length > 4);
   const said = remark(offer);
   return (
     <button
@@ -55,7 +57,7 @@ export function OfferCard({
         {sets.map((set) => (
           <span key={set.name} className="label flex h-[21px] shrink-0 items-center justify-between gap-1 text-[14px] font-bold">
             <span className="truncate [font-stretch:62%]">{set.name}</span>
-            <Pips now={set.now} after={set.after} most={set.most} />
+            <Pips now={set.now} after={set.after} most={set.most} slim={slim} />
           </span>
         ))}
         {changes.map((change) => (roomy ? <Large key={change.key} change={change} /> : <Small key={change.key} change={change} />))}

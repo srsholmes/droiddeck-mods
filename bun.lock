@@ -23,6 +23,19 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/brotato": {
+      "name": "@mods/brotato",
+      "dependencies": {
+        "@mods/art": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/celeste": {
       "name": "@mods/celeste",
       "dependencies": {
@@ -474,6 +487,8 @@
     "@mods/art": ["@mods/art@workspace:packages/art"],
 
     "@mods/balatro": ["@mods/balatro@workspace:mods/balatro"],
+
+    "@mods/brotato": ["@mods/brotato@workspace:mods/brotato"],
 
     "@mods/celeste": ["@mods/celeste@workspace:mods/celeste"],
 

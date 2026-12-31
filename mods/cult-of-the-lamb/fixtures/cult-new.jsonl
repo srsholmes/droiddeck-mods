@@ -1,0 +1,7 @@
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0","game":"1.5.26","unity":"2021.3.16f1"}
+{"t":"status","v":1,"session":"a","seq":2,"stage":"playing","load":1,"parts":{"crusade":"ok","map":"ok","cult":"ok","flock":"ok","stores":"ok","pictures":"ok"},"slowest":{"cult":1,"flock":4,"stores":2,"crusade":1,"pictures":3}}
+{"t":"cult","v":1,"session":"a","seq":3,"load":1,"day":1,"phase":"dawn","time":0.04,"beds":0}
+{"t":"flock","v":1,"session":"a","seq":4,"load":1,"list":[]}
+{"t":"stores","v":1,"session":"a","seq":5,"load":1,"list":[]}
+{"t":"crusade","v":1,"session":"a","seq":6,"active":false,"load":1}
+{"t":"map","v":1,"session":"a","seq":7,"load":1,"nodes":[]}

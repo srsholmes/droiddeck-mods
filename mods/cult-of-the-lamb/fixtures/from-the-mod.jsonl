@@ -1,0 +1,8 @@
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.0","game":"1.5","unity":"2021"}
+{"t":"status","v":1,"session":"a","seq":2,"stage":"playing","load":7,"parts":{"cult":"ok"},"slowest":{"cult":1.0}}
+{"t":"cult","v":1,"session":"a","seq":3,"load":7,"day":12,"name":"The Fold","phase":"dusk","time":0.7,"faith":0.6,"food":0.4,"health":0.9,"beds":8}
+{"t":"flock","v":1,"session":"a","seq":4,"load":7,"list":[{"id":3,"name":"Fern","role":"Farmer","task":"Farm","pic":"face:3:9","level":4,"age":21,"troubles":["hungry"],"food":0.2,"rest":0.5,"health":1.0,"loyalty":0.4,"traits":[{"name":"Faithful","text":"More faith.","pic":"trait:Faithful","good":true}]},{"id":4,"name":"Moss","away":"mission","old":true,"troubles":[]}]}
+{"t":"stores","v":1,"session":"a","seq":5,"load":7,"list":[{"id":"LOG","name":"Lumber","kind":"material","pic":"item:LOG","count":40}]}
+{"t":"crusade","v":1,"session":"a","seq":6,"active":true,"load":7,"place":"Gloomfen","players":[{"who":"lamb","red":5,"redMax":6,"blue":2,"fervour":0.5,"weapon":{"name":"Axe","level":2},"relic":{"name":"Relic","charge":0.3},"cards":[{"id":"Sun","name":"The Sun"}]}]}
+{"t":"map","v":1,"session":"a","seq":7,"load":7,"nodes":[{"x":1,"y":0,"at":[1.23,0.0],"kind":"FirstFloor","pic":"node:FirstFloor","state":"here","to":[1,2]},{"x":0,"y":1,"at":[0.0,2.0],"state":"next","to":[3]},{"x":2,"y":1,"at":[2.47,2.0],"kind":"Tarot","pic":"node:Tarot","state":"next","to":[3]},{"x":1,"y":2,"at":[1.23,4.0],"kind":"Boss","pic":"node:Boss","state":"later","to":[]}]}
+{"t":"art","v":1,"session":"a","seq":8,"stamp":"1","pics":{"item:LOG":"000.png?1"}}

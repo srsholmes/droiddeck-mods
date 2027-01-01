@@ -147,10 +147,10 @@ function TipWindow({ tip, type, caster, names }: { tip: Tip; type: Battle["types
           ? [list(tip.elements), "It is weak to this"]
           : ["No weak point", "Use your strongest attack"];
   const warn = [
-    lean.heals.length && `${list(lean.heals)} heals it`,
+    lean.heals.length && `${list(lean.heals)} ${lean.heals.length > 1 ? "heal" : "heals"} it`,
     lean.hurtByHealing && "Healing hurts it",
-    lean.none.length && `${list(lean.none)} does nothing`,
-    lean.half.length && `${list(lean.half)} only does half`,
+    lean.none.length && `${list(lean.none)} ${lean.none.length > 1 ? "do" : "does"} nothing`,
+    lean.half.length && `${list(lean.half)} only ${lean.half.length > 1 ? "do" : "does"} half`,
   ].filter(Boolean) as string[];
   return (
     <section data-clip className="window relative w-[330px] max-w-full shrink-0 overflow-hidden px-4 py-1.5">

@@ -8,7 +8,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "./app.tsx";
 import { mount } from "./companion.ts";
 import { change } from "./settings.ts";
-import { madeUpTables } from "./testing/made-up.ts";
+import { madeUpTables, toFf7 } from "./testing/made-up.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 beforeEach(() => {
@@ -285,6 +285,21 @@ test("Setup names a file that could not be read", async () => {
   await page.wait(10);
   page.tap("Setup");
   expect(page.text()).toContain("ff7/kernel2.bin was not found");
+});
+
+test("names come from the game's memory, where a mod's own are, before the file", async () => {
+  const page = playing();
+  page.say("mode", { mode: "battle", inGame: true });
+  const guard = { ...kind(0, "Guard", 0), elements: [[4, 5], [5, 5], [1, 4], [0, 6], [2, 6]], loot: [[160, 0]] }; // prettier-ignore
+  page.say("battle", { ...fight(enemy(4, 0, 50)), types: [guard] });
+  expect(page.text()).toContain("Has something to steal"); // not known yet
+  const text = (word: string) => btoa(String.fromCharCode(2, 0, ...toFf7(word)));
+  page.say("names", { attacks: text("Thundaga"), items: text("Tonic"), weapons: text("-"), armour: text("-"), accessories: text("-"), materia: text("-") });
+  expect(page.text()).toContain("Steal Tonic");
+  expect(page.text()).toContain("Fire and Lightning heal it");
+  expect(page.text()).toContain("Poison and Gravity do nothing");
+  page.tap("Setup");
+  expect(page.text()).not.toContain("was not found");
 });
 
 /** Every message of a fixture, without the taps. */

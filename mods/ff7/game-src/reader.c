@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-const char *const TOPIC_NAMES[T_COUNT] = {"hello", "mode", "kernel", "party", "vars", "field", "battle", "sceneA", "sceneB", "boosters"};
+const char *const TOPIC_NAMES[T_COUNT] = {"hello", "mode", "kernel", "party", "vars", "field", "battle", "sceneA", "sceneB", "boosters", "names"};
 
 #define BODY_MAX (1024 * 1024 - 512) // DroidDeck drops lines over 1 MiB
 #define FILE_MAX (4u * 1024 * 1024)
@@ -132,6 +132,71 @@ static void sample_kernel(void) {
         put("\"");
     }
     send(T_KERNEL);
+}
+
+// ---- names ----
+// Mods bring their own kernel2.bin, and 7th Heaven slips it in while the game loads: the file in the folder is then not
+// what the menus show. So the names come from memory.
+static int get(uint32_t address, void *out, size_t n) {
+    if (address >= EXE_BASE && address < EXE_END && n <= EXE_END - address) { memcpy(out, H.fixed(address), n); return 1; }
+    return H.copy(address, out, n);
+}
+
+/// Where the sections of kernel2.bin are. FFNx jumps from the game's function to one of its own, which ends with
+/// mov [number * 4 + array], esi. Returns 0 when it looks different.
+static int text_sections(uint32_t at[TEXT_SECTIONS]) {
+    uint8_t head[5], code[160], list[4 * TEXT_SECTIONS];
+    if (!get(A_TEXT_ADD, head, sizeof head)) return 0;
+    if (head[0] != 0xE9) {
+        if (u32(H.fixed(A_TEXT_COUNT)) != TEXT_SECTIONS) return 0;
+        for (uint32_t i = 0; i < TEXT_SECTIONS; i++) at[i] = A_TEXT + fixed16(A_TEXT_OFFSETS + 2 * i);
+        return 1;
+    }
+    if (!get(A_TEXT_ADD + 5 + u32(head + 1), code, sizeof code)) return 0;
+    for (size_t i = 0; i + 7 <= sizeof code; i++) {
+        if (code[i] != 0x89 || code[i + 1] != 0x34 || code[i + 2] != 0x85) continue;
+        if (!get(u32(code + i + 3), list, sizeof list)) return 0;
+        for (uint32_t k = 0; k < TEXT_SECTIONS; k++) at[k] = u32(list + 4 * k);
+        return 1;
+    }
+    return 0;
+}
+
+/// One section: an offset for each text, then the texts. Its length is not kept anywhere, so it ends with its last text.
+static size_t text_section(uint32_t at, unsigned count, uint8_t *out, size_t cap) {
+    size_t n = 2 * count, last = 0;
+    if (!at || !get(at, out, n)) return 0;
+    for (unsigned i = 0; i < count; i++) {
+        size_t o = u16(out + 2 * i);
+        if (o < n || o >= cap) return 0;
+        if (o > last) last = o;
+    }
+    if (!get(at + (uint32_t)n, out + n, last - n)) return 0;
+    for (size_t i = last; i < cap && i < last + 100; i++) {
+        if (!get(at + (uint32_t)i, out + i, 1)) return 0;
+        if (out[i] == 0xFF) return i + 1;
+        if (out[i] == 0xF9) { // copy from earlier text: the next byte says from where, and may be 0xFF
+            if (++i >= cap || !get(at + (uint32_t)i, out + i, 1)) return 0;
+        }
+    }
+    return 0;
+}
+
+static void sample_names(void) {
+    static const struct { int section; const char *key; unsigned count; } S[] = {
+        {9, "attacks", 256}, {10, "items", 128}, {11, "weapons", 128}, {12, "armour", 32}, {13, "accessories", 32}, {14, "materia", 96}};
+    static uint8_t text[16384];
+    uint32_t at[TEXT_SECTIONS];
+    if (!text_sections(at)) return;
+    begin();
+    for (int i = 0; i < 6; i++) {
+        size_t n = text_section(at[S[i].section], S[i].count, text, sizeof text);
+        if (!n) return; // all or none: the page has the file to go by
+        put(",\"%s\":\"", S[i].key);
+        put_base64(text, n);
+        put("\"");
+    }
+    send(T_NAMES);
 }
 
 // A member's record, found by its first byte as the game does (0x4316CA). In the flashback young Cloud (9) and
@@ -410,7 +475,7 @@ void reader_sample(uint32_t now) {
     if (on_world) put(",\"world\":true");
     send(T_MODE);
     if (!in_game) return;
-    if (kernel_wait-- <= 0) { sample_kernel(); kernel_wait = 10; }
+    if (kernel_wait-- <= 0) { sample_kernel(); sample_names(); kernel_wait = 10; }
     if (steady(A_SAVEMAP, save, twin, SAVEMAP_SIZE)) { sample_party(); sample_vars(); }
     if (m == MODE_BATTLE) {
         sample_battle(now);

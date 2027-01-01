@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { checkBuilt, checkPort, checkVersion } from "@mods/cli/testing";
 import { parseLine } from "@mods/kit";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { namesInUse } from "./logic/archive.ts";
 import { Bytes } from "./logic/bytes.ts";
 import { readTiles } from "./logic/painting.ts";
 import { joinScene, type ScenePart } from "./logic/scene.ts";
@@ -333,11 +334,46 @@ test("going to another place: no scene number until the new one is there, then t
   expect(readTiles(joined!.sections.get(8)!).width).toBe(224);
 });
 
+/** Sections of kernel2.bin as the game keeps them: an offset for each text, then the texts. */
+const section = (count: number, ...texts: number[][]) => {
+  let at = 2 * count;
+  const all = Array.from({ length: count }, (_, i) => texts[i] ?? [0xff]);
+  return [...all.flatMap((t) => (at += t.length) && u16(at - t.length)), ...all.flat()];
+};
+const SECTIONS: [string, number][] = [["attacks", 256], ["items", 128], ["weapons", 128], ["armour", 32], ["accessories", 32], ["materia", 96]]; // prettier-ignore
+const textIn = (base: number) => SECTIONS.map(([key, count], i) => ({ at: base + 0x1000 * i, bytes: section(count, toFf7(key), toFf7("Second")) }));
+type Sent = Parameters<typeof namesInUse>[0];
+
+test("sends the names FFNx put away, which a mod may have changed", () => {
+  const list = HEAP + 0x100;
+  const jump = [0xe9, ...u32(HEAP - 0x419379 - 5)];
+  const code = [0x55, 0x8b, 0xec, 0xa1, 1, 2, 3, 4, 0x89, 0x34, 0x85, ...u32(list), 0xc3];
+  const text = textIn(HEAP + 0x1000);
+  const game = [...save, poke(0x419379, jump), poke(HEAP, code), ...text.map((t) => poke(t.at, t.bytes)), mode(1)];
+  const all = poke(list + 36, u32(...text.map((t) => t.at)));
+  const sent = find(run(...game, all, "sample 0")[0], "names") as unknown as Sent;
+  const names = namesInUse(sent);
+  expect(Object.entries(names).map(([key, texts]) => [key, texts.length, texts[0], texts[1], texts[2]])).toEqual(SECTIONS.map(([key, n]) => [key, n, key, "Second", ""])); // prettier-ignore
+  // one that is not there yet, or nonsense: none are sent, and the page goes by the file
+  expect(find(run(...game, all, poke(list + 36, u32(0)), "sample 0")[0], "names")).toBeUndefined();
+  expect(find(run(...game, all, poke(text[3]!.at, u16(3)), "sample 0")[0], "names")).toBeUndefined();
+  expect(find(run(...game, all, poke(HEAP + 8, [0]), "sample 0")[0], "names")).toBeUndefined();
+  expect(find(run(...game, all, "free", "sample 0")[0], "names")).toBeUndefined();
+});
+
+test("without FFNx the names are where the game itself puts them", () => {
+  const text = textIn(0x9a13c8);
+  const game = [...save, poke(0x9a7fc8 + 18, u16(...text.map((t) => t.at - 0x9a13c8))), ...text.map((t) => poke(t.at, t.bytes)), mode(1)];
+  const [some, all] = run(...game, poke(0x9a8124, u32(17)), "sample 0", poke(0x9a8124, u32(18)), ...Array.from({ length: 11 }, (_, i) => `sample ${i + 1}`)).filter((_, i) => !(i % 11)); // prettier-ignore
+  expect(find(some, "names")).toBeUndefined();
+  expect(namesInUse(find(all, "names") as unknown as Sent).materia.slice(0, 2)).toEqual(["materia", "Second"]);
+});
+
 test("rubbish in memory never breaks a message", () => {
   // the harness stops with an error on any read outside the exe
   const noise = (seed: number, n: number) => Array.from({ length: n }, () => (seed = (seed * 16807) % 2147483647) & 255);
   for (const m of [1, 2, 3, 5]) {
-    const at = [SAVE, 0x9ab0a0, 0x9a8b14, 0xcc0880, 0xcc15d0, 0xcff570, 0xcbf600, 0xcc1f70, 0x91efc8, 0x7ba070];
+    const at = [SAVE, 0x9ab0a0, 0x9a8b14, 0xcc0880, 0xcc15d0, 0xcff570, 0xcbf600, 0xcc1f70, 0x91efc8, 0x7ba070, 0x419379, 0x9a7fc8];
     const commands = at.map((a, i) => poke(a, noise(a + m + i, a === SAVE ? 0x10f4 : 0x400)));
     expect(run(...commands, mode(m), "sample 0", "sample 9000")).toHaveLength(2);
   }

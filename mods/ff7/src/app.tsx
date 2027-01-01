@@ -3,6 +3,7 @@ import { useOtherVersion } from "@mods/kit/react";
 import { UNSUPPORTED } from "@mods/ui";
 import { useLink, useTopic } from "./companion.ts";
 import type { Party } from "./logic/advice.ts";
+import { namesInUse } from "./logic/archive.ts";
 import { fromBase64 } from "./logic/bytes.ts";
 import { placeName } from "./logic/places.ts";
 import { progress } from "./logic/progress.ts";
@@ -27,6 +28,7 @@ export function App() {
   const hello = useTopic("hello");
   const mode = useTopic("mode");
   const kernel = useTopic("kernel");
+  const sentNames = useTopic("names");
   const party = useTopic("party");
   const bits = useTopic("vars")?.bits;
   const field = useTopic("field");
@@ -36,7 +38,8 @@ export function App() {
 
   const nameFile = useNames(hello?.files?.names);
   const faceFile = useFaces(hello?.files?.menu);
-  const names = typeof nameFile === "object" ? nameFile : undefined;
+  const inUse = useMemo(() => sentNames && namesInUse(sentNames), [sentNames]);
+  const names = inUse ?? (typeof nameFile === "object" ? nameFile : undefined);
   const faces = typeof faceFile === "object" ? faceFile : undefined;
   const tables = useMemo(() => kernel && readTables(kernel), [kernel]);
   const vars = useMemo(() => (bits ? fromBase64(bits) : undefined), [bits]);
@@ -53,7 +56,7 @@ export function App() {
     mode,
     hasParty: !!party,
     painting: scene && (typeof scene.painting === "string" ? scene.painting : "ok"),
-    names: hello && (typeof nameFile === "string" ? nameFile : nameFile ? "ok" : hello.files?.names ? undefined : "kernel2.bin was not found"),
+    names: hello && (names ? "ok" : typeof nameFile === "string" ? nameFile : hello.files?.names ? undefined : "kernel2.bin was not found"),
   });
 
   if (link === "waiting" || link === "port_busy" || otherVersion || !hello) return <WaitingScreen link={link} steps={steps} kept={kept} />;

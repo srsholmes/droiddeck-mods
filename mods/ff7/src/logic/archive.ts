@@ -1,4 +1,6 @@
-import { Bytes, unpackLzs } from "./bytes.ts";
+import type { TopicData } from "@mods/kit";
+import type { protocol } from "../protocol.ts";
+import { Bytes, fromBase64, unpackLzs } from "./bytes.ts";
 import { ff7Text } from "./text.ts";
 
 /** Finds a file in one of FF7's LGP archives. */
@@ -51,6 +53,19 @@ export function readNames(kernel2: Bytes): Names {
   for (let at = 0; at + 4 <= b.length; at += 4 + b.u32(at)) tables.push(readTable(b.slice(at + 4, b.u32(at))));
   if (tables.length < 16) throw new Error("kernel2.bin is not the one we know");
   return { attacks: tables[9]!, items: tables[10]!, weapons: tables[11]!, armour: tables[12]!, accessories: tables[13]!, materia: tables[14]! };
+}
+
+/** The same names as the game has them in memory, so those of a mod too. */
+export function namesInUse(sent: TopicData<typeof protocol, "names">): Names {
+  const table = (text: string) => readTable(new Bytes(fromBase64(text)));
+  return {
+    attacks: table(sent.attacks),
+    items: table(sent.items),
+    weapons: table(sent.weapons),
+    armour: table(sent.armour),
+    accessories: table(sent.accessories),
+    materia: table(sent.materia),
+  };
 }
 
 function readTable(b: Bytes): string[] {

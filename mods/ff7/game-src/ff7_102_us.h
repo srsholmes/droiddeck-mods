@@ -24,8 +24,14 @@
 #define A_LIMIT_READY 0x9A889Eu  // u16, 1 << slot while the Limit can be used: set by 0x4375CE, cleared by 0x43471B, tested by the menu at 0x6DD617
 #define A_ENEMY_TYPES 0x9A8E9Cu  // three scene.bin enemy records
 #define A_KERNEL_TABLE 0x7BA070u // nine pointers to kernel sections 1 to 9
+#define A_TEXT_ADD 0x419379u     // the game's own function that puts away a section of kernel2.bin; FFNx replaces it with its own
+#define A_TEXT_COUNT 0x9A8124u   // u32, how many sections that function has put away; stays 0 with FFNx
+#define A_TEXT_OFFSETS 0x9A7FC8u // u16 per section, from A_TEXT
+#define A_TEXT 0x9A13C8u         // the sections themselves, TEXT_SIZE in all
 #define A_WINDOW_COLOURS 0x91EFC8u // four b,g,r,a: upper left, lower left, upper right, lower right
 
+#define TEXT_SIZE 0x6C00u
+#define TEXT_SECTIONS 18u
 #define SAVEMAP_SIZE 0x10F4
 #define VARS_AT 0xBA4
 #define VARS_SIZE 1280

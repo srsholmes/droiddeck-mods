@@ -72,6 +72,11 @@ export const protocol = defineProtocol({
       /** 96 records of 20 bytes. */
       materia: v.optional(base64),
     }),
+    /**
+     * The names the game shows, as sections of kernel2.bin in its memory: an offset for each text, then the texts.
+     * With a mod they differ from the file in the folder. Missing when they were not found; the file has to do then.
+     */
+    names: v.object({ attacks: base64, items: base64, weapons: base64, armour: base64, accessories: base64, materia: base64 }),
     party: v.object({
       /** Story progress, 0 to 1999 or so. */
       moment: uint,

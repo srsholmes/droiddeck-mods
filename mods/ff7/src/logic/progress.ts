@@ -51,6 +51,6 @@ export function progress(s: Seen): Step[] {
       s.painting === "ok" || !s.painting ? undefined : s.painting,
       !!s.painting && s.painting !== "ok",
     ),
-    step("Names from the game's files", s.names === "ok", linked, s.names === "ok" || !s.names ? undefined : s.names, !!s.names && s.names !== "ok"),
+    step("Names of spells and items", s.names === "ok", linked, s.names === "ok" || !s.names ? undefined : s.names, !!s.names && s.names !== "ok"),
   ];
 }

@@ -1,8 +1,8 @@
 6fc27695351b2a5822c3bd0f6c0251a3941d84aa83a9844af971bdbe8cc26940  mods/ff7/game-src/boosters.c
 cd12c3fbb29a7463c80a3ceafb4e05c5a173bf39c6c5a27b21e165c941d2c5c9  mods/ff7/game-src/main.c
-6db30fae11c15b42a62b65213d2be45a33b8c531afe33516ec8d06127e9189bb  mods/ff7/game-src/reader.c
+2f2aac0273454910a7e0deb46f4f1520b3316aa529dd09b18f96df394825a776  mods/ff7/game-src/reader.c
 8cfe953fba2b8d3b1da07715ec997e0dd72576389b585fd1683b7d523d47a4b2  mods/ff7/game-src/boosters.h
-2b85b5e185af855994e4163a0e4e1c6e7702f2916158950cb2f6b665ee212377  mods/ff7/game-src/ff7_102_us.h
-43196ba985a19e818c5bcf2da68df8454d4fb363aca1bb423a9c52b58afd7d9a  mods/ff7/game-src/reader.h
+20b585dcc48911e47564a3a05fd666789bb56884978e5333ed0d1f37e31f9f2e  mods/ff7/game-src/ff7_102_us.h
+6421d1f46e18cfba92ebe6e0108f15a8f5b1961c3471161e46c66390a84d113f  mods/ff7/game-src/reader.h
 62efab7d51d3ef8692c21e92a88754fc938d617070b7bcdeaa3a7a630338056d  mods/ff7/game-src/msacm32.def
-6022e3702abb199751afe25723cedb5d334df54ebf862e377abfe9561defa61b  mods/ff7/game/ff7/workingdir/msacm32.dll
+67aedb1bf56ee261bc2f3704bd6424428c6da4d075cd9de0655f0a843533777e  mods/ff7/game/ff7/workingdir/msacm32.dll

@@ -20,7 +20,7 @@ const ART = { yes: "from your game", some: "some not found, ours instead", no: "
 export function SetupScreen({ quiet, refused, armour, map, log, note, versions }: Props) {
   const art = useArtState();
   return (
-    <section className="min-h-0 flex-1 overflow-y-auto px-5 py-3">
+    <section className="min-h-0 flex-1 scroll overflow-y-auto px-5 py-3">
       <h1 className="glow text-[1.6rem] text-accent">Setup</h1>
       <dl className="lift mt-2 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[1.1rem]">
         <Fact name="The game">{quiet ? "no news" : "talking"}</Fact>

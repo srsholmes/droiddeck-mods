@@ -40,13 +40,16 @@ export function TopLine({ run, offers }: { run: Run; offers: Offers | undefined 
 function headline(run: Run, offers: Offers | undefined): [string, string] {
   const of = run.waves !== undefined && !run.endless ? ` of ${run.waves}` : "";
   const wave = run.wave === undefined ? "" : `wave ${run.wave}${of}`;
-  if (run.phase === "shop") return ["Shop", run.wave === undefined ? "" : `before wave ${run.wave}`];
+  const player = run.coop ? "Player 1, " : "";
+  if (run.phase === "shop") return ["Shop", run.wave === undefined ? "" : `${player}before wave ${run.wave}`];
   if (run.phase === "choice") {
     if (!offers || offers.kind === "none") return ["Wave over", wave];
     const level = offers.kind === "level";
     const more = (offers.more ?? 1) - 1;
-    return [level ? (offers.level === undefined ? "Level up" : `Level ${offers.level}`) : "Crate", more > 0 ? `${more} more to come` : `after ${wave}`];
+    return [
+      level ? (offers.level === undefined ? "Level up" : `Level ${offers.level}`) : "Crate",
+      player + (more > 0 ? `${more} more to come` : `after ${wave}`),
+    ];
   }
-  const player = run.coop ? "Player 1, " : "";
   return run.left === undefined ? [`Wave ${run.wave ?? ""}`, player ? "Player 1" : of.trim()] : [clock(run.left), player + wave];
 }

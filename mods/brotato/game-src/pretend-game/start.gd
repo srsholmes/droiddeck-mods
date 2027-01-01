@@ -265,12 +265,24 @@ func _shop_empty() -> void:
 
 func _level_up() -> void:
 	_run()
-	me.current_level = 11
 	var scene = _show("fight")
+	_four_upgrades(scene, scene._upgrades_ui).grab_focus()
+
+
+func _level_up_two_players() -> void:
+	_run()
+	RunData.is_coop_run = true
+	var scene = _show("fight")
+	scene._coop_upgrades_ui._player_container1.focus_emulator.focused_control = _four_upgrades(scene, scene._coop_upgrades_ui)
+
+
+# Gives back the button of the third.
+func _four_upgrades(scene, ui) -> Button:
+	me.current_level = 11
 	scene._end_wave_timer_timedout = true
 	scene._upgrades_to_process[0] = [11] # the one on screen is out of the list already
-	scene._upgrades_ui.show()
-	var panel = scene._upgrades_ui._player_container1
+	ui.show()
+	var panel = ui._player_container1
 	panel._upgrades_container.show()
 	panel._level = 10
 	panel._reroll_price = 7
@@ -280,7 +292,7 @@ func _level_up() -> void:
 		var choice = panel.get("_upgrade_ui_%d" % (i + 1))
 		choice.upgrade_data = list[i]
 		choice.show()
-	panel._upgrade_ui_3.button.grab_focus()
+	return panel._upgrade_ui_3.button
 
 
 # The player has an item that doubles what is bought. What is found stays one.

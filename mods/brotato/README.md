@@ -4,7 +4,7 @@
 
 Bottom-screen companion for the Steam version of Brotato (1942280).
 
-**Status: 0.1.0 ran on the Thor** on 31 December 2026, with Brotato 1.2.0.8. The game loaded the scripts and the pictures came. All 16 stats, a level-up, a bought weapon, the sets, prices and materials matched the game. A wave ran at 59.9 frames a second, with one frame over 28 ms in 16 seconds. Not tried: crates, combining weapons, characters that change the rules (beyond one), games for several players, and late waves. Those were only run on the Mac, in a small stand-in for the game.
+**Status: 0.1.0 ran on the Thor** on 31 December 2026, with Brotato 1.2.0.8. The game loaded the scripts and the pictures came. All 16 stats, a level-up, a bought weapon, the sets, prices and materials matched the game. A wave ran at 59.9 frames a second, with one frame over 28 ms in 16 seconds. On a Windows PC, on 1 January 2027, crates, combining weapons, four characters that change the rules, waves 19 to 21 with Endless, and a game for two players matched the game too. Not tried: those on the Thor, and three or four players. On 1 January 2027 the fixed build ran on the Thor at 60 frames a second: the highlighted level-up card follows the game's cursor, and the stats, the shop and the wave matched. Seen with one player only.
 
 ## Screenshots
 

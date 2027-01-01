@@ -36,6 +36,8 @@ export interface Actor {
   /** Coming in at the start of a fight: the game has not switched it on. */
   arriving?: boolean;
   scanned?: boolean;
+  /** The turn list's picture, 0x14 "mon" or 0x15 "Boss", and the letter's number. */
+  mark?: [number, number];
   /** Party side: rows of the commands it has learned. */
   spells?: number[];
 }
@@ -133,6 +135,7 @@ export class Memory {
       r.writeUInt32LE(a.mp ?? 0, 0x5d4);
       a.elements?.forEach((bits, i) => r.writeUInt8(bits, 0x5da + i));
       if (a.scanned) r.writeUInt16LE(1, 0x616);
+      a.mark?.forEach((byte, i) => r.writeUInt8(byte, 0x5c2 + i));
       if (!a.hidden && !a.arriving) r.writeUInt8(1, 0xdd2);
       if (a.name) text(r.subarray(0x50), a.name);
       if (!a.arriving) r.writeUInt8(1, 0xdc8);

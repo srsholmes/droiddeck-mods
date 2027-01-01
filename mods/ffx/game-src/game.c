@@ -271,6 +271,8 @@ static int battle(void) {
         if (name[0]) put(&b, ",\"name\":"), put_text(&b, name);
         put(&b, ",\"hp\":%u,\"maxHp\":%u", g32(r + 0x5D0), g32(r + 0x594));
         elements(&b, "absorbs", r[0x5DA]), elements(&b, "immune", r[0x5DB]), elements(&b, "resists", r[0x5DC]), elements(&b, "weak", r[0x5DD]);
+        /* as the turn list marks it: 0x14 "mon" and 0x15 "Boss" are counted apart, as is 0x16; 0x17 is not counted */
+        if (r[0x5C2] >= 0x14 && r[0x5C2] <= 0x17 && r[0x5C3] < NENEMY) put(&b, ",\"group\":%u,\"letter\":%u", r[0x5C2] - 0x14u, r[0x5C3]);
         put(&b, ",\"scanned\":%s", r[0x616] & 1 ? "true" : "false");
         statuses(&b, r);
         put(&b, "}");

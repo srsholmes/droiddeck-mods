@@ -466,6 +466,30 @@ test.concurrent(
 );
 
 test.concurrent(
+  "a boss and its helpers keep the letters of the game's turn list",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(282, "Kilika - Offshore", PARTY);
+    const helper = (slot: number) => ({ slot, name: "Sinscale", hp: 100, maxHp: 100, mark: [0x14, slot - 1] as [number, number] });
+    m.battle(
+      [{ slot: 0, name: "Tidus", hp: 520, maxHp: 520 }],
+      [{ slot: 0, name: "Sinspawn Echuilles", hp: 2000, maxHp: 2000, mark: [0x15, 0] }, helper(1), helper(2)],
+      [0, 20, 21, 22],
+    );
+    run(m);
+    await until(() =>
+      expect(newest("battle")?.enemies).toMatchObject([
+        { slot: 0, group: 1, letter: 0 },
+        { slot: 1, group: 0, letter: 0 },
+        { slot: 2, group: 0, letter: 1 },
+      ]),
+    );
+  },
+  20_000,
+);
+
+test.concurrent(
   "enemies still coming in are shown as soon as the turn list has them, the fallen are not",
   async ({ onTestFinished }) => {
     const { newest, run } = await start(onTestFinished);

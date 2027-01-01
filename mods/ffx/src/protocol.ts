@@ -198,6 +198,10 @@ export const protocol = defineProtocol({
             immune: v.array(element),
             resists: v.array(element),
             weak: v.array(element),
+            /** How the game's turn list marks it: 0 "mon", 1 "Boss", 2 another that is counted, 3 one that is not. */
+            group: v.optional(v.picklist([0, 1, 2, 3])),
+            /** Its number in that group, 0 for "A". */
+            letter: v.optional(count),
             /** Scan was cast on it. */
             scanned: v.boolean(),
             status: v.array(status),

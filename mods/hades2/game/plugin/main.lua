@@ -236,7 +236,11 @@ local function name(id)
 	if known ~= nil then return known or nil end
 	local ok, text = pcall(G().GetDisplayName, { Text = id })
 	text = ok and type(text) == "string" and clean(text) or nil
-	if text == id then text = nil end -- the game gives the id back when it has no text
+	-- The game gives the id back when it has no text, but some names are written just like their id.
+	if text == id then
+		local asked, has = pcall(G().HasDisplayName, { Text = id })
+		if not (asked and has) then text = nil end
+	end
 	names[id] = text or false
 	return text
 end

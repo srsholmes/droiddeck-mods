@@ -303,6 +303,11 @@ def test_bosses(game):
     other = "HealthBarTextId = 'Witch', AltHealthBarTextIds = { { TextId = 'Crone' } }"
     renamed = last(game("ActiveEnemies = { [1] = %s }" % (enemy % ("Witch", 1, 75, 100, other)), 1), "boss")["list"][0]
     assert (renamed["name"], renamed["short"]) == ("The Crone", "The Crone"), renamed
+    # A name written just like its id is still a name; an id without one is not.
+    for who, title in (("Champion", "Champion"), ("Nobody", None)):
+        both = "NAMELESS.Nobody = true ActiveEnemies = { %s, %s }" % (enemy % ("Witch", 1, 75, 100, "HealthBarTextId = 'Witch'"), enemy % (who, 2, 50, 60, "HealthBarTextId = '%s'" % who))
+        named = [b.get("name") for b in last(game(both, 1), "boss")["list"]]
+        assert named == ["The Witch", title], named
     game("ActiveEnemies = { [1] = %s }" % witch, 1)
     sent = []
     for _ in range(40):

@@ -43,3 +43,12 @@ test("a thing keeps its key when another one is handed in, and two of a name hav
   expect(keys("Letter", "Map", "Map")[1]).toBe(keys("Map")[0]);
   expect(new Set(keys("Map", "Map")).size).toBe(2);
 });
+
+test("an upgrade's text leaves out the button, which comes as a name of the game's own", () => {
+  const upgrades = [
+    { name: "Lens", text: "Lets you see far. Press `GBA_Zoom` to zoom." },
+    { name: "Boots", text: "You walk. Quietly." },
+    { name: "Switch", text: "Press `GBA_Use`." },
+  ];
+  expect(shelves({ ...EMPTY, upgrades }, {}, undefined)[0]?.items.map((i) => i.text)).toEqual(["Lets you see far.", "You walk. Quietly.", undefined]);
+});

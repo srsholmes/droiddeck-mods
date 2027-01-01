@@ -18,6 +18,13 @@ export interface Shelf {
   items: Item[];
 }
 
+/** Without the sentence that names a button: the game puts in the player's own key there, which is not read. */
+const plain = (text: string | undefined) =>
+  text
+    ?.split(/(?<=[.!?])\s+/)
+    .filter((part) => !part.includes("`"))
+    .join(" ") || undefined;
+
 /** Everything carried, in the order it is needed: to fight with, for the mission, what opens doors, what Piero built. */
 export function shelves(gear: Gear, elixirs: { health?: number | undefined; mana?: number | undefined }, words: Words | undefined): Shelf[] {
   const elixir = (key: string, name: string, words_: string, n: number | undefined): Item[] =>
@@ -52,7 +59,7 @@ export function shelves(gear: Gear, elixirs: { health?: number | undefined; mana
       ],
     },
     { title: "For the mission", items: [...things("mission", "resource"), ...gear.keys.map((name): Item => ({ key: keyOf("key", name), name, icon: "Key" }))] },
-    { title: "Built by Piero", items: gear.upgrades.map((u): Item => ({ key: keyOf("upgrade", u.name), name: u.name, icon: u.icon, text: u.text })) },
+    { title: "Built by Piero", items: gear.upgrades.map((u): Item => ({ key: keyOf("upgrade", u.name), name: u.name, icon: u.icon, text: plain(u.text) })) },
     { title: "Blueprints", items: things("blueprint") },
   ].filter((s) => s.items.length > 0);
 }

@@ -4,7 +4,7 @@
 
 Bottom-screen companion for the Steam version of Dishonored (205100).
 
-**Status: 0.1.0, ran on the Thor on 31 December 2026** with the Steam build of February 2022: the game starts through it, its values are all where expected, and the first mission's name, painting and goals, health, mana, the main menu and loading another save were the same as in the game. Not tried there yet: powers, charms, gear, later missions and Hints. Those were only tested on a Mac, with a made-up game and with the pictures and texts of a real copy.
+**Status: 0.1.0, ran on the Thor on 31 December 2026** with the Steam build of February 2022: the game starts through it, its values are all where expected, and the first mission's name, painting and goals, health, mana, the main menu and loading another save were the same as in the game. On a Windows PC, on 1 January 2027, buying powers, wearing a bone charm, gear, picking things up, goals, and loading a save matched the game in the High Overseer mission, and the names and pictures of the prison, the pub and the Flooded District were right too. Each was started directly, not reached by playing. Not tried yet: the counts of Hints, which the game did not keep in those starts, keys, blueprints, and long sessions.
 
 ## Screenshots
 

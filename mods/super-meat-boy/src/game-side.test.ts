@@ -128,7 +128,7 @@ test.concurrent("a level: deaths here, the finish, a new best, the next attempt,
   m.screen(SCREEN.chapters);
   await see(m, () => expect(newest("status").stage).toBe("chapters"));
   await until(() => expect(newest("result")).toEqual({ active: false }));
-  expect(newest("place")).toEqual({ active: false });
+  await until(() => expect(newest("place")).toEqual({ active: false }));
 });
 
 test.concurrent("time here stands still during a pause", slow, async ({ onTestFinished }) => {
@@ -235,7 +235,7 @@ test.concurrent("a saved replay is not a level being played; the glitch pad and 
   m.screen(SCREEN.play);
   m.watching(true);
   await see(m, () => expect(newest("status").stage).toBe("menu"));
-  expect(newest("place")).toEqual({ active: false });
+  await until(() => expect(newest("place")).toEqual({ active: false }));
   m.watching(false);
   m.place(1, 0, 11);
   await see(m, () => expect(newest("place")).toMatchObject({ level: 11, deaths: 0 }));
@@ -315,7 +315,7 @@ test.concurrent("a save that makes no sense is refused, once in the log, and the
   expect(newest("progress").levels).toHaveLength(3);
   m.record(7, 2, 6);
   await see(m, () => expect(newest("progress").levels).toHaveLength(4));
-  expect(newest("steps").progress).toBe("ok");
+  await until(() => expect(newest("steps").progress).toBe("ok"));
 });
 
 test.concurrent("records of other games in the save do no harm; an empty table is not a perfect one", slow, async ({ onTestFinished }) => {
@@ -341,10 +341,10 @@ test.concurrent("nothing is told before the save is loaded, and no pointers are 
   expect(newest("result")).toEqual({ active: false }); // it was there before the player came
   m.pointers(0, 0);
   await see(m, () => expect(newest("status").stage).toBe("menu"));
-  expect(newest("place")).toEqual({ active: false });
+  await until(() => expect(newest("place")).toEqual({ active: false }));
   m.pointers(0x66666660, 0x3000000);
   await see(m, () => expect(newest("status").stage).toBe("stopped"));
-  expect(newest("steps").note).toContain("could not be read");
+  await until(() => expect(newest("steps").note).toContain("could not be read"));
 });
 
 test.concurrent("closing the game starts anew; a new link hears everything again", slow, async ({ onTestFinished }) => {

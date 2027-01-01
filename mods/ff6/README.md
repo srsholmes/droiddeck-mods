@@ -18,7 +18,7 @@ The first picture shows what the page tells with **Hints** on.
 ## What it shows
 
 - **Map**: the part of the room around the party, about what the game itself shows, with the chests you have opened, and the party's HP.
-- **Fight** (comes up by itself): who you are fighting, and the party's HP and MP. With a boss it names only the first enemy, because the game does not tell the page who has appeared yet.
+- **Fight** (comes up by itself): who you are fighting, and the party's HP and MP. With a boss it names only the first enemy, because others may not have appeared yet.
 - **Magic**: what each member's esper teaches, how far along it is and how much Magic AP is left; without an esper, the spells learned.
 - **Setup** (top right of the map and of a fight): the Hints switch.
 

@@ -9,6 +9,7 @@ export interface Member {
   maxHp?: number;
   mp?: number;
   esper?: number;
+  armour?: boolean;
   commands?: number[];
   skills?: [number, number][];
 }
@@ -18,6 +19,7 @@ export interface Enemy {
   hp?: number;
   maxHp?: number;
   res?: [number, number][];
+  hidden?: boolean;
   robbed?: boolean;
 }
 
@@ -69,6 +71,7 @@ export function bestAttack(enemy: Enemy, party: Member[], bag: Map<number, numbe
       if (!s || percent < 100 || s.hits === "everyone" || (single && s.hits === "enemies")) continue;
       if (s.kind === "magic" && (can(COMMAND.magic) || can(COMMAND.dualcast)) && who.mp !== undefined && who.mp >= s.mp) offer(who, s.name, s.element, s.power);
       if (s.kind === "blitz" && can(COMMAND.blitz)) offer(who, s.name, s.element, s.power);
+      if (s.kind === "magitek" && who.armour) offer(who, s.name, s.element, s.power);
     }
     if (!single && can(COMMAND.tools) && bag.get(BIOBLASTER.item)) offer(who, t.names.get(BIOBLASTER.item), BIOBLASTER.element, BIOBLASTER.power);
   }
@@ -104,9 +107,16 @@ export function advice(enemy: Enemy, party: Member[], bag: Map<number, number>, 
   return attack ? { kind: "attack", attack } : { kind: "none" };
 }
 
-/** The boss, else the living enemy with the most HP left. Of a boss in parts, the one to hit. */
-export function firstEnemy(enemies: Enemy[], t?: Tables): Enemy | undefined {
+/** Who can be fought now: alive and in reach. All the living when that leaves nobody. */
+export function inReach(enemies: Enemy[]): Enemy[] {
   const alive = enemies.filter((e) => e.hp !== 0);
+  const near = alive.filter((e) => !e.hidden);
+  return near.length ? near : alive;
+}
+
+/** The boss, else the enemy in reach with the most HP left. Of a boss in parts, the one to hit. */
+export function firstEnemy(enemies: Enemy[], t?: Tables): Enemy | undefined {
+  const alive = inReach(enemies);
   const weight = (e: Enemy) => (HOLD.has(e.id) ? -1e12 : 0) + (t?.monsters.get(e.id)?.boss ? 1e10 : 0) + (PART_ORDER[e.id] ?? 0) * 1e8 + (e.hp ?? 0);
   return [...(alive.length ? alive : enemies)].sort((a, b) => weight(b) - weight(a))[0];
 }

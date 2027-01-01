@@ -30,7 +30,8 @@ static struct klass Array = {"Array", {{0}}, 0}, Text = {"String", {{0}}, 0}, Bo
 static struct klass Corps = {"Corps", {{"saveData", 0x10}}, 0}, CorpsSave = {"CorpsSaveData", {{"characterId", 0x14}}, 0};
 static struct klass Character = {"OwnedCharacterData", {{AUTO("CommandList"), 0x18}, {AUTO("OwnedAbilityList"), 0x20}, {"parameter", 0x88}, {"saveData", 0x90}}, 0};
 static struct klass CharacterSave = {"OwnedCharacterSaveData", {{"id", 0x10}, {"characterStatusId", 0x14}, {"name", 0x20}, {"magicStoneId", 0x98}}, 0};
-static struct klass Parameter = {"CharacterParameterBase", {{"currentHP", 0x14}, {"currentMP", 0x18}}, 0};
+static struct klass Parameter = {"CharacterParameterBase", {{"currentHP", 0x14}, {"currentMP", 0x18}, {AUTO("CurrentConditionList"), 0x88}}, 0};
+static struct klass Condition = {"Condition", {{0}}, 0};
 static struct klass Ability = {"OwnedAbility", {{"saveData", 0x20}}, 0}, AbilitySave = {"OwnedAbilitySaveData", {{"contentId", 0x14}, {"skillLevel", 0x18}}, 0};
 static struct klass Item = {"OwnedItemData", {{"saveData", 0x80}}, 0}, ItemSave = {"OwnedItemSaveData", {{"contentId", 0x10}, {"count", 0x14}}, 0};
 static struct klass Master = {"MasterBase", {{"valueIntList", 0x18}}, 0}, Flags = {"Flags", {{"bits", 0x10}}, 0};
@@ -112,6 +113,12 @@ static void *parameter(int hp, int mp) {
     num(p, 0x18, mp);
     return p;
 }
+static void *condition(int type, int attack_target) {
+    void *c = make(&Condition);
+    num(c, 0x24, type);
+    num(c, 0x20, attack_target);
+    return c;
+}
 static void *character(int id, int status, void *name, int esper, void *p, void *commands, void *skills) {
     void *c = make(&Character), *s = make(&CharacterSave);
     num(s, 0x10, id);
@@ -185,11 +192,15 @@ static void build(void) {
     void *control = make(&Control), *info = make(&Info), *thief = make(&Thief);
     // Copies, as in the game: the party's own objects are not in the fight. Listed the other way round to show that the id counts.
     void *hurt = parameter(100, 7), *other = parameter(55, 90);
+    set(hurt, 0x88, LIST(condition(10, 0), condition(607, 0)));
     void *fighter = unit(&Fighter, hurt), *second = unit(&Fighter, other);
     set(fighter, 0x60, character(11, 2, text(6, locke), 62, hurt, LIST(master(10)), LIST(skill(372, 60))));
     set(second, 0x60, character(12, 7, NULL, 0, other, LIST(master(7)), LIST(skill(371, 100))));
     set(info, 0x10, LIST(fighter, second));
-    void *boss = unit(&Enemy, parameter(2410, 0)), *helper = unit(&Enemy, parameter(0, 0));
+    void *seen = parameter(2410, 0), *gone = parameter(0, 0);
+    set(seen, 0x88, LIST(condition(10, 0)));
+    set(gone, 0x88, LIST(condition(10, 0), condition(625, 1)));
+    void *boss = unit(&Enemy, seen), *helper = unit(&Enemy, gone);
     set(boss, 0x60, master(264));
     num(boss, 0x68, 1);
     set(helper, 0x60, master(62));
@@ -246,6 +257,8 @@ static void *runtime_invoke(void *method, void *object, void **args, void **erro
     if (!strcmp(name, "ConfirmedMaxHp")) return box(3270);
     if (!strcmp(name, "ConfirmedMaxMp")) return *error = &Boxed, NULL; // it threw
     if (!strcmp(name, "ConfirmedResistanceAttributeList")) return pairs(3, (int[][2]){{6, 1}, {2, 4}, {40, 1}});
+    if (!strcmp(name, "get_AttackTarget")) return box(*(int *)((char *)object + 0x20));
+    if (!strcmp(name, "get_ConditionType")) return box(*(int *)((char *)object + 0x24));
     if (!strcmp(name, "get_transform")) return make(&Transform);
     if (!strcmp(name, "get_position") && *(struct klass **)object == &Transform) {
         void *b = make(&Boxed);

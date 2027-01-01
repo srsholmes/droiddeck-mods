@@ -267,7 +267,9 @@ test.concurrent("the place comes five times a second, with the speed; not during
   expect(at).toBeGreaterThan(8);
   expect(at).toBeLessThanOrEqual(16);
   expect(player).toBeLessThanOrEqual(7);
-  expect(newest("at")).toMatchObject({ vx: 400, vy: -30 });
+  // not the newest one: whoever looks late finds the player standing still, at speed 0
+  const places = lines.filter((l) => l.includes('"t":"at"')).slice(before[0]);
+  expect(places.map((l) => JSON.parse(l))).toContainEqual(expect.objectContaining({ vx: 400, vy: -30 }));
   m.scene(MILL!, STATE.paused);
   run(m);
   await new Promise((r) => setTimeout(r, 500));

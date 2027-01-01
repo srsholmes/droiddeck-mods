@@ -4,7 +4,7 @@
 
 Your run and a map that fills in as you explore, on the bottom screen. It also shows the timed doors you can still make; a switch turns these hints off.
 
-**Status: 0.1.6. Played on the Thor on 28 December 2026**, with game version 35, without problems; an earlier version was measured there at 60 fps. Tested on a Windows PC on 1 January 2027, same game version, with edited saves: a boss (the Concierge), death, a curse, and mutations. Not tried yet: other bosses and long sessions.
+**Status: 0.1.6. Played on the Thor on 28 December 2026**, with game version 35, without problems; an earlier version was measured there at 60 fps. Tested on a Windows PC on 1 January 2027, same game version, with edited saves: a boss (the Concierge), death, a curse, mutations, and the end of a run up to the start of the next. Not tried yet: most other bosses and long sessions.
 
 ## Screenshots
 

@@ -59,7 +59,12 @@ export function useRoom(room: Room | undefined, tables?: Tables): LoadedRoom | "
   const loaded = useAsync(room && `room ${room.room}`, async () => {
     const b = await bundle(room!.bundle);
     const read = (file: string) => b.text(path(b, `${room!.room}/${file}`));
-    const map = readRoom(read("tilemap.json"), read("entity_default.json"));
+    const story = chestFiles(b.paths, [room!.room]).filter((p) => !/entity_default\.json$/i.test(p));
+    const map = readRoom(
+      read("tilemap.json"),
+      read("entity_default.json"),
+      story.map((p) => b.text(p)),
+    );
     const sheets = new Map<string, HTMLCanvasElement>();
     for (const s of map.sheets) {
       // One missing sheet leaves holes in the picture, not a missing room.

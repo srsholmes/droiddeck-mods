@@ -4,7 +4,7 @@
 
 A bottom-screen companion for FINAL FANTASY VI Pixel Remaster (Steam 1173820).
 
-**Status: 0.1.5. It ran on the Thor on 29 December 2026**: the map follows the party, a fight shows the party's HP as it changes and, with **Hints** on, the enemies' HP and weaknesses, and the game keeps 59 frames a second. Not tried in the game: opening a chest, stealing, espers, bosses, long sessions.
+**Status: 0.1.5. It ran on the Thor on 29 December 2026**: the map follows the party, a fight shows the party's HP as it changes and, with **Hints** on, the enemies' HP and weaknesses, and the game keeps 59 frames a second. On 1 January 2027 also a chest, a boss in two parts (Ymir), and Magitek armour; stealing and an esper's lessons with an edited save. Not tried in the game: an esper's progress after a fight, long sessions.
 
 ## Screenshots
 
@@ -18,7 +18,7 @@ The first picture shows what the page tells with **Hints** on.
 ## What it shows
 
 - **Map**: the part of the room around the party, about what the game itself shows, with the chests you have opened, and the party's HP.
-- **Fight** (comes up by itself): who you are fighting, and the party's HP and MP. With a boss it names only the first enemy, because the game does not tell the page who has appeared yet.
+- **Fight** (comes up by itself): who you are fighting, and the party's HP and MP. With a boss it names only the first enemy, because others may not have appeared yet.
 - **Magic**: what each member's esper teaches, how far along it is and how much Magic AP is left; without an esper, the spells learned.
 - **Setup** (top right of the map and of a fight): the Hints switch.
 

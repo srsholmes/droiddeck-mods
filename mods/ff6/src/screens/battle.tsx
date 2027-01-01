@@ -3,7 +3,7 @@ import { fraction } from "@mods/ui";
 import { ELEMENTS } from "../data/elements.ts";
 import { BOSS_TIPS } from "../data/tips.ts";
 import { usePicture } from "../art/hooks.ts";
-import { advice, effects, firstEnemy, steal, type Effect, type Enemy, type Member } from "../logic/battle.ts";
+import { advice, effects, firstEnemy, inReach, steal, type Effect, type Enemy, type Member } from "../logic/battle.ts";
 import type { Tables } from "../logic/tables.ts";
 import { Footer, Gold, Quiet } from "../parts/footer.tsx";
 import { HintsOff } from "../parts/hints.tsx";
@@ -28,8 +28,8 @@ export interface BattleProps {
 export function BattleScreen({ enemies, party, bag, scene, tables, hints, setup, menu }: BattleProps) {
   const [picked, setPicked] = useState<number>();
   const [tipFor, setTipFor] = useState<number>();
-  const tapped = hints || !mayHide(enemies, tables) ? enemies.find((e) => e.uid === picked && e.hp !== 0) : undefined;
-  const enemy = tapped ?? (hints ? firstEnemy(enemies, tables) : (enemies.find((e) => e.hp !== 0) ?? enemies[0]));
+  const tapped = hints || !mayHide(enemies, tables) ? inReach(enemies).find((e) => e.uid === picked) : undefined;
+  const enemy = tapped ?? (hints ? firstEnemy(enemies, tables) : (inReach(enemies)[0] ?? enemies[0]));
   const backdrop = tables?.backdrops.get(scene ?? 0);
   const url = usePicture(backdrop, backdrop?.toUpperCase());
   const back = url && (
@@ -57,7 +57,7 @@ export function BattleScreen({ enemies, party, bag, scene, tables, hints, setup,
   const what = tables && advice(enemy, party, bag, tables, enemies);
   const tip = BOSS_TIPS[enemy.id];
   // The game lists all of a boss fight, also who has not come on stage yet, and does not say who has: only the first is shown then.
-  const listed = enemies.filter((e) => e.hp !== 0);
+  const listed = inReach(enemies);
   const alive = !hints && mayHide(enemies, tables) ? listed.slice(0, 1) : listed;
   const showTip = tip && tipFor === enemy.uid;
 

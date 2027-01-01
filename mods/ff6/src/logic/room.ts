@@ -60,10 +60,21 @@ export function readChests(entities: string): Chest[] {
     .map((o) => ({ x: o.x, y: o.y, flag: Number(o.props.flag_id) }));
 }
 
-/** The files with the chests of these rooms. One bundle can hold rooms of several places; a room without the file has no chests. */
+/**
+ * The files with the chests of these rooms. One bundle can hold rooms of several places; a room without the files has no chests.
+ * Next to the things always there, a room can have files the story puts in (ev_e_0001.json): all chests of the Narshe Mines are in those.
+ */
 export function chestFiles(paths: string[], rooms: string[]): string[] {
-  const ends = rooms.map((r) => `/${r}/entity_default.json`.toLowerCase());
-  return paths.filter((p) => ends.some((end) => p.toLowerCase().endsWith(end)));
+  const wanted = new Set(rooms.map((r) => r.toLowerCase()));
+  return paths.filter((p) => {
+    const [room, file] = p.toLowerCase().split("/").slice(-2);
+    return wanted.has(room!) && /^(entity_default|ev_\w+)\.json$/.test(file ?? "");
+  });
+}
+
+/** Chests of a room from all its files, each once: the story swaps what is in a chest, not its place or its bit. */
+export function allChests(files: string[]): Chest[] {
+  return [...new Map(files.flatMap(readChests).map((c) => [c.flag, c])).values()];
 }
 
 function objects(entities: string) {
@@ -79,7 +90,8 @@ function objects(entities: string) {
   );
 }
 
-export function readRoom(tilemap: string, entities: string): RoomMap {
+/** `story`: the files of things the story puts in, for their chests. */
+export function readRoom(tilemap: string, entities: string, story: string[] = []): RoomMap {
   const t = JSON.parse(tilemap) as Layer & {
     width: number;
     height: number;
@@ -95,7 +107,7 @@ export function readRoom(tilemap: string, entities: string): RoomMap {
     backdrop: argb ? `#${argb[1]}` : undefined,
     sheets: t.tilesets.map((s) => ({ first: s.firstgid, image: s.image, columns: s.columns })).sort((a, b) => b.first - a.first),
     layers: flat(t.layers).flatMap((l) => (l.type === "tilelayer" && l.data?.length === cells ? [l.data] : [])),
-    chests: readChests(entities),
+    chests: allChests([entities, ...story]),
     exits: objects(entities)
       .filter((o) => o.props.object_type === TYPE.exit && Number(o.props.map_id) > 0)
       .map((o) => ({ x: o.x, y: o.y, map: Number(o.props.map_id) })),

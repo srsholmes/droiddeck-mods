@@ -273,6 +273,23 @@ static void put_amount(struct text *out, const char *name, int32_t value) {
     if (in(value, 0, 9999999)) put(out, ",\"%s\":%d", name, value);
 }
 
+// The conditions on a fighter are rows of the game's condition table. 607 is riding Magitek armour.
+enum { RIDES_ARMOUR = 607 };
+static int has_condition(void *parameter, int32_t type) {
+    struct list conditions = list_of(PTR(parameter, AUTO("CurrentConditionList")));
+    for (int i = 0; i < conditions.count && i < 64; i++)
+        if (call_int(conditions.items[i], "get_ConditionType") == type) return 1;
+    return 0;
+}
+
+// Nobody can aim at this one: it has gone into its shell, or is not on stage yet. The table says which conditions do that.
+static int out_of_reach(void *parameter) {
+    struct list conditions = list_of(PTR(parameter, AUTO("CurrentConditionList")));
+    for (int i = 0; i < conditions.count && i < 64; i++)
+        if (call_int(conditions.items[i], "get_AttackTarget") > 0) return 1;
+    return 0;
+}
+
 static void put_member(struct text *out, void *character) {
     void *save = PTR(character, "saveData");
     int32_t id = INT(save, "characterStatusId");
@@ -300,6 +317,7 @@ static void put_member(struct text *out, void *character) {
         put_amount(out, "maxHp", call_int(parameter, "ConfirmedMaxHp"));
         put_amount(out, "mp", AMOUNT(parameter, "currentMP"));
         put_amount(out, "maxMp", call_int(parameter, "ConfirmedMaxMp"));
+        if (has_condition(parameter, RIDES_ARMOUR)) put(out, ",\"armour\":true");
     }
     int32_t esper = INT(save, "magicStoneId");
     if (in(esper, 1, 99999)) put(out, ",\"esper\":%d", esper);
@@ -401,7 +419,9 @@ static enum result read_battle(struct text *out) {
         return READ_OK;
     }
     put(out, "\"on\":true");
-    int32_t scene = master_id(PTR(plug, AUTO("MonsterParty")));
+    // Where the game itself looks it up. The plug has a MonsterParty of its own, but nothing fills it in.
+    void *staged = PTR(PTR(plug, AUTO("InstantiateManager")), AUTO("battleEnemyInstanceData"));
+    int32_t scene = master_id(PTR(staged, AUTO("monsterParty")));
     if (in(scene, 1, 99999)) put(out, ",\"party\":%d", scene);
     struct list enemies = battle_units("battleEnemy");
     if (!enemies.count) return READ_OK;
@@ -431,6 +451,7 @@ static enum result read_battle(struct text *out) {
                 }
                 put(out, "]");
             }
+            if (out_of_reach(parameter)) put(out, ",\"hidden\":true");
         }
         int robbed = stolen(thief, id, uid);
         if (robbed >= 0) put(out, ",\"robbed\":%s", robbed ? "true" : "false");

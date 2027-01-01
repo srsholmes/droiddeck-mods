@@ -31,7 +31,7 @@ export interface Skill {
   element?: number;
   power: number;
   mp: number;
-  kind: "magic" | "blitz" | "other";
+  kind: "magic" | "blitz" | "magitek" | "other";
   /** Missing: one target, or one at will. */
   hits?: "enemies" | "everyone";
 }
@@ -72,7 +72,7 @@ export interface Tables {
 
 /** ability.csv renge_id, checked against the game's own descriptions. */
 const HITS: Record<string, Skill["hits"]> = { "9": "everyone", "16": "enemies" };
-const KIND: Record<string, Skill["kind"]> = { "2": "magic", "602": "blitz" };
+const KIND: Record<string, Skill["kind"]> = { "2": "magic", "602": "blitz", "604": "magitek" };
 
 /** `file` returns a table by name, for example "monster". */
 export function readTables(file: (name: string) => string, message: string): Tables {

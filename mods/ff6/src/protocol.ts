@@ -56,6 +56,8 @@ export const protocol = defineProtocol({
           maxHp: v.optional(amount),
           mp: v.optional(amount),
           maxMp: v.optional(amount),
+          /** True while riding Magitek armour in a fight. Its command and skills are listed without the armour too. */
+          armour: v.optional(v.boolean()),
           /** content.csv id of the esper worn. Missing: none. */
           esper: v.optional(id),
           /** Battle commands, command.csv ids. */
@@ -88,6 +90,8 @@ export const protocol = defineProtocol({
             maxHp: v.optional(amount),
             /** [element 1-8, kind]: kind 1/401 weak, 2/402 half, 3 immune, 4 absorbs. Missing: not known. */
             res: v.optional(v.array(v.tuple([id, int]))),
+            /** True while nobody can aim at it: in its shell, or not on stage yet. Missing: in reach, or not known. */
+            hidden: v.optional(v.boolean()),
             /** True once something was stolen from it. Missing: not known. */
             robbed: v.optional(v.boolean()),
           }),

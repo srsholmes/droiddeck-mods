@@ -70,8 +70,9 @@ describe("reader.c speaks the protocol", () => {
     const { topics } = play("battle");
     expect(topics.party.members).toMatchObject([
       { id: 7, hp: 55, mp: 90 },
-      { id: 2, hp: 100, mp: 7 },
+      { id: 2, hp: 100, mp: 7, armour: true },
     ]);
+    expect(topics.party.members[0]).not.toHaveProperty("armour");
     expect(topics.battle).toEqual({
       on: true,
       party: 439,
@@ -96,6 +97,7 @@ describe("reader.c speaks the protocol", () => {
             [6, 1],
             [2, 4],
           ],
+          hidden: true,
           robbed: false,
         },
       ],

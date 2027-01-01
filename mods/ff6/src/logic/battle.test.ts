@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { advice, bestAttack, effects, firstEnemy, steal, type Member } from "./battle.ts";
+import { advice, bestAttack, effects, firstEnemy, inReach, steal, type Member } from "./battle.ts";
 import type { Tables } from "./tables.ts";
 
 const none = new Map<never, never>();
@@ -74,6 +74,22 @@ test("never offers a spell still being learned, a fallen member, or a missing co
   expect(bestAttack(enemy(10), [{ ...mage, commands: [15], skills: [[3, 100]] }], bag, tables)?.what).toBe("Fire Fist");
 });
 
+test("Magitek armour: its beams cost no MP, and are there only for who rides it", () => {
+  const armour: Tables = {
+    ...tables,
+    skills: new Map([
+      ...tables.skills,
+      [548, { name: "Heat Ray", element: 1, power: 61, mp: 0, kind: "magitek" }],
+      [551, { name: "Fumes", element: 6, power: 60, mp: 0, kind: "magitek", hits: "enemies" }],
+    ]),
+  };
+  const rider: Member = { ...mage, armour: true, commands: [1, 26, 7], skills: [...mage.skills!, [548, 100], [551, 100]] };
+  expect(bestAttack(enemy(10), [rider], bag, armour)?.what).toBe("Heat Ray");
+  expect(bestAttack(enemy(11), [rider], bag, armour)?.what).toBe("Fumes");
+  expect(bestAttack(enemy(11), [rider], bag, armour, true)).toBeUndefined();
+  expect(bestAttack(enemy(11), [{ ...rider, armour: undefined }], bag, armour)).toBeUndefined();
+});
+
 test("Bioblaster needs Tools and the tool itself", () => {
   const edgar = { id: 5, hp: 1, commands: [14] };
   expect(bestAttack(enemy(11), [edgar], new Map([[32, 1]]), tables)?.what).toBe("Gas");
@@ -98,6 +114,14 @@ test("shows the boss first, then who has most HP, never the fallen", () => {
   expect(firstEnemy(list, tables)?.uid).toBe(2);
   expect(firstEnemy([list[0]!, { ...list[1]!, hp: 0 }, list[2]!], tables)?.uid).toBe(3);
   expect(firstEnemy([])).toBeUndefined();
+});
+
+test("who cannot be aimed at waits, unless nobody else is left", () => {
+  const boss = enemy(10, { uid: 1, hp: 90, hidden: true });
+  const other = enemy(11, { uid: 2 });
+  expect(firstEnemy([boss, other], tables)?.uid).toBe(2);
+  expect(firstEnemy([boss, { ...other, hp: 0 }], tables)?.uid).toBe(1);
+  expect(inReach([boss, other, { ...other, uid: 3, hp: 0 }]).map((e) => e.uid)).toEqual([2]);
 });
 
 /** The game's own fights in parts, as [monster.csv id, HP]. */
@@ -130,7 +154,10 @@ test("never says to hit a part that is to be left alone", () => {
     const both = parts([head, 100], [shell, 9000]);
     expect(advice(both[1]!, [mage], bag, bosses, both).kind).toBe("hold");
     expect(advice(both[0]!, [mage], bag, bosses, both).kind).toBe("attack");
-    // The head hides and the game lists only the shell; or the head has fallen and the shell is all that is left.
+    // The head has gone into the shell: the page turns to the shell and says to leave it alone.
+    const hiding = [{ ...both[0]!, hidden: true }, both[1]!];
+    expect(advice(firstEnemy(hiding, bosses)!, [mage], bag, bosses, hiding).kind).toBe("hold");
+    // The game lists only the shell; or the head has fallen and the shell is all that is left.
     expect(advice(both[1]!, [mage], bag, bosses, [both[1]!]).kind).toBe("hold");
     expect(advice(both[1]!, [mage], bag, bosses, parts([head, 0], [shell, 9000])).kind).toBe("attack");
   }

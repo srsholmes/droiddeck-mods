@@ -86,3 +86,11 @@ test("the map keeps the game's goal and what was taken; Hints add the rest", () 
   expect(words(map("map-none"))).toMatch(/Primer II/);
   expect(words(map("map-no-chests"))).toMatch(/No chests to show/);
 });
+
+test("something to use has the game's pink X, with Hints or without; marks of unknown meaning have none", () => {
+  for (const settings of [off, on]) {
+    as(settings);
+    expect(words(map("map-spot"))).toMatch(/Underwater Ruins.*Something to use/);
+    expect(words(map("map"))).not.toContain("Something to use");
+  }
+});

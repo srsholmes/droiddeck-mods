@@ -158,8 +158,8 @@ export class Memory {
     }
   }
 
-  /** One square of path, you, a goal, and a chest whose script sets bit 0x10 of byte 5. leader: the model you walk as, 1 Tidus. */
-  map(opened: boolean, leader = 1, marks: string = "at once") {
+  /** One square of path, you, a goal, and a chest whose script sets bit 0x10 of byte 5. leader: the model you walk as, 1 Tidus. own: what the goal's script made of its mark. */
+  map(opened: boolean, leader = 1, marks: string = "at once", own = 0) {
     const sys = this.region(0x23000000, 8);
     sys.writeUInt32LE(0x23001000, 4);
     this.region(0x23001000, 0x74).writeUInt32LE(0x23002000, 0);
@@ -225,6 +225,7 @@ export class Memory {
       const w = workers.subarray(i * 0xb58);
       w.writeUInt32LE(0x25010000, 0);
       w.writeUInt16LE(1 << 11, 0x36);
+      w.writeUInt32LE(i === 1 ? own : 0, 0xbc);
       w.writeFloatLE(x!, 0x558);
       w.writeFloatLE(z!, 0x560);
     });

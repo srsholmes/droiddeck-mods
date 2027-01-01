@@ -116,6 +116,26 @@ test.concurrent(
   20_000,
 );
 
+test.concurrent(
+  "what the game draws a pink X on is a spot, other marks are not",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(64, "Underwater Ruins", PARTY);
+    for (const [own, kind] of [
+      [0x80021005, "spot"],
+      [0x80000102, "other"],
+      [0x80001005, "spot"],
+      [0x80000603, "other"],
+    ] as const) {
+      m.map(false, 1, "at once", own);
+      run(m);
+      await until(() => expect(newest("here")?.marks[1]).toEqual({ kind, x: 80, z: 80 }));
+    }
+  },
+  20_000,
+);
+
 for (const [marks, more] of [
   ["a whole byte", {}],
   ["a byte before", {}],

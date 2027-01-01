@@ -18,7 +18,7 @@ The fight is shown with **Hints** on.
 ## What it shows
 
 - **Battle:** the turn order, your party's HP and MP, and after Scan or with Sensor the target's health, weaknesses and the game's own text for it. Many enemies are immune to Sensor; of those it shows nothing.
-- **Map:** the paths of the game's own small map, you, the goal, save spheres and exits it marks, and the chests you have opened.
+- **Map:** the paths of the game's own small map, you, the goal, save spheres, exits and things to use (a pink X) it marks, and the chests you have opened.
 - **Boost:** cheats as buttons, see below.
 - **Setup:** which parts work, and why one doesn't.
 - **Settings:** the Hints switch, and **Launcher: Shown / Skipped**. With Skipped, starting the game from Steam opens Final Fantasy X straight away. It is Shown until you change it, and again after installing or updating the companion. For Final Fantasy X-2, or the launcher's own settings, set it back to Shown first.

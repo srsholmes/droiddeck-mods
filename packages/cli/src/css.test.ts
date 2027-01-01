@@ -12,9 +12,12 @@ const put = async (path: string, text: string) => {
 };
 const mod = () => join(root, "mods/a");
 /** The build needs Bun, and these tests run in Node. */
+const inBun = (command: "build" | "pack") => {
+  const code = `const { ${command} } = await import(${JSON.stringify(resolve(import.meta.dirname, `${command}.ts`))}); await ${command}(${JSON.stringify(mod())});`;
+  return promisify(execFile)("bun", ["-e", code]);
+};
 const styles = async () => {
-  const code = `const { build } = await import(${JSON.stringify(resolve(import.meta.dirname, "build.ts"))}); await build(${JSON.stringify(mod())});`;
-  await promisify(execFile)("bun", ["-e", code]);
+  await inBun("build");
   return readFile(join(mod(), "dist/package/page/main.css"), "utf8");
 };
 
@@ -37,4 +40,8 @@ afterAll(() => rm(root, { recursive: true }));
 test("a page's stylesheet holds the classes of the code in the page, and no others", async () => {
   const css = await styles();
   expect([...css.matchAll(/\.pt-(\d)/g)].map((m) => m[1])).toEqual(["1", "2", "4"]);
+}, 20_000);
+
+test("a page whose libraries were not found is not packed", async () => {
+  await expect(inBun("pack")).rejects.toThrow("page-libraries.txt is empty");
 }, 20_000);

@@ -1,6 +1,6 @@
 import { cp, mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, resolve, sep } from "node:path";
 import type { BunPlugin } from "bun";
 import { noStyles, tailwind } from "./css.ts";
 
@@ -41,8 +41,11 @@ async function bundle(dir: string, opts: { minify: boolean; plugins: BunPlugin[]
     .map(([file]) => resolve(file));
 }
 
+/** A path with "/" on every system, for the patterns below: Windows' own paths have "\\", which none of them match. */
+const slashed = (path: string) => path.replaceAll(sep, "/");
+
 /** Of a page's files, the ones that can hold class names: the mod's own code and the shared packages, not the libraries. */
-const ownCode = (files: readonly string[]) => files.filter((file) => /\.tsx?$/.test(file) && !file.includes("/node_modules/"));
+const ownCode = (files: readonly string[]) => files.filter((file) => /\.tsx?$/.test(file) && !slashed(file).includes("/node_modules/"));
 
 /**
  * The licence texts of everything of others' inside the page, from the list of files the bundler put into it: the libraries
@@ -50,7 +53,7 @@ const ownCode = (files: readonly string[]) => files.filter((file) => /\.tsx?$/.t
  */
 export async function licences(files: readonly string[]): Promise<string> {
   const folders = new Set<string>();
-  for (const file of files) {
+  for (const file of files.map(slashed)) {
     const library = /^.*\/node_modules\/(?:@[^/]+\/)?[^/]+(?=\/)/.exec(file) ?? /^.*\/packages\/[^/]+(?=\/)/.exec(file);
     if (library) folders.add(library[0]);
   }

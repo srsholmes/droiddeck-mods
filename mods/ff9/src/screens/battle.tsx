@@ -234,7 +234,8 @@ function StealFirst({ loot, lands, thief, turn }: { loot: Loot; lands: number; t
 function MoveNow({ best: { who, move }, turn, robbed }: { best: BestMove; turn: boolean; robbed: boolean }) {
   const label = turn ? `${who.name}'s turn · Best move` : who.ready === false ? `Best move, once ${who.name} is ready` : "Best move now";
   const weapon = move.elements.length > 0 ? `with ${move.name}` : robbed && who.thief ? "nothing left to steal" : "costs no MP";
-  const detail = move.weapon ? weapon : `${move.mp} MP`;
+  const cost = move.hp ? `−${move.hp} HP` : `${move.mp} MP`;
+  const detail = move.weapon ? weapon : cost;
   return (
     <Stone hero className="shrink-0">
       <Glove className="-left-1 top-1/2 -translate-y-1/2" />

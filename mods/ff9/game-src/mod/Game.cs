@@ -180,7 +180,7 @@ namespace FF9Companion
             "PLAYER|PresetId", "PLAYER|mpCostFactor", "battle|GARNET_SUMMON_FLAG", "PLAYER|saExtended", "FF9StateGlobal|GetPlayer",
             "Memoria.Database.CharacterCommands|CommandSets", "Memoria.Data.CharacterCommandSet|Regular",
             "FF9.ff9abil|_FF9Abil_PaData", "Memoria.Data.CharacterAbility|Id", "Memoria.Data.CharacterAbility|IsPassive", "FF9.ff9abil|GetActionAbility",
-            "AA_DATA|Ref", "AA_DATA|MP", "AA_DATA|Info", "AA_DATA|Category", "AA_DATA|Type", "BTL_REF|ScriptId", "BTL_REF|Power", "BTL_REF|Elements", "BattleCommandInfo|DefaultAlly", "BattleCommandInfo|Target",
+            "AA_DATA|Ref", "AA_DATA|MP", "AA_DATA|Info", "AA_DATA|Category", "AA_DATA|Type", "BTL_REF|ScriptId", "BTL_REF|Power", "BTL_REF|Elements", "BTL_REF|Rate", "BattleCommandInfo|DefaultAlly", "BattleCommandInfo|Target",
             "FF9BattleDB|MagicSwordData", "Memoria.Data.BattleMagicSwordSet|Supporter", "Memoria.Data.BattleMagicSwordSet|Beneficiary", "Memoria.Data.BattleMagicSwordSet|BaseAbilities",
             "Memoria.Data.BattleMagicSwordSet|UnlockedAbilities", "Memoria.Data.BattleMagicSwordSet|SupporterBlockingStatus", "Memoria.Data.BattleMagicSwordSet|BeneficiaryBlockingStatus",
             "Memoria.Configuration+Hacks|StealingAlwaysWorks", Text + "|CardName",

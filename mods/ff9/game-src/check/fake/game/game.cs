@@ -76,7 +76,7 @@ public class BattleCommandInfo { public bool DefaultAlly; public TargetType Targ
 public static class ff9 { public static HashSet<ushort> w_friendlyBattles = new(); }
 public static class FF9BattleDB { public static Dictionary<int, BattleMagicSwordSet> MagicSwordData = new(); }
 // An EffectElement up to Memoria 2026-10-31, an ElementSet since v2026.11.09. object, so one run covers both.
-public class BTL_REF { public int ScriptId, Power; public object Elements; }
+public class BTL_REF { public int ScriptId, Power, Rate; public object Elements; }
 public class BTL_SCENE { public BTL_SCENE_INFO Info = new(); public string nameIdentifier; }
 public class BTL_SCENE_INFO { public bool Runaway, NoMagical, ReverseAttack; }
 public class FF9StateBattleSystem
@@ -106,7 +106,7 @@ namespace Memoria.Data
     public enum BattleCommandId { None, Attack, Steal }
     public enum TetraMasterCardId { Goblin, Fang }
     [Flags] public enum BattleStatus : uint { Petrify = 1, Silence = 8, Blind = 16, EasyKill = 128, Confuse = 1024, Berserk = 2048, Stop = 4096, Poison = 65536, Sleep = 131072, Slow = 1048576, Heat = 16777216, Mini = 268435456 }
-    [Flags] public enum EffectElement : byte { None = 0, Fire = 1, Cold = 2, Thunder = 4, Dark = 128 }
+    [Flags] public enum EffectElement : byte { None = 0, Fire = 1, Cold = 2, Thunder = 4, Holy = 64, Dark = 128 }
     public enum ElementToken { Fire, Cold }
     public class ElementSet : HashSet<ElementToken> { public EffectElement ToEffectElement() { EffectElement e = 0; foreach (var t in this) e |= (EffectElement)(1 << (int)t); return e; } }
     public class CharacterEquipment { public RegularItem[] a = { RegularItem.NoItem, RegularItem.NoItem, RegularItem.NoItem, RegularItem.NoItem, RegularItem.NoItem }; public RegularItem this[int i] { get => a[i]; set => a[i] = value; } }

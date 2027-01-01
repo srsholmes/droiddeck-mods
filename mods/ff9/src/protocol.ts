@@ -80,6 +80,10 @@ const move = v.object({
   power: count,
   /** What it costs this person now. */
   mp: count,
+  /** HP it takes from its user, for Darkside. Left out when they have no more than that. Missing for the others. */
+  hp: v.optional(count),
+  /** Only hits enemies whose level divides by this, for LV4 Holy. Missing for the others. */
+  levels: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
   /**
    * How the game works out the damage. "sword": Steiner's magic swords, which also need Vivi able to act.
    * Missing when the move has a rule of its own.

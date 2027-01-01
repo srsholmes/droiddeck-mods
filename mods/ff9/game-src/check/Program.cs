@@ -209,6 +209,18 @@ using (var client = Accept())
     Expect(!plain.GetProperty("party")[0].TryGetProperty("reversedPower", out _), "weapons count as they are");
     Expect(Names(plain, 1) == "Fire, Blizzard", $"no Bio before it is learned, no Comet, which has a rule of its own, and no Doomsday, which hits the party too ({Names(plain, 1)})");
     Expect(Names(plain, 2) == "ThunderSlash, FireSword, BlizzardSword", $"Steiner has the magic swords of the spells Vivi knows or wears ({Names(plain, 2)})");
+    // Moves with a condition: what Darkside takes from its user, and the level LV4 Holy needs.
+    var (slash, knight) = (FF9.ff9abil.actions[149], FakeGame.Knight!);
+    FF9.ff9abil.actions[149] = new() { Ref = { ScriptId = 32, Power = 14, Elements = EffectElement.Dark } };
+    (knight.CurrentHp, knight.MaximumHp) = (399, 3189);
+    var dark = Now().GetProperty("party")[2].GetProperty("moves")[0];
+    Expect(dark.GetProperty("hp").GetInt32() == 398 && !dark.TryGetProperty("levels", out _), "Darkside costs an eighth of the full HP");
+    knight.CurrentHp = 398;
+    Expect(Names(Now(), 2) == "FireSword, BlizzardSword", "no Darkside for someone it would knock out");
+    FF9.ff9abil.actions[149] = new() { Ref = { ScriptId = 23, Power = 34, Rate = 4, Elements = EffectElement.Holy } };
+    var holy = Now().GetProperty("party")[2].GetProperty("moves")[0];
+    Expect(holy.GetProperty("levels").GetInt32() == 4 && !holy.TryGetProperty("hp", out _), "LV4 Holy says which levels it hits");
+    (FF9.ff9abil.actions[149], knight.CurrentHp, knight.MaximumHp) = (slash, 100, 200);
     FF9StateSystem.Common.FF9.party.member[2].ap[38] = 40;
     FakeGame.Foes[0].IsLevitate = FakeGame.Foes[0].IsZombie = true;
     FakeGame.Fighter.IsHealingRod = true;

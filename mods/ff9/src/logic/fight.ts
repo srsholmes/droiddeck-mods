@@ -40,6 +40,9 @@ const isHalved = (move: Move, enemy: Enemy): boolean => move.elements.some((e) =
 /** Magic of the ground against something in the air. A weapon's element does not count for this. */
 const misses = (move: Move, enemy: Enemy): boolean => !move.weapon && !!enemy.flies && move.elements.includes("Earth");
 
+/** LV4 Holy against a level that does not divide by four. */
+const wrongLevel = (move: Move, enemy: Enemy): boolean => move.levels !== undefined && enemy.level % move.levels !== 0;
+
 /** An Attack that gives HP instead: a healing weapon to the living, the Blood Sword to the undead. */
 const heals = (who: Fighter, move: Move, enemy: Enemy): boolean => !!move.weapon && !!(enemy.undead ? who.drains && !who.healing : who.healing);
 
@@ -85,7 +88,7 @@ export function bestMove(battle: Battle, enemy: Enemy, avoid: readonly Element[]
     const plain = only && !who.moves.some((m) => m.weapon) ? [PLAIN] : [];
     for (const move of [...who.moves, ...plain]) {
       if ((!only && !hitsWeakness(move, enemy)) || move.mp > who.mp || move.elements.some((e) => bad.has(e))) continue;
-      if ((move.kind === "sword" && !vivi) || misses(move, enemy) || heals(who, move, enemy)) continue;
+      if ((move.kind === "sword" && !vivi) || misses(move, enemy) || wrongLevel(move, enemy) || heals(who, move, enemy)) continue;
       const hit = damage(who, move, enemy);
       const wait = move.kind === "summon" && !isBoss(battle, enemy) ? 1 : 0;
       options.push({ who, move, turns: hit === undefined ? UNKNOWN + Number(isHalved(move, enemy)) : Math.ceil(enemy.hp / hit) + wait });

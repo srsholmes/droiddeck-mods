@@ -418,9 +418,15 @@ static int gear(void) {
         n = ue_list(ring + KEYS_LIST_AT, 48, &at);
         if (n < 0 || (n && !mem_read(at, keys, (uint32_t)n * KEY_N))) return FAILED;
         for (int i = 0; i < n; i++) {
-            char s[96];
+            char s[96], says[420] = "";
+            uint8_t key[KEY_TEXT_AT + 12];
             if (!ue_text(keys + i * KEY_N + 0x10, s, sizeof s) || (!s[0] && !ue_text(keys + i * KEY_N, s, sizeof s))) return FAILED;
-            if (s[0]) put(&b, "%s", some++ ? "," : ""), put_text(&b, s);
+            if (!s[0]) continue;
+            at = g32(keys + i * KEY_N + 0xC);
+            r = at ? object(KEY, at, key, sizeof key) : FAILED;
+            if (r == WAIT) { wait = 1; continue; }
+            if (r == SHOW && !ue_text(key + KEY_TEXT_AT, says, sizeof says)) says[0] = 0; /* its name is worth showing without */
+            put(&b, "%s{\"name\":", some++ ? "," : ""), put_text(&b, s), field_text(&b, "text", says), put(&b, "}");
         }
     }
     put(&b, "]");

@@ -6,4 +6,5 @@
 {"t":"map","v":1,"session":"preview-1","seq":6,"room":60,"ready":false,"none":true}
 {"t":"battle","v":1,"session":"preview-1","seq":7,"active":false}
 {"t":"start","v":1,"session":"preview-1","seq":8,"launcher":true}
+{"t":"smooth","v":1,"session":"preview-1","seq":9,"is":"off"}
 {"tap":"Settings"}

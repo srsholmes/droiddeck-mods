@@ -4,7 +4,7 @@
 
 Bottom-screen companion for Final Fantasy X, in the Steam version of FINAL FANTASY X/X-2 HD Remaster (359870).
 
-**Status: 0.1.9. The Boost tab ran on the Thor on 30 December 2026**, with UnX, from edited copies of a save. Seen working: speed, no random fights and x10, Can't be hurt, Overdrive, Supercharge, Auto-battle, Play the enemies, Stop time, Free camera and Al Bhed, and all of it was off again after a restart. On 1 January 2027 the rest of it was tested on a PC with SteamOS: Critical doubles a hit, Sensor works with any weapon, Tough enemies lose none, a hit does the damage chosen (9,999 at most with an ordinary weapon), and AP for all, AP x100, gil x100 and rare drops all pay out. Starting without the launcher worked, and so did going back. Reading took 0.2 to 0.7% of the time. The rest was played there on 28 December without problems; three later boss fights were won from edited saves, one of them through all its forms, and a fourth was fought for a few turns: names, health, turn order and states matched the game. The story between and the other bosses are untried. On 1 January 2027 the fixed build ran on the Thor, with UnX and with and without the launcher, at the game's 30 frames a second: the pink X, the green ways out, and the letters on enemies of the same name were as in the game, and so were the party, the health and the turn order.
+**Status: 0.1.10. The switch for 60 frames a second has not run on a handheld as it is here.** The mod behind it did, set up by hand on the Thor on 1 January 2027 with UnX and this companion: 58 to 60 frames a second standing, walking and in a boss fight, also at speed x2 and x4, and 16 of 16 starts worked with the same two changes the switch makes. Voiced scenes, big spells and summons, the Sphere Grid and long sessions are untried at 60. **The Boost tab ran on the Thor on 30 December 2026**, with UnX, from edited copies of a save. Seen working: speed, no random fights and x10, Can't be hurt, Overdrive, Supercharge, Auto-battle, Play the enemies, Stop time, Free camera and Al Bhed, and all of it was off again after a restart. On 1 January 2027 the rest of it was tested on a PC with SteamOS: Critical doubles a hit, Sensor works with any weapon, Tough enemies lose none, a hit does the damage chosen (9,999 at most with an ordinary weapon), and AP for all, AP x100, gil x100 and rare drops all pay out. Starting without the launcher worked, and so did going back. Reading took 0.2 to 0.7% of the time. The rest was played there on 28 December without problems; three later boss fights were won from edited saves, one of them through all its forms, and a fourth was fought for a few turns: names, health, turn order and states matched the game. The story between and the other bosses are untried. On 1 January 2027 the fixed build ran on the Thor, with UnX and with and without the launcher, at the game's 30 frames a second: the pink X, the green ways out, and the letters on enemies of the same name were as in the game, and so were the party, the health and the turn order.
 
 ## Screenshots
 
@@ -28,6 +28,18 @@ The fight is shown with **Hints** on.
 - **Battle:** the target's health and weaknesses straight away, or still only after Scan if you prefer, and who can cast the right spell and when.
 - **Map:** a dotted way to the goal, the treasures not taken yet, and Al Bhed Primers in the area. About 65 of the game's treasures can't be tracked: most are rewards, such as Belgemine's and the Monster Arena's, and four appear by themselves in the temples. Where a chest can hold one of several things, as in the Omega Ruins, the map says only that it is there. There, opening one chest ticks all of its group, as the game itself does. A second setting also names the next Primer elsewhere, which can be later in the story.
 
+## 60 frames a second
+
+The game draws 30 frames a second. **Settings > 60 frames a second > On** starts it with [FFX-60fps](https://github.com/peternguyenst/FFX-60fps) by peternguyenst, which draws one more between each two; the game's speed and its fights stay as they are. It is off until you turn it on, and a change counts from the next start.
+
+- Off means the mod is not loaded at all.
+- If the game closes or freezes in the first 35 seconds or so, the next start goes without the mod by itself, and Settings says so. Closing the game yourself that early counts too; just turn it on again.
+- If it goes wrong later, turn it off in Settings and start the game again.
+- While it is on, the game's own Config page has more rows, such as the frame rate. They belong to the mod. Leave the frame rate at 60 on a handheld.
+- Voiced scenes play at 30, so that voices and lips stay together.
+
+Turning the companion on downloads the mod from its own release; it is not in this package. Two places in it are changed in memory, for handhelds with an ARM processor, see [NOTICES.md](NOTICES.md). Already installed it by hand? Your files are kept aside while the companion is on and come back when you turn it off.
+
 ## Boost
 
 Final Fantasy X has boosters behind the F keys of a keyboard, and its makers left more switches inside. **Boost** has them as buttons. Nothing happens without a tap, the tab says **Boost on** while something is on, and after each start of the game all of it is off again. They change the running game, not your save; what you win with them is saved with the rest. **Steam achievements count as always:** in the tests a big hit with several of these on unlocked Power Strike (9,999 damage).
@@ -46,7 +58,7 @@ Final Fantasy X-2 is left alone.
 
 ## Needs
 
-- DroidDeck with bottom-screen companions.
+- DroidDeck with bottom-screen companions, and the internet when you turn the companion on.
 - The game build of 2026-09-10 (Steam build 25501027), in English. On any other build it says so and reads nothing.
 - UnX may stay installed; it is not touched.
 
@@ -66,15 +78,15 @@ Final Fantasy X-2 is left alone.
 
 To update, do steps 2 and 3 again.
 
-`FFXDS.exe` starts that launcher, or `FFX.exe` itself if you chose so, then reads the running game from outside. It writes to the game only what you tap on Boost, and never to your saves or the game's files. Pictures, font and texts are copied from your own game into `FFXDS/cache/`; none are in the package.
+`FFXDS.exe` starts that launcher, or `FFX.exe` itself if you chose so, then reads the running game from outside. It writes to the game only what you tap on Boost, and never to your saves or the game's files. `dbghelp.dll`, `fps60_ffx.dll` and `fps60.ini` next to the game belong to the switch for 60 frames a second. Pictures, font and texts are copied from your own game into `FFXDS/cache/`; none are in the package.
 
 ## If something fails
 
-Open an issue with a picture of the Setup screen and `FFXDS/FFXDS.log` from the game's folder. Copy the log before the next start, which empties it.
+Open an issue with a picture of the Setup screen and `FFXDS/FFXDS.log` from the game's folder, with 60 frames a second on also `fps60.log`. Copy the log before the next start, which empties it.
 
 ## Undo
 
-Close the game and turn the companion off in DroidDeck. The launcher swap is undone and the `FFXDS` folder is deleted. If the folder is still in the game's folder, delete it by hand; no game file is in it.
+Close the game and turn the companion off in DroidDeck. The launcher swap is undone and the `FFXDS` folder is deleted. If the folder is still in the game's folder, delete it by hand; no game file is in it. After playing at 60, `fps60.log`, older ones such as `fps60.1.log` and perhaps `fps60_crash_*.dmp` stay in the game's folder; you can delete them too.
 
 ## Working on it
 

@@ -6,12 +6,13 @@
  * copies blocks from another process and reads only the copies, because every read costs a call. */
 #include "core.h"
 #include "addr.h"
+#include "fps60.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define EXPORTER "0.1.9"
+#define EXPORTER "0.1.10"
 #ifndef SETTLE_MS
 #define SETTLE_MS 10000u     /* the game's start is left alone */
 #endif
@@ -59,14 +60,14 @@ static uint32_t at(uint32_t address) { return base + (address - IMAGE_BASE); }
 #define rd32 mem_u32
 
 /* ------------------------------------------------------------------ topics */
-enum { HELLO, STEPS, START, /* from here on: about one game, forgotten with it */ PLACE, ART, PARTY, MAP, CHESTS, HERE, SEEN, BATTLE, BOOST, NTOPICS };
+enum { HELLO, STEPS, START, SMOOTH, /* from here on: about one game, forgotten with it */ PLACE, ART, PARTY, MAP, CHESTS, HERE, SEEN, BATTLE, BOOST, NTOPICS };
 /* ------------------------------------------------------------------ what worked so far */
 enum { ATTACHED, BUILD, SAVE, FIGHT, MESH, NSTEPS };
 
 #define LAUNCHER "FFX&X-2_LAUNCHER.exe"
 const Helper *helper(void) {
     static const char *const watch[] = { "FFX&X-2_LAUNCHER.exe", "FFX.exe", "FFX-2.exe", "FFX&X-2_Will.exe", NULL };
-    static const char *const topics[] = { "hello", "steps", "start", "scene", "art", "party", "map", "chests", "here", "seen", "battle", "boosters", NULL };
+    static const char *const topics[] = { "hello", "steps", "start", "smooth", "scene", "art", "party", "map", "chests", "here", "seen", "battle", "boosters", NULL };
     static const char *const names[] = { "attached", "build", "save", "battle", "map", NULL };
     static const Helper h = {
         .title = "Final Fantasy X", .version = EXPORTER, .starter = LAUNCHER, .game = "FFX.exe", .watch = watch,
@@ -104,6 +105,27 @@ static int start_do(char *line) {
     int good = plat_save(START_FILE, (const uint8_t *)(with ? WITH : WITHOUT), WORD_N);
     plat_log("start: %s the launcher from the next start%s", with ? "with" : "without", good ? "" : "; could not be kept");
     start_tell();
+    return 1;
+}
+
+/* ------------------------------------------------------------------ 60 frames a second */
+/* Only the switch. fps60.c, which the game loads, acts on it at the next start and may change the word itself. */
+static void smooth_tell(void) {
+    char is[FPS_N];
+    int there = plat_own(FPS_FILE, 0, is, FPS_N);
+    const char *now = !there ? "off" : !memcmp(is, FPS_ON, FPS_N) ? "on" : !memcmp(is, FPS_TRY, FPS_N) ? "starting" : !memcmp(is, FPS_GAVE, FPS_N) ? "gave-up" : "off";
+    Buf b = begin();
+    put(&b, "\"is\":\"%s\"", now);
+    set(SMOOTH, &b);
+}
+/* a line of the page; 1 when it was this */
+static int smooth_do(char *line) {
+    const char *args = link_args(line, "smooth");
+    int on = args && !strcmp(args, "{\"on\":true}");
+    if (!args || (!on && strcmp(args, "{\"on\":false}"))) return 0;
+    int good = plat_save(FPS_FILE, (const uint8_t *)(on ? FPS_ON : FPS_OFF), FPS_N);
+    plat_log("60 fps: %s from the next start%s", on ? "on" : "off", good ? "" : "; could not be kept");
+    smooth_tell();
     return 1;
 }
 
@@ -825,13 +847,14 @@ void helper_read(const char *game_dir, const char *own_dir, int again) {
     snprintf(cache, sizeof cache, "%s/cache", own_dir);
     art_setup(game_dir, cache);
 
-    uint32_t pid = 0, seen = 0, look = plat_ms(), next = look;
+    uint32_t pid = 0, seen = 0, look = plat_ms(), next = look, word = look;
     int live = 0, tries = 0, was = 0;
     new_session();
     Buf b = begin();
     put(&b, "\"exporter\":\"" EXPORTER "\",\"build\":\"" BUILD_NAME "\"");
     set(HELLO, &b);
     start_tell();
+    smooth_tell();
     if (link_token_missing()) plat_log("link: DroidDeck gave no token; is the companion turned on for this game?");
     while (!plat_quit()) {
         int link = link_poll();
@@ -870,8 +893,9 @@ void helper_read(const char *game_dir, const char *own_dir, int again) {
                 }
             }
         }
+        if ((int32_t)(now - word) >= 0) word = now + 2000, smooth_tell(); /* the game's side may have changed it */
         for (char *line; (line = link_heard());)
-            if (!start_do(line) && live && !stopped && (!strcmp(where, "field") || !strcmp(where, "battle") || !strcmp(where, "menu")) && boost_do(line, base)) next = now;
+            if (!start_do(line) && !smooth_do(line) && live && !stopped && (!strcmp(where, "field") || !strcmp(where, "battle") || !strcmp(where, "menu")) && boost_do(line, base)) next = now;
         if (live && !stopped && (int32_t)(now - next) >= 0) {
             next = now + tick();
             const char *why = stopped ? NULL : too_slow_look(); /* tick() may have stopped it */

@@ -57,6 +57,8 @@ export interface Network {
   lines: Float64Array;
   /** Way.part of each way, for the same loops. */
   parts: Int32Array;
+  /** Room for a search, used again by each: a megabyte of new lists with every message makes the web view stop to clean up. */
+  room: { limit: Float64Array; cost: Float64Array; came: Int32Array };
   steps: Step[][];
   /** The footpaths, a network of their own. Yards and drives are only in there. */
   paths?: { places: Roads["places"]; steps: Step[][] };
@@ -101,7 +103,17 @@ export function network({ places, ways: all }: Roads, paths?: Roads, walled?: Ne
     const [dx, dy] = [b.x - a.x, b.y - a.y];
     lines.set([a.x, a.y, dx, dy, dx * dx + dy * dy], i * FIELDS);
   }
-  return { places, ways, lines, parts: Int32Array.from(ways, (w) => w.part), steps, walled, paths: paths && { places: paths.places, steps: onFoot(paths) } };
+  const room = { limit: new Float64Array(places.length), cost: new Float64Array(places.length), came: new Int32Array(places.length) };
+  return {
+    places,
+    ways,
+    lines,
+    parts: Int32Array.from(ways, (w) => w.part),
+    room,
+    steps,
+    walled,
+    paths: paths && { places: paths.places, steps: onFoot(paths) },
+  };
 }
 function onFoot({ places, ways }: Roads): Step[][] {
   const steps: Step[][] = places.map(() => []);
@@ -148,10 +160,10 @@ const pointless = (metres: number, offRoad: number, straight: number) => offRoad
 
 type Foot = High & { way: Way; along: number; off: number; score: number };
 /** The best road beside a place, for each connected part of the network. */
-function feet({ places, ways, lines, parts }: Network, p: Pose & { z?: number }): Map<number, Foot> {
+function feet({ places, ways, lines, parts, room }: Network, p: Pose & { z?: number }): Map<number, Foot> {
   const best = new Map<number, Foot>();
   // the best score of each part, squared: nearly all ways are passed over by this alone
-  const limit = new Float64Array(places.length).fill(Infinity);
+  const limit = room.limit.fill(Infinity);
   for (let i = 0; i < parts.length; i++) {
     if (offSquared(lines, i, p) >= limit[parts[i]!]!) continue;
     const way = ways[i]!;
@@ -241,8 +253,8 @@ export function findRoute(net: Network, me: Pose & { z?: number }, goal: Spot): 
   const [onward, backward] = [turn(face < -0.3), turn(face > 0.3)];
   const s = start.way;
   const e = end.way;
-  const cost = new Float64Array(places.length).fill(Infinity);
-  const came = new Int32Array(places.length).fill(-1);
+  const cost = net.room.cost.fill(Infinity);
+  const came = net.room.came.fill(-1);
   const heap = new Heap();
   // Straight to the end. Not distance(): Math.hypot is many times slower, and this runs for every place looked at.
   const ahead = (i: number) => {

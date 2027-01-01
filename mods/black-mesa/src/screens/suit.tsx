@@ -1,12 +1,10 @@
 import type { TopicData } from "@mods/kit";
 import { AMMO_INFO } from "../data/ammo.ts";
+import { isLow } from "../logic/low.ts";
 import { weaponInHand } from "../logic/weapon.ts";
 import { Count } from "../parts/count.tsx";
 import { AmmoIcon, SuitFigure, WeaponPicture } from "../parts/drawing.tsx";
 import { AMMO, type Ammo, type protocol } from "../protocol.ts";
-
-/** Below this the game's own number turns red: "warnIfLessThan" of CHudHealth in its hudlayout.res. */
-export const LOW_HEALTH = 25;
 
 interface Props {
   vitals: TopicData<typeof protocol, "vitals">;
@@ -69,7 +67,7 @@ const Left = ({ value, name }: { value: number; name: string }) => (
 );
 
 function Health({ health, armour, hev }: Props["vitals"]) {
-  const low = health < LOW_HEALTH;
+  const low = isLow(health);
   return (
     <div className="well flex w-[14.6rem] shrink-0 items-center justify-end gap-3 px-3 py-2 portrait:h-[9.5rem] portrait:w-full portrait:justify-center portrait:gap-10">
       <div className="lift flex flex-col items-end gap-3 text-right portrait:flex-row portrait:items-center portrait:gap-8">
@@ -78,11 +76,11 @@ function Health({ health, armour, hev }: Props["vitals"]) {
           <span className="text-[1.05rem]">Health</span>
         </p>
         {hev === false ? (
-          <p className="text-[1.05rem] text-muted">No suit yet</p>
+          <p className="text-[1.05rem] text-muted">No suit</p>
         ) : (
           armour !== undefined && (
             <p>
-              <Count value={armour} red={armour === 0} className="block text-[2.3rem]" />
+              <Count value={armour} red={isLow(armour)} className="block text-[2.3rem]" />
               <span className="whitespace-nowrap text-[1.05rem]">Suit power</span>
             </p>
           )

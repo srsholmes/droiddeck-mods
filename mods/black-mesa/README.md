@@ -4,13 +4,13 @@
 
 A page for the bottom screen while you play Black Mesa (Steam) in DroidDeck.
 
-**Status: 0.1.0. It ran on the Thor on 31 December 2026**, with the Steam build of game version 100002: health, suit power, magazine, reserve, the other ammo, the weapon in hand, the chapter and its part match the game, and the main menu, loading, quitting and turning the companion off work. The game keeps 59.9 frames a second with it, and no frame took longer than 28 ms in 20 seconds, the same as without it. Not tried there yet: most weapons, the later chapters, workshop campaigns, online play and long sessions.
+**Status: 0.1.0. It ran on the Thor on 31 December 2026**, with the Steam build of game version 100002: health, suit power, magazine, reserve, the other ammo, the weapon in hand, the chapter and its part match the game, and the main menu, loading, quitting and turning the companion off work. The game keeps 59.9 frames a second with it, and no frame took longer than 28 ms in 20 seconds, the same as without it. On a Windows PC, on 1 January 2027, all 14 weapons, firing, reloading, getting hurt, dying, saving and loading, and the chapters Surface Tension, Lambda Core, Xen, Gonarch's Lair, Interloper, Nihilanth and End Game matched the game too. Not tried yet: workshop campaigns, online play and long sessions.
 
 <img src="docs/screenshots/both-screens.jpg" alt="Black Mesa on both screens: a room with the shotgun in hand above; below it the shotgun with 8 shells and 8 left, 81 pistol rounds, 100 health and no suit power" width="480">
 
 ## What it shows
 
-- **Suit**: the weapon in hand with its ammo, your health and suit power, and all your other ammo at once. Only kinds you carry are there. Below 25 health the numbers turn red, as in the game.
+- **Suit**: the weapon in hand with its ammo, your health and suit power, and all your other ammo at once. Only kinds you carry are there. Health and suit power turn red below 25, as in the game.
 - **Place**: the chapter, which part of it you are in, and the chapters behind you. Nothing ahead is named.
 - **Setup**: how far the link got, versions, and where the log file is.
 

@@ -2,11 +2,12 @@ import { UNSUPPORTED, useLinkWords } from "@mods/ui";
 import { useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
 import { chapterOf } from "./data/chapters.ts";
+import { isLow } from "./logic/low.ts";
 import { Frame, type TabKey } from "./parts/frame.tsx";
 import { PlaceScreen } from "./screens/place.tsx";
 import { RefusedScreen } from "./screens/refused.tsx";
 import { SetupScreen } from "./screens/setup.tsx";
-import { LOW_HEALTH, SuitScreen } from "./screens/suit.tsx";
+import { SuitScreen } from "./screens/suit.tsx";
 import { WaitingScreen } from "./screens/waiting.tsx";
 
 /** The helper's log, from the game's folder. */
@@ -82,7 +83,7 @@ export function App() {
       </Frame>
     );
   return (
-    <Frame {...frame} danger={vitals.health < LOW_HEALTH}>
+    <Frame {...frame} danger={isLow(vitals.health)}>
       <SuitScreen vitals={vitals} ammo={ammo} place={map === undefined ? "Place not known" : (chapter?.name ?? "Outside the story")} />
     </Frame>
   );

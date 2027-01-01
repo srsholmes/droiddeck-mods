@@ -30,7 +30,7 @@ export function PlaceScreen({ chapter, map }: { chapter?: Chapter; map?: string 
         )}
       </header>
       {number > 1 && (
-        <ul className="flex h-[3.4rem] shrink-0 gap-2 overflow-x-auto" aria-label="Chapters before this one">
+        <ul className="flex h-[3.4rem] shrink-0 gap-2 scroll overflow-x-auto" aria-label="Chapters before this one">
           {Array.from({ length: number - 1 }, (_, i) => (
             <Behind key={i} number={number - 1 - i} />
           ))}

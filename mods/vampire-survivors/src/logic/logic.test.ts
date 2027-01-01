@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { ahead, clock, countdown } from "./chests.ts";
 import { choices } from "./choices.ts";
-import { type Build, gear, type Item, type Pool } from "./gear.ts";
+import { type Build, gear, type Item, type Pool, ready } from "./gear.ts";
 import { recipes, todo } from "./recipes.ts";
 import { gaveUp, hint, steps } from "./steps.ts";
 
@@ -240,4 +240,26 @@ test("the steps light up one by one", () => {
 test("the game's list of results is not believed once the game part has given up on it", () => {
   const hello = { mod: "0.1.3", stage: 4, off: ["pool: it kept failing"] };
   expect([gaveUp(hello, "pool"), gaveUp({ ...hello, off: ["pool: LevelUpFactory"] }, "pool"), gaveUp(undefined, "pool")]).toEqual([true, false, false]);
+});
+
+describe("the ready list around a chest", () => {
+  const held: Build = { weapons: [[WHIP, 8]], passives: [[HEART, 1]] };
+  const start = ready(undefined, held, { primed: [TEAR, SPIRAL] });
+
+  test("what the game took off stays until the build changes, also when the list is sent again", () => {
+    const open = ready(start, held, { primed: [SPIRAL] });
+    expect(open.primed).toEqual([SPIRAL, TEAR]);
+    const again = ready(open, held, { primed: [SPIRAL] });
+    expect(again.primed).toEqual([SPIRAL, TEAR]);
+    expect(ready(again, { ...held, weapons: [[TEAR, 1]] }, again.pool).primed).toEqual([SPIRAL]);
+  });
+
+  test("a banished result goes at once", () => {
+    expect(ready(start, held, { primed: [SPIRAL], banished: [TEAR] }).primed).toEqual([SPIRAL]);
+  });
+
+  test("without the game's list nothing is made up", () => {
+    expect(ready(start, held, undefined).primed).toBeUndefined();
+    expect(ready(start, held, {}).primed).toBeUndefined();
+  });
 });

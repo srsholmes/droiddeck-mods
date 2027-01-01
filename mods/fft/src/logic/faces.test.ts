@@ -19,6 +19,14 @@ test("monsters go by kind, in its colour", () => {
   expect(faceOf({ who: 0x82, job: 0x8d, gender: "monster" })).toBe("149_10");
   expect(faceOf({ who: 0x82, job: 0x91 })).toBe("154_08");
 });
+test("the monsters of the early battles look like their ordinary kind", () => {
+  const ordinary = { 169: 0x67, 170: 0x61, 171: 0x62, 172: 0x64, 173: 0x5e };
+  for (const [early, job] of Object.entries(ordinary)) {
+    expect(faceOf({ who: 0x82, job: Number(early), gender: "monster" })).toBe(faceOf({ who: 0x82, job, gender: "monster" }));
+  }
+  expect(faceOf({ who: 0x82, job: 169, gender: "monster" })).toBe("137_08");
+  expect(faceOf({ who: 0x82, job: 168, gender: "monster" })).toBeUndefined();
+});
 test("no guess when the game says too little", () => {
   expect(faceOf({ who: 0x80, job: 0x4a })).toBeUndefined();
   expect(faceOf({ who: 0x80, job: 0xa0, gender: "male" })).toBeUndefined();

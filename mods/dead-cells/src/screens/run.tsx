@@ -86,7 +86,9 @@ function Next({ run, plan }: { run: Run; plan: DoorPlan | undefined }) {
       </p>
     );
   return (
-    <p className="outlined min-w-0 truncate text-lg text-muted">{run.noHitKills ? `${run.noHitKills} kills without a hit` : levelName(run.biome, hints)}</p>
+    <p className="outlined min-w-0 truncate text-lg text-muted">
+      {run.noHitKills ? `${run.noHitKills} ${run.noHitKills === 1 ? "kill" : "kills"} without a hit` : levelName(run.biome, hints)}
+    </p>
   );
 }
 

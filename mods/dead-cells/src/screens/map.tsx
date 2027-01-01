@@ -14,7 +14,7 @@ type Here = TopicData<typeof protocol, "here">;
 
 /** With `hints`: also where the exits lead, and the openings to rooms the player has not been in. */
 export function MapScreen({ run, map, here, hints }: { run: Run; map: LevelMap | undefined; here: Here | undefined; hints: boolean }) {
-  const exits = hints ? [...new Set(map?.rooms.map((r) => r.to).filter((to) => to !== undefined))] : [];
+  const exits = hints ? [...new Set(map?.rooms.map((r) => r.to).filter((to) => to !== undefined))].join(", ") : "";
   return (
     <main className="flex h-full min-w-0 flex-1 flex-col py-2 pl-3">
       <h1 className="outlined flex-none font-display text-3xl leading-9 portrait:text-2xl">{levelName(run.biome, hints) ?? "This level"}</h1>
@@ -24,7 +24,7 @@ export function MapScreen({ run, map, here, hints }: { run: Run; map: LevelMap |
         <p className="flex flex-1 items-center text-xl">Rooms appear here as you explore.</p>
       )}
       <footer className="flex flex-none items-center justify-between gap-3 pr-2">
-        <p className="outlined min-w-0 truncate text-lg">{exits.length > 0 && `Exits: ${exits.join(", ")}`}</p>
+        <p className={`outlined min-w-0 break-words ${exits.length > 24 ? "text-base leading-[18px]" : "text-lg"}`}>{exits && `Exits: ${exits}`}</p>
         <Purse cells={run.cells} gold={run.gold} />
       </footer>
     </main>

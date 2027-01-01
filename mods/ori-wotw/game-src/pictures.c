@@ -159,6 +159,15 @@ int pictures_copy(const struct store *data, const struct store *out, const struc
     return out->write(out->file, 0, head, sizeof head);
 }
 
+uint32_t pictures_stamp(uint32_t build, const struct picture *list, int count) {
+    uint32_t hash = 2166136261u ^ build;
+    for (int i = 0; i < count; i++) {
+        for (const char *c = list[i].name; *c; c++) hash = (hash ^ (uint8_t)*c) * 16777619u;
+        hash = (hash ^ (uint32_t)list[i].most) * 16777619u;
+    }
+    return hash;
+}
+
 int pictures_ready(const struct store *file, uint32_t stamp) {
     uint8_t head[PICTURES_HEAD];
     uint32_t was, size;

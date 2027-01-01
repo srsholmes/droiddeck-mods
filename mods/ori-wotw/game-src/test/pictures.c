@@ -23,6 +23,13 @@ static struct store open_store(const char *folder, const char *name, const char 
     return (struct store){f, get, set, (uint64_t)ftello(f)};
 }
 
+// One more or one other picture in the list, or another build: not the same file
+static int stamps(void) {
+    struct picture two[] = {{.name = "a", .most = 128}, {.name = "b", .most = 128}}, other[] = {{.name = "a", .most = 128}, {.name = "c", .most = 128}};
+    uint32_t s = pictures_stamp(7, two, 2);
+    return s == pictures_stamp(7, two, 2) && s != pictures_stamp(8, two, 2) && s != pictures_stamp(7, two, 1) && s != pictures_stamp(7, other, 2);
+}
+
 static void make(const char *in, const char *archive, const char *out, const char *name, struct picture *list, int count) {
     char data[64];
     snprintf(data, sizeof data, "%s.resS", archive);
@@ -49,6 +56,7 @@ int main(int argc, char **argv) {
         make(argv[1], "resources.assets", argv[2], name, &map, 1);
     }
     if (argc == 3) make(argv[1], "sharedassets1.assets", argv[2], "art.bin", art, ART);
+    printf("stamps %s\n", stamps() ? "differ" : "are the same");
     printf("rests %d\n", rests);
     return 0;
 }

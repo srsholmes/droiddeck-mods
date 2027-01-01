@@ -347,7 +347,7 @@ static void close_store(struct store *s) {
 }
 
 // Makes one of our files unless it is complete already. Returns 1 when the page can use it.
-static int make(const WCHAR *name, const char *shown, const WCHAR *archive, struct picture *list, int count) {
+static int make(const WCHAR *name, const char *shown, const WCHAR *archive, struct picture *list, int count, uint32_t stamp) {
     WCHAR data_name[64];
     lstrcpyW(data_name, archive);
     lstrcatW(data_name, L".resS");
@@ -356,7 +356,7 @@ static int make(const WCHAR *name, const char *shown, const WCHAR *archive, stru
         log_line("pictures: %s was not installed", shown);
         return 0;
     }
-    if (pictures_ready(&out, build_stamp)) {
+    if (pictures_ready(&out, stamp)) {
         close_store(&out);
         return 1;
     }
@@ -366,7 +366,7 @@ static int make(const WCHAR *name, const char *shown, const WCHAR *archive, stru
     if (found > 0) {
         SetFilePointer(out.file, 0, NULL, FILE_BEGIN);
         SetEndOfFile(out.file);
-        ok = pictures_copy(&data, &out, list, count, build_stamp, breathe);
+        ok = pictures_copy(&data, &out, list, count, stamp, breathe);
     }
     close_store(&assets);
     close_store(&data);
@@ -382,7 +382,7 @@ static DWORD WINAPI copy_pictures(void *unused) {
     for (;;) {
         int area = area_seen, changed = 0;
         if (area && !art_state) {
-            art_state = make(L"ori-wotw-companion\\art.bin", "the icons", L"oriwotw_Data\\sharedassets1.assets", art, ART) ? 1 : 2;
+            art_state = make(L"ori-wotw-companion\\art.bin", "the icons", L"oriwotw_Data\\sharedassets1.assets", art, ART, pictures_stamp(build_stamp, art, ART)) ? 1 : 2;
             changed = 1;
         }
         for (int i = 0; i < AREA_MAPS; i++) {
@@ -392,7 +392,7 @@ static DWORD WINAPI copy_pictures(void *unused) {
             wsprintfW(name, L"ori-wotw-companion\\map-%d.bin", area);
             snprintf(shown, sizeof shown, "map %d", area);
             struct picture map = {.name = area_maps[i].name, .most = 4096};
-            state[i] = make(name, shown, L"oriwotw_Data\\resources.assets", &map, 1) ? 1 : 2;
+            state[i] = make(name, shown, L"oriwotw_Data\\resources.assets", &map, 1, build_stamp) ? 1 : 2;
             changed = 1;
         }
         if (changed) {

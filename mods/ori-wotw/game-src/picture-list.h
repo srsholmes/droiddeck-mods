@@ -33,7 +33,7 @@ static struct picture art[] = {
     {.name = "abilityIconBlaze", .most = 128}, {.name = "abilityIconSpiritSentry", .most = 128}, {.name = "abilityIconSpiritSpear", .most = 128},
     {.name = "abilityIconChakram", .most = 128}, {.name = "abilityIconHomingMissile", .most = 128}, {.name = "abilityIconFlash", .most = 128},
     // shards
-    {.name = "ShardOvercharge", .most = 128}, {.name = "ShardTripleJump", .most = 128}, {.name = "ShardAntiair", .most = 128},
+    {.name = "shardFocus", .most = 128}, {.name = "reckless", .most = 128}, {.name = "ShardTripleJump", .most = 128}, {.name = "ShardAntiair", .most = 128},
     {.name = "ShardSwap", .most = 128}, {.name = "ShardSpiritMagnet", .most = 128}, {.name = "ShardArrowSplinter", .most = 128},
     {.name = "ShardReckless", .most = 128}, {.name = "ShardFrenzy", .most = 128}, {.name = "ShardBarrier", .most = 128},
     {.name = "ShardSpiritLuck", .most = 128}, {.name = "ShardVitality", .most = 128}, {.name = "ShardEnergyLuck", .most = 128},

@@ -4,7 +4,7 @@
 
 Bottom-screen companion for the Steam version of the game (1057090).
 
-**Status: 0.1.2. It ran on the Thor on 29 December 2026** in a new game: the painted map follows Ori, the Hints switch works both ways, Ori's page and the quests are right, and quitting to the title clears the page, at 59 frames a second. Not tried in the game: areas after the first, shards, a second save, long sessions.
+**Status: 0.1.2. It ran on the Thor on 29 December 2026** in a new game: the painted map follows Ori, the Hints switch works both ways, Ori's page and the quests are right, and quitting to the title clears the page, at 59 frames a second. On 1 January 2027 it ran on a SteamOS handheld with edited copies of a save: the map, Ori's page and the shards worn matched the game in Wellspring Glades, Kwolok's Hollow, the Wellspring, Silent Woods, Baur's Reach, Luma Pools, Mouldwood Depths, Windswept Wastes, Windtorn Ruins, Willow's End and Midnight Burrows, and going back to a save loaded earlier left nothing of the other one on the page. A session of 27 minutes with 17 changes of save stayed right, without errors. Not tried in the game: playing those areas through. On 1 January 2027 the fixed build ran on the Thor at 59 frames a second on average, with about five slower frames a second (not compared with the companion off): the map, Ori's place, the Spirit Light and the empty shard slots matched the game, and the helper copied all 73 pictures. Three shards showed their own pictures on the page from made-up data; shards worn in the game were not seen.
 
 ## Screenshots
 

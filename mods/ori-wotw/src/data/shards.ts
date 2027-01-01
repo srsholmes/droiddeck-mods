@@ -1,17 +1,18 @@
 /**
  * Spirit shards. Numbers: the game's own list (build 5845748). Names: as the game shows them.
  * `does` is our own short wording, not the game's; checked against holdtoreset.com's list of all shards (December 2026).
- * No numbers in it: they change with the shard's level. `texture` is the game's picture in art.bin.
+ * No numbers in it: they change with the shard's level. `texture` is the game's picture in art.bin. Three names say
+ * something else than the shard they are on; all were compared with the game's own shard screen.
  */
 export const shards: Record<number, { name: string; does: string; texture: string }> = {
-  1: { name: "Overcharge", does: "Half the energy, double the hurt", texture: "ShardOvercharge" },
+  1: { name: "Overcharge", does: "Half the energy, double the hurt", texture: "ShardReckless" },
   2: { name: "Triple Jump", does: "Jump again in the air", texture: "ShardTripleJump" },
   3: { name: "Wingclip", does: "Hits flying enemies harder", texture: "ShardAntiair" },
-  4: { name: "Bounty", does: "Tougher enemies, more Spirit Light", texture: "ShardUnknown" },
+  4: { name: "Bounty", does: "Tougher enemies, more Spirit Light", texture: "shardFocus" },
   5: { name: "Swap", does: "Life and energy trade places", texture: "ShardSwap" },
   8: { name: "Magnet", does: "Pulls orbs towards you", texture: "ShardSpiritMagnet" },
   9: { name: "Splinter", does: "Arc splits into short shots", texture: "ShardArrowSplinter" },
-  13: { name: "Reckless", does: "Deal more, take more", texture: "ShardReckless" },
+  13: { name: "Reckless", does: "Deal more, take more", texture: "reckless" },
   14: { name: "Quickshot", does: "Arc fires faster", texture: "ShardFrenzy" },
   18: { name: "Resilience", does: "Take less damage", texture: "ShardBarrier" },
   19: { name: "Light Harvest", does: "Enemies drop more Spirit Light", texture: "ShardSpiritLuck" },

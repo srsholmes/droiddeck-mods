@@ -4,7 +4,7 @@
 
 Bottom-screen companion for the Steam version of BioShock Remastered (409710).
 
-**Status: 0.1.0, tested on the Thor** in the first level: starting the game through it, the map, goals, health, EVE, first aid kits, EVE hypos, the wrench, a plasmid, radio calls, saving, loading and dying. Guns with ammunition, tonics, dollars, ADAM and audio diaries were only checked against the game's own files and a made-up game.
+**Status: 0.1.0, tested on the Thor.** In the first level: starting the game through it, the map, goals, health, EVE, first aid kits, EVE hypos, the wrench, a plasmid, radio calls, saving, loading and dying. In a later level, with edited copies of a save: the map, goals with their parts, dollars, ADAM, six guns with their ammunition and the list of audio diaries, each next to the game's own screens. Tonics and other plasmids showed what was in the save, but were not compared with a Gene Bank. Picking up a diary while playing was not tried.
 
 ## Screenshots
 

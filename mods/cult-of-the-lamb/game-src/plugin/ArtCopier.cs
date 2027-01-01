@@ -152,7 +152,15 @@ sealed class ArtCopier
             next.Later();
             return;
         }
-        if (sprite.packed && sprite.packingMode == SpritePackingMode.Tight) { Skip(next.Pic, "packed in a way we cannot cut out"); return; }
+        if (sprite.packed && sprite.packingMode == SpritePackingMode.Tight)
+        {
+            Drawing? cut;
+            try { cut = Drawings.Cut(sprite, next.Way); }
+            catch (Exception e) { Skip(next.Pic, e.GetType().Name + ": " + e.Message); return; }
+            if (cut == null) Skip(next.Pic, "no shader cuts it out");
+            else Keep(next, cut.Picture, cut);
+            return;
+        }
         var part = sprite.textureRect;
         var (w, h) = Pixels.Fit((int)part.width, (int)part.height, Most);
         var plain = Plain(w, h);

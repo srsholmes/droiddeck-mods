@@ -199,6 +199,31 @@ static class Drawings
         return 0;
     }
 
+    /// <summary>A sprite packed by its outline, as the signs of the map are: in the big picture, its square also holds parts of others.</summary>
+    public static Drawing? Cut(Sprite sprite, int way)
+    {
+        var number = Math.Max(0, way);
+        while (number < Simple.Length && Plain(number) == null) number++;
+        if (number >= Simple.Length) return null;
+        var points = sprite.vertices;
+        var mesh = new Mesh
+        {
+            vertices = points.Select(p => (Vector3)p).ToArray(), uv = sprite.uv, triangles = sprite.triangles.Select(t => (int)t).ToArray(),
+            colors32 = Enumerable.Repeat(new Color32(255, 255, 255, 255), points.Length).ToArray(),
+        };
+        try
+        {
+            var part = new Rect(sprite.bounds.min, sprite.bounds.size);
+            var (w, h) = Pixels.Fit((int)sprite.rect.width, (int)sprite.rect.height, Size);
+            return new Drawing
+            {
+                Picture = Render(mesh, new() { (Plain(number)!, 0, 0, sprite.texture) }, part, w, h), Dims = Simple[number] != "Spine/Skeleton", Way = number,
+                Shader = Simple[number], Facts = $"part {part}, {points.Length} points, picture {sprite.texture.name} {sprite.texture.width}x{sprite.texture.height}",
+            };
+        }
+        finally { UnityEngine.Object.Destroy(mesh); }
+    }
+
     /// <summary>A square with this picture, drawn like everything here. Null: there is no plain shader.</summary>
     public static RenderTexture? Square(Texture2D picture)
     {

@@ -4,7 +4,7 @@
 
 Your meters, the clock, your food and what you can make, always open on the second screen. It also says what to deal with next and what to cook; a switch turns these hints off.
 
-**Status: 0.1.4. It ran on the Thor on 29 December 2026**, in a new world, at 60 frames a second: the clock, the meters, the warning before dark and what a torch still needs match the game. Hiding the clock and the meters on the game's own screen works through day, dusk and night, an attack, death, pause and loading, and they come back when asked. Not tested yet: caves, sleep, later seasons, the crock pot, spoiled food and long worlds.
+**Status: 0.1.4. It ran on the Thor on 29 December 2026**, in a new world, at 60 frames a second: the clock, the meters, the warning before dark and what a torch still needs match the game. Hiding the clock and the meters on the game's own screen works through day, dusk and night, an attack, death, pause and loading, and they come back when asked. On a Windows PC, on 1 January 2027, the crock pot, spoiling food, sleeping in a tent, winter and its end, insanity, death, going down into the caves and climbing back up, worlds where one season lasts for good, and day 120 (skipped ahead to, not played) matched the game too. Not tested yet: the seasons of the expansions, and a long world played for real. On 1 January 2027 the fixed build ran on the Thor at 60 frames a second: at night beside a campfire the page no longer tells you to stay in the light, a few steps into the dark it does, and back at the fire it stops. Seen in an edited copy of a new world.
 
 ## Screenshots
 

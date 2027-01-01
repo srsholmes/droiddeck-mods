@@ -31,7 +31,8 @@ export function journal(hunts: readonly Hunt[], quests: Quests | undefined): Ent
       {
         quest: h.quest,
         title: h.title,
-        page: h.pages[now - 1],
+        // its line breaks are made for the game's wide page, here they leave lines of one word
+        page: h.pages[now - 1]?.replace(/\s*\n\s*/g, " "),
         last: now >= lastPhase(h),
       },
     ];

@@ -882,6 +882,35 @@ local function curseText(id, data)
 	return effect .. " for " .. n .. (data.UsesAsRooms and " room" or " encounter") .. (n == 1 and "" or "s")
 end
 
+-- What the blessing gives once the curse has passed, in the same way.
+local function gives(key, before, after)
+	return function(d) return d[key] and before .. whole(math.abs(d[key])) .. after end
+end
+local BLESSINGS = {
+	ChaosWeaponBlessing = gives("TooltipDamageBonus", "+", "% Attack damage"),
+	ChaosSpecialBlessing = gives("TooltipDamageBonus", "+", "% Special damage"),
+	ChaosCastBlessing = gives("TooltipDamageBonus", "+", "% Cast damage"),
+	ChaosOmegaDamageBlessing = gives("TooltipDamageBonus", "+", "% Omega damage per Aether"),
+	ChaosHealthBlessing = gives("TooltipHealth", "+", " max health"),
+	ChaosManaBlessing = gives("TooltipMana", "+", " max magick"),
+	ChaosManaOverTimeBlessing = gives("TooltipManaRecovery", "+", " magick a second"),
+	ChaosManaCostBlessing = gives("ManaCost", "-", "% magick cost"),
+	ChaosExSpeedBlessing = gives("TooltipWeaponSpeed", "Omega moves ", "% faster"),
+	ChaosSpeedBlessing = gives("TooltipSpeedBonus", "Move and sprint ", "% faster"),
+	ChaosRarityBlessing = gives("TooltipBonusChance", "+", "% chance of Rare or better"),
+	ChaosMoneyBlessing = gives("TooltipMoneyRewardIncrease", "+", "% gold"),
+	ChaosElementalBlessing = gives("ElementCount", "+", " of every element"),
+	ChaosDoorHealBlessing = gives("TooltipHeal", "+", " health at each exit"),
+	ChaosHarvestBlessing = gives("TooltipBonus", "+", "% chance of double from tools"),
+	ChaosLastStandBlessing = function() return "+1 Death Defiance" end,
+}
+-- The game keeps the blessing, with its own numbers, inside the curse that turns into it.
+local function blessingText(id, data)
+	local after = type(data) == "table" and type(data.OnExpire) == "table" and data.OnExpire.TraitData
+	if not BLESSINGS[id] or type(after) ~= "table" or after.Name ~= id then return nil end
+	return BLESSINGS[id](type(after.ExtractData) == "table" and after.ExtractData or {}) or nil
+end
+
 -- Rerolls left, when this offer can be rerolled: the rule for the button in the game's UpgradeChoiceLogic.lua.
 local function rerolls(source)
 	local g, run = G(), G().CurrentRun
@@ -928,8 +957,11 @@ local function readOffer()
 		if o.Type == "TransformingTrait" and o.SecondaryItemName then
 			local curse = o.SecondaryItemName
 			row.curse, row.curseName = curse, name(curse)
-			local ok, text = pcall(curseText, curse, screen.UpgradeButtons[i] and screen.UpgradeButtons[i].Data)
+			local data = screen.UpgradeButtons[i] and screen.UpgradeButtons[i].Data
+			local ok, text = pcall(curseText, curse, data)
 			row.curseText = ok and text or nil
+			ok, text = pcall(blessingText, o.ItemName, data)
+			row.blessingText = ok and text or nil
 			-- The game draws the curse's picture and has a name for every pair.
 			local drawn = g.TraitData[curse] and g.TraitData[curse].Icon
 			row.icon = type(drawn) == "string" and drawn or row.icon

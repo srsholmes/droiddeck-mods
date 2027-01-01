@@ -13,6 +13,8 @@ export interface Verdict {
   text: string;
   /** A second fact that must not be hidden, such as what is given up. */
   note?: string;
+  /** Chaos: what stays when the curse is over. */
+  then?: string;
   best: boolean;
 }
 
@@ -127,12 +129,22 @@ function judgePom(game: Judge, build: Build, guide: Guide | undefined, o: Option
   return out(0, "plain", slot === "Melee" || slot === "Secondary" ? `Stronger ${slotName(game, slot)}` : "Stronger boon");
 }
 
+/** Said with and without hints: it is on the game's own card. */
+const blessingOf = (offer: Offer, o: Option): string | undefined =>
+  offer.kind === "chaos" && o.blessingText && !o.blocked ? `Then: ${o.blessingText}` : undefined;
+
 /** What the game itself says of a choice: what it takes the place of, the level after a Pom, the curse of Chaos. */
 function plainOption(build: Build, offer: Offer, o: Option): Verdict {
   const curse = offer.kind === "chaos" ? (o.curseText ?? o.curseName) : undefined;
   const levels = offer.kind === "pom" && o.oldLevel !== undefined && o.level !== undefined ? `Level ${o.oldLevel} to ${o.level}` : undefined;
   const swaps = o.replaces ? `Replaces ${build.name(o.replaces)}` : undefined;
-  return { id: o.id, tone: "plain", text: o.blocked ? "Cannot be chosen" : (swaps ?? levels ?? (curse ? `First: ${curse}` : "")), best: false };
+  return {
+    id: o.id,
+    tone: "plain",
+    text: o.blocked ? "Cannot be chosen" : (swaps ?? levels ?? (curse ? `First: ${curse}` : "")),
+    then: blessingOf(offer, o),
+    best: false,
+  };
 }
 
 /** Hammers, Hexes and gifts have no rules we can read, so only what players say of them. */
@@ -176,7 +188,7 @@ export function judgeOffer(game: Judge, build: Build, goal: Goal | undefined, of
   const guide = guideFor(game, build);
   const scored = offer.options.map((o): Scored => {
     if (offer.kind === "pom") return judgePom(game, build, guide, o);
-    if (offer.kind === "chaos") return judgeChaos(game, build, guide, o);
+    if (offer.kind === "chaos") return { ...judgeChaos(game, build, guide, o), then: blessingOf(offer, o) };
     return asTrade(build.rules.traits[o.id] ? judgeBoon(game, build, goal, guide, o) : judgeOther(game, build, guide, o), o);
   });
   const [first, second] = scored

@@ -361,6 +361,8 @@ test("without hints a door says what is on it and an offer what the game says of
   ]);
   expect(says("pom", option({ oldLevel: 1, level: 2 }))).toEqual([["Level 1 to 2", false]]);
   expect(says("chaos", option({ curseText: "No gold" }))).toEqual([["First: No gold", false]]);
+  const card = option({ curseText: "No gold", blessingText: "+20 max health" });
+  expect(judgeOffer(game, b, goal, { open: true, kind: "chaos", options: [card] }, false)[0]!.then).toBe("Then: +20 max health");
 });
 
 const rated = (ratings: Advice["ratings"]) => ({ ...game, advice: { ...advice, ratings } });
@@ -411,11 +413,12 @@ test("offer: chaos says the curse first and picks by the blessing", () => {
     offer(
       [
         { id: "Purse", curseName: "Slow" },
-        { id: "Might", curseName: "Weak" },
+        { id: "Might", curseName: "Weak", blessingText: "+35% Attack damage" },
       ],
       { kind: "chaos" },
     ),
   );
+  expect(verdicts.map((v) => v.then)).toEqual([undefined, "Then: +35% Attack damage"]);
   expect(verdicts.map((v) => [v.text, v.note, v.best])).toEqual([
     ["First: Slow", "Poor blessing", false],
     ["First: Weak", "Superb blessing", true],

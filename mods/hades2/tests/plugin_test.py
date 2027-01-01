@@ -235,6 +235,27 @@ def test_chaos_says_what_the_curse_does(game):
     game("closeOffer()", 0.5)
 
 
+def test_chaos_says_what_comes_after(game):
+    def option(blessing, data):
+        game("closeOffer()", 0.5)
+        code = "offer({ Name = 'TrialUpgrade', ObjectId = 9 }, { { ItemName = '%s', Type = 'TransformingTrait', SecondaryItemName = 'ChaosNoMoneyCurse' } }, %s)" % (blessing, data)
+        return last(game(code, 0.5), "offer")["options"][0]
+
+    def after(blessing, inside):
+        # The curse's own numbers are there too, and must not be taken for the blessing's.
+        return option(blessing, "{ Name = 'ChaosNoMoneyCurse', RemainingUses = 4, ExtractData = { TooltipSpeedBonus = 99 }, OnExpire = { TraitData = %s } }" % inside)
+
+    fast = after("ChaosSpeedBlessing", "{ Name = 'ChaosSpeedBlessing', ExtractData = { TooltipSpeedBonus = 25 } }")
+    assert (fast["curseText"], fast["blessingText"]) == ("No gold for 4 encounters", "Move and sprint 25% faster"), fast
+    assert after("ChaosLastStandBlessing", "{ Name = 'ChaosLastStandBlessing' }")["blessingText"] == "+1 Death Defiance"
+    # Nothing is made up: no number, another trait inside the curse, a blessing of a later version of the game, or none at all.
+    assert "blessingText" not in after("ChaosSpeedBlessing", "{ Name = 'ChaosSpeedBlessing' }")
+    assert "blessingText" not in after("ChaosSpeedBlessing", "{ Name = 'Other', ExtractData = { TooltipSpeedBonus = 25 } }")
+    assert "blessingText" not in after("ChaosNewBlessing", "{ Name = 'ChaosNewBlessing', ExtractData = { TooltipSpeedBonus = 25 } }")
+    assert "blessingText" not in option("ChaosSpeedBlessing", "{ Name = 'ChaosNoMoneyCurse', RemainingUses = 4 }")
+    game("closeOffer()", 0.5)
+
+
 def test_many_doors_have_places(game):
     game('run() room("N_Hub") CurrentRun.Hero.ObjectId = 740', 1)
     sent = game('''CurrentRun.CurrentRoom.ExitsUnlocked = true

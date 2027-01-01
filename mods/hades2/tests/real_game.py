@@ -81,6 +81,10 @@ def main():
     for o in curses.values():
         assert o.get("curseText") and "ChaosCombo" not in o["name"], o
         print(f"  {o['name']}: {o['curseText']}")
+    after = {o["id"]: o["blessingText"] for m in messages if m["t"] == "offer" for o in m.get("options", []) if "blessingText" in o}
+    assert set(after) == set(rt.eval("LootData.TrialUpgrade.PermanentTraits").values()), after
+    for id, text in after.items():
+        print(f"  {id}: {text}")
     assert all(m["rerolls"] == 2 for m in messages if m.get("source") == "TrialUpgrade")
     assert all("rerolls" not in m for m in messages if m.get("source") == "ZeusUpgrade"), "this run has no talent for it"
     gifts = [o for m in messages if m["t"] == "offer" and m.get("source") == "NPC_Echo_01" for o in m["options"]]

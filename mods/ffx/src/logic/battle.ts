@@ -11,9 +11,12 @@ export type Turn = Battle["turns"][number];
 
 const down = (e: { hp: number; status: string[] }) => e.hp === 0 || e.status.includes("ko");
 
+/** Cid, flying the airship, stands among the enemies. The game marks him with his own picture in the turn list, and he can't be a target. */
+export const isCid = (e: { group?: number } | undefined) => e?.group === 3;
+
 /** The enemy to talk about: under the game's cursor, else the one tapped here, else the next to act, else the biggest. */
 export function pickTarget(battle: Battle, tapped?: number): Enemy | undefined {
-  const up = battle.enemies.filter((e) => !down(e));
+  const up = battle.enemies.filter((e) => !down(e) && !isCid(e));
   const at = (slot?: number) => up.find((e) => e.slot === slot);
   const next = battle.turns.find((t) => t.side === "enemy" && at(t.slot));
   return at(battle.aim) ?? at(tapped) ?? at(next?.slot) ?? [...up].sort((a, b) => b.maxHp - a.maxHp)[0];
@@ -113,9 +116,12 @@ export function follow(was: Fight, battle: Battle | { active: false } | undefine
   return was.live && !was.lost && !more.length ? was : { live: true, met: [...before, ...more] };
 }
 
+/** The game has not made its turn list yet: all zeros, which reads as the first of the party twelve times over. */
+const unmade = (turns: Turn[]) => turns.length === 12 && turns.every((t) => t.side === "party" && t.slot === 0);
+
 /** The turns still to come. The game's own list keeps an enemy for a while after its fall. */
-export const turnsLeft = (battle: Battle, { met }: Fight): Turn[] =>
-  battle.turns.filter((t) => t.side === "party" || !met.some((m) => m.slot === t.slot) || battle.enemies.some((e) => e.slot === t.slot && !down(e)));
+export const turnsLeft = ({ turns, enemies }: Pick<Battle, "turns" | "enemies">, { met }: Fight): Turn[] =>
+  (unmade(turns) ? [] : turns).filter((t) => t.side === "party" || !met.some((m) => m.slot === t.slot) || enemies.some((e) => e.slot === t.slot && !down(e)));
 
 /**
  * "A", "B" ... as in the game's turn list; it stays when another falls. A lone enemy needs none.
@@ -123,7 +129,7 @@ export const turnsLeft = (battle: Battle, { met }: Fight): Turn[] =>
  */
 export function letterOf(slot: number, { met }: Fight): string | undefined {
   const me = met.find((m) => m.slot === slot);
-  if (met.length < 2 || me?.group === 3) return undefined;
+  if (met.length < 2 || isCid(me)) return undefined;
   if (me?.group && met.filter((m) => m.group === me.group).length < 2) return undefined;
   return String.fromCharCode(65 + (me?.letter ?? slot));
 }

@@ -4,7 +4,7 @@
 
 Bottom-screen companion for Final Fantasy X, in the Steam version of FINAL FANTASY X/X-2 HD Remaster (359870).
 
-**Status: 0.1.9. The Boost tab ran on the Thor on 30 December 2026**, with UnX, from edited copies of a save. Seen working: speed, no random fights and x10, Can't be hurt, Overdrive, Supercharge, Auto-battle, Play the enemies, Stop time, Free camera and Al Bhed, and all of it was off again after a restart. Critical, Sensor and Tough enemies switched on without a clear effect to see. Not tried: the damage of a hit, AP, gil and rare drops. Starting without the launcher worked, and so did going back. Reading took 0.2 to 0.7% of the time. The rest was played there on 28 December without problems; the story between and the bosses are untried.
+**Status: 0.1.9. The Boost tab ran on the Thor on 30 December 2026**, with UnX, from edited copies of a save. Seen working: speed, no random fights and x10, Can't be hurt, Overdrive, Supercharge, Auto-battle, Play the enemies, Stop time, Free camera and Al Bhed, and all of it was off again after a restart. On 1 January 2027 the rest of it was tested on a PC with SteamOS: Critical doubles a hit, Sensor works with any weapon, Tough enemies lose none, a hit does the damage chosen (9,999 at most with an ordinary weapon), and AP for all, AP x100, gil x100 and rare drops all pay out. Starting without the launcher worked, and so did going back. Reading took 0.2 to 0.7% of the time. The rest was played there on 28 December without problems; three later boss fights were won from edited saves, one of them through all its forms, and a fourth was fought for a few turns: names, health, turn order and states matched the game. The story between and the other bosses are untried. On 1 January 2027 the fixed build ran on the Thor, with UnX and with and without the launcher, at the game's 30 frames a second: the pink X, the green ways out, and the letters on enemies of the same name were as in the game, and so were the party, the health and the turn order.
 
 ## Screenshots
 
@@ -34,7 +34,7 @@ Final Fantasy X has boosters behind the F keys of a keyboard, and its makers lef
 
 - **Speed:** normal, x2 or x4. Films stay as they are.
 - **Random fights:** none, normal, or x10. Fights of the story come as always.
-- **Damage of a hit:** normal, 1, 10,000 or 99,999. Whatever the weapon.
+- **Damage of a hit:** normal, 1, 10,000 or 99,999. Without Break Damage Limit on the weapon the game stops at 9,999.
 - **The game's own:** Auto-battle, Supercharge (HP, MP and Overdrive are full at each turn), Al Bhed in your language without the Primers, which stay as they are, and Stop time.
 - **Your party:** hits take no HP, Overdrive always ready, every hit critical, Sensor on every weapon. Death and other states still work on a party that can't be hurt.
 - **After a fight:** AP for everybody, AP x100, gil x100, rare drops every time.

@@ -6,6 +6,7 @@ import { painting } from "../data/places.ts";
 import {
   letterOf,
   mayTell,
+  isCid,
   pickTarget,
   turnPicture,
   turnsLeft,
@@ -189,14 +190,15 @@ function Turns({ battle, fight, target, onTap }: { battle: Battle; fight: Fight;
       {turns.map((turn, i) => {
         const who = turn.side === "party" ? battle.party.find((p) => p.slot === turn.slot) : battle.enemies.find((e) => e.slot === turn.slot);
         const name = who?.name ?? (turn.side === "enemy" ? "Enemy" : "Ally");
+        const foe = turn.side === "enemy" && !isCid(battle.enemies.find((e) => e.slot === turn.slot));
         const label = i === 0 ? "Now" : i === 1 ? "Next" : undefined;
         return (
           <li key={i} className="slides min-h-0" style={{ flex: label ? "58 1 0" : "44 1 0", width: label ? "100%" : "92%", maxHeight: label ? 62 : 52 }}>
             <button
               type="button"
-              disabled={turn.side === "party"}
+              disabled={!foe}
               onClick={() => onTap(turn.slot)}
-              className={`turn h-full ${turn.side === "enemy" ? "turn-fiend" : ""} ${turn.side === "enemy" && turn.slot === target ? "outline outline-2 -outline-offset-2 outline-accent" : ""}`}
+              className={`turn h-full ${foe ? "turn-fiend" : ""} ${foe && turn.slot === target ? "outline outline-2 -outline-offset-2 outline-accent" : ""}`}
             >
               <TurnPicture turn={turn} who={who} letter={turn.side === "enemy" ? letterOf(turn.slot, fight) : undefined} />
               <span
@@ -214,12 +216,21 @@ function Turns({ battle, fight, target, onTap }: { battle: Battle; fight: Fight;
   );
 }
 
-function TurnPicture({ turn, who, letter }: { turn: Battle["turns"][number]; who: { name?: string; maxHp: number } | undefined; letter: string | undefined }) {
+function TurnPicture({
+  turn,
+  who,
+  letter,
+}: {
+  turn: Battle["turns"][number];
+  who: { name?: string; maxHp: number; group?: number } | undefined;
+  letter: string | undefined;
+}) {
   const tables = useTables();
   const fiend = turn.side === "enemy" && who ? findFiend(tables, who.name, who.maxHp) : undefined;
-  const src = usePicture(turnPicture(turn, who?.name, fiend?.id));
+  const cid = turn.side === "enemy" && isCid(who);
+  const src = usePicture(cid ? "turn:cid" : turnPicture(turn, who?.name, fiend?.id));
   if (src) {
-    const place = turn.side === "enemy" ? "50% 32%" : "center";
+    const place = turn.side === "enemy" && !cid ? "50% 32%" : "center";
     return (
       <>
         <img src={src} alt="" className="fade-left absolute right-0 top-0 h-full w-[72px] object-cover" style={{ objectPosition: place }} />

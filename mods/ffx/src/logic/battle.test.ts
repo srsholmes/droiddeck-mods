@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { SPRITES } from "../art/sprites.ts";
 import {
   follow,
+  isCid,
   letterOf,
   mayTell,
   noFight,
@@ -167,6 +168,13 @@ test("no turns for the fallen, whether the game still has them or not; one still
   expect(turnsLeft(none, steps(none))).toEqual(turns); // the fight is only starting
 });
 
+test("the list the game has not made yet is none: the first of the party is not twelve times in a row", () => {
+  const zeros = battle({ enemies: [enemy(0)], turns: Array.from({ length: 12 }, () => p(0)) });
+  expect(turnsLeft(zeros, steps(zeros))).toEqual([]);
+  const made = battle({ enemies: [enemy(0)], turns: [...zeros.turns.slice(1), e(0)] });
+  expect(turnsLeft(made, steps(made))).toHaveLength(12);
+});
+
 test("letters by the enemy's place, kept when the other falls; none for a lone enemy", () => {
   expect([0, 1].map((slot) => letterOf(slot, steps(both)))).toEqual(["A", "B"]);
   expect(letterOf(1, steps(both, battle({ enemies: [enemy(1)] })))).toBe("B");
@@ -181,6 +189,15 @@ test("a boss is counted apart, as in the game: its first helper is A", () => {
   expect([0, 1, 2, 3, 4].map((slot) => letterOf(slot, all))).toEqual([undefined, "A", "B", "C", "D"]);
   const two = steps(battle({ enemies: [boss, enemy(1, { group: 1, letter: 1 }), enemy(2, { group: 3, letter: 0 })] }));
   expect([0, 1, 2].map((slot) => letterOf(slot, two))).toEqual(["A", "B", undefined]);
+});
+
+test("Cid at the airship's wheel is no target, also when he acts next", () => {
+  const cid = enemy(1, { name: "Cid", maxHp: 410, group: 3, letter: 0 });
+  const fight = battle({ enemies: [enemy(0, { group: 1, letter: 0 }), cid], turns: [e(1), e(0)] });
+  expect(isCid(cid)).toBe(true);
+  expect(pickTarget(fight)?.slot).toBe(0);
+  expect(pickTarget(fight, 1)?.slot).toBe(0);
+  expect(Object.keys(SPRITES.battle!)).toContain("turn:cid");
 });
 
 test("a fight not known for a while is the same one while the scene stays, unless others stand in their places", () => {

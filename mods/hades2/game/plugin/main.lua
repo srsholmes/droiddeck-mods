@@ -693,6 +693,12 @@ local function nextBoss(biome, room)
 	return (entered[biome .. "_Boss01"] or entered[biome .. "_Boss02"]) and BOSSES[biome] or nil
 end
 
+-- The Vow of Rivals makes the boss of this region a harder one, with other health and marks. The game's own rule.
+local function harderBoss()
+	local ok, hard = pcall(G().IsBossDifficultyShrineUpgradeActive)
+	return ok and hard and true or nil
+end
+
 -- A boon of Dionysus hides the player's health: the game then draws a full bar and no number.
 local function healthIsSecret()
 	local ok, secret = pcall(G().IsHealthHidden)
@@ -725,6 +731,7 @@ local function readRun()
 	local biome = type(room.RoomSetName) == "string" and room.RoomSetName or nil
 	if biome and biome:match("^%u_") then biome = biome:sub(1, 1) end
 	local secret = healthIsSecret()
+	local boss = biome and nextBoss(biome, room) or nil
 	local lives, hex = count(hero.LastStands), hexCharge(run, spell)
 	if not sawRun then
 		sawRun = true
@@ -739,7 +746,7 @@ local function readRun()
 		lives = lives, maxLives = whole(hero.MaxLastStands),
 		gold = whole(g.GameState and g.GameState.Resources and g.GameState.Resources.Money),
 		biome = biome, biomeName = biome and name("Biome" .. biome) or nil,
-		nextBoss = biome and nextBoss(biome, room) or nil,
+		nextBoss = boss, nextBossHarder = boss and harderBoss(),
 		depth = whole(run.RunDepthCache), room = room.Name,
 		weapon = weapon, weaponName = name(weapon),
 		aspect = aspect and aspect.Name or nil, aspectName = aspect and name(aspect.Name) or nil,
@@ -976,8 +983,7 @@ end
 -- Health marks of the part of the fight the boss is in. A stage with NewMaxHealth starts a new full bar.
 local function marksOf(e)
 	local g = G()
-	local ok, hard = pcall(g.IsBossDifficultyShrineUpgradeActive)
-	hard = ok and hard
+	local hard = harderBoss()
 	local parts, part, active = { L() }, 1, 1
 	for i, s in ipairs(e.AIStages or {}) do
 		if s.NewMaxHealth and i > 1 then part = part + 1; parts[part] = L() end

@@ -95,6 +95,10 @@ def test_next_boss_only_when_met(game):
     unmet = last(game("run() take('ZeusB')", 1), "run")
     assert unmet["biome"] == "N" and "nextBoss" not in unmet, unmet
     assert last(game("GameState.RoomsEntered = { N_Boss01 = 1 }", 1), "run")["nextBoss"] == "Polyphemus"
+    harder = last(game("function IsBossDifficultyShrineUpgradeActive() return true end", 1), "run")
+    assert harder["nextBoss"] == "Polyphemus" and harder["nextBossHarder"] is True, harder
+    usual = last(game("function IsBossDifficultyShrineUpgradeActive() return false end", 1), "run")
+    assert "nextBossHarder" not in usual, usual
     assert last(game('room("N_Boss01")', 1), "run")["nextBoss"] == "Polyphemus", "the fight is still to come"
     dying = last(game("CurrentRun.CurrentRoom.Encounter.BossKillPresentation = true", 1), "run")
     assert "nextBoss" not in dying, dying

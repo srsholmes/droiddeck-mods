@@ -35,7 +35,12 @@ export function NextBossScreen() {
       <main className="absolute inset-y-0 left-0 right-16 px-3 pt-2">
         <h4>Next boss</h4>
         <h2>{guide.name}</h2>
-        {guide.phases.length ? (
+        {build.run.nextBossHarder ? (
+          <div className="max-w-[300px] space-y-4 pt-6">
+            <p className="text-[26px] font-extrabold leading-8">The harder version</p>
+            <p className="text-[22px] font-extrabold leading-7">It can have more health and other attacks than usual</p>
+          </div>
+        ) : guide.phases.length ? (
           <ol className="pt-1">
             {guideRows(guide).map((row) => (
               <li key={row.from} className="flex min-h-[76px] items-center gap-3 border-t border-white/10 first:border-0">

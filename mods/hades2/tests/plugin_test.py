@@ -282,6 +282,15 @@ def test_bosses(game):
     witch = enemy % ("Witch", 1, 75, 100, "AIStageActive = 1, AIStages = { { AIData = { AIEndHealthThreshold = 0.5 } } }")
     shown = last(game("run() ActiveEnemies = { [1] = %s }" % witch, 1), "boss")["list"]
     assert [(b["id"], b["hp"], b["frac"], b["marks"]) for b in shown] == [("Witch", 75, 0.75, [0.5])], shown
+    # Another name for a later meeting, as on the game's own bar; it stays for the whole fight. With two that apply the game picks by chance.
+    alts = "AltHealthBarTextIds = { { TextId = 'Witch_Named', GameStateRequirements = { MET = 1 } }, { TextId = 'Witch_Hard', GameStateRequirements = { HARD = 1 } } }"
+    game("IsGameStateEligible = function(_, needs) for k in pairs(needs) do if not _G[k] then return false end end return true end", 0)
+    for met, title in (("MET, HARD = nil, nil", "The Witch"), ("MET = true", "The Witch_Named"), ("HARD = true", "The Witch")):
+        named = last(game("%s ActiveEnemies = { [1] = %s }" % (met, enemy % ("Witch", 1, 75, 100, "HealthBarTextId = 'Witch', " + alts)), 1), "boss")["list"]
+        assert named[0]["name"] == title, (met, named)
+    game("MET, HARD = true, nil ActiveEnemies = { [1] = %s }" % (enemy % ("Witch", 1, 75, 100, alts)), 1)
+    assert last(game("MET = nil ActiveEnemies[1].Health = 70", 1), "boss")["list"][0]["name"] == "The Witch_Named"
+    game("ActiveEnemies = { [1] = %s }" % witch, 1)
     sent = []
     for _ in range(40):
         sent += [m for m in game("ActiveEnemies[1].Health = ActiveEnemies[1].Health - 1", 0.1) if m["t"] == "boss"]

@@ -993,6 +993,22 @@ local function marksOf(e)
 	return parts[active], active, #parts
 end
 
+-- The name the game draws over a health bar. Some bosses have others for later meetings or harder versions. The game picks among those
+-- that apply when it makes the bar, so this looks once per fight. It picks by chance: with more than one, the plain name is used.
+local barNames = setmetatable({}, { __mode = "k" })
+local function barName(owner, data)
+	if barNames[owner] == nil then
+		local fits = {}
+		for _, alt in pairs(type(data.AltHealthBarTextIds) == "table" and data.AltHealthBarTextIds or {}) do
+			local ok, yes = true, true
+			if alt.GameStateRequirements ~= nil then ok, yes = pcall(G().IsGameStateEligible, alt, alt.GameStateRequirements) end
+			if ok and yes then fits[#fits + 1] = alt.TextId end
+		end
+		barNames[owner] = #fits == 1 and fits[1] or data.HealthBarTextId or ""
+	end
+	return name(barNames[owner]) or name(data.HealthBarTextId or "")
+end
+
 -- Some fights have one health bar for everybody in them: Scylla and her band, Charybdis and its arms. The page shows that
 -- same bar, not the health of each. Returns nil in every other fight.
 local function groupBoss(run)
@@ -1019,9 +1035,9 @@ local function groupBoss(run)
 	end
 	sort(marks, function(a, b) return a > b end)
 	local first = encounter.GroupHealthBarTypes[1]
-	local title = ((g.EncounterData or {})[encounter.Name] or encounter).HealthBarTextId
+	local title = barName(encounter, (g.EncounterData or {})[encounter.Name] or encounter)
 	out[1] = {
-		id = first, name = name(title or "") or name(first), short = name(first), hp = whole(health), maxHp = whole(max),
+		id = first, name = title or name(first), short = name(first), hp = whole(health), maxHp = whole(max),
 		frac = floor(math.min(1, health / max) * 1000 + 0.5) / 1000, marks = marks, immune = immune or nil,
 	}
 	return out
@@ -1046,7 +1062,7 @@ local function readBoss()
 		local e = list[i]
 		local marks, phase, phases = marksOf(e)
 		out[i] = {
-			id = e.Name, name = name(e.HealthBarTextId or "") or name(e.Name), short = name(e.Name),
+			id = e.Name, name = barName(e, e) or name(e.Name), short = name(e.Name),
 			hp = whole(e.Health), maxHp = whole(e.MaxHealth), frac = floor(math.max(0, math.min(1, e.Health / e.MaxHealth)) * 1000 + 0.5) / 1000,
 			phase = phase, phases = phases, marks = marks,
 			immune = type(e.InvulnerableFlags) == "table" and next(e.InvulnerableFlags) ~= nil or nil,

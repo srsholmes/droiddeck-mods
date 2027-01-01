@@ -19,8 +19,8 @@ export interface Link {
 
 const i32 = (...n: number[]) => Buffer.from(Int32Array.from(n).buffer);
 
-/** Numbers of places: the cars' first, then the people's, then the radar's. links: those of all files. */
-export function cookedRoads(file: number, { cars, people = 0, radar }: { cars: Place[]; people?: number; radar?: Place[] }, links: Link[]) {
+/** Numbers of places: the cars' first, then the people's (how many, or the places themselves), then the radar's. links: those of all files. */
+export function cookedRoads(file: number, { cars, people: walked = 0, radar }: { cars: Place[]; people?: number | Place[]; radar?: Place[] }, links: Link[]) {
   const names: string[] = [];
   const name = (s: string) => i32(names.includes(s) ? names.indexOf(s) : names.push(s) - 1, 0);
   const none = Buffer.alloc(1);
@@ -57,6 +57,15 @@ export function cookedRoads(file: number, { cars, people = 0, radar }: { cars: P
     ]);
   };
   const lists = [list("CarNodes", "PathNode", cars.map(node))];
+  const people = typeof walked === "number" ? walked : walked.length;
+  if (typeof walked !== "number")
+    lists.push(
+      list(
+        "PedNodes",
+        "PathNode",
+        walked.map((p, i) => node(p, cars.length + i)),
+      ),
+    );
   if (radar)
     lists.push(
       list(

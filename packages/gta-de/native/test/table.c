@@ -9,7 +9,7 @@ static const Collect COLLECT[] = {
     { .kind = "jumps", .total = 32, .model = NO, .type = NO, .counter = 0x300 }, /* only a counter is known */
     { .kind = "rampages", .total = 35, .model = NO, .type = NO, .in_player = 0x40 }, /* counted in the player's record */
 };
-static const Art ART_LIST[] = { { "Gameface/Content/Common/Fonts/Test.ufont", 0, 0 }, { "Gameface/Content/UI/T_Gone_BC", 64, 0 }, { "Gameface/Content/Radar/Pathfinding/NODES", 0, ART_ROADS } };
+static const Art ART_LIST[] = { { "Gameface/Content/Common/Fonts/Test.ufont", 0, 0 }, { "Gameface/Content/UI/T_Gone_BC", 64, 0 }, { "Gameface/Content/Radar/Pathfinding/NODES", 0, ART_ROADS }, { "Gameface/Content/Radar/Pathfinding/NODES", 0, ART_PATHS } };
 
 const Game GAME = {
     .id = "gta-vc", .title = "Test game", .exe = "Test.exe",

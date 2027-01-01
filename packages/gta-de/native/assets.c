@@ -420,16 +420,17 @@ static int list_of(const Pkg *k, const char *name, Field *field, int nfield, con
 }
 /* Places x, y, z in decimetres and what they are; then every way between two of them once, with its lanes there and back.
  * Format: readRoads in packages/gta-de/src/files.ts. The network lies in files path0, path1 ...: San Andreas has one for
- * each of 64 squares of the state, the others have one. A place is known by its file and its number there. */
+ * each of 64 squares of the state, the others have one. A place is known by its file and its number there.
+ * foot: the footpaths instead, a network of their own without lanes. */
 #define MAX_PARTS 100
-static int roads(Out *o, const char *path) {
+static int roads(Out *o, const char *path, int foot) {
     enum { WATER = 1, OFF = 2 };
     Field node[] = { { "Position", 12, 0 }, { "IndexAdjacentNodes", 4, 0 }, { "NumAdjacentNodes", 1, 0 }, { "bWaterNode", 0, 0 }, { "bSwitchedOff", 0, 0 }, { "NodeIndex", 4, 0 } };
     Field link[] = { { "Node1Region", 4, 0 }, { "Node1Index", 4, 0 }, { "LanesTo", 1, 0 }, { "LanesFrom", 1, 0 } };
     Field next[] = { { "AdjNodeRegion", 4, 0 }, { "AdjNodeIndex", 4, 0 }, { "LinkRegion", 2, 0 }, { "LinkIndex", 2, 0 } };
-    /* of each file: where its places begin in our list, how many are for cars, how many only the radar has. Those close
+    /* of each file: where its places begin in our list, the number of the first, how many are for cars, how many only the radar has. Those close
      * gaps between the roads; their numbers go on behind the footpaths */
-    struct { uint32_t at, cars, radar, radar_from, links, nlinks; } in[MAX_PARTS];
+    struct { uint32_t at, first, cars, radar, radar_from, links, nlinks; } in[MAX_PARTS];
     Out way = { 0 }, lane = { 0 }; /* way: from (ours), to (file, number there), its lanes (file, number there). lane: towards (file, number), lanes */
     size_t head = o->n;
     uint32_t places = 0, parts = 0, ways = 0;
@@ -437,18 +438,21 @@ static int roads(Out *o, const char *path) {
     add32(o, 0), add32(o, 0);
     for (; good && parts < MAX_PARTS; parts++) {
         const uint8_t *p[2], *l, *a;
-        uint32_t n[2] = { 0, 0 }, step, nl, sl, na, sa, radar_step, radar_from = 0;
+        uint32_t n[2] = { 0, 0 }, step = 0, nl, sl, na, sa, radar_step, radar_from = 0, first = 0;
         char s[200];
         Pkg k;
         Field same[6];
         snprintf(s, sizeof s, "%s%u", path, parts);
         if (!pkg_open(&k, s)) break;
-        good = list_of(&k, "CarNodes", node, 6, &p[0], &n[0], &step) && list_of(&k, "Links", link, 4, &l, &nl, &sl) && list_of(&k, "Adjacents", next, 4, &a, &na, &sa);
+        good = list_of(&k, foot ? "PedNodes" : "CarNodes", node, 6, &p[0], &n[0], &step);
+        if (foot && !good) n[0] = 0, good = 1; /* a square without footpaths */
+        else if (foot) first = g32(p[0] + node[5].at);
+        good = good && list_of(&k, "Links", link, 4, &l, &nl, &sl) && list_of(&k, "Adjacents", next, 4, &a, &na, &sa);
         memcpy(same, node, sizeof same); /* both lists are read with the places of the cars' fields, so the radar's must be the same */
-        if (good && list_of(&k, "RadarNodes", same, 6, &p[1], &n[1], &radar_step) && radar_step == step && !memcmp(same, node, sizeof same)) radar_from = g32(p[1] + node[5].at);
+        if (good && !foot && list_of(&k, "RadarNodes", same, 6, &p[1], &n[1], &radar_step) && radar_step == step && !memcmp(same, node, sizeof same)) radar_from = g32(p[1] + node[5].at);
         else n[1] = 0;
         if (places + n[0] + n[1] > 65535) good = 0;
-        in[parts].at = places, in[parts].cars = n[0], in[parts].radar = n[1], in[parts].radar_from = radar_from;
+        in[parts].at = places, in[parts].first = first, in[parts].cars = n[0], in[parts].radar = n[1], in[parts].radar_from = radar_from;
         in[parts].links = (uint32_t)(lane.n / 12), in[parts].nlinks = good ? nl : 0;
         for (uint32_t i = 0; good && i < nl; i++) {
             const uint8_t *w = l + i * sl;
@@ -462,7 +466,7 @@ static int roads(Out *o, const char *path) {
                     add16(o, (uint32_t)(int32_t)lroundf(fmaxf(-32000, fminf(32000, j == 1 ? -w : w))) & 0xFFFF);
                 }
                 add16(o, (q[node[3].at] ? WATER : 0) | (q[node[4].at] ? OFF : 0));
-                uint32_t from = g32(q + node[1].at), me = kind ? radar_from + i : i;
+                uint32_t from = g32(q + node[1].at), me = kind ? radar_from + i : first + i;
                 for (uint32_t j = from; j < from + q[node[2].at] && j < na; j++) {
                     const uint8_t *b = a + j * sa;
                     uint32_t there = g32(b + next[0].at), to = g32(b + next[1].at);
@@ -475,12 +479,13 @@ static int roads(Out *o, const char *path) {
     }
     if (o->bad || way.bad || lane.bad) good = 0;
     for (size_t i = 0; good && i < way.n; i += 20) {
-        uint32_t there = g32(way.p + i + 4), to = g32(way.p + i + 8), by = g32(way.p + i + 12), l = g32(way.p + i + 16), at = to;
-        if (there >= parts || by >= parts) { good = 0; break; } /* a file is missing */
-        if (to >= in[there].cars) {
-            if (to < in[there].radar_from || to - in[there].radar_from >= in[there].radar) continue; /* a footpath */
+        uint32_t there = g32(way.p + i + 4), to = g32(way.p + i + 8), by = g32(way.p + i + 12), l = g32(way.p + i + 16), at = to - in[there].first;
+        if (there >= parts || (by >= parts && !foot)) { good = 0; break; } /* a file is missing */
+        if (to < in[there].first || at >= in[there].cars) {
+            if (foot || to < in[there].radar_from || to - in[there].radar_from >= in[there].radar) continue; /* a footpath */
             at = in[there].cars + (to - in[there].radar_from);
         }
+        if (foot) { add16(o, g32(way.p + i)), add16(o, in[there].at + at), add16(o, 0), ways++; continue; }
         if (l >= in[by].nlinks) continue;
         const uint8_t *w = lane.p + 12 * (size_t)(in[by].links + l);
         int towards = g32(w) == there && g32(w + 4) == to; /* its first lanes lead to the place it names */
@@ -488,7 +493,7 @@ static int roads(Out *o, const char *path) {
     }
     if (good && !o->bad) for (int i = 0; i < 4; i++) o->p[head + (size_t)i] = (uint8_t)(places >> 8 * i), o->p[head + 4 + (size_t)i] = (uint8_t)(ways >> 8 * i);
     free(way.p), free(lane.p);
-    plat_log("roads: %u places, %u ways, %u files", places, ways, parts);
+    plat_log("%s: %u places, %u ways, %u files", foot ? "footpaths" : "roads", places, ways, parts);
     return good && ways;
 }
 
@@ -505,10 +510,10 @@ static int picture(Out *o, const Art *a) {
         free(p);
         return 1;
     }
-    if (a->ink == ART_ROADS) {
+    if (a->ink == ART_ROADS || a->ink == ART_PATHS) {
         Out r = { 0 };
-        int got = roads(&r, a->path) && !r.bad;
-        if (got) add16(o, 5), add16(o, PIC_RAW), add16(o, 0), add16(o, 0), add32(o, (uint32_t)r.n), add(o, "roads", 5), add(o, r.p, r.n);
+        int foot = a->ink == ART_PATHS, got = roads(&r, a->path, foot) && !r.bad;
+        if (got) add16(o, 5), add16(o, PIC_RAW), add16(o, 0), add16(o, 0), add32(o, (uint32_t)r.n), add(o, foot ? "paths" : "roads", 5), add(o, r.p, r.n);
         free(r.p);
         return got;
     }

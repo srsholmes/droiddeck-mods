@@ -90,14 +90,16 @@ test("sends everything again on a new connection", async () => {
 });
 
 test("a closed game starts a new session, without the old state", async () => {
-  const g = await start();
+  const g = await start(); // the game comes later, so "waiting" has been told once already
+  await until(() => expect(g.newest("steps")).toMatchObject({ attached: "waiting" }));
   g.run(5);
   await until(() => expect(g.newest("state")).toBeTruthy());
   const session = JSON.parse(g.lines[1]!).session;
   g.quit();
-  await until(() => expect(g.newest("steps")).toMatchObject({ attached: "waiting" }));
-  const last = JSON.parse(g.lines.at(-1)!);
-  expect(last.session).not.toBe(session);
+  await until(() => {
+    expect(JSON.parse(g.lines.at(-1)!).session).not.toBe(session);
+    expect(g.newest("steps")).toMatchObject({ attached: "waiting" });
+  });
   g.hangUp();
   const before = g.lines.length;
   await until(() => expect(g.lines.slice(before + 1).join()).toContain('"t":"steps"'));

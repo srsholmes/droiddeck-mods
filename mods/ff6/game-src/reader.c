@@ -419,7 +419,9 @@ static enum result read_battle(struct text *out) {
         return READ_OK;
     }
     put(out, "\"on\":true");
-    int32_t scene = master_id(PTR(plug, AUTO("MonsterParty")));
+    // Where the game itself looks it up. The plug has a MonsterParty of its own, but nothing fills it in.
+    void *staged = PTR(PTR(plug, AUTO("InstantiateManager")), AUTO("battleEnemyInstanceData"));
+    int32_t scene = master_id(PTR(staged, AUTO("monsterParty")));
     if (in(scene, 1, 99999)) put(out, ",\"party\":%d", scene);
     struct list enemies = battle_units("battleEnemy");
     if (!enemies.count) return READ_OK;

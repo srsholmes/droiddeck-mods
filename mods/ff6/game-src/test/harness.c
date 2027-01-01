@@ -23,7 +23,8 @@ static int is(const char *s) { return !strcmp(situation, s); }
 static struct klass Users = {"UserDataManager", {{"instance", 0}, {"normalOwnedItems", 0x10}, {AUTO("OwnedCharacterList"), 0x30}, {AUTO("corpsList"), 0x50}, {AUTO("CurrentMapId"), 0x80}}, 0};
 static struct klass Scenes = {"SceneManager", {{"instance", 0}, {"activeSceneDic", 0x28}}, 0};
 static struct klass Storage = {"DataStorage", {{"instance", 8}, {"scenario", 0x10}, {"treasure", 0x18}}, 0};
-static struct klass Battles = {"BattlePlugManager", {{"instance", 0}, {"isBattle", 0x10}, {AUTO("MonsterParty"), 0x60}, {AUTO("BattleStatusControl"), 0x70}, {AUTO("BattleStealItemPlug"), 0xC8}}, 0};
+static struct klass Battles = {"BattlePlugManager", {{"instance", 0}, {"isBattle", 0x10}, {AUTO("InstantiateManager"), 0x58}, {AUTO("MonsterParty"), 0x60}, {AUTO("BattleStatusControl"), 0x70}, {AUTO("BattleStealItemPlug"), 0xC8}}, 0};
+static struct klass Stager = {"InstantiateManager", {{AUTO("battleEnemyInstanceData"), 0x38}}, 0}, Staged = {"BattleEnemyInstanceData", {{AUTO("monsterParty"), 0x10}}, 0};
 static struct klass List = {"List`1", {{"_items", 0x10}, {"_size", 0x18}}, 0};
 static struct klass Table = {"Dictionary`2", {{"entries", 0x18}, {"count", 0x20}}, 0};
 static struct klass Array = {"Array", {{0}}, 0}, Text = {"String", {{0}}, 0}, Boxed = {"Boxed", {{0}}, 0}, Transform = {"Transform", {{0}}, 0}, Player = {"FieldPlayer", {{0}}, 0};
@@ -188,7 +189,11 @@ static void build(void) {
 
     if (!is("battle") && !is("bare") && !is("blind")) return;
     num(plug, 0x10, 1);
-    set(plug, 0x60, master(439));
+    // As in the game: the plug's own MonsterParty stays empty.
+    void *stager = make(&Stager), *staged = make(&Staged);
+    set(staged, 0x10, master(439));
+    set(stager, 0x38, staged);
+    set(plug, 0x58, stager);
     void *control = make(&Control), *info = make(&Info), *thief = make(&Thief);
     // Copies, as in the game: the party's own objects are not in the fight. Listed the other way round to show that the id counts.
     void *hurt = parameter(100, 7), *other = parameter(55, 90);

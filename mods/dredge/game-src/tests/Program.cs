@@ -125,5 +125,9 @@ foreach (var line in File.ReadLines(args[0]).Where(l => l.Contains("\"t\"")))
 var many = new Fishes { list = Enumerable.Range(0, 230).Select(i => new Fish { name = "A fish " + i, text = new string('x', 180), zone = "Somewhere", water = "Deep" }).ToList() };
 Check("every fish of the game fits in 100 KB", JsonSerializer.Serialize(many, new JsonSerializerOptions { IncludeFields = true }).Length < 100_000);
 
+// The game throws its own objects away between two saves. C#'s ??= takes those for good ones, and the fish then had no waters.
+foreach (var file in Directory.GetFiles(Path.Combine(Path.GetDirectoryName(args[0])!, "../game-src/plugin"), "*.cs"))
+    foreach (var text in File.ReadLines(file).Where(l => l.Contains("??=") && l.Contains("Resources."))) Check($"{Path.GetFileName(file)} looks up again what the game threw away: {text.Trim()}", false);
+
 Console.WriteLine(failed == 0 ? "game side: all tests passed" : $"{failed} failed");
 return failed == 0 ? 0 : 1;

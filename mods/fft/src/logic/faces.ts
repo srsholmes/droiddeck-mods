@@ -20,6 +20,14 @@ const ELSEWHERE: Record<number, number> = {
 const FIRST_JOB = 0x4a;
 const FIRST_MONSTER = 0x5e;
 const LAST_MONSTER = 0x8d;
+/** The early battles have monsters with a job number of their own, and the looks of an ordinary one. */
+const EARLY_MONSTERS: Record<number, number> = {
+  169: 0x67, // Red Panther
+  170: 0x61, // Goblin
+  171: 0x62, // Black Goblin
+  172: 0x64, // Bomb
+  173: 0x5e, // Chocobo
+};
 const CONSTRUCT_8 = 0x91;
 /** Pictures from here on are soldiers and monsters, not people. */
 const PEOPLE = 96;
@@ -27,7 +35,8 @@ const PEOPLE = 96;
 const file = (number: number, colour = 8) => `${String(number).padStart(3, "0")}_${String(colour).padStart(2, "0")}`;
 
 /** "052_08", or nothing when the game gives too little to be sure. The file may still not exist. */
-export function faceOf({ who, job, gender }: Someone): string | undefined {
+export function faceOf({ who, job: own, gender }: Someone): string | undefined {
+  const job = EARLY_MONSTERS[own] ?? own;
   if (job === CONSTRUCT_8) return file(154);
   if (job >= FIRST_MONSTER && job <= LAST_MONSTER) {
     /* three kinds share a picture in three colours */

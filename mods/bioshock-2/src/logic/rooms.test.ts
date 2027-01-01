@@ -61,4 +61,9 @@ test("one small room is not blown up, and a map without the rooms is none", () =
 });
 test("the file of a map", () => {
   expect(mapFile("Prelude-2")).toBe("maps_Prelude2.swf");
+  // the game says RedLight, its file is maps_Redlight.swf, and the Thor tells them apart
+  expect(mapFile("RedLight")).toBe("maps_Redlight.swf");
+  expect(mapFile("Gallery")).toBe("maps_Gallery.swf");
+  expect(mapFile("welcomeback")).toBe("maps_WelcomeBack.swf");
+  expect(mapFile("Somewhere-New")).toBe("maps_SomewhereNew.swf");
 });

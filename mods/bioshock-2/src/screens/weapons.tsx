@@ -52,7 +52,7 @@ export function WeaponsScreen({ list, held, known }: Weapons & { known: readonly
 const Empty = () => (
   <main className="h-full px-1.5 pt-1">
     <Frame className="flex h-full items-center justify-center">
-      <p className="title px-8 text-center text-[24px] leading-[28px]">No weapons yet</p>
+      <p className="title px-8 text-center text-[24px] leading-[28px]">No weapons right now</p>
     </Frame>
   </main>
 );

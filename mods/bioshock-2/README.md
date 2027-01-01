@@ -4,7 +4,7 @@
 
 Bottom-screen companion for the Steam version of BioShock 2 Remastered (409720).
 
-**Status: 0.1.0, tested on the Thor** in the first level: starting the game through it, the map, goals, health, EVE, dollars, first aid kits, EVE hypos, the drill and a plasmid, saving, loading and dying. The other weapons, tonics and ADAM were only checked against the game's own files and a made-up game.
+**Status: 0.1.0, tested on the Thor.** In the first level: starting the game through it, the map, goals, health, EVE, dollars, first aid kits, EVE hypos, the drill and a plasmid, saving, loading and dying. In a later level, with edited copies of a save: the map, goals with their parts, dollars, ADAM, the Rivet Gun, Machine Gun, Shotgun, Speargun and Hack Tool with their ammunition, and plasmids and tonics, each next to the game's own screens. The launcher, the research camera and weapon upgrades were only checked against the game's own files and a made-up game.
 
 ## Screenshots
 

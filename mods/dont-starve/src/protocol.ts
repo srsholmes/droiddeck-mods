@@ -92,6 +92,8 @@ export const protocol = defineProtocol({
       warmth: v.optional(v.number()),
       /** The growling has started. Never sent before the game itself lets you hear it. */
       hounds: v.optional(v.boolean()),
+      /** It is dark out there (night, or underground) and light falls on you, from whatever it is. Never sent by day. */
+      lit: v.optional(v.boolean()),
     }),
     time: v.object({
       /** 1 is the first day. */

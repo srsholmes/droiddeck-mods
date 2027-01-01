@@ -229,6 +229,10 @@ local function read_me()
 		local w = world()
 		o:yes("hounds", w and w.components.hounded and w.components.hounded.warning)
 	end)
+	-- A campfire, a lamp or a cave's entrance: what the game itself asks before something in the dark attacks.
+	try("the light on you", function()
+		if G.GetClock():GetPhase() == "night" or world():IsCave() then o:yes("lit", p.LightWatcher:IsInLight()) end
+	end)
 	return o:json()
 end
 

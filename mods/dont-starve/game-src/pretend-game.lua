@@ -3,7 +3,7 @@
 --   luajit game-src/pretend-game.lua fixture <name>   prints what the page would receive
 --   luajit game-src/pretend-game.lua selftest         checks the awkward cases
 
-local HERE = arg[0]:match("^(.*)/[^/]+$") or "."
+local HERE = arg[0]:match("^(.*)[/\\][^/\\]+$") or "."
 local MOD = HERE .. "/../game/mods/droiddeck-companion/"
 local DAY = 480
 
@@ -169,7 +169,7 @@ local function game(o)
 	local hands = o.hands
 	local pack = o.pack and { components = { container = { slots = o.pack, numslots = 8 } } }
 	local v = o.me or {}
-	local player = { prefab = "wilson", components = {
+	local player = { prefab = "wilson", LightWatcher = { IsInLight = function() return v.lit or false end }, components = {
 		health = { currenthealth = v.health or 150, maxhealth = 150, GetMaxHealth = function() return v.maxHealth or 150 end, IsDead = function() return v.health == 0 end },
 		hunger = { current = v.hunger or 110, max = 150, hungerrate = 75 / DAY, burnrate = 1, burning = true },
 		sanity = { current = v.sanity or 180, max = 200, GetMaxSanity = function() return 200 end, GetRate = function() return (v.sanityPerMinute or 0) / 60 end, IsCrazy = function() return v.insane or false end },
@@ -296,6 +296,10 @@ local SITUATIONS = {
 		return { bag = camp_bag(), learned = LEARNED, hands = thing("torch", { uses = 0.35 }), me = { health = 104, hunger = 58, sanity = 120, sanityPerMinute = -5 },
 			time = { day = 14, phase = "night", left = 45, moon = "full" } }
 	end,
+	["night-by-the-fire"] = function() -- lit, with no light to carry and an empty stomach
+		return { bag = { thing("cutgrass", { n = 6 }), thing("twigs", { n = 1 }) }, me = { health = 88, hunger = 0, sanity = 96, lit = true },
+			time = { day = 9, phase = "night", left = 50 } }
+	end,
 	["in-trouble"] = function()
 		return { bag = { thing("honey", { n = 2 }), thing("green_cap_cooked", { n = 3, fresh = 0.7 }), thing("berries", { n = 2, fresh = 0.15 }) },
 			me = { health = 28, maxHealth = 120, hunger = 11, sanity = 22, sanityPerMinute = -12, insane = true, hounds = true }, time = { day = 23, phase = "day", left = 200, seasonLeft = 0.4 } }
@@ -401,6 +405,16 @@ local function selftest()
 	peer = g.net:connect()
 	g.run(2)
 	check(not peer.got:find("moonlit"), "a sky that is going black counts as light")
+
+	-- Light that falls on you counts at night and underground; by day it is not worth a word.
+	local function lit(me, time)
+		local pretend = game({ bag = {}, me = me, time = time })
+		local reader = pretend.net:connect()
+		pretend.run(2)
+		return reader.got:find('"lit":true') ~= nil
+	end
+	check(lit({ lit = true }, { phase = "night" }) and lit({ lit = true }, { phase = "day", place = "caves" }), "a fire in the dark is not seen")
+	check(not lit({}, { phase = "night" }) and not lit({ lit = true }, { phase = "day" }), "lit without a light, or by day")
 
 	-- Seasons stand still only once the last one has come.
 	for _, case in ipairs({ { "cycle", "winter" }, { "endlesssummer", "winter" }, { "endlesswinter", "summer" } }) do

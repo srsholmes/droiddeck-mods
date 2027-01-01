@@ -4,7 +4,7 @@
 
 Bottom-screen companion for the Steam version of Vampire Survivors (1794680).
 
-**Status: 0.1.3. It ran on the Thor on 29 December 2026** in a run of Mad Forest: clock, level, kills, weapons, chest times and level-up cards match the game, the **Hints** switch works both ways and is remembered, and the game keeps 59.9 frames a second. Not tried in the game: evolving a weapon, opening a chest, Endless, and late runs with hundreds of enemies.
+**Status: 0.1.3. It ran on the Thor on 29 December 2026** in a run of Mad Forest: clock, level, kills, weapons, chest times and level-up cards match the game, the **Hints** switch works both ways and is remembered, and the game keeps 59.9 frames a second. On a Windows PC, on 1 January 2027, evolving weapons, opening chests and the first minutes of an Endless run's second round were right too. Not tried on the Thor: late runs with hundreds of enemies.
 
 ## Screenshots
 

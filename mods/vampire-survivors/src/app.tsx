@@ -4,7 +4,7 @@ import { useArtLoader } from "./art/use-art.ts";
 import { useLink, useTopic } from "./companion.ts";
 import { ahead } from "./logic/chests.ts";
 import { choices } from "./logic/choices.ts";
-import { gear } from "./logic/gear.ts";
+import { gear, type Ready, ready } from "./logic/gear.ts";
 import { gaveUp } from "./logic/steps.ts";
 import { AheadScreen } from "./screens/ahead.tsx";
 import { BuildScreen } from "./screens/build.tsx";
@@ -26,7 +26,7 @@ export function App() {
   const build = useTopic("build");
   const offer = useTopic("offer");
   const anyPool = useTopic("pool");
-  const pool = gaveUp(hello, "pool") ? undefined : anyPool; // the levels alone then say what is ready
+  const readPool = gaveUp(hello, "pool") ? undefined : anyPool; // the levels alone then say what is ready
   const list = useTopic("items");
   const chests = useTopic("chests");
   const [tab, setTab] = useState<Tab>("build");
@@ -35,6 +35,13 @@ export function App() {
   const { hints } = useSettings();
   const shown = !hints && tab === "ahead" ? "build" : tab; // hints went off elsewhere: Ahead is gone
   useArtLoader(hello?.stamp !== undefined);
+
+  const [last, setLast] = useState<Ready>();
+  let now = last;
+  // Set while rendering, so that what is in a chest is never off the list for a moment.
+  if (build && (last?.build !== build || last.pool !== readPool)) setLast((now = ready(last, build, readPool)));
+  const primed = now?.primed;
+  const pool = useMemo(() => readPool && { ...readPool, primed }, [readPool, primed]);
 
   const items = useMemo(() => new Map(list?.list.map((i) => [i.id, i])), [list]);
   const g = useMemo(() => (build && items.size ? gear(items, build, pool) : undefined), [items, build, pool]);

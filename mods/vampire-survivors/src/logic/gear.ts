@@ -38,6 +38,25 @@ export function gear(items: Map<number, Item>, build: Build, pool: Pool = {}): G
   };
 }
 
+/** The ready list as the page shows it, with what it was made from. */
+export interface Ready {
+  build: Build;
+  pool?: Pool;
+  primed?: number[];
+}
+
+/**
+ * The game takes a result off its list as a chest appears, before it is opened, and changes the weapon only when the chest
+ * closes. Until then the result stays on ours, or its absence would tell what is in the chest.
+ */
+export function ready(before: Ready | undefined, build: Build, pool: Pool | undefined): Ready {
+  if (!pool?.primed) return { build, pool };
+  const now = pool.primed;
+  const gone = (id: number) => !now.includes(id) && !pool.banished?.includes(id) && !build.weapons.some(([held]) => held === id);
+  const kept = before?.build === build ? (before.primed ?? []).filter(gone) : [];
+  return { build, pool, primed: [...now, ...kept] };
+}
+
 /** An evolution the player has never had: neither its name nor its picture is shown unasked. */
 export const secret = (g: Gear, id: number) => !!g.items.get(id)?.evolved && !g.held.has(id) && !seen(g, id);
 

@@ -94,3 +94,12 @@ test("Party shows what is learned; Hints add what comes", () => {
   now.settings = on;
   expect(party("place-chests-left")).toMatch(/Next/);
 });
+
+test("the next tech shows the points still missing, as the game does, not its whole price", () => {
+  now.settings = on;
+  const hero = { id: 3, front: true, level: 30, hp: 500, maxHp: 500, mp: 40, maxMp: 40, techs: 5 };
+  const page = (tp?: number) =>
+    words(<PartyScreen members={[{ ...hero, ...(tp && { tp }) }]} story={200} tables={tables} known={new Map([[3, 5]])} names={names} />);
+  expect(page(230)).toMatch(/Next: .*230 TP/);
+  expect(page()).toMatch(/Next: .*600 TP/);
+});

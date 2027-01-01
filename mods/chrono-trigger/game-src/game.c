@@ -89,12 +89,14 @@ static int party(void) {
         uint32_t id = g32(roster + 4 * k);
         if (id > 6 || seen >> id & 1) continue;
         const uint8_t *r = S(HERO) + id * HERO_N;
-        uint32_t mhp = g32(r + 0x10), hp = g32(r + 0x14), mmp = g32(r + 0x18), mp = g32(r + 0x1C), level = g32(r + 0x40), techs = g32(S(TECHS) + 4 * id);
+        uint32_t mhp = g32(r + 0x10), hp = g32(r + 0x14), mmp = g32(r + 0x18), mp = g32(r + 0x1C), level = g32(r + 0x40), tp = g32(r + 0x98), techs = g32(S(TECHS) + 4 * id);
         if (!mhp || mhp > 999 || hp > mhp || mmp > 99 || mp > mmp || !level || level > 99 || techs > 8) continue;
         seen |= 1u << id;
         put(&b, "%s{\"id\":%u", n++ ? "," : "", id);
         name(&b, id);
-        put(&b, ",\"front\":%s,\"level\":%u,\"hp\":%u,\"maxHp\":%u,\"mp\":%u,\"maxMp\":%u,\"techs\":%u}", k < 3 ? "true" : "false", level, hp, mhp, mp, mmp, techs);
+        put(&b, ",\"front\":%s,\"level\":%u,\"hp\":%u,\"maxHp\":%u,\"mp\":%u,\"maxMp\":%u,\"techs\":%u", k < 3 ? "true" : "false", level, hp, mhp, mp, mmp, techs);
+        if (tp && tp <= 1000) put(&b, ",\"tp\":%u", tp); /* 1000 is the dearest */
+        put(&b, "}");
     }
     put(&b, "]");
     if (n) set(PARTY, &b);

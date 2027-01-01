@@ -52,7 +52,7 @@ test("version and port are the same on both sides", () => {
 });
 
 const PARTY: Person[] = [
-  { id: 0, name: "Crono", level: 24, hp: 412, maxHp: 466, mp: 38, maxMp: 45, techs: 6 },
+  { id: 0, name: "Crono", level: 24, hp: 412, maxHp: 466, mp: 38, maxMp: 45, techs: 6, tp: 230 },
   { id: 2, name: "Lucca", level: 23, hp: 118, maxHp: 389, mp: 41, maxMp: 52, techs: 5 },
 ];
 /** A game with a save loaded, standing in a room. */

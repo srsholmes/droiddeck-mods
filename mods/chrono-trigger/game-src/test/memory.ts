@@ -23,6 +23,8 @@ export interface Person {
   mp: number;
   maxMp: number;
   techs: number;
+  /** Points still missing for the next tech. */
+  tp?: number;
 }
 
 export class Memory {
@@ -82,6 +84,7 @@ export class Memory {
       const r = this.canvas(0x30 + p.id * 0x120);
       [p.maxHp, p.hp, p.maxMp, p.mp].forEach((n, i) => r.writeUInt32LE(n, 0x10 + 4 * i));
       r.writeUInt32LE(p.level, 0x40);
+      r.writeUInt32LE(p.tp ?? 0, 0x98);
       this.canvas(0x1854 + 4 * p.id).writeUInt32LE(p.techs);
       this.canvas(0x1324c + 4 * k).writeUInt32LE(p.id);
       const name = Buffer.from(p.name ?? "");

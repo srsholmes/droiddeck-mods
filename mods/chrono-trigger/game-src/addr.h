@@ -13,7 +13,7 @@
 #define CANVAS_PTR 0x41B4C4u  /* exe */
 #define SAVE_AT 0x28u         /* one block with the characters, their techs and names */
 #define SAVE_N 0x19A8u
-#define HERO 0x30u            /* 7 x 0x120: +0 id, +0x10 max HP, +0x14 HP, +0x18 max MP, +0x1C MP, +0x40 level */
+#define HERO 0x30u            /* 7 x 0x120: +0 id, +0x10 max HP, +0x14 HP, +0x18 max MP, +0x1C MP, +0x40 level, +0x98 TP still missing for the next tech */
 #define HERO_N 0x120u
 #define TECHS 0x1854u         /* 7 dwords, 0 to 8 */
 #define NAMES 0x1908u         /* 7 std::string of 24 bytes: 16 bytes or a pointer, length +0x10, room +0x14 */

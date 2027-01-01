@@ -468,13 +468,16 @@ func _level_up_or_crate(panel) -> Dictionary:
 		"reroll": Safe.whole(Safe.prop(panel, "_reroll_price")),
 		"more": _more(scene, "_upgrades_to_process"),
 	}
+	# With several players the engine's own focus stays out of it: each player has one of their own.
+	var own_focus = Safe.prop(panel, "focus_emulator")
 	for i in range(1, 5):
 		var choice = Safe.prop(panel, "_upgrade_ui_%d" % i)
 		var upgrade = Safe.prop(choice, "upgrade_data")
 		if not _shown(choice) or not Safe.alive(upgrade):
 			continue
 		var offer = _offer(upgrade, 0, false)
-		if Safe.ask(Safe.prop(choice, "button"), "has_focus") == true:
+		var button = Safe.prop(choice, "button")
+		if Safe.alive(button) and (Safe.prop(own_focus, "focused_control") == button if Safe.alive(own_focus) else Safe.ask(button, "has_focus") == true):
 			offer["focus"] = true
 		out["list"].append(offer)
 	return Safe.known(out)

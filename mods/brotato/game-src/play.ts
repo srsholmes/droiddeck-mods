@@ -30,6 +30,7 @@ export const FIXTURES = [
   "shop-rules",
   "wave-over",
   "level-up",
+  "level-up-two-players",
   "crate",
   "crate-weapon",
   "long-build",

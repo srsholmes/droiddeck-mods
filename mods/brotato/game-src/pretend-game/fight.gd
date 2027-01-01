@@ -33,11 +33,26 @@ class Panel_:
 
 class Upgrades:
 	extends Control
-	var _player_container1 = Panel_.new()
+	var _player_container1
 	var _extra_items_to_process = [[], [], [], []]
 
-	func _init() -> void:
+	func _init(panel = Panel_.new()) -> void:
+		_player_container1 = panel
 		add_child(_player_container1)
+
+
+class FocusEmulator_:
+	extends Node2D
+	var focused_control = null
+
+
+# The panel of one of several players
+class CoopPanel:
+	extends Panel_
+	var focus_emulator = FocusEmulator_.new()
+
+	func _init() -> void:
+		add_child(focus_emulator)
 
 
 var _wave_timer = Timer.new()
@@ -47,7 +62,7 @@ var _is_wave_failed = false
 var _is_run_lost = false
 var _is_run_won = false
 var _upgrades_ui = Upgrades.new()
-var _coop_upgrades_ui = Upgrades.new()
+var _coop_upgrades_ui = Upgrades.new(CoopPanel.new())
 var _upgrades_to_process = [[], [], [], []]
 var _consumables_to_process = [[], [], [], []]
 

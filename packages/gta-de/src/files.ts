@@ -112,7 +112,7 @@ export interface Picture {
 
 /** Everything in art.bin by its name, such as "T_radar_police_BC" or "BankGothicMdBT.ufont". Nothing is decoded yet. */
 export function readArt(bytes: ArrayBuffer): Map<string, Picture> {
-  const r = reader(bytes, "GTADEART", "art.bin", 2);
+  const r = reader(bytes, "GTADEART", "art.bin", 3);
   const found = new Map<string, Picture>();
   let n = r.view.getUint32(r.at, true);
   for (r.at += 4; n--;) {
@@ -127,7 +127,7 @@ export function readArt(bytes: ArrayBuffer): Map<string, Picture> {
   return found;
 }
 
-/** The entry "roads" of art.bin. */
+/** The entry "roads" of art.bin, or "paths": the footpaths, which have no lanes. */
 export function readRoads(data: Uint8Array): Roads {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   const n = view.getUint32(0, true);

@@ -159,12 +159,12 @@ test.concurrent("takes files out of the pak, and says why when it can't", async 
 const place = (x: number, y: number, more = {}) => ({ x, y, z: 10, water: false, off: false, ...more });
 const NODES = "Gameface/Content/Radar/Pathfinding/NODES";
 /** The roads the helper makes of these files. */
-async function roadsOf(files: ReturnType<typeof cookedRoads>[], { expect, onTestFinished }: TestContext) {
+async function roadsOf(files: ReturnType<typeof cookedRoads>[], { expect, onTestFinished }: TestContext, entry = "roads") {
   const pak: Record<string, Buffer> = { "Gameface/Content/Common/Fonts/Test.ufont": Buffer.from("OTTO") };
   files.forEach((f, i) => ((pak[`${NODES}${i}.uasset`] = f.uasset), (pak[`${NODES}${i}.uexp`] = f.uexp)));
   const g = await startGame(table, onTestFinished, { files: pak });
   await until(() => expect(g.newest("files")).toMatchObject({ art: "ready" }));
-  const made = readArt(new Uint8Array(g.own("art.bin")!).buffer).get("roads");
+  const made = readArt(new Uint8Array(g.own("art.bin")!).buffer).get(entry);
   return made && readRoads(made.data);
 }
 
@@ -185,6 +185,26 @@ test.concurrent("takes the road network out of the pak: places, ways once, lanes
     ],
   });
   t.expect(await roadsOf([{ ...file, uexp: file.uexp.subarray(0, 900) }], t)).toBeUndefined();
+});
+
+test.concurrent("takes the footpaths too, as a network of their own, also from one file into another", async (t) => {
+  const links: Link[] = [
+    { from: [0, 0], to: [0, 1], lanes: [1, 1], file: 0 },
+    { from: [0, 2], to: [0, 3], lanes: [0, 0], file: 0 },
+    { from: [0, 3], to: [1, 1], lanes: [0, 0], file: 0 },
+  ];
+  const files = [
+    cookedRoads(0, { cars: [place(1, 2), place(3, 4)], people: [place(5, 6), place(7, 8)] }, links),
+    cookedRoads(1, { cars: [place(100, 0)], people: [place(9, 10)] }, [...links, { from: [1, 0], to: [1, 0], lanes: [1, 1], file: 1 }]),
+  ];
+  t.expect(await roadsOf(files, t, "paths")).toEqual({
+    places: [place(5, 6), place(7, 8), place(9, 10)],
+    ways: [
+      { from: 0, to: 1, there: 0, back: 0 },
+      { from: 1, to: 2, there: 0, back: 0 },
+    ],
+  });
+  t.expect((await roadsOf(files, t))!.places).toEqual([place(1, 2), place(3, 4), place(100, 0)]);
 });
 
 test.concurrent("damaged roads: a list longer than the file gives none, a radar list of other entries is left out", async (t) => {

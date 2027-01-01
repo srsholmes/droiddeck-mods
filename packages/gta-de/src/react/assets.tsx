@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { pixels, readArt, readMap, readRoads, type MapFile, type Picture as Raw } from "../files.ts";
+import { houseBetween } from "../logic/houses.ts";
 import { network, type Network } from "../logic/route.ts";
 import { retry } from "../logic/retry.ts";
 import type { Files } from "../protocol.ts";
@@ -52,12 +53,13 @@ export function AssetsProvider({
   const roads = useMemo(() => {
     const raw = art?.get("roads");
     try {
-      return raw && network(readRoads(raw.data));
+      const paths = art?.get("paths");
+      return raw && network(readRoads(raw.data), paths && readRoads(paths.data), map && ((a, b) => houseBetween(map, a, b)));
     } catch (e) {
       console.warn(`[companion] roads: ${e}`); // the straight line stays
       return undefined;
     }
-  }, [art]);
+  }, [art, map]);
   const assets = useMemo<Assets>(() => {
     const made = new Map<string, HTMLCanvasElement>();
     return {

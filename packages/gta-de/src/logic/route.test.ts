@@ -45,6 +45,84 @@ test("starts the way you face when both ways are about as long", () => {
   expect(from(0)).toEqual([0, 100]);
   expect(from(180)).toEqual([0, 0]);
 });
+test("to a house in a yard it goes in by the path, though another street is as near", () => {
+  // streets behind the house (y 100) and west of it (x 0); the path comes from the west pavement. Another ends at a wall, a third runs under a bridge
+  const streets: Roads = {
+    places: [place(0, -300), place(0, 100), place(300, 100), place(20, 60, 12), place(20, -60, 12)],
+    ways: [way(0, 1), way(1, 2), way(3, 4)],
+  };
+  const yard: Roads = { places: [place(60, 62), place(20, 58), place(7, 58), place(7, 90), place(80, 62)], ways: [way(0, 1, 0, 0), way(1, 2, 0, 0), way(2, 3, 0, 0), way(0, 4, 0, 0)] }; // prettier-ignore
+  const house = { x: 62, y: 65 };
+  const me = { x: 0, y: -200 };
+  const r = findRoute(
+    network(streets, yard, () => true),
+    me,
+    house,
+  )!;
+  expect(spots(r)).toEqual([
+    [0, -200],
+    [0, 58],
+    [7, 58],
+    [20, 58],
+    [60, 62],
+  ]);
+  expect(r.beyond).toBeCloseTo(Math.hypot(2, 3));
+  expect(r.metres).toBeCloseTo(258 + 7 + 13 + Math.hypot(40, 4) + Math.hypot(2, 3));
+  expect(follow(r, { x: 0, y: 0 }, house)!.metres).toBeCloseTo(r.metres - 200);
+  // and out again the same way, but not when you fly over it
+  const back = findRoute(
+    network(streets, yard, () => true),
+    { ...house, z: 1, heading: 90 },
+    me,
+  )!;
+  expect(spots(back)).toEqual([...spots(r)!].reverse());
+  expect(back.metres).toBeCloseTo(r.metres);
+  expect(
+    findRoute(
+      network(streets, yard, () => true),
+      { ...house, z: 20 },
+      me,
+    )!.points[0],
+  ).toMatchObject({ x: 62, y: 100 });
+  // without paths, or with none near the house: the street nearest to it
+  for (const paths of [undefined, { places: [place(300, 300)], ways: [] }])
+    expect(
+      findRoute(
+        network(streets, paths, () => true),
+        me,
+        house,
+      )!.points.at(-1),
+    ).toMatchObject({ x: 62, y: 100 });
+  // over open ground you go straight from the nearest street, as in the games, unless the yard lies higher or lower
+  for (const open of [network(streets, yard, () => false), network(streets, yard)]) {
+    expect(findRoute(open, me, house)!.points.at(-1)).toMatchObject({ x: 62, y: 100 });
+    expect(findRoute(open, { ...house, z: 1 }, me)!.points[0]).toMatchObject({ x: 62, y: 100 });
+    expect(spots(findRoute(open, { ...house, z: 4 }, me))).toEqual([...spots(r)!].reverse());
+  }
+  // a goal beside a street needs no path
+  expect(
+    findRoute(
+      network(streets, yard, () => true),
+      me,
+      { x: 62, y: 90 },
+    )!.points.at(-1),
+  ).toMatchObject({ x: 62, y: 100 });
+});
+test("a path ends at a road you can get to, not at tracks that lead nowhere else", () => {
+  // the street, and a golf course over the water with tracks of its own
+  const course: Roads = { places: [place(0, 0), place(300, 0), place(50, 200), place(120, 200)], ways: [way(0, 1), way(2, 3)] };
+  const paths: Roads = { places: [place(90, 205), place(95, 260)], ways: [way(0, 1, 0, 0)] };
+  const r = findRoute(
+    network(course, paths, () => true),
+    { x: 0, y: 0 },
+    { x: 95, y: 260 },
+  )!;
+  expect(spots(r)?.at(-1)).toEqual([95, 0]);
+  expect(Math.round(r.beyond)).toBe(260);
+  // with a path all the way from the street it is taken, past the tracks
+  const all: Roads = { places: [place(90, 205), place(95, 260), place(90, 130), place(90, 60), place(90, 5), place(95, 110)], ways: [way(0, 2, 0, 0), way(2, 3, 0, 0), way(3, 4, 0, 0), way(5, 2, 0, 0)] }; // prettier-ignore
+  expect(spots(findRoute(network(course, all, () => true), { x: 0, y: 0 }, { x: 95, y: 110 }))?.slice(-3)).toEqual([[90, 60], [90, 130], [95, 110]]); // prettier-ignore
+});
 test("stays on the bridge or under it", () => {
   const start = (z: number, goal: Spot) => spots(findRoute(net, { x: 51, y: 3, z }, goal))?.[0];
   expect(start(12, { x: 50, y: 290 })).toEqual([50, 3]);
@@ -140,4 +218,59 @@ test("draws from you when you are on the road, and dots to and from it when not"
       [way[1], goal],
     ],
   });
+});
+
+test("the longest search on a map as large as San Andreas stays short", () => {
+  // as many places and ways as there, a street every 50 m, and at both ends a yard behind a building, so that all parts of the search run
+  const SIDE = 130;
+  const GAP = 50;
+  const grid: Roads = { places: [], ways: [] };
+  for (let i = 0; i < SIDE * SIDE; i++) {
+    const [column, row] = [i % SIDE, Math.floor(i / SIDE)];
+    // not quite straight, as real streets are: otherwise all ways are equally long
+    grid.places.push(place(column * GAP + ((i * 7) % 11), row * GAP + ((i * 5) % 13)));
+    if (column) grid.ways.push(way(i - 1, i));
+    if (row) grid.ways.push(way(i - SIDE, i));
+  }
+  const end = (SIDE - 1) * GAP;
+  const yards: Roads = { places: [], ways: [] };
+  for (const x of [-60, end + 20]) for (let i = 0; i < 50; i++) (yards.places.push(place(x + (i % 10) * 6, (x < 0 ? 0 : end) + i)), i && yards.ways.push(way(yards.places.length - 2, yards.places.length - 1))); // prettier-ignore
+  const city = network(grid, yards, () => true);
+  const [me, goal] = [
+    { x: -62, y: 0 },
+    { x: end + 76, y: end + 49 },
+  ];
+  const times = Array.from({ length: 12 }, () => {
+    const from = performance.now();
+    expect(findRoute(city, me, goal)!.metres).toBeGreaterThan(1.9 * end);
+    return performance.now() - from;
+  });
+  // the quickest of them: a busy computer only makes some slower
+  expect(Math.min(...times)).toBeLessThan(40);
+});
+
+test("no shorter way exists than the one found", () => {
+  let seed = 5;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const SIDE = 12;
+  for (let round = 0; round < 20; round++) {
+    // streets every 100 m or so, a third of them missing
+    const town: Roads = { places: [], ways: [] };
+    for (let i = 0; i < SIDE * SIDE; i++) {
+      town.places.push(place((i % SIDE) * 100 + random() * 60, Math.floor(i / SIDE) * 100 + random() * 60));
+      if (i % SIDE && random() > 0.33) town.ways.push(way(i - 1, i));
+      if (i >= SIDE && random() > 0.33) town.ways.push(way(i - SIDE, i));
+    }
+    const long = ({ from, to }: Roads["ways"][number]) => Math.hypot(town.places[from]!.x - town.places[to]!.x, town.places[from]!.y - town.places[to]!.y);
+    const [first, last] = [town.ways[0]!.from, town.ways.at(-1)!.to];
+    // every way again and again, until nothing gets shorter
+    const shortest = town.places.map((_, i) => (i === first ? 0 : Infinity));
+    for (let better = true; better;) {
+      better = false;
+      for (const w of town.ways)
+        for (const [a, b] of [[w.from, w.to], [w.to, w.from]] as const) if (shortest[a]! + long(w) < shortest[b]! - 1e-9) ((shortest[b] = shortest[a]! + long(w)), (better = true)); // prettier-ignore
+    }
+    if (shortest[last] === Infinity) continue;
+    expect(findRoute(network(town), town.places[first]!, town.places[last]!)!.metres).toBeCloseTo(shortest[last]!, 5);
+  }
 });

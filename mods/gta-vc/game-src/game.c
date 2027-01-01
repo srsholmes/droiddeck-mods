@@ -21,7 +21,7 @@ static const Collect COLLECT[] = {
 static const Art ART_LIST[] = {
     { "Gameface/Content/Common/Fonts/GTAVC-Regular.ufont", 0, 0 }, { "Gameface/Content/Common/Fonts/RageItalicCom.ufont", 0, 0 },
     { "Gameface/Content/OriginalData/ViceCity/data/navig.zon", 0, 0 }, /* text: the districts and their corners */
-    { "Gameface/Content/ViceCity/Radar/Pathfinding/NODES", 0, ART_ROADS },
+    { "Gameface/Content/ViceCity/Radar/Pathfinding/NODES", 0, ART_ROADS }, { "Gameface/Content/ViceCity/Radar/Pathfinding/NODES", 0, ART_PATHS },
     { ICON "SunYard_BC", 64, 0 }, { ICON "bikers_BC", 64, 0 }, { ICON "boatyard_BC", 64, 0 }, { ICON "club_BC", 64, 0 }, { ICON "cubans_BC", 64, 0 },
     { ICON "filmstudio_BC", 64, 0 }, { ICON "gun_BC", 64, 0 }, { ICON "haitians_BC", 64, 0 }, { ICON "hardware_BC", 64, 0 }, { ICON "icecream_BC", 64, 0 },
     { ICON "kcabs_BC", 64, 0 }, { ICON "lovefist_BC", 64, 0 }, { ICON "phone_BC", 64, 0 }, { ICON "printworks_BC", 64, 0 }, { ICON "property_BC", 64, 0 },
@@ -79,5 +79,5 @@ const Game GAME = {
     .pak = "Gameface/Content/Paks/pakchunk0-WindowsNoEditor.pak",
     .oodle = "Engine/Binaries/ThirdParty/Oodle/Win64/oo2core_8_win64.dll",
     .radar = "Gameface/Content/ViceCity/Radar/", .radar_blueprint = "BP_Radar_VC",
-    .art = ART_LIST, .nart = sizeof ART_LIST / sizeof *ART_LIST, .art_more = 1,
+    .art = ART_LIST, .nart = sizeof ART_LIST / sizeof *ART_LIST, .art_more = 2,
 };

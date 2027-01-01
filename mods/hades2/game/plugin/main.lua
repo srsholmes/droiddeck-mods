@@ -1011,6 +1011,14 @@ local function barName(owner, data)
 	return name(barNames[owner]) or name(data.HealthBarTextId or "")
 end
 
+-- The same without the title, for a big heading: Chronos, not Chronos, Titan of Time. Another name altogether stays whole: Infernal
+-- Cerberus is not the Infernal Beast any more.
+local function shortName(e, full)
+	local short = name(e.Name)
+	if short and full and barNames[e] ~= e.HealthBarTextId and not full:find(short, 1, true) then return full end
+	return short
+end
+
 -- Some fights have one health bar for everybody in them: Scylla and her band, Charybdis and its arms. The page shows that
 -- same bar, not the health of each. Returns nil in every other fight.
 local function groupBoss(run)
@@ -1063,8 +1071,9 @@ local function readBoss()
 	for i = 1, math.min(#list, 4) do
 		local e = list[i]
 		local marks, phase, phases = marksOf(e)
+		local title = barName(e, e)
 		out[i] = {
-			id = e.Name, name = barName(e, e) or name(e.Name), short = name(e.Name),
+			id = e.Name, name = title or name(e.Name), short = shortName(e, title),
 			hp = whole(e.Health), maxHp = whole(e.MaxHealth), frac = floor(math.max(0, math.min(1, e.Health / e.MaxHealth)) * 1000 + 0.5) / 1000,
 			phase = phase, phases = phases, marks = marks,
 			immune = type(e.InvulnerableFlags) == "table" and next(e.InvulnerableFlags) ~= nil or nil,

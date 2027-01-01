@@ -292,9 +292,13 @@ def test_bosses(game):
     game("IsGameStateEligible = function(_, needs) for k in pairs(needs) do if not _G[k] then return false end end return true end", 0)
     for met, title in (("MET, HARD = nil, nil", "The Witch"), ("MET = true", "The Witch_Named"), ("HARD = true", "The Witch")):
         named = last(game("%s ActiveEnemies = { [1] = %s }" % (met, enemy % ("Witch", 1, 75, 100, "HealthBarTextId = 'Witch', " + alts)), 1), "boss")["list"]
-        assert named[0]["name"] == title, (met, named)
+        assert (named[0]["name"], named[0]["short"]) == (title, "The Witch"), (met, named)
     game("MET, HARD = true, nil ActiveEnemies = { [1] = %s }" % (enemy % ("Witch", 1, 75, 100, alts)), 1)
     assert last(game("MET = nil ActiveEnemies[1].Health = 70", 1), "boss")["list"][0]["name"] == "The Witch_Named"
+    # The page's heading is the short name, unless the other name is not a longer form of it.
+    other = "HealthBarTextId = 'Witch', AltHealthBarTextIds = { { TextId = 'Crone' } }"
+    renamed = last(game("ActiveEnemies = { [1] = %s }" % (enemy % ("Witch", 1, 75, 100, other)), 1), "boss")["list"][0]
+    assert (renamed["name"], renamed["short"]) == ("The Crone", "The Crone"), renamed
     game("ActiveEnemies = { [1] = %s }" % witch, 1)
     sent = []
     for _ in range(40):

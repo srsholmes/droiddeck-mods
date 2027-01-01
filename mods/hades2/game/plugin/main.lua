@@ -990,7 +990,9 @@ local function marksOf(e)
 		local list = parts[part]
 		if type(x) == "number" and x > 0.02 and x < 1 and x ~= list[#list] then list[#list + 1] = x end
 	end
-	return parts[active], active, #parts
+	-- Not every fight gets to its last bar. The game ends it after `Phases` of them, or after one: Chronos has a third only when harder.
+	local count = tonumber(e.Phases) or 1
+	return parts[active], active, math.max(active, math.min(count, #parts))
 end
 
 -- The name the game draws over a health bar. Some bosses have others for later meetings or harder versions. The game picks among those

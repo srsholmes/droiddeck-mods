@@ -282,6 +282,11 @@ def test_bosses(game):
     witch = enemy % ("Witch", 1, 75, 100, "AIStageActive = 1, AIStages = { { AIData = { AIEndHealthThreshold = 0.5 } } }")
     shown = last(game("run() ActiveEnemies = { [1] = %s }" % witch, 1), "boss")["list"]
     assert [(b["id"], b["hp"], b["frac"], b["marks"]) for b in shown] == [("Witch", 75, 0.75, [0.5])], shown
+    # Bars after one another: the game says how many of them this fight has.
+    bars = "AIStageActive = %d, %s AIStages = { { AIData = {} }, { NewMaxHealth = 60, AIData = { AIEndHealthThreshold = 0.5 } }, { NewMaxHealth = 90 } }"
+    for stage, phases, expected in ((1, "Phases = 2,", (1, 2)), (2, "Phases = 2,", (2, 2)), (1, "Phases = 3,", (1, 3)), (1, "", (1, 1))):
+        titan = last(game("ActiveEnemies = { [1] = %s }" % (enemy % ("Titan", 1, 40 + stage, 60, bars % (stage, phases))), 1), "boss")["list"][0]
+        assert (titan["phase"], titan["phases"]) == expected, (stage, phases, titan)
     # Another name for a later meeting, as on the game's own bar; it stays for the whole fight. With two that apply the game picks by chance.
     alts = "AltHealthBarTextIds = { { TextId = 'Witch_Named', GameStateRequirements = { MET = 1 } }, { TextId = 'Witch_Hard', GameStateRequirements = { HARD = 1 } } }"
     game("IsGameStateEligible = function(_, needs) for k in pairs(needs) do if not _G[k] then return false end end return true end", 0)

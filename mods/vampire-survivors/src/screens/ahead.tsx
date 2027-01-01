@@ -19,12 +19,16 @@ export function AheadScreen({ run, ahead }: { run: Run; ahead?: Ahead }) {
               : !next
                 ? "No more chests planned that can evolve a weapon"
                 : next.now
-                  ? `The boss of this minute ${next.maybe ? "may drop" : "drops"} a chest that can evolve`
+                  ? `The ${clock(next.at * 60)} boss ${next.maybe ? "may have" : "has"} a chest that can evolve`
                   : next.maybe
                     ? `A chest that can evolve a weapon may drop at ${clock(next.at * 60)}`
                     : `Chest at ${clock(next.at * 60)} can evolve a weapon`}
           </span>
-          {next?.sure !== undefined && <span className="block text-[15px] leading-tight text-muted">For sure at {clock(next.sure * 60)}</span>}
+          {next?.sure !== undefined && (
+            <span className="block text-[15px] leading-tight text-muted">
+              {next.maybe ? "For" : "Next for"} sure at {clock(next.sure * 60)}
+            </span>
+          )}
         </span>
       </section>
       <ol className="window scroll min-h-0 flex-1 overflow-y-auto px-2">

@@ -189,7 +189,7 @@ describe("what comes", () => {
     const again = { ...endless, cycles: 1, time: 1810, minute: 0 };
     expect(times(again)).toEqual([31, 40, 59]);
     expect(ahead(again, plan)?.next).toEqual({ at: 31, now: false, inSeconds: 50, maybe: true, sure: 40 });
-    expect(ahead({ ...again, time: 1870, minute: 31 }, plan)?.next).toMatchObject({ at: 31, now: true });
+    expect(ahead({ ...again, time: 1870, minute: 31 }, plan)?.next).toMatchObject({ at: 31, now: true, sure: 40 });
     expect(times({ ...endless, cycles: 2, time: 3700, minute: 61 })).toEqual([61, 70, 89]);
     expect(ahead({ ...again, time: undefined }, plan)).toBeUndefined();
     // Not endless: the run ends with the plan.
@@ -207,6 +207,14 @@ describe("what comes", () => {
     };
     const next = (time: number, p = plan) => ahead({ on: true, stage: 0, time, minute: Math.floor(time / 60) }, p)?.next;
     expect(next(725)).toEqual({ at: 12, now: true, maybe: true, sure: 14 });
+    expect(next(845)).toEqual({ at: 14, now: true, sure: undefined });
+    expect(
+      next(845, { ...plan, minutes: [...plan.minutes, { at: 15, bosses: 1, evolves: true, chance: 50 }, { at: 16, bosses: 1, evolves: true, chance: 100 }] }),
+    ).toEqual({
+      at: 14,
+      now: true,
+      sure: 16,
+    });
     expect(next(800)).toEqual({ at: 14, now: false, inSeconds: 40 });
     expect(next(725, { ...plan, minutes: plan.minutes.slice(0, 2) })).toEqual({ at: 12, now: true, maybe: true });
   });

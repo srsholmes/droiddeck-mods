@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Picture, usePicture } from "../art/pictures.tsx";
 import { useTopic } from "../companion.ts";
 import { arc, daylight, hour, isDay } from "../logic/clock.ts";
+import { look } from "../logic/eye.ts";
 import { dollars } from "../logic/hold.ts";
 import type { Now } from "../protocol.ts";
 import { Glyph } from "./glyphs.tsx";
@@ -187,12 +188,12 @@ function Sky({ now }: { now: Now }) {
   );
 }
 
-/** The game's eye: wide open and still when calm; it reddens, and its iris shrinks and strays, as panic grows. */
+/** The game's eye: shut while all is well; it opens, turns from blue to green to orange to red, and its iris shrinks, as panic grows. */
 function Eye({ calm }: { calm: number }) {
-  const panic = 1 - calm;
-  const white = usePicture("ui:eye");
-  const pupil = usePicture("ui:pupil");
-  const iris = `hsl(${30 - 30 * panic} ${35 + 55 * panic}% ${46 - 6 * panic}%)`;
+  const { open, white, iris, size, slit } = look(calm);
+  const ball = usePicture("ui:eye");
+  const facets = usePicture("ui:pupil");
+  const lids = `translate(0 21) scale(1 ${open}) translate(0 -21)`;
   return (
     <svg
       data-icon
@@ -203,27 +204,28 @@ function Eye({ calm }: { calm: number }) {
     >
       <defs>
         <clipPath id="lids">
-          <path d="M2 21Q32-9 62 21Q32 51 2 21z" />
+          <path d="M2 21Q32-19 62 21Q32 61 2 21z" transform={lids} />
         </clipPath>
-        <filter id="blood">
-          <feColorMatrix values={`1 0 0 0 0 0 ${1 - panic * 0.45} 0 0 0 0 0 ${1 - panic * 0.5} 0 0 0 0 0 1 0`} />
+        <filter id="white" colorInterpolationFilters="sRGB">
+          <feColorMatrix values={`${white[0]} 0 0 0 0 0 ${white[1]} 0 0 0 0 0 ${white[2]} 0 0 0 0 0 1 0`} />
         </filter>
       </defs>
-      <g filter="url(#blood)">
-        {white ? <image href={white} x="0" y="-11" width="64" height="64" /> : <path d="M2 21Q32-9 62 21Q32 51 2 21z" fill="#f1ece0" />}
-      </g>
-      <g clipPath="url(#lids)">
-        <g stroke="#a32218" fill="none" strokeWidth="1" opacity={panic}>
-          <path d="M4 21q7-5 12-2t7-2M60 20q-7 5-12 2t-6 2M9 27q7-1 10-4M55 14q-6 0-9 4" />
-        </g>
-        <g transform={`translate(${32 + 4 * panic} ${21 - 2 * panic})`}>
-          <circle r="13" fill={iris} />
-          {pupil && <image href={pupil} x="-13" y="-13" width="26" height="26" opacity=".45" style={{ mixBlendMode: "multiply" }} />}
-          <circle r="13" fill="none" stroke="#1d120c" strokeWidth="1.4" />
-          <circle r={7 - 4.4 * panic} fill="#120c0a" />
-          <circle cx="-4" cy="-5" r="2.3" fill="#fff" opacity=".9" />
-        </g>
-      </g>
+      {open === 0 ? (
+        <path d="M2 14Q32 42 62 14Q32 36 2 14z" fill="#d4c5b1" />
+      ) : (
+        <>
+          <g filter="url(#white)" transform={lids}>
+            {ball ? <image href={ball} x="0" y="-11" width="64" height="64" /> : <path d="M2 21Q32-19 62 21Q32 61 2 21z" fill="#fff" />}
+          </g>
+          <g clipPath="url(#lids)">
+            <g transform="translate(32 21)">
+              <circle r={size} fill={iris} />
+              {facets && <image href={facets} x={-size} y={-size} width={size * 2} height={size * 2} style={{ mixBlendMode: "multiply" }} />}
+              <ellipse rx={slit[0]} ry={slit[1]} fill="#000" />
+            </g>
+          </g>
+        </>
+      )}
     </svg>
   );
 }

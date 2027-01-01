@@ -4,7 +4,7 @@
 
 Bottom-screen companion for the Steam version (1547000).
 
-**Status: 0.1.2. Played on the Thor on 28 December 2026** without problems. In an earlier version place, direction, money, clock and health were compared with the game and match, at 30 fps. Not compared yet: buildings, wanted stars and waypoints. Long sessions are untried.
+**Status: 0.1.2. Played on the Thor on 28 December 2026** without problems. In an earlier version place, direction, money, clock and health were compared with the game and match, at 30 fps. On a Windows PC, on 1 January 2027, buildings, wanted stars, weapons, a waypoint and its route matched too, also to places off the road: on open ground and behind a building. So did spraying a tag and picking up an oyster: each left the list and the map. Not compared yet: snapshots and horseshoes. Long sessions are untried.
 
 ## Screenshots
 

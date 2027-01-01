@@ -1,6 +1,9 @@
 import { existsSync } from "node:fs";
-import { join, normalize } from "node:path";
+import { join, posix } from "node:path";
 import { fixtureNames } from "./fixtures.ts";
+
+/** The path a request asks for, with "/" on every system: Windows' own normalize answers with "\", which matches no route. */
+export const requestPath = (pathname: string) => posix.normalize(decodeURIComponent(pathname).replaceAll("\\", "/"));
 
 /** Serves a built package the way DroidDeck does, with a stand-in bridge. ?fixture=<name> picks the recording, &speed=0 skips waits. */
 export function serve(dir: string, port: number, onReload?: (send: () => void) => void) {
@@ -15,7 +18,7 @@ export function serve(dir: string, port: number, onReload?: (send: () => void) =
     idleTimeout: 0,
     async fetch(req) {
       const url = new URL(req.url);
-      const path = normalize(decodeURIComponent(url.pathname));
+      const path = requestPath(url.pathname);
       const headers = { "Content-Security-Policy": "connect-src 'self'", "Cache-Control": "no-store" };
       if (path === "/") return Response.redirect("/page/index.html");
       if (path === "/droiddeck/bridge.js") {

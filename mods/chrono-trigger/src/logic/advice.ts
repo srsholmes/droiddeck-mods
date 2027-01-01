@@ -33,12 +33,16 @@ export function read(foe: Foe): Reading {
   return r;
 }
 
+/** The elements the page tells to use: the weak spots, else the few that still hurt. */
+export const toUse = (r: Reading): number[] => (r.weak.length ? r.weak : r.normal.length < 3 ? r.normal : []);
+
 /** The one line that matters most. */
 export function headline(r: Reading): { small: string; big: string; element?: number } {
   if (r.weak.length) return { small: "Weak to", big: words(r.weak), element: r.weak[0]! };
   if (r.absorbs.length === 4) return { small: "Magic", big: "heals it" };
   if (r.nothing.length === 4) return { small: "Magic", big: "does nothing" };
-  if (r.normal.length && r.normal.length < 3) return { small: "Use", big: words(r.normal, "or"), element: r.normal[0]! };
+  const use = toUse(r);
+  if (use.length) return { small: "Use", big: words(use, "or"), element: use[0]! };
   return { small: "It has", big: "no weakness" };
 }
 /** "Fire", "Fire and Water", "Fire, Water and Shadow". */
@@ -84,16 +88,18 @@ export interface Advice {
 
 /** Only techs that are learned, that everybody standing can pay for, and that heal or provoke none of the enemies they reach. */
 export function advise(techs: readonly Tech[], foe: Foe, foes: readonly Foe[], friends: readonly Friend[], known: Known): Advice {
-  const { weak } = read(foe);
+  const reading = read(foe);
+  const { weak } = reading;
+  const use = toUse(reading);
   const single = foes.length > 1 && foes.some((f) => ONE_AT_A_TIME.has(f.id));
   const usable = techs
     .filter((t) => t.power > 0 && t.reach !== "friends" && knows(t, known))
     .filter((t) => t.by.every(({ hero, mp }) => friends.some((f) => f.id === hero && f.hp > 0 && f.mp >= mp)))
     .filter((t) => t.reach === "one" || (!single && foes.every((f) => harm(t, f) >= 0)))
-    .map((tech) => ({ tech, hits: harm(tech, foe), hitsWeak: weak.some((e) => (tech.elements >> e) & 1) }))
+    .map((tech) => ({ tech, hits: harm(tech, foe), named: use.some((e) => (tech.elements >> e) & 1) }))
     .filter((t) => t.hits > 0);
-  const right = usable.filter((t) => t.hitsWeak);
-  /* with a weakness only techs that use it: powers of blows and of magic can't be compared well */
+  const right = usable.filter((t) => t.named);
+  /* only techs that use the elements the page names: powers of blows and of magic can't be compared well */
   const pool = (right.length ? right : usable).sort((a, b) => b.hits - a.hits || a.tech.id - b.tech.id);
   const alone = pool.find((t) => t.tech.by.length === 1);
   const joint = pool.find((t) => t.tech.by.length > 1 && t.hits > (alone?.hits ?? 0));

@@ -226,7 +226,12 @@ static int look(void) {
             if (!mem_u32(menu + MENU_WORLD, &world)) return 0;
             if (!told && now - table_at >= TABLE_MS && mem_u32(base + CHAPTER, &other) && other != chapter)
                 told = 1, plat_log("the game names two chapters: %u, shown, and %u", chapter, other);
-            tell_place(chapter, world, g32(m), 0, 0);
+            uint32_t level = g32(m), sign;
+            uint8_t s[8];
+            /* on a warp zone's sign the level is still the one before, or the zone's own number after coming out of it */
+            if (mem_u32(menu + MENU_SIGN, &sign) && sign && !(sign & 3) && mem_read(sign, s, sizeof s) && g32(s + 4) == SIGN_ZONE && g32(s) < 4)
+                world = 2 + g32(s), level = 0;
+            tell_place(chapter, world, level, 0, 0);
         } else no_place();
     } else {
         uint32_t chapter = g32(t + AT_CHAPTER), level = g32(t + AT_LEVEL), deaths = g32(t + DEATHS), here;

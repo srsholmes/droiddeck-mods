@@ -24,7 +24,9 @@
 
 /* the menu object */
 #define MENU_WORLD 0x38Cu   /* (1) 0 light, 1 dark on the level select */
-#define MENU_LEVEL 0x8DCu   /* the pad picked, 99 the boss */
+#define MENU_SIGN 0x8CCu    /* the sign stood on: u32 number, u32 kind; seen in the game */
+#define SIGN_ZONE 3u        /* the kind of a warp zone's sign, whose number is the zone's, from 0; levels have 0 */
+#define MENU_LEVEL 0x8DCu   /* the pad picked, 99 the boss; does not follow onto a warp zone's sign */
 #define MENU_STATE 0x8E0u   /* 0 none: a level is played */
 #define MENU_REPLAY 0x1038u /* u16, not 0: a saved replay is watched */
 #define MENU_N (MENU_REPLAY + 2 - MENU_LEVEL)

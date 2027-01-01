@@ -247,6 +247,25 @@ test.concurrent("a saved replay is not a level being played; the glitch pad and 
   await see(m, () => expect(newest("place")).toMatchObject({ world: 2, level: 0 }));
 });
 
+test.concurrent("on the level select a warp zone's sign is not the level of the same number", slow, async ({ onTestFinished }) => {
+  const { newest, see } = await start(onTestFinished);
+  const m = begun();
+  m.place(1, 0, 4);
+  m.sign(0, 3); // walked there from 1-5
+  await see(m, () => expect(newest("place")).toEqual({ active: true, chapter: 1, world: 2, level: 0 }));
+  m.place(1, 0, 0);
+  m.sign(0, 3); // came out of the zone
+  await new Promise((r) => setTimeout(r, 500));
+  expect(newest("place")).toMatchObject({ world: 2, level: 0 });
+  m.sign(3, 3);
+  await see(m, () => expect(newest("place")).toEqual({ active: true, chapter: 1, world: 5, level: 0 }));
+  m.place(1, 0, 3);
+  await see(m, () => expect(newest("place")).toEqual({ active: true, chapter: 1, world: 0, level: 3 }));
+  m.place(1, 1, 4);
+  m.noSign();
+  await see(m, () => expect(newest("place")).toEqual({ active: true, chapter: 1, world: 1, level: 4 }));
+});
+
 test.concurrent("a beaten warp zone has 5 s for each level in the save, which is no time", slow, async ({ onTestFinished }) => {
   const { newest, see } = await start(onTestFinished);
   const m = begun();

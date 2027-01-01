@@ -4,7 +4,7 @@
 
 Bottom-screen companion for the Steam version of Super Meat Boy (40800).
 
-**Status:** tested on the Thor with game version 1.2.5, in the first levels of the Forest. Bosses, bandages, warp zones, the dark world and later chapters were tested on a Mac only, against a made-up game.
+**Status:** tested on the Thor with game version 1.2.5, in the first levels of the Forest. On a Windows PC, on 1 January 2027, with a made-up save, the level select of all seven chapters, light and dark, the Forest's boss fight, a warp zone, levels inside The End and **Hints** were right too. Not seen yet: picking up a bandage, finishing a dark level or a warp zone, and beating a boss; these were tested on a Mac only, against a made-up game.
 
 ## Screenshots
 

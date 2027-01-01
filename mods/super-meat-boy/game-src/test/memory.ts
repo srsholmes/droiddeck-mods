@@ -3,6 +3,7 @@ import { memoryFile } from "@mods/cli/testing";
 const BASE = 0x400000;
 const DATA = 0x2000000;
 const MENU = 0x3000000;
+const SIGN = 0x3800000;
 export const NEVER = 1e8;
 /** The states of the menu object that the tests use. */
 export const SCREEN = { play: 0, levels: 1, chapters: 3, characters: 4, main: 15, pause: 17 };
@@ -15,6 +16,7 @@ export class Memory {
   private readonly finish = Buffer.alloc(0x3cc);
   private readonly chapterAt = Buffer.alloc(4);
   private readonly menu = Buffer.alloc(0x1040);
+  private readonly signAt = Buffer.alloc(0x30);
   private readonly data = Buffer.alloc(0x3a30);
 
   constructor(size = 0x33c000) {
@@ -45,6 +47,17 @@ export class Memory {
     this.data.writeUInt32LE(level, 0x38c4);
     this.menu.writeUInt32LE(world, 0x38c);
     this.menu.writeUInt32LE(level, 0x8dc);
+    this.sign(level, level === 98 ? 0x10 : 0);
+  }
+  /** The sign stood on in the level select: kind 0 is a level, 3 a warp zone, whose numbers start at 0 as well. The level picked stays. */
+  sign(number: number, kind: number) {
+    this.menu.writeUInt32LE(SIGN, 0x8cc);
+    this.signAt.writeUInt32LE(number);
+    this.signAt.writeUInt32LE(kind, 4);
+  }
+  /** No sign is known. */
+  noSign() {
+    this.menu.writeUInt32LE(0, 0x8cc);
   }
   deaths(n: number) {
     this.data.writeUInt32LE(n, 0x38ac);
@@ -93,6 +106,7 @@ export class Memory {
       [BASE + 0x2f66fc, this.finish],
       [BASE + 0x2f79ac, this.chapterAt],
       [MENU, this.menu],
+      [SIGN, this.signAt],
       [DATA, this.data],
     ]);
   }

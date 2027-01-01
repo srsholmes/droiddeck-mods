@@ -1,0 +1,20 @@
+{
+  "hints": {
+    "store": {
+      "spyro-reignited.settings": {
+        "hints": true,
+        "todo": false
+      }
+    },
+    "fixtures": ["guidebook", "guidebook-3"]
+  },
+  "todo": {
+    "store": {
+      "spyro-reignited.settings": {
+        "hints": false,
+        "todo": true
+      }
+    },
+    "fixtures": ["guidebook", "finished"]
+  }
+}

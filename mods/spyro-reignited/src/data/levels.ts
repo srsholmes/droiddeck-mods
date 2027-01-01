@@ -1,0 +1,608 @@
+/**
+ * Every level of the three games by the number in its name ("LS102_StoneHill" is 102), and how much there is to find in it.
+ * Facts from the game's own tables (names, 100 % numbers), through the data of TheUnknownMurda's Better Presence (MIT).
+ * logic/found.test.ts adds them up: they give the 100 % of each game.
+ *
+ * `world`: the number of the home world it belongs to, a home world's is its own. `gems`: what they are worth, not how many.
+ * `prizes`: the five things a flight level counts (four courses and all in one); its gems come from them.
+ */
+export type Kind = "home" | "realm" | "boss" | "flight" | "bonus";
+export const COUNTED = ["gems", "dragons", "eggs", "orbs", "talismans", "prizes"] as const;
+export type Counted = (typeof COUNTED)[number];
+export interface Level {
+  name: string;
+  world: number;
+  kind: Kind;
+  has: { gems: number } & Partial<Record<Counted, number>>;
+}
+
+export const LEVELS: Readonly<Record<number, Level>> = {
+  101: {
+    name: "Artisans",
+    world: 101,
+    kind: "home",
+    has: { gems: 100, dragons: 4 },
+  },
+  102: {
+    name: "Stone Hill",
+    world: 101,
+    kind: "realm",
+    has: { gems: 200, dragons: 4, eggs: 1 },
+  },
+  103: {
+    name: "Dark Hollow",
+    world: 101,
+    kind: "realm",
+    has: { gems: 100, dragons: 3 },
+  },
+  104: {
+    name: "Town Square",
+    world: 101,
+    kind: "realm",
+    has: { gems: 200, dragons: 4, eggs: 1 },
+  },
+  105: {
+    name: "Sunny Flight",
+    world: 101,
+    kind: "flight",
+    has: { gems: 300, prizes: 5 },
+  },
+  106: {
+    name: "Toasty",
+    world: 101,
+    kind: "boss",
+    has: { gems: 100, dragons: 1 },
+  },
+  107: {
+    name: "Peace Keepers",
+    world: 107,
+    kind: "home",
+    has: { gems: 200, dragons: 3, eggs: 1 },
+  },
+  108: {
+    name: "Dry Canyon",
+    world: 107,
+    kind: "realm",
+    has: { gems: 400, dragons: 4, eggs: 1 },
+  },
+  109: {
+    name: "Cliff Town",
+    world: 107,
+    kind: "realm",
+    has: { gems: 400, dragons: 3, eggs: 1 },
+  },
+  110: {
+    name: "Ice Cavern",
+    world: 107,
+    kind: "realm",
+    has: { gems: 400, dragons: 5 },
+  },
+  111: {
+    name: "Night Flight",
+    world: 107,
+    kind: "flight",
+    has: { gems: 300, prizes: 5 },
+  },
+  112: {
+    name: "Doctor Shemp",
+    world: 107,
+    kind: "boss",
+    has: { gems: 300, dragons: 1 },
+  },
+  113: {
+    name: "Magic Crafters",
+    world: 113,
+    kind: "home",
+    has: { gems: 300, dragons: 3, eggs: 2 },
+  },
+  114: {
+    name: "Alpine Ridge",
+    world: 113,
+    kind: "realm",
+    has: { gems: 500, dragons: 4, eggs: 1 },
+  },
+  115: {
+    name: "High Caves",
+    world: 113,
+    kind: "realm",
+    has: { gems: 500, dragons: 3, eggs: 2 },
+  },
+  116: {
+    name: "Wizard Peak",
+    world: 113,
+    kind: "realm",
+    has: { gems: 500, dragons: 3, eggs: 2 },
+  },
+  117: {
+    name: "Crystal Flight",
+    world: 113,
+    kind: "flight",
+    has: { gems: 300, prizes: 5 },
+  },
+  118: {
+    name: "Blowhard",
+    world: 113,
+    kind: "boss",
+    has: { gems: 400, dragons: 1 },
+  },
+  119: {
+    name: "Beast Makers",
+    world: 119,
+    kind: "home",
+    has: { gems: 300, dragons: 2 },
+  },
+  120: {
+    name: "Terrace Village",
+    world: 119,
+    kind: "realm",
+    has: { gems: 400, dragons: 2 },
+  },
+  121: {
+    name: "Misty Bog",
+    world: 119,
+    kind: "realm",
+    has: { gems: 500, dragons: 4 },
+  },
+  122: {
+    name: "Tree Tops",
+    world: 119,
+    kind: "realm",
+    has: { gems: 500, dragons: 3 },
+  },
+  123: {
+    name: "Wild Flight",
+    world: 119,
+    kind: "flight",
+    has: { gems: 300, prizes: 5 },
+  },
+  124: {
+    name: "Metalhead",
+    world: 119,
+    kind: "boss",
+    has: { gems: 500, dragons: 1 },
+  },
+  125: {
+    name: "Dream Weavers",
+    world: 125,
+    kind: "home",
+    has: { gems: 300, dragons: 3 },
+  },
+  126: {
+    name: "Dark Passage",
+    world: 125,
+    kind: "realm",
+    has: { gems: 500, dragons: 5 },
+  },
+  127: {
+    name: "Lofty Castle",
+    world: 125,
+    kind: "realm",
+    has: { gems: 400, dragons: 3 },
+  },
+  128: {
+    name: "Haunted Towers",
+    world: 125,
+    kind: "realm",
+    has: { gems: 500, dragons: 3 },
+  },
+  129: {
+    name: "Icy Flight",
+    world: 125,
+    kind: "flight",
+    has: { gems: 300, prizes: 5 },
+  },
+  130: {
+    name: "Jacques",
+    world: 125,
+    kind: "boss",
+    has: { gems: 500, dragons: 2 },
+  },
+  131: {
+    name: "Gnorc Gnexus",
+    world: 131,
+    kind: "home",
+    has: { gems: 200, dragons: 2 },
+  },
+  132: {
+    name: "Gnorc Cove",
+    world: 131,
+    kind: "realm",
+    has: { gems: 400, dragons: 2 },
+  },
+  133: {
+    name: "Twilight Harbor",
+    world: 131,
+    kind: "realm",
+    has: { gems: 400, dragons: 2 },
+  },
+  134: { name: "Gnasty Gnorc", world: 131, kind: "boss", has: { gems: 500 } },
+  135: {
+    name: "Gnasty's Loot",
+    world: 131,
+    kind: "bonus",
+    has: { gems: 2000 },
+  },
+  201: {
+    name: "Summer Forest",
+    world: 201,
+    kind: "home",
+    has: { gems: 400, orbs: 4 },
+  },
+  202: {
+    name: "Glimmer",
+    world: 201,
+    kind: "realm",
+    has: { gems: 400, orbs: 3, talismans: 1 },
+  },
+  203: {
+    name: "Idol Springs",
+    world: 201,
+    kind: "realm",
+    has: { gems: 400, orbs: 2, talismans: 1 },
+  },
+  204: {
+    name: "Colossus",
+    world: 201,
+    kind: "realm",
+    has: { gems: 400, orbs: 3, talismans: 1 },
+  },
+  205: {
+    name: "Hurricos",
+    world: 201,
+    kind: "realm",
+    has: { gems: 400, orbs: 3, talismans: 1 },
+  },
+  206: {
+    name: "Sunny Beach",
+    world: 201,
+    kind: "realm",
+    has: { gems: 400, orbs: 3, talismans: 1 },
+  },
+  207: {
+    name: "Aquaria Towers",
+    world: 201,
+    kind: "realm",
+    has: { gems: 400, orbs: 3, talismans: 1 },
+  },
+  208: { name: "Crush's Dungeon", world: 201, kind: "boss", has: { gems: 0 } },
+  209: {
+    name: "Ocean Speedway",
+    world: 201,
+    kind: "flight",
+    has: { gems: 400, orbs: 1, prizes: 5 },
+  },
+  210: {
+    name: "Autumn Plains",
+    world: 210,
+    kind: "home",
+    has: { gems: 400, orbs: 2 },
+  },
+  211: {
+    name: "Crystal Glacier",
+    world: 210,
+    kind: "realm",
+    has: { gems: 400, orbs: 2, talismans: 1 },
+  },
+  212: {
+    name: "Skelos Badlands",
+    world: 210,
+    kind: "realm",
+    has: { gems: 400, orbs: 3, talismans: 1 },
+  },
+  213: {
+    name: "Zephyr",
+    world: 210,
+    kind: "realm",
+    has: { gems: 400, orbs: 4, talismans: 1 },
+  },
+  214: {
+    name: "Breeze Harbor",
+    world: 210,
+    kind: "realm",
+    has: { gems: 400, orbs: 2, talismans: 1 },
+  },
+  215: {
+    name: "Scorch",
+    world: 210,
+    kind: "realm",
+    has: { gems: 400, orbs: 2, talismans: 1 },
+  },
+  216: {
+    name: "Fracture Hills",
+    world: 210,
+    kind: "realm",
+    has: { gems: 400, orbs: 3, talismans: 1 },
+  },
+  217: {
+    name: "Magma Cone",
+    world: 210,
+    kind: "realm",
+    has: { gems: 400, orbs: 3, talismans: 1 },
+  },
+  218: {
+    name: "Shady Oasis",
+    world: 210,
+    kind: "realm",
+    has: { gems: 400, orbs: 2, talismans: 1 },
+  },
+  219: { name: "Gulp's Overlook", world: 210, kind: "boss", has: { gems: 0 } },
+  220: {
+    name: "Icy Speedway",
+    world: 210,
+    kind: "flight",
+    has: { gems: 400, orbs: 1, prizes: 5 },
+  },
+  221: {
+    name: "Metro Speedway",
+    world: 210,
+    kind: "flight",
+    has: { gems: 400, orbs: 1, prizes: 5 },
+  },
+  222: {
+    name: "Winter Tundra",
+    world: 222,
+    kind: "home",
+    has: { gems: 400, orbs: 3 },
+  },
+  223: {
+    name: "Mystic Marsh",
+    world: 222,
+    kind: "realm",
+    has: { gems: 400, orbs: 3 },
+  },
+  224: {
+    name: "Cloud Temples",
+    world: 222,
+    kind: "realm",
+    has: { gems: 400, orbs: 3 },
+  },
+  225: {
+    name: "Metropolis",
+    world: 222,
+    kind: "realm",
+    has: { gems: 400, orbs: 4 },
+  },
+  226: {
+    name: "Robotica Farms",
+    world: 222,
+    kind: "realm",
+    has: { gems: 400, orbs: 3 },
+  },
+  227: { name: "Ripto's Arena", world: 222, kind: "boss", has: { gems: 0 } },
+  228: {
+    name: "Canyon Speedway",
+    world: 222,
+    kind: "flight",
+    has: { gems: 400, orbs: 1, prizes: 5 },
+  },
+  229: { name: "Dragon Shores", world: 222, kind: "bonus", has: { gems: 0 } },
+  301: {
+    name: "Sunrise Spring",
+    world: 301,
+    kind: "home",
+    has: { gems: 400, eggs: 5 },
+  },
+  302: {
+    name: "Sunny Villa",
+    world: 301,
+    kind: "realm",
+    has: { gems: 400, eggs: 6 },
+  },
+  303: {
+    name: "Cloud Spires",
+    world: 301,
+    kind: "realm",
+    has: { gems: 400, eggs: 6 },
+  },
+  304: {
+    name: "Molten Crater",
+    world: 301,
+    kind: "realm",
+    has: { gems: 400, eggs: 6 },
+  },
+  305: {
+    name: "Seashell Shore",
+    world: 301,
+    kind: "realm",
+    has: { gems: 400, eggs: 6 },
+  },
+  306: {
+    name: "Sheila's Alp",
+    world: 301,
+    kind: "realm",
+    has: { gems: 400, eggs: 3 },
+  },
+  307: {
+    name: "Mushroom Speedway",
+    world: 301,
+    kind: "flight",
+    has: { gems: 400, eggs: 3, prizes: 5 },
+  },
+  308: {
+    name: "Buzz's Dungeon",
+    world: 301,
+    kind: "boss",
+    has: { gems: 0, eggs: 1 },
+  },
+  309: {
+    name: "Crawdad Farm",
+    world: 301,
+    kind: "realm",
+    has: { gems: 200, eggs: 1 },
+  },
+  310: {
+    name: "Midday Gardens",
+    world: 310,
+    kind: "home",
+    has: { gems: 400, eggs: 5 },
+  },
+  311: {
+    name: "Icy Peak",
+    world: 310,
+    kind: "realm",
+    has: { gems: 500, eggs: 6 },
+  },
+  312: {
+    name: "Enchanted Towers",
+    world: 310,
+    kind: "realm",
+    has: { gems: 500, eggs: 6 },
+  },
+  313: {
+    name: "Spooky Swamp",
+    world: 310,
+    kind: "realm",
+    has: { gems: 500, eggs: 6 },
+  },
+  314: {
+    name: "Bamboo Terrace",
+    world: 310,
+    kind: "realm",
+    has: { gems: 500, eggs: 6 },
+  },
+  315: {
+    name: "Sgt. Byrd's Base",
+    world: 310,
+    kind: "realm",
+    has: { gems: 500, eggs: 3 },
+  },
+  316: {
+    name: "Country Speedway",
+    world: 310,
+    kind: "flight",
+    has: { gems: 400, eggs: 3, prizes: 5 },
+  },
+  317: {
+    name: "Spike's Arena",
+    world: 310,
+    kind: "boss",
+    has: { gems: 0, eggs: 1 },
+  },
+  318: {
+    name: "Spider Town",
+    world: 310,
+    kind: "realm",
+    has: { gems: 200, eggs: 1 },
+  },
+  319: {
+    name: "Evening Lake",
+    world: 319,
+    kind: "home",
+    has: { gems: 400, eggs: 5 },
+  },
+  320: {
+    name: "Lost Fleet",
+    world: 319,
+    kind: "realm",
+    has: { gems: 600, eggs: 6 },
+  },
+  321: {
+    name: "Frozen Altars",
+    world: 319,
+    kind: "realm",
+    has: { gems: 600, eggs: 6 },
+  },
+  322: {
+    name: "Fireworks Factory",
+    world: 319,
+    kind: "realm",
+    has: { gems: 600, eggs: 6 },
+  },
+  323: {
+    name: "Charmed Ridge",
+    world: 319,
+    kind: "realm",
+    has: { gems: 600, eggs: 6 },
+  },
+  324: {
+    name: "Bentley's Outpost",
+    world: 319,
+    kind: "realm",
+    has: { gems: 600, eggs: 3 },
+  },
+  325: {
+    name: "Honey Speedway",
+    world: 319,
+    kind: "flight",
+    has: { gems: 400, eggs: 3, prizes: 5 },
+  },
+  326: {
+    name: "Scorch's Pit",
+    world: 319,
+    kind: "boss",
+    has: { gems: 0, eggs: 1 },
+  },
+  327: {
+    name: "Starfish Reef",
+    world: 319,
+    kind: "realm",
+    has: { gems: 200, eggs: 1 },
+  },
+  328: {
+    name: "Midnight Mountain",
+    world: 328,
+    kind: "home",
+    has: { gems: 400, eggs: 6 },
+  },
+  329: {
+    name: "Crystal Islands",
+    world: 328,
+    kind: "realm",
+    has: { gems: 700, eggs: 6 },
+  },
+  330: {
+    name: "Desert Ruins",
+    world: 328,
+    kind: "realm",
+    has: { gems: 700, eggs: 6 },
+  },
+  331: {
+    name: "Haunted Tomb",
+    world: 328,
+    kind: "realm",
+    has: { gems: 700, eggs: 6 },
+  },
+  332: {
+    name: "Dino Mines",
+    world: 328,
+    kind: "realm",
+    has: { gems: 700, eggs: 6 },
+  },
+  333: {
+    name: "Agent 9's Lab",
+    world: 328,
+    kind: "realm",
+    has: { gems: 700, eggs: 3 },
+  },
+  334: {
+    name: "Harbor Speedway",
+    world: 328,
+    kind: "flight",
+    has: { gems: 400, eggs: 3, prizes: 5 },
+  },
+  335: {
+    name: "Sorceress's Lair",
+    world: 328,
+    kind: "boss",
+    has: { gems: 0, eggs: 1 },
+  },
+  336: {
+    name: "Bugbot Factory",
+    world: 328,
+    kind: "realm",
+    has: { gems: 200, eggs: 1 },
+  },
+  337: {
+    name: "Super Bonus Round",
+    world: 328,
+    kind: "bonus",
+    has: { gems: 5000, eggs: 1 },
+  },
+};
+
+export type Game = 1 | 2 | 3;
+export const GAMES: Readonly<Record<Game, { name: string; skillPoints: number }>> = {
+  1: { name: "Spyro the Dragon", skillPoints: 14 },
+  2: { name: "Ripto's Rage!", skillPoints: 16 },
+  3: { name: "Year of the Dragon", skillPoints: 20 },
+};

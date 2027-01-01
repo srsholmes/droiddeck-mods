@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "spyro-reignited",
+  "name": "Spyro Reignited Trilogy",
+  "version": "0.1.3",
+  "author": "Simon Holmes",
+  "description": "What is left in the level you are in: gems, dragons, eggs, orbs and talismans, and a guidebook of all three games",
+  "games": [
+    {
+      "steam": 996580
+    }
+  ],
+  "page": "page/index.html",
+  "link": {
+    "listen": "tcp://127.0.0.1:27501",
+    "framing": "lines",
+    "token": true
+  },
+  "install": {
+    "files": [
+      {
+        "from": "game/SPYRODS",
+        "to": "SPYRODS"
+      }
+    ],
+    "exe": {
+      "replace": "Spyro.exe",
+      "with": "SPYRODS/SPYRODS.exe"
+    }
+  },
+  "permissions": []
+}

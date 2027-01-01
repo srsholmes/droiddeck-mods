@@ -1,0 +1,332 @@
+@import "@mods/ui/base.css";
+
+/* A storybook at sunset: carved stone with a gold line, gold statues, a painted sky for each game. All pictures are our own
+ * renders, made by scripts/art.py and scripts/skies.py. */
+@font-face {
+  font-family: "Grenze";
+  src: url("./fonts/Grenze-SemiBold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Fredoka";
+  font-weight: 500;
+  src: url("./fonts/Fredoka-Medium.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Fredoka";
+  font-weight: 600 700;
+  src: url("./fonts/Fredoka-SemiBold.ttf") format("truetype");
+}
+
+:root {
+  --ground: 32 14 52;
+  --ink: 255 243 214;
+  --font-display: "Grenze", serif;
+  --font-body: "Fredoka", system-ui, sans-serif;
+}
+
+body {
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .text-cream {
+    color: #fff3d6;
+  }
+  .text-soft {
+    color: #e6cfae;
+  }
+  .text-gold {
+    color: #ffcf6b;
+  }
+
+  /* each game has a light of its own; --night is the dark inside the stone */
+  .sky {
+    --night: 30 13 56;
+    --glow: 255 158 74;
+    background: url("./images/sky-1.webp") 62% 30% / cover;
+  }
+  .sky[data-game="2"] {
+    --night: 5 44 58;
+    --glow: 92 232 214;
+    background-image: url("./images/sky-2.webp");
+  }
+  .sky[data-game="3"] {
+    --night: 28 32 84;
+    --glow: 255 176 160;
+    background-image: url("./images/sky-3.webp");
+  }
+
+  /* stone and gold */
+  .sill {
+    background: url("./images/sill.webp") center / auto 118%;
+    box-shadow:
+      0 -6px 16px rgb(0 0 0 / 0.45),
+      inset 0 2px rgb(255 214 150 / 0.55);
+  }
+  .slab {
+    border: 0 solid transparent;
+    border-image: url("./images/slab.webp") 34 fill / 15px stretch;
+    filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.5));
+    text-shadow: 0 2px 2px rgb(0 0 0 / 0.6);
+  }
+  .slab-lit {
+    border-image-source: url("./images/slab-lit.webp");
+    text-shadow: 0 1px rgb(255 240 190 / 0.6);
+  }
+  .slab:active {
+    transform: translateY(1px);
+  }
+  .frame {
+    border: 15px solid transparent;
+    border-image: url("./images/frame.webp") 42 / 17px stretch;
+    background:
+      radial-gradient(90% 70% at 50% 100%, rgb(var(--glow) / 0.28), transparent 70%) padding-box,
+      rgb(var(--night) / 0.93) padding-box;
+    filter: drop-shadow(0 5px 8px rgb(0 0 0 / 0.45));
+  }
+  .arch {
+    filter: drop-shadow(0 5px 8px rgb(0 0 0 / 0.45));
+  }
+  .arch::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("./images/arch.webp") center / 100% 100%;
+    pointer-events: none;
+  }
+  .arch-night {
+    inset: 8% 10% 0;
+    border-radius: 50% 50% 0 0 / 34.5% 34.5% 0 0;
+    background: radial-gradient(75% 45% at 50% 100%, rgb(var(--glow) / 0.75), transparent 75%), rgb(var(--night) / 0.95);
+    box-shadow: inset 0 12px 30px rgb(0 0 0 / 0.55);
+  }
+  .arch-blaze .arch-night {
+    background: radial-gradient(95% 75% at 50% 100%, rgb(255 206 104 / 0.95), rgb(255 150 60 / 0.5) 50%, transparent 85%), rgb(var(--night) / 0.95);
+  }
+  .big {
+    color: #fff3d6;
+    font-weight: 600;
+    text-shadow:
+      0 1px #ffe3a0,
+      0 3px #c8681f,
+      0 5px #7c2f12,
+      0 7px 12px rgb(0 0 0 / 0.7);
+  }
+  .band {
+    border-radius: 7px;
+    background: linear-gradient(rgb(255 220 150 / 0.16), rgb(0 0 0 / 0.3));
+    box-shadow: inset 0 0 0 1px rgb(255 205 110 / 0.35);
+  }
+  .niche {
+    border-radius: 34px 34px 6px 6px;
+    background: linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.22));
+    box-shadow:
+      inset 0 5px 10px rgb(0 0 0 / 0.7),
+      inset 0 0 0 1.5px rgb(210 170 150 / 0.35);
+  }
+  .niche-lit {
+    background: radial-gradient(70% 60% at 50% 78%, rgb(var(--glow) / 0.9), rgb(var(--glow) / 0.15) 75%), rgb(0 0 0 / 0.35);
+    box-shadow:
+      inset 0 4px 8px rgb(0 0 0 / 0.5),
+      inset 0 0 0 2px #e9a93c,
+      0 0 8px rgb(var(--glow) / 0.35);
+  }
+  .shade {
+    text-shadow:
+      0 0 6px rgb(0 0 0 / 0.9),
+      0 2px 3px rgb(0 0 0 / 0.9);
+  }
+
+  /* pictures */
+  .art {
+    display: block;
+    background: center / contain no-repeat;
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
+  }
+  .art-gem {
+    background-image: url("./images/gem-red.webp");
+  }
+  [data-game="2"] .art-gem {
+    background-image: url("./images/gem-green.webp");
+  }
+  [data-game="3"] .art-gem {
+    background-image: url("./images/gem-purple.webp");
+  }
+  .art-heap {
+    background-image: url("./images/gem-heap.webp");
+    background-position: bottom;
+  }
+  .art-dragon {
+    background-image: url("./images/dragon.webp");
+  }
+  .art-egg {
+    background-image: url("./images/egg.webp");
+  }
+  .art-orb {
+    background-image: url("./images/orb.webp");
+  }
+  .art-talisman {
+    background-image: url("./images/talisman.webp");
+  }
+  .art-ring {
+    background-image: url("./images/ring.webp");
+  }
+  .art-seal {
+    background-image: url("./images/seal.webp");
+  }
+  .art-star {
+    clip-path: polygon(50% 0, 62% 36%, 100% 36%, 69% 58%, 81% 95%, 50% 72%, 19% 95%, 31% 58%, 0 36%, 38% 36%);
+    background: linear-gradient(#f0a72c, #a8480f);
+    filter: none;
+  }
+  .art-book-1 {
+    background-image: url("./images/book-1.webp");
+  }
+  .art-book-2 {
+    background-image: url("./images/book-2.webp");
+  }
+  .art-book-3 {
+    background-image: url("./images/book-3.webp");
+  }
+  /* not found yet: still stone */
+  .art-stone {
+    filter: grayscale(1) brightness(0.5) contrast(0.75);
+    opacity: 0.55;
+  }
+  .art-dark {
+    filter: grayscale(0.85) brightness(0.45);
+  }
+
+  /* the guidebook */
+  .book {
+    border-radius: 10px;
+    background:
+      linear-gradient(90deg, transparent 138px, rgb(90 40 10 / 0.45) 152px, transparent 176px),
+      url("./images/paper.webp") center / 100% 100%;
+    box-shadow:
+      inset 0 0 0 2px #7a3f16,
+      0 0 0 4px #4a1f2c,
+      0 0 0 5px #d99a3a,
+      0 8px 14px rgb(0 0 0 / 0.5);
+  }
+  @media (orientation: portrait) {
+    .book {
+      background: url("./images/paper.webp") center / 100% 100%;
+    }
+  }
+  .ribbon {
+    --dye: 120 40 40;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%);
+    margin-right: 14px;
+    color: #fff3d6;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
+    background: linear-gradient(rgb(255 255 255 / 0.22), transparent 30%, rgb(0 0 0 / 0.28)), rgb(var(--dye));
+  }
+  .ribbon-1 {
+    --dye: 176 44 38;
+  }
+  .ribbon-2 {
+    --dye: 148 84 30;
+  }
+  .ribbon-3 {
+    --dye: 66 74 152;
+  }
+  .ribbon-4 {
+    --dye: 40 110 62;
+  }
+  .ribbon-5 {
+    --dye: 122 52 140;
+  }
+  .ribbon-6 {
+    --dye: 132 40 82;
+  }
+  .ribbon-open {
+    margin-right: 0;
+    filter: brightness(1.15);
+  }
+  .ribbon-closed {
+    --dye: 196 150 92;
+    color: #4a2412;
+    text-shadow: none;
+    opacity: 0.75;
+  }
+  .stamp {
+    border-radius: 9px;
+    color: #4a2412;
+    background: linear-gradient(#f6dca0, #d9a75a);
+    box-shadow:
+      inset 0 0 0 1.5px #9a5a22,
+      0 2px 3px rgb(70 30 10 / 0.45);
+  }
+  .stamp-on {
+    color: #fff3d6;
+    background: linear-gradient(#b8402f, #7c1d1a);
+  }
+  .row {
+    border-bottom: 1px solid rgb(122 63 22 / 0.35);
+  }
+  .row-here {
+    border-radius: 6px;
+    background: rgb(255 200 90 / 0.45);
+  }
+  .closed {
+    border-radius: 6px;
+    background: rgb(160 104 48 / 0.35);
+  }
+  .foot {
+    border-top: 2px solid rgb(122 63 22 / 0.55);
+  }
+
+  /* setup */
+  .mark {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px #b79a86;
+  }
+  .mark-ok {
+    background: radial-gradient(circle at 35% 30%, #fff0b8, #f0a72c 55%, #a8580f);
+    box-shadow: 0 0 6px rgb(255 190 80 / 0.7);
+  }
+  .mark-failed {
+    border-radius: 3px;
+    background: #d6452f;
+    box-shadow: none;
+  }
+  .switch {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 44px;
+    border-radius: 10px;
+    font-size: 19px;
+    background: rgb(0 0 0 / 0.4);
+    box-shadow: inset 0 0 0 2px #b79a86;
+  }
+  .switch-on {
+    color: #3a1408;
+    background: linear-gradient(#ffdc8a, #e09a2c);
+    box-shadow: inset 0 0 0 2px #fff0b8;
+  }
+
+  /* a find, just now */
+  .flash {
+    animation: flash 1.5s ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flash {
+      animation: none;
+    }
+  }
+}
+@keyframes flash {
+  0% {
+    filter: brightness(3.2);
+    transform: scale(1.1);
+  }
+  100% {
+    filter: none;
+    transform: none;
+  }
+}

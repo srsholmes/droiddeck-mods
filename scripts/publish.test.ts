@@ -9,6 +9,9 @@ import { versionsOf } from "./release.ts";
 
 vi.setConfig({ testTimeout: 60_000 }); // each test packs and releases several times
 
+/** Not on Windows: a script without .exe is not found there, so the real gh would be called instead of the stand-in. */
+const publishes = test.skipIf(process.platform === "win32");
+
 /** One folder per release: its files, and .draft when it was never published. */
 const GH = `#!/usr/bin/env bun
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -98,14 +101,14 @@ function repo() {
 
 const FIRST = ["companions", "ff7-ds-0.1.5", "hades-0.1.0"];
 
-test("the first release of a mod has the version in its companion.json", () => {
+publishes("the first release of a mod has the version in its companion.json", () => {
   const { release, tags, asset } = repo();
   expect(release("publish")).toMatchObject({ status: 0 });
   expect(tags()).toEqual(FIRST);
   expect(asset("companions", "companions.txt")).toMatch(/^ff7-ds\t0\.1\.5\t[0-9a-f]{64}\tGame ff7-ds\nhades\t0\.1\.0\t[0-9a-f]{64}\tGame hades$/);
 });
 
-test("only the mod that changed gets a new version, and companions still holds all", () => {
+publishes("only the mod that changed gets a new version, and companions still holds all", () => {
   const { base, write, push, release, tags, versionIn, asset } = repo();
   release("publish");
   write("mods/hades/game/a.lua", "second");
@@ -126,7 +129,7 @@ test("only the mod that changed gets a new version, and companions still holds a
   expect(tags()).not.toContain("ff7-ds-0.1.6");
 });
 
-test("shared code or a library that ends up in every package releases every mod", () => {
+publishes("shared code or a library that ends up in every package releases every mod", () => {
   const { write, push, release, tags } = repo();
   release("publish");
   write("packages/ui/ui.js", "ui 2");
@@ -139,7 +142,7 @@ test("shared code or a library that ends up in every package releases every mod"
   expect(tags()).toEqual(expect.arrayContaining(["ff7-ds-0.2.1", "hades-0.2.1"]));
 });
 
-test("what is not in a package releases nothing", () => {
+publishes("what is not in a package releases nothing", () => {
   const { write, push, release, tags } = repo();
   release("publish");
   write("mods/hades/README.md", "pictures");
@@ -150,7 +153,7 @@ test("what is not in a package releases nothing", () => {
   expect(tags()).toEqual(FIRST);
 });
 
-test("a higher version in companion.json is taken", () => {
+publishes("a higher version in companion.json is taken", () => {
   const { mod, push, release, tags, versionIn } = repo();
   release("publish");
   mod("hades", "1.0.0");
@@ -161,7 +164,7 @@ test("a higher version in companion.json is taken", () => {
   expect(release("publish").out).toContain("hades: 1.0.0, no change");
 });
 
-test("a mod that is gone leaves companions, its own releases stay", () => {
+publishes("a mod that is gone leaves companions, its own releases stay", () => {
   const { dir, releases, push, release, tags } = repo();
   release("publish");
   rmSync(join(dir, "mods/ff7"), { recursive: true });
@@ -171,7 +174,7 @@ test("a mod that is gone leaves companions, its own releases stay", () => {
   expect(existsSync(join(releases, "companions/ff7-ds.ddcompanion"))).toBe(false);
 });
 
-test("build says what a merge would release and publishes nothing", () => {
+publishes("build says what a merge would release and publishes nothing", () => {
   const { write, push, release, tags } = repo();
   release("publish");
   write("mods/hades/game/a.lua", "second");
@@ -182,7 +185,7 @@ test("build says what a merge would release and publishes nothing", () => {
   expect(tags()).toEqual(FIRST);
 });
 
-test("a run for an older commit leaves the newer files alone", () => {
+publishes("a run for an older commit leaves the newer files alone", () => {
   const { git, write, push, release, versionIn, tags } = repo();
   write("mods/hades/game/a.lua", "second");
   push();
@@ -196,7 +199,7 @@ test("a run for an older commit leaves the newer files alone", () => {
   expect(versionIn("companions", "hades")).toBe("0.1.0");
 });
 
-test("a release of ours that was cut off is made again, other drafts stay", () => {
+publishes("a release of ours that was cut off is made again, other drafts stay", () => {
   const { releases, release, versionIn } = repo();
   for (const tag of ["hades-0.1.0", "companions", "my-own-notes"]) {
     mkdirSync(join(releases, tag));
@@ -208,7 +211,7 @@ test("a release of ours that was cut off is made again, other drafts stay", () =
   expect(existsSync(join(releases, "my-own-notes/.draft"))).toBe(true);
 });
 
-test("when GitHub cannot be reached it says that, and does not try to release", () => {
+publishes("when GitHub cannot be reached it says that, and does not try to release", () => {
   const { base, release, tags } = repo();
   writeFileSync(join(base, "offline"), "");
   const done = release("publish");
@@ -217,7 +220,7 @@ test("when GitHub cannot be reached it says that, and does not try to release", 
   expect(tags()).toEqual([]);
 });
 
-test("two mods with the same id are refused", () => {
+publishes("two mods with the same id are refused", () => {
   const { mod, push, release } = repo();
   mod("hades", "0.1.0", "hades-copy");
   push();

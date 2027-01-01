@@ -96,7 +96,7 @@ export interface Fight {
   live: boolean;
   /** Nothing is known of it right now, but the game is still in a battle. */
   lost?: true;
-  met: readonly Pick<Enemy, "slot" | "name" | "maxHp">[];
+  met: readonly Pick<Enemy, "slot" | "name" | "maxHp" | "group" | "letter">[];
 }
 export const noFight: Fight = { live: false, met: [] };
 export function follow(was: Fight, battle: Battle | { active: false } | undefined, at: string | undefined): Fight {
@@ -107,7 +107,9 @@ export function follow(was: Fight, battle: Battle | { active: false } | undefine
   /* the next fight may have begun while nothing was known: then others stand in the same places */
   const other = was.lost && battle.enemies.some((e) => was.met.some((m) => m.slot === e.slot && (m.name !== e.name || m.maxHp !== e.maxHp)));
   const before = was.live && !other ? was.met : [];
-  const more = battle.enemies.filter((e) => !before.some((m) => m.slot === e.slot)).map(({ slot, name, maxHp }) => ({ slot, name, maxHp }));
+  const more = battle.enemies
+    .filter((e) => !before.some((m) => m.slot === e.slot))
+    .map(({ slot, name, maxHp, group, letter }) => ({ slot, name, maxHp, group, letter }));
   return was.live && !was.lost && !more.length ? was : { live: true, met: [...before, ...more] };
 }
 
@@ -115,5 +117,13 @@ export function follow(was: Fight, battle: Battle | { active: false } | undefine
 export const turnsLeft = (battle: Battle, { met }: Fight): Turn[] =>
   battle.turns.filter((t) => t.side === "party" || !met.some((m) => m.slot === t.slot) || battle.enemies.some((e) => e.slot === t.slot && !down(e)));
 
-/** "A", "B" ... as in the game's turn list, by the enemy's place, so it stays when another falls. A lone enemy needs none. */
-export const letterOf = (slot: number, { met }: Fight): string | undefined => (met.length > 1 ? String.fromCharCode(65 + slot) : undefined);
+/**
+ * "A", "B" ... as in the game's turn list; it stays when another falls. A lone enemy needs none.
+ * The game counts bosses apart and writes "Boss", so a lone boss has none and the first of its helpers is "A".
+ */
+export function letterOf(slot: number, { met }: Fight): string | undefined {
+  const me = met.find((m) => m.slot === slot);
+  if (met.length < 2 || me?.group === 3) return undefined;
+  if (me?.group && met.filter((m) => m.group === me.group).length < 2) return undefined;
+  return String.fromCharCode(65 + (me?.letter ?? slot));
+}

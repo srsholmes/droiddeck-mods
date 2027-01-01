@@ -142,8 +142,8 @@ export const protocol = defineProtocol({
       room: count,
       marks: v.array(
         v.object({
-          /** "goal": where the story goes next, as the game marks it. "exit": a way out, with its line. "other": the game marks it, meaning unknown. */
-          kind: v.picklist(["you", "goal", "save", "exit", "other"]),
+          /** "goal": where the story goes next, as the game marks it. "exit": a way out, with its line. "spot": something to use, a pink X in the game. "other": the game marks it, meaning unknown; not drawn. */
+          kind: v.picklist(["you", "goal", "save", "exit", "spot", "other"]),
           x: v.number(),
           z: v.number(),
           /** Only "you": radians from the field's x towards its z. */
@@ -198,6 +198,10 @@ export const protocol = defineProtocol({
             immune: v.array(element),
             resists: v.array(element),
             weak: v.array(element),
+            /** How the game's turn list marks it: 0 "mon", 1 "Boss", 2 another that is counted, 3 one that is not. */
+            group: v.optional(v.picklist([0, 1, 2, 3])),
+            /** Its number in that group, 0 for "A". */
+            letter: v.optional(count),
             /** Scan was cast on it. */
             scanned: v.boolean(),
             status: v.array(status),

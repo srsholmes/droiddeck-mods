@@ -174,6 +174,15 @@ test("letters by the enemy's place, kept when the other falls; none for a lone e
   expect(letterOf(0, steps(both, over, battle({ enemies: [enemy(0)] })))).toBeUndefined(); // another fight
 });
 
+test("a boss is counted apart, as in the game: its first helper is A", () => {
+  const boss = enemy(0, { group: 1, letter: 0 });
+  const helpers = [0, 1, 2, 3].map((letter) => enemy(letter + 1, { group: 0, letter }));
+  const all = steps(battle({ enemies: [boss, ...helpers] }));
+  expect([0, 1, 2, 3, 4].map((slot) => letterOf(slot, all))).toEqual([undefined, "A", "B", "C", "D"]);
+  const two = steps(battle({ enemies: [boss, enemy(1, { group: 1, letter: 1 }), enemy(2, { group: 3, letter: 0 })] }));
+  expect([0, 1, 2].map((slot) => letterOf(slot, two))).toEqual(["A", "B", undefined]);
+});
+
 test("a fight not known for a while is the same one while the scene stays, unless others stand in their places", () => {
   const gone = battle({ enemies: [enemy(1)] });
   const back = follow(follow(steps(both), over, "battle"), gone, "battle");

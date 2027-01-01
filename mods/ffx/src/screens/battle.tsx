@@ -227,11 +227,12 @@ function TurnPicture({ turn, who, letter }: { turn: Battle["turns"][number]; who
       </>
     );
   }
-  if (turn.side === "party") return null;
+  /* a boss or a lone enemy has no letter in the game; its initial here would read as one */
+  if (!letter) return null;
   return (
     <span className="absolute right-6 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center">
       <i className="absolute inset-[5px] rotate-45 border border-[#ffb9a0b3] bg-[#2a0708b3]" />
-      <span className={`say relative text-[19px] leading-none ${letter ? "text-accent" : "text-[#ffe3d6]"}`}>{letter ?? who?.name?.[0]}</span>
+      <span className="say relative text-[19px] leading-none text-accent">{letter}</span>
     </span>
   );
 }

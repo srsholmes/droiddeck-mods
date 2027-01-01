@@ -116,6 +116,27 @@ test.concurrent(
   20_000,
 );
 
+test.concurrent(
+  "the pink X is a spot, green is a way out, other marks are neither",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(64, "Underwater Ruins", PARTY);
+    for (const [own, kind] of [
+      [0x80021005, "spot"],
+      [0x80000102, "exit"],
+      [0x80010002, "exit"],
+      [0x80001005, "spot"],
+      [0x80000603, "other"],
+    ] as const) {
+      m.map(false, 1, "at once", own);
+      run(m);
+      await until(() => expect(newest("here")?.marks[1]).toEqual({ kind, x: 80, z: 80 }));
+    }
+  },
+  20_000,
+);
+
 for (const [marks, more] of [
   ["a whole byte", {}],
   ["a byte before", {}],
@@ -442,6 +463,30 @@ test.concurrent(
     expect(h.connections()).toBeLessThanOrEqual(4);
   },
   10_000,
+);
+
+test.concurrent(
+  "a boss and its helpers keep the letters of the game's turn list",
+  async ({ onTestFinished }) => {
+    const { newest, run } = await start(onTestFinished);
+    const m = new Memory();
+    m.field(282, "Kilika - Offshore", PARTY);
+    const helper = (slot: number) => ({ slot, name: "Sinscale", hp: 100, maxHp: 100, mark: [0x14, slot - 1] as [number, number] });
+    m.battle(
+      [{ slot: 0, name: "Tidus", hp: 520, maxHp: 520 }],
+      [{ slot: 0, name: "Sinspawn Echuilles", hp: 2000, maxHp: 2000, mark: [0x15, 0] }, helper(1), helper(2)],
+      [0, 20, 21, 22],
+    );
+    run(m);
+    await until(() =>
+      expect(newest("battle")?.enemies).toMatchObject([
+        { slot: 0, group: 1, letter: 0 },
+        { slot: 1, group: 0, letter: 0 },
+        { slot: 2, group: 0, letter: 1 },
+      ]),
+    );
+  },
+  20_000,
 );
 
 test.concurrent(

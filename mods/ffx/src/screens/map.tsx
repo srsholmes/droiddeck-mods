@@ -136,7 +136,7 @@ function Area({
           {way && <Dots line={way.map(put)} clear={clear} f={f} />}
           {marks.map(
             (m, i) =>
-              (m.kind === "save" || m.kind === "exit") &&
+              (m.kind === "save" || m.kind === "exit" || m.kind === "spot") &&
               (!fog || fog.seen(m.x, m.z)) && <Place key={i} mark={m} size={size} put={(x, z) => put(turn(x, z))} />,
           )}
           {treasures.map((t, i) => (
@@ -346,6 +346,15 @@ function Place({ mark, size, put }: { mark: Mark; size: Size; put: (x: number, z
       </Spot>
     );
   }
+  if (mark.kind === "spot")
+    return (
+      <Spot p={put(mark.x, mark.z)} size={24}>
+        <svg viewBox="0 0 24 24" role="img" aria-label="Something to use" fill="none" strokeLinecap="round">
+          <path d="M5 5l14 14M19 5L5 19" stroke="#2b0a3a" strokeWidth="8" />
+          <path d="M5 5l14 14M19 5L5 19" stroke="#f06be6" strokeWidth="4.4" />
+        </svg>
+      </Spot>
+    );
   const [a, b] = mark.line ? [put(mark.line[0], mark.line[1]), put(mark.line[2], mark.line[3])] : [put(mark.x, mark.z), put(mark.x, mark.z)];
   return (
     <svg className="pointer-events-none absolute inset-0 h-full w-full">

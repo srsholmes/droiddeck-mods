@@ -36,6 +36,8 @@ export interface Actor {
   /** Coming in at the start of a fight: the game has not switched it on. */
   arriving?: boolean;
   scanned?: boolean;
+  /** The turn list's picture, 0x14 "mon" or 0x15 "Boss", and the letter's number. */
+  mark?: [number, number];
   /** Party side: rows of the commands it has learned. */
   spells?: number[];
 }
@@ -133,6 +135,7 @@ export class Memory {
       r.writeUInt32LE(a.mp ?? 0, 0x5d4);
       a.elements?.forEach((bits, i) => r.writeUInt8(bits, 0x5da + i));
       if (a.scanned) r.writeUInt16LE(1, 0x616);
+      a.mark?.forEach((byte, i) => r.writeUInt8(byte, 0x5c2 + i));
       if (!a.hidden && !a.arriving) r.writeUInt8(1, 0xdd2);
       if (a.name) text(r.subarray(0x50), a.name);
       if (!a.arriving) r.writeUInt8(1, 0xdc8);
@@ -158,8 +161,8 @@ export class Memory {
     }
   }
 
-  /** One square of path, you, a goal, and a chest whose script sets bit 0x10 of byte 5. leader: the model you walk as, 1 Tidus. */
-  map(opened: boolean, leader = 1, marks: string = "at once") {
+  /** One square of path, you, a goal, and a chest whose script sets bit 0x10 of byte 5. leader: the model you walk as, 1 Tidus. own: what the goal's script made of its mark. */
+  map(opened: boolean, leader = 1, marks: string = "at once", own = 0) {
     const sys = this.region(0x23000000, 8);
     sys.writeUInt32LE(0x23001000, 4);
     this.region(0x23001000, 0x74).writeUInt32LE(0x23002000, 0);
@@ -225,6 +228,7 @@ export class Memory {
       const w = workers.subarray(i * 0xb58);
       w.writeUInt32LE(0x25010000, 0);
       w.writeUInt16LE(1 << 11, 0x36);
+      w.writeUInt32LE(i === 1 ? own : 0, 0xbc);
       w.writeFloatLE(x!, 0x558);
       w.writeFloatLE(z!, 0x560);
     });

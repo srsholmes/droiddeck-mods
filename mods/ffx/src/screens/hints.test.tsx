@@ -49,6 +49,19 @@ test("a fight shows turns and the party; Hints add what the enemy is weak to and
   expect(all).not.toContain("Hints are off");
 });
 
+test("in the turn order a boss has no badge, and its helpers have their letters", () => {
+  const turns = html(battle("battle-boss-helpers-hints-off"))
+    .match(/<li.*?<\/li>/g)!
+    .map((li) =>
+      li
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim(),
+    );
+  expect(turns).toContain("Sinspawn Echuilles");
+  expect(turns).toContain("B Sinscale");
+});
+
 test("without Hints, Scan and Sensor still show what they show in the game, but not who should act on it", () => {
   for (const known of [(b: Sent) => (b.sensor = true), (b: Sent) => b.enemies.forEach((e: Sent) => (e.scanned = true))]) {
     const told = words(battle("battle", known));
@@ -85,4 +98,17 @@ test("the map keeps the game's goal and what was taken; Hints add the rest", () 
   expect(dots(html(map("map")))).toBe(true);
   expect(words(map("map-none"))).toMatch(/Primer II/);
   expect(words(map("map-no-chests"))).toMatch(/No chests to show/);
+});
+
+test("something to use has the game's pink X, with Hints or without; marks of unknown meaning have none", () => {
+  for (const settings of [off, on]) {
+    as(settings);
+    expect(words(map("map-spot"))).toMatch(/Underwater Ruins.*Something to use/);
+    expect(words(map("map"))).not.toContain("Something to use");
+  }
+});
+
+test("ways out are green, a door as a dot and an edge as a line", () => {
+  const greens = html(map("map-doors-hints-off")).match(/stroke="#8df0b8"/g);
+  expect(greens).toHaveLength(2);
 });

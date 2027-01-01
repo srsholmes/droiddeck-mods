@@ -271,6 +271,8 @@ static int battle(void) {
         if (name[0]) put(&b, ",\"name\":"), put_text(&b, name);
         put(&b, ",\"hp\":%u,\"maxHp\":%u", g32(r + 0x5D0), g32(r + 0x594));
         elements(&b, "absorbs", r[0x5DA]), elements(&b, "immune", r[0x5DB]), elements(&b, "resists", r[0x5DC]), elements(&b, "weak", r[0x5DD]);
+        /* as the turn list marks it: 0x14 "mon" and 0x15 "Boss" are counted apart, as is 0x16; 0x17 is not counted */
+        if (r[0x5C2] >= 0x14 && r[0x5C2] <= 0x17 && r[0x5C3] < NENEMY) put(&b, ",\"group\":%u,\"letter\":%u", r[0x5C2] - 0x14u, r[0x5C3]);
         put(&b, ",\"scanned\":%s", r[0x616] & 1 ? "true" : "false");
         statuses(&b, r);
         put(&b, "}");
@@ -618,7 +620,9 @@ static void no_map(int none) {
     forget(CHESTS), forget(HERE), forget(SEEN);
 }
 
-/* what stands on the map: you, the goal, save spheres, ways out */
+/* what stands on the map: you, the goal, save spheres, ways out, things to use.
+ * A thing to use is what the game draws a pink X on: seen on a door and a machine in the Underwater Ruins, both 0x21005.
+ * A way out is green there: 0x102 on the S.S. Liki's two doors, and about 200 more in the areas' own tables; one area has 0x10002. */
 static void here(void) {
     static uint32_t faults;
     Buf b = begin();
@@ -631,7 +635,7 @@ static void here(void) {
         uint32_t f = s.own & 0x80000000u ? s.own & 0x7FFFFFFFu : marks[i].flags;
         if (marks[i].who == leader) f |= 0x800;
         if (!s.shown || !f || s.kind == 4) continue;
-        const char *kind = f & 0x800 ? "you" : f & 0x2000 ? "goal" : f & 0x10000 ? "exit" : (f & 0x100 && (f & 0xF) == 7) ? "save" : "other";
+        const char *kind = f & 0x800 ? "you" : f & 0x2000 ? "goal" : (f & 0xF) == 2 ? "exit" : (f & 0x100 && (f & 0xF) == 7) ? "save" : (f & 0x1000 && (f & 0xF) == 5) ? "spot" : "other";
         you |= f & 0x800;
         put(&b, "%s{\"kind\":\"%s\"", n++ ? "," : "", kind);
         if (f & 0x800 && marks[i].is && marks[i].is <= 7) put(&b, ",\"who\":%u", marks[i].is - 1u);

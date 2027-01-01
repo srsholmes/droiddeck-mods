@@ -21,7 +21,7 @@ const DARK_SOON = 150;
 
 const shortOf = (c: Choice) => c.missing.map((m) => `${m.short} ${m.name ?? m.id}`).join(", ");
 
-function lightAdvice(time: Time, items: readonly Item[], recipes: readonly Recipe[]): Advice | undefined {
+function lightAdvice(me: Me, time: Time, items: readonly Item[], recipes: readonly Recipe[]): Advice | undefined {
   const light = lightCheck(items, recipes);
   const under = time.place === "caves" || time.place === "ruins";
   const left = untilNight(time);
@@ -35,6 +35,8 @@ function lightAdvice(time: Time, items: readonly Item[], recipes: readonly Recip
       ? { tone: "warn", title: "Light running out", text: `${called(light.have!)}: ${Math.round(light.have!.uses! * 100)}% left.`, item: light.have }
       : undefined;
   }
+  // Beside a fire or a lamp the dark is no danger, so hunger and the rest come first.
+  if (dark && me.lit) return undefined;
   const title = dark ? "Stay in the light" : `Dark in ${minutes(left!)}`;
   if (light.have) return { tone: dark ? "danger" : "warn", title, text: `You carry a light: ${called(light.have)}.`, item: light.have };
   const make = light.make;
@@ -67,7 +69,7 @@ export function plainState(me: Me, time: Time, items: readonly Item[]): Advice {
 /** Only with hints. The one thing to deal with next. The order is our advice; the numbers are the game's. */
 export function nextThing(me: Me, time: Time, items: readonly Item[], recipes: readonly Recipe[], dlc = false): Advice {
   if (me.dead) return { tone: "danger", title: "You are dead", text: `You made it to day ${time.day ?? "?"}.` };
-  const light = lightAdvice(time, items, recipes);
+  const light = lightAdvice(me, time, items, recipes);
   if (light?.tone === "danger" && time.phase === "night") return light;
 
   if (lowHealth(me)) {
@@ -85,7 +87,7 @@ export function nextThing(me: Me, time: Time, items: readonly Item[], recipes: r
     const food = bestFor(items, "hunger");
     return {
       tone: "danger",
-      title: "Starving soon",
+      title: me.hunger === 0 ? "You are starving" : "Starving soon",
       text: food ? `Eat ${called(food)}: +${food.hunger} hunger.` : "No food in your bags. Find some first.",
       item: food,
     };

@@ -7,7 +7,7 @@ import { protocol } from "./protocol.ts";
 
 /** Runs the real mod in a pretend game (game-src/pretend-game.lua). Needs LuaJIT: the game's Lua is 5.1 too. */
 const script = fileURLToPath(new URL("../game-src/pretend-game.lua", import.meta.url));
-const lua = (...args: string[]) => execFileSync("luajit", [script, ...args], { encoding: "utf8" });
+const lua = (...args: string[]) => execFileSync("luajit", [script, ...args], { encoding: "utf8" }).replaceAll("\r\n", "\n"); // Windows
 const missing = spawnSync("luajit", ["-v"]).error !== undefined;
 if (missing) console.warn("LuaJIT is not installed: the game-side mod is NOT tested in this run");
 

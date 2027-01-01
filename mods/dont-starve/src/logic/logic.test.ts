@@ -148,6 +148,20 @@ describe("advice", () => {
     expect(t({ ...well, health: 0, dead: true }, day, [], [])).toBe("You are dead");
     expect(t(well, day, [], [])).toBe("All is well");
   });
+  test("beside a fire the dark is no news, but hunger is", () => {
+    const night: Time = { ...dusk, phase: "night" };
+    const caves: Time = { ...day, place: "caves" };
+    for (const dark of [night, caves]) {
+      expect(t(well, dark, [], [torch])).toBe("Stay in the light");
+      expect(t({ ...well, lit: true }, dark, [], [torch])).toBe("All is well");
+      expect(t({ ...well, lit: true, hunger: 10 }, dark, [], [torch])).toBe("Starving soon");
+      expect(t({ ...well, lit: true }, dark, [item("torch", { where: "worn", uses: 0.1 })], [])).toBe("Light running out");
+    }
+  });
+  test("an empty stomach is starving now, not soon", () => {
+    expect(t({ ...well, hunger: 0 }, day, [], [])).toBe("You are starving");
+    expect(t({ ...well, hunger: 1 }, day, [], [])).toBe("Starving soon");
+  });
   test("holding a good light, dusk is no news", () => expect(t(well, dusk, [item("torch", { where: "worn", uses: 0.8 })], [])).toBe("All is well"));
   test("the next season has no name before you have lived it", () => {
     expect(t(well, { ...day, day: 17, seasonDay: 16, seasonLeft: 3.5 }, [], [])).toBe("A new season in 4 days");

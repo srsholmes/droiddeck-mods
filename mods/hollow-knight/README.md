@@ -4,7 +4,7 @@
 
 A DroidDeck bottom-screen companion for the Steam version (app 367520). Not for Silksong.
 
-**Status: it ran on the Thor on 29 December 2026** with game version 1.5.12620, at about 60 frames a second. Map, shade, line, your own marks and the Journal match the game. Masks, soul, Geo, charms, rooms, a death, a bench, lifeblood, the **Hints** switch and hiding parts of the game's own screen were tested with the version before this one. Loading a save can cost a few short hitches in its first seconds. Not tested yet: news of a new charm in the game itself, long sessions.
+**Status: it ran on the Thor on 29 December 2026** with game version 1.5.12620, at about 60 frames a second. Map, shade, line, your own marks and the Journal match the game. Masks, soul, Geo, charms, rooms, a death, a bench, lifeblood, the **Hints** switch and hiding parts of the game's own screen were tested with the version before this one. Loading a save can cost a few short hitches in its first seconds. On 1 January 2027 it ran on SteamOS for 24 minutes in one go, through ten areas in three sessions and with many changes of save, without slowing down; buying a charm shows its news line.
 
 ## Screenshots
 

@@ -2,6 +2,7 @@ import { useSize } from "@mods/ui";
 import { useEffect, useRef, useState } from "react";
 import { Pic } from "../art/pictures.tsx";
 import { PLACE_WORDS } from "../data/words.ts";
+import { initial } from "../logic/names.ts";
 import { layOut, walked, type Spot } from "../logic/map.ts";
 import type { MapNode } from "../protocol.ts";
 
@@ -65,11 +66,12 @@ function Way({ from, to }: { from: Spot; to: Spot | undefined }) {
 }
 
 function Place({ spot: { node, x, y }, picked, onPick }: { spot: Spot; picked: boolean; onPick: () => void }) {
+  // Dark like the signs in the game: its pictures for them are nearly white.
   const look = {
-    here: "border-[#b3202a] bg-[#fff3d6] shadow-[0_0_0_4px_rgb(179_32_42/0.35)]",
-    next: "border-[#3a1518] bg-[#f6e2b6]",
-    done: "border-[#8d6540] bg-[#cfa877] opacity-70",
-    later: "border-[#8d6540] bg-[#e3c896]",
+    here: "border-[#e0323d] bg-[#2a0f13] shadow-[0_0_0_4px_rgb(179_32_42/0.35)]",
+    next: "border-[#b3202a] bg-[#3a1518]",
+    done: "border-[#8d6540] bg-[#6d4a33] opacity-60",
+    later: "border-[#8d6540] bg-[#6d4a33]",
   }[node.state];
   return (
     <button
@@ -85,7 +87,7 @@ function Place({ spot: { node, x, y }, picked, onPick }: { spot: Spot; picked: b
         <Pic
           name={node.pic}
           className="h-8 w-8"
-          instead={<b className="font-display text-[22px] leading-none">{node.kind ? (PLACE_WORDS[node.kind] ?? "?")[0] : "?"}</b>}
+          instead={<b className="font-display text-[22px] leading-none text-[#fff3d6]">{node.kind ? initial(PLACE_WORDS[node.kind] ?? "?") : "?"}</b>}
         />
       </span>
     </button>

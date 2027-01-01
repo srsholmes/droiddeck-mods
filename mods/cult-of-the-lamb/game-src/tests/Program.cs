@@ -39,6 +39,9 @@ Same("no map", Rules.Masked(Array.Empty<RawNode>(), Array.Empty<(int, int)>()).C
 
 // Texts.
 Same("marks", Rules.Plain("<color=#FFD201>+20</color>  Faith<br>each\n day <sprite name=\"x\">\uF004"), "+20 Faith each day");
+Same("half a heart in place of the word", Rules.Plain("Gain an extra <sprite name=\"icon_HalfRedHeart\">"), "Gain an extra \u00BD \u2665");
+Same("hearts inside a text", Rules.Plain("10% chance of gaining <sprite name=\"icon_BlueHeart\"> when killing, two <sprite name=\"icon_RedHeart\">."), "10% chance of gaining \U0001F499 when killing, two \u2665.");
+Same("a picture next to its word", Rules.Plain("Gain a Frozen Heart <sprite name=\"icon_UIHeartIce\">"), "Gain a Frozen Heart");
 Same("a sign that is no mark", Rules.Plain("a < b"), "a < b");
 Same("nothing", Rules.Plain(null), "");
 Same("failure on the page", Rules.ForThePage("flock: System.NullReferenceException: x at y"), "flock: System.NullReferenceException");

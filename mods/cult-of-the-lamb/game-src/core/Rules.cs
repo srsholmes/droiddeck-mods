@@ -86,7 +86,8 @@ public static class Rules
         }).ToList();
     }
 
-    /// <summary>The game's texts carry marks for its own font: colours, sizes, pictures. The page wants the words.</summary>
+    /// <summary>The game's texts carry marks for its own font: colours, sizes, pictures. The page wants the words.
+    /// A red or blue heart stands for the word ("Gain an extra [heart]"), so it stays as a sign. Other pictures only go with a word.</summary>
     public static string Plain(string? text)
     {
         if (string.IsNullOrEmpty(text)) return "";
@@ -99,6 +100,7 @@ public static class Rules
                 var end = text.IndexOf('>', i);
                 if (end < 0) { words.Append(c); continue; }
                 if (string.Compare(text, i, "<br", 0, 3, StringComparison.OrdinalIgnoreCase) == 0) words.Append(' ');
+                else words.Append(Heart(text.Substring(i, end - i)));
                 i = end;
             }
             else if (char.IsWhiteSpace(c)) words.Append(' ');
@@ -106,6 +108,15 @@ public static class Rules
         }
         return string.Join(" ", words.ToString().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
     }
+
+    static string Heart(string mark) => mark switch
+    {
+        "<sprite name=\"icon_RedHeart\"" or "<sprite name=\"icon_UIHeart\"" or "<sprite name=\"icon_heart\"" => "\u2665",
+        "<sprite name=\"icon_HalfRedHeart\"" or "<sprite name=\"icon_heart_half\"" => "\u00BD \u2665",
+        "<sprite name=\"icon_BlueHeart\"" or "<sprite name=\"icon_blueheart\"" or "<sprite name=\"icon_UIHeartBlue\"" => "\U0001F499",
+        "<sprite name=\"icon_HalfBlueHeart\"" or "<sprite name=\"icon_blueheart_half\"" or "<sprite name=\"icon_UIHeartBlueHalf\"" => "\u00BD \U0001F499",
+        _ => "",
+    };
 
     public static string? OrNull(string text) => text.Length == 0 ? null : text;
 

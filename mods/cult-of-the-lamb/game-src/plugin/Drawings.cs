@@ -104,9 +104,10 @@ static class Drawings
     {
         if (cards == null)
         {
-            // The game has no list of them: any card on its screen, or the pattern for one, knows the drawings.
-            var one = Loaded<HUD_TrinketCard>().Select(c => c.Card).FirstOrDefault(c => c != null && c.skeletonDataAsset != null);
-            if (one == null) return null;
+            // The cards on the game's screen are plain signs. Its big card, which it loads by this name whenever one is found, knows the drawings.
+            var shown = Resources.Load<UITrinketCards>("MMUIInventory/UI Trinket Cards");
+            var one = shown == null || shown.TrinketCard == null ? null : shown.TrinketCard.Spine;
+            if (one == null || one.skeletonDataAsset == null) return null;
             cards = one.skeletonDataAsset;
         }
         var data = cards.GetSkeletonData(true);
@@ -115,7 +116,7 @@ static class Drawings
         var skeleton = new Skeleton(data);
         skeleton.SetSkin(skin);
         skeleton.SetSlotsToSetupPose();
-        Pose(skeleton, TarotCardAnimator.kStaticAnimation);
+        Pose(skeleton, "menu-static");
         skeleton.GetBounds(out var x, out var y, out var width, out var height, ref corners);
         if (!(width > 0) || !(height > 0)) return null;
         var (w, h) = Pixels.Fit(Mathf.CeilToInt(width * 1000), Mathf.CeilToInt(height * 1000), Size);
@@ -196,6 +197,31 @@ static class Drawings
         for (var i = 0; i < material.passCount; i++)
             if (material.shader.FindPassTagValue(i, mode).name is null or "" or "Always" or "ALWAYS" or "ForwardBase" or "FORWARDBASE") return i;
         return 0;
+    }
+
+    /// <summary>A sprite packed by its outline, as the signs of the map are: in the big picture, its square also holds parts of others.</summary>
+    public static Drawing? Cut(Sprite sprite, int way)
+    {
+        var number = Math.Max(0, way);
+        while (number < Simple.Length && Plain(number) == null) number++;
+        if (number >= Simple.Length) return null;
+        var points = sprite.vertices;
+        var mesh = new Mesh
+        {
+            vertices = points.Select(p => (Vector3)p).ToArray(), uv = sprite.uv, triangles = sprite.triangles.Select(t => (int)t).ToArray(),
+            colors32 = Enumerable.Repeat(new Color32(255, 255, 255, 255), points.Length).ToArray(),
+        };
+        try
+        {
+            var part = new Rect(sprite.bounds.min, sprite.bounds.size);
+            var (w, h) = Pixels.Fit((int)sprite.rect.width, (int)sprite.rect.height, Size);
+            return new Drawing
+            {
+                Picture = Render(mesh, new() { (Plain(number)!, 0, 0, sprite.texture) }, part, w, h), Dims = Simple[number] != "Spine/Skeleton", Way = number,
+                Shader = Simple[number], Facts = $"part {part}, {points.Length} points, picture {sprite.texture.name} {sprite.texture.width}x{sprite.texture.height}",
+            };
+        }
+        finally { UnityEngine.Object.Destroy(mesh); }
     }
 
     /// <summary>A square with this picture, drawn like everything here. Null: there is no plain shader.</summary>

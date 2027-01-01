@@ -92,7 +92,7 @@ const WORLD: World = {
     { id: "Not to see", n: 1, section: 1, hidden: true },
   ],
   upgrades: [{ name: "Better Boots", text: "Quieter.", icon: "Upg_Boots" }],
-  keys: ["Mill Key"],
+  keys: [{ name: "Mill Key", text: "It is heavy." }, { name: "Barn Key" }],
   charms: [
     [{ name: "Tin Heart", text: "A bit more" }],
     [
@@ -162,7 +162,7 @@ test.concurrent("everything of a mission, as the page gets it", LONG, async ({ o
     ],
     things: [{ kind: "gadget", n: 2, name: "Pocket Mirror", text: "Shiny. Very “shiny”.", icon: "Mirror" }],
     upgrades: [{ name: "Better Boots", text: "Quieter.", icon: "Upg_Boots" }],
-    keys: ["Mill Key"],
+    keys: [{ name: "Mill Key", text: "It is heavy." }, { name: "Barn Key" }],
   });
   expect(newest("charms").own).toEqual([
     { name: "Low Tide II", text: "Swim more", worn: false },
@@ -203,7 +203,7 @@ test.concurrent("the list of chapters is elsewhere: only what is over in some ch
   ];
   run({ ...WORLD, goals, moved: "DishonoredMapInfo.m_pChapters" });
   await until(() => expect(newest("mission")?.goals.map((g: { text: string }) => g.text)).toEqual(["Open"]), 15_000);
-  expect(newest("steps").mission).toBe("ok");
+  await until(() => expect(newest("steps").mission).toBe("ok"));
 });
 
 test.concurrent("many finished goals and tasks of earlier missions do not push out the new one", LONG, async ({ onTestFinished }) => {
@@ -294,7 +294,7 @@ test.concurrent("menu, a mission, a loading screen, another save at the same pla
   await stage("menu");
   run(WORLD);
   await stage("playing");
-  await until(() => expect(newest("gear")?.keys).toEqual(["Mill Key"]), 15_000);
+  await until(() => expect(newest("gear")?.keys).toHaveLength(2), 15_000);
   run({ player: false });
   await stage("loading");
   expect(newest("gear").coins).toBe(415);

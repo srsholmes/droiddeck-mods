@@ -68,7 +68,7 @@ export interface World {
   elixirs?: [number, number];
   things?: Thing[];
   upgrades?: { name: string; text: string; icon: string }[];
-  keys?: string[];
+  keys?: { name: string; text?: string }[];
   /** The charms there are, each with its levels, in both lists. */
   charms?: { name: string; text: string }[][];
   specialCharms?: { name: string; text: string }[][];
@@ -298,7 +298,14 @@ export function memory(w: World): Buffer {
     if (w.keys) {
       const [ringAt, ring] = object("DisKeyRing", 0x60);
       pawn.writeUInt32LE(ringAt, at("KEYRING"));
-      list(ring, at("KEYS_LIST"), 0x1c, w.keys.length, (row, i) => text(row, 0x10, w.keys![i]!));
+      list(ring, at("KEYS_LIST"), 0x1c, w.keys.length, (row, i) => {
+        const k = w.keys![i]!;
+        text(row, 0x10, k.name);
+        if (k.text === undefined) return; // one without tweaks
+        const [p, o] = object("DisTweaks_Key", 0xf4);
+        row.writeUInt32LE(p, 0xc);
+        text(o, at("KEY_TEXT"), k.text);
+      });
     }
     const [charmsAt, charms] = object("DisTweaks_WhaleBoneCharmList", 0xa4);
     corvo.writeUInt32LE(charmsAt, at("CORVO_CHARMS"));

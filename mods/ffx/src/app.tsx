@@ -3,7 +3,7 @@ import { SilenceNote } from "@mods/ui";
 import { useEffect, useReducer, useState } from "react";
 import { useLink, useTopic } from "./companion.ts";
 import { follow, noFight } from "./logic/battle.ts";
-import { isBoosted } from "./logic/boost.ts";
+import { isBoosted, withSensor } from "./logic/boost.ts";
 import { AFTER_BATTLE_MS, battleState, firstView, nextView, openTab, type Tab } from "./logic/view.ts";
 import { ArtLoader } from "./parts/art.tsx";
 import { Rail } from "./parts/rail.tsx";
@@ -70,7 +70,7 @@ export function App() {
           <SetupScreen link={link} steps={steps} art={art} hello={hello} />
         ) : tab === "battle" ? (
           last?.active && (fighting || view.auto === "battle") ? (
-            <BattleScreen battle={last} party={party} room={room} fight={now} />
+            <BattleScreen battle={withSensor(last, boosters)} party={party} room={room} fight={now} />
           ) : (
             <NoBattle broken={fight === "unreadable"} />
           )

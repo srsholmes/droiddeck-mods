@@ -76,7 +76,7 @@ export function BoostScreen({ boosters }: { boosters: Boosters | undefined }) {
               {fights("normal", "Normal")}
               {fights("often", "x10")}
             </Row>
-            <Row title="Damage of a hit" text="Whatever the weapon.">
+            <Row title="Damage of a hit" text="Most weapons stop at 9,999.">
               {deal("usual", "Normal")}
               {deal("1", "1")}
               {deal("10000", "10,000")}

@@ -112,7 +112,7 @@ export const protocol = defineProtocol({
       ),
       /** What Piero built. */
       upgrades: v.array(v.object({ name: v.string(), text: v.optional(v.string()), icon: v.optional(v.string()) })),
-      keys: v.array(v.string()),
+      keys: v.array(v.object({ name: v.string(), text: v.optional(v.string()) })),
     }),
     charms: v.object({ own: v.array(v.object({ name: v.string(), text: v.optional(v.string()), worn: v.boolean() })) }),
     /** The mission's counts, as its end screen shows them. Each is missing until the game counts it. */

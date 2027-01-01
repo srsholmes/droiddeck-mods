@@ -20,7 +20,7 @@ test("sorted by when it is needed; one of a thing needs no number", () => {
         { kind: "gadget", n: 2, name: "Tool" },
       ],
       upgrades: [{ name: "Boots" }],
-      keys: ["Mill Key"],
+      keys: [{ name: "Mill Key", text: "It is heavy." }],
     },
     { health: 0 },
     new Map([["DisAmmoType.Arrow", "Quill"]]),
@@ -33,8 +33,20 @@ test("sorted by when it is needed; one of a thing needs no number", () => {
   ]);
   expect(list[0]!.items.map((i) => i.n)).toEqual([0, 3, 2]);
   expect(list[1]!.items[0]!.n).toBeUndefined();
+  expect(list[1]!.items[1]!.text).toBe("It is heavy.");
   const keys = list.flatMap((s) => s.items.map((i) => i.key));
   expect(new Set(keys).size).toBe(keys.length);
+});
+
+test("a blueprint is filed as a resource, and known by its picture", () => {
+  const things = [
+    { kind: "resource" as const, n: 1, name: "Plan", icon: "BluePrint" },
+    { kind: "resource" as const, n: 1, name: "Tool", icon: "Wrench" },
+  ];
+  expect(shelves({ ...EMPTY, things }, {}, undefined).map((s) => [s.title, s.items.map((i) => i.name)])).toEqual([
+    ["For the mission", ["Tool"]],
+    ["Blueprints", ["Plan"]],
+  ]);
 });
 
 test("a thing keeps its key when another one is handed in, and two of a name have two", () => {

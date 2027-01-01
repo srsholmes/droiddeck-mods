@@ -42,10 +42,12 @@ export function shelves(gear: Gear, elixirs: { health?: number | undefined; mana
     seen.set(kind + name, n);
     return `${kind}:${name}:${n}`;
   };
+  // the game files its blueprints with the resources; only their picture tells them apart
+  const kindOf = (t: Gear["things"][number]) => (t.icon === "BluePrint" ? "blueprint" : t.kind);
   const things = (...kinds: Gear["things"][number]["kind"][]) =>
     kinds.flatMap((kind) =>
       gear.things
-        .filter((t) => t.kind === kind)
+        .filter((t) => kindOf(t) === kind)
         .map((t): Item => ({ key: keyOf(kind, t.name), name: t.name, icon: t.icon, text: t.text, n: t.n > 1 ? t.n : undefined })),
     );
   return [
@@ -58,7 +60,10 @@ export function shelves(gear: Gear, elixirs: { health?: number | undefined; mana
         ...things("gadget"),
       ],
     },
-    { title: "For the mission", items: [...things("mission", "resource"), ...gear.keys.map((name): Item => ({ key: keyOf("key", name), name, icon: "Key" }))] },
+    {
+      title: "For the mission",
+      items: [...things("mission", "resource"), ...gear.keys.map((k): Item => ({ key: keyOf("key", k.name), name: k.name, icon: "Key", text: k.text }))],
+    },
     { title: "Built by Piero", items: gear.upgrades.map((u): Item => ({ key: keyOf("upgrade", u.name), name: u.name, icon: u.icon, text: plain(u.text) })) },
     { title: "Blueprints", items: things("blueprint") },
   ].filter((s) => s.items.length > 0);

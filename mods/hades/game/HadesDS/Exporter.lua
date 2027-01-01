@@ -909,6 +909,27 @@ local function marks(enemy)
 	return list(bars[enemy.Phases and enemy.CurrentPhase or 1] or {})
 end
 
+-- The name over a boss's health bar. Some have another one for later meetings; the game picks it when it draws the bar, so from then on
+-- it stays. It picks by chance among those that fit: with more than one, the plain name is used.
+local barNames = setmetatable({}, { __mode = "k" })
+local function barName(enemy)
+	local id = barNames[enemy]
+	if not id then
+		local fits = {}
+		for _, other in pairs(type(enemy.AltHealthBarTextIds) == "table" and enemy.AltHealthBarTextIds or {}) do
+			local ok, yes = pcall(IsGameStateEligible, CurrentRun, other.Requirements)
+			if ok and yes then fits[#fits + 1] = other.TextId end
+		end
+		id = #fits == 1 and fits[1] or enemy.HealthBarTextId
+		if EnemyHealthDisplayAnchors and EnemyHealthDisplayAnchors[tostring(enemy.ObjectId) .. "back"] then barNames[enemy] = id end
+	end
+	local plain, short = text(enemy.HealthBarTextId), text(enemy.Name)
+	local full = text(id) or plain or short
+	-- The short one goes over the page. Another name altogether stays whole there.
+	if full ~= plain and not (short and full:find(short, 1, true)) then short = full end
+	return full, short
+end
+
 local function boss()
 	local found = {}
 	if inRun() then
@@ -928,8 +949,8 @@ local function boss()
 		local enemy = found[i]
 		local health = math.max(0, enemy.Health)
 		local immune = next(enemy.InvulnerableFlags or {}) ~= nil or next(enemy.PersistentInvulnerableFlags or {}) ~= nil
-		rows[i] = obj("id", str(enemy.Name), "name", str(text(enemy.HealthBarTextId) or text(enemy.Name)),
-			"short", str(text(enemy.Name)), "hp", int(health), "maxHp", int(enemy.MaxHealth),
+		local full, short = barName(enemy)
+		rows[i] = obj("id", str(enemy.Name), "name", str(full), "short", str(short), "hp", int(health), "maxHp", int(enemy.MaxHealth),
 			"frac", num(math.min(1, health / enemy.MaxHealth)), "phase", enemy.Phases and int(enemy.CurrentPhase) or nil, "phases", int(enemy.Phases),
 			"marks", marks(enemy), "immune", immune and "true" or nil)
 	end

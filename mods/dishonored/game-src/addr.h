@@ -88,6 +88,7 @@
     F(UPGRADE, UPGRADE_KIND, "m_JournalDisplaySection", 0xD0) \
     F(UPGRADE, UPGRADE_ICON, "m_JournalIconName", 0xD4) \
     F(KEYS, KEYS_LIST, "m_Keys", 0x38) \
+    F(KEY, KEY_TEXT, "m_Description", 0xDC) \
     F(PASSIVE, PASSIVE_LIST, "m_Powers", 0x54) \
     F(POWER, POWER_KIND, "m_eUISelection", 0x74) \
     F(POWER, POWER_LEVEL, "m_CurrentLevel", 0x88) \
@@ -95,10 +96,10 @@
     F(COST, COST_MANA, "m_ManaCost", 0x8C) \
     F(COST, COST_RUNES, "m_RuneCosts", 0x90)
 
-enum { ACTOR, PAWN, DPAWN, PLAYER, WORLDINFO, GAMEINFO, CONTROL, GOALS, GOAL, TASK, BAG, THING, CORVO, CHARMLIST, UPGRADE, KEYS, PASSIVE, POWER, COST, STREAMING, PERSISTENT, MAPINFO, CHAPTERS, CHAPTERINFO, ENGINE, NCLASSES };
+enum { ACTOR, PAWN, DPAWN, PLAYER, WORLDINFO, GAMEINFO, CONTROL, GOALS, GOAL, TASK, BAG, THING, CORVO, CHARMLIST, UPGRADE, KEYS, KEY, PASSIVE, POWER, COST, STREAMING, PERSISTENT, MAPINFO, CHAPTERS, CHAPTERINFO, ENGINE, NCLASSES };
 #define CLASS_NAMES { "Actor", "Pawn", "DishonoredPawn", "DishonoredPlayerPawn", "WorldInfo", "DishonoredGameInfo", "DishonoredPlayerController", \
     "DishonoredObjectivesComponent", "DishonoredObjective", "DishonoredTask_Base", "DishonoredInventory", "DisAbstractItem", "DisTweaks_PlayerPawn", \
-    "DisTweaks_WhaleBoneCharmList", "DisTweaks_Upgrade", "DisKeyRing", "DishonoredPowersComponent", "DishonoredActivePowerComponent", "DisTweaks_ActivePowerBase", \
+    "DisTweaks_WhaleBoneCharmList", "DisTweaks_Upgrade", "DisKeyRing", "DisTweaks_Key", "DishonoredPowersComponent", "DishonoredActivePowerComponent", "DisTweaks_ActivePowerBase", \
     "LevelStreaming", "LevelStreamingPersistent", "DishonoredMapInfo", "DisTweaks_ChapterInfoList", \
     "DisTweaks_ChapterInfo", "DishonoredEngine" }
 
@@ -124,5 +125,5 @@ enum { FIELDS(F) PLAYER_N = 0xB88 };
 #define SPECIAL_CHARM 10000000u /* from here on it counts in the second list */
 #define CHARM_N 0x14        /* attribute, levels at 8 */
 #define CHARM_LEVEL_N 0x1C  /* name, text at 0xC, value */
-#define KEY_N 0x1C          /* name, tweaks, name in the player's language at 0x10 */
+#define KEY_N 0x1C          /* name, tweaks at 0xC, name in the player's language at 0x10 */
 #define STAT_N 12           /* which, value as float at 4, the most there is at 8 */

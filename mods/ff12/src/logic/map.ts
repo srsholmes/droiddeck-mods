@@ -264,11 +264,13 @@ export interface Here {
   ox?: number | undefined;
   oz?: number | undefined;
 }
-/** Where you are, in units from the corner of your area's sheet; undefined unless the game's own map means this very sheet. */
+/** The file's corner and the game's are 2 units apart in the East Spur Stairs. Walls on both sides show the game's is right. A tile is 16. */
+const ASTRAY = 4;
+/** Where you are, in units from the corner of your area's sheet; undefined when the game's own map means another sheet. */
 export function standing({ x, z, ox, oz }: Here, sheet: Sheet): { x: number; y: number } | undefined {
   if (x === undefined || z === undefined || ox === undefined || oz === undefined) return undefined;
-  if (Math.abs(ox - sheet.x0) > 0.011 || Math.abs(oz - sheet.z0) > 0.011) return undefined;
-  const at = { x: x - sheet.x0, y: z - sheet.z0 };
+  if (Math.abs(ox - sheet.x0) > ASTRAY || Math.abs(oz - sheet.z0) > ASTRAY) return undefined;
+  const at = { x: x - ox, y: z - oz };
   return at.x < 0 || at.y < 0 || at.x >= sheet.width / PX || at.y >= sheet.height / PX ? undefined : at;
 }
 

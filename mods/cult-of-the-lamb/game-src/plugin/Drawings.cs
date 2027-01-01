@@ -104,9 +104,10 @@ static class Drawings
     {
         if (cards == null)
         {
-            // The game has no list of them: any card on its screen, or the pattern for one, knows the drawings.
-            var one = Loaded<HUD_TrinketCard>().Select(c => c.Card).FirstOrDefault(c => c != null && c.skeletonDataAsset != null);
-            if (one == null) return null;
+            // The cards on the game's screen are plain signs. Its big card, which it loads by this name whenever one is found, knows the drawings.
+            var shown = Resources.Load<UITrinketCards>("MMUIInventory/UI Trinket Cards");
+            var one = shown == null || shown.TrinketCard == null ? null : shown.TrinketCard.Spine;
+            if (one == null || one.skeletonDataAsset == null) return null;
             cards = one.skeletonDataAsset;
         }
         var data = cards.GetSkeletonData(true);
@@ -115,7 +116,7 @@ static class Drawings
         var skeleton = new Skeleton(data);
         skeleton.SetSkin(skin);
         skeleton.SetSlotsToSetupPose();
-        Pose(skeleton, TarotCardAnimator.kStaticAnimation);
+        Pose(skeleton, "menu-static");
         skeleton.GetBounds(out var x, out var y, out var width, out var height, ref corners);
         if (!(width > 0) || !(height > 0)) return null;
         var (w, h) = Pixels.Fit(Mathf.CeilToInt(width * 1000), Mathf.CeilToInt(height * 1000), Size);

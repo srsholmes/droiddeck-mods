@@ -2,6 +2,7 @@ import { useSize } from "@mods/ui";
 import { useEffect, useRef, useState } from "react";
 import { Pic } from "../art/pictures.tsx";
 import { PLACE_WORDS } from "../data/words.ts";
+import { initial } from "../logic/names.ts";
 import { layOut, walked, type Spot } from "../logic/map.ts";
 import type { MapNode } from "../protocol.ts";
 
@@ -85,7 +86,7 @@ function Place({ spot: { node, x, y }, picked, onPick }: { spot: Spot; picked: b
         <Pic
           name={node.pic}
           className="h-8 w-8"
-          instead={<b className="font-display text-[22px] leading-none">{node.kind ? (PLACE_WORDS[node.kind] ?? "?")[0] : "?"}</b>}
+          instead={<b className="font-display text-[22px] leading-none">{node.kind ? initial(PLACE_WORDS[node.kind] ?? "?") : "?"}</b>}
         />
       </span>
     </button>

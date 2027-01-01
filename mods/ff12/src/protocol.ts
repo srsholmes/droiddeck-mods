@@ -58,7 +58,7 @@ export const protocol = defineProtocol({
       /** On the area's sheet, in the game's units; 4 pixels of the sheet are one. Missing while the game's own map is not working. */
       x: v.optional(v.number()),
       z: v.optional(v.number()),
-      /** The sheet's corner as the game has it: the page shows the position only when its own sheet says the same. */
+      /** The sheet's corner as the game has it: the page shows the position only when its own sheet says nearly the same. */
       ox: v.optional(v.number()),
       oz: v.optional(v.number()),
     }),

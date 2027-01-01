@@ -119,9 +119,14 @@ test("a symbol beside its spot has a line to it", () => {
 test("your place counts only on the sheet the game means", () => {
   const here = { x: 0, z: 25, ox: -10, oz: 20 };
   expect(standing(here, sheet(40))).toEqual({ x: 10, y: 5 });
-  expect(standing({ ...here, ox: -9 }, sheet(40))).toBeUndefined();
+  expect(standing({ ...here, ox: -4 }, sheet(40))).toBeUndefined();
   expect(standing({ ...here, x: 900 }, sheet(40))).toBeUndefined();
   expect(standing({}, sheet(40))).toBeUndefined();
+});
+test("where the file's corner is a little off, the game's counts", () => {
+  expect(standing({ x: 230.1, z: 23.7, ox: -10, oz: 22 }, sheet(40))).toBeUndefined();
+  const at = standing({ x: 0, z: 25, ox: -10, oz: 22 }, sheet(40));
+  expect(at).toEqual({ x: 10, y: 3 });
 });
 test("the picture holds the explored ground that has ink, and the names of exits; or the whole sheet", () => {
   const s = sheet(40);

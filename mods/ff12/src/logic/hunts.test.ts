@@ -20,6 +20,10 @@ test("a hunt is told from its second page on, the ones under way first", () => {
     ["Moth", "paid", true],
   ]);
 });
+test("the game's line breaks are not kept", () => {
+  const long = { ...hunt(8, "Moth"), pages: ["posted", "Seen near\nthe old mill. \nBring a lamp."] };
+  expect(journal([long], at(6))[0]?.page).toBe("Seen near the old mill. Bring a lamp.");
+});
 test("only what the journal lists, and nothing without it", () => {
   expect(journal(hunts, { ...at(6, 6, 6), listed: "0001" }).map((e) => e.title)).toEqual(["Moth"]);
   expect(journal(hunts, at(6)).map((e) => e.title)).toEqual(["Moth"]);

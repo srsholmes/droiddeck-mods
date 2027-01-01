@@ -1,39 +1,48 @@
 import { cp, mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { tailwind } from "./css.ts";
+import type { BunPlugin } from "bun";
+import { noStyles, tailwind } from "./css.ts";
 
 /** Builds <dir>/dist/package: exactly what goes into the .ddcompanion file. */
 export async function build(dir: string, opts: { minify?: boolean } = {}): Promise<string> {
   const out = join(dir, "dist/package");
   await rm(out, { recursive: true, force: true });
   await mkdir(join(out, "page"), { recursive: true });
-  const result = await Bun.build({
-    entrypoints: [join(dir, "src/main.tsx")],
-    outdir: join(out, "page"),
-    target: "browser",
-    naming: { entry: "main.[ext]", asset: "assets/[name]-[hash].[ext]" },
-    publicPath: "./",
-    plugins: [tailwind(dir)],
-    minify: opts.minify ?? true,
-    define: { "process.env.NODE_ENV": JSON.stringify("production") },
-    metafile: true,
-    throw: false,
-  });
-  if (!result.success) throw new Error(result.logs.map(String).join("\n"));
+  const minify = opts.minify ?? true;
+  const styled = ownCode(await bundle(dir, { minify, plugins: [noStyles] }));
+  const bundled = await bundle(dir, { minify, plugins: [tailwind(dir, [join(dir, "src/index.html"), ...styled])], outdir: join(out, "page") });
   await cp(join(dir, "src/index.html"), join(out, "page/index.html"));
   if (existsSync(join(dir, "public"))) await cp(join(dir, "public"), join(out, "page"), { recursive: true });
   for (const name of ["companion.json", "game", "licenses", "LICENSE", "NOTICES.md"]) {
     if (existsSync(join(dir, name))) await cp(join(dir, name), join(out, name), { recursive: true });
   }
-  const bundled = Object.values(result.metafile!.outputs)
-    .flatMap((o) => Object.entries(o.inputs))
-    .filter(([, input]) => input.bytesInOutput > 0)
-    .map(([file]) => resolve(file));
   await mkdir(join(out, "licenses"), { recursive: true });
   await Bun.write(join(out, "licenses/page-libraries.txt"), await licences(bundled));
   return out;
 }
+
+/** Bundles the page, and returns the files that are in it. Without an outdir nothing is written. */
+async function bundle(dir: string, opts: { minify: boolean; plugins: BunPlugin[]; outdir?: string }): Promise<string[]> {
+  const result = await Bun.build({
+    ...opts,
+    entrypoints: [join(dir, "src/main.tsx")],
+    target: "browser",
+    naming: { entry: "main.[ext]", asset: "assets/[name]-[hash].[ext]" },
+    publicPath: "./",
+    define: { "process.env.NODE_ENV": JSON.stringify("production") },
+    metafile: true,
+    throw: false,
+  });
+  if (!result.success) throw new Error(result.logs.map(String).join("\n"));
+  return Object.values(result.metafile!.outputs)
+    .flatMap((o) => Object.entries(o.inputs))
+    .filter(([, input]) => input.bytesInOutput > 0)
+    .map(([file]) => resolve(file));
+}
+
+/** Of a page's files, the ones that can hold class names: the mod's own code and the shared packages, not the libraries. */
+const ownCode = (files: readonly string[]) => files.filter((file) => /\.tsx?$/.test(file) && !file.includes("/node_modules/"));
 
 /**
  * The licence texts of everything of others' inside the page, from the list of files the bundler put into it: the libraries

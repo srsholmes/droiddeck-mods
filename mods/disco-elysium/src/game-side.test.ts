@@ -116,8 +116,27 @@ describe("reader.c speaks the protocol", () => {
   test("thoughts: neither those still to be found nor the forgotten ones, and what each does now", () => {
     expect(play("play").last.thoughts.list).toEqual([
       { id: "new", name: "New One", state: "known", total: 60, effects: ["Psyche asks -1 of you"] },
-      { id: "slow", name: "Slow One", state: "cooking", left: 45, total: 120, effects: ["+2 for each lamp"] },
+      { id: "slow", name: "Slow One", state: "cooking", left: 45, total: 120, effects: ["+1 for each lamp"] },
       { id: "idea", name: "An Idea", state: "fixed", effects: ["-1 Psyche: It is élan"] },
+      {
+        id: "many",
+        name: "Many",
+        state: "fixed",
+        effects: [
+          "Psyche can go 1 higher",
+          "Psyche can go up to 7",
+          "Logic alone can go up to 6",
+          "Everything can go up to 5",
+          "Try all again",
+          "Try all of Logic again",
+          "-2 Logic with a king",
+          "+2 Logic with a queen",
+          "+1 Logic for A Friend",
+          "Tea gives +2",
+          "3 more fame",
+          "See 25% further",
+        ],
+      },
     ]);
   });
 

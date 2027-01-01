@@ -34,6 +34,7 @@ CLASS(JournalModel, "Sunshine.Journal", {"SINGLETON", 0, 1}, {"GainedTasks", 0x2
 CLASS(InventoryViewData, "Sunshine.Metric", {"Singleton", 0, 1}, {"equipment", 0x38});
 CLASS(InventoryItemList, "", UNITY, {"singleton", 0, 1}, {"string2item", 0x20});
 CLASS(ThoughtCabinetProjectList, "", UNITY, {"singleton", 0, 1}, {"projects", 0x18});
+CLASS(ThoughtAlterant, "", {"ORB_XP_AMOUNT", 0, 1});
 CLASS(LocalizationManager, "I2.Loc", {"mCurrentLanguage", 0, 1}, {"Sources", 1, 1});
 // The rest is only reached through objects.
 CLASS(CharacterSheet, "x", UNITY, {"intellect", 0x18}, {"psyche", 0x20}, {"fysique", 0x28}, {"motorics", 0x30}, {"logic", 0x38}, {"encyclopedia", 0x40}, {"rhetoric", 0x48}, {"drama", 0x50},
@@ -47,7 +48,7 @@ CLASS(Time, "x", {"dayMinutes", 0x10}, {"dayCounter", 0x14});
 CLASS(Item, "x", UNITY, {"listName", 0x18}, {"equipEffects", 0x38});
 CLASS(Thought, "x", UNITY, {"researchTimeLeft", 0x1C}, {"researchTime", 0x20}, {"researchEffects", 0x28}, {"completionEffects", 0x30}, {"displayNameTerm", 0x48}, {"_state", 0x60});
 CLASS(ThoughtListItem, "x", {"name", 0x10}, {"project", 0x18});
-CLASS(Effect, "x", UNITY, {"effect", 0x18}, {"abilityType", 0x20}, {"skillType", 0x24}, {"parameter", 0x28}, {"quipLineTerm", 0x48});
+CLASS(Effect, "x", UNITY, {"effect", 0x18}, {"abilityType", 0x20}, {"skillType", 0x24}, {"parameter", 0x28}, {"stringParameterTerm", 0x38}, {"quipLineTerm", 0x48});
 CLASS(Task, "x", {AUTO("Name"), 0x10}, {AUTO("Description"), 0x18}, {AUTO("ShowVariable"), 0x20}, {AUTO("AquisitionTime"), 0x40}, {"LocalizedNameTerm", 0x50}, {"LocalizedDescriptionTerm", 0x58},
       {AUTO("IsVisible"), 0x60}, {AUTO("IsDone"), 0x61}, {AUTO("IsCanceled"), 0x62}, {AUTO("IsTimed"), 0x63}, {"GainedSubtasks", 0x70});
 CLASS(Source, "x", {"mDictionary", 0x30}, {"mLanguages", 0x48});
@@ -161,6 +162,11 @@ static void *effect(int kind, int ability, int skill_, int amount, const char *q
     if (quip) set(e, 0x48, text(quip));
     return e;
 }
+static void *effect_with(int kind, const char *term, int amount) {
+    void *e = effect(kind, 0, 0, amount, NULL);
+    set(e, 0x38, text(term));
+    return e;
+}
 static void *item(const char *id, void *effects) {
     void *i = make(&Item);
     set(i, 0x18, text(id)), set(i, 0x38, effects);
@@ -248,6 +254,20 @@ static void build(void) {
     say(english, "EFFECT_SKILL_BONUS_WHEN_UNARMED", "{0} with free hands: {1}{2}");
     say(english, "EFFECT_PASSIVE_TARGET_MODIFIER", "{1} asks {0} of you");
     say(english, "EFFECT_THC_ORB_XP", "+{0} for <i>each</i> lamp");
+    say(english, "EFFECT_MAX_LEARNING_CAP_ALL_RAISED", "{0} can go {1} higher");
+    say(english, "EFFECT_MAX_LEARNING_CAP_ALL_SET", "{0} can go up to {1}");
+    say(english, "EFFECT_MAX_LEARNING_CAP_FOR_RAISED", "{0} alone can go up to {1}");
+    say(english, "EFFECT_MAX_LEARNING_CAP_RAISED", "Everything can go up to {1}");
+    say(english, "EFFECT_ALL_WHITE_CHECKS_UNLOCKED", "Try all again");
+    say(english, "EFFECT_ALL_WHITE_CHECKS_UNLOCKED_FORMAT", "Try all of {0} again");
+    say(english, "EFFECT_TARGET_AGAINST", "{1}{2} {0} with a {3}");
+    say(english, "EFFECT_MALE_WORD", "king");
+    say(english, "EFFECT_FEMALE_WORD", "queen");
+    say(english, "EFFECT_TOWARDS_WORD", "for");
+    say(english, "Actors/0x0100000000000445/Name", "A Friend");
+    say(english, "EFFECT_REPUTATION_BONUS", "{0} more fame");
+    say(english, "EFFECT_MODIFY_CAMERA_MAX_ZOOM_LIMIT", "See {0}% further");
+    say(english, "Thoughts/many/tip", "Tea gives +2");
     say(english, "Task/door", "Open the door\\nor not");
     say(french, "Items/hat_test/DisplayName", "Chapeau");
     say(french, "Skills/SKILL_NAME_LOGIC", "Logique");
@@ -259,6 +279,7 @@ static void build(void) {
     set(worn, 0x38, equipment);
     set(items, 0x20, table());
     void *strings = *(void **)((char *)items + 0x20);
+    ThoughtAlterant.statics[0] = (void *)(uintptr_t)1;
     add(strings, "hat_test", item("hat_test", ARRAY(effect(2, 0, 1, 1, NULL), effect(19, 0, 20, -2, NULL), effect(3, 0, 0, 0, NULL))));
     add(strings, "coat_test", item("coat_test", ARRAY()));
     if (is("empty")) {
@@ -274,10 +295,14 @@ static void build(void) {
     e = entry(equipment, 9);
     num(e, 8, 9), set(e, 16, text("not_in_the_list"));
 
+    say(english, "Thoughts/many/DisplayName", "Many");
+    void *many = ARRAY(effect(16, 2, 30, 1, NULL), effect(16, 2, 0, 7, NULL), effect(16, 0, 1, 6, NULL), effect(16, 0, 0, 5, NULL), effect(13, 0, 0, 0, NULL), effect(13, 0, 1, 0, NULL),
+                       effect(10, 0, 1, -2, NULL), effect(11, 0, 1, 2, NULL), effect(12, 0, 1, 1, NULL), effect_with(15, "Thoughts/many/tip", 0), effect_with(15, "", 0), effect_with(26, "", 3), effect(27, 0, 0, 125, NULL));
     set(projects, 0x18,
         ARRAY(thought("new", 1, 60, 60, ARRAY(effect(22, 2, 0, -1, NULL)), NULL), thought("hidden", 0, 60, 60, NULL, NULL),
-              thought("slow", 2, 45, 120, ARRAY(effect(7, 0, 0, 2, NULL)), ARRAY(effect(1, 2, 0, 1, NULL))),
-              thought("idea", is("odd") ? 77 : 4, 0, 60, NULL, ARRAY(effect(1, 2, 0, -1, "Thoughts/idea/Completion/quip"), effect(24, 0, 0, 0, NULL))), thought("gone", 5, 0, 60, NULL, NULL)));
+              thought("slow", 2, 45, 120, ARRAY(effect(7, 0, 0, 0, NULL)), ARRAY(effect(1, 2, 0, 1, NULL))),
+              thought("idea", is("odd") ? 77 : 4, 0, 60, NULL, ARRAY(effect(1, 2, 0, -1, "Thoughts/idea/Completion/quip"), effect(24, 0, 0, 0, NULL))), thought("gone", 5, 0, 60, NULL, NULL),
+              thought("many", 4, 0, 60, NULL, many)));
 
     char *freed = *(char **)((char *)tasks + 0x18) + 0x20;
     num(freed, 0, -1), set(freed, 8, (void *)8), num(tasks, 0x24, 1); // its pointer must never be followed
@@ -299,7 +324,7 @@ static void build(void) {
 
 // ---- the il2cpp functions reader.c calls
 
-static struct klass *const known[] = {&World, &PlayerCharacter, &SunshineClock, &JournalModel, &InventoryViewData, &InventoryItemList, &ThoughtCabinetProjectList, &LocalizationManager};
+static struct klass *const known[] = {&World, &PlayerCharacter, &SunshineClock, &JournalModel, &InventoryViewData, &InventoryItemList, &ThoughtCabinetProjectList, &ThoughtAlterant, &LocalizationManager};
 #define KNOWN (sizeof known / sizeof *known)
 static int image;
 static void *domain_get(void) { return &image; }

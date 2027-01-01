@@ -94,3 +94,8 @@ test("something to use has the game's pink X, with Hints or without; marks of un
     expect(words(map("map"))).not.toContain("Something to use");
   }
 });
+
+test("ways out are green, a door as a dot and an edge as a line", () => {
+  const greens = html(map("map-doors-hints-off")).match(/stroke="#8df0b8"/g);
+  expect(greens).toHaveLength(2);
+});

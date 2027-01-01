@@ -117,14 +117,15 @@ test.concurrent(
 );
 
 test.concurrent(
-  "what the game draws a pink X on is a spot, other marks are not",
+  "the pink X is a spot, green is a way out, other marks are neither",
   async ({ onTestFinished }) => {
     const { newest, run } = await start(onTestFinished);
     const m = new Memory();
     m.field(64, "Underwater Ruins", PARTY);
     for (const [own, kind] of [
       [0x80021005, "spot"],
-      [0x80000102, "other"],
+      [0x80000102, "exit"],
+      [0x80010002, "exit"],
       [0x80001005, "spot"],
       [0x80000603, "other"],
     ] as const) {

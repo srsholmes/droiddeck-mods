@@ -619,7 +619,8 @@ static void no_map(int none) {
 }
 
 /* what stands on the map: you, the goal, save spheres, ways out, things to use.
- * A thing to use is what the game draws a pink X on: seen on a door and a machine in the Underwater Ruins, both 0x21005. */
+ * A thing to use is what the game draws a pink X on: seen on a door and a machine in the Underwater Ruins, both 0x21005.
+ * A way out is green there: 0x102 on the S.S. Liki's two doors, and about 200 more in the areas' own tables; one area has 0x10002. */
 static void here(void) {
     static uint32_t faults;
     Buf b = begin();
@@ -632,7 +633,7 @@ static void here(void) {
         uint32_t f = s.own & 0x80000000u ? s.own & 0x7FFFFFFFu : marks[i].flags;
         if (marks[i].who == leader) f |= 0x800;
         if (!s.shown || !f || s.kind == 4) continue;
-        const char *kind = f & 0x800 ? "you" : f & 0x2000 ? "goal" : f & 0x10000 ? "exit" : (f & 0x100 && (f & 0xF) == 7) ? "save" : (f & 0x1000 && (f & 0xF) == 5) ? "spot" : "other";
+        const char *kind = f & 0x800 ? "you" : f & 0x2000 ? "goal" : (f & 0xF) == 2 ? "exit" : (f & 0x100 && (f & 0xF) == 7) ? "save" : (f & 0x1000 && (f & 0xF) == 5) ? "spot" : "other";
         you |= f & 0x800;
         put(&b, "%s{\"kind\":\"%s\"", n++ ? "," : "", kind);
         if (f & 0x800 && marks[i].is && marks[i].is <= 7) put(&b, ",\"who\":%u", marks[i].is - 1u);

@@ -59,6 +59,18 @@ test("without a weakness it says what is left to use", () => {
 test("the strongest tech that uses the weakness, and a stronger one together", () => {
   expect(best(foe([4, 4, 4, 2]))).toEqual([22, 60, undefined]);
 });
+test("when only some elements still hurt, the advice uses the ones the page names", () => {
+  const blow = tech(7, [[0, 12, 4]], 0, 40);
+  const upper = foe([0x8f, 4, 4, 0x8f], { id: 180 });
+  const lower = foe([4, 0x8f, 0x8f, 4], { slot: 1, id: 179 });
+  const alone = (techs: Tech[], f: Foe) => advise(techs, f, [upper, lower], friends, known).alone?.id;
+  expect(headline(read(upper)).big).toBe("Shadow or Water");
+  expect([alone([blow, ice, fire], upper), alone([blow, ice, fire], lower)]).toEqual([11, 19]);
+  // nobody has one: the strongest blow, and no "nobody can", as it is no weakness
+  expect(advise([blow, fire], upper, [upper, lower], friends, known)).toEqual({ alone: blow });
+  // four normal elements name none
+  expect(alone([blow, ice], foe([4, 4, 4, 4]))).toBe(7);
+});
 test("never a tech for all when it heals another enemy", () => {
   const weak = foe([4, 4, 4, 2]);
   expect(best(weak, [weak, foe([4, 4, 4, 0x84], { slot: 1 })])).toEqual([19, 60, undefined]);

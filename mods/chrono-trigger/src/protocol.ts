@@ -50,6 +50,8 @@ export const protocol = defineProtocol({
           maxMp: count,
           /** How many of the eight techs are learned; they come in a fixed order. */
           techs: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(8)),
+          /** Tech points still missing for the next one, as the game's own menu shows. Missing when it isn't learned with points. */
+          tp: v.optional(count),
         }),
       ),
     }),

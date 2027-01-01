@@ -106,7 +106,7 @@ function Hero({ hints, hero, story, name, tables }: { hints: boolean; hero: Memb
               <span className="soft">Next: </span>
               {untold ? `tech ${next.nth}` : (tech?.name ?? `tech ${next.nth}`)}
               <span className="block text-accent">
-                {untold ? "with the story" : next.taught ? "taught by Spekkio" : next.points ? `${next.points} TP` : "with the story"}
+                {untold ? "with the story" : next.taught ? "taught by Spekkio" : next.points ? `${hero.tp ?? next.points} TP` : "with the story"}
               </span>
             </>
           ) : (

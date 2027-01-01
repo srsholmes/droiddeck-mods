@@ -72,7 +72,10 @@ export function viewOf(rooms: Rooms, seen: readonly Seen[], here: string | undef
   };
 }
 
-/** The maps whose files are written another way than the game writes the level while it runs: the page must ask for the exact name. */
-const WRITTEN: Record<string, string> = { redlight: "Redlight" };
+/** The game's map files as they are written on the disk. The game can write a level another way while it runs, and the page must ask for the exact name. */
+const WRITTEN = ["Abyss", "Eden", "Education", "Gallery", "Ghetto", "Gulag", "Prelude", "Prelude2", "Redlight", "WelcomeBack"];
 /** The map's file: maps_Prelude2.swf for the level Prelude-2. */
-export const mapFile = (level: string) => `maps_${WRITTEN[level.toLowerCase()] ?? level.replaceAll("-", "")}.swf`;
+export function mapFile(level: string): string {
+  const plain = level.replaceAll("-", "");
+  return `maps_${WRITTEN.find((name) => name.toLowerCase() === plain.toLowerCase()) ?? plain}.swf`;
+}

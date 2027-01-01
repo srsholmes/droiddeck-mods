@@ -2,9 +2,9 @@
   "format": 1,
   "id": "ffx",
   "name": "Final Fantasy X",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "author": "Simon Holmes",
-  "description": "Turn order and your party in battle, and the area's map everywhere else. Hints, off by default, add weaknesses and who can hit them, the way to go and the chests still shut. Boost has the cheats the makers left in, all off until tapped.",
+  "description": "Turn order and your party in battle, and the area's map everywhere else. Hints, off by default, add weaknesses and who can hit them, the way to go and the chests still shut. Boost has the cheats the makers left in, all off until tapped. Settings can turn on 60 frames a second.",
   "games": [
     {
       "steam": 359870
@@ -21,11 +21,37 @@
       {
         "from": "game/FFXDS",
         "to": "FFXDS"
+      },
+      {
+        "from": "game/fps60_ffx.dll",
+        "to": "fps60_ffx.dll"
+      }
+    ],
+    "downloads": [
+      {
+        "url": "https://github.com/peternguyenst/FFX-60fps/releases/download/0.13/ffx-fps60.zip",
+        "sha256": "babd0a0e9c99b6ab68e18bd54972411d93aa38f5c294128114bd60b3767ac6e4",
+        "to": "FFXDS/fps60",
+        "unzip": true
+      }
+    ],
+    "copies": [
+      {
+        "from": "FFXDS/fps60/dbghelp.dll",
+        "to": "dbghelp.dll"
+      },
+      {
+        "from": "FFXDS/fps60/fps60.ini",
+        "to": "fps60.ini",
+        "ifMissing": "fps60.ini"
       }
     ],
     "exe": {
       "replace": "FFX&X-2_LAUNCHER.exe",
       "with": "FFXDS/FFXDS.exe"
+    },
+    "env": {
+      "WINEDLLOVERRIDES": "dbghelp=n,b"
     }
   },
   "permissions": ["commands", "game-files:read"]

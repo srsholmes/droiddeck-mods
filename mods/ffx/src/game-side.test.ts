@@ -269,7 +269,7 @@ test.concurrent(
     hangUp();
     await until(() => expect(newest("here")).toBeDefined());
     expect(lines[0]).toBe("secret");
-    expect(lines.slice(1, 10).map((l) => JSON.parse(l).t)).toEqual(["hello", "steps", "start", "scene", "art", "party", "map", "chests", "here"]);
+    expect(lines.slice(1, 11).map((l) => JSON.parse(l).t)).toEqual(["hello", "steps", "start", "smooth", "scene", "art", "party", "map", "chests", "here"]);
   },
   15_000,
 );
@@ -819,6 +819,40 @@ test.concurrent(
     page.send("start", { launcher: false });
     send(page.take());
     await until(() => expect(newest("start")).toEqual({ launcher: false }));
+  },
+  20_000,
+);
+
+test.concurrent(
+  "60 fps: off as it comes, kept for the next start, and what the game's side made of it is told",
+  async ({ onTestFinished }) => {
+    const { newest, send, work } = await start(onTestFinished);
+    const page = pageLines();
+    onTestFinished(page.dispose);
+    const path = join(work, "fps60.txt");
+    const brought = readFileSync(join(mod, "game/FFXDS/fps60.txt"), "utf8");
+    writeFileSync(path, brought);
+    await until(() => expect(newest("smooth")).toEqual({ is: "off" }));
+    page.send("smooth", { on: true });
+    send(page.take());
+    await until(() => expect(newest("smooth")).toEqual({ is: "on" }));
+    expect(readFileSync(path, "utf8")).toBe("smoother\n");
+    send('{"c":"smooth","v":1,"id":2,"args":{"on":0}}');
+    // what fps60.c writes, which no stand-in runs here
+    for (const [word, is] of [
+      ["starting\n", "starting"],
+      ["given up\n", "gave-up"],
+      ["nonsense\n", "off"],
+    ] as const) {
+      writeFileSync(path, word);
+      await until(() => expect(newest("smooth")).toEqual({ is }));
+    }
+    writeFileSync(path, "given up\n");
+    await until(() => expect(newest("smooth")).toEqual({ is: "gave-up" }));
+    page.send("smooth", { on: false });
+    send(page.take());
+    await until(() => expect(newest("smooth")).toEqual({ is: "off" }));
+    expect(readFileSync(path, "utf8")).toBe(brought);
   },
   20_000,
 );

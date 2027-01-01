@@ -229,14 +229,17 @@ export const protocol = defineProtocol({
     }),
     /** How the game is started next time: through the launcher, or straight away. */
     start: v.object({ launcher: v.boolean() }),
+    /** The 60 fps mod, for the next start. "starting": a game is starting with it, or the last one never got going. "gave-up": such a start was noticed and the mod left out; it stays out until it is turned on again. */
+    smooth: v.object({ is: v.picklist(["off", "on", "starting", "gave-up"]) }),
   },
-  /** The game side knows exactly these, see boost_do in game-src/boost.c and start_do in game.c. The order of the fields counts. */
+  /** The game side knows exactly these, see boost_do in game-src/boost.c, start_do and smooth_do in game.c. The order of the fields counts. */
   commands: {
     speed: v.object({ times: v.picklist(SPEEDS) }),
     fights: v.object({ mode: v.picklist(FIGHTS) }),
     deal: v.object({ damage: v.picklist(DAMAGE) }),
     boost: v.object({ name: v.picklist(SWITCHES), on: v.boolean() }),
     start: v.object({ launcher: v.boolean() }),
+    smooth: v.object({ on: v.boolean() }),
   },
 });
 

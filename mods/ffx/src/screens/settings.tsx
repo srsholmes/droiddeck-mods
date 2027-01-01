@@ -7,6 +7,7 @@ import { change, useSettings } from "../parts/settings.ts";
 export function SettingsScreen({ connected }: { connected: boolean }) {
   const { hints, weakness, ahead } = useSettings();
   const start = useTopic("start");
+  const smooth = useTopic("smooth");
   const send = useCommand();
   return (
     <main className="scroll absolute inset-0">
@@ -52,6 +53,16 @@ export function SettingsScreen({ connected }: { connected: boolean }) {
             </Choice>
           </>
         )}
+        {connected && smooth && (
+          <Choice title="60 frames a second" text={SMOOTH[smooth.is]}>
+            <Option on={!isOn(smooth.is)} onClick={() => send("smooth", { on: false })}>
+              Off
+            </Option>
+            <Option on={isOn(smooth.is)} onClick={() => send("smooth", { on: true })}>
+              On
+            </Option>
+          </Choice>
+        )}
         {connected && start && (
           <Choice
             title="Launcher"
@@ -73,6 +84,15 @@ export function SettingsScreen({ connected }: { connected: boolean }) {
     </main>
   );
 }
+
+/** What the switch does counts from the next start of the game, so that is what the words are about. */
+const SMOOTH = {
+  off: "The game draws 30, as it was made. A change counts from the next start.",
+  on: "The game starts with a mod that draws 60; its speed stays the same. A change counts from the next start.",
+  starting: "The game is starting with it. If it doesn’t get going, the next start is without.",
+  "gave-up": "The last start with it didn’t get going, so it was turned off. You can try it again.",
+} as const;
+const isOn = (is: keyof typeof SMOOTH) => is === "on" || is === "starting";
 
 function Choice({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (

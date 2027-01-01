@@ -4,7 +4,7 @@
 
 Bottom-screen companion for the Steam version of Chrono Trigger (613830).
 
-**Status: 0.1.4. It ran on the Thor on 29 December 2026**, in a saved game in 1000 A.D.: place, party, health, magic and levels match the game, the **Hints** switch works both ways, and the game keeps 60 frames a second. In an earlier run of 0.1.1 the first fight, its enemies and the chests matched too. Not tested there yet: later eras, bosses (those with several parts too), weaknesses and techs, long sessions.
+**Status: 0.1.4. Tested on the Thor on 29 December 2026 and 1 January 2027**, the second time offline with edited copies of a save. Place, era, party, health, magic and levels match the game in 600 A.D., 1000 A.D., 2300 A.D., 12,000 B.C., 65,000,000 B.C. and at the End of Time; the chest count drops when a chest is opened, and finished side stories leave the list. Fights tried: Giga Gaia, Guardian, Zombor, Son of the Sun, Red Scouters, and a mixed group in the Tyranno Lair; weaknesses, what heals, parts and tips matched what the game did. The next techs and their missing points match the game's menu. The best tech is picked by the power in the game's tables, and can be wrong when a blow and a spell compete. Not tested yet: the other bosses, a normal game played through the later eras, long sessions.
 
 ## Screenshots
 

@@ -203,6 +203,8 @@ export const protocol = defineProtocol({
       eligible: v.optional(v.record(v.string(), v.boolean()), {}),
       /** The boss at the end of this region, only when the game has chosen it and the player has met it before. */
       nextBoss: text,
+      /** It will be the harder version, so what the guide says of its health, marks and moves does not hold. */
+      nextBossHarder: v.optional(v.boolean()),
       rerolls: number,
     }),
     /** Open exits, left to right. Only what the player can see on the door. `me`: where the player stands, sent in places with many doors. */

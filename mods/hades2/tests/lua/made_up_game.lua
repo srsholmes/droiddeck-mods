@@ -40,7 +40,10 @@ function GetLocation(a) CLOCK = CLOCK + (SLOW_DOORS or 0) return { X = a.Id, Y =
 RerollCosts = { Boon = 1, Hammer = -1, ReuseIncrement = 1 }
 function HeroHasTrait(id) return CurrentRun.Hero.TraitDictionary[id] ~= nil end
 NAMELESS = {}
-function GetDisplayName(a) return NAMELESS[a.Text] and a.Text or "The " .. a.Text end
+-- Some names are written just like their id, and the game gives the id back too when it has no name: HasDisplayName tells them apart.
+SAME = { Champion = true }
+function GetDisplayName(a) return (NAMELESS[a.Text] or SAME[a.Text]) and a.Text or "The " .. a.Text end
+function HasDisplayName(a) return not NAMELESS[a.Text] end
 function IsBossDifficultyShrineUpgradeActive() return false end
 
 function room(name, reward) CurrentRun.CurrentRoom = { Name = name, RoomSetName = "N", ChosenRewardType = reward, Encounter = {} } end

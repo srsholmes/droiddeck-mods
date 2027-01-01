@@ -659,6 +659,14 @@ local function nextBoss(room)
 	end
 end
 
+-- Extreme Measures gives one more region its harder boss with each level, from the first region on.
+local HARDER_FROM = { Tartarus = 1, Asphodel = 2, Elysium = 3, Styx = 4 }
+local function harderBoss(room)
+	local from = HARDER_FROM[room.RoomSetName]
+	local level = from and type(GetNumMetaUpgrades) == "function" and GetNumMetaUpgrades("BossDifficultyShrineUpgrade")
+	return type(level) == "number" and level >= from
+end
+
 local function run()
 	if not inRun() then return sendIfNew("run", fields("active", flag(false))) end
 	local hero, room = CurrentRun.Hero, CurrentRun.CurrentRoom
@@ -689,6 +697,7 @@ local function run()
 	table.sort(gods)
 
 	local limit = hero.SuperMeterLimit
+	local boss = nextBoss(room)
 	local call = called and type(hero.SuperMeter) == "number" and type(limit) == "number" and limit > 0 and hero.SuperMeter / limit or nil
 	sendIfNew("run", fields("active", flag(true), "hp", int(hero.Health), "maxHp", int(hero.MaxHealth),
 		"armor", (hero.HealthBuffer or 0) > 0 and int(hero.HealthBuffer) or nil, "call", num(call),
@@ -697,7 +706,7 @@ local function run()
 		"depth", int(CurrentRun.RunDepthCache), "room", str(room.Name),
 		"weapon", str(weaponId), "weaponName", str(text(weaponId)), "aspect", str(aspect), "aspectName", str(text(aspect)),
 		"keepsake", str(GameState.LastAwardTrait), "traits", list(traits), "gods", strings(gods),
-		"eligible", eligible(held), "nextBoss", str(nextBoss(room)), "rerolls", int(CurrentRun.NumRerolls)))
+		"eligible", eligible(held), "nextBoss", str(boss), "nextBossHarder", boss and harderBoss(room) and "true" or nil, "rerolls", int(CurrentRun.NumRerolls)))
 end
 
 ---------------------------------------------------------------------------------------------------

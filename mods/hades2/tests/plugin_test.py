@@ -95,6 +95,10 @@ def test_next_boss_only_when_met(game):
     unmet = last(game("run() take('ZeusB')", 1), "run")
     assert unmet["biome"] == "N" and "nextBoss" not in unmet, unmet
     assert last(game("GameState.RoomsEntered = { N_Boss01 = 1 }", 1), "run")["nextBoss"] == "Polyphemus"
+    harder = last(game("function IsBossDifficultyShrineUpgradeActive() return true end", 1), "run")
+    assert harder["nextBoss"] == "Polyphemus" and harder["nextBossHarder"] is True, harder
+    usual = last(game("function IsBossDifficultyShrineUpgradeActive() return false end", 1), "run")
+    assert "nextBossHarder" not in usual, usual
     assert last(game('room("N_Boss01")', 1), "run")["nextBoss"] == "Polyphemus", "the fight is still to come"
     dying = last(game("CurrentRun.CurrentRoom.Encounter.BossKillPresentation = true", 1), "run")
     assert "nextBoss" not in dying, dying
@@ -282,6 +286,29 @@ def test_bosses(game):
     witch = enemy % ("Witch", 1, 75, 100, "AIStageActive = 1, AIStages = { { AIData = { AIEndHealthThreshold = 0.5 } } }")
     shown = last(game("run() ActiveEnemies = { [1] = %s }" % witch, 1), "boss")["list"]
     assert [(b["id"], b["hp"], b["frac"], b["marks"]) for b in shown] == [("Witch", 75, 0.75, [0.5])], shown
+    # Bars after one another: the game says how many of them this fight has.
+    bars = "AIStageActive = %d, %s AIStages = { { AIData = {} }, { NewMaxHealth = 60, AIData = { AIEndHealthThreshold = 0.5 } }, { NewMaxHealth = 90 } }"
+    for stage, phases, expected in ((1, "Phases = 2,", (1, 2)), (2, "Phases = 2,", (2, 2)), (1, "Phases = 3,", (1, 3)), (1, "", (1, 1))):
+        titan = last(game("ActiveEnemies = { [1] = %s }" % (enemy % ("Titan", 1, 40 + stage, 60, bars % (stage, phases))), 1), "boss")["list"][0]
+        assert (titan["phase"], titan["phases"]) == expected, (stage, phases, titan)
+    # Another name for a later meeting, as on the game's own bar; it stays for the whole fight. With two that apply the game picks by chance.
+    alts = "AltHealthBarTextIds = { { TextId = 'Witch_Named', GameStateRequirements = { MET = 1 } }, { TextId = 'Witch_Hard', GameStateRequirements = { HARD = 1 } } }"
+    game("IsGameStateEligible = function(_, needs) for k in pairs(needs) do if not _G[k] then return false end end return true end", 0)
+    for met, title in (("MET, HARD = nil, nil", "The Witch"), ("MET = true", "The Witch_Named"), ("HARD = true", "The Witch")):
+        named = last(game("%s ActiveEnemies = { [1] = %s }" % (met, enemy % ("Witch", 1, 75, 100, "HealthBarTextId = 'Witch', " + alts)), 1), "boss")["list"]
+        assert (named[0]["name"], named[0]["short"]) == (title, "The Witch"), (met, named)
+    game("MET, HARD = true, nil ActiveEnemies = { [1] = %s }" % (enemy % ("Witch", 1, 75, 100, alts)), 1)
+    assert last(game("MET = nil ActiveEnemies[1].Health = 70", 1), "boss")["list"][0]["name"] == "The Witch_Named"
+    # The page's heading is the short name, unless the other name is not a longer form of it.
+    other = "HealthBarTextId = 'Witch', AltHealthBarTextIds = { { TextId = 'Crone' } }"
+    renamed = last(game("ActiveEnemies = { [1] = %s }" % (enemy % ("Witch", 1, 75, 100, other)), 1), "boss")["list"][0]
+    assert (renamed["name"], renamed["short"]) == ("The Crone", "The Crone"), renamed
+    # A name written just like its id is still a name; an id without one is not.
+    for who, title in (("Champion", "Champion"), ("Nobody", None)):
+        both = "NAMELESS.Nobody = true ActiveEnemies = { %s, %s }" % (enemy % ("Witch", 1, 75, 100, "HealthBarTextId = 'Witch'"), enemy % (who, 2, 50, 60, "HealthBarTextId = '%s'" % who))
+        named = [b.get("name") for b in last(game(both, 1), "boss")["list"]]
+        assert named == ["The Witch", title], named
+    game("ActiveEnemies = { [1] = %s }" % witch, 1)
     sent = []
     for _ in range(40):
         sent += [m for m in game("ActiveEnemies[1].Health = ActiveEnemies[1].Health - 1", 0.1) if m["t"] == "boss"]

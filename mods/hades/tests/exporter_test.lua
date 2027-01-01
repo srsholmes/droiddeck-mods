@@ -390,6 +390,21 @@ for region, fight in pairs({ Elysium = { "BossTheseusAndMinotaur", "Theseus" }, 
 	GameState.EncountersOccurredCache[fight[1]] = 1
 	has(E.newest("run", after(0.6)), '"nextBoss":"' .. fight[2] .. '"')
 end
+-- Each level of Extreme Measures reaches one region further. Nothing is said of a boss the player has not met.
+local levels, heat = GetNumMetaUpgrades, 0
+GetNumMetaUpgrades = function(name) return name == "BossDifficultyShrineUpgrade" and heat or 0 end
+for region, from in pairs({ Asphodel = 2, Elysium = 3, Styx = 4 }) do
+	CurrentRun.CurrentRoom.RoomSetName = region
+	for level = 0, 4 do
+		heat, CurrentRun.Money = level, CurrentRun.Money + 1
+		local line = assert(E.newest("run", after(0.6)))
+		if level >= from then has(line, '"nextBossHarder":true') else lacks(line, "nextBossHarder") end
+	end
+end
+local met = GameState.EncountersOccurredCache
+GameState.EncountersOccurredCache = {}
+lacks(E.newest("run", after(0.6)), "nextBoss")
+GameState.EncountersOccurredCache, GetNumMetaUpgrades = met, levels
 -- A boss is next until beaten: not while she dies, not when the fight is over, not in the room after it.
 local room = CurrentRun.CurrentRoom
 local usual, encounter = room.Name, room.Encounter

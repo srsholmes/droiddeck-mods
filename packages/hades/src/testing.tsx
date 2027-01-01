@@ -86,6 +86,22 @@ export function testHints(game: Game, fixtures: string): void {
     }
   });
 
+  test("before the harder version of a boss nothing is said that only holds for the usual one", () => {
+    const run = JSON.parse(
+      readFileSync(join(fixtures, "next-boss.jsonl"), "utf8")
+        .split("\n")
+        .find((l) => l.includes("nextBoss"))!,
+    ) as { nextBoss: string; seq: number };
+    const { name, phases } = game.bosses.find((b) => b.id === run.nextBoss)!;
+    const page = play("next-boss", true);
+    for (const { title } of phases) expect(page.read()).toContain(title);
+    page.say({ ...run, seq: run.seq + 100, nextBossHarder: true });
+    expect(page.read()).toContain(name);
+    expect(page.read()).toContain("The harder version");
+    expect(page.read()).not.toContain("The fight changes at");
+    for (const { title } of phases) expect(page.read()).not.toContain(title);
+  });
+
   test("with hints off a boss is not named before the fight, and in it there is only the bar", () => {
     const { nextBoss } = JSON.parse(
       readFileSync(join(fixtures, "next-boss.jsonl"), "utf8")

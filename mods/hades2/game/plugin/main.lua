@@ -236,7 +236,11 @@ local function name(id)
 	if known ~= nil then return known or nil end
 	local ok, text = pcall(G().GetDisplayName, { Text = id })
 	text = ok and type(text) == "string" and clean(text) or nil
-	if text == id then text = nil end -- the game gives the id back when it has no text
+	-- The game gives the id back when it has no text, but some names are written just like their id.
+	if text == id then
+		local asked, has = pcall(G().HasDisplayName, { Text = id })
+		if not (asked and has) then text = nil end
+	end
 	names[id] = text or false
 	return text
 end
@@ -693,6 +697,12 @@ local function nextBoss(biome, room)
 	return (entered[biome .. "_Boss01"] or entered[biome .. "_Boss02"]) and BOSSES[biome] or nil
 end
 
+-- The Vow of Rivals makes the boss of this region a harder one, with other health and marks. The game's own rule.
+local function harderBoss()
+	local ok, hard = pcall(G().IsBossDifficultyShrineUpgradeActive)
+	return ok and hard and true or nil
+end
+
 -- A boon of Dionysus hides the player's health: the game then draws a full bar and no number.
 local function healthIsSecret()
 	local ok, secret = pcall(G().IsHealthHidden)
@@ -725,6 +735,7 @@ local function readRun()
 	local biome = type(room.RoomSetName) == "string" and room.RoomSetName or nil
 	if biome and biome:match("^%u_") then biome = biome:sub(1, 1) end
 	local secret = healthIsSecret()
+	local boss = biome and nextBoss(biome, room) or nil
 	local lives, hex = count(hero.LastStands), hexCharge(run, spell)
 	if not sawRun then
 		sawRun = true
@@ -739,7 +750,7 @@ local function readRun()
 		lives = lives, maxLives = whole(hero.MaxLastStands),
 		gold = whole(g.GameState and g.GameState.Resources and g.GameState.Resources.Money),
 		biome = biome, biomeName = biome and name("Biome" .. biome) or nil,
-		nextBoss = biome and nextBoss(biome, room) or nil,
+		nextBoss = boss, nextBossHarder = boss and harderBoss(),
 		depth = whole(run.RunDepthCache), room = room.Name,
 		weapon = weapon, weaponName = name(weapon),
 		aspect = aspect and aspect.Name or nil, aspectName = aspect and name(aspect.Name) or nil,
@@ -976,8 +987,7 @@ end
 -- Health marks of the part of the fight the boss is in. A stage with NewMaxHealth starts a new full bar.
 local function marksOf(e)
 	local g = G()
-	local ok, hard = pcall(g.IsBossDifficultyShrineUpgradeActive)
-	hard = ok and hard
+	local hard = harderBoss()
 	local parts, part, active = { L() }, 1, 1
 	for i, s in ipairs(e.AIStages or {}) do
 		if s.NewMaxHealth and i > 1 then part = part + 1; parts[part] = L() end
@@ -990,7 +1000,33 @@ local function marksOf(e)
 		local list = parts[part]
 		if type(x) == "number" and x > 0.02 and x < 1 and x ~= list[#list] then list[#list + 1] = x end
 	end
-	return parts[active], active, #parts
+	-- Not every fight gets to its last bar. The game ends it after `Phases` of them, or after one: Chronos has a third only when harder.
+	local count = tonumber(e.Phases) or 1
+	return parts[active], active, math.max(active, math.min(count, #parts))
+end
+
+-- The name the game draws over a health bar. Some bosses have others for later meetings or harder versions. The game picks among those
+-- that apply when it makes the bar, so this looks once per fight. It picks by chance: with more than one, the plain name is used.
+local barNames = setmetatable({}, { __mode = "k" })
+local function barName(owner, data)
+	if barNames[owner] == nil then
+		local fits = {}
+		for _, alt in pairs(type(data.AltHealthBarTextIds) == "table" and data.AltHealthBarTextIds or {}) do
+			local ok, yes = true, true
+			if alt.GameStateRequirements ~= nil then ok, yes = pcall(G().IsGameStateEligible, alt, alt.GameStateRequirements) end
+			if ok and yes then fits[#fits + 1] = alt.TextId end
+		end
+		barNames[owner] = #fits == 1 and fits[1] or data.HealthBarTextId or ""
+	end
+	return name(barNames[owner]) or name(data.HealthBarTextId or "")
+end
+
+-- The same without the title, for a big heading: Chronos, not Chronos, Titan of Time. Another name altogether stays whole: Infernal
+-- Cerberus is not the Infernal Beast any more.
+local function shortName(e, full)
+	local short = name(e.Name)
+	if short and full and barNames[e] ~= e.HealthBarTextId and not full:find(short, 1, true) then return full end
+	return short
 end
 
 -- Some fights have one health bar for everybody in them: Scylla and her band, Charybdis and its arms. The page shows that
@@ -1019,9 +1055,9 @@ local function groupBoss(run)
 	end
 	sort(marks, function(a, b) return a > b end)
 	local first = encounter.GroupHealthBarTypes[1]
-	local title = ((g.EncounterData or {})[encounter.Name] or encounter).HealthBarTextId
+	local title = barName(encounter, (g.EncounterData or {})[encounter.Name] or encounter)
 	out[1] = {
-		id = first, name = name(title or "") or name(first), short = name(first), hp = whole(health), maxHp = whole(max),
+		id = first, name = title or name(first), short = name(first), hp = whole(health), maxHp = whole(max),
 		frac = floor(math.min(1, health / max) * 1000 + 0.5) / 1000, marks = marks, immune = immune or nil,
 	}
 	return out
@@ -1045,8 +1081,9 @@ local function readBoss()
 	for i = 1, math.min(#list, 4) do
 		local e = list[i]
 		local marks, phase, phases = marksOf(e)
+		local title = barName(e, e)
 		out[i] = {
-			id = e.Name, name = name(e.HealthBarTextId or "") or name(e.Name), short = name(e.Name),
+			id = e.Name, name = title or name(e.Name), short = shortName(e, title),
 			hp = whole(e.Health), maxHp = whole(e.MaxHealth), frac = floor(math.max(0, math.min(1, e.Health / e.MaxHealth)) * 1000 + 0.5) / 1000,
 			phase = phase, phases = phases, marks = marks,
 			immune = type(e.InvulnerableFlags) == "table" and next(e.InvulnerableFlags) ~= nil or nil,

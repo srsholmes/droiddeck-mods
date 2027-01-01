@@ -6,7 +6,7 @@
 
 A DroidDeck bottom-screen companion for the Steam version (app 1313140), with or without the Woolhaven expansion.
 
-**Status: 0.1.0 ran on the Thor on 31 December 2026** with game 1.5.26.1060 (Steam). The cult, the stores, a follower with needs, job and traits, the crusade page opening by itself, the hearts, the weapon and going back to the title were the same as in the game. On a Windows PC, on 1 January 2027, a flock of 32, tarot cards and their texts, the crusade's map from stop to stop, and winter matched the game too. Known: an injured follower's Health bar stays full, because it only counts illness. Not tried yet: two players, and the places of the Woolhaven expansion.
+**Status: 0.1.0 ran on the Thor on 31 December 2026** with game 1.5.26.1060 (Steam). The cult, the stores, a follower with needs, job and traits, the crusade page opening by itself, the hearts, the weapon and going back to the title were the same as in the game. On a Windows PC, on 1 January 2027, a flock of 32, tarot cards and their texts, the crusade's map from stop to stop, and winter matched the game too. Known: an injured follower's Health bar stays full, because it only counts illness. Not tried yet: two players, and the places of the Woolhaven expansion. On 1 January 2027 the fixed build ran on the Thor on a first-day save: the cult, the stores and the crusade page matched the game. It ran at 52 to 56 frames a second on a hot device, and no faster at the same spot with the companion off. Not seen there: the pictures of the tarot cards, half hearts and the signs on the crusade's map.
 
 ## What it shows
 

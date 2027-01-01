@@ -4,7 +4,7 @@
 
 A DroidDeck bottom-screen companion for the Steam version (app 753640), with or without Echoes of the Eye.
 
-**Status: 0.1.3 ran on the Thor on 29 December 2026** in the village and at the ship, at 47 to 48 fps: log, planets, ship, suit and clock were right and the save was unchanged. Two small things found there are fixed since: names of planets in a row lay on each other, and a line in the log showed a colour code. Not tested yet: damage and repair, a lost ship, dying, switching profiles, Echoes of the Eye.
+**Status: 0.1.3 ran on the Thor on 29 December 2026** in the village and at the ship, at 47 to 48 fps: log, planets, ship, suit and clock were right and the save was unchanged. Two small things found there are fixed since: names of planets in a row lay on each other, and a line in the log showed a colour code. On a Windows PC, on 1 January 2027, damage and repair, a lost ship, dying and a second profile were right too. Not tested yet: switching back to the first profile, Echoes of the Eye.
 
 ## Screenshots
 

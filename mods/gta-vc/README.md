@@ -4,7 +4,7 @@
 
 Bottom-screen companion for the Steam version (1546990).
 
-**Status: 0.1.2. Played on the Thor on 28 December 2026** without problems. In an earlier version the map, health, money, district and mission target were compared with the game, on foot and in a car, and match, at about 29.5 fps. Not compared yet: buildings, wanted stars and waypoints. Long sessions are untried.
+**Status: 0.1.2. Played on the Thor on 28 December 2026** without problems. In an earlier version the map, health, money, district and mission target were compared with the game, on foot and in a car, and match, at about 29.5 fps. On a Windows PC, on 1 January 2027, buildings, wanted stars, weapons, a waypoint and its route matched too. Not compared yet: picking up something hidden. Long sessions are untried.
 
 ## Screenshots
 

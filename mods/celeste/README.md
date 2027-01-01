@@ -4,7 +4,7 @@
 
 Celeste has no map. Now it does: the chapter as you explored it, drawn on the bottom screen from your own game, with the strawberries you found there.
 
-**Status: 0.1.2. It ran on the Thor on 29 December 2026**, at 59.9 fps: room, map, berries, deaths and journal match the game, large rooms open as you walk them, the **Hints** switch works both ways and is remembered, and the explored map survives a restart. Not tried yet: a second chapter in one session, B-sides, a crystal heart, long sessions, Farewell.
+**Status: 0.1.2. It ran on the Thor on 29 December 2026**, at 59.9 fps: room, map, berries, deaths and journal match the game, large rooms open as you walk them, the **Hints** switch works both ways and is remembered, and the explored map survives a restart. On a Windows PC, on 1 January 2027, three chapters in one session, a crystal heart, a cassette, a B-side to its end and Farewell were right too. Known: the electric walls of Farewell are not drawn on the map. Not tried yet: C-sides and long sessions.
 
 ## Screenshots
 

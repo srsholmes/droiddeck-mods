@@ -4,7 +4,7 @@
 
 A DroidDeck bottom-screen companion for the Steam version (app 1030300).
 
-**Status: 0.1.0. It ran on the Thor on 29 December 2026** with game version 1.1.33502, at about 60 frames a second in the places looked at. Rooms, your place, the cocoon and your markers match the game's own map in the first three areas, also after a death and after loading a save again. Loading a save can cost a few short hitches in its first seconds. Not tested yet: later areas, other crests, long sessions.
+**Status: 0.1.0. It ran on the Thor on 29 December 2026** with game version 1.1.33502, at about 60 frames a second in the places looked at. Rooms, your place, the cocoon and your markers match the game's own map in the first three areas, also after a death and after loading a save again. Loading a save can cost a few short hitches in its first seconds. On 1 January 2027 the Windows version also ran on a SteamOS handheld: map, crest, tools, tasks and cocoon matched. Not tested yet: later areas, other crests, long sessions.
 
 ## Screenshots
 

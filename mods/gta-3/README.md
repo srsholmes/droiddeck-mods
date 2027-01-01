@@ -4,7 +4,7 @@
 
 Bottom-screen companion for the Steam version (1546970).
 
-**Status: 0.1.2. Played on the Thor on 28 December 2026** without problems. In an earlier version the map, mission target, money, health and clock were compared with the game and match, at 30 fps. Not compared yet: wanted stars, waypoints and picking up a package. Long sessions are untried.
+**Status: 0.1.2. Played on the Thor on 28 December 2026** without problems. In an earlier version the map, mission target, money, health and clock were compared with the game and match, at 30 fps. On a Windows PC, on 1 January 2027, wanted stars, a waypoint and its route, weapons and picking up a package matched too. Known: the route to the first hideout ends at the street behind the building. Not compared yet: buildings, the second and third island. Long sessions are untried.
 
 ## Screenshots
 

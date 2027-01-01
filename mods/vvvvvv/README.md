@@ -4,7 +4,7 @@
 
 Bottom-screen companion for the Steam version of VVVVVV (70300).
 
-**Status: 0.1.0 ran on the Thor on 30 December 2026** with the Steam version, 2.4.4: the map, room names, deaths, time and saves agreed with the game, at 60 fps with and without it. Not tried there yet: trinkets, teleporters, the tower, time trials and levels made by players.
+**Status: 0.1.0 ran on the Thor on 30 December 2026** with the Steam version, 2.4.4: the map, room names, deaths, time and saves agreed with the game, at 60 fps with and without it. On a Windows PC, on 1 January 2027, picking up a trinket, all 17 teleporters, the tower, a time trial, the Secret Lab and a level made by a player were right too. Not seen yet: finishing a trial.
 
 ## Screenshots
 

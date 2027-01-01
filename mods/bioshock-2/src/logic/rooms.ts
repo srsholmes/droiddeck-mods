@@ -72,5 +72,7 @@ export function viewOf(rooms: Rooms, seen: readonly Seen[], here: string | undef
   };
 }
 
+/** The maps whose files are written another way than the game writes the level while it runs: the page must ask for the exact name. */
+const WRITTEN: Record<string, string> = { redlight: "Redlight" };
 /** The map's file: maps_Prelude2.swf for the level Prelude-2. */
-export const mapFile = (level: string) => `maps_${level.replaceAll("-", "")}.swf`;
+export const mapFile = (level: string) => `maps_${WRITTEN[level.toLowerCase()] ?? level.replaceAll("-", "")}.swf`;

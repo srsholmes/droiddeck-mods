@@ -11,7 +11,7 @@ export interface Reason {
   bad?: boolean;
 }
 
-const KINDS = { item: "Something you wear", thought: "A thought", drug: "A drug", other: "Something else" };
+const KINDS = { item: "Something you wear", thought: "A thought", drug: "A drug", damage: "Damage", signature: "Signature skill", other: "Something else" };
 
 /** What changes the number itself, without what counts for one of the senses only. */
 const counted = (skill: Skill) => (skill.because ?? []).filter((b) => !b.part).reduce((all, b) => all + b.amount, 0);

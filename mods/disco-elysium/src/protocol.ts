@@ -73,7 +73,7 @@ export const protocol = defineProtocol({
               v.object({
                 /** Added to the value, unless `part` is there; below 0 it takes away. */
                 amount: v.number(),
-                kind: v.picklist(["item", "thought", "drug", "other"]),
+                kind: v.picklist(["item", "thought", "drug", "damage", "signature", "other"]),
                 /** Name of the item or thought, in the game's words. */
                 name: v.optional(v.string()),
                 /** Only for this one of the senses in Perception, and not in the value. */

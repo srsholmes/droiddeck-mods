@@ -6,7 +6,7 @@
 
 Bottom-screen companion for the Steam version of Disco Elysium (632470).
 
-**Status: 0.1.0, ran on the Thor on 30 December 2026** with the game's build of 22 October 2026. All 24 skills, health, morale, money and time were the same as in the game, the open tasks were those of the journal, and the paintings loaded. The rest was only tried on a Mac, with made-up messages and a made-up game.
+**Status: 0.1.0, ran on the Thor on 30 December 2026** with the game's build of 22 October 2026. All 24 skills, health, morale, money and time were the same as in the game, the open tasks were those of the journal, and the paintings loaded. On 1 January 2027 it was compared with the game on a Windows PC, with edited copies of saves: tasks in every state, thoughts from learning to finished, clothes on and off, a level gained, damage, and what a smoke gives. Not tried: using a drink or a smoke by hand. On Windows the game doesn't load the helper by itself. On 1 January 2027 the fixed build ran on the Thor with an edited copy of a save: finished thoughts list every bonus in the words of the thought cabinet, and a hurt skill says "Damage". All 24 skills, health, morale, money, the time and the tasks compared matched the game, at 57 to 59 frames a second, the same as with the companion off.
 
 ## What it shows
 

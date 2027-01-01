@@ -182,7 +182,7 @@ struct holder {
 static struct holder World = {.space = "", .name = "World"}, Player = {.space = "Sunshine.Metric", .name = "PlayerCharacter"}, Clock = {.space = "", .name = "SunshineClock"},
                      Journal = {.space = "Sunshine.Journal", .name = "JournalModel"}, Worn = {.space = "Sunshine.Metric", .name = "InventoryViewData"},
                      Items = {.space = "", .name = "InventoryItemList"}, Projects = {.space = "", .name = "ThoughtCabinetProjectList"},
-                     Words = {.space = "I2.Loc", .name = "LocalizationManager"};
+                     Words = {.space = "I2.Loc", .name = "LocalizationManager"}, Bonuses = {.space = "", .name = "ThoughtAlterant"};
 
 static int find_class(struct holder *h) {
     if (!h->state) {
@@ -379,7 +379,7 @@ static enum result read_now(struct text *out) {
 }
 
 // In the order of src/data/skills.ts. A value is the sum of its modifiers; the game adds them up by kind.
-enum { FROM_CREATION = 1, FROM_ABILITY = 2, FROM_POINTS = 4, FROM_ITEM = 7, FROM_THOUGHT = 8, FROM_DRUG = 9 };
+enum { FROM_CREATION = 1, FROM_ABILITY = 2, FROM_SIGNATURE = 3, FROM_POINTS = 4, FROM_ITEM = 7, FROM_THOUGHT = 8, FROM_DRUG = 9, FROM_DAMAGE = 10 };
 #define SKILLS 24
 #define SKILLS_PER_SLICE 6
 
@@ -425,7 +425,8 @@ static void put_skill(struct text *out, void *skill) {
             if (type == FROM_CREATION || type == FROM_ABILITY || type == FROM_POINTS || !amount) continue;
             if (!sane("sheet: a kind of modifier", type, 0, 11) || !sane("sheet: a modifier", amount, -99, 99)) continue;
             void *name = type == FROM_ITEM ? item_name(alive(cause)) : type == FROM_THOUGHT ? thought_name(alive(cause)) : NULL;
-            put(out, "%s{\"amount\":%d,\"kind\":\"%s\"", comma, amount, type == FROM_ITEM ? "item" : type == FROM_THOUGHT ? "thought" : type == FROM_DRUG ? "drug" : "other");
+            const char *kind = type == FROM_ITEM ? "item" : type == FROM_THOUGHT ? "thought" : type == FROM_DRUG ? "drug" : type == FROM_DAMAGE ? "damage" : type == FROM_SIGNATURE ? "signature" : "other";
+            put(out, "%s{\"amount\":%d,\"kind\":\"%s\"", comma, amount, kind);
             if (name) {
                 put(out, ",\"name\":\"");
                 put_string(out, name, 80);
@@ -552,12 +553,15 @@ static struct filling number_of(int32_t value, int with_sign) {
     return f;
 }
 
-// Writes what the effect does. Kinds that are left out are bookkeeping of the game, or need words of a conversation.
+#define ALL_SKILLS 30 // the number after the last skill, with an attribute: all of its skills
+
+// Writes what the effect does. Kinds that are left out are bookkeeping of the game, or happen once.
 static void put_effect(struct text *out, void *effect) {
     int32_t kind = INT(effect, "effect"), amount = INT(effect, "parameter");
     void *skill = skill_name(INT(effect, "skillType")), *attribute = attribute_name(INT(effect, "abilityType"));
-    struct filling fill[3] = {number_of(amount, 0)};
+    struct filling fill[4] = {number_of(amount, 0)};
     const char *term = NULL;
+    void *ready = NULL; // a line the game has as a whole
     if (amount == NONE) return;
     switch (kind) {
     case 1:
@@ -569,10 +573,52 @@ static void put_effect(struct text *out, void *effect) {
         return;
     }
     case 6: term = "EFFECT_THC_ORB_MONEY"; break;
-    case 7: term = "EFFECT_THC_ORB_XP"; break;
+    case 7: // the effect itself says 0: how much an orb gives is the same for every thought
+        amount = (int32_t)(uintptr_t)STATIC(Bonuses, "ORB_XP_AMOUNT");
+        if (amount <= 0) return;
+        fill[0] = number_of(amount, 0);
+        term = "EFFECT_THC_ORB_XP";
+        break;
     case 8: term = "EFFECT_THC_CRIT_RANGE_EXPAND"; break;
     case 9: term = "EFFECT_THC_RED_CHECKS_FAIL"; break;
+    case 10:
+    case 11:
+        if (!skill) return;
+        fill[0].name = skill;
+        snprintf(fill[1].number, sizeof fill[1].number, "%s", amount < 0 ? "-" : "+");
+        fill[1].name = NULL;
+        fill[2] = number_of(amount < 0 ? -amount : amount, 0);
+        fill[3].name = text_of_ascii(kind == 10 ? "EFFECT_MALE_WORD" : "EFFECT_FEMALE_WORD", "");
+        if (!fill[3].name) return;
+        term = "EFFECT_TARGET_AGAINST";
+        break;
+    case 12: { // towards your partner; the game puts this line together from its parts too
+        void *towards = text_of_ascii("EFFECT_TOWARDS_WORD", ""), *partner = text_of_ascii("Actors/0x0100000000000445/Name", "");
+        if (!skill || !towards || !partner) return;
+        put(out, "%+d ", amount);
+        put_string(out, skill, 60);
+        put(out, " ");
+        put_string(out, towards, 60);
+        put(out, " ");
+        put_string(out, partner, 60);
+        return;
+    }
+    case 13:
+        fill[0].name = skill ? skill : attribute;
+        term = fill[0].name ? "EFFECT_ALL_WHITE_CHECKS_UNLOCKED_FORMAT" : "EFFECT_ALL_WHITE_CHECKS_UNLOCKED";
+        break;
     case 14: term = "EFFECT_MOUTH_SLOT"; break;
+    case 15: ready = text_of_string(PTR(effect, "stringParameterTerm")); break;
+    case 16: { // how far skills can be raised: one, those of an attribute, or all
+        int32_t of_skill = INT(effect, "skillType"), of_attribute = INT(effect, "abilityType");
+        fill[0].name = of_attribute > 0 ? attribute : skill;
+        fill[1] = number_of(amount, 0);
+        if ((of_attribute > 0 || of_skill > 0) && !fill[0].name) return;
+        term = of_attribute > 0 ? of_skill == ALL_SKILLS ? "EFFECT_MAX_LEARNING_CAP_ALL_RAISED" : "EFFECT_MAX_LEARNING_CAP_ALL_SET"
+               : of_skill > 0   ? "EFFECT_MAX_LEARNING_CAP_FOR_RAISED"
+                                : "EFFECT_MAX_LEARNING_CAP_RAISED";
+        break;
+    }
     case 17: term = "EFFECT_COMMUNISM_XP_BONUS"; break;
     case 18:
     case 19:
@@ -597,9 +643,18 @@ static void put_effect(struct text *out, void *effect) {
         break;
     case 23: term = "EFFECT_XP_REWARD"; break;
     case 25: term = "EFFECT_FIND_BETTER_ITEMS"; break;
+    case 26:
+        ready = text_of_string(PTR(effect, "stringParameterTerm"));
+        term = "EFFECT_REPUTATION_BONUS";
+        break;
+    case 27:
+        fill[0] = number_of(amount - 100, 0);
+        term = "EFFECT_MODIFY_CAMERA_MAX_ZOOM_LIMIT";
+        break;
     default: return;
     }
-    put_filled(out, text_of_ascii(term, ""), 160, fill, 3);
+    if (ready) put_string(out, ready, 160);
+    else if (term) put_filled(out, text_of_ascii(term, ""), 160, fill, 4);
 }
 
 static void put_effects(struct text *out, void *array) {
@@ -607,7 +662,7 @@ static void put_effects(struct text *out, void *array) {
     if (!array) return;
     put(out, ",\"effects\":[");
     const char *comma = "";
-    for (int i = 0; i < effects.count && i < 12; i++) {
+    for (int i = 0; i < effects.count && i < 16; i++) {
         void *effect = alive(object_at(effects, i));
         if (!effect) continue;
         size_t before = out->n;

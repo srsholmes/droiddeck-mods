@@ -55,6 +55,8 @@ export interface Network {
   ways: Way[];
   /** For each way where it starts, its run to the east and north, and that run's length squared. Off the road every message goes through all of them. */
   lines: Float64Array;
+  /** Way.part of each way, for the same loops. */
+  parts: Int32Array;
   steps: Step[][];
   /** The footpaths, a network of their own. Yards and drives are only in there. */
   paths?: { places: Roads["places"]; steps: Step[][] };
@@ -99,7 +101,7 @@ export function network({ places, ways: all }: Roads, paths?: Roads, walled?: Ne
     const [dx, dy] = [b.x - a.x, b.y - a.y];
     lines.set([a.x, a.y, dx, dy, dx * dx + dy * dy], i * FIELDS);
   }
-  return { places, ways, lines, steps, walled, paths: paths && { places: paths.places, steps: onFoot(paths) } };
+  return { places, ways, lines, parts: Int32Array.from(ways, (w) => w.part), steps, walled, paths: paths && { places: paths.places, steps: onFoot(paths) } };
 }
 function onFoot({ places, ways }: Roads): Step[][] {
   const steps: Step[][] = places.map(() => []);
@@ -146,12 +148,14 @@ const pointless = (metres: number, offRoad: number, straight: number) => offRoad
 
 type Foot = High & { way: Way; along: number; off: number; score: number };
 /** The best road beside a place, for each connected part of the network. */
-function feet({ places, ways, lines }: Network, p: Pose & { z?: number }): Map<number, Foot> {
+function feet({ places, ways, lines, parts }: Network, p: Pose & { z?: number }): Map<number, Foot> {
   const best = new Map<number, Foot>();
-  for (let i = 0; i < ways.length; i++) {
+  // the best score of each part, squared: nearly all ways are passed over by this alone
+  const limit = new Float64Array(places.length).fill(Infinity);
+  for (let i = 0; i < parts.length; i++) {
+    if (offSquared(lines, i, p) >= limit[parts[i]!]!) continue;
     const way = ways[i]!;
     const known = best.get(way.part);
-    if (known && offSquared(lines, i, p) >= known.score * known.score) continue;
     const [a, b] = [places[way.from]!, places[way.to]!];
     const at = nearest(p, a, b);
     const { z } = between(a, b, at.along);
@@ -161,7 +165,7 @@ function feet({ places, ways, lines }: Network, p: Pose & { z?: number }): Map<n
     // of the two sides of an avenue, the one that goes your way
     const face = facing(p, a, b);
     if ((face > 0.5 && way.there >= AGAINST) || (face < -0.5 && way.back >= AGAINST)) score += 20;
-    if (!known || score < known.score) best.set(way.part, { ...at, z, way, score });
+    if (!known || score < known.score) (best.set(way.part, { ...at, z, way, score }), (limit[way.part] = score * score));
   }
   return best;
 }
@@ -170,12 +174,12 @@ function feet({ places, ways, lines }: Network, p: Pose & { z?: number }): Map<n
  * The shortest footpath from a pavement to a place off the road, such as a house in a yard: the nearest road may run behind it.
  * Only when a building or a slope is in between. Over a lawn or a beach the games go straight from the nearest road too.
  */
-function pathTo({ places, ways, lines, paths, walled }: Network, goal: Spot & { z?: number }, beside: Foot): High[] | undefined {
+function pathTo({ places, ways, lines, parts, paths, walled }: Network, goal: Spot & { z?: number }, beside: Foot): High[] | undefined {
   if (!paths || beside.off <= BESIDE) return undefined;
   if (!walled?.(beside, goal) && Math.abs((goal.z ?? beside.z) - beside.z) <= STEP) return undefined;
   // Only the roads a walk can reach: looking at all of them for each place of a path takes long in San Andreas.
   // And only those of the part you drive in: the tracks of Vice City's golf course lead nowhere else.
-  const around = ways.filter((w, i) => w.part === beside.way.part && offSquared(lines, i, goal) <= (WALK + PAVEMENT) ** 2);
+  const around = ways.filter((_, i) => parts[i] === beside.way.part && offSquared(lines, i, goal) <= (WALK + PAVEMENT) ** 2);
   const cost = new Map<number, number>();
   const before = new Map<number, number>();
   const heap = new Heap();
@@ -184,7 +188,10 @@ function pathTo({ places, ways, lines, paths, walled }: Network, goal: Spot & { 
     (cost.set(i, c), before.set(i, from));
     heap.push(i, c);
   };
-  for (const [i, p] of paths.places.entries()) if (distance(p, goal) <= PATH && Math.abs(p.z - (goal.z ?? p.z)) <= LEVEL) reach(i, distance(p, goal), -1);
+  for (let i = 0; i < paths.places.length; i++) {
+    const p = paths.places[i]!;
+    if (Math.abs(p.x - goal.x) <= PATH && distance(p, goal) <= PATH && Math.abs(p.z - (goal.z ?? p.z)) <= LEVEL) reach(i, distance(p, goal), -1);
+  }
   for (let at = heap.pop(); at; at = heap.pop()) {
     const { i, rank } = at;
     if (rank > cost.get(i)!) continue; // reached by a shorter way since
@@ -234,13 +241,19 @@ export function findRoute(net: Network, me: Pose & { z?: number }, goal: Spot): 
   const [onward, backward] = [turn(face < -0.3), turn(face > 0.3)];
   const s = start.way;
   const e = end.way;
-  const cost = places.map(() => Infinity);
-  const came = places.map(() => -1);
+  const cost = new Float64Array(places.length).fill(Infinity);
+  const came = new Int32Array(places.length).fill(-1);
   const heap = new Heap();
+  // Straight to the end. Not distance(): Math.hypot is many times slower, and this runs for every place looked at.
+  const ahead = (i: number) => {
+    const p = places[i]!;
+    const [dx, dy] = [p.x - end.x, p.y - end.y];
+    return Math.sqrt(dx * dx + dy * dy);
+  };
   const reach = (i: number, c: number, from: number) => {
     if (c >= cost[i]!) return;
     ((cost[i] = c), (came[i] = from));
-    heap.push(i, c + distance(places[i]!, end));
+    heap.push(i, c + ahead(i));
   };
   reach(s.to, onward + (1 - start.along) * s.metres * s.there, -1);
   reach(s.from, backward + start.along * s.metres * s.back, -1);
@@ -253,7 +266,7 @@ export function findRoute(net: Network, me: Pose & { z?: number }, goal: Spot): 
   }
   for (let at = heap.pop(); at && at.rank < total; at = heap.pop()) {
     const { i } = at;
-    if (at.rank > cost[i]! + distance(places[i]!, end) + 1e-6) continue; // reached cheaper since
+    if (at.rank > cost[i]! + ahead(i) + 1e-6) continue; // reached cheaper since
     const rest = i === e.from ? end.along * e.metres * e.there : i === e.to ? (1 - end.along) * e.metres * e.back : Infinity;
     if (cost[i]! + rest < total) ((total = cost[i]! + rest), (last = i));
     for (const { to, cost: c } of steps[i]!) reach(to, cost[i]! + c, i);
@@ -298,26 +311,33 @@ export function drawn(me: Spot, way: readonly Spot[], goal: Spot, at = me): { ro
   return { road: beside ? [at, ...way] : [...way], off };
 }
 
-/** A binary heap: the lowest rank first. */
+/** A binary heap: the lowest rank first. Two lists of numbers, so that a long search makes no garbage. */
 class Heap {
-  private list: { i: number; rank: number }[] = [];
+  private items: number[] = [];
+  private ranks: number[] = [];
   push(i: number, rank: number) {
-    const l = this.list;
-    let at = l.push({ i, rank }) - 1;
-    for (let up = (at - 1) >> 1; at > 0 && l[up]!.rank > l[at]!.rank; at = up, up = (at - 1) >> 1) [l[up], l[at]] = [l[at]!, l[up]!];
+    const { items, ranks } = this;
+    let at = ranks.length;
+    for (let up = (at - 1) >> 1; at > 0 && ranks[up]! > rank; at = up, up = (at - 1) >> 1) ((items[at] = items[up]!), (ranks[at] = ranks[up]!));
+    ((items[at] = i), (ranks[at] = rank));
   }
-  pop() {
-    const l = this.list;
-    const top = l[0];
-    const end = l.pop();
-    if (!top || !end || !l.length) return top;
-    l[0] = end;
-    for (let at = 0; ;) {
+  pop(): { i: number; rank: number } | undefined {
+    const { items, ranks } = this;
+    if (!ranks.length) return undefined;
+    const top = { i: items[0]!, rank: ranks[0]! };
+    const i = items.pop()!;
+    const rank = ranks.pop()!;
+    const n = ranks.length;
+    if (!n) return top;
+    let at = 0;
+    for (;;) {
       let low = 2 * at + 1;
-      if (low + 1 < l.length && l[low + 1]!.rank < l[low]!.rank) low++;
-      if (low >= l.length || l[low]!.rank >= l[at]!.rank) return top;
-      [l[low], l[at]] = [l[at]!, l[low]!];
+      if (low + 1 < n && ranks[low + 1]! < ranks[low]!) low++;
+      if (low >= n || ranks[low]! >= rank) break;
+      ((items[at] = items[low]!), (ranks[at] = ranks[low]!));
       at = low;
     }
+    ((items[at] = i), (ranks[at] = rank));
+    return top;
   }
 }

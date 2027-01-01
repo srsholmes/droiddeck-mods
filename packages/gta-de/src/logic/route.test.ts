@@ -248,3 +248,29 @@ test("the longest search on a map as large as San Andreas stays short", () => {
   // the quickest of them: a busy computer only makes some slower
   expect(Math.min(...times)).toBeLessThan(40);
 });
+
+test("no shorter way exists than the one found", () => {
+  let seed = 5;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const SIDE = 12;
+  for (let round = 0; round < 20; round++) {
+    // streets every 100 m or so, a third of them missing
+    const town: Roads = { places: [], ways: [] };
+    for (let i = 0; i < SIDE * SIDE; i++) {
+      town.places.push(place((i % SIDE) * 100 + random() * 60, Math.floor(i / SIDE) * 100 + random() * 60));
+      if (i % SIDE && random() > 0.33) town.ways.push(way(i - 1, i));
+      if (i >= SIDE && random() > 0.33) town.ways.push(way(i - SIDE, i));
+    }
+    const long = ({ from, to }: Roads["ways"][number]) => Math.hypot(town.places[from]!.x - town.places[to]!.x, town.places[from]!.y - town.places[to]!.y);
+    const [first, last] = [town.ways[0]!.from, town.ways.at(-1)!.to];
+    // every way again and again, until nothing gets shorter
+    const shortest = town.places.map((_, i) => (i === first ? 0 : Infinity));
+    for (let better = true; better;) {
+      better = false;
+      for (const w of town.ways)
+        for (const [a, b] of [[w.from, w.to], [w.to, w.from]] as const) if (shortest[a]! + long(w) < shortest[b]! - 1e-9) ((shortest[b] = shortest[a]! + long(w)), (better = true)); // prettier-ignore
+    }
+    if (shortest[last] === Infinity) continue;
+    expect(findRoute(network(town), town.places[first]!, town.places[last]!)!.metres).toBeCloseTo(shortest[last]!, 5);
+  }
+});

@@ -21,7 +21,7 @@ local function after(seconds)
 end
 
 local NAMES = { ZeusUpgrade = "Zeus", PoseidonUpgrade = "Poséidon", TrialUpgrade = "Chaos", HermesUpgrade = "Hermes",
-	ZeusWeaponTrait = 'Lightning "Strike"\\n{#Bold}Now', SwordWeapon = "Blade", Tartarus = "Tartarus", Harpy_Full = "Megaera, the Fury", Harpy = "Megaera", Curse = "Pauper's",
+	ZeusWeaponTrait = 'Lightning "Strike"\\n{#Bold}Now', SwordWeapon = "Blade", Tartarus = "Tartarus", Harpy_Full = "Megaera, the Fury", Harpy = "Megaera", Harpy_Nick = "Meg", Harpy_Long = "Megaera the First", Curse = "Pauper's",
 	WeaponUpgrade = "Hammer", StackUpgrade = "Pom", RoomRewardMoneyDrop = "Obol", GemDrop = "Gemstones", GemDropRunProgress = "Gemstones, Brilliant",
 	OddRunProgress = "Odd, Better", ChaosCurseSpawnTrait = "Roiling", ChaosCombo_ChaosCurseSpawnTrait_Blessing = "Roiling Soul", HammerTrait = "Big Sword", SwordAspect = "Aspect of Z" }
 
@@ -348,6 +348,26 @@ for health, share in pairs({ [4398] = "1", [1] = "0", [4356] = "0.99" }) do
 	fury.Health = health
 	has(E.newest("boss", after(0.6)), '"hp":' .. health .. ',"maxHp":4400,"frac":' .. share .. ",")
 end
+-- Some bosses have another name for later meetings. The game picks it when it draws the bar, and so does the page.
+fury.AltHealthBarTextIds = { { TextId = "Harpy_Nick", Requirements = { RequiredFalseTrait = "X" } } }
+fury.Health = 2500
+has(E.newest("boss", after(0.6)), '"name":"Megaera, the Fury","short":"Megaera"')
+fury.AltHealthBarTextIds[1].Requirements = {}
+has(E.newest("boss", after(0.6)), '"name":"Meg","short":"Meg"')
+EnemyHealthDisplayAnchors = { ["1back"] = 7 }
+after(0.6)
+fury.AltHealthBarTextIds[1].Requirements = { RequiredFalseTrait = "X" }
+fury.Health = 2000
+has(E.newest("boss", after(0.6)), '"name":"Meg","short":"Meg","hp":2000') -- the bar is there: the name stays
+EnemyHealthDisplayAnchors = nil
+local again = { Name = "Harpy", HealthBarTextId = "Harpy_Full", ObjectId = 2, IsBoss = true, UseBossHealthBar = true, Health = 9, MaxHealth = 10,
+	AltHealthBarTextIds = { { TextId = "Harpy_Long", Requirements = {} } } }
+ActiveEnemies = { again }
+has(E.newest("boss", after(0.6)), '"name":"Megaera the First","short":"Megaera"')
+again.AltHealthBarTextIds[2] = { TextId = "Harpy_Nick", Requirements = {} }
+has(E.newest("boss", after(0.6)), '"name":"Megaera, the Fury","short":"Megaera"') -- two fit: the game rolls a die, so the plain one
+again.AltHealthBarTextIds[2], again.Name = nil, "HarpyArmored" -- no name of its own, as some harder versions
+has(E.newest("boss", after(0.6)), '"id":"HarpyArmored","name":"Megaera the First","short":"Megaera the First"')
 local father = { Name = "Hades", ObjectId = 3, IsBoss = true, UseBossHealthBar = true, Health = -5, MaxHealth = 17000, Phases = 2, CurrentPhase = 1,
 	InvulnerableFlags = { Phase = true }, ShrineMetaUpgradeName = "S", Stage1 = { Default = {}, [4] = { AIData = { AIEndHealthThreshold = 0.1 } } }, AIStages = {
 		{ AIData = { AIEndHealthThreshold = 0.66 }, SelectPactLevelAIStage = "Stage1" }, { AIData = { AIEndHealthThreshold = 0.33 } }, { AIData = { AIEndHealthThreshold = 0 } },

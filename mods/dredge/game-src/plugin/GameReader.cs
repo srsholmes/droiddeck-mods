@@ -22,7 +22,7 @@ static class GameReader
         var docked = player.IsDocked;
         return new Now
         {
-            time = Rules.Round(Game.Time.Time, 1 / 1440.0), // a minute
+            time = Rules.Minute(Game.Time.Time),
             day = Game.Time.Day + 1, // the game counts from 0 and writes from 1
             dawn = Rules.Round(Game.Time.DawnTime, .001),
             dusk = Rules.Round(Game.Time.DuskTime, .001),
@@ -42,13 +42,13 @@ static class GameReader
     public static string? Zone(ZoneEnum zone)
     {
         if (zone == ZoneEnum.NONE) return null;
-        pages ??= Resources.FindObjectsOfTypeAll<EncyclopediaConfig>().FirstOrDefault();
+        if (pages == null) pages = Resources.FindObjectsOfTypeAll<EncyclopediaConfig>().FirstOrDefault(); // Unity's own null: the game throws it away between two saves
         return pages != null && pages.zoneStrings.TryGetValue(zone, out var name) ? Words.Get(name) : null;
     }
 
     public static (string? Name, string? Color) Water(HarvestableType kind)
     {
-        tags ??= Resources.FindObjectsOfTypeAll<HarvestTypeTagConfig>().FirstOrDefault();
+        if (tags == null) tags = Resources.FindObjectsOfTypeAll<HarvestTypeTagConfig>().FirstOrDefault();
         if (tags == null) return (null, null);
         return (tags.stringLookup.TryGetValue(kind, out var key) ? Words.Get(key) : null, tags.colorLookup.TryGetValue(kind, out var color) ? "#" + ColorUtility.ToHtmlStringRGB(color) : null);
     }

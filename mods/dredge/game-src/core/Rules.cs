@@ -32,6 +32,9 @@ public static class Rules
     /// <summary>Half a unit of the chart: less is not seen, and the message would never stay the same.</summary>
     public static double Round(double value, double step = .5) => Math.Round(Math.Round(value / step) * step, 4);
 
+    /// <summary>The minute the game's clock shows, as a share of the day: it cuts off what has begun and does not round.</summary>
+    public static double Minute(double time) => Math.Round(Math.Floor(time * 1440) / 1440, 4);
+
     /// <summary>0 to 359, in steps of the game's sixteen drawings of the boat.</summary>
     public static int Heading(double degrees) => (int)(Math.Round(degrees / 22.5) % 16 * 22.5 + 360) % 360;
 

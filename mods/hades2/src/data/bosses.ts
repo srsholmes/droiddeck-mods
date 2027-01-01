@@ -38,10 +38,10 @@ export const bosses: readonly BossGuide[] = [
     ],
   },
   untested("Scylla", "Scylla", "G", 19950, [0.5]), // one bar for her and her band
-  untested("InfestedCerberus", "Cerberus", "H", 21500, [0.65, 0.5]),
+  untested("InfestedCerberus", "Cerberus", "H", 21500, [0.5]),
   untested("Chronos", "Chronos", "I", 20000, [0.75, 0.5, 0.25]),
   untested("Polyphemus", "Polyphemus", "N", 8400, [0.66, 0.33]),
   untested("Eris", "Eris", "O", 16000, [0.68, 0.36, 0.05]),
   untested("Prometheus", "Prometheus", "P", 33000, [0.66, 0.33]),
-  untested("TyphonHead", "Typhon", "Q", 65000, []),
+  untested("TyphonHead", "Typhon", "Q", 65000, [52500 / 65000, 40000 / 65000, 25000 / 65000]),
 ];

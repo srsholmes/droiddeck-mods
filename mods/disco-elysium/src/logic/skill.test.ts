@@ -23,6 +23,22 @@ test("the parts of a skill, the steady ones first", () => {
   expect(shift(skill)).toBe(1);
 });
 
+test("what being hurt takes off, and what the signature skill gives", () => {
+  const skill = {
+    value: 4,
+    base: 5,
+    rank: 0,
+    because: [
+      { amount: 1, kind: "signature" as const },
+      { amount: -2, kind: "damage" as const },
+    ],
+  };
+  expect(reasons(6, skill).list.slice(1)).toEqual([
+    { amount: "+1", text: "Signature skill", bad: false },
+    { amount: "−2", text: "Damage", bad: true },
+  ]);
+});
+
 test("what counts for one of the senses only is listed, but is not in the number", () => {
   const skill = { value: 2, base: 2, rank: 0, because: [{ amount: 3, kind: "thought" as const, name: "Lighthouse", part: "sight" as const }] };
   expect(reasons(19, skill)).toEqual({

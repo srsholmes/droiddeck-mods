@@ -379,7 +379,7 @@ static enum result read_now(struct text *out) {
 }
 
 // In the order of src/data/skills.ts. A value is the sum of its modifiers; the game adds them up by kind.
-enum { FROM_CREATION = 1, FROM_ABILITY = 2, FROM_POINTS = 4, FROM_ITEM = 7, FROM_THOUGHT = 8, FROM_DRUG = 9 };
+enum { FROM_CREATION = 1, FROM_ABILITY = 2, FROM_SIGNATURE = 3, FROM_POINTS = 4, FROM_ITEM = 7, FROM_THOUGHT = 8, FROM_DRUG = 9, FROM_DAMAGE = 10 };
 #define SKILLS 24
 #define SKILLS_PER_SLICE 6
 
@@ -425,7 +425,8 @@ static void put_skill(struct text *out, void *skill) {
             if (type == FROM_CREATION || type == FROM_ABILITY || type == FROM_POINTS || !amount) continue;
             if (!sane("sheet: a kind of modifier", type, 0, 11) || !sane("sheet: a modifier", amount, -99, 99)) continue;
             void *name = type == FROM_ITEM ? item_name(alive(cause)) : type == FROM_THOUGHT ? thought_name(alive(cause)) : NULL;
-            put(out, "%s{\"amount\":%d,\"kind\":\"%s\"", comma, amount, type == FROM_ITEM ? "item" : type == FROM_THOUGHT ? "thought" : type == FROM_DRUG ? "drug" : "other");
+            const char *kind = type == FROM_ITEM ? "item" : type == FROM_THOUGHT ? "thought" : type == FROM_DRUG ? "drug" : type == FROM_DAMAGE ? "damage" : type == FROM_SIGNATURE ? "signature" : "other";
+            put(out, "%s{\"amount\":%d,\"kind\":\"%s\"", comma, amount, kind);
             if (name) {
                 put(out, ",\"name\":\"");
                 put_string(out, name, 80);

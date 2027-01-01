@@ -79,6 +79,15 @@ describe("reader.c speaks the protocol", () => {
     });
   });
 
+  test("a signature skill, damage and the rest are told apart", () => {
+    const { skills } = play("play").last.sheet;
+    expect(skills[6].because).toEqual([
+      { amount: 1, kind: "signature" },
+      { amount: -2, kind: "damage" },
+      { amount: 1, kind: "other" },
+    ]);
+  });
+
   test("the number on the character sheet: without what one of the senses gets, with what empty hands give", () => {
     const { skills } = play("play").last.sheet;
     expect(skills[19]).toEqual({ value: 5, base: 4, rank: 1, because: [{ amount: 3, kind: "thought", name: "An Idea", part: "sight" }] });

@@ -222,6 +222,7 @@ static void *character(int logic) {
     num(sight, 0x14, 23), set(perception, 0x40, LIST(modifier(2, 0, NULL), modifier(4, 1, NULL), sight)), num(perception, 0x14, 8);
     num(reaction, 0x18, 8);
     num(volition, 0x14, 3), num(volition, 0x2C, 3);
+    set(volition, 0x40, LIST(modifier(2, 0, NULL), modifier(3, 1, NULL), modifier(10, -2, NULL), modifier(5, 1, NULL)));
     return you;
 }
 

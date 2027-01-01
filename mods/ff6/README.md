@@ -4,7 +4,7 @@
 
 A bottom-screen companion for FINAL FANTASY VI Pixel Remaster (Steam 1173820).
 
-**Status: 0.1.5. It ran on the Thor on 29 December 2026**: the map follows the party, a fight shows the party's HP as it changes and, with **Hints** on, the enemies' HP and weaknesses, and the game keeps 59 frames a second. Not tried in the game: opening a chest, stealing, espers, bosses, long sessions.
+**Status: 0.1.5. It ran on the Thor on 29 December 2026**: the map follows the party, a fight shows the party's HP as it changes and, with **Hints** on, the enemies' HP and weaknesses, and the game keeps 59 frames a second. On 1 January 2027 also a chest, a boss in two parts (Ymir), and Magitek armour; stealing and an esper's lessons with an edited save. Not tried in the game: an esper's progress after a fight, long sessions.
 
 ## Screenshots
 

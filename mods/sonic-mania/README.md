@@ -6,7 +6,7 @@ Bottom-screen companion for the Steam version of Sonic Mania (584400), with or w
 
 <img src="docs/screenshots/both-screens.jpg" alt="Sonic Mania on both screens: Green Hill 1 above, the map of the act with the way to the nearest giant ring below" width="480">
 
-**Status: 0.1.0, tested on an AYN Thor** in Green Hill 1, a special stage and Time Attack in Chemical Plant 2. The game stayed at 60 fps. On a Windows PC, on 1 January 2027, the change from one act to the next, going into a Special Stage and back, and losing a life were right too. Not tried in the game yet: Encore Mode, bonus stages and a won emerald.
+**Status: 0.1.0, tested on an AYN Thor** in Green Hill 1, a special stage and Time Attack in Chemical Plant 2. The game stayed at 60 fps. On a Windows PC, on 1 January 2027, the change from one act to the next, going into a Special Stage and back, a bonus stage, a won emerald and losing a life were right too. Not tried in the game yet: Encore Mode.
 
 ## What it shows
 

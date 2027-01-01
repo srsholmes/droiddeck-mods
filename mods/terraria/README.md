@@ -4,7 +4,7 @@
 
 Your explored map, always open on the bottom screen, with your bag, what you can craft here, and the bosses and people of your world. It also says what the next boss takes and what is better than yours to craft; a switch turns these hints off.
 
-**Status: 0.1.4. It ran on the Thor on 29 December 2026**, with a new character, at 59.5 to 60 frames a second: map, bag, hearts, mana, the next boss and the way back to where you died match the game. Hiding the map, life and mana on the game's own screen works through hits, death, the inventory, the full map and leaving the world, they come back when asked, and the game's own settings stay as they were. On a Windows PC, on 1 January 2027, crafting with real materials, going underground and a fight with King Slime matched the game too. Not tested yet: other bosses, multiplayer and long sessions.
+**Status: 0.1.4. It ran on the Thor on 29 December 2026**, with a new character, at 59.5 to 60 frames a second: map, bag, hearts, mana, the next boss and the way back to where you died match the game. Hiding the map, life and mana on the game's own screen works through hits, death, the inventory, the full map and leaving the world, they come back when asked, and the game's own settings stay as they were. On a Windows PC, on 1 January 2027, crafting with real materials, going underground and a fight with King Slime matched the game too, and in 45 minutes of play without a break nothing got slower. Not tested yet: other bosses and multiplayer.
 
 ## Screenshots
 

@@ -94,3 +94,17 @@ test("hints that go off between runs with Doors open: the next run opens on Run"
   expect(read()).not.toMatch(/door/i);
   expect(lit()).toBe("Run");
 });
+
+test("the exits are named in full, never cut off", () => {
+  const { read, tap } = play("map-long-exits");
+  tap("Map");
+  expect(read()).toContain("Exits: Stilt Village, Slumbering Sanctuary");
+  const line = [...document.querySelectorAll("p")].find((p) => p.textContent!.startsWith("Exits:"))!;
+  expect(line.className).not.toMatch(/truncate|line-clamp|whitespace-nowrap/);
+});
+
+test("one kill is a kill, more are kills", () => {
+  expect(play("run-one-kill").read()).toContain("1 kill without a hit");
+  act(() => change({ hints: false }));
+  expect(play("run").read()).toContain("21 kills without a hit");
+});

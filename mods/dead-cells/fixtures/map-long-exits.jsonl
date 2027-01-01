@@ -1,0 +1,9 @@
+{"t":"hello","v":1,"session":"a","seq":1,"exporter":"0.1.6","loader":"35.17.4.0","game":35,"tested":true}
+{"t":"status","v":1,"session":"a","seq":2,"stage":"run"}
+{"t":"art","v":1,"session":"a","seq":3,"ready":false,"problem":"FileNotFoundException: res.pak"}
+{"t":"run","v":1,"session":"a","seq":4,"active":true,"life":1,"maxLife":725,"gold":170,"cells":12,"stats":{"brutality":1,"tactics":94,"survival":1},"time":348,"clock":true,"flask":{"left":4,"max":4},"biome":"Black Bridge","backdrop":"Bridge"}
+{"t":"gear","v":1,"session":"a","seq":5,"items":[{"slot":"weapon","pos":1,"id":"DualBow","name":"Multiple-nocks Bow","icon":[20,7],"stats":["tactics"],"ammo":21},{"slot":"amulet","id":"Talisman4","name":"Golden Amulet","icon":[7,5]},{"slot":"skill","pos":0,"id":"FireBomb","name":"Fire Grenade","icon":[8,0],"stats":["brutality"]},{"slot":"weapon","pos":0,"id":"LaserGlaive","name":"Laser Glaive","icon":[33,3],"stats":["tactics","brutality"]},{"slot":"skill","pos":1,"id":"KnivesCircle","name":"Knife Dance","icon":[14,0],"stats":["brutality","tactics"]},{"slot":"mutation","id":"P_HealOnKill","name":"Necromancy","icon":[1,9],"stats":["survival"]},{"slot":"mutation","id":"P_DmgKill","name":"Combo","icon":[2,9],"stats":["brutality"]},{"slot":"mutation","id":"P_NoMobAround","name":"Tranquility","icon":[5,10],"stats":["tactics"]}]}
+{"t":"map","v":1,"session":"a","seq":6,"level":"34:Bridge:373023:0","rooms":[{"id":0,"x":15,"y":15,"w":20,"h":22,"type":"Entrance","links":[[19,11,1]]},{"id":1,"x":34,"y":15,"w":49,"h":22,"type":"Boss","links":[[0,11,1],[48,11,1]]},{"id":2,"x":82,"y":15,"w":20,"h":22,"type":"Exit","to":"Stilt Village, Slumbering Sanctuary","links":[[0,11,1]]}]}
+{"t":"here","v":1,"session":"a","seq":7,"x":93,"y":26,"room":2}
+{"t":"doors","v":1,"session":"a","seq":8,"doors":[{"name":"Stilt Village, Slumbering Sanctuary","at":901,"when":"next"},{"name":"Forgotten Sepulcher","at":1561,"when":"later"}]}
+{"tap":"Map"}

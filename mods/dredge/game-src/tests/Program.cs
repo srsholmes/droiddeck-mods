@@ -30,6 +30,8 @@ Same("a smaller-than sign is no mark", Rules.Plain("2 < 3"), "2 < 3");
 
 Same("to half a unit", Rules.Round(12.2601), 12.5);
 Same("back again", Rules.Round(-12.24), -12.0);
+Same("the game writes 10:47 until 10:48 is there", Rules.Minute(.45f), Rules.Minute((10 * 60 + 47) / 1440.0));
+Same("also just before the next minute", Rules.Minute((17 * 60 + 45.97) / 1440), Rules.Minute((17 * 60 + 45.01) / 1440));
 Same("a boat at rest sends nothing", Rules.Round(100.01), Rules.Round(100.1));
 Same("north", Rules.Heading(359), 0);
 Same("east", Rules.Heading(92), 90);

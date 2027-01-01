@@ -29,6 +29,8 @@ namespace FF9Companion
         const int EveryoneTarget = 12; // TargetType: the own party too
         // How Memoria works out the damage, by the number of its battle script. Others follow rules of their own.
         const int SpellScript = 9, SwordMagicScript = 63, SummonScript = 85;
+        const int LevelScript = 23; // LV4 Holy: its rate is the number the enemy's level has to divide by
+        const int DarksideScript = 32, DarksideShare = 8; // costs an eighth of the person's full HP
 
         static Dictionary<string, int> cards;
         static string cardsLanguage;
@@ -256,7 +258,7 @@ namespace FF9Companion
                     .Add("icon", PartyReader.Icon(PartyReader.Items[gear[0]])).Close();
             IDictionary all = (IDictionary)Game.Static("FF9.ff9abil", "_FF9Abil_PaData");
             object preset = Game.Get(player, "PresetId");
-            if (all.Contains(preset)) foreach (object ability in (Array)all[preset]) { Move(json, player, gear, ability, silenced); yield return null; }
+            if (all.Contains(preset)) foreach (object ability in (Array)all[preset]) { Move(json, unit, player, gear, ability, silenced); yield return null; }
             foreach (object pause in MagicSwords(json, unit, player, party, silenced)) yield return pause;
             json.EndList().Close();
         }
@@ -276,7 +278,7 @@ namespace FF9Companion
                     if (!Game.Get(helper, "Index").Equals(Game.Get(set, "Supporter")) || Blocked(other, set, "SupporterBlockingStatus")) continue;
                     int[] taught = (int[])Game.Get(set, "BaseAbilities"), swords = (int[])Game.Get(set, "UnlockedAbilities");
                     List<object> gear = PartyReader.Gear(helper);
-                    for (int i = 0; i < taught.Length && i < swords.Length; i++) { Move(json, player, swords[i], helper, gear, taught[i], silenced); yield return null; }
+                    for (int i = 0; i < taught.Length && i < swords.Length; i++) { Move(json, unit, player, swords[i], helper, gear, taught[i], silenced); yield return null; }
                 }
             }
         }
@@ -346,24 +348,28 @@ namespace FF9Companion
         }
 
         /// <summary>An attack this player can use now: learned, or lent by something they wear.</summary>
-        static void Move(JsonText json, object player, List<object> gear, object ability, bool silenced)
+        static void Move(JsonText json, object unit, object player, List<object> gear, object ability, bool silenced)
         {
             if (Game.Bool(Game.Get(ability, "IsPassive"))) return;
             int id = Game.Int(Game.Get(ability, "Id"));
-            if (id != 0) Move(json, player, id, player, gear, id, silenced);
+            if (id != 0) Move(json, unit, player, id, player, gear, id, silenced);
         }
 
         /// <summary>The same for a move that comes with something else ("taught"), which "holder" has learned or wears in "gear".</summary>
-        static void Move(JsonText json, object player, int id, object holder, List<object> gear, int taught, bool silenced)
+        static void Move(JsonText json, object unit, object player, int id, object holder, List<object> gear, int taught, bool silenced)
         {
             object action = Game.Call("FF9.ff9abil", "GetActionAbility", id), effect = Game.Get(action, "Ref");
             if (silenced && (Game.Int(Game.Get(action, "Category")) & MagicCategory) != 0) return;
             int power = Game.Int(Game.Get(effect, "Power"));
             List<string> elements = ElementNames(Game.Get(effect, "Elements"));
-            string kind = Kind(Game.Int(Game.Get(effect, "ScriptId")));
+            int script = Game.Int(Game.Get(effect, "ScriptId"));
+            string kind = Kind(script);
             object info = Game.Get(action, "Info");
             // Without an element only the ones whose damage is known are attacks for certain.
             if (power <= 0 || (elements.Count == 0 && kind == null) || Game.Bool(Game.Get(info, "DefaultAlly")) || Game.Int(Game.Get(info, "Target")) == EveryoneTarget) return;
+
+            long hp = script == DarksideScript ? Number(unit, "MaximumHp") / DarksideShare : 0;
+            if (hp > 0 && Number(unit, "CurrentHp") <= hp) return;
 
             object from = null;
             if (!PartyReader.Knows(holder, taught))
@@ -374,6 +380,8 @@ namespace FF9Companion
             }
             json.Open().Add("name", PartyReader.AbilityName(id)).Add("elements", elements).Add("power", power).Add("mp", Cost(player, action));
             if (kind != null) json.Add("kind", kind);
+            if (hp > 0) json.Add("hp", hp);
+            if (script == LevelScript) json.Add("levels", Game.Int(Game.Get(effect, "Rate")));
             if (from != null) json.Add("from", PartyReader.ItemName(from)).Add("icon", PartyReader.Icon(PartyReader.Items[from]));
             json.Close();
         }

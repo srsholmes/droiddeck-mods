@@ -296,3 +296,12 @@ test("where strong weapons are weak, Attack counts with the turned power and mag
 test("friendly monsters are not to be attacked or robbed", () => {
   for (const turn of [undefined, 0, 1, 4]) expect(inTurn(turn, serpion, { friendly: true })).toBeNull();
 });
+
+test("LV4 Holy only against a level it can hit", () => {
+  const holy = { name: "LV4 Holy", elements: ["Holy" as const], power: 34, mp: 22, levels: 4 };
+  const quina = person({ id: 5, name: "Quina", mp: 161, ready: true, moves: [holy] });
+  const undead = { ...serpion, weak: ["Fire" as const, "Holy" as const] };
+  expect(pick([quina], { ...undead, level: 26 })).toBeUndefined();
+  expect(pick([quina], { ...undead, level: 28 })).toBe("LV4 Holy");
+  expect(bestMove(battle({ party: [quina] }), { ...undead, level: 26 }, [], quina)?.move.name).toBe("Attack");
+});

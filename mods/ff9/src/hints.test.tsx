@@ -103,3 +103,10 @@ test("Party says what is learned; what to put on or swap is a hint", async () =>
   page.tap("QQuina");
   expect(page.text()).toMatch(/Leather Hat.*Put this on.*High TideSafe to swap/);
 });
+
+test("a move that takes HP says so", async () => {
+  stored.set(KEY, '{"hints":true,"bestMove":true}');
+  const page = await open("turn-costs-hp");
+  expect(page.text()).toMatch(/Steiner's turn · Best move.*Darkside.*−398 HP, from Blood Sword/i);
+  expect(page.text()).not.toContain("0 MP");
+});

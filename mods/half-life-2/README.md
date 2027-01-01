@@ -4,7 +4,7 @@
 
 A page for the bottom screen while you play Half-Life 2 (Steam) in DroidDeck. There is no mod in the game.
 
-**Status: 0.1.3. It ran on the Thor on 29 December 2026**, in Water Hazard and on the coast road: health and every kind of ammo match the game, the Hints switch works and is remembered, and the game keeps 60 frames a second. Not tested yet: walking into the next area, finding a cache, Episodes, long sessions.
+**Status: 0.1.3. It ran on the Thor on 29 December 2026**, in Water Hazard and on the coast road: health and every kind of ammo match the game, the Hints switch works and is remembered, and the game keeps 60 frames a second. On 1 January 2027 it also ran on a Windows PC: walking into the next area and chapter, Hints with "Got it" and "Undo tick", and dying are right, and in Episode One health and ammo are too. Not confirmed: that a cache you find is counted. Without Steam online the game wrote none down, so the page stayed at 0. Not tested yet: Episode Two, long sessions.
 
 ## Screenshots
 

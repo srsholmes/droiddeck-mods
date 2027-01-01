@@ -44,6 +44,7 @@ enum result reader_read(enum topic topic, int first, struct text *out) {
 }
 int pictures_find(const struct store *a, struct picture *l, int n, breather r) { return (void)a, (void)l, (void)n, (void)r, -1; }
 int pictures_copy(const struct store *d, const struct store *o, const struct picture *l, int n, uint32_t s, breather r) { return (void)d, (void)o, (void)l, (void)n, (void)s, (void)r, 0; }
+uint32_t pictures_stamp(uint32_t build, const struct picture *list, int count) { return build; }
 int pictures_ready(const struct store *f, uint32_t s) { return (void)f, (void)s, 0; }
 ULONGLONG GetTickCount64(void) { return 1000; }
 BOOL KillTimer(HWND window, UINT_PTR id) { return (void)window, (void)id, timer = 0, 1; }

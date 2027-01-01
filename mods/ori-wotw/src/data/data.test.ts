@@ -31,6 +31,17 @@ test("every area has a map file, installed empty, and sensible bounds", () => {
   expect(install).toContain('"game/ori-wotw-companion"');
 });
 
+test("every shard has a picture of its own, the one the game's shard screen shows", () => {
+  const textures = Object.values(shards).map((s) => s.texture);
+  expect(new Set(textures).size).toBe(textures.length);
+  expect(textures).not.toContain("ShardUnknown"); // the game's picture for no shard in particular
+  expect([shards[1], shards[4], shards[13]].map((s) => [s!.name, s!.texture])).toEqual([
+    ["Overcharge", "ShardReckless"],
+    ["Bounty", "shardFocus"],
+    ["Reckless", "reckless"],
+  ]);
+});
+
 test("what a shard does fits on one line", () => {
   for (const s of Object.values(shards)) expect(s.does.length).toBeLessThanOrEqual(34);
 });

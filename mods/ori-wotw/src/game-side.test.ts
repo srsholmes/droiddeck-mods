@@ -221,6 +221,11 @@ describe("pictures.c", () => {
     expect([...decodeRows(picture, 0, 8).slice(0, 4)]).toEqual([255, 0, 0, 255]);
   });
 
+  test("a file made for another list of pictures is made again", () => {
+    writeFileSync(join(dir, "resources.assets"), archive());
+    expect(run()).toContain("stamps differ");
+  });
+
   test("an archive of another kind, or cut short, leaves the file unfinished", () => {
     writeFileSync(join(dir, "resources.assets"), archive(22));
     expect(run()).toContain("found -1 of 1 copied 0 ready 0");

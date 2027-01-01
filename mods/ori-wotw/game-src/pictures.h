@@ -24,7 +24,7 @@ struct picture {
 };
 
 // Our file: head, then one entry per picture, then the data. All numbers little-endian.
-//   head:  "ORIPICT1", u32 stamp of the game build, u32 number of pictures, u32 size of the whole file, u32 0
+//   head:  "ORIPICT1", u32 stamp, u32 number of pictures, u32 size of the whole file, u32 0
 //   entry: name padded with zeros to 40 bytes, u16 width, u16 height, u32 format, u32 at, u32 size, u32 0, u32 0
 // The head is written last: a file with a head is complete.
 #define PICTURES_HEAD 24
@@ -37,6 +37,9 @@ typedef int (*breather)(void);
 int pictures_find(const struct store *assets, struct picture *list, int count, breather rest);
 // Copies the pictures found. `data` is the .resS file that belongs to the assets. Returns 1 when complete.
 int pictures_copy(const struct store *data, const struct store *out, const struct picture *list, int count, uint32_t stamp, breather rest);
+// The stamp for a file with this list: another build of the game or another list gives another one, so an update that asks
+// for more pictures does not keep the old file.
+uint32_t pictures_stamp(uint32_t build, const struct picture *list, int count);
 // Is this file complete and from this build of the game?
 int pictures_ready(const struct store *file, uint32_t stamp);
 #endif

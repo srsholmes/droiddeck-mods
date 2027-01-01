@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 
 const root = resolve(import.meta.dirname, "../../../..");
 
@@ -28,7 +28,7 @@ export function checkBuilt(modDir: string, { folders, shared = [], only = /./, r
     .filter((line) => line.trim())
     .map((line) => /^([0-9a-f]{64})\s+\*?(.+)$/.exec(line) ?? fail(`not a line of shasum: ${line}`))
     .map(([, hash, path]) => ({ hash: hash!, path: resolve(repo, path!) }));
-  const name = (path: string) => relative(repo, path);
+  const name = (path: string) => relative(repo, path).replaceAll(sep, "/");
   const problems: string[] = [];
   for (const { hash, path } of listed) {
     if (!existsSync(path)) problems.push(`${name(path)} is gone`);
@@ -37,7 +37,7 @@ export function checkBuilt(modDir: string, { folders, shared = [], only = /./, r
   const known = new Set(listed.map((l) => l.path));
   for (const folder of [...folders.map((f) => join(modDir, f)), ...shared.map((f) => join(repo, f))])
     for (const path of sources(resolve(folder)).filter((p) => only.test(p))) if (!known.has(path)) problems.push(`${name(path)} is not in the list`);
-  const shipped = resolve(modDir, "game") + "/";
+  const shipped = resolve(modDir, "game") + sep;
   if (![...known].some((path) => path.startsWith(shipped))) problems.push("the list holds no file of game/, so nothing ties it to what ships");
   if (problems.length) fail(`run the build script in game-src/ again:\n  ${problems.join("\n  ")}`);
 }

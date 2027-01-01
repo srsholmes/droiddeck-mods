@@ -36,6 +36,18 @@ test("reads chests with a real box, and leaves hidden items out", () => {
   expect(readChests(entities)).toEqual([{ x: 2, y: 2, flag: 9 }]);
 });
 
+test("chests the story puts in count too, once each", () => {
+  const chest = (flag: number, x: number) => ({ x: x * 16, y: 32, gid: 5, properties: props({ object_type: 7, flag_id: flag, link_object_id: 1 }) });
+  const story = (...objects: object[]) => JSON.stringify({ layers: [{ type: "objectgroup", objects }] });
+  const all = [
+    { x: 2, y: 2, flag: 9 },
+    { x: 1, y: 1, flag: 11 },
+    { x: 3, y: 1, flag: 12 },
+  ];
+  // Before and after the world breaks: the same two chests with other things in them.
+  expect(readRoom(tilemap, entities, [story(chest(11, 1), chest(12, 3)), story(chest(11, 1), chest(12, 3))]).chests).toEqual(all);
+});
+
 test("skips hidden and broken layers", () => {
   expect(room.layers).toHaveLength(1);
   expect(room.backdrop).toBe("#102030");
@@ -84,6 +96,8 @@ test("the camera follows, stops at the edges, and centres small rooms", () => {
 test("counts only the rooms asked for, not another place in the same file", () => {
   const paths = ["a/Map_1_1/entity_default.json", "a/Map_1_11/entity_default.json", "a/Map_1_1/tilemap.json"];
   expect(chestFiles(paths, ["Map_1_1", "Map_2_1"])).toEqual([paths[0]]);
+  const story = ["a/Map_1_1/ev_e_0001.json", "a/Map_1_1/ev_e_0001_1.json"];
+  expect(chestFiles([...story, "a/Map_1_1/sc_e_0001.json", "a/Map_1_11/ev_e_0001.json"], ["Map_1_1"])).toEqual(story);
 });
 
 test("without hints only opened chests are drawn, and no ways out", () => {

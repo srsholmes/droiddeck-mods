@@ -175,6 +175,8 @@ export interface World {
   placed?: Placed[];
   /** Parts of the level that are loaded. */
   parts?: number;
+  /** The lists of what these parts hold can't be read. */
+  lostParts?: number[];
   /** The place of a piece is kept somewhere else. */
   otherPlaces?: boolean;
   /** What is played. "ghost" is something that is no character, as in a menu; false: nobody. */
@@ -593,7 +595,7 @@ export function memory(w: World): Buffer {
   actors.forEach((found, i) => {
     const rows = take(8 * Math.max(1, found.length));
     found.forEach((p, k) => ptr(rows + 8 * k, p));
-    list(at(levels[i]!, "LEVEL_WORLD") - number("LEVEL_ACTORS"), found.length, rows);
+    list(at(levels[i]!, "LEVEL_WORLD") - number("LEVEL_ACTORS"), found.length, w.lostParts?.includes(i) ? 0x10 : rows);
   });
   for (const s of w.unborn ?? []) heap.fill(0, classOf(s) - HEAP, classOf(s) - HEAP + 0x100);
   make(classOf("Object"), "Last", 0x28);

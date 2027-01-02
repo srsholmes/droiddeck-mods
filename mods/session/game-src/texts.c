@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define TABLES_MOST 24
+#define TABLES_MOST 256
 #define AT_ONCE 24u      /* objects, or keys, in one step: mostly on pages that are known */
 typedef struct {
     char name[64];       /* as its object is called */
@@ -28,7 +28,7 @@ void texts_again(void) {
 }
 static Table *named(const char *name) {
     for (int i = 0; i < ntables; i++) if (!strcmp(table[i].name, name)) return &table[i];
-    if (ntables == TABLES_MOST) return NULL;
+    if (ntables == TABLES_MOST) return NULL; /* many times what the game has */
     Table *t = &table[ntables++];
     *t = (Table){ .state = WAIT };
     return strcpy(t->name, name), t;

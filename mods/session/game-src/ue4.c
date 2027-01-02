@@ -41,13 +41,14 @@ static uint64_t still_ptr(uint64_t va) { uint8_t b[8]; return ue_still(va, b, 8)
 
 /* ------------------------------------------------------------------ names */
 static struct { uint32_t id; char s[64]; } met[512]; /* they never change while the game runs */
-/* One out of the pool, or 0: longer than the room, or it could not be read */
-static int from_pool(uint32_t id, char *out, uint32_t room) {
+/* One out of the pool, or 0: it could not be read, or is longer than the room and may not be `cut` */
+static int from_pool(uint32_t id, char *out, uint32_t room, int cut) {
     uint8_t h[2], s[512];
     uint64_t block = id >> 16 < 8192 ? still_ptr(names + NAMES_BLOCKS + 8ull * (id >> 16)) : 0, at = block + 2ull * (id & 0xFFFF);
     if (!ue_ptr(block)) { page[((names + NAMES_BLOCKS + 8ull * (id >> 16)) / PAGE) % NPAGES].at = 0; return 0; } /* a new block may be there next time */
     if (!ue_still(at, h, 2)) return 0;
     uint32_t n = g16(h) >> 6, wide = h[0] & 1;
+    if (cut && n >= room) n = room - 1;
     if (!n) page[(at / PAGE) % NPAGES].at = 0;      /* written after the page was kept */
     if (!n || n >= room || n << wide > sizeof s || !ue_still(at + 2, s, n << wide)) return 0;
     for (uint32_t i = 0; i < n; i++) {
@@ -56,14 +57,14 @@ static int from_pool(uint32_t id, char *out, uint32_t room) {
     }
     return out[n] = 0, 1;
 }
-int ue_long_name(const uint8_t *fname, char *out, uint32_t room) { return out[0] = 0, names && from_pool(g32(fname), out, room); }
+int ue_long_name(const uint8_t *fname, char *out, uint32_t room) { return out[0] = 0, names && from_pool(g32(fname), out, room, 0); }
 int ue_name(const uint8_t *fname, char out[64]) {
     uint32_t id = g32(fname), number = g32(fname + 4), k = (id ^ id >> 9) % 512;
     out[0] = 0;
     if (!names) return 0;
     if (!met[k].s[0] || met[k].id != id) {
         met[k].s[0] = 0;
-        if (!from_pool(id, met[k].s, 64)) return met[k].s[0] = 0;
+        if (!from_pool(id, met[k].s, 64, 1)) return met[k].s[0] = 0;
         met[k].id = id;
     }
     if (number) snprintf(out, 64, "%.50s_%u", met[k].s, number - 1);
@@ -124,8 +125,8 @@ static int fields_in(int cls, uint64_t from, uint64_t *found) {
             if (field[i].cls != cls || (*found >> i & 1) || strcmp(s, field[i].name)) continue;
             uint32_t at = g32(f + FIELD_AT);
             if (!kind_fits(f, field[i].kind) || (at < OBJ_HEAD && cls != STEP) || at > 0x4000) {
-                plat_log("field %s.%s: another kind, or at %x", class_name[cls], s, at);
-                return wrong[cls] = 1, 0;
+                if (!(told >> i & 1)) plat_log("field %s.%s: another kind, or at %x", class_name[cls], s, at);
+                return told |= 1ull << i, wrong[cls] = 1, 0;
             }
             if (field[i].kind == LIST) row_of[i] = g64(f + FIELD_ROW);
             if (field[i].kind == BIT) at += f[FIELD_BIT + 1], ue_bit[i] = f[FIELD_BIT + 3];
@@ -192,7 +193,12 @@ static int object(int cls, int other, uint64_t obj, uint8_t *out, uint32_t room,
     int news = !owner[cls] || ends[cls] > room ? cls : other;
     memset(out, 0, OBJ_HEAD);
     if (!ue_ptr(obj)) return FAILED;
-    if (!owner[news] || ends[news] > room) return get(obj + OBJ_CLASS, c, 8) ? learn(news, g64(c)) : FAILED;
+    if (!owner[news] || ends[news] > room) {
+        int r = get(obj + OBJ_CLASS, c, 8) ? learn(news, g64(c)) : FAILED;
+        if (r != WAIT || ends[news] <= room) return r;
+        if (!wrong[news]) plat_log("%s: its fields go on to %x, and there is room for %x", class_name[news], ends[news], room);
+        return wrong[news] = 1, FAILED; /* asking again would not help */
+    }
     if (!get(obj, out, ends[cls] > ends[other] ? ends[cls] : ends[other])) return memset(out, 0, OBJ_HEAD), FAILED;
     int r = is_one(cls, g64(out + OBJ_CLASS));
     return r == SHOW && other != cls ? is_one(other, g64(out + OBJ_CLASS)) : r;
@@ -223,6 +229,11 @@ void ue_forget(void) {
 }
 
 /* ------------------------------------------------------------------ lists, numbers and texts */
+void ue_copy(char *to, size_t room, const char *s) {
+    size_t n = strlen(s);
+    if (n >= room) for (n = room - 1; n && ((uint8_t)s[n] & 0xC0) == 0x80;) n--;
+    memcpy(to, s, n), to[n] = 0;
+}
 float ue_float(const uint8_t *p) { float f; uint32_t v = g32(p); memcpy(&f, &v, 4); return f; }
 int ue_list(const uint8_t *list, uint32_t most, uint64_t *at) {
     uint32_t n = g32(list + 8), room = g32(list + 12);

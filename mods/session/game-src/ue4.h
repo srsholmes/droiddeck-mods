@@ -42,5 +42,6 @@ extern uint32_t ue_at[], ue_bit[];
 int ue_list(const uint8_t *list, uint32_t most, uint64_t *at); /* how many, -1: that is no list */
 int ue_text(const uint8_t *ftext, char *out, size_t room);     /* 1: as UTF-8, 0: no text there, or not yet. See texts.h */
 int ue_words(const uint8_t *fstring, char *out, size_t room);  /* a string itself */
+void ue_copy(char *to, size_t room, const char *s);            /* as much of it as fits, and no half letter at the end */
 float ue_float(const uint8_t *p);
 static inline int ue_ptr(uint64_t p) { return p >= 0x10000 && p < 0x7FFFFFFF0000ull; }

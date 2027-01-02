@@ -66,23 +66,22 @@ static int next_value(Walk *w) {
     }
 }
 static int is_name(const char *s) { return s[0] && strcmp(s, "None"); }
-static void copy(char *to, size_t room, const char *s) { snprintf(to, room, "%s", s); }
 
 static void route_add(char route[ROUTE_MOST][2][48], int *n, const char *from, const char *to) {
     if (!is_name(from)) from = to;
     if (!is_name(from) || *n == ROUTE_MOST) return;
     for (int i = 0; i < *n; i++) if (!strcmp(route[i][0], from)) return;
-    copy(route[*n][0], 48, from), copy(route[(*n)++][1], 48, is_name(to) ? to : from);
+    ue_copy(route[*n][0], 48, from), ue_copy(route[(*n)++][1], 48, is_name(to) ? to : from);
 }
 static int kept_from(Kept *k) {
     Walk w = { json, "", "", 0 };
     char from[64] = "";
     memset(k, 0, sizeof *k);
     while (next_value(&w)) {
-        if (!strcmp(w.key, "_definitionName") && !k->id[0]) copy(k->id, sizeof k->id, w.value);
+        if (!strcmp(w.key, "_definitionName") && !k->id[0]) ue_copy(k->id, sizeof k->id, w.value);
         else if (!strcmp(w.key, "isCompleted")) k->done |= !strcmp(w.value, "true") || !strcmp(w.value, "1");
         else if (!w.text) continue;
-        else if (!strcmp(w.key, "startLocationName")) route_add(k->route, &k->nroute, from, from), copy(from, sizeof from, w.value);
+        else if (!strcmp(w.key, "startLocationName")) route_add(k->route, &k->nroute, from, from), ue_copy(from, sizeof from, w.value);
         else if (!strcmp(w.key, "endLocationName")) route_add(k->route, &k->nroute, from, w.value), from[0] = 0;
         else if (!strcmp(w.key, "locations") || !strcmp(w.key, "validLocations")) route_add(k->route, &k->nroute, w.value, w.value);
     }
@@ -93,11 +92,11 @@ static int mission_from(Mission *m) {
     Walk w = { json, "", "", 0 };
     memset(m, 0, sizeof *m), m->at = -1;
     while (next_value(&w)) {
-        if (!strcmp(w.key, "_definitionName") && !m->id[0]) copy(m->id, sizeof m->id, w.value);
+        if (!strcmp(w.key, "_definitionName") && !m->id[0]) ue_copy(m->id, sizeof m->id, w.value);
         else if (!strcmp(w.key, "isTracked")) m->tracked = !strcmp(w.value, "true") || !strcmp(w.value, "1");
         else if (!strcmp(w.key, "completedSteps")) m->done = (uint32_t)strtoul(w.value, NULL, 10);
         else if (!strcmp(w.key, "questStepIndex")) m->at = atoi(w.value);
-        else if (!strcmp(w.key, "currentMapTarget") && w.text && is_name(w.value)) copy(m->target, sizeof m->target, w.value);
+        else if (!strcmp(w.key, "currentMapTarget") && w.text && is_name(w.value)) ue_copy(m->target, sizeof m->target, w.value);
     }
     return m->id[0] != 0;
 }
@@ -143,7 +142,7 @@ static void index_look(Index *x, int cls, int list, int (*each)(uint64_t), uint3
 static int text_into(const uint8_t *ftext, char *to, size_t room) {
     char s[700];
     int r = texts_get(ftext, s, sizeof s);
-    if (r == SHOW) snprintf(to, room, "%s", s);
+    if (r == SHOW) ue_copy(to, room, s);
     return r == WAIT;
 }
 /* ------------------------------------------------------------------ what people in the level have to give */
@@ -213,7 +212,7 @@ static int offer_look(void) {
                 offers_owe |= text_into(AT(o, QUEST_NAME), c->title, sizeof c->title) | text_into(AT(o, QUEST_ABOUT), c->about, sizeof c->about);
                 name_or_none(AT(o, QUEST_LEVEL), c->level, sizeof c->level);
             }
-            copy(c->giver, sizeof c->giver, f->giver), nchance++;
+            ue_copy(c->giver, sizeof c->giver, f->giver), nchance++;
         }
         in_offer++;
         return 0;
@@ -239,7 +238,7 @@ static int test_only(const char *id) { return strstr(id, "TEST") || strstr(id, "
 static void name_or_none(const uint8_t *at, char *out, size_t room) {
     char s[64];
     out[0] = 0;
-    if (ue_name(at, s) && is_name(s)) copy(out, room, s);
+    if (ue_name(at, s) && is_name(s)) ue_copy(out, room, s);
 }
 static int places_of(const uint8_t *o, char route[ROUTE_MOST][2][48], int *nroute) {
     uint8_t rows[PLACE_ROW * ROUTE_MOST];
@@ -441,7 +440,7 @@ static void mission_part(Mission *m) {
         int k = 0;
         if (!owes && !to->about[0]) owes = text_into(AT(c, CHALLENGE_TRACK), to->about, sizeof to->about);
         if (!owes && !to->about[0]) owes = text_into(AT(c, CHALLENGE_SHORT), to->about, sizeof to->about);
-        if (places_of(c, route, &k) && k) copy(to->place[0], 64, route[0][0]), copy(to->place[1], 64, route[0][1]);
+        if (places_of(c, route, &k) && k) ue_copy(to->place[0], 64, route[0][0]), ue_copy(to->place[1], 64, route[0][1]);
     }
     m->owes |= owes;
     if (m->part > m->nsteps) m->nsteps = m->part;
@@ -538,7 +537,7 @@ int work_look(const Seek *w, uint32_t now) {
     int job = next_job(w, now), i;
     rounds++;
     switch (job) {
-    case HEAD: return head_at = now | 1, head_look(w->inst);
+    case HEAD: return head_at = now ? now : 1, head_look(w->inst);
     case PASS: return missions_look();
     case QUESTS_NEW: return index_clear(&quest_index, w->quests), 0;
     case CHALLENGES_NEW:
@@ -568,12 +567,12 @@ int work_look(const Seek *w, uint32_t now) {
         if (!challenge_index.row) nclassics = in_classic = classics_listed = 0;
         index_look(&challenge_index, CHALLENGES, CHALLENGE_LIST, classic_new, now);
         if (ue_odd(CHALLENGE_DEF, CHALLENGE_DEF)) index_failed(&challenge_index, now, 10 * RETRY_MS), challenge_index.tries = TRIES; /* until the classes are looked up anew */
-        if (challenge_index.state == SHOW) return classics_state = WORK_READING, classics_note = NULL, in_classic = 0, 0;
+        if (challenge_index.state == SHOW) return classics_state = WORK_READING, classics_note = NULL, in_classic = 0, classics_news = texts_news, 0; /* a table that comes while they are gone through is news for those before */
         if (challenge_index.state != FAILED || challenge_index.tries < TRIES || classics_state == WORK_OFF) return 0;
         return classics_state = WORK_OFF, classics_note = "the game's list of challenges was not found", NEW_CLASSICS;
     case CLASSIC: return classics_texts(), 0;
     case CLASSICS_SETTLE:
-        classics_listed = 1, classics_news = texts_news;
+        classics_listed = 1;
         if (!classics_owe()) classics_state = WORK_DONE, plat_log("challenges: %d of others, %d in the profile", nclassics, nkept);
         return NEW_CLASSICS;
     case OFFERS:

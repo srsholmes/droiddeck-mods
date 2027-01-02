@@ -265,7 +265,7 @@ static void tell_place(uint64_t inst, const char *level, uint32_t now) {
             waits |= texts_get(rows + i * STOP_ROW + STOP_NAME, called, sizeof called) == WAIT;
             if (!here++) memcpy(only, called, sizeof only);
             if (!ue_name(rows + i * STOP_ROW + STOP_ID, stop_here[nstops].tag)) continue;
-            snprintf(stop_here[nstops].name, sizeof stop_here->name, "%.*s", 119, called), nstops++;
+            ue_copy(stop_here[nstops].name, sizeof stop_here->name, called), nstops++;
         }
         if (!name[0] && here == 1) memcpy(name, only, sizeof name); /* a level with one stop is called like it */
     }

@@ -32,7 +32,7 @@ uint64_t things_quests, things_challenges;
 Offer offers[OFFERS_MOST];
 int noffers;
 
-static int foliage, nknots, nlevels, nactors, in_actor, npieces, in_piece, placed, misses, strays, doubt, changed, cut_short;
+static int foliage, nknots, nlevels, nactors, in_actor, npieces, in_piece, placed, misses, strays, doubt, changed, cut_short, parts_good, parts_bad;
 static enum { LISTS, ACTORS, WALK } doing;
 static uint64_t levels[LEVELS_MOST], cur, actors[ACTORS_MOST], pieces[PIECES_MOST + 1];
 static uint32_t since, checked, reads, began, spent, going, unseen; /* spent: ms in reads for all of it, going: since the page got something */
@@ -62,7 +62,7 @@ static void off(const char *why) {
     plat_log("the level's things: off, %s", why);
 }
 void things_clear(uint32_t now) {
-    nthings = nknots = nlevels = nactors = in_actor = npieces = in_piece = placed = misses = strays = doubt = changed = things_full = things_partly = 0;
+    nthings = nknots = nlevels = nactors = in_actor = npieces = in_piece = placed = misses = strays = doubt = changed = things_full = things_partly = parts_good = parts_bad = 0;
     things_state = THINGS_WAITING, things_note = shapes_note = NULL, doing = LISTS, many.left = 0;
     since = checked = began = now, reads = spent = going = unseen = 0, cur = 0, owner = NULL;
     things_quests = things_challenges = 0, noffers = 0, boxes_clear(), memset(shape, 0, sizeof shape);
@@ -214,7 +214,7 @@ static int mesh_piece(uint64_t piece, uint8_t *o, uint32_t room, int painted) {
     if ((r = ue_object(PIECE, piece, o, room)) != SHOW) return r;
     if (!ue_ptr(PTR(o, PIECE_SHAPE))) return SHOW;
     if (!ue_at[JOINT_HIDDEN] && (r = ue_object(JOINT, piece, w, sizeof w)) != SHOW) return r == WAIT ? WAIT : SHOW;
-    if (ue_at[JOINT_HIDDEN] > ue_at[PIECE_SHAPE] || !BIT_OF(o, JOINT_SHOWN) || BIT_OF(o, JOINT_HIDDEN)) return unseen++, SHOW;
+    if (ue_at[JOINT_HIDDEN] > ue_at[PIECE_SHAPE] || ue_at[JOINT_SHOWN] > ue_at[PIECE_SHAPE] || !BIT_OF(o, JOINT_SHOWN) || BIT_OF(o, JOINT_HIDDEN)) return unseen++, SHOW;
     if (ue_at[PIECE_SHAPE] < WORLD_AT + WORLD_SIZE || !place_from(o + WORLD_AT, &p)) return SHOW;
     const Mesh *known = shape_of(PTR(o, PIECE_SHAPE), &r);
     if (r == WAIT || !known) return r == WAIT ? WAIT : SHOW;
@@ -306,9 +306,10 @@ static void step_on(uint64_t level, uint64_t root, uint32_t now) {
             for (int k = 0; k < nlevels; k++) had |= levels[k] == g64(b + 8 * i);
             if (had) continue;
             if (nlevels == LEVELS_MOST) { things_full = 1; break; }
-            cur = levels[nlevels++] = g64(b + 8 * i), doing = ACTORS, misses = 0, many.left = 0, ue_afresh(), things_state = THINGS_READING, changed = 1;
+            cur = levels[nlevels++] = g64(b + 8 * i), doing = ACTORS, many.left = 0, ue_afresh(), things_state = THINGS_READING, changed = 1;
             return;
         }
+        if (parts_bad && !parts_good) { off("the list of what the level holds was not found"); return; }
         things_state = THINGS_DONE, checked = now, misses = 0;
         return;
     }
@@ -316,7 +317,12 @@ static void step_on(uint64_t level, uint64_t root, uint32_t now) {
         if ((r = ue_object(LEVEL, cur, o, sizeof o)) == WAIT) return;
         int n = r == SHOW && ue_at[LEVEL_WORLD] >= OBJ_HEAD + LEVEL_ACTORS ? ue_list(AT(o, LEVEL_WORLD) - LEVEL_ACTORS, ACTORS_MOST + 1, &at) : -1;
         if (n > ACTORS_MOST) n = ACTORS_MOST, things_full = 1;
-        if (n < 0 || (n && !mem_read(at, actors, 8u * (uint32_t)n))) { nlevels--, doing = LISTS, missed("the list of what the level holds was not found"); return; }
+        if (n < 0 || (n && !mem_read(at, actors, 8u * (uint32_t)n))) { /* it may have been unloaded just now: then it is in the level's list no more */
+            if (misses < 4) { nlevels--, doing = LISTS, missed("the list of what the level holds was not found"); return; }
+            plat_log("a part of the level can't be read, it is left out");
+            misses = 0, things_full = 1, n = 0;
+            if (++parts_bad >= 3 && !parts_good) { off("the list of what the level holds was not found"); return; }
+        } else misses = 0, parts_good |= n > 0;
         nactors = n, in_actor = strays = 0, doing = WALK;
         return;
     }

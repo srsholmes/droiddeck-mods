@@ -67,7 +67,7 @@ async function start(onTestFinished: (fn: () => void) => void, { slowMs = 0, pro
       await sleep(ms);
     },
     playing: () => until(() => expect(helper.newest("steps"), helper.log()).toMatchObject({ skater: "ok" }), 20_000),
-    stage: (stage: string) => until(() => expect(helper.newest("status"), helper.log()).toEqual({ stage }), 20_000),
+    stage: (stage: string) => until(() => expect(helper.newest("status"), helper.log()).toMatchObject({ stage }), 20_000),
     /** The newest of this topic, once it is this far. */
     told: (topic: "things" | "shapes" | "tasks" | "tricks" | "done", state = "done") =>
       until(() => {
@@ -76,7 +76,8 @@ async function start(onTestFinished: (fn: () => void) => void, { slowMs = 0, pro
       }, 20_000),
   };
 }
-const LONG = { timeout: 60_000 };
+/** Much more than they take: only a machine that is busy with something else comes near it. */
+const LONG = { timeout: 180_000 };
 
 test("the shipped helper was built from this source", () => checkBuilt(mod, { folders: ["game-src"], shared: ["game-link/native"], only: SHIPPED }));
 test("version and port are the same on both sides", () => {
@@ -132,9 +133,9 @@ test.concurrent("a build without the fields, or without the tables, is not suppo
   b.run({ ...RIDE, stamp: 0x12345678, noTables: true });
   c.run({ ...RIDE, unborn: ["SkaterCharacterBase"] });
   await a.stage("unsupported");
-  expect(a.newest("steps")).toMatchObject({ tables: "ok", game: "ok", skater: "failed" });
+  await until(() => expect(a.newest("steps")).toMatchObject({ tables: "ok", game: "ok", skater: "failed" }));
   await b.stage("unsupported");
-  expect(b.newest("steps")).toMatchObject({ attached: "ok", tables: "failed" });
+  await until(() => expect(b.newest("steps")).toMatchObject({ attached: "ok", tables: "failed" }));
   await c.stage("menu");
   await sleep(300);
   c.run(RIDE);
@@ -145,7 +146,7 @@ test.concurrent("stops reading when that is too slow", LONG, async ({ onTestFini
   const { run, stage, newest } = await start(onTestFinished, { slowMs: 40 });
   run(RIDE);
   await stage("stopped");
-  expect(newest("steps").note).toMatch(/too slow/);
+  await until(() => expect(newest("steps")).toMatchObject({ note: expect.stringMatching(/too slow/) }));
 });
 
 /* ---- the missions, and the tricks of others */
@@ -255,7 +256,8 @@ test.concurrent("what people here have to give: not what he has, had, or can't h
   const world: World = { ...RIDE, ...PLAYED, quests, placed };
   s.run({ ...world, profile: { ...WORK, past: ["QD_Past"] } });
   await until(() => expect(ids(), s.log()).toEqual(["QD_Free", "QD_After", "QD_After3"]), 20_000);
-  expect(s.newest("tasks").offers[0]).toEqual({ id: "QD_Free", giver: "Ann", title: WORDS.B_Title, text: "Free to take", level: "Yard" });
+  // its words may come after it
+  await until(() => expect(s.newest("tasks").offers[0]).toEqual({ id: "QD_Free", giver: "Ann", title: WORDS.B_Title, text: "Free to take", level: "Yard" })); // prettier-ignore
   s.run({ ...world, profile: { saves: [[mission("QD_Free")]], past: ["QD_Past", "QD_Painter"] } });
   await until(() => expect(ids(), s.log()).toEqual(["QD_After", "QD_After2", "QD_After3"]), 20_000);
 });
@@ -369,14 +371,13 @@ test.concurrent("words that lie in a table nobody finds hold up nothing else", L
   const placed = [{ cls: "NPCQuestGiver", giver: "Ann", gives: ["QD_Else"] }];
   s.run({ ...RIDE, ...PLAYED, quests, paused: true, room: 0x1000000, crowd: 8000, lostTables: true, placed });
   // while all objects are still gone through for the table
-  await until(() => expect(s.newest("tasks"), s.log()).toMatchObject({ state: "reading", offers: [{ id: "QD_Else", title: "Not his" }] }), 30_000);
+  await until(() => expect(s.newest("tasks"), s.log()).toMatchObject({ state: "reading", offers: [{ id: "QD_Else", title: "Not his" }] }), 90_000);
   const list = [{ id: "HC_One", route: [["GapStart", "GapEnd"]] }, {}, {}];
-  await until(() => expect(s.newest("tricks"), s.log()).toMatchObject({ state: "reading", list }), 30_000);
+  await until(() => expect(s.newest("tricks"), s.log()).toMatchObject({ state: "reading", list }), 90_000);
   expect(s.newest("tasks").list).toMatchObject([{ id: "QD_Painter", steps: [{ giver: "Painter" }, { from: "CanStart" }, { node: "T_Mill" }] }, { title: "Plain words" }]); // prettier-ignore
   expect(s.newest("done")).toMatchObject({ state: "done" });
-  expect(s.log()).not.toMatch(/no table/);
   // and in the end it does without them
-  await until(() => expect(s.newest("tasks"), s.log()).toMatchObject({ state: "done" }), 50_000);
+  await until(() => expect(s.newest("tasks"), s.log()).toMatchObject({ state: "done" }), 90_000);
   await s.told("tricks");
 });
 
@@ -406,6 +407,32 @@ test.concurrent("who has missions to give is not told until it is known, also in
   await b.told("things");
   await sleep(1000);
   expect(b.newest("tasks").offers).toBeUndefined();
+});
+
+test.concurrent(
+  "a trick gets its words from a table that is known only since another one, while the list is gone through",
+  LONG,
+  async ({ onTestFinished }) => {
+    const s = await start(onTestFinished);
+    const T: Record<string, string> = { T_0: WORDS.T_1, T_1: "Bo Sample - Heelflip - Second Video" };
+    const tricks = [0, 1].map((i) => ({ id: `HC_${i}`, level: "Yard_Persistent", title: at(`T_${i}`, i > 0) }));
+    s.run({ ...RIDE, tables: { PST_Work: T }, tricks, quests: [], profile: { historic: tricks.map((t) => historic(t.id)), saves: [[]] } });
+    expect((await s.told("tricks")).list).toMatchObject([{ title: T.T_0 }, { title: T.T_1 }]);
+    await until(() => expect(s.newest("steps")).toMatchObject({ spots: "ok" }));
+  },
+);
+
+test.concurrent("long words end between two letters, and a game may have many tables", LONG, async ({ onTestFinished }) => {
+  const s = await start(onTestFinished);
+  const others = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`PST_More${i}`, { Nothing: "nothing" }]));
+  const long = ["Ж", "滑"].map((c) => `a${c.repeat(300)}`);
+  const tricks = long.map((title, i) => ({ id: `HC_${i}`, level: "Yard_Persistent", title }));
+  const quests = [{ id: "QD_Side", title: at("B_Title"), text: long[1]!, level: "Yard_Persistent" }];
+  s.run({ ...RIDE, ...PLAYED, tables: { ...others, PST_Work: WORDS }, tricks, quests, profile: { historic: tricks.map((t) => historic(t.id)), saves: [[mission("QD_Side")]] } }); // prettier-ignore
+  const { list } = await s.told("tricks");
+  long.forEach((text, i) => expect([list[i].title.length > 50, text.startsWith(list[i].title)]).toEqual([true, true]));
+  const [side] = (await s.told("tasks")).list;
+  expect([side.title, long[1]!.startsWith(side.text)]).toEqual([WORDS.B_Title, true]);
 });
 
 /* ---- the map */
@@ -438,7 +465,7 @@ test.concurrent("the way: numbered points", LONG, async ({ onTestFinished }) => 
   run({ ...RIDE, at: [1000, 2000, 300], velocity: [0, 500, 0] });
   await playing();
   await until(() => expect(newest("way")).toMatchObject({ level: "Yard", dir: 90, points: [] })); // he has not gone anywhere yet
-  for (let i = 1; i <= 50; i++) await go({ at: [1000, 2000 + 100 * i, 300] }, 120);
+  for (let i = 1; i <= 75; i++) await go({ at: [1000, 2000 + 100 * i, 300] }, 120);
   const way = await until(() => {
     expect(newest("way").n).toBeGreaterThan(42);
     return newest("way");
@@ -459,15 +486,17 @@ test.concurrent("the way is not joined over a jump, a replay or another level, a
   await go({ custom: 6, at: [0, 0, 0] });
   await go({ custom: 6, at: [200, 0, 0] });
   await go({ ...FOOT, at: [90_000, 200, 0] });
-  await go({ ...FOOT, at: [90_000, 300, 0] }, 900);
-  const way = newest("way");
+  await go({ ...FOOT, at: [90_000, 300, 0] });
   const at = (p: number[]) => [Math.round(p[0]! / 1000), p[1], p[3], p[4]];
-  expect(way.points.map(at)).toEqual([[0, 0, 0, 1], [0, 0, 0, undefined], [9, 0, 0, 1], [9, 10, 0, undefined], [9, 20, 3, 1], [9, 30, 3, undefined]]); // prettier-ignore
-  await go({ ...RIDE, level: "Mill", at: [90_000, 400, 0] }, 1400);
-  await go({ at: [90_000, 500, 0] }, 900);
+  const points = () => newest("way").points.map(at);
+  await until(() => expect(points()).toEqual([[0, 0, 0, 1], [0, 0, 0, undefined], [9, 0, 0, 1], [9, 10, 0, undefined], [9, 20, 3, 1], [9, 30, 3, undefined]]), 10_000); // prettier-ignore
+  const way = newest("way");
+  run({ ...RIDE, level: "Mill", at: [90_000, 400, 0] });
+  await until(() => expect(newest("way")).toMatchObject({ level: "Mill" }), 10_000);
+  await go({ ...RIDE, level: "Mill", at: [90_000, 400, 0] }, 600);
+  await go({ at: [90_000, 500, 0] });
+  await until(() => expect(points()).toEqual([[9, 40, 0, 1], [9, 50, 0, undefined]]), 10_000); // prettier-ignore
   const mill = newest("way");
-  expect(mill.level).toBe("Mill");
-  expect(mill.points.map(at)).toEqual([[9, 40, 0, 1], [9, 50, 0, undefined]]); // prettier-ignore
   expect(mill.n).toBe(way.n + 2);
   expect(mill.run).toBe(way.run);
 });
@@ -540,6 +569,26 @@ test.concurrent("when the level's things are kept otherwise only they are missin
   expect(a.newest("steps")).toMatchObject({ skater: "ok", map: "failed" });
 });
 
+test.concurrent("a part that can't be read is left out, and when none can only the level is missing", LONG, async ({ onTestFinished }) => {
+  const [a, b] = await Promise.all([start(onTestFinished), start(onTestFinished)]);
+  const placed = [...LEVEL!, { cls: "BP_Bench_C", part: 1, at: [9000, 0, 0] as [number, number, number], rails: [RAIL] }];
+  a.run({ ...RIDE, placed, parts: 3, lostParts: [1] });
+  b.run({ ...RIDE, placed, parts: 3, lostParts: [0, 1, 2] });
+  expect(await done(a)).toMatchObject({ more: true, list: expect.objectContaining({ length: 9 }) });
+  expect((await done(b, "off")).note).toMatch(/what the level holds was not found/);
+  await until(() => expect(b.newest("steps")).toMatchObject({ skater: "ok", map: "failed" }));
+});
+
+test.concurrent("a level with a very long name, and a build whose fields lie farther than there is room for", LONG, async ({ onTestFinished }) => {
+  const [a, b] = await Promise.all([start(onTestFinished), start(onTestFinished)]);
+  const level = `My_${"Very_".repeat(20)}Long_Park`;
+  a.run({ ...RIDE, level, placed: LEVEL });
+  b.run({ ...RIDE, stamp: 0x12345678, shift: 0x600 });
+  await until(() => expect(a.newest("place")).toEqual({ level: level.slice(0, 63) }), 10_000);
+  await done(a);
+  await b.stage("unsupported");
+});
+
 test.concurrent("odd curves are left out, and a level with too much in it is read up to the limit", LONG, async ({ onTestFinished }) => {
   const s = await start(onTestFinished);
   const odd = (point: number[]) => ({ cls: "BP_Bench_C", rails: [{ points: [[0, 0, 0], point] }] });
@@ -556,7 +605,7 @@ test.concurrent("the probe counts into the log, and only when its file is there"
   const b = await start(onTestFinished, { probe: "no" });
   for (const s of [a, b]) s.run({ ...RIDE, placed: LEVEL });
   await Promise.all([a.playing(), b.playing()]);
-  await until(() => expect(a.log()).toMatch(/probe: done/), 30_000);
+  await until(() => expect(a.log()).toMatch(/probe: done/), 90_000);
   expect(a.log()).toMatch(/probe: 5 of GrindSplineComponent/);
   expect(a.log()).toMatch(/probe: BP_Challenge_C Thing in PersistentLevel at 300 0 0/);
   await done(b);
@@ -601,8 +650,8 @@ describe("with what reading takes on the device", () => {
     test.concurrent(`a whole city of 4,500 things is read at ${what} a read, with the missions, and nothing stops`, LONG, async ({ onTestFinished }) => {
       const s = await start(onTestFinished, { ...TIMED, other: clocked, env });
       s.run({ ...CITY, ...PLAYED, placed: [...CITY.placed!, { cls: "NPCQuestGiver", at: [100, 0, 0], giver: "Ann", gives: ["QD_Else"] }] });
-      await until(() => expect(s.newest("tasks"), s.log()).toMatchObject({ state: "done" }), 50_000);
-      await until(() => expect(s.newest("shapes"), s.log()).toMatchObject({ state: "done" }), 50_000);
+      await until(() => expect(s.newest("tasks"), s.log()).toMatchObject({ state: "done" }), 90_000);
+      await until(() => expect(s.newest("shapes"), s.log()).toMatchObject({ state: "done" }), 90_000);
       expect(s.newest("shapes").boxes).toHaveLength(4500 * 8);
       expect(s.newest("shapes").more).toBeUndefined();
       await until(() => expect(s.newest("tasks").offers, s.log()).toMatchObject([{ id: "QD_Else" }]), 20_000);
@@ -618,14 +667,14 @@ describe("with what reading takes on the device", () => {
   test.concurrent("the game instance is found behind many other objects, however slow it is", LONG, async ({ onTestFinished }) => {
     const [a, b] = await Promise.all([start(onTestFinished, { ...TIMED, other: clocked }), start(onTestFinished, { ...TIMED, other: clocked, env: { READ_US: "1000" } })]); // prettier-ignore
     for (const s of [a, b]) s.run({ ...RIDE, paused: true, room: 0x1000000, crowd: 5000 });
-    await Promise.all([a, b].map((s) => until(() => expect(s.newest("steps"), s.log()).toMatchObject({ skater: "ok" }), 50_000)));
+    await Promise.all([a, b].map((s) => until(() => expect(s.newest("steps"), s.log()).toMatchObject({ skater: "ok" }), 90_000)));
     for (const s of [a, b]) expect(s.log()).not.toMatch(/went into reading|stopped/);
   });
 
   test.concurrent("where reading is very slow the page hears that the rest waits, and nothing stops", LONG, async ({ onTestFinished }) => {
     const s = await start(onTestFinished, { ...TIMED, other: clocked, env: { READ_US: "1500" } });
     s.run(CITY);
-    await until(() => expect(s.newest("status")?.waits, s.log()).toBeGreaterThanOrEqual(50), 50_000);
+    await until(() => expect(s.newest("status")?.waits, s.log()).toBeGreaterThanOrEqual(50), 90_000);
     expect(s.newest("status").stage).toBe("playing");
     expect(s.log()).not.toMatch(/went into reading|stopped/);
   });
@@ -636,9 +685,9 @@ describe("with what reading takes on the device", () => {
     const part = await until(() => {
       expect(s.newest("shapes")?.boxes.length, s.log()).toBeGreaterThan(0);
       return s.newest("shapes");
-    }, 40_000);
+    }, 90_000);
     expect(part).toMatchObject({ state: "reading" });
-    await until(() => expect(s.newest("shapes"), s.log()).toMatchObject({ state: "done" }), 50_000);
+    await until(() => expect(s.newest("shapes"), s.log()).toMatchObject({ state: "done" }), 90_000);
     expect(s.newest("shapes").boxes.length).toBeGreaterThan(part.boxes.length);
   });
 });

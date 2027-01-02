@@ -8,7 +8,6 @@
   --muted: 185 201 212;
   --accent: 242 168 29;
   --danger: 216 69 47;
-  --waypoint: #e8489b;
   --font-display: "Bank", "Eurostile Extended", Roboto, "Arial Narrow", sans-serif; /* "Bank" comes from the player's own game */
   --font-body: var(--font-display);
 }
@@ -42,28 +41,5 @@
   }
   .cut {
     clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-  }
-  .rain {
-    background: repeating-linear-gradient(104deg, #0000 0 46px, #bcd6e614 46px 47px, #0000 47px 83px, #bcd6e61f 83px 84px, #0000 84px 131px);
-    -webkit-mask: repeating-linear-gradient(14deg, #000 0 60px, #0000 90px 150px);
-  }
-  .police {
-    animation: police 1.8s steps(1) infinite;
-  }
-  .police + .police {
-    animation-delay: -0.9s;
-  }
-}
-@keyframes police {
-  0% {
-    opacity: 0.85;
-  }
-  50% {
-    opacity: 0.4;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .police {
-    animation: none;
   }
 }

@@ -1,0 +1,232 @@
+@import "@mods/ui/base.css";
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("./fonts/barlow-condensed-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("./fonts/barlow-condensed-latin-ext-600-normal.woff2") format("woff2");
+  font-weight: 600 700;
+  unicode-range: U+0100-02FF, U+1E00-1EFF;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("./fonts/barlow-condensed-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+}
+@font-face {
+  font-family: "Grandstander";
+  src: url("./fonts/Grandstander.ttf") format("truetype");
+  font-weight: 100 900;
+}
+
+/* A concrete wall under a street lamp: cream paint, lime for what is done, paper for lists. */
+:root {
+  --ground: 27 26 30;
+  --panel: 20 19 16;
+  --ink: 250 240 218;
+  --muted: 205 192 166;
+  --accent: 190 220 50;
+  --danger: 179 38 30;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Noto Sans CJK SC", sans-serif;
+  --font-body: "Barlow Condensed", "Arial Narrow", "Noto Sans CJK SC", sans-serif;
+}
+body {
+  font-weight: 600;
+}
+
+@layer components {
+  .wall {
+    position: relative;
+    background: url("./art/wall-wide.webp") left top / cover;
+  }
+  @media (orientation: portrait) {
+    .wall {
+      background-image: url("./art/wall-tall.webp");
+    }
+  }
+  /* The camera: faint lines, and dark in the corners. Under everything that can be read. */
+  .wall::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.07) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse 76% 84% at 40% 38%, transparent 45%, rgb(6 11 28 / 0.25) 80%, rgb(6 11 28 / 0.62) 100%),
+      linear-gradient(rgb(20 16 14 / 0.1), rgb(20 16 14 / 0.1));
+  }
+  .font-marker {
+    font-family: "Grandstander", "Barlow Condensed", sans-serif;
+    font-weight: 700;
+  }
+
+  .paint {
+    color: #f9efd9;
+    text-shadow:
+      0 1px 0 rgb(0 0 0 / 0.55),
+      0 2px 4px rgb(0 0 0 / 0.75);
+  }
+  .sprayed {
+    color: #f9efd9;
+    filter: url(#sprayed) drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.75));
+  }
+
+  .place {
+    color: #fbf4e2;
+    border-style: solid;
+    border-width: 6px 18px 11px 9px;
+    border-image: url("./art/place.webp") 16 40 26 20 fill / 8px 20px 13px 10px;
+    text-shadow: 0 1px 1px rgb(0 0 0 / 0.5);
+    transform: rotate(-1.6deg);
+  }
+  .gaffer,
+  .red-tape {
+    background: url("./art/gaffer.webp") center / 100% 100%;
+    color: #17130f;
+  }
+  .gaffer {
+    transform: rotate(2deg);
+  }
+  .red-tape {
+    background-image: url("./art/red-tape.webp");
+    color: #fff3dd;
+    text-shadow: 0 1px 1px rgb(60 0 0 / 0.7);
+  }
+  .red-tape:active {
+    transform: translateY(1px);
+  }
+
+  .slap {
+    transform: rotate(-4deg);
+    animation: slap 170ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  @keyframes slap {
+    from {
+      transform: rotate(3deg) scale(1.35);
+      opacity: 0;
+    }
+  }
+  .grip {
+    background: url("./art/grip.webp") left top / 538px 62px;
+    box-shadow: 0 -5px 9px rgb(0 0 0 / 0.5);
+  }
+  .scraped {
+    color: #cdc1a9;
+    text-shadow:
+      0 1px 0 #000,
+      0 0 5px rgb(0 0 0 / 0.9);
+  }
+  .scraped-on {
+    color: #fff6df;
+  }
+  .scraped-on::after {
+    content: "";
+    position: absolute;
+    inset: auto 14% 3px;
+    height: 9px;
+    background: url("./art/stroke.webp") center / 100% 100%;
+  }
+
+  /* The label of a tape */
+  .label {
+    background: url("./art/paper.webp") center / cover;
+    color: #241d14;
+    border-radius: 5px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgb(255 250 235 / 0.5) inset,
+      0 7px 14px rgb(0 0 0 / 0.65);
+  }
+  .label-head {
+    background: linear-gradient(rgb(240 120 40 / 0.9), rgb(214 88 26 / 0.92)), url("./art/paper.webp");
+    background-blend-mode: multiply;
+    color: #21130a;
+    box-shadow:
+      0 1px 0 rgb(255 220 170 / 0.6) inset,
+      0 2px 4px rgb(60 30 0 / 0.45);
+    position: relative;
+  }
+  .label-row {
+    border-bottom: 1.5px solid rgb(92 116 150 / 0.45);
+  }
+
+  /* The map: a street at night, concrete, and what stands on it */
+  .night {
+    background: url("./art/asphalt.webp") 0 0 / 256px 256px;
+  }
+  .knob {
+    color: #f3e8cf;
+    border-radius: 12px;
+    background:
+      linear-gradient(160deg, rgb(255 235 200 / 0.16), transparent 42%),
+      url("./art/grip.webp") 30% 60% / 538px 62px;
+    box-shadow:
+      0 0 0 1.5px rgb(0 0 0 / 0.75),
+      inset 0 1.5px 0 rgb(255 232 196 / 0.38),
+      0 5px 9px rgb(0 0 0 / 0.65);
+  }
+  .knob:active {
+    transform: translateY(1px);
+  }
+  .knob-on {
+    color: #17190a;
+    background: linear-gradient(160deg, #e3f77a, #b7d52c 55%, #93ae1c);
+  }
+  .map-card {
+    animation: card 140ms ease-out;
+  }
+  @keyframes card {
+    from {
+      transform: translateY(14px);
+      opacity: 0;
+    }
+  }
+  .chip {
+    border-radius: 6px;
+    background: rgb(255 252 240 / 0.6);
+    box-shadow:
+      0 0 0 1.5px rgb(70 52 30 / 0.55),
+      0 2px 3px rgb(60 40 20 / 0.35);
+  }
+  .chip-on {
+    background: #bedc32;
+  }
+  /* A trick nobody has told yet: chalk over the line */
+  .blank {
+    height: 15px;
+    border-radius: 7px;
+    background: repeating-linear-gradient(115deg, rgb(60 44 24 / 0.34) 0 5px, rgb(60 44 24 / 0.2) 5px 9px);
+  }
+  .trophy {
+    background: linear-gradient(100deg, rgb(190 220 50 / 0.55), rgb(190 220 50 / 0.2));
+  }
+
+  .clipboard {
+    position: relative;
+    color: #2a2117;
+    border-radius: 10px 10px 0 0;
+    background:
+      url("./art/paper.webp") center 24px / calc(100% - 24px) calc(100% - 24px) no-repeat,
+      url("./art/board.webp") center / 100% 100%;
+    box-shadow: 0 6px 16px rgb(0 0 0 / 0.7);
+  }
+  .clipboard::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -4px;
+    width: 166px;
+    height: 48px;
+    transform: translateX(-50%);
+    background: url("./art/clip.webp") center / 100% 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slap,
+    .map-card {
+      animation: none;
+    }
+  }
+}

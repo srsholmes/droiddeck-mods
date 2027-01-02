@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "session",
+  "name": "Session: Skate Sim",
+  "version": "0.3.1",
+  "author": "Simon Holmes",
+  "description": "The whole city from above, with your missions on it and the way to the next one, and a quiz: where are the spots of the real skaters, and can you do what they did there?",
+  "games": [
+    {
+      "steam": 861650
+    }
+  ],
+  "page": "page/index.html",
+  "link": {
+    "listen": "tcp://127.0.0.1:27502",
+    "framing": "lines",
+    "token": true
+  },
+  "install": {
+    "files": [
+      {
+        "from": "game/SESSIONDS",
+        "to": "SESSIONDS"
+      }
+    ],
+    "exe": {
+      "replace": "SessionGame.exe",
+      "with": "SESSIONDS/SESSIONDS.exe"
+    }
+  },
+  "permissions": []
+}

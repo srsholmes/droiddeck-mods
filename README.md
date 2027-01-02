@@ -19,6 +19,8 @@ The install names are in the [table below](#the-companions). Then open **More > 
 
 Each picture shows both screens: the game on top, its companion below. Tap a game for more pictures, what it needs and how to undo it. Several companions also have a **Hints** switch, for advice and for things you have not found yet.
 
+They never ask for a login, and they talk only to DroidDeck on your own device. More in [Safety and privacy](#safety-and-privacy).
+
 <!-- Sorted by folder. The formatter leaves this table alone, so that a new row changes nothing else. -->
 <!-- prettier-ignore-start -->
 | Both screens | Game | Install name |
@@ -60,6 +62,38 @@ Each picture shows both screens: the game on top, its companion below. Tap a gam
 | <a href="mods/vampire-survivors"><img src="mods/vampire-survivors/docs/screenshots/both-screens.jpg" alt="Vampire Survivors on both screens" width="220"></a> | **[Vampire Survivors](mods/vampire-survivors)**<br>What your build can evolve into | `vampire-survivors` |
 | <a href="mods/vvvvvv"><img src="mods/vvvvvv/docs/screenshots/both-screens.jpg" alt="VVVVVV on both screens" width="220"></a> | **[VVVVVV](mods/vvvvvv)**<br>The ship's map always open, your crew, trinkets and deaths | `vvvvvv` |
 <!-- prettier-ignore-end -->
+
+## Safety and privacy
+
+**What a companion is.** Two parts: a page on the bottom screen, and a small program, script or plugin that reads the running game (Half-Life 2 only gets a few config files). It shows what is already in your game: your map, party, ammo, tasks. It is not an app of its own and runs only inside DroidDeck.
+
+**Your logins.** No companion asks for, reads or stores a password, a Steam login or an API key. You sign in to Steam in DroidDeck, as you would without them. There are no accounts, no ads and no tracking.
+
+**The network.** The game side talks to DroidDeck on the same device (`127.0.0.1`) and to nothing else. The pages load nothing from the internet. Two things do use it:
+
+- Installing, which downloads from this repo's releases.
+- Nine companions need a mod loader made by others, which DroidDeck downloads from its own release page: [BepInEx](https://github.com/BepInEx/BepInEx) (Cult of the Lamb, DREDGE, Hollow Knight, Silksong, Ori and the Blind Forest, Outer Wilds), [Lovely](https://github.com/ethangreen-dev/lovely-injector) (Balatro), [Hell2Modding](https://github.com/SGG-Modding/Hell2Modding) (Hades II) and [Dead Cells Core Modding](https://github.com/dead-cells-core-modding/core) with Microsoft's .NET (Dead Cells). Each is fixed to one version and one SHA-256 checksum in the mod's `companion.json`.
+
+**Your game and saves.** No companion writes to your save files. Most only read. The exceptions:
+
+- **Final Fantasy VII, IX and X** have a Boost tab that changes the running game, only when you tap it. What you gain that way is in your next save, and can unlock achievements.
+- **Hades, Hades II, Hollow Knight, Silksong, Terraria and Don't Starve** can hide parts of the game's own display, if you choose that.
+- **Final Fantasy XII** corrects two faults of the game in memory when it starts. The game's file stays as it is.
+
+**Known limits**
+
+- A companion has the same access to your files as the game it runs with, like any mod. Install only what you trust: the source is here, and each mod's `companion.json` lists what it installs, downloads and starts.
+- The Windows programs and plugins (`.exe`, `.dll`) are built beforehand and kept in the repo, next to their source and build script. They are not signed. The mod loaders are other people's code, so what is said here about ours does not cover them.
+- `install.sh` checks each download against a checksum from the same release. That catches a broken download, not a break-in to this repo.
+- Don't Starve's link has no password, so another app on the device could connect to it while you play. It could read what the page shows and hide parts of the display, nothing more.
+- They are made for single player. **Turn a companion off before you play online**, above all on servers with anti-cheat. Black Mesa's starts the game so that it can't join those.
+- **Dead Cells:** Steam achievements are off while its companion is on.
+- **Final Fantasy VII** only works when started through the mod manager 7th Heaven, and **Final Fantasy IX** needs Memoria. Neither is installed for you.
+- A game update can stop a companion from working until it is updated too. Not every game was played to the end with one; each game's page says what was tested.
+
+**Before you start,** back up your saves: each game's page says where they are. **To undo,** turn the companion off in DroidDeck. That takes out what it installed; the game's page names anything that stays behind.
+
+**Something wrong?** [Open an issue](https://github.com/srsholmes/droiddeck-mods/issues). Look through a log before you post it: it can hold your Steam name or number.
 
 ## Working here
 

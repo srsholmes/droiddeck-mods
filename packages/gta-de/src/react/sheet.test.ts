@@ -11,8 +11,8 @@ function start() {
   const agains: boolean[] = [];
   const sheet = groundSheet();
   let missing = false;
-  const show = (x: number, y: number, { scale = 2, from = ["map"] as unknown[] } = {}) =>
-    sheet(g, { at: { x, y }, scale, width: 400, height: 300 }, 1, from, (_, wider, again) => (painted.push(wider.at), agains.push(again), missing));
+  const show = (x: number, y: number, { scale = 2, from = ["map"] as unknown[], width = 400 } = {}) =>
+    sheet(g, { at: { x, y }, scale, width, height: 300 }, 1, from, (_, wider, again) => (painted.push(wider.at), agains.push(again), missing));
   return { show, painted, agains, puts, more: (yes: boolean) => (missing = yes) };
 }
 
@@ -34,12 +34,14 @@ test("it is painted anew for another zoom, when something new came, and as long 
   show(0, 0, { scale: 4 });
   show(0, 0, { scale: 4, from: ["map", "picture"] });
   expect(painted).toHaveLength(3);
+  show(0, 0, { scale: 4, from: ["map", "picture"], width: 420 });
+  expect(painted).toHaveLength(4);
   more(true);
   expect(show(0, 0)).toBe(true);
   more(false);
   expect(show(1, 0)).toBe(false);
   expect(show(1, 0)).toBe(false);
-  expect(painted).toHaveLength(5);
+  expect(painted).toHaveLength(6);
   expect(painted.at(-1)).toEqual({ x: 0, y: 0 }); // added to the same sheet, which only moved
-  expect(agains).toEqual([false, false, false, false, true]);
+  expect(agains).toEqual([false, false, false, false, false, true]);
 });

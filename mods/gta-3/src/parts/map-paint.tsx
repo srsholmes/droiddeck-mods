@@ -1,6 +1,6 @@
 import { bearing, type Blip, drawn, glide, type Group, type Pose, type Route, type Spot } from "@mods/gta-de";
 import { groundSheet, useAssets, type Assets } from "@mods/gta-de/react";
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 import { COLOURS, ICONS } from "../data/icons.ts";
 import { kept, onScreen, placed, seen, type View } from "../logic/view.ts";
 import type { City } from "./art.tsx";
@@ -34,10 +34,19 @@ interface Props {
   far: string | undefined;
   /** Three stars or more: the lights of police cars. */
   police: boolean;
+  /** Gets where each marker was painted last, by its id: a tap is meant for what is seen. */
+  marks: RefObject<Map<number, Spot>>;
+}
+
+/** A way between two places, and when it began. */
+interface Move {
+  from: Pose;
+  to: Pose;
+  since: number;
 }
 
 /**
- * All that moves on the map, as one picture of the size of the screen, painted by the processor. What can be tapped has an empty button over it.
+ * All that moves on the map, as one picture of the size of the screen, painted by the processor. What can be tapped is found by `marks`.
  *
  * It has to be one: on the Thor the graphics chip can hang, and the game's own picture stops, when the browser paints signs, lines or letters
  * anew at every step while a game runs. So nothing that moves here may be painted by an element of the page.
@@ -48,13 +57,11 @@ export function MapPaint(props: Props) {
   const latest = useRef({ ...props, assets });
   latest.current = { ...props, assets };
   const wake = useRef(() => {});
-  const move = useRef<{ from: Pose; to: Pose; since: number }>({ from: props.me, to: props.me, since: -GLIDE_MS });
-  const { me } = props;
-  const { to } = move.current;
-  if (me.x !== to.x || me.y !== to.y || me.heading !== to.heading) {
-    const now = performance.now();
-    move.current = { from: poseAt(move.current, now), to: { x: me.x, y: me.y, heading: me.heading }, since: now };
-  }
+  const move = useRef<Move>(undefined);
+  move.current = onwards(move.current, { x: props.me.x, y: props.me.y, heading: props.me.heading });
+  // cars and people of a mission move by themselves
+  const moves = useRef(new Map<string, Move>());
+  moves.current = new Map(props.blips.map((b) => [wayOf(b), onwards(moves.current.get(wayOf(b)), { x: b.x, y: b.y })]));
 
   useEffect(() => {
     const pen = canvas.current!.getContext("2d", { alpha: false, willReadFrequently: true })!;
@@ -68,8 +75,9 @@ export function MapPaint(props: Props) {
       last = now;
       clearTimeout(lights);
       const time = performance.now();
-      put(pen, latest.current, poseAt(move.current, time), ground, !calm() && Math.floor(time / POLICE_MS) % 2 === 0);
-      if (time - move.current.since < GLIDE_MS) wake.current();
+      const places = latest.current.blips.map((b): Blip => ({ ...b, ...poseAt(moves.current.get(wayOf(b))!, time) }));
+      put(pen, latest.current, poseAt(move.current!, time), places, ground, !calm() && Math.floor(time / POLICE_MS) % 2 === 0);
+      if ([move.current!, ...moves.current.values()].some((m) => time - m.since < GLIDE_MS)) wake.current();
       else if (latest.current.police && !calm()) lights = setTimeout(wake.current, POLICE_MS - (time % POLICE_MS));
     };
     wake.current = () => void (asked ||= requestAnimationFrame(draw));
@@ -85,16 +93,26 @@ export function MapPaint(props: Props) {
   useEffect(() => wake.current());
 
   // a layer of its own, or the browser would paint the words and buttons over it anew with every picture
-  return <canvas ref={canvas} className="will-change-transform pointer-events-none absolute inset-0 h-full w-full" aria-hidden />;
+  return <canvas ref={canvas} className="will-change-transform pointer-events-none absolute inset-0 h-full w-full" role="img" aria-label="Map" />;
 }
 const calm = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-const poseAt = (m: { from: Pose; to: Pose; since: number }, now: number) => glide(m.from, m.to, (now - m.since) / GLIDE_MS);
+/** The same marker, as long as it looks the same. */
+const wayOf = (b: Blip) => `${b.id} ${b.icon} ${b.kind}`;
+/** From where it is now to this place. */
+function onwards(m: Move | undefined, to: Pose): Move {
+  if (!m) return { from: to, to, since: -GLIDE_MS };
+  if (m.to.x === to.x && m.to.y === to.y && m.to.heading === to.heading) return m;
+  const now = performance.now();
+  return { from: poseAt(m, now), to, since: now };
+}
+const poseAt = (m: Move, now: number) => glide(m.from, m.to, (now - m.since) / GLIDE_MS);
 
 type Scene = Props & { assets: Assets };
 type Pen = CanvasRenderingContext2D;
 
-function put(g: Pen, p: Scene, pose: Pose, ground: ReturnType<typeof groundSheet>, blue: boolean) {
-  const { width: w, height: h, scale, target, colour } = p;
+function put(g: Pen, p: Scene, pose: Pose, blips: readonly Blip[], ground: ReturnType<typeof groundSheet>, blue: boolean) {
+  const { width: w, height: h, scale, colour } = p;
+  const target = p.target && (blips[p.blips.indexOf(p.target)] ?? p.target);
   const dense = globalThis.devicePixelRatio || 1;
   const [wide, tall] = [Math.round(w * dense), Math.round(h * dense)];
   if (g.canvas.width !== wide || g.canvas.height !== tall) ((g.canvas.width = wide), (g.canvas.height = tall));
@@ -119,9 +137,11 @@ function put(g: Pen, p: Scene, pose: Pose, ground: ReturnType<typeof groundSheet
     }
   ((g.lineJoin = "round"), (g.lineCap = "round"));
   if (target) way(g, p, view, pose, target);
-  for (const b of p.blips) {
+  p.marks.current.clear();
+  for (const b of blips) {
     const at = placed(view, b, target);
     if (!at) continue;
+    p.marks.current.set(b.id, at);
     within(g, at, () => {
       if (b === target && at.off) arrow(g, colour, bearing(view.at, b), 40 / 46);
       else if (b.waypoint) pin(g, colour);
@@ -192,6 +212,7 @@ function marker(g: Pen, blip: Blip, assets: Assets, dense: number) {
   fill(g, blip.kind !== 1 && blip.kind !== 2 && icon ? "#7fb7e8" : (COLOURS[blip.colour] ?? "#f4f1e8"), 3, shape);
 }
 function find(g: Pen, kind: string) {
+  ((g.lineJoin = "miter"), (g.lineCap = "butt"));
   if (kind === "packages") fill(g, "#f4f1e8", 2.5, new Path2D("M-8-6H8V7H-8ZM-8-1H8M0-6V7"));
   else fill(g, "#d8452f", 2.5, new Path2D("M0-10 3-3 10-5 5 1 9 8 1 5-4 10-4 3-10 1-4-2-6-8Z"));
 }

@@ -24,3 +24,13 @@ export function placed(v: View, b: Blip, target: Blip | undefined): (Spot & { of
   if (!seen(v, at) || (free && at.x < 250 && at.y < 96)) return undefined; // never under the distance
   return at;
 }
+
+/** The mark a finger at this place means: the nearest within a fingertip. */
+export function nearest(p: Spot, marks: ReadonlyMap<number, Spot>): number | undefined {
+  let [best, id]: [number, number | undefined] = [Infinity, undefined];
+  for (const [i, m] of marks) {
+    const far = Math.hypot(m.x - p.x, m.y - p.y);
+    if (far < best && Math.abs(m.x - p.x) <= 22 && Math.abs(m.y - p.y) <= 22) [best, id] = [far, i];
+  }
+  return id;
+}

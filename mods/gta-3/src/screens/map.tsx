@@ -4,7 +4,7 @@ import type { LinkState } from "@mods/kit";
 import { SilenceNote } from "@mods/ui";
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { nameOf, pickTarget, shown, stillTapped, tap, type Tapped } from "../logic/blips.ts";
-import { placed, type View } from "../logic/view.ts";
+import { nearest, placed, type View } from "../logic/view.ts";
 import { useCity } from "../parts/art.tsx";
 import { MapPaint } from "../parts/map-paint.tsx";
 import { Arrow, Stars } from "../parts/marks.tsx";
@@ -31,6 +31,7 @@ export function MapScreen({ player: me, status, blips = NONE, files, hunted, mis
   const [zoom, setZoom] = useState<number>();
   const [look, setLook] = useState<Spot>();
   const [tapped, setTapped] = useState<Tapped>();
+  const marks = useRef(new Map<number, Spot>());
   const drag = useRef<{ from: Spot; at: Spot; moved: boolean }>(undefined);
 
   useEffect(() => {
@@ -67,6 +68,15 @@ export function MapScreen({ player: me, status, blips = NONE, files, hunted, mis
     setLook({ x: d.at.x - dx / scale, y: d.at.y + dy / scale });
   };
   const up = () => (drag.current = undefined);
+  /** Markers glide in the picture, so a tap is for the one that was painted there, not for the buttons. */
+  const lift = (e: PointerEvent) => {
+    const still = drag.current && !drag.current.moved && !(e.target as Element).closest("button");
+    up();
+    const { left, top } = box.current!.getBoundingClientRect();
+    const id = still ? nearest({ x: e.clientX - left, y: e.clientY - top }, marks.current) : undefined;
+    const b = list.find((l) => l.id === id);
+    if (b) setTapped(tap(picked, b, mission));
+  };
 
   const wanted = status?.wanted;
   const small = "cut pointer-events-auto grid h-12 w-12 place-items-center bg-ground/90 active:bg-accent disabled:opacity-40";
@@ -82,12 +92,20 @@ export function MapScreen({ player: me, status, blips = NONE, files, hunted, mis
       className="relative min-h-0 flex-1 touch-none overflow-hidden bg-[#060c13]"
       onPointerDown={down}
       onPointerMove={move}
-      onPointerUp={up}
+      onPointerUp={lift}
       onPointerCancel={up}
     >
       {size && (
         <>
-          <MapPaint {...{ city, me, look, scale, hunted, target, route, colour }} width={w} height={h} blips={list} far={far} police={(wanted ?? 0) >= 3} />
+          <MapPaint
+            {...{ city, me, look, scale, hunted, target, route, colour, marks }}
+            width={w}
+            height={h}
+            blips={list}
+            far={far}
+            police={(wanted ?? 0) >= 3}
+          />
+          {/* for screen readers and keys; fingers see `lift` */}
           {list.map((b) => {
             const at = placed(view, b, target);
             return (
@@ -97,7 +115,7 @@ export function MapScreen({ player: me, status, blips = NONE, files, hunted, mis
                   type="button"
                   aria-label={nameOf(b, mission)}
                   onClick={() => setTapped(tap(picked, b, mission))}
-                  className="absolute -ml-[22px] -mt-[22px] h-11 w-11"
+                  className="pointer-events-none absolute -ml-[22px] -mt-[22px] h-11 w-11"
                   style={{ left: at.x, top: at.y }}
                 />
               )

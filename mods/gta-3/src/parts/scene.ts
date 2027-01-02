@@ -67,7 +67,8 @@ function sized(texture: HTMLCanvasElement, width: number, height: number) {
 export function paint(g: CanvasRenderingContext2D, city: City, f: Frame, dpr: number, texture?: HTMLCanvasElement) {
   const [w, h] = [Math.round(f.width * dpr), Math.round(f.height * dpr)];
   const px = f.scale * dpr;
-  const [mx, my] = [f.width / 2 / f.scale, f.height / 2 / f.scale];
+  // shadows and outlines reach up to 8 px beyond their shapes
+  const [mx, my] = [(f.width / 2 + 8) / f.scale, (f.height / 2 + 8) / f.scale];
   const near = patchesOf(city).map((l) => l.filter(({ box: [a, b, c, d] }) => a < f.x + mx && c > f.x - mx && b < f.y + my && d > f.y - my));
   const shapes = near.map((l) => {
     const all = new Path2D();

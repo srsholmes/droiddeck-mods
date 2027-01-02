@@ -41,7 +41,7 @@ export function paintTile(map: MapFile, style: MapStyle, tile: Tile): HTMLCanvas
     .flatMap((piece) => piece.runs.map((run) => ({ piece, run })))
     .map((r) => ({ ...r, rank: rank(style, map.colours[r.run.colour]?.name) }))
     .sort((a, b) => a.rank - b.rank || a.run.level - b.run.level || a.run.colour - b.run.colour);
-  const g = land.getContext("2d")!;
+  const g = land.getContext("2d", { willReadFrequently: true })!;
   for (let i = 0; i < runs.length;) {
     // everything of one material at one height at once, so a street has no line where two pieces meet
     const { colour: of, level } = runs[i]!.run;
@@ -74,7 +74,7 @@ export function paintTile(map: MapFile, style: MapStyle, tile: Tile): HTMLCanvas
   const wash = tinted(land, style.shore);
   const out = document.createElement("canvas");
   out.width = out.height = TILE;
-  const o = out.getContext("2d")!;
+  const o = out.getContext("2d", { willReadFrequently: true })!;
   o.fillStyle = style.water;
   o.fillRect(0, 0, TILE, TILE);
   ring(o, wash, MARGIN - 2, 0.35);
@@ -108,7 +108,7 @@ function layer(size: number): HTMLCanvasElement {
 }
 function tinted(from: HTMLCanvasElement, colour: string): HTMLCanvasElement {
   const c = layer(from.width);
-  const g = c.getContext("2d")!;
+  const g = c.getContext("2d", { willReadFrequently: true })!;
   g.drawImage(from, 0, 0);
   g.globalCompositeOperation = "source-in";
   g.fillStyle = colour;
@@ -118,7 +118,7 @@ function tinted(from: HTMLCanvasElement, colour: string): HTMLCanvasElement {
 /** The shape widened by r pixels. */
 function ring(o: CanvasRenderingContext2D, shape: HTMLCanvasElement, r: number, alpha: number) {
   const wide = layer(shape.width);
-  const g = wide.getContext("2d")!;
+  const g = wide.getContext("2d", { willReadFrequently: true })!;
   for (let a = 0; a < 12; a++) g.drawImage(shape, Math.cos((a * Math.PI) / 6) * r, Math.sin((a * Math.PI) / 6) * r);
   o.globalAlpha = alpha;
   o.drawImage(wide, -MARGIN, -MARGIN);

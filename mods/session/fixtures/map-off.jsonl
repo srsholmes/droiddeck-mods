@@ -1,0 +1,11 @@
+{"t":"hello","v":1,"session":"s1","seq":1,"exporter":"0.3.1","game":"Steam, September 2026","known":true}
+{"t":"steps","v":1,"session":"s1","seq":2,"attached":"ok","tables":"ok","game":"ok","skater":"ok","map":"failed","tasks":"failed","spots":"failed","calls":180,"kb":90,"slowest":3,"note":"a field that is needed is not in this version; see the log"}
+{"t":"status","v":1,"session":"s1","seq":3,"stage":"playing"}
+{"t":"levels","v":1,"session":"s1","seq":4,"list":[{"level":"Plaza","name":"ABC - Brick Plaza"},{"level":"Harbour","name":"ABC - The Harbour"},{"level":"OldTown","name":"XYZ - Old Town"}]}
+{"t":"place","v":1,"session":"s1","seq":5,"level":"Plaza","name":"ABC - Brick Plaza"}
+{"t":"way","v":1,"session":"s1","seq":6,"run":"1a2b-3c4d","level":"Plaza","n":36,"at":[-186,120,0],"dir":88,"points":[[-140,-220,0,0,1],[-146,-211,0,0],[-152,-202,0,0],[-157,-192,0,0],[-163,-183,0,0],[-168,-174,0,0],[-173,-165,0,0],[-177,-155,0,0],[-181,-146,0,0],[-185,-137,0,0],[-189,-128,0,0],[-193,-118,0,0],[-196,-109,0,0],[-199,-100,0,0],[-201,-90,0,1],[-202,-80,0,1],[-203,-70,0,1],[-204,-60,0,1],[-205,-50,0,1],[-201,-40,0,0],[-201,-30,0,0],[-202,-20,0,0],[-202,-10,0,0],[-202,0,0,0],[-201,10,0,0],[-201,20,0,0],[-200,30,0,0],[-199,40,0,0],[-197,50,0,0],[-195,60,0,0],[-194,70,0,0],[-192,80,0,0],[-190,90,0,0],[-188,100,0,0],[-187,110,0,0],[-186,120,0,0]]}
+{"t":"tasks","v":1,"session":"s1","seq":7,"state":"off","note":"the profile is not built as expected","list":[]}
+{"t":"done","v":1,"session":"s1","seq":8,"state":"off","note":"the profile is not built as expected","list":[]}
+{"t":"tricks","v":1,"session":"s1","seq":9,"state":"off","note":"the game's list of challenges was not found","list":[]}
+{"t":"things","v":1,"session":"s1","seq":10,"level":"Plaza","state":"off","note":"a field that is needed is not in this version; see the log","list":[]}
+{"t":"shapes","v":1,"session":"s1","seq":11,"level":"Plaza","state":"off","note":"a field that is needed is not in this version; see the log","boxes":[],"green":[]}

@@ -385,6 +385,19 @@
         "@types/react": "^19.0.0",
       },
     },
+    "mods/session": {
+      "name": "@mods/session",
+      "dependencies": {
+        "@mods/hollow": "workspace:*",
+        "@mods/kit": "workspace:*",
+        "@mods/ui": "workspace:*",
+        "react": "^19.0.0",
+      },
+      "devDependencies": {
+        "@mods/cli": "workspace:*",
+        "@types/react": "^19.0.0",
+      },
+    },
     "mods/silksong": {
       "name": "@mods/silksong",
       "dependencies": {
@@ -675,6 +688,8 @@
     "@mods/ori-wotw": ["@mods/ori-wotw@workspace:mods/ori-wotw"],
 
     "@mods/outer-wilds": ["@mods/outer-wilds@workspace:mods/outer-wilds"],
+
+    "@mods/session": ["@mods/session@workspace:mods/session"],
 
     "@mods/silksong": ["@mods/silksong@workspace:mods/silksong"],
 

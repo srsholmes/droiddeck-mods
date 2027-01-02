@@ -36,6 +36,7 @@ export function AssetsProvider({
 }) {
   const [map, setMap] = useState<MapFile>();
   const [art, setArt] = useState<Map<string, Raw>>();
+  const [lettered, setLettered] = useState(0);
   const stamp = files?.stamp;
   useLoad(`${folder}/map.bin`, files?.map === "ready", stamp, (b) => setMap(readMap(b)));
   useLoad(`${folder}/art.bin`, files?.art === "ready", stamp, (b) => {
@@ -45,7 +46,7 @@ export function AssetsProvider({
       const font = found.get(name);
       if (font)
         new FontFace(family, font.data.slice().buffer).load().then(
-          (f) => document.fonts.add(f),
+          (f) => (document.fonts.add(f), setLettered((n) => n + 1)),
           () => {},
         ); // the bundled font stays
     }
@@ -77,14 +78,16 @@ export function AssetsProvider({
           canvas = document.createElement("canvas");
           canvas.width = raw.width;
           canvas.height = raw.height;
-          canvas.getContext("2d")!.putImageData(new ImageData(pixels(raw), raw.width, raw.height), 0, 0);
+          canvas.getContext("2d", { willReadFrequently: true })!.putImageData(new ImageData(pixels(raw), raw.width, raw.height), 0, 0);
           made.set(name, canvas);
         }
         return canvas;
       },
     };
   }, [map, art, roads]);
-  return <Context value={assets}>{children}</Context>;
+  // the same again once a font is there: the maps paint words with it, and no event says so
+  const shown = useMemo(() => ({ ...assets }), [assets, lettered]);
+  return <Context value={shown}>{children}</Context>;
 }
 
 function useLoad(path: string, ready: boolean, stamp: number | undefined, use: (bytes: ArrayBuffer) => void) {

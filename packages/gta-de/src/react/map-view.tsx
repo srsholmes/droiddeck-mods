@@ -4,6 +4,7 @@ import { drawn as parts } from "../logic/route.ts";
 import { edgeOf, levelFor, tileBox, tilesIn, toScreen, toWorld, type Tile, type View } from "../logic/tiles.ts";
 import { useAssets } from "./assets.tsx";
 import { paintTile, type MapStyle } from "./map-paint.ts";
+import { groundSheet } from "./sheet.ts";
 
 export interface MapLabel extends Spot {
   text: string;
@@ -42,7 +43,8 @@ export interface MapViewProps {
   inset: { top: number; right: number; bottom: number; left: number };
 }
 
-const KEEP = 60;
+/** Tiles kept: those of the sheet at two zooms. */
+const KEEP = 150;
 /** Messages come twice a second; the glide takes a little longer, so it never stands still between two. */
 const GLIDE_MS = 600;
 /** About 30 pictures a second: the game needs the rest. */
@@ -66,7 +68,9 @@ export function MapView(props: MapViewProps) {
 
   useEffect(() => {
     const el = canvas.current!;
-    const g = el.getContext("2d")!;
+    // painted by the processor: on the Thor the graphics chip can hang when the browser draws much while a game runs
+    const g = el.getContext("2d", { alpha: false, willReadFrequently: true })!;
+    const sheet = groundSheet();
     const tiles = new Map<string, HTMLCanvasElement>();
     let asked = 0;
     let shown: View | undefined;
@@ -88,9 +92,14 @@ export function MapView(props: MapViewProps) {
       const view: View = { at: p.look ?? pose ?? shown?.at ?? { x: 0, y: 0 }, scale: p.zoom * dpr, width: w, height: h };
       shown = view;
       if (source !== p.assets.map) (tiles.clear(), (source = p.assets.map));
-      g.fillStyle = p.style.water;
-      g.fillRect(0, 0, w, h);
-      const missing = p.assets.map ? ground(g, view, p, tiles) : (sketch(g, view, p.sketch, p.style, dpr), false);
+      const missing = sheet(g, view, dpr, [p.assets.map, p.sketch], (pen, wider, again) => {
+        if (again) return ground(pen, wider, p, tiles, true);
+        pen.fillStyle = p.style.water;
+        pen.fillRect(0, 0, wider.width, wider.height);
+        if (p.assets.map) return ground(pen, wider, p, tiles, false);
+        sketch(pen, wider, p.sketch, p.style, dpr);
+        return false;
+      });
       overlay(g, view, p, pose, dpr);
       if (missing || (pose && part < 1)) wake.current();
     };
@@ -134,15 +143,17 @@ export function MapView(props: MapViewProps) {
   }, []);
   useEffect(() => wake.current());
 
-  return <canvas ref={canvas} aria-label="Map" role="img" className="absolute inset-0 h-full w-full touch-none" />;
+  // a layer of its own, or the browser would paint the words and buttons over it anew with every picture
+  return <canvas ref={canvas} aria-label="Map" role="img" className="will-change-transform absolute inset-0 h-full w-full touch-none" />;
 }
 
-/** The game's map from finished tiles. True when some are still to come. */
+/** The game's map from finished tiles, `again`: only those that were missing. True when some are still to come. */
 function ground(
   g: CanvasRenderingContext2D,
   view: View,
   p: MapViewProps & { assets: ReturnType<typeof useAssets> },
   tiles: Map<string, HTMLCanvasElement>,
+  again: boolean,
 ): boolean {
   const key = (t: Tile) => `${t.level}/${t.i}/${t.j}`;
   const put = (t: Tile, c: HTMLCanvasElement) => {
@@ -156,10 +167,11 @@ function ground(
   let fresh = 2;
   let missing = false;
   // coarser tiles that happen to be there fill the gaps
-  if (wanted.some((t) => !tiles.has(key(t))))
+  if (!again && wanted.some((t) => !tiles.has(key(t))))
     for (let l = 0; l < level; l++) for (const t of tilesIn(view, p.world + 200, l)) if (tiles.has(key(t))) put(t, tiles.get(key(t))!);
   for (const t of wanted) {
     let c = tiles.get(key(t));
+    if (c && again) continue;
     if (!c && fresh-- > 0) c = paintTile(p.assets.map!, p.style, t);
     if (!c) {
       missing = true;

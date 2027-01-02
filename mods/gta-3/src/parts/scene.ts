@@ -34,8 +34,9 @@ function patchesOf(city: City): Patch[][] {
           let p = cells.get(key);
           if (!p) cells.set(key, (p = { box: [a, b, a, b], path: new Path2D(), triangles: [] }));
           p.path.moveTo(a, b);
-          p.path.lineTo(c, d);
-          p.path.lineTo(e, f);
+          // all the same way round: filled as one shape, neighbours then leave no line between them and don't cancel each other out
+          if ((c - a) * (f - b) - (e - a) * (d - b) < 0) (p.path.lineTo(e, f), p.path.lineTo(c, d));
+          else (p.path.lineTo(c, d), p.path.lineTo(e, f));
           p.path.closePath();
           p.triangles.push(a, b, c, d, e, f);
           p.box = [Math.min(p.box[0], a, c, e), Math.min(p.box[1], b, d, f), Math.max(p.box[2], a, c, e), Math.max(p.box[3], b, d, f)];
@@ -48,84 +49,80 @@ function patchesOf(city: City): Patch[][] {
   return all;
 }
 
-const scratch: Record<string, HTMLCanvasElement> = {};
-function spare(name: string, width: number, height: number) {
-  const c = (scratch[name] ??= document.createElement("canvas"));
-  c.width = width; // also wipes it
-  c.height = height;
-  return c.getContext("2d")!;
+let last: { of: HTMLCanvasElement; canvas: HTMLCanvasElement } | undefined;
+/** The texture as large as the picture, kept: scaling it while blending it in costs more than twice as much. */
+function sized(texture: HTMLCanvasElement, width: number, height: number) {
+  if (last?.of !== texture || last.canvas.width !== width || last.canvas.height !== height) {
+    const canvas = Object.assign(document.createElement("canvas"), { width, height });
+    canvas.getContext("2d", { willReadFrequently: true })!.drawImage(texture, 0, 0, width, height);
+    last = { of: texture, canvas };
+  }
+  return last.canvas;
 }
 
-/** Paints the city at night: lit streets, buildings that stand up, light on the shore. Every triangle is filled only
- * once; shadows and outlines are copies of the finished layer, which costs next to nothing. */
-export function paint(canvas: HTMLCanvasElement, city: City, f: Frame, dpr: number, texture?: HTMLCanvasElement) {
-  const w = (canvas.width = Math.round(f.width * dpr));
-  const h = (canvas.height = Math.round(f.height * dpr));
-  const g = canvas.getContext("2d")!;
+/**
+ * Paints the city at night: lit streets, buildings that stand up, light on the shore. Shapes are filled one over the other. Copies of whole
+ * layers would be simpler, but the processor paints this, and took the handheld two seconds for them.
+ */
+export function paint(g: CanvasRenderingContext2D, city: City, f: Frame, dpr: number, texture?: HTMLCanvasElement) {
+  const [w, h] = [Math.round(f.width * dpr), Math.round(f.height * dpr)];
   const px = f.scale * dpr;
-  const [mx, my] = [f.width / 2 / f.scale, f.height / 2 / f.scale];
+  // shadows and outlines reach up to 8 px beyond their shapes
+  const [mx, my] = [(f.width / 2 + 8) / f.scale, (f.height / 2 + 8) / f.scale];
   const near = patchesOf(city).map((l) => l.filter(({ box: [a, b, c, d] }) => a < f.x + mx && c > f.x - mx && b < f.y + my && d > f.y - my));
-  /** One layer in one colour, on a canvas of its own. */
-  const flat = (layer: number, colour: string) => {
-    const s = spare("layer", w, h);
-    s.setTransform(px, 0, 0, -px, w / 2 - f.x * px, h / 2 + f.y * px);
-    s.fillStyle = colour;
-    for (const p of near[layer]!) s.fill(p.path);
-    s.setTransform(1, 0, 0, 1, 0, 0);
-    for (let i = 0; i < 2; i++) s.drawImage(s.canvas, 0, 0); // closes the hairlines between triangles
-    s.globalCompositeOperation = "source-in";
-    return s;
+  const shapes = near.map((l) => {
+    const all = new Path2D();
+    for (const { path } of l) all.addPath(path);
+    return all;
+  });
+  /** From here on in metres, moved by CSS px. */
+  const world = (dx = 0, dy = 0) => g.setTransform(px, 0, 0, -px, w / 2 - f.x * px + dx * dpr, h / 2 + f.y * px + dy * dpr);
+  const fill = (shape: Path2D, colour: string, dx = 0, dy = 0) => {
+    world(dx, dy);
+    g.fillStyle = colour;
+    g.fill(shape);
   };
-  const recolour = (s: CanvasRenderingContext2D, colour: string) => {
-    s.fillStyle = colour;
-    s.fillRect(0, 0, w, h);
-  };
-  const put = (s: CanvasRenderingContext2D, dx = 0, dy = 0) => g.drawImage(s.canvas, dx * dpr, dy * dpr);
 
+  g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = "#060c13";
   g.fillRect(0, 0, w, h);
   /* the shore catches the light of the city: painted tiny, so that enlarging it blurs it */
   const small = 24 * dpr;
-  const sw = Math.ceil(w / small);
-  const sh = Math.ceil(h / small);
-  const shore = spare("shore", sw, sh);
-  shore.setTransform(px / small, 0, 0, -px / small, sw / 2 - (f.x * px) / small, sh / 2 + (f.y * px) / small);
-  shore.fillStyle = "#1d3a4c";
-  LAYERS.forEach(({ what }, i) => {
-    if (what === "land" || what === "shore" || what === "sand") for (const p of near[i]!) shore.fill(p.path);
-  });
-  g.imageSmoothingQuality = "high";
+  const [sw, sh] = [Math.ceil(w / small), Math.ceil(h / small)];
+  const shore = Object.assign(document.createElement("canvas"), { width: sw, height: sh });
+  const s = shore.getContext("2d", { willReadFrequently: true })!;
+  s.setTransform(px / small, 0, 0, -px / small, sw / 2 - (f.x * px) / small, sh / 2 + (f.y * px) / small);
+  s.fillStyle = "#1d3a4c";
+  LAYERS.forEach(({ what }, i) => (what === "land" || what === "shore" || what === "sand") && s.fill(shapes[i]!));
+  // in two steps: smooth up to a small one, then simply, which costs the processor an eighth
+  const soft = Object.assign(document.createElement("canvas"), { width: sw * 8, height: sh * 8 });
+  const m = soft.getContext("2d", { willReadFrequently: true })!;
+  m.imageSmoothingQuality = "high";
+  m.drawImage(shore, 0, 0, soft.width, soft.height);
   g.globalAlpha = 0.6;
-  g.drawImage(shore.canvas, w / 2 - (sw * small) / 2, h / 2 - (sh * small) / 2, sw * small, sh * small);
+  g.drawImage(soft, w / 2 - (sw * small) / 2, h / 2 - (sh * small) / 2, sw * small, sh * small);
   g.globalAlpha = 1;
 
+  g.lineJoin = "round";
   LAYERS.forEach(({ what, colour }, i) => {
+    const shape = shapes[i]!;
     if (!near[i]!.length) return;
     if (what === "building") {
-      const s = flat(i, "#0c151d");
-      for (let d = Math.max(2, Math.min(7, 7 * f.scale)); d > 0; d -= 1) put(s, d, d);
-      recolour(s, "#4a6275");
-      put(s);
-      recolour(s, colour);
-      put(s, 0.8, 0.8);
+      for (let d = Math.max(2, Math.min(7, 7 * f.scale)); d > 0; d -= 1) fill(shape, "#0c151d", d, d);
+      fill(shape, "#4a6275");
+      fill(shape, colour, 0.8, 0.8);
+      g.setTransform(1, 0, 0, 1, 0, 0);
       windows(g, near[i]!, (x, y) => [w / 2 + (x - f.x) * px, h / 2 - (y - f.y) * px], 1.7 * dpr);
-    } else if (what === "road" || what === "bridge") {
-      const s = flat(i, "#05090d");
-      for (const [dx, dy] of [
-        [1.4, 0],
-        [-1.4, 0],
-        [0, 1.4],
-        [0, -1.4],
-        [1, 1],
-        [-1, 1],
-        [1, -1],
-        [-1, -1],
-      ] as const)
-        put(s, dx, dy);
-      recolour(s, colour);
-      put(s);
-    } else put(flat(i, colour));
+      return;
+    }
+    if (what === "road" || what === "bridge") {
+      world();
+      ((g.strokeStyle = "#05090d"), (g.lineWidth = 2.8 / f.scale));
+      g.stroke(shape);
+    }
+    fill(shape, colour);
   });
+  g.setTransform(1, 0, 0, 1, 0, 0);
 
   /* street lamps on wet asphalt */
   g.globalCompositeOperation = "lighter";
@@ -138,7 +135,7 @@ export function paint(canvas: HTMLCanvasElement, city: City, f: Frame, dpr: numb
   if (texture) {
     g.globalCompositeOperation = "soft-light";
     g.globalAlpha = 0.75;
-    g.drawImage(texture, 0, 0, w, h);
+    g.drawImage(sized(texture, w, h), 0, 0);
     g.globalAlpha = 1;
   }
   g.globalCompositeOperation = "source-over";
@@ -161,7 +158,7 @@ let sprite: HTMLCanvasElement | undefined;
 function glowSprite() {
   if (!sprite) {
     sprite = Object.assign(document.createElement("canvas"), { width: 96, height: 96 });
-    const g = sprite.getContext("2d")!;
+    const g = sprite.getContext("2d", { willReadFrequently: true })!;
     const light = g.createRadialGradient(48, 48, 0, 48, 48, 48);
     light.addColorStop(0, "rgb(255 170 64 / 0.5)");
     light.addColorStop(0.45, "rgb(240 140 44 / 0.2)");
